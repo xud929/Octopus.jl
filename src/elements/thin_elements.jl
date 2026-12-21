@@ -613,4 +613,4 @@ function (f::_TurnThinMultipole{T})(base, ref) where T
 end
 
 _turn_base(spec::_ThinTurnSpecs, base::ThinMultipole) =
-    _turn_realiser(_TurnRow(),spec,base,nothing,nothing)(base,nothing)
+    _turn_realiser(_TurnRow(;nominal_only=true),spec,base,nothing,nothing)(base,nothing)

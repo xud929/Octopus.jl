@@ -22,13 +22,9 @@ a first-class live text mirror remains an open ledger row (the weak-strong
 label names, the luminosity `s` and the probes' provenance path landed with
 plan step 9, 2026-12-08: the schema's addendum below). Prerequisites had landed before implementation: the luminosity-sink
 unification (2026-08-17), the keyword retirement, and the weak-strong
-fresh-observer append fix (2026-08-18). The artifact's third option,
-`record_turn_modulation` (stage 1 of `turn_modulation_record.md`, landed
-2026-10-15, record `../history/turn_modulation_record_2026_10_15.md`),
-records the turn-modulation rules' offsets turn by turn, and the artifact's
-options gained their structured metadata the same day, the exported
-`run_artifact_option_schema()`; see "Artifact options" and the
-turn-modulation series paragraph of the schema below.
+fresh-observer append fix (2026-08-18). The original offset series was
+superseded by the [versioned turn values](turn_values.md#3-decisions)
+in December 2026. See `run_artifact_option_schema()` for current options.
 
 ## The problem
 
@@ -110,16 +106,9 @@ position as attributes:
     /losses/beam_2           whose line carries an aperture, each in the
                              layout above and under the same replay rule
                              (2026-10-19; the reader returns them keyed by beam)
-    /turn_modulation/3/1/phase_noise[1]   attrs only: element_count on the
-                             execution slot (/3 = ledger row 3); element, beam,
-                             slot_count per element; index, kind, rng_id,
-                             digest, name, length per slot, and the slot's
-                             nominals (nominal_phase, nominal_strengthX,
-                             nominal_strengthY; RF: nominal_phase,
-                             nominal_strength)
-    /turn_modulation/3/1/series           (turns x active slots) Float64, the
-                             recorded offsets, with record_turn_modulation
-                             = true only; attrs: columns, first_turn, turns
+    /turn_values/3           header for execution 3, schema version 1
+    /turn_values/3/values    Float64 source outputs by turn, when requested
+    /turn_values/3/fields    Float64 physical inputs by turn, when requested
     /beam_references         one row per execute! and beam (API migration
                              stage 6, ruling 41): slot (the /execution ledger
                              row), beam (1; 1 or 2 for a StrongStrongTask),
@@ -135,9 +124,7 @@ position as attributes:
                              crash leaves no torn row; a row whose window
                              never completed keeps completed = 0 with
                              current = initial)
-    /turn_modulation/3/state              RESERVED for a stateful rule's
-                             checkpoint (turn_modulation_record.md, D10);
-                             written by nothing today
+    /turn_values/3/state     reserved, currently empty if present
     /machine_snapshots/<sha256> one string dataset per distinct machine
                              snapshot text (`machine_toml(machine)`),
                              content-addressed by SHA-256 over the text's
@@ -149,7 +136,7 @@ position as attributes:
                              machine_description_followups.md; the
                              paragraph "The content-addressed snapshot")
     /machine_tables/<sha256> one Float64 dataset per distinct bulk table (a
-                             TurnTable's offsets) the embedded machine
+                             TurnValue's samples) the embedded machine
                              snapshot references, content-addressed by
                              SHA-256 and shared by every ledger row; present
                              only when a row's snapshot holds one; not a
@@ -230,7 +217,7 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > differ. Outside a live window (between `execute!` calls, after a crash)
 > there is nothing pending and the save is as before. Shown: a save from an
 > observer at turn k with `capacity` larger than the run holds every product's
-> rows through turn k (luminosity, moments, BPM, the turn-modulation series),
+> rows through turn k (luminosity, moments, BPM, the turn-value series),
 > and the finished artifact's datasets equal a run without the save.
 >
 > (ii) **Luminosity channels carry their `s`.** A weak-strong channel stamps
@@ -401,113 +388,26 @@ default of fix batch 4a), unique within a task, enforced loudly. This finally
 supplies the "observer identity
 scheme" the original BPM design note deferred (archived ledger, BPM row).
 
-**Turn-modulation provenance.** `/turn_modulation/<slot>` records what the
-line's turn-by-turn modulation rules were for the `execute!` whose
-`/execution` ledger row is `<slot>` (`docs/design/turn_modulation.md`, D7:
-the table rule is a pure consumer and owns its provenance in the run
-artifact). One subgroup per `execute!` that had a modulated element, with
-`element_count` and the cursor `elements_valid_through` (the partial-slot
-paragraph under Crash recovery); below it one subgroup per modulated element
-in line order
-with `element`, `beam` (1 for a `TrackingTask` line; a strong-strong
-artifact records both lines, beam 1's elements then beam 2's) and
-`slot_count`; below that one subgroup per ACTIVE slot named by the slot
-label with `index`, `kind` (the rule's `_rule_kind` label, one of the
-vocabulary `_turn_rule_kinds()` derives from the rule catalogue: `white`,
-`pink`, `table`, and `spectral` for the spec-level `SpectralNoise`, which
-resolves to a table at compile and so never reaches a file; the readers
-warn by name on a kind outside the vocabulary and the suite pins every text
-naming it to the derived set -- 2026-10-16, S4-5), the stream rule's
-`rng_id`, the table's `digest` (FNV-1a 64 over its bytes), `name` and
-`length`, zeros and `""` where a field does not apply. Attributes only, no
-turn axis; written at prepare from the receipt the task records; nothing is
-ever deleted or rewritten, so a continued `append=true` file keeps every
-generation of rules it ran. An unmodulated `execute!` writes nothing for its
-slot: an empty `turn_modulation_provenance(path)` (or `read(out,
-:turn_modulation)`) means no `execute!` recorded in this file had a
-modulated element -- a file from before the group existed reads the same,
-and neither is an error. Counts that disagree with the subgroups present
-mark a torn group, refused by name.
+**Realised physical inputs and shared outputs.** A dynamic window owns
+one immutable header under `/turn_values/<slot>`. The execution ledger
+holds a matching digest. Both beams use one ordered source table with
+a positive id per distinct source identity. Placement descriptors refer
+to these ids and carry the beam number, placement path, physical index
+and field name. A table's input precision and SHA-256 survive widening.
+The version, source and column counts, labels and requested window are
+known before the first turn. A static execution adds no group.
 
-**Turn-modulation series.** With `record_turn_modulation = true` on the
-`RunArtifact` (`turn_modulation_record.md`, D3-D8; stage 1 landed
-2026-10-15, record `../history/turn_modulation_record_2026_10_15.md`), the
-same execution-slot group gains, under each modulated element `<k>`, one
-two-dimensional `Float64` dataset `/turn_modulation/<slot>/<k>/series` of
-`turns` rows by one column per ACTIVE slot in provenance order (extendable,
-chunked `(256, ncols)`, created with zero rows at prepare), with the
-attributes `columns` (the slot labels in column order), `first_turn` and
-`turns` (the window, as the receipt records it). Row `i` holds the offsets
-the rules produced for absolute turn `first_turn + i - 1`: radians on a
-phase slot; on a strength slot the dimensionless relative factor `d` that
-scales both planes' strengths of the harmonic, `S_X (1 + d)` and
-`S_Y (1 + d)` (the RF cavity's compiled `strength`, `qV/(P0 c)`, likewise).
-The offsets are recorded, not the realised values, which are the thing
-under test; the nominals a reader needs to form them are attributes of each
-active slot's group beside `index` and `kind` (`nominal_phase`,
-`nominal_strengthX`, `nominal_strengthY` on a crab cavity slot, the
-harmonic's three parameters on both of its slots; `nominal_phase`,
-`nominal_strength` on an RF cavity slot), written by the provenance writer
-at prepare WHETHER OR NOT the run records, so the realised phase is
-`nominal_phase + d` and the realised strength `nominal_strengthX * (1 + d)`
-exactly as the element forms them, while an offset recovered from element
-fields, `(S + d) - S`, would miss a replay by a relative 1e-12. The rows are
-the draws of the very evaluation that built the realised element
-(`_realize_draws`, whose two-element projection is `realize`; the recording
-form of the hook, `update(elem, ctx, sink)`, hands them to the sink in line
-order) -- the recorder never reads the compiled element and never
-re-evaluates a rule. The sink is a `TurnModulationRecorder`, one per beam
-that has a modulated element, built by `prepare_run_artifact!` on rank 0
-only and resolved once per `execute!` by `_turn_modulation_sink(art, beam)`
-(`nothing` with no artifact, the switch off, a non-root rank or no modulated
-element, and `nothing` IS the plain hook: one dispatch, zero allocation);
-`_tm_begin_turn!` opens each turn's row and `_tm_end_turn!` closes it,
-checking that every element the provenance lists was met exactly once -- a
-miscount drops the turn's partial values and raises, naming the beam and
-the turn, never writing a misaligned column -- and the complete rows are
-appended every `capacity` turns and at finalize, the batching the
-luminosity rows take, so after a crash the dataset holds the turns
-completed through the last flush. The row count is authoritative: a dataset
-shorter than its `turns` attribute is such a stopped run, read as it stands
-with one warning naming the dataset (the readers' element entry carries
-`first_turn` and `turns` from the attributes beside `element` and `beam`,
-`nothing` when the run did not record; review F2, 2026-10-15), and the
-`/execution` ledger's `current_turn` is a separate progress mark, assigned
-at the top of every turn by both loops and persisted at every flush
-(luminosity, probe rows, series) and at finalize since the 2026-10-16
-neighbour audit (before it a `TrackingTask` without strong beams wrote it
-only at finalize); the turn's series row closes after the turn, so on a
-killed run the ledger may lead a channel by the one turn in flight and the
-rows decide. The series and the
-nominals are stored as `Float64` whatever the element's numeric type `T`, so
-"exactly as the element forms them" holds bit for bit for `T = Float64` and
-to `Float64` rounding otherwise. On CUDA the values are host-side already
-(the rebuild runs before any device conversion); under MPI every rank
-realises the same draws and rank 0 writes. Like the provenance, a `series`
-is never rewritten or deleted, so chunked and repositioned runs stack one
-dataset per execution slot, and a knob change between windows shows as a
-different nominal in the next slot. The group `/turn_modulation/<slot>/state`
-is RESERVED for the checkpoint of a future stateful rule (D10): one group
-per execution slot, written once after the window's last turn by stateful
-rules only, holding one dataset per stateful slot; no shipped rule is
-stateful (a tripwire pins it), nothing writes the group today, the readers'
-element count skips it, and they return `nothing` for it. The readers keep
-their shape: `turn_modulation_provenance(path)` and `read(out,
-:turn_modulation)` return the same vector as before; each slot entry gains
-`nominal` (a NamedTuple of the slot's nominal attributes, `(phase,
-strengthX, strengthY)` or `(phase, strength)`; `nothing` only for a file
-written before they existed) and `series` (the slot's column as a
-`Vector{Float64}`, or `nothing` when the run did not record), and each
-execution entry gains `state = nothing`. The table of contents (`read(out)`)
-stays metadata-only: its `series` field is the recorded ROW COUNT, not the
-column. Torn, refused by name: a `series` missing `columns`, `first_turn` or
-`turns`; `columns` not naming the slot groups in index order; a data width
-other than the column count; a recorded element whose slot groups carry no
-nominals.
+With recording enabled, two matrices share a cursor. The task appends
+the source outputs and their physical expressions from the live row
+after the turn has tracked, before the task observers. Both matrices
+must reach the same row before the cursor advances. Storage is bounded
+by the artifact's capacity. `save_run_artifact` and window finalization
+flush any completed rows. The [API](../public_api.md#turn-modulation)
+gives the column convention and recovery procedure.
 
 ### Artifact options
 
-`RunArtifact(path; append=false, capacity=64, record_turn_modulation=false,
+`RunArtifact(path; append=false, capacity=64, record_turn_values=false,
 storage=:file)`, and the path-less `RunArtifact(; storage=:memory, ...)` --
 the sink's options, each documented in full in `?RunArtifact`; everything
 else about a run's output is decided on the producers ("What each party
@@ -529,48 +429,14 @@ owns" above).
   reference did not move) under the row cursor `rows_valid`.
 - `capacity`: the rows per group buffered between flushes, the ONE batching
   knob for every row-shaped producer (luminosity, moments, BPM readings and
-  the turn-modulation series; snapshots write their block per fire); at
+  the turn-value series; snapshots write their block per fire); at
   least 1, refused by name otherwise.
-- `record_turn_modulation` (stage 1 of `turn_modulation_record.md`, landed
-  2026-10-15): `true` records the turn-modulation rules' offsets turn by
-  turn as the `series` dataset above, for every active slot of every
-  modulated element, over every `execute!` window the artifact is attached
-  to. Default `false`: no `series` dataset and no recorder; the slot groups
-  still carry their nominal attributes (the provenance writer writes them
-  regardless), everything else is identical to a run that never had the
-  option, and the readers' `series` field is `nothing`. Inactive: `true` on
-  a line with no modulated element has nothing to record and writes nothing,
-  as the provenance writes nothing for such an `execute!`; the readers'
-  empty vector says so, and it is not an error. Invalid: a value that is not
-  a `Bool` is refused by name, an `ArgumentError` naming the keyword and the
-  value (`record_turn_modulation = 1` is not coerced), as a `capacity` below
-  1 is. The strong-strong `configuration_report` prints it in the `:artifact`
-  output entry (", recording the turn-modulation series"). The switch
-  changes nothing in the tracking: the tracked coordinates, the luminosity,
-  the moments and the `:turn_modulation` receipt are bitwise identical with
-  it on and off (pinned by the suite's "The run artifact records the
-  realised turn modulation", CPU and CUDA arms; by decision D2 the switch is
-  not a keyword of `with_execution_audit`, so a run's output never depends
-  on whether a contract wrapped it). Cost: 8 bytes per active slot per turn,
-  one `Float64`, batched with `capacity`: 8 MB per million turns per slot,
-  64 MB per million turns for the crab-noise example's eight active slots,
-  which is why the default is off. Measured at landing (CPU, 4 threads, 1024
-  particles, two crab cavities with 8 active slots, a dispersion element and
-  an every-turn `MomentObserver`, 2000 turns, best of 2): at `capacity = 64`
-  off 0.276 s, on 0.298 s, +11.2 us per turn, the HDF5 extend and flush
-  every 64 turns amortised; at `capacity = 1024` off 0.161 s, on 0.159 s,
-  within noise; the file grew from 158607 to 295778 bytes, 68.6 bytes per
-  turn for 8 columns (64 of data). Structured metadata:
-  `run_artifact_option_schema()` (exported; `append`, `capacity`,
-  `record_turn_modulation` and, since 2026-11-03, `storage` as
-  `ConfigurationOptionMeta`, category `:output`, all four naming the
-  `:run_artifact_output` receipt, below), checked by a
-  `RunArtifact` block of `validate_configuration_metadata()` (every key a
-  field of the type, every declared default equal to a constructed
-  artifact's, every option naming its consumer). As every public option
-  (AGENTS.md Invariants), it lands with its runtime consumer, its structured
-  metadata, its inactive and invalid behaviour and its effectiveness test at
-  the consumer boundary.
+- `record_turn_values` defaults to `false`. A dynamic window then writes
+  only its provenance. Set it to `true` to record both matrices. A static
+  line leaves the option inactive. A non-Boolean value is refused by
+  name. The `:run_artifact_output` receipt reports the request and whether
+  a recorder was built. The configuration contract checks the actual
+  series across continued windows in file and memory storage.
 
 - `storage` (decided 2026-11-03, owner discussion; landed the same day,
   record [`../history/in_memory_run_artifact_2026_11_03.md`](../history/in_memory_run_artifact_2026_11_03.md)):
@@ -627,7 +493,7 @@ owns" above).
   - **Reading.** `TaskOutput(artifact)` and `MomentOutput(artifact; name)`
     read the artifact object -- an in-memory one from its live image, during
     a run (the rows flushed so far) or after it, a file artifact from its
-    path -- with every `read` form; `turn_modulation_provenance(artifact)`
+    path -- with every `read` form; `turn_value_provenance(artifact)`
     likewise. The path readers serve the saved file. A second process cannot
     watch an unsaved memory run; there is nothing to open.
   - **The name.** `save_run_artifact`, parallel to the artifact's other
@@ -676,10 +542,10 @@ owns" above).
 **The output receipts (decided 2026-10-16, fix batch of the crab-noise
 neighbour audit; leads S4-1, S4-2, S4-3, S4-10).** Measured on ac3fbb2:
 under a `TrackingTask` not one receipt carried `append`,
-`record_turn_modulation` or (without a `MomentObserver`) `capacity`; the
+`record_turn_values` or (without a `MomentObserver`) `capacity`; the
 `:strong_strong_output` receipt, the declared consumer of the first two,
 carried the REQUEST -- `append = true` on a path that did not exist while
-the file was created fresh, `record_turn_modulation = true` on a line with
+the file was created fresh, `record_turn_values = true` on a line with
 no modulated element while nothing was recorded -- and the strong-strong
 `configuration_report` called it `:resolved`; `CoordinateSnapshotObserver`
 declared `:observer_output` as the consumer of `name` and `npart` and never
@@ -695,7 +561,7 @@ carrying task's kind), `artifact` (the path), the request under each
 option's own name and what was applied beside it -- `append` beside
 `continued` (an existing file continued, or the path created fresh),
 `capacity` (the batching every row producer and recorder uses),
-`record_turn_modulation` beside `recording` (recorders built: the switch on
+`record_turn_values` beside `recording` (recorders built: the switch on
 AND the line has a modulated element), `storage` as applied (`:file` or
 `:memory`, since 2026-11-03) -- and `execution`, the ledger row
 appended; a non-root rank, which opens no file, carries `nothing` for
@@ -711,7 +577,7 @@ F-80) and `:strong_strong_output` (moved after the prepare; `artifact`,
 `tracking_task_option_schema()` gained `artifact` and `loss_report`, both
 naming `:tracking_output`, and `configuration_report(::TrackingTask)` an
 `output` entry pair; the `:artifact` entry of BOTH task reports is built by
-one helper and is `:unresolved` while `append` or `record_turn_modulation`
+one helper and is `:unresolved` while `append` or `record_turn_values`
 is requested, since a report runs before the `execute!` and both are decided
 at prepare (the reason names the receipt field that carries the answer);
 `:resolved` ("rewriting ...") when neither is. The three probes' receipts
@@ -804,7 +670,7 @@ three steps, each the task's to call once per `execute!`:
    the task's labels; the ledger is present with every column; no provenance
    slot is partial; its `/losses` names exactly the task's apertures when the
    task records losses, the `aperture_names` keyword; the provenance slot is
-   free and the two walks agree), run in order after the open and before the
+   free and its metadata round-trips), run in order after the open and before the
    ledger row is appended. A continuation the prepare refuses leaves the
    file BYTE-IDENTICAL: an HDF5 `r+` open and close without a write changes
    no byte (measured), and the suite derives one fixture per table entry and
@@ -923,36 +789,14 @@ testset pins each shape against the measured values (the one-off probes
 behind the numbers were not committed; the testset is the evidence,
 2026-10-22).
 
-**The partial provenance slot (decided 2026-10-16, owner; the stage 3-4
-audit's U5-2, restored by the crab-noise neighbour audit).** Since the
-2026-10-16 neighbour audit the provenance writer runs every refusal before
-it creates the first group, so only an HDF5 error mid-write can leave a
-`/turn_modulation/<slot>` group half-created. Decided: the reader reports,
-nothing rolls back. The slot group carries the cursor
-`elements_valid_through`, the row groups' protocol one level up: created at
-0 BEFORE the first element group and advanced to `k` only after element `k`
-is complete -- its attributes, its slot groups with their nominals and, with
-`record_turn_modulation` on, its `series` dataset, which the writer now
-creates inside the same per-element loop (`_ra_write_turn_modulation!`,
-`series = (first_turn, planned_turns)`; `_ra_build_turn_modulation_recorders!`
-builds the recorders over the datasets afterwards). A writer stopped mid-way
-leaves the cursor behind `element_count`: a PARTIAL slot, the crash artefact
-it is. The readers (`turn_modulation_provenance`, `read(out,
-:turn_modulation)`, the table of contents, `read(out, :all)`) read such a
-slot as far as the cursor -- the complete element groups, in order -- with
-one warning naming the slot and the counts, skip the at most one half-written
-group beyond it, and never error on it (a cursor beyond the count, a complete
-slot missing a group, or a count disagreeing with the groups present stay
-TORN and refused by name as before); `RunArtifact(...; append=true)` onto a
-file holding a partial slot in any execution is refused by name, as found,
-with the remedy (a new path, or removing the slot and its ledger row by
-hand). A slot written before the cursor existed carries none and reads as
-complete by construction (its writer validated before writing; its count
-must match the groups), and the append check leaves it to the readers. The
-suite builds both shapes a stopped writer leaves through HDF5 directly
-(element 2 half-written; element 2 never created). The series' own
-"cursor" is its row count, compared with its `turns` attribute (review F2).
-Record: `../history/audit_crab_cavity_noise_neighbours_2026_10_16.md`.
+**Incomplete windows.** A versioned header with zero rows identifies
+a window interrupted before the first flush. A complete shorter prefix
+can be read with a warning. A missing or damaged header, an unrecognised
+slot or a dataset inconsistent with the common cursor is refused by path.
+The same reader checks prior windows before a continuation writes any
+part of its own header or ledger row. A legacy offsets file remains usable
+for direct reads of compatible unrelated products. Use commit `38bba821`
+for the older modulation reader.
 
 **Cross-process exclusion (decided 2026-10-16, owner; neighbour audit
 S5-2).** The artifact had none: the in-process registry (`U7-10`, the
@@ -985,7 +829,7 @@ committed and survives only in prose,
 `../history/crab_cavity_noise_audit_fixes_2026_10_16.md` section 1 item 1;
 its number is struck here, 2026-10-22, until a committed concurrent-reader
 harness reproduces it -- owed). The public readers are
-lock-aware instead: `TaskOutput`, `turn_modulation_provenance` and the
+lock-aware instead: `TaskOutput`, `turn_value_provenance` and the
 `MomentOutput` HDF5 reads open through one `_ra_open`, which, when a live
 lock exists for the path, emits one `@info` per writer and process naming
 the lock's line and that the rows are valid through each group's

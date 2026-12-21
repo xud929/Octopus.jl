@@ -1632,7 +1632,7 @@ end
     @test holds(Union{Nothing,Tuple{Vararg{Real}}}, nothing) && holds(Union{Nothing,Tuple{Vararg{Real}}}, (1.0,))
     @test holds(Any, nothing) && holds(Any, "x") && holds(nothing, "x") && holds(Union{Symbol,Octopus.AbstractVirtualDrift}, :hirata)
     @test holds(AbstractTrackingMethod, Symplectic6DMap()) && !holds(AbstractTrackingMethod, :symplectic)
-    @test holds(Tuple{Vararg{Union{Nothing,Octopus.AbstractTurnRule}}}, (nothing, WhiteNoise(1.0e-3)))
+    @test holds(Tuple{Vararg{Union{Nothing,Real}}}, (nothing, WhiteNoise(1.0e-3; rng_id=0x17c08)))
     # (c) The validator's four refusals, each by name, on a temporarily
     # registered kind (removed in `finally`; the real registry re-validates).
     registry_saved = _element_registry_state()
@@ -2763,9 +2763,10 @@ end
                    "  { ref = \"QF\", path = \"DBA_RING/QFT/QF\", tags = [\"cryostat\"], overrides = { L = 0.36 } },\n",
                    "  { ref = \"CELL\", path = \"DBA_RING/CELL\" },\n", "  { ref = \"CELL\", path = \"DBA_RING/CELL[2]\" },\n",
                    "[lattices.DBA_RING.lines.CELL]\nmembers = [\n  { ref = \"D\", path = \"CELL/D\" },\n  { ref = \"BEND\", path = \"CELL/BEND\" },\n  { ref = \"D\", path = \"CELL/D[2]\" },\n]\nx_offset = 0.0001\n",
-                   "tracking_method = { type = \"Symplectic6DMap\" }\n", "phase_noise = { nothing = true }\n")
+                   "tracking_method = { type = \"Symplectic6DMap\" }\n")
         @test occursin(needle, text)
     end
+    @test !occursin("phase_noise", text) && !occursin("strength_noise", text)
     # Elements in first-placement order, each distinct object once.
     at(header) = first(findfirst(header, text))
     @test at("[lattices.DBA_RING.elements.QD]") < at("[lattices.DBA_RING.elements.D]") < at("[lattices.DBA_RING.elements.BEND]") <
@@ -3066,7 +3067,7 @@ end
     O = Octopus
     same(a, b) = O._lattice_structurally_equal(a, b)
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
-    # The tripwire, DERIVED: every concrete type under the five roots the
+    # The tripwire, DERIVED: every concrete type under the four roots the
     # registry knows, plus every Octopus type the four solver schemas'
     # option types reference (abstract ones by their concrete subtypes) and
     # the one element type `backend_configurations` accepts (the PIC
@@ -3077,7 +3078,6 @@ end
     for root in roots
         append!(types, O._concrete_octopus_subtypes(root))
     end
-    append!(types, O.subtypes(O.AbstractTurnRule))
     for S in O._concrete_octopus_subtypes(O.AbstractPoissonSolver), (_, meta) in pairs(solver_option_schema(S)),
         M in Base.uniontypes(meta.option_type)
         (M isa DataType || M isa UnionAll) || continue
@@ -3091,10 +3091,10 @@ end
     roster = unique!([string(nameof(T)) for T in types])
     registered = Set(keys(O._TOML_OBJECT_TYPES))
     refused = Set(string(nameof(T)) for T in O._toml_refused_object_types())
-    @test length(roster) >= 24 && "PICPoissonSolver" in roster && "WhiteNoise" in roster && "UnsafeVirtualDrift" in roster
+    @test "PICPoissonSolver" in roster && "UnsafeVirtualDrift" in roster
     @test isempty(intersect(registered, refused))
     @test isempty([n for n in roster if !(n in registered) && !(n in refused)])
-    @test refused == Set(["PredicateSchedule", "BeamSwapAction", "SpectralNoise"])
+    @test refused == Set(["PredicateSchedule", "BeamSwapAction"])
     @test issubset(refused, roster)
 
     # One instance per registered type with NON-default options, encoded in a
@@ -3112,7 +3112,6 @@ end
                                   include_sigma_xy=true, kbb1=0.5, slicing=sl, batch_mode=:sequential)
     spectral = SpectralPoissonSolver(; grid=(16, 24), domain_factor=8.0, method=:grid_free, slicing2=sl)
     gpic = GaussianPICPoissonSolver(; grid=(16, 16), margin_sigma=4.0, deposit_method=:TSC, coupling_tol=0.5, slicing=sl)
-    table = TurnTable([0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7]; name="md4b_table")
     instances = Any[
         AlwaysSchedule(), EveryNSteps(start=3, stop=20, step=5), AtTurns(Set([1, 4, 9])),
         MomentObserver(; name="md4b_moments", orders=(1,), extra=(Moment(; z=2), Moment(; x=1, px=1))),
@@ -3122,7 +3121,6 @@ end
         HirataParaxialDrift(), ChromaticDrift(), ExactHamiltonianDrift(),
         UnsafeVirtualDrift(:chromatic_frozen_energy), O._ChromaticFrozenEnergyDrift(), O._ParaxialFrozenLongitudinalDrift(),
         pic, gauss, spectral, gpic,
-        WhiteNoise(1e-3; rng_id=rng_b), PinkNoise(2e-3; rng_id=rng_c, octaves=8), table,
         StrongStrongCollision(:md4b_ip; poisson_solver=pic), StrongStrongCollision(:md4b_bare),
         ScheduledObserver(MomentObserver(; name="md4b_hooked"), EveryNSteps(step=3)),
     ]
@@ -3163,34 +3161,33 @@ end
     @test !same(rt(sl), LongitudinalSlicing(; nslices=3, method=:specified, positions=[-0.4, 0.5]))
     @test !same(configuration_report(rt(instances[4])), configuration_report(MomentObserver(; name="md4b_moments")))
 
-    # The table: its offsets went to the context's tables under the digest
-    # the text carries, the reload is the original (offsets, FNV digest,
-    # name), a stated length the table does not have is refused by name, and
-    # a context without tables refuses naming the digest.
-    ttbl = O._toml_encode_object(table, ctx)
-    @test ttbl["length"] == 7 && ttbl["name"] == "md4b_table" && haskey(ctx.tables, ttbl["sha256"])
-    @test ctx.tables[ttbl["sha256"]] == table.offsets
-    let back = O._toml_decode_object(ttbl, ctx)
-        @test back.offsets == table.offsets && back.digest == table.digest && back.name == "md4b_table" && back.resolved_seed === nothing
+    # Turn values have their own expression grammar. Compare its examples
+    # with the full tree of source types, including the refused functions.
+    table = TurnValue([0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7]; name="md4b_table")
+    white = WhiteNoise(1f-3; rng_id=rng_b, lane=8, name="transverse")
+    correlated = CorrelatedNoise([1.0 0.2; 0.2 0.5]; rng_id=rng_c, lanes=(3, 6))
+    sources = (TURN, TurnProgram([1,2,3]), table, delay(table, 5), white,
+               PinkNoise(1.0e-3; rng_id=rng_c, lane=4, octaves=8), correlated[2])
+    refused_sources = (TurnValue(identity; name="pulse", nominal=0),
+                       SpectralNoise(1.0e-5, (1.0e-3, 1.0e-1), :pink; rng_id=rng_c, turns=2^16))
+    @test Set(nameof(typeof(v.source)) for v in (sources..., refused_sources...)) ==
+          Set(nameof(T) for T in O._concrete_octopus_subtypes(O._TurnInput))
+    encoded(v, c=ctx) = O.TOML.parse(sprint(O._toml_emit, O._TomlBlock("expr" => O._toml_expression(v,c))))["expr"]
+    for c in (ctx, O._TomlContext(numeric_type=Float32)), v in sources
+        back = O._toml_decode_knob_expression(encoded(v, c), c)
+        @test back == v
+        @test turn_value(back, 2) === turn_value(v, 2)
     end
-    let bad = copy(ttbl)
-        bad["length"] = 8
-        @test occursin("states 8 turns", msg(() -> O._toml_decode_object(bad, ctx)))
-    end
-    @test occursin(ttbl["sha256"], msg(() -> O._toml_decode_object(ttbl, O._TomlContext(Float64, nothing, String[]))))
-    # A Float32 lattice types its rules: a Float32 white noise round-trips in
-    # a Float32 context and a Float64 one is refused there by name.
-    let ctx32 = O._TomlContext(numeric_type=Float32), w32 = WhiteNoise(1f-3; rng_id=rng_b)
-        back = O._toml_decode_object(O._toml_encode_object(w32, ctx32), ctx32)
-        @test back isa WhiteNoise{Float32} && back.sigma === 1f-3 && back.rng_id == rng_b
-        @test occursin("Float64", msg(() -> O._toml_encode_object(WhiteNoise(1e-3; rng_id=rng_b), ctx32)))
-    end
-    # Refused by name: the three function holders (the action inside its
-    # wrapper too), an unknown key with the schema's keys listed, a value of
-    # the wrong class, and an option the constructor refuses.
+    ttbl = encoded(table)
+    @test ttbl["name"] == "md4b_table" && haskey(ctx.tables, ttbl["sha256"])
+    @test ctx.tables[ttbl["sha256"]] == vec(table.source.values)
+    @test occursin(ttbl["sha256"], msg(() -> O._toml_decode_knob_expression(ttbl, O._TomlContext(Float64, nothing, String[]))))
+    @test occursin("TurnValue", msg(() -> O._toml_decode_object(Dict("type"=>"TurnTable"), ctx)))
+    @test occursin("pulse", msg(() -> O._toml_expression(first(refused_sources), ctx)))
+    @test occursin("SpectralNoise", msg(() -> O._toml_expression(last(refused_sources), ctx)))
+    # Refused by name: function holders, an unknown key, a value of the
+    # wrong class and an option the constructor refuses.
     @test occursin("PredicateSchedule", msg(() -> O._toml_encode_object(PredicateSchedule(c -> true), ctx)))
-    @test occursin("SpectralNoise", msg(() -> O._toml_encode_object(
-        SpectralNoise(1.0e-5, (1.0e-3, 1.0e-1), :pink; rng_id=rng_c, turns=2^16), ctx)))
     @test occursin("BeamSwapAction", msg(() -> O._toml_encode_object(BeamSwapAction(() -> nothing), ctx)))
     @test occursin("BeamSwapAction", msg(() -> O._toml_encode_object(
         ScheduledAction(BeamSwapAction(() -> nothing), AlwaysSchedule()), ctx)))
@@ -3243,9 +3240,9 @@ end
     e_ip2tcca = Linear6DSpec{Float64}(ele_ip, ele_crab; dmu=(pi / 2.0, 0.0, 0.0))
     e_ip2tcca_inv = Linear6DSpec{Float64}(matrix=inv(Matrix(Linear6D(e_ip2tcca))))
     e_kick = (crab_kick(ele.crab_beta[1], ele.beta[1]), 0.0, 0.0)
-    table = TurnTable([1.0e-4, -2.0e-4, 3.0e-4, -4.0e-4, 5.0e-4, -6.0e-4, 7.0e-4]; name="md4b_crab_phase")
+    table = TurnValue([1.0e-4, -2.0e-4, 3.0e-4, -4.0e-4, 5.0e-4, -6.0e-4, 7.0e-4]; name="md4b_crab_phase")
     e_tccb = ThinCrabCavitySpec{3}(ele.crab_frequency; strengthX=e_kick, strengthY=(0.0, 0.0, 0.0),
-                                   phase=(0.0, 0.0, 0.0), phase_noise=(table, nothing, nothing))
+                                   phase=(table, 0.0, 0.0))
     e_tcca = ThinCrabCavitySpec{3}(ele.crab_frequency; strengthX=e_kick, strengthY=(0.0, 0.0, 0.0), phase=(0.0, 0.0, 0.0))
     e_one_turn = Linear6DSpec{Float64}(ele_ip, ele_ip; dmu=2pi .* ele.tune)
     e_chrom = ChromaticityKickSpec{Float64}(; xi=ele.chromaticity, optics=ele_ip)
@@ -3285,10 +3282,10 @@ end
     sidecar = splitext(path)[1] * ".tables.h5"
     @test isfile(sidecar)
     digest = match(r"sha256 = \"([0-9a-f]{64})\"", text)
-    @test digest !== nothing && occursin("\"TurnTable\"", text)
+    @test digest !== nothing && occursin("\"TurnValue\"", text)
     let tables = Dict{String,Any}()
         machine_toml(machine, tables)
-        @test digest !== nothing && haskey(tables, digest[1]) && tables[digest[1]] == table.offsets
+        @test digest !== nothing && haskey(tables, digest[1]) && tables[digest[1]] == vec(table.source.values)
     end
     reloaded = read_machine(path)
     @test reloaded == machine && reloaded !== machine
@@ -3298,9 +3295,9 @@ end
                                           data=Dict(:design_references => design))
     let entries = O.line_entries(reloaded[:ESR])
         crab = getfield(entries[2], :spec)
-        rl_table = O.getparam(crab, :phase_noise)[1]
-        @test rl_table isa TurnTable{Float64} && rl_table.offsets == table.offsets && rl_table.digest == table.digest &&
-              rl_table.name == "md4b_crab_phase" && rl_table !== table
+        rl_table = O.getparam(crab, :phase)[1]
+        @test rl_table isa TurnValue && rl_table == table && rl_table.source !== table.source
+        @test rl_table.source.values == table.source.values && rl_table.source.name == "md4b_crab_phase"
         hook = getfield(entries[end], :spec)
         @test hook isa ScheduledObserver && hook.observer.name == "electron" && hook.observer.moments == e_obs.observer.moments &&
               hook.schedule == sched
@@ -3591,12 +3588,12 @@ end
         @test m == machine && keys(m) == ("md4c_B1", "md4c_B2") && m != Machine(lat1)
     end
 
-    # (e) A TurnTable-modulated element: its table under /machine_tables by
+    # (e) A table-driven element: its table under /machine_tables by
     # digest, once however many rows reference it, listed by the table of
     # contents; the reload's table equals the original.
     offsets = collect(0.001:0.001:0.012)
-    table = TurnTable(offsets; name="md4c_amp")
-    rf = ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0, phase_noise=table)
+    table = TurnValue(offsets; name="md4c_amp")
+    rf = ThinRFCavitySpec(400.0e6; strength=0.02, gamma0=gamma0, phase=table)
     lat_t = Lattice(BeamLine("md4c_TAB", qd, d, rf))
     ptab = joinpath(dir, "table.h5")
     task_t = TrackingTask(lat_t; artifact=RunArtifact(ptab; append=true))
@@ -3614,9 +3611,8 @@ end
     @test !haskey(read(TaskOutput(ptab), :all), :machine_tables)   # the tables are not a product kind
     let m = read_machine(TaskOutput(ptab)),
         spec = getfield(line_entries(m[:md4c_TAB].line)[3], :spec),
-        rules = param(spec, :phase_noise),
-        rule = rules isa Tuple ? only(rules) : rules
-        @test rule isa TurnTable && rule.offsets == offsets && rule.digest == table.digest && rule.name == "md4c_amp"
+        rule = param(spec, :phase)
+        @test rule isa TurnValue && rule == table && vec(rule.source.values) == offsets && rule.source.name == "md4c_amp"
         @test m == Machine(lat_t)
     end
 
@@ -6981,7 +6977,7 @@ end
 # run artifact embeds under /machine_snapshots/<sha256>.
 @testset "Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route" begin
     table = Octopus._REMOVED_STORED_KEYS
-    stamps = (Octopus._REMOVED_IN_API_CLEANUP, Octopus._REMOVED_IN_HYGIENE_BATCH)
+    stamps = (Octopus._REMOVED_IN_API_CLEANUP, Octopus._REMOVED_IN_HYGIENE_BATCH, Octopus._REMOVED_IN_TURN_VALUES)
     msgof(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     # (1) The independent enumeration, through the registry and reflection. A kind's candidate keywords are those
     #     its friendly constructor (and its typed form) declares, and those of every private Octopus method that
@@ -7061,7 +7057,10 @@ end
     @test all(((k, key),) -> haskey(Octopus.ELEMENT_META_BY_KIND[k].parameters, key), nothing_rows)
     # (2) Every route, for every row. A value per row (a new row without one fails here), and the forms a machine
     #     file written before the cleanup stores (`{ nothing = true }` is the stored `nothing`).
+    removed_noise = [(k,r.key) for (k, ps) in table for r in ps if r.stamp == Octopus._REMOVED_IN_TURN_VALUES]
+    @test Set(removed_noise) == Set((k, p) for k in (:thin_rf_cavity, :thin_crab_cavity) for p in (:phase_noise, :strength_noise))
     values = Dict{Tuple{Symbol,Symbol},Any}(
+        (row => nothing for row in removed_noise)...,
         (:thin_rf_cavity, :beta0) => 0.95, (:thin_accelerating_cavity, :beta0) => 0.95,
         (:rf_cavity, :beta0) => 0.95, (:crab_cavity, :beta0) => 0.95,
         (:lumped_radiation, :sigma) => (1.0e-3, 2.0e-3, 3.0e-3),
@@ -7069,6 +7068,7 @@ end
         (:gaussian_strong_beam, :hvoffset) => Dict(:coef => 1.0e-6, :frequency => 197.0e6),
         ((:gaussian_strong_beam, k) => nothing for k in Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)...)
     file_values = Dict{Tuple{Symbol,Symbol},Any}(
+        (row => (row[1] == :thin_crab_cavity ? [Dict("nothing" => true)] : Dict("nothing" => true)) for row in removed_noise)...,
         ((:gaussian_strong_beam, k) => Dict("nothing" => true) for k in Octopus._REMOVED_GAUSSIAN_OFFSET_KEYWORDS)...,
         (:lumped_radiation, :sigma) => [-1.0, -1.0, -1.0],
         (:gaussian_strong_beam, :mean) => Dict("nothing" => true),
@@ -7948,4 +7948,79 @@ end
             @test_throws ArgumentError machine_toml(Machine(back))
         end
     end
+end
+
+@testset "Turn noise and delayed columns preserve source identity through snapshots" begin
+    reset_knobs!()
+    try
+        id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+        a = WhiteNoise(1e-5; rng_id=id, lane=17, name="rf")
+        b = WhiteNoise(1e-5; rng_id=id, lane=17, name="rf")
+        @test a == b && a !== b
+        n = @knob tv_noise.draw = $a
+        joint = CorrelatedNoise([1.0 0.6; 0.6 1.5]; rng_id=id, lanes=(3,4))
+        delayed = delay(joint, 2)
+        crab = ThinCrabCavitySpec{2}(401e6; name="C", phase=(a,b),
+            strengthX=(joint[1], delayed[1]), strengthY=(joint[2], delayed[2]))
+        lat = Lattice(BeamLine("R", crab); knob_root=:tv_noise)
+        doc = machine_toml(Machine(lat))
+        @test occursin("CorrelatedNoise",doc) && occursin("lane = 17",doc)
+        @test_throws ArgumentError parse_machine(replace(doc, "lane = 17" => "lane = 0"))
+        @test_throws ArgumentError parse_machine(replace(doc, "lane = 17" => "lane = 19"; count=1))
+        @test_throws ArgumentError parse_machine(replace(doc, "lanes = [3, 4]" => "lanes = [4, 4]"))
+        @test_throws ArgumentError parse_machine(replace(doc, "source = \"delay\"" => "source = \"other\""))
+        for fresh in (false,true)
+            fresh && reset_knobs!()
+            restored = parse_machine(doc)
+            @test machine_toml(restored) == doc
+            elem = first(line_entries(restored[:R].line))
+            left,right = elem.phase
+            @test left == right && left.source !== right.source
+            @test only(knob_dependencies(n; turn_sources=true).sources).source === left.source
+            @test elem.strengthX[1].source === elem.strengthY[1].source
+            @test elem.strengthX[2].source === elem.strengthY[2].source
+            @test elem.strengthX[2].source.source === elem.strengthX[1].source
+            @test turn_value(elem.strengthX[2], 4) === turn_value(joint[1], 2)
+        end
+        spectral = SpectralNoise(1e-3,(0.1,0.5),:flat; rng_id=id, lane=7, turns=256, name="unportable")
+        refused = Machine(Lattice(BeamLine("R", ThinCrabCavitySpec{1}(401e6;phase=(delay(spectral,1),)))))
+        err = try machine_toml(refused); "" catch e; sprint(showerror,e) end
+        @test all(part -> occursin(part,err), ("SpectralNoise","unportable","spectral_turn_table"))
+    finally
+        reset_knobs!()
+    end
+end
+
+@testset "Noise source ids bind bijectively across live knobs and overlays" begin
+    O = Octopus
+    id = O._unheld_rng_id(O.next_rng_id!()+1_000_000)
+    a = @knob_expr(WhiteNoise(0.1; rng_id=$id))
+    x = @knob tv2snapshot.a = $a
+    y = @knob tv2snapshot.b = $a
+    try
+        m = Machine(Lattice(BeamLine("R",ThinCrabCavitySpec{2}(401e6;phase=(x,y)));knob_root=:tv2snapshot))
+        doc = machine_toml(m)
+        @test machine_toml(parse_machine(doc)) == doc
+        independent = @knob tv2snapshot.b = WhiteNoise(0.1; rng_id=$id)
+        @test length(knob_dependencies(x+independent;transitive=true,turn_sources=true).sources) == 2
+        @test_throws "source_id" parse_machine(doc)
+    finally
+        O._forget_knob!(x)
+        O._forget_knob!(y)
+    end
+    id2 = O._unheld_rng_id(id+1)
+    m = Machine(Lattice(BeamLine("R",KickerSpec(name="K"))))
+    source = "{source=\"WhiteNoise\",source_id=1,name=\"test\",rng_id=$(Int(id2)),lane=1,sigma=0.1}"
+    overlay = "overlay=1\nname=\"test\"\n[[overrides]]\nkind=\"kicker\"\n" *
+              "set={hkick={expr=$source},vkick={expr=$source}}\n"
+    @test_throws "source_id" apply_overlay(m,parse_overlay(replace(overlay,"sigma=0.1"=>"sigma=0.2";count=1)))
+    @test !O._rng_id_held_by(id2,:turn_rule)
+    e = only(line_entries(apply_overlay(m,parse_overlay(overlay))[:R]))
+    @test e.hkick.source === e.vkick.source && O._rng_id_held_by(id2,:turn_rule)
+    id3 = O._unheld_rng_id(id2+1)
+    broken = "format=3\n[machine]\nname=\"R\"\nlattices=[\"R\"]\n[knobs.tv2snapshot]\n" *
+             "a={expr=$(replace(source,string(id2)=>string(id3)))}\n"
+    previous = (list_knobs(),knob_epoch())
+    @test_throws "lattices" parse_machine(broken)
+    @test (list_knobs(),knob_epoch()) == previous && !O._rng_id_held_by(id3,:turn_rule)
 end

@@ -1,5 +1,10 @@
 # A spectral producer for `TurnTable`: per-turn tables from a target spectrum
 
+> This note describes the original implementation. Stage 2 of
+> [turn values](turn_values.md#9-staging) supersedes the cavity keywords,
+> slot-based identity and offset record. Use the
+> [current API and migration table](../public_api.md#turn-modulation).
+
 > **Status: designed 2026-10-15 in owner discussion; the open questions of
 > section 9 decided by the owner 2026-10-16 (the dated line under each
 > question: Q2, Q4, Q5 and Q6 as proposed, Q3 with both amplitude models

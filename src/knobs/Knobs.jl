@@ -594,12 +594,20 @@ end
 # Leave ordinary syntax quoted, including unknown calls (refused by the
 # whitelist). Only macros, never the string or TOML reader, can evaluate an
 # interpolation or instantiate a source in the caller's scope.
+const _TURN_CONSTRUCTOR_NAMES = Set((:TurnValue, :TurnProgram, :delay, :spectral_turn_table))
+function _turn_constructor_arg(arg)
+    arg isa Expr || return arg
+    arg.head === :$ && return only(arg.args)
+    arg.head === :quote && return arg
+    return Expr(arg.head, map(_turn_constructor_arg, arg.args)...)
+end
 function _knob_macro_data(ex)
     ex isa Expr || return QuoteNode(ex)
     ex.head === :$ && return :(_knob_node($(esc(only(ex.args)))))
-    if ex.head === :call && first(ex.args) in (:TurnValue, :TurnProgram)
+    if ex.head === :call && first(ex.args) in _TURN_CONSTRUCTOR_NAMES
         ctor = GlobalRef(@__MODULE__, first(ex.args))
-        return esc(Expr(:call, ctor, ex.args[2:end]...))
+        args = map(_turn_constructor_arg, ex.args[2:end])
+        return esc(Expr(:call, ctor, args...))
     end
     children = map(_knob_macro_data, ex.args)
     all(c -> c isa QuoteNode, children) && return QuoteNode(ex)

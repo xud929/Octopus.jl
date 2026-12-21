@@ -78,18 +78,8 @@ N = 3
 frequency = 1.97e8
 name = "TCCB"
 phase = [0.0, 0.0, 0.0]
-phase_noise = [
-  { nothing = true },
-  { nothing = true },
-  { nothing = true },
-]
 strengthX = [0.0005168383130642476, -0.0001292095782660619, 0.0]
 strengthY = [0.0, 0.0, 0.0]
-strength_noise = [
-  { nothing = true },
-  { nothing = true },
-  { nothing = true },
-]
 tracking_method = { type = "Symplectic6DMap" }
 
 [lattices.HSR.elements.TCCB2IP]
@@ -164,18 +154,8 @@ N = 3
 frequency = 1.97e8
 name = "TCCA"
 phase = [0.0, 0.0, 0.0]
-phase_noise = [
-  { nothing = true },
-  { nothing = true },
-  { nothing = true },
-]
 strengthX = [0.0005168383130642476, -0.0001292095782660619, 0.0]
 strengthY = [0.0, 0.0, 0.0]
-strength_noise = [
-  { nothing = true },
-  { nothing = true },
-  { nothing = true },
-]
 tracking_method = { type = "Symplectic6DMap" }
 
 [lattices.HSR.elements.IP2TCCA_INV]

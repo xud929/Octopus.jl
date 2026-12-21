@@ -4490,4 +4490,4 @@ function _refresh_lattice(f::_TurnLatticeMagnet{O,C}, base, nominal) where {O,C}
 end
 (f::_TurnLatticeMagnet)(base, ref) = _refresh_lattice(f,base,false)
 _turn_base(spec::_LatticeTurnSpecs, base::LatticeMagnet) =
-    _refresh_lattice(_turn_lattice(_TurnRow(),spec,base),base,true)
+    _refresh_lattice(_turn_lattice(_TurnRow(;nominal_only=true),spec,base),base,true)

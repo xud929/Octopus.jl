@@ -530,7 +530,7 @@ equivalent to one continuous call for schedules, turn-dependent elements, and
 counter-based stochastic tracking. Pass `start_turn=N` to `execute!` only when
 an explicit reposition is required, such as restoring a checkpoint.
 
-A task compiles deterministic [turn values](public_api.md#turn-values-and-reference-programs)
+A task compiles [turn values](public_api.md#turn-values-and-reference-programs)
 into a host plan. Each turn it fills one Float64 row, validates the
 physical inputs and refreshes the affected maps before tracking. A bare
 compile keeps the nominal settings. A Gaussian updates its live fields
@@ -550,23 +550,13 @@ design can allocate. A fixed shape needs only the ordinary runtime map.
 
 The CPU long-line plan updates its changing entries in place. Prepared
 CUDA segments hold device-ready arguments. Only their changing entries
-need refreshing, including the device view of an aperture record. The
-older noise rules on thin RF and crab cavities share the innermost
-`TurnModulated` wrapper. Device adaptation drops the wrapper and
-descends through static frames and composite lines. A `TurnTable` that
-cannot serve the window is refused by `execute!` before any turn runs and
-before the stored turn advances; the strong-strong task checks the same
-before its loop. Each `execute!` whose line holds a modulated element records
-a `:turn_modulation` receipt and, with an artifact, the group
-`/turn_modulation/<slot>` keyed by its `/execution` ledger row (both beams of
-a strong-strong task), never rewritten; `turn_modulation_provenance(path)`
-and `read(out, :turn_modulation)` read it back. The legacy noise rules apply
-to the thin crab cavity and the thin RF cavity, each through its own rule
-container (`CrabCavityNoise`, `RFCavityNoise`) over the shared slot protocol
-(`_slot_rules`, `_turn_rule_values`) of `src/elements/turn_modulated.jl`.
-The wrapper constructor enforces the key layout's bound: a `PinkNoise` on a
-container with more than 64 slots (the pink component stride) is refused,
-and slot labels are validated (non-empty, no '/', unique).
+need refreshing, including the device view of an aperture record.
+Device adaptation strips the host cells through frames and composite lines.
+Both task types validate every source's window before tracking. The host
+fills the same row that supplies the optional artifact series. The
+`:turn_values` receipt records one beam's plan and the versioned
+`/turn_values/<slot>` group joins all beams in execution order.
+See [the reader](public_api.md#turn-modulation) for replay and recovery.
 
 Use `configuration_report` to inspect requested and resolved policy, solver,
 task, schedule, observer, and diagnostic settings. Reports distinguish
@@ -602,23 +592,19 @@ external RNG for convenience and ignores `rng_id` with a warning if nonzero. In
 the current CUDA implementation, Octopus counter-RNG beam initialization
 generates host values and transfers them to GPU storage.
 
-One `rng_id` policy holds for every stochastic consumer -- `Beam`,
-`LumpedRadSpec`, the turn-modulation rules (`WhiteNoise`, `PinkNoise`,
-`SpectralNoise`) and `BPMObserver` (owner decision 2026-10-16, after the
-crab-noise neighbour audit): `rng_id = 0`, the default, requests a fresh
-stream, assigned at CONSTRUCTION by `next_rng_id!`; an explicit positive id
-is recorded by `claim_rng_id!`, which the automatic sequence then skips when
-it reaches it (the claim no longer raises the counter past the id, fix group
-F of the same audit: an explicit `typemax(UInt64)` leaves the sequence
-intact, and a claim of 1000 no longer moves the next fresh id to 1001), and
-which warns -- never refuses -- when the id is already held in this process by
-an auto-assigned consumer or by an explicit consumer of another class (the
-warning names the id, both classes and the remedy: an id above the counter,
-or 0). Explicit reuse of one id by one class is silent (the reproducibility
-handle; placements sharing a stream within one task are warned by the task
-constructor), as is every fresh id. Ids are `UInt64` wherever a consumer
-stores one, up to `typemax(UInt64)`; a negative id is refused by name at
-every consumer; the counter refuses by name only when the sequence itself
+Turn sources require a positive explicit `rng_id`. Live white, pink and
+correlated noise use the window's seed and RNG method, particle zero and
+the component band above 1024. The spectral table uses Philox with the
+lane as its turn key and positive frequency bins as particle indices.
+A task checks the intersections with other sources, radiation and noisy
+BPM readings. It checks the actual occurrence at a BPM draw, including
+predicate schedules. A deliberate shared source is evaluated once.
+
+For beams, lumped radiation and BPMs, `rng_id=0` requests a fresh stream
+at construction. Explicit ids are held by `claim_rng_id!` and skipped by
+the automatic sequence. The registry warns on reuse across these consumer
+classes. Turn sources use the task's counter-cell check. A negative id is
+refused by name and the counter refuses when the sequence itself
 reaches `typemax(UInt64)`. The registry's memory is bounded: one entry per
 DISTINCT explicit id, plus a 64 kB ring holding the consumer class of the
 last 65536 automatic assignments (an older automatic id still warns when

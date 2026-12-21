@@ -474,7 +474,13 @@ _cuda_split_bound(::Type) = nothing
 # cached runtime entries (a task that has run is read, never recompiled: `measure_execution` keys a copy);
 # any other line form through the task it builds. The point's lines and a measured task are keyed the same
 # way, so a task built from a point line is at the point.
-_cuda_split_line_key(elements) = _line_key(_cuda_split_ops(elements))
+function _cuda_split_line_key(elements)
+    elements isa Tuple && all(x -> x isa AbstractTrackOp,elements) && return _line_key(elements)
+    task = elements isa TrackingTask ? elements : TrackingTask(elements)
+    key = _line_key(_cuda_split_ops(task))
+    plan = _turn_plan(task)
+    return plan === nothing ? key : (key,_turn_plan_key(plan))
+end
 function _cuda_split_ops(line)
     line isa Tuple && all(x -> x isa AbstractTrackOp, line) && return line
     task = line isa TrackingTask ? line : TrackingTask(line)

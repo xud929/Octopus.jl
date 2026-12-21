@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture the turn-value stage 0 baseline. Python 3.11+, Julia, CPU and CUDA.
+"""Capture turn values for comparison against the stage 0 baseline. Python 3.11+, Julia, CPU and CUDA.
 
     python3 validation/turn_value_preservation.py run result/tv-new
     python3 validation/turn_value_preservation.py collect result/tv-new
@@ -12,11 +12,12 @@ check re-collects and compares deterministic keys to the committed reference.
 Same-backend, same-precision bitwise comparison only. CUDA records with atomic
 variation in the API instrument retain both observed hashes and their internal
 repeat distances. They are observations, never bitwise passes. Compare their
-raw archives with api_migration_compare.py when judging a migration.
+raw archives with turn_value_distances.py when judging a migration.
 """
 import argparse
 import hashlib
 import math
+import re
 import struct
 import subprocess
 import sys
@@ -228,20 +229,28 @@ def api_record(path, data, backend, config):
             require(math.isfinite(d) and d >= 0 and (d == 0) == (digest == final),
                     f"{path}: control {index} distance and digest disagree")
 
-    modulation = receipts("turn_modulation")
-    require(len(modulation) == 1 and modulation[0]["first_turn"] == 0 and
-            modulation[0]["turns"] == turns, f"{path}: modulation window")
-    elements = modulation[0]["elements"]
-    require(len(elements) == 2 * beams, f"{path}: modulation elements")
+    windows = receipts("turn_values")
+    require([w["beam"] for w in windows] == list(range(1, beams + 1)), f"{path}: beam order")
+    for i, window in enumerate(windows, 1):
+        require(window["first_turn"] == window["lookahead"] == 0 and
+                window["turns"] == window["fills"] == turns and window["sources"] == 2,
+                f"{path}: beam {i} window")
+        require(len(window["source_metadata"]) == len(window["placements"]) == 2, f"{path}: beam {i}")
+        require([p["field"] for p in window["placements"]] == ["phase[1]", "phase"], path)
+        for j, s in enumerate(window["source_metadata"]):
+            require(s["name"] == ("crab", "rf")[j] and s["kind"] == "white" and s["lanes"] == [1]
+                    and s["sigma"] == struct.unpack(TYPES[precision], struct.pack(TYPES[precision], 1e-4))[0]
+                    and s["rng_id"] == (82000, 83000)[j]+i and s["outputs"] == 1 and s["seed"] == 123456789
+                    and s["method"] == "philox", f"{path}: beam {i} source {j}")
     artifacts = receipts("run_artifact_output")
     require(len(artifacts) == int(data["output"]), f"{path}: artifact receipt")
     if not data["output"]:
         require(all(item["outputs"] == "nothing" for item in [data, *controls]), path)
         return
-    require(artifacts[0]["recording"] and artifacts[0]["record_turn_modulation"] and
+    require(artifacts[0]["recording"] and artifacts[0]["record_turn_values"] and
             not artifacts[0]["append"] and path.with_suffix(".h5").stat().st_size, path)
     # With append=false only the last window of a split control is on disk.
-    # Match its series to the suffix of the main run, including the low bits.
+    # Compare each retained suffix and reconstruct every phase independently.
     full = {}
     for item in [data, *controls]:
         out = item["outputs"]
@@ -250,19 +259,24 @@ def api_record(path, data, backend, config):
         require(ledger["start_turn"] == [start] and ledger["turns"] == [turns-start] and
                 ledger["current_turn"] == [turns-1] and ledger["rng_method"] == ["philox"] and
                 ledger["rng_seed"] == [123456789], f"{path}: execution ledger")
-        groups = out["turn_modulation"]
-        require(len(groups) == 1 and len(groups[0]["elements"]) == len(elements), f"{path}: recording")
-        for i, (entry, receipt) in enumerate(zip(groups[0]["elements"], elements)):
-            require(entry["first_turn"] == start and entry["turns"] == turns-start and
-                    entry["beam"] == receipt["beam"] == i // 2 + 1 and
-                    entry["element"] == receipt["element"] and
-                    len(entry["slots"]) == len(receipt["slots"]) == 1, f"{path}: element {i}")
-            slot = entry["slots"][0]
-            values = slot["series"]
-            require(receipt["slots"][0].items() <= slot.items() and slot["kind"] == "white" and
-                    len(values) == turns-start and all(map(math.isfinite, values)), f"{path}: slot {i}")
+        group, = out["turn_values"]
+        require(group["first_turn"] == start and group["turns"] == group["rows"] == turns - start
+                and group["recording"] and len(group["sources"]) == 2 * beams and
+                len(group["placements"]) == 2 * beams, f"{path}: recording")
+        for j, (src, field, values, phases) in enumerate(zip(
+                group["sources"], group["placements"], group["values"], group["fields"], strict=True)):
+            receipt = windows[j // 2]
+            other = receipt["source_metadata"][j % 2]
+            reported = receipt["placements"][j % 2]
+            require(all(field[k] == v for k,v in reported.items() if k != "source_ids")
+                    and field["source_ids"] == [src["id"]] and reported["source_ids"] == [other["id"]]
+                    and src["beam"] == field["beam"] == j // 2 + 1 and
+                    all(src[k] == v for k,v in other.items() if k != "id"), f"{path}: source {j}")
+            require(len(values) == turns-start and all(map(math.isfinite, values)), f"{path}: series {j}")
+            base = (0.1, 0.02)[j % 2]
+            require(phases == [base + v for v in values], f"{path}: phase {j}")
             raw = struct.pack(f"<{len(values)}d", *values)
-            require(raw == full.setdefault(i, raw)[8*start:], f"{path}: control series {i}")
+            require(raw == full.setdefault(j, raw)[8*start:], f"{path}: control series {j}")
 
 
 def api_records(folder, backend):
@@ -318,8 +332,8 @@ def collect(root, check):
             exact[key + ".initial"] = ",".join(left["initial_hashes"])
             if left["output"]:
                 def series(record):
-                    return [struct.pack(f"<{e['turns']}d", *e["slots"][0]["series"])
-                            for e in record["outputs"]["turn_modulation"][0]["elements"]]
+                    return [struct.pack(f"<{len(values)}d", *values)
+                            for values in record["outputs"]["turn_values"][0]["values"]]
                 require(series(left) == series(right), f"{key}: modulation series")
                 exact[key + ".series"] = ",".join(hashlib.sha256(x).hexdigest() for x in series(left))
             finals = [",".join(r["final_hashes"]) for r in (left, right)]
@@ -342,29 +356,37 @@ def collect(root, check):
     equal(*offsets, "CPU/CUDA offset series and RF strengths")
     if check:
         reference = read_pairs(REFERENCE / "exact.tsv")
-        # 7a changes only the changing-energy weak beam after the first
-        # turn. Retain exact initial conditions, control scales and energies.
-        import re
-        changed = []
-        for key in sorted(reference.keys() & exact.keys()):
-            if exact[key] == reference[key] or ".ramp.weak_derived_" not in key or "_flatfalse_" not in key:
+        require(reference.keys() == exact.keys(), f"reference keys differ at {sorted(reference.keys() ^ exact.keys())}")
+        changes = ["category\tkey\told\tnew"]
+        for key in sorted(reference):
+            old, new = reference[key], exact[key]
+            if old == new:
                 continue
-            if int(key.rsplit(".", 1)[1]) < 2:
-                continue
-            old = re.sub(r"\bdigest=[0-9a-f]{64}\b", "digest=<live>", reference[key])
-            new = re.sub(r"\bdigest=[0-9a-f]{64}\b", "digest=<live>", exact[key])
-            require(old == new, f"{key}: change outside the 7a coordinate digest")
-            changed.append(key)
-        equal({k:v for k,v in reference.items() if k not in changed},
-              {k:v for k,v in exact.items() if k not in changed}, "stage 0 reference")
-        print("7a live-energy coordinate changes:", len(changed))
+            if re.search(r"\.ramp\.(weak_derived_Float(32|64)_flatfalse|two_noise_Float32_flat(true|false))_", key):
+                category = "7a" if "weak_derived" in key else "D8"
+                require(int(key.rsplit(".",1)[1]) >= (2 if category == "7a" else 1), f"{key}: initial state")
+                without_digest = lambda v: re.sub(r"\bdigest=[0-9a-f]{64}\b", "", v)
+                require(without_digest(old) == without_digest(new), f"{key}: change outside the digest")
+            elif re.search(r"\.fixtures\.rf\.Float(32|64)\.(coordinates_sha256|strengths)$", key) or \
+                    key.endswith(".fixtures.rf.Float32.strength_noise.series_sha256") or \
+                    re.search(r"\.api\..*_Float32_.*\.toml\.(series|final)$", key):
+                category = "D8"
+            elif key == "cpu.fixtures.strong.passes":
+                require(int(new) >= int(old), "strong-strong fixture lost assertions")
+                category = "test_count"
+            else:
+                raise ValueError(f"unapproved reference change in {key}: {old} vs {new}")
+            changes.append(f"{category}\t{key}\t{old}\t{new}")
+        print("Changed reference entries (see summary/changes.tsv):", len(changes)-1)
     summary = root / "summary"
     summary.mkdir(exist_ok=True)
+    if check:
+        (summary / "changes.tsv").write_text("\n".join(changes) + "\n")
     (summary / "exact.tsv").write_text("".join(f"{k}\t{exact[k]}\n" for k in sorted(exact)))
     (summary / "api.tsv").write_text("\n".join(observations) + "\n")
     files = [p for name in PASSES for p in sorted((root / name).rglob("*")) if p.is_file()]
     (summary / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.relative_to(root)}\n" for p in files))
-    print("Verified", len(exact), "repeatable keys.", "Reference checked with 7a reported separately." if check else "Capture only.")
+    print("Verified", len(exact), "repeatable keys.", "Reference checked with 7a and D8 reported separately." if check else "Capture only.")
 
 
 if __name__ == "__main__":

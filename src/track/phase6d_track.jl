@@ -7,10 +7,8 @@ storage. A supplied policy selects execution for existing storage and never
 migrates it. `context` supplies turn and counter-RNG state independently of the
 execution policy. A `TurnModulated` element in a bare `track!` line tracks its
 `inner` element, unchanged across turns -- the NOMINAL element for a freshly
-compiled wrapper (`inner === base`), the last realised one for a wrapper that
-went through `_update_line` by hand or was read back out of a task's plan: the
-rules are realised only by a task's `execute!`, which calls `_update_line`
-before each turn (design decision D5, `docs/design/turn_modulation.md`).
+compiled wrapper (`inner === base`). Only a task refreshes the live
+elements before each turn. See `docs/design/turn_values.md`.
 Task-managed operations such as [`PhaseSpaceResetSpec`](@ref) require
 [`TrackingTask`](@ref); this entry rejects them before tracking starts,
 including when they are nested in a runtime wrapper or composite line.
@@ -461,9 +459,8 @@ damping-only radiation element, which draws nothing and tracks in any type):
 
 - a `LumpedRad` draws in the coordinates' type when its excitation is on and its
   method draws (`_lumped_rad_draws`, the rule its kernel branches on);
-- a `TurnModulated` draws in its element's type when a slot of its rule container
-  holds a rule that draws (`_turn_rule_draws`, src/elements/turn_modulated.jl:
-  `WhiteNoise`, `PinkNoise`; a `TurnTable` replays a table and draws nothing);
+- a `TurnModulated` forwards to its inner map. Source draws are checked
+  separately on the host plan, in the working type of the source;
 - `MisalignedElement`, `RefTilted` and `CompositeLine` answer through what they
   hold (`_first_undrawable` descends them);
 - every other object draws nothing (this method). The BPM's noise draws in
@@ -489,12 +486,7 @@ function _first_undrawable(elems::Tuple, ::Type{B}) where {B}
 end
 _first_undrawable(op::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} = _first_undrawable(op.inner, B)
 _first_undrawable(op::CompositeLine, ::Type{B}) where {B} = _first_undrawable(op.ops, B)
-# The wrapper can draw even if its inner element does not. Test it
-# before descending, also covering a nested composite with no own draw.
-function _first_undrawable(w::TurnModulated, ::Type{B}) where {B}
-    found = _undrawable_leaf(w,B)
-    return found === nothing ? _first_undrawable(w.inner,B) : found
-end
+_first_undrawable(w::TurnModulated, ::Type{B}) where {B} = _first_undrawable(w.inner,B)
 _first_undrawable(op, ::Type{B}) where {B} = _undrawable_leaf(op,B)
 function _undrawable_leaf(op, ::Type{B}) where {B}
 	T = _counter_draw_type(op, B)
@@ -509,8 +501,7 @@ The draw preflight (plan step 9 part (c), the owner's answer 4 of 2026-12-09):
 refuse, by name and before the first element of the first turn is tracked, a
 line holding an element that draws from the counter RNG in a type it cannot
 draw (`_counter_draw_type` outside `_COUNTER_RNG_FLOAT_TYPES`: a BigFloat or
-Float16 beam through the radiation element's excitation or a white- or
-pink-noise turn rule). Called by the bare `track!` routes and by both task
+Float16 beam through the radiation element's excitation). Called by the bare `track!` routes and by both task
 kinds' compile-time beam check (`_checked_beam_eltype`,
 `_check_strong_strong_beam_eltype`), which runs at every `execute!` and every
 recompile before the artifact is prepared, an action runs or a turn tracks.

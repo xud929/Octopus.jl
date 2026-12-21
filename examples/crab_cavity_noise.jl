@@ -8,23 +8,12 @@ PURPOSE. A crab cavity's RF phase jitter displaces the bunch at the IP turn by
 turn and its amplitude jitter modulates the crabbing tilt; against the strong
 beam's beam-beam force both drive transverse emittance growth and cost
 luminosity. This example is the production-shaped precedent for declaring that
-noise with the turn-modulation rules (`WhiteNoise`, `PinkNoise`, `TurnTable`;
-docs/design/turn_modulation.md; and `SpectralNoise`, a target spectrum over a
-chosen band resolved into a `TurnTable` when the line compiles;
-docs/design/spectral_turn_table.md) and for reading back what the run
-recorded. It supports three verification questions, each answered by the
-companion scripts named at the end of this header:
+noise with turn values (WhiteNoise, PinkNoise, TurnValue and SpectralNoise).
+See docs/design/turn_values.md. The companion scripts below test three questions.
 
-1. Does the rule generate the specified noise? The run's `/turn_modulation`
-   provenance names every active slot with its kind and stream (or table
-   digest), and with `output.record_turn_modulation = true` (this file's
-   default) the artifact also holds the per-turn OFFSETS every active slot
-   produced, read back through the same public reader; this script prints
-   their realised rms against the requested rms per slot, read from the
-   record rather than by replaying the rule. The spectrum is measured by
-   validation/turn_modulation_spectra.jl (the shipped rules) and
-   validation/crab_cavity_noise_response.jl part `noise` (the shipped rules
-   and, item `spectral`, a spectral table's periodogram against its target).
+1. Does the source generate the specified noise? This script reads each
+   source's realised rms from the artifact. See validation/turn_modulation_spectra.jl
+   and validation/crab_cavity_noise_response.jl for the spectrum checks.
 2. What is the beam-beam response? The weak beam's rms emittances and the
    luminosity are in the artifact per turn; the response to the noise is
    their growth against the noise-free run, with and without the beam-beam
@@ -43,7 +32,7 @@ STRUCTURE (the weak-strong example's pattern, one block added):
    its species and energy as one `ReferenceParticle`, and the weak `Beam`
    from the IP point and the reference.
 3. Build the element specs in tracking order; the two crab cavities carry
-   `phase_noise` and `strength_noise` rules built from `crab_noise`.
+   phase offsets and shared relative strength changes built from `crab_noise`.
 4. Build `TrackingTask(line)`, `execute!` it inside an execution audit, and
    read back the receipt, the provenance and the physics columns.
 
@@ -63,49 +52,21 @@ INPUTS. `input.crab_noise`:
     amplitudes       :fixed | :rayleigh, the spectral rule's bin amplitudes
                      (read by :spectral only)
 
-For each harmonic i with a nonzero weight, `phase_noise[i]` is the rule with
-sigma = phase_rms * scale (rad, added to the phase) and `strength_noise[i]`
-the rule with sigma = strength_rel_rms * scale, the relative rms ITSELF: a
-realised strength value d is ONE dimensionless factor per turn scaling both
-planes' strengths of its harmonic, strengthX[i] (1 + d) and strengthY[i]
-(1 + d) (`?ThinCrabCavitySpec`; one voltage driver per cavity, owner decision,
-relative since 2026-10-15). With the vertical strength zero here the vertical
-kick stays exactly zero, so amplitude noise excites no vertical emittance
-growth without beam-beam. Harmonics with zero weight stay inactive
-(`nothing`). `:table` hands a synthetic Gaussian white record of the stated
-rms (rad on a phase slot, relative factors on a strength slot) to
-`TurnTable(offsets; name = "<cavity>_<slot>_synthetic_white")`, one
-`Random.Xoshiro` substream per slot derived from `table_seed`; a MEASURED LLRF
-record (phase in rad, strength as relative factors, one entry per turn) would
-be passed the same way, and the task refuses a table shorter than the run.
-`:spectral` declares each slot's noise by its spectrum instead:
-`SpectralNoise(sigma, band, spectrum; rng_id, turns = table_turns,
-amplitudes)` (docs/design/spectral_turn_table.md), a spec-level rule exactly
-parallel to `WhiteNoise` and `PinkNoise` -- the same explicit `rng_id` per
-slot, the run's global seed (`set_global_rng!`) as its seed, no `table_seed`
--- that resolves when the line compiles into a `TurnTable` of `turns` entries
-synthesised by the library's factory `spectral_turn_table` (the same function
-serves offline tables, with an explicit `seed`): `spectrum` a preset
-(`:flat`, `:pink`) or a `"label" => S` pair, `S(f) >= 0` the one-sided power
-spectral density SHAPE whose square root is the bin amplitude (`f -> 1/f` as
-an amplitude would be brown, 1/f^2, not pink); `band = (lb, ub)` in cycles
-per turn with `0 < lb < ub <= 1/2` (the DC bin is never in it); the rms over
-the band `sigma` by an analytic normalisation (no sample statistic); the bin
-phases from the counter RNG keyed on `(seed, rng_id, slot, bin)`, the slot
-index included so that one `rng_id` per cavity would still give independent
-tables per slot, as for the white and pink rules; and `amplitudes`
-either `:fixed` (this file's default: every bin at its target amplitude, so
-the rms over one period of the table and the periodogram per bin are exact up
-to rounding) or `:rayleigh` (a stationary Gaussian process: the bin
-amplitudes are Rayleigh-distributed about the target, `sigma` is the EXPECTED
-rms and the bin powers scatter exponentially about the target spectrum,
-matching it statistically). The resolved table is named canonically,
-`spectral(<label>; sigma=.., band=.., turns=.., seed=.., rng_id=.., slot=..,
-amplitudes=..)`, so the provenance carries the physics that made it beside
-its digest, and it is a
-`TurnTable` like any other: the same window check, digest and recorder apply,
-and the task refuses one shorter than the run.
-`:none` leaves every entry inactive, which is the weak-strong example's case.
+For each active harmonic i, a source on lane i adds a phase offset in
+radians. Another source on lane N + i provides the dimensionless relative
+voltage error d, scaling both strengths by 1 + d. With zero vertical
+strength the vertical kick stays zero. Each source gets its own explicit
+stream id, 10 + lane upstream or 20 + lane downstream. Zero-weight
+harmonics remain static. The table case uses one Xoshiro substream per
+source, seeded in phase then amplitude order. Replace the Gaussian samples
+with a measured series to play that series back.
+
+For `:spectral` choose a preset or a `"label" => S` pair. S(f) is the
+nonnegative, one-sided power spectral density shape over 0 < lb < ub <= 1/2.
+The seed, stream id, lane and bin key each random phase. Fixed amplitudes
+give the requested rms over one whole period. Rayleigh amplitudes give
+the expected rms. Both tabulated cases require at least one row per turn.
+`:none` leaves both cavities static.
 `case_name` derives from the rule and the scale (`crab_noise_white_x1`; a
 spectral case adds its spectrum's label, `crab_noise_spectral_pink_x1`), so
 sweeps never collide on output paths.
@@ -113,30 +74,13 @@ sweeps never collide on output paths.
 OUTPUTS. ONE run artifact under `result/<seed>/<case_name>.h5`
 (docs/design/run_artifact.md): `/luminosity/strong_beam_1`,
 `/moments/weak_beam`, the `/execution` ledger and, for a modulated run,
-`/turn_modulation/<ledger row>` -- with, since `output.record_turn_modulation`
-is `true` here, the `series` dataset per modulated element: one row per turn,
-one Float64 column per active slot, the OFFSET the rule produced (radians on
-a phase slot; the dimensionless relative factor d on a strength slot, the
-realised strengths being S (1 + d)), the same evaluation the element used
-(docs/design/turn_modulation_record.md; 8 bytes per active slot per turn,
-which is why the library's default is off). Read with one handle, `out =
-TaskOutput(path)`: `read(out, :luminosity; name = "strong_beam_1")`,
-`read(out, :moments; name = "weak_beam")`, `read(out, :execution)`,
-`read(out, :turn_modulation)` (also `turn_modulation_provenance(path)`; each
-slot entry's `series` is the recorded column, `nothing` when a run did not
-record, and `nominal` the slot's nominal parameters).
-After the run this script prints the execution policy, the `:turn_modulation`
-execution receipt (`execution_receipts` of the audit), the provenance per
-element and slot, one table of the recorded series per element and active
-slot (label, rule kind, nominal, series length, realised rms against the
-requested rms and their ratio: for a white rule 1 within the sampling band
-+-1/sqrt(2 turns), one sigma; for a pink rule printed without a pin, since
-the band-limited sum's finite-run rms wanders with its slow generators; for
-a spectral table with fixed amplitudes 1 exactly up to rounding when the run
-covers the table's whole period, `turns = table_turns`, the normalisation
-being analytic, and without a pin over a partial period or with Rayleigh
-amplitudes, where `sigma` is the expected rms), the luminosity mean and the
-weak beam's first and last recorded rms emittances.
+`/turn_values/<ledger row>`. With `output.record_turn_values=true`,
+`only(read(TaskOutput(path), :turn_values))` returns two matrices with a
+row per turn. Each column of `values` holds a source output, with the
+shared amplitude factor recorded once. The columns of `fields` hold the
+corresponding physical phases and strengths. The labels and provenance
+are available even with recording off, when both matrices are `nothing`.
+The script prints the source rms values and the measured beam response.
 Only the receipt, the provenance and the series are authoritative at the
 suite-sized default of 2 turns (the series' rms then sits anywhere in a wide
 band, and the printout says how wide); the emittance growth is a measurement
@@ -309,15 +253,9 @@ input = (
         capacity = 1024,
         moment_start = 0,
         moment_step = 1,
-        # Record the per-turn offsets the noise rules produce as the `series`
-        # dataset beside each cavity's provenance (`?RunArtifact`,
-        # docs/design/turn_modulation_record.md). ON here, as the precedent
-        # for reading the realised noise back from the record instead of
-        # replaying the rule (owner decision 2026-10-15); the library's
-        # default is off because the file grows by 8 bytes per active slot
-        # per turn (64 MB per million turns for this case's eight slots).
-        # Recording changes nothing in the tracking.
-        record_turn_modulation = true,
+        # The default in RunArtifact is off. This example saves both
+        # source and field columns, 8 bytes per column per turn.
+        record_turn_values = true,
     ),
 )
 
@@ -451,23 +389,7 @@ cckick = tan(opt.crossing_angle) / sqrt(wb.beta_x * opt.crab_beta_x)
 cc_strength_x = cckick .* input.crab_cavity.harmonic_weights
 
 # ---------------------------------------------------------------------------
-# The noise rules. One builder serves both cavities; the slot a rule lands in
-# is the crab cavity's (`phase_noise[i]` for harmonic i, `strength_noise[i]`),
-# and the `TurnModulated` wrap that `compile_runtime` builds applies the
-# realised offsets once per turn on the host (`?ThinCrabCavitySpec`).
-#
-# The stream ids are EXPLICIT: `rng_id = 0` (the default) takes the next id
-# from a process-global counter, so the id a slot gets would depend on what
-# else the session built first and would differ between this file, the
-# harness and a REPL -- the provenance record (`rng_id` per slot) would then
-# not be comparable across runs. Fixed ids keep the record identical from run
-# to run and make an id readable as a slot: tccb uses 10 + slot, tcca 20 +
-# slot, slot = i for `phase_noise[i]` and N + i for `strength_noise[i]`; the
-# beam claims 1 and the radiation element 2. The two cavities' ranges are
-# disjoint because two elements sharing one id draw IDENTICAL offsets (the
-# task constructor warns about that); within one cavity the slot is part of
-# the counter-RNG key, so one id per cavity would already be independent per
-# slot -- the per-slot ids are for the record, not for independence.
+# The explicit lane and stream preserve the original counter sequence.
 # ---------------------------------------------------------------------------
 cn = input.crab_noise
 cn.rule in (:white, :pink, :table, :spectral, :none) || error(
@@ -482,53 +404,22 @@ strength_sigma_rel = cn.rule === :none ? 0.0 : cn.strength_rel_rms * cn.scale
 # tcca strengths), so the record is reproducible and the slots independent.
 # Built for :table only: no other rule reads the generator.
 table_master = cn.rule === :table ? Random.Xoshiro(cn.table_seed) : nothing
-function noise_rule(sigma, rng_id, label)
-    cn.rule === :white && return WhiteNoise(sigma; rng_id = rng_id)
-    cn.rule === :pink && return PinkNoise(sigma; rng_id = rng_id, octaves = cn.pink_octaves)
-    # The spectral rule, parallel to the two above: the same explicit
-    # `rng_id`, the run's global seed; it resolves when the line compiles into
-    # a Float64 `TurnTable` of `table_turns` entries synthesised from the
-    # target spectrum over the band, rms `sigma` by the analytic
-    # normalisation (no sample statistic), the bin phases keyed on (seed,
-    # rng_id, slot, bin). The resolved table's canonical name,
-    # `spectral(<label>; sigma=.., band=.., turns=.., seed=.., rng_id=..,
-    # slot=.., amplitudes=..)`,
-    # goes into the provenance beside its digest, so the record carries the
-    # physics that made it (D7 of the design note); `label` names the
-    # synthetic white table and is not used here.
+function noise_rule(sigma, base, lane, name)
+    rng_id = base + lane
+    cn.rule === :white && return WhiteNoise(sigma; rng_id, lane, name)
+    cn.rule === :pink && return PinkNoise(sigma; rng_id, lane, name, octaves=cn.pink_octaves)
     cn.rule === :spectral && return SpectralNoise(sigma, cn.band, cn.spectrum;
-                                                  rng_id = rng_id, turns = cn.table_turns,
-                                                  amplitudes = cn.amplitudes)
-    # Synthetic Gaussian white record of rms `sigma`, Float64 like the line
-    # (a table of another element type is refused at compile, not promoted).
+        rng_id, lane, name, turns=cn.table_turns, amplitudes=cn.amplitudes)
     offsets = sigma .* randn(Random.Xoshiro(rand(table_master, UInt64)), cn.table_turns)
-    return TurnTable(offsets; name = label)
+    return TurnValue(offsets; name)
 end
-function crab_noise_rules(cavity::String, id_base::Int)
-    cn.rule === :none && return (phase_noise = (), strength_noise = ())
-    active = i -> !iszero(input.crab_cavity.harmonic_weights[i])
-    phase = ntuple(N_harmonics) do i
-        active(i) || return nothing
-        noise_rule(phase_sigma, id_base + i,
-                   "$(cavity)_phase_noise[$(i)]_synthetic_white")
-    end
-    # The strength rule's realised value d is ONE dimensionless relative
-    # factor per turn scaling BOTH `strengthX[i]` and `strengthY[i]` to
-    # S (1 + d) (`?ThinCrabCavitySpec`, docs/design/turn_modulation_record.md
-    # section 5): one voltage driver excites a cavity's horizontal and vertical
-    # kick, so one relative amplitude error scales both and a second driver is
-    # a second cavity (owner decision, relative since 2026-10-15). The rule's
-    # sigma is therefore the relative rms itself, no |strengthX[i]| factor;
-    # with the vertical strength zero here the vertical kick stays exactly
-    # zero, so amplitude noise excites no vertical emittance growth without
-    # beam-beam.
-    strength = ntuple(N_harmonics) do i
-        active(i) || return nothing
-        noise_rule(strength_sigma_rel,
-                   id_base + N_harmonics + i,
-                   "$(cavity)_strength_noise[$(i)]_synthetic_white")
-    end
-    return (phase_noise = phase, strength_noise = strength)
+function crab_noise_rules(cavity, base)
+    active(i) = cn.rule !== :none && !iszero(input.crab_cavity.harmonic_weights[i])
+    phase = ntuple(i -> active(i) ?
+        noise_rule(phase_sigma, base, i, "$(cavity).phase[$i]") : nothing, N_harmonics)
+    strength = ntuple(i -> active(i) ?
+        noise_rule(strength_sigma_rel, base, N_harmonics + i, "$(cavity).strength[$i]") : nothing, N_harmonics)
+    return (; phase, strength)
 end
 tccb_noise = crab_noise_rules("tccb", 10)
 tcca_noise = crab_noise_rules("tcca", 20)
@@ -560,25 +451,17 @@ tccb2ip_inv = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(tccb2ip))))
 ip2tcca = Linear6DSpec{Float64}(ip_point, crab_point; dmu = (pi / 2.0, 0.0, 0.0))
 ip2tcca_inv = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(ip2tcca))))
 
-# The proton crab cavities, upstream (tccb) and downstream (tcca) of the IP,
-# each with its own noise rules. The nominal strengths and phases are the
-# weak-strong example's; a rule's realised value per turn is added to the
-# phase or scales the strengths (S (1 + d)) and never changes the nominal
-# value stored here.
-tccb = ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
-    strengthX = cc_strength_x,
-    strengthY = input.crab_cavity.strength_y,
-    phase = input.crab_cavity.phase,
-    phase_noise = tccb_noise.phase_noise,
-    strength_noise = tccb_noise.strength_noise,
-)
-tcca = ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
-    strengthX = cc_strength_x,
-    strengthY = input.crab_cavity.strength_y,
-    phase = input.crab_cavity.phase,
-    phase_noise = tcca_noise.phase_noise,
-    strength_noise = tcca_noise.strength_noise,
-)
+# Reuse each harmonic's relative voltage error in both transverse planes.
+function crab_cavity(name, noise)
+    shifted(x, d) = d === nothing ? x : x + d
+    scaled(x, d) = d === nothing ? x : x * (1 + d)
+    return ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
+        name, phase=map(shifted, input.crab_cavity.phase, noise.phase),
+        strengthX=map(scaled, cc_strength_x, noise.strength),
+        strengthY=map(scaled, input.crab_cavity.strength_y, noise.strength))
+end
+tccb = crab_cavity("tccb", tccb_noise)
+tcca = crab_cavity("tcca", tcca_noise)
 
 one_turn = Linear6DSpec{Float64}(ip_point, ip_point;
     dmu = (2pi * opt.tune[1], 2pi * opt.tune[2], 2pi * opt.tune[3]))
@@ -673,9 +556,9 @@ line_specs = (
 task = TrackingTask(line_specs;
     policy = policy,
     artifact = RunArtifact(artifact_path; capacity = input.output.capacity,
-                           record_turn_modulation = input.output.record_turn_modulation))
+                           record_turn_values = input.output.record_turn_values))
 # The execution audit collects the receipts the run's consumers emit; the
-# `:turn_modulation` receipt is how a run states which rules it actually
+# `:turn_values` receipt is how a run states which rules it actually
 # realised (`?with_execution_audit`, `?execution_receipts`). A bare `track!`
 # would realise none of them -- only a task's `execute!` does.
 audit = with_execution_audit() do
@@ -713,55 +596,31 @@ else
     println("n_macro = ", n_macro)
     println("artifact = ", artifact_path)
     println("  /luminosity/strong_beam_1, /moments/weak_beam, /execution",
-            cn.rule === :none ? "" : ", /turn_modulation")
+            cn.rule === :none ? "" : ", /turn_values")
 
-    # The receipt: one per `execute!` whose line held a modulated element, with
-    # the elements and active slots it realised and the window it resolved (the
-    # planned turns of this call, not the turns completed). Absent for a run
-    # without a modulated element, and that absence is said out loud.
-    tm_receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-    if isempty(tm_receipts)
-        println("turn_modulation receipt = none recorded (the line has no modulated " *
-                "element; crab_noise.rule = ", cn.rule, ")")
-    end
-    # The receipt and the provenance list the modulated elements in LINE ORDER
-    # and name only the element type, so the two cavities read alike. This
-    # script owns the line (tccb before tcca) and labels the entries by that
-    # order; the labels are the script's, not something the record stores.
-    modulated_cavities = ("tccb", "tcca")
-    cavity_name(k) = k <= length(modulated_cavities) ? modulated_cavities[k] : "element $(k)"
-    cavity_label(k) = k <= length(modulated_cavities) ?
-        "element $(k) = $(cavity_name(k))" : cavity_name(k)
+    # Read the placement, physical field and source labels from the run.
+    tm_receipts = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
+    isempty(tm_receipts) && println("turn_values receipt = none recorded (no active source)")
     for r in tm_receipts
-        println("turn_modulation receipt: first_turn = ", r.values.first_turn,
+        println("turn_values receipt: first_turn = ", r.values.first_turn,
                 ", turns = ", r.values.turns, ", backend = ", r.backend)
-        for (k, e) in enumerate(r.values.elements)
-            println("  [", cavity_label(k), "] ", e.element, " (beam ", e.beam, "): ",
-                    join(("$(s.slot) $(s.kind)" for s in e.slots), ", "))
+        for p in r.values.placements
+            println("  beam ", p.beam, ", index ", p.index, ", ", p.name, ".", p.field)
         end
     end
-
-    # The provenance the artifact recorded, per execution and element: the stream
-    # id of a white or pink slot, the digest, name and length of a table slot.
-    provenance = turn_modulation_provenance(artifact_path)
+    provenance = turn_value_provenance(artifact_path)
     for entry in provenance
-        println("turn_modulation provenance, /execution row ", entry.execution, ":")
-        for (k, e) in enumerate(entry.elements)
-            println("  [", cavity_label(k), "] ", e.element, " (beam ", e.beam, ")")
-            for s in e.slots
-                if s.kind === :table
-                    println("    ", s.slot, ": table digest = 0x", string(s.digest; base = 16, pad = 16),
-                            ", name = ", repr(s.name), ", length = ", s.length)
-                else
-                    println("    ", s.slot, ": ", s.kind, ", rng_id = ", Int(s.rng_id))
-                end
-            end
+        println("turn_values provenance, /execution row ", entry.execution)
+        for s in entry.sources
+            key = s.kind === :table ? "sha256 = $(s.sha256)" :
+                "rng_id = $(s.rng_id), lane = $(only(s.lanes))"
+            println("  ", s.name, " ", s.kind, " ", key)
         end
     end
 
     # The recorded series: what the rules GENERATED, turn by turn, read back
-    # from the artifact (`output.record_turn_modulation = true`) through the
-    # same reader -- entry i of a slot's `series` is the offset applied on
+    # from the artifact (`output.record_turn_values = true`) through the
+    # same reader. Row i of `values` is the set of offsets applied on
     # absolute turn first_turn + i - 1, the very value the element used (one
     # evaluation shared with the realised element; nothing is replayed here).
     # Per element and active slot: the realised rms of the series against the
@@ -786,21 +645,16 @@ else
     # and one realisation's rms scatters about it. The verdict on the
     # spectrum itself (the periodogram of the recorded series against the
     # target) is the validation's item `spectral`.
-    if input.output.record_turn_modulation
+    if input.output.record_turn_values
         one_sigma = 1 / sqrt(2 * turns)
         fmt(x) = string(round(x; sigdigits = 6))
-        nominal_text(nom) = nom === nothing ? "n/a" :
-            join(("$(name)=$(fmt(getfield(nom, name)))" for name in propertynames(nom)), " ")
-        # A spectral table reads back as kind :table (it IS one), so the rule
-        # switch decides its row, and the series length says whether the run
-        # covered the table's whole period.
         band_text(kind, n) = kind === :pink ? "no pin (band-limited sum)" :
             cn.rule === :spectral ?
                 (cn.amplitudes !== :fixed ? "no pin (Rayleigh amplitudes: sigma is the expected rms)" :
                  n == cn.table_turns ? "1 exactly up to rounding (analytic normalisation over the whole period)" :
                                        "no pin (partial period: $(n) of $(cn.table_turns) table turns)") :
                 "1 +- $(fmt(one_sigma)) (1 sigma)"
-        println("turn_modulation series: recorded offsets read from the artifact, realised rms against the requested rms")
+        println("turn_values series: recorded offsets read from the artifact, realised rms against the requested rms")
         if cn.rule === :spectral && cn.amplitudes !== :fixed
             println("  spectral table rows (", cn.amplitudes, " amplitudes): no pin; sigma is the EXPECTED rms of the ",
                     "stationary Gaussian process and one realisation's rms scatters about it")
@@ -813,22 +667,16 @@ else
                     " (one sigma, 1/sqrt(2 turns) at ", turns, " turns); pink rows: no pin, ",
                     "the band-limited sum's finite-run rms wanders with its slow generators")
         end
-        println("  ", rpad("element slot", 26), rpad("kind", 7), rpad("nominal", 50),
-                lpad("length", 7), lpad("realised rms", 14), lpad("requested rms", 14),
-                lpad("ratio", 9), "  expected")
-        # One row per active slot of every recorded execution; counted first,
-        # since a counter bumped inside a top-level `for` would be a new local.
-        n_rows = sum(length(e.slots) for entry in provenance for e in entry.elements; init = 0)
-        for entry in provenance, (k, e) in enumerate(entry.elements), s in e.slots
-            s.series === nothing && error(
-                "output.record_turn_modulation = true, but $(cavity_label(k)) $(s.slot) " *
-                "recorded no series in /execution row $(entry.execution)")
-            requested = startswith(s.slot, "phase_noise") ? phase_sigma : strength_sigma_rel
-            realised = sqrt(sum(abs2, s.series) / length(s.series))
-            println("  ", rpad("$(cavity_name(k)) $(s.slot)", 26), rpad(string(s.kind), 7),
-                    rpad(nominal_text(s.nominal), 50), lpad(string(length(s.series)), 7),
-                    lpad(fmt(realised), 14), lpad(fmt(requested), 14),
-                    lpad(fmt(realised / requested), 9), "  ", band_text(s.kind, length(s.series)))
+        n_rows = sum(length(entry.sources) for entry in provenance; init = 0)
+        for entry in provenance, (j, source) in enumerate(entry.sources)
+            entry.values === nothing && error("Missing source outputs in /execution row $(entry.execution)")
+            series = view(entry.values, :, j)
+            requested = occursin(".phase[", source.name) ? phase_sigma : strength_sigma_rel
+            realised = sqrt(sum(abs2, series) / length(series))
+            ratio = iszero(requested) ? "undefined" : fmt(realised / requested)
+            println("  ", source.name, " ", source.kind, " length = ", length(series),
+                    " realised rms = ", fmt(realised), " requested rms = ", fmt(requested),
+                    " ratio = ", ratio, " ", band_text(source.kind, length(series)))
         end
         n_rows == 0 && println("  (no modulated element in the line: nothing recorded; crab_noise.rule = ", cn.rule, ")")
     end

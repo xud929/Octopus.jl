@@ -1,0 +1,33 @@
+Precompiling packages...
+  35695.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+┌ Warning: multiple turn-modulation rules on distinct elements share an rng_id: slots of the same index draw identical values on every element holding it (fully correlated noise; different slot indices, and spectral tables of different lengths, stay independent). Give each element's rules their own rng_id.
+│   rng_ids =
+│    1-element Vector{UInt64}:
+│     0x00000000008b2cea
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:696
+missing id accepted WhiteNoise{Float64}
+zero id accepted PinkNoise{Float64}
+complex compile TurnModulated{ThinCrabCavity{1, Symplectic6DMap, ComplexF64}, Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float64}}, Tuple{Nothing}}, Nothing}
+complex refresh MethodError: no method matching octopus_normal(::UInt64, ::UInt8, ::Int64, ::UInt64, ::Int64, ::Int64, ::Type{ComplexF64})
+The function `octopus_normal` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  octopus_normal(::Any, ::Any, ::Any, ::Any, ::Any, ::Any)
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:606
+  octopus_normal(::Any, ::Any, ::Any, ::Any, ::Any, ::Any, !Matched::Type{T}) where T<:AbstractFloat
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:599
+
+distinct cells accepted TrackingTask
+33 harmonics ArgumentError: a turn-modulation container declares 66 slots, more than the pink stride 64: PinkNoise generators are keyed by component offsets of 64 per generator, so a PinkNoise on one slot would share its counter-RNG stream with another rule's slot 64 further on under the same rng_id (identical draws). Keep a crab cavity carrying a PinkNoise to at most 32 harmonics, or use WhiteNoise and TurnTable rules only
+recording MethodError: no method matching RunArtifact(::String; record_turn_values::Bool)
+This method does not support all of the given keyword arguments (and may not support any).
+
+Closest candidates are:
+  RunArtifact(::String, !Matched::Bool, !Matched::Int64, !Matched::Bool, !Matched::Symbol, !Matched::Bool, !Matched::Union{Nothing, HDF5.File}, !Matched::Union{Nothing, HDF5.File}, !Matched::Vector{Octopus.TurnModulationRecorder}, !Matched::Dict{String, Vector{Int64}}, !Matched::Dict{String, Vector{Float64}}, !Matched::Dict{String, NamedTuple}, !Matched::Vector{Any}, !Matched::Int64, !Matched::UInt64, !Matched::Bool, !Matched::Int64, !Matched::Set{String}, !Matched::Union{Nothing, String}, !Matched::Bool, !Matched::Symbol, !Matched::Int64, !Matched::Bool, !Matched::Vector{Octopus.PendingProbeBind}) got unsupported keyword argument "record_turn_values"
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:383
+  RunArtifact(::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any, !Matched::Any) got unsupported keyword argument "record_turn_values"
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:383
+  RunArtifact(::AbstractString; append, capacity, record_turn_modulation, storage, machine_snapshot) got unsupported keyword argument "record_turn_values"
+   @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:464
+  ...

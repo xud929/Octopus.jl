@@ -994,9 +994,6 @@ const ALLOWED_PHYSICS_KEYWORDS = Set{Symbol}([
     # A task-managed experimental reset for repeated fixed-input noise trials.
     :phase_space_reset,
     :noise_response,
-    # An element kind that declares turn-by-turn modulation rule parameters;
-    # see src/elements/turn_modulated.jl.
-    :turn_modulation,
     # A composite of other elements. One word rather than mislabelling a line
     # as something it is not; the vocabulary is controlled precisely so that
     # additions are deliberate.
@@ -1442,18 +1439,6 @@ _stored_kernel_remedy(::Val, octor::AbstractString) =
 """Numerical algorithm used to propagate phase-space coordinates."""
 abstract type AbstractTrackingMethod <: AbstractOctopusObject end
 
-"""
-    AbstractTurnRule
-
-The root of every per-slot turn-modulation rule (`WhiteNoise`, `PinkNoise`,
-`TurnTable`, `SpectralNoise`). A concrete rule defines `_turn_offset` (its value on one turn,
-which the element's `_realize` adds to a phase or scales a strength by as
-`S (1 + d)`) and `_rule_kind` (its provenance kind label). The rule catalogue is
-DERIVED from the concrete subtypes of this root (`_turn_rule_names`, the crab
-cavity's `_is_turn_rule`, the generic `_push_rule_slot!`, the suite's catalogue
-tripwire), never hand-copied into a case list.
-"""
-abstract type AbstractTurnRule end
 
 """Numerical execution decisions such as slicing, threading, GPU, or MPI."""
 abstract type AbstractExecutionPolicy <: AbstractOctopusObject end
@@ -2104,14 +2089,7 @@ function _omit_example_key(schema, key::Symbol, value)
     meta isa ParamMeta || return false
     meta.required && return false
     value === nothing && return true
-    # A non-empty tuple of `nothing`s against an empty-tuple default is the
-    # per-slot spelling of inactive -- what a per-harmonic constructor stores
-    # when the keyword was omitted (the crab cavity's `phase_noise`:
-    # `_rule_tuple` coerces `()` to `N` times `nothing`). Rendering it beside
-    # the `default=()` the parameter lines print showed two spellings of
-    # inactive for one kind and advertised an unset keyword as a deliberate
-    # value (2026-10-13 neighbour audit, U6-4). Only against the `()` default:
-    # a tuple of `nothing`s against a numeric default is a real choice.
+    # An empty default and an all-inactive materialised tuple print alike.
     value isa Tuple && !isempty(value) && meta.default === () &&
         all(x -> x === nothing, value) && return true
     meta.default === nothing && return false
@@ -2433,6 +2411,7 @@ const _REMOVED_IN_API_CLEANUP = "removed in the API cleanup (owner decision 6, 2
 # The same stamp for a spelling the hygiene batch removed (plan step 4, under
 # decision 6's rule and the owner's decisions of 2026-12-05).
 const _REMOVED_IN_HYGIENE_BATCH = "removed in the hygiene batch (owner decisions of 2026-12-05)"
+const _REMOVED_IN_TURN_VALUES = "removed in the turn-value migration"
 # The same stamp for an option spelling the `green_cache` switch removed (plan
 # step 5, owner decision 19 of 2026-12-05, under decision 6's rule).
 const _REMOVED_WITH_GREEN_CACHE_SWITCH = "removed with the green_cache switch (owner decision 19, 2026-12-05)"
@@ -2534,9 +2513,9 @@ removal stamps. `nothing_only = true` registers the removed stored value
 """
 function _register_removed_stored_key!(kind::Symbol, key::Symbol, replacement::AbstractString;
                                        stamp::AbstractString=_REMOVED_IN_API_CLEANUP, nothing_only::Bool=false)
-    stamp in (_REMOVED_IN_API_CLEANUP, _REMOVED_IN_HYGIENE_BATCH) || throw(ArgumentError(
+    stamp in (_REMOVED_IN_API_CLEANUP, _REMOVED_IN_HYGIENE_BATCH, _REMOVED_IN_TURN_VALUES) || throw(ArgumentError(
         "_register_removed_stored_key!: the stamp $(repr(stamp)) is not a removal stamp " *
-        "(_REMOVED_IN_API_CLEANUP or _REMOVED_IN_HYGIENE_BATCH)"))
+        "(see the removal stamps in Knowledge.jl)"))
     rows = get!(() -> _RemovedStoredRow[], _REMOVED_STORED_KEYS, kind)
     any(r -> r.key === key, rows) && throw(ArgumentError(
         "_register_removed_stored_key!: the row $(repr(kind)) => $(repr(key)) is registered already"))
@@ -3421,12 +3400,7 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     # untouched when the spec asks for nothing, so an ordinary element compiles
     # to exactly the runtime object it always did.
     #
-    # Turn-by-turn modulation wraps INNERMOST (`docs/design/turn_modulation.md`,
-    # section 4.2): the modulated quantity is the element's OWN parameter (a
-    # crab cavity's RF phase or strength), while the other two wraps act on the
-    # frame around the element, so the realised element must sit inside the
-    # frame transforms. `_turn_modulation_wrap` (`src/elements/turn_modulated.jl`)
-    # is the identity for every kind that declares no rule parameters.
+    # The task binds the live host cell inside the static frame transforms.
     nominal = if request !== nothing && request.dynamic && _TURN_BUILD[] !== nothing
         Base.ScopedValues.with(_TURN_NOMINAL_COMPILE => true) do
             T(resolved, method_object)
@@ -3434,8 +3408,7 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     else
         T(resolved, method_object)
     end
-    element = _turn_modulation_wrap(resolved, nominal)
-    request === nothing || (element = _bind_turn_request(spec, request, element))
+    element = request === nothing ? nominal : _bind_turn_request(spec, request, nominal)
     return _ref_tilt_wrap(resolved, _misalignment_wrap(resolved, element))
 end
 

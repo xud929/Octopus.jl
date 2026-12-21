@@ -1,4 +1,4 @@
-export RunArtifact, TaskOutput, turn_modulation_provenance, run_artifact_option_schema,
+export RunArtifact, TaskOutput, turn_value_provenance, run_artifact_option_schema,
        save_run_artifact
 
 # ---------------------------------------------------------------------------
@@ -8,57 +8,18 @@ export RunArtifact, TaskOutput, turn_modulation_provenance, run_artifact_option_
 # execution ledger, the luminosity channels (strong-strong per collision,
 # weak-strong per strong beam, INDEPENDENT turn axes), the /losses writer,
 # the probe row-matrix machinery the named observer views bind through
-# (/moments|snapshot|bpm/<name>), and the TaskOutput reader. The standalone
-# per-observer writers retired behind it (step 4). Since 2026-10-15 it also
-# carries the turn-modulation series recorder (`TurnModulationRecorder`, the
-# `record_turn_modulation` option; docs/design/turn_modulation_record.md).
+# (/moments|snapshot|bpm/<name>), the turn-value recorder and TaskOutput.
 # ---------------------------------------------------------------------------
-
-# The recorder needs its artifact for the ledger stamp at every series flush
-# (2026-10-16 neighbour audit, U5-1), and the artifact holds its recorders:
-# the abstract root breaks the definition cycle.
 abstract type AbstractRunArtifact end
 
-"""
-    TurnModulationRecorder
-
-The run artifact's sink for ONE beam's turn-modulation series during one
-`execute!` (docs/design/turn_modulation_record.md, D5-D8). Built by
-`prepare_run_artifact!` on rank 0 when `record_turn_modulation` is on and the
-beam's line has a modulated element; handed to the turn loop by
-`_turn_modulation_sink(art, beam)`; filled by the recording hook
-(`_update(elem, ctx, sink)`, `src/elements/turn_modulated.jl`) through
-`_record_turn_draws!`, once per modulated element per turn IN LINE ORDER, with
-the draws of the very evaluation that built the realised element; flushed by
-`_ra_flush_turn_modulation!` every `capacity` turns and at finalize, the
-batching the luminosity rows take. The loop's per-turn protocol:
-`_tm_begin_turn!` before the segments run, `_tm_end_turn!` after them, which
-checks that every element the provenance lists was met exactly once -- a
-miscount drops the turn's partial values and raises, naming the beam and the
-turn; it never writes a misaligned column -- and counts the row.
-
-`keys[k]` is element `k`'s group path under `/turn_modulation/<slot>`,
-`active[k]` the indices of its ACTIVE slots into the draws tuple, `buffers[k]`
-its pending values turn-major; `cursor` counts the elements met this turn,
-`rows` the pending turns. `file` and `capacity` are the artifact's, fixed for
-the `execute!`.
-"""
-mutable struct TurnModulationRecorder
-    const file::HDF5.File
-    const capacity::Int
-    const beam::Int
-    const keys::Vector{String}
-    const active::Vector{Vector{Int}}
-    const buffers::Vector{Vector{Float64}}
-    cursor::Int
-    rows::Int
-    # The artifact this recorder writes for, or `nothing` for a recorder built
-    # by hand (the suite's direct-API tests); the series flush stamps the
-    # ledger through it.
-    const owner::Union{Nothing,AbstractRunArtifact}
+"""Pending rows of one window on rank zero. Both series use the same cursor."""
+mutable struct TurnValueRecorder
+    const values::Matrix{Float64}
+    const fields::Matrix{Float64}
+    const turns::Int
+    pending::Int
+    written::Int
 end
-TurnModulationRecorder(file, capacity, beam, keys, active, buffers, cursor, rows) =
-    TurnModulationRecorder(file, capacity, beam, keys, active, buffers, cursor, rows, nothing)
 
 """
 A probe bound to the artifact this `execute!` and not yet committed: what
@@ -82,7 +43,7 @@ struct PendingProbeBind
 end
 
 """
-    RunArtifact(path; append=false, capacity=64, record_turn_modulation=false, storage=:file,
+    RunArtifact(path; append=false, capacity=64, record_turn_values=false, storage=:file,
                 machine_snapshot=true)
 
 The one-output-file-per-task sink (docs/design/run_artifact.md): an HDF5 file
@@ -144,42 +105,12 @@ The artifact carries every product of the run:
   (`append=true`) file whose ledger lacks any of these columns predates them
   and is refused by name rather than padded; reading such a file stays
   possible, its missing columns read as `nothing`.
-- `/turn_modulation/<slot>`: the turn-by-turn modulation provenance of the
-  `execute!` whose `/execution` ledger row is `<slot>`, written only when
-  its line had a modulated element (docs/design/turn_modulation.md, D7):
-  `element_count` and the cursor `elements_valid_through` on the slot group
-  (0 when the group is created, advanced after each element group is
-  complete, series dataset included; a slot whose cursor is behind its
-  count is PARTIAL, the artefact of a writer that stopped mid-prepare, read
-  as far as the cursor with a warning naming the slot, never rolled back,
-  and refused by name under `append=true`; 2026-10-16 owner decision); one
-  subgroup per modulated element in
-  line order with `element`, `beam` (1 for a `TrackingTask` line, 1 or 2 for
-  the strong-strong task's two lines) and `slot_count`; one subgroup per
-  ACTIVE slot below it, named by the slot label, with `index`, `kind` (a
-  rule's `_rule_kind` label, one of `_turn_rule_kinds()`: `white`, `pink`,
-  `table`; `spectral` labels the spec-level `SpectralNoise`, which resolves
-  to a table at compile and so never reaches a file), `rng_id`, `digest`,
-  `name`, `length`, `sigma` (a white, pink or spectral rule's rms in the
-  slot's unit, 0.0 for a table), `octaves` (the pink rule's, 0 otherwise;
-  both since 2026-10-21, F-66, read with those defaults from earlier files)
-  and the
-  slot's nominal parameters as `nominal_<name>` attributes (`nominal_phase`,
-  `nominal_strengthX`, `nominal_strengthY` on a crab cavity slot, the
-  harmonic's three; `nominal_phase`, `nominal_strength` on an RF cavity
-  slot; docs/design/turn_modulation_record.md, D3). With
-  `record_turn_modulation=true` each element subgroup also holds the
-  dataset `series`: `turns` rows by one `Float64` column per active slot in
-  provenance order, the OFFSETS the rules produced -- radians on a phase
-  slot, the dimensionless relative factor `d` on a strength slot, row `i`
-  being absolute turn `first_turn + i - 1` -- with the attributes `columns`,
-  `first_turn` and `turns` (D7). The subgroup name `state` under a slot
-  group is RESERVED for a future stateful rule's checkpoint (D10); nothing
-  writes it. Nothing here is ever rewritten or deleted, so a continued file
-  keeps every generation of rules it ran. Read it with
-  [`turn_modulation_provenance`](@ref) or `read(out, :turn_modulation)`: an
-  empty vector means no `execute!` recorded in the file had a modulated
-  element.
+- `/turn_values/<slot>` holds the versioned provenance of execution row
+  `<slot>` when that window had dynamic inputs. It names each source and
+  output and each physical input by beam, placement name and line index.
+  A continued file retains every window. With `record_turn_values=true`,
+  the group also holds the `values` and `fields` series described by
+  [`turn_value_provenance`](@ref). The subgroup `state` is reserved.
 
 Read it back through one handle: [`TaskOutput`](@ref).
 
@@ -243,7 +174,7 @@ record in the `:run_artifact_output` receipt (`lock_event`) and as a row of
 the table with no row in a file where none occurred), created only when one
 occurs. The lock is ADVISORY and for Octopus writers:
 HDF5 itself does not honour it, and readers never take it —
-[`TaskOutput`](@ref), [`turn_modulation_provenance`](@ref) and `MomentOutput`
+[`TaskOutput`](@ref), [`turn_value_provenance`](@ref) and `MomentOutput`
 read while a writer holds the file, see its last flushed state, and say so
 once per writer with an `@info` naming the lock's line; beside a lock whose
 writer is not live they say that and let the open's own error through
@@ -281,24 +212,15 @@ optional through the presence of an artifact and has no throughput guarantee.
 The file handle is held open for the whole `execute!`, so flushing costs no
 open/close.
 
-`record_turn_modulation=false` (default) leaves the per-turn offsets of the
-turn-modulation rules unrecorded; `true` records them, on every turn of every
-`execute!` the artifact serves, as the `series` dataset beside each modulated
-element's provenance (docs/design/turn_modulation_record.md): one row per
-turn, one column per active slot, fed by the SAME evaluation that builds the
-realised element -- the hook hands the recorder its draws; nothing is read
-back from the element and no rule is evaluated twice -- buffered `capacity`
-rows at a time and flushed through the same single-threaded writer as the
-luminosity rows, written by rank 0 under MPI (every rank realises the same
-values) and host-side on CUDA (the rules never reach the device). Off,
-nothing in the tracking changes and no `series` is written; on, nothing in
-the tracking changes either -- the coordinates, the luminosity, the moments
-and the `:turn_modulation` receipt are bitwise what they are with it off --
-and the file grows by 8 bytes per active slot per turn, which is why the
-default is off. A value that is not `true` or `false` is refused by name.
-Inactive on a line with no modulated element: there is nothing to record and
-nothing is written, as the provenance writes nothing for such an `execute!`.
-Structured metadata: [`run_artifact_option_schema`](@ref).
+Set `record_turn_values=true` to keep per-turn source outputs and realised
+physical inputs beside the provenance. The recorder copies the plan's
+own values after each complete turn and flushes them in batches of
+`capacity` rows on the host, on rank zero under MPI. Storage for each
+column is eight bytes per turn. The default is `false`. A line without
+a turn plan leaves the option inactive. These windows are immutable on
+continuation. The two datasets must end at their common cursor. The reader
+and a continuation refuse torn groups by name, even if a new window has
+no turn plan. See [`run_artifact_option_schema`](@ref).
 
 `machine_snapshot=true` (default) embeds the description of the machine the
 task records: the task's `machine` option where given (API migration stage 5,
@@ -335,9 +257,8 @@ boundary of these options, reached from both task kinds -- after its
 last refusal: `task` (the carrying task's kind), `artifact` (the path),
 `append` (the request) beside `continued` (what happened: an existing file
 was continued, or the file was created fresh), `capacity` (the batching every
-row producer and recorder uses), `record_turn_modulation` (the request)
-beside `recording` (recorders built: the switch on AND the line has a
-modulated element), `machine_snapshot` (the request) beside
+row producer and recorder uses), `record_turn_values` (the request)
+beside `recording` (whether a recorder was built), `machine_snapshot` (the request) beside
 `machine_recorded` (`:snapshot`, `:disabled`, `:none` for a task without a
 machine, `:refused` for a machine the codec refused), `machine` (the name of
 the machine the task records, `nothing` without one: the consumer of the
@@ -383,7 +304,7 @@ mutable struct RunArtifact <: AbstractRunArtifact
     path::String
     append::Bool
     capacity::Int
-    record_turn_modulation::Bool
+    record_turn_values::Bool
     # Where the rows live during the run (2026-11-03, owner decision): `:file`,
     # the HDF5 file at `path` written at every flush, or `:memory`, an HDF5
     # image in process memory (the library's core driver without a backing
@@ -407,11 +328,8 @@ mutable struct RunArtifact <: AbstractRunArtifact
     # `_path_writer_is_live`, the finalize, the reset-trials bind) and keeps
     # meaning exactly that in both storages.
     image::Union{Nothing,HDF5.File}
-    # The series recorders of the current execute!, one per beam whose line
-    # has a modulated element; empty unless `record_turn_modulation` is on,
-    # and on rank 0 only (the other ranks hold no file). Built at prepare,
-    # flushed and emptied at finalize.
-    turn_modulation_recorders::Vector{TurnModulationRecorder}
+    # Present on the writing rank during a recorded window only.
+    turn_value_recorder::Union{Nothing,TurnValueRecorder}
     pending_turns::Dict{String,Vector{Int64}}
     pending_values::Dict{String,Vector{Float64}}
     # Plan step 9 (owner decision 17), execute!-scoped on rank 0: each
@@ -462,13 +380,15 @@ mutable struct RunArtifact <: AbstractRunArtifact
 end
 
 function RunArtifact(path::AbstractString; append=false, capacity=64,
-                     record_turn_modulation=false, storage=:file, machine_snapshot=true)
-    return _run_artifact(String(path), append, capacity, record_turn_modulation, storage,
+                     record_turn_values=false, storage=:file, machine_snapshot=true,
+                     record_turn_modulation=_NOT_GIVEN)
+    _given(record_turn_modulation) && _ra_removed_recording()
+    return _run_artifact(String(path), append, capacity, record_turn_values, storage,
                          machine_snapshot)
 end
 
 """
-    RunArtifact(; storage=:memory, append=false, capacity=64, record_turn_modulation=false,
+    RunArtifact(; storage=:memory, append=false, capacity=64, record_turn_values=false,
                 machine_snapshot=true)
 
 The path-less form, in-memory storage only (`storage = :file` needs a path and
@@ -476,13 +396,17 @@ is refused by name): the artifact's label is `"<memory>"`, `append = true`
 continues the image within the process only, and `save_run_artifact(artifact,
 path)` needs its path spelled out.
 """
-function RunArtifact(; append=false, capacity=64, record_turn_modulation=false, storage=:file,
-                     machine_snapshot=true)
-    return _run_artifact(nothing, append, capacity, record_turn_modulation, storage,
+function RunArtifact(; append=false, capacity=64, record_turn_values=false, storage=:file,
+                     machine_snapshot=true, record_turn_modulation=_NOT_GIVEN)
+    _given(record_turn_modulation) && _ra_removed_recording()
+    return _run_artifact(nothing, append, capacity, record_turn_values, storage,
                          machine_snapshot)
 end
 
-function _run_artifact(path::Union{Nothing,String}, append, capacity, record_turn_modulation, storage,
+_ra_removed_recording() = throw(ArgumentError(
+    "RunArtifact: record_turn_modulation was removed. Use record_turn_values to store source outputs and physical inputs."))
+
+function _run_artifact(path::Union{Nothing,String}, append, capacity, record_turn_values, storage,
                        machine_snapshot)
     # Refused BY NAME (2026-10-16 neighbour audit, S4-6): `append=1` used to
     # die in a TypeError that named no keyword, and `capacity=true` was
@@ -492,10 +416,10 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
         "RunArtifact capacity must be an integer number of turns; got $(repr(capacity))."))
     cap = Int(capacity)
     cap >= 1 || throw(ArgumentError("RunArtifact capacity must be at least 1; got $(cap)."))
-    # Refused BY NAME, not coerced: `record_turn_modulation=1` is not a request
+    # Refused BY NAME, not coerced: `record_turn_values=1` is not a request
     # this option understands, and a truthy non-Bool read as `true` would be
     # a configuration the caller never wrote.
-    _require_bool("RunArtifact", :record_turn_modulation, record_turn_modulation)
+    _require_bool("RunArtifact", :record_turn_values, record_turn_values)
     # Refused BY NAME, as the three above (2026-11-03): `storage = "memory"` is
     # not a request this option understands, and a path-less artifact can only
     # live in memory -- there is no file to write otherwise.
@@ -514,9 +438,8 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
             "RunArtifact: the path $(repr(_RA_MEMORY_LABEL)) is reserved as the label of an " *
             "in-memory artifact constructed without a path."))
     end
-    return RunArtifact(path, Bool(append), cap, record_turn_modulation, storage, machine_snapshot,
-                       nothing, nothing,
-                       TurnModulationRecorder[],
+    return RunArtifact(path, Bool(append), cap, record_turn_values, storage, machine_snapshot,
+                       nothing, nothing, nothing,
                        Dict{String,Vector{Int64}}(), Dict{String,Vector{Float64}}(),
                        Dict{String,NamedTuple}(), Any[],
                        0, UInt64(0), false, Int64(0), Set{String}(), nothing, false, :none,
@@ -564,7 +487,7 @@ end
     run_artifact_option_schema() -> NamedTuple
 
 Public configuration options of [`RunArtifact`](@ref) -- `append`, `capacity`,
-`record_turn_modulation`, `storage` and `machine_snapshot` -- as
+`record_turn_values`, `storage` and `machine_snapshot` -- as
 `ConfigurationOptionMeta`, the
 twin of `tracking_task_option_schema()`. Checked by
 `validate_configuration_metadata()`: every key is a field of the type, every
@@ -575,24 +498,14 @@ receipt, which
 both task kinds -- records once per `execute!` after its last refusal, with
 what it RESOLVED beside each request: `append` beside `continued` (an
 existing file continued, or created fresh), `capacity` as every row-shaped
-producer and recorder batches by it, `record_turn_modulation` beside
-`recording` (recorders built: the switch on AND the line has a modulated
-element), `storage` as the mode the rows live in (`:file` or `:memory`; the
+producer and recorder batches by it, `record_turn_values` beside
+`recording` (whether a recorder was built), `storage` as the mode the rows live in (`:file` or `:memory`; the
 image a memory run keeps reaches disk only through `save_run_artifact`),
 `machine_snapshot` (the request) beside `machine_recorded` (what happened:
 `:snapshot`, the text under `/machine_snapshots` and its digest in the row;
 `:disabled`; `:none`, the task carries no machine; `:refused`, the codec
 refused it and the prepare warned), and
-the ledger row `execution`. Before the 2026-10-16 fix batch
-(neighbour audit S4-1, S4-2) `append` and `record_turn_modulation` named the
-`:strong_strong_output` receipt, unreachable from a `TrackingTask` and
-carrying the REQUEST, and `capacity` the `:observer_output` receipts, recorded
-only with a `MomentObserver` present. The effect of `record_turn_modulation`
-is the `series` dataset itself, read back through
-`turn_modulation_provenance`; the `:turn_modulation` receipt is unchanged by
-the switch (D9 of docs/design/turn_modulation_record.md). The suite derives
-the option-to-receipt pairs from this schema and checks them under both task
-kinds ("Run artifact receipts and slots: ...").
+the ledger row `execution`. Read the actual series with [`turn_value_provenance`](@ref).
 """
 run_artifact_option_schema() = (
     append=ConfigurationOptionMeta(Bool, false,
@@ -602,7 +515,7 @@ run_artifact_option_schema() = (
         "first, /losses included, by commit_run_artifact! after every refusal). A " *
         "file whose luminosity groups do not match the task's collision labels is " *
         "refused rather than silently mixed, as is an existing file that is not " *
-        "HDF5, one without the ledger, one holding a partial /turn_modulation slot " *
+        "HDF5, one without the ledger, one holding a partial /turn_values slot " *
         "and one whose /losses names other apertures; a refused continuation " *
         "leaves the file as found. Resolved at prepare: the :run_artifact_output " *
         "receipt's `continued` says whether an existing file was continued or " *
@@ -610,29 +523,21 @@ run_artifact_option_schema() = (
         category=:output, consumer=:run_artifact_output),
     capacity=ConfigurationOptionMeta(Int, 64,
         "Rows per group buffered between flushes, the ONE batching knob for every " *
-        "row-shaped producer (luminosity, moments, BPM readings, the turn-modulation " *
+        "row-shaped producer (luminosity, moments, BPM readings, the turn-value " *
         "series); snapshots write their block per fire, and phase-space reset " *
         "trial summaries and loss blocks flush per trial before restoration, so " *
         "capacity is inactive for those products. At least 1, refused by name " *
         "otherwise. Carried as applied by the :run_artifact_output receipt and by " *
         "the :observer_output receipts of the probes that batch by it.";
         category=:output, consumer=:run_artifact_output),
-    record_turn_modulation=ConfigurationOptionMeta(Bool, false,
-        "Record the turn-modulation rules' per-turn offsets as the `series` dataset " *
-        "beside each modulated element's `/turn_modulation` provenance: one row per " *
-        "turn, one Float64 column per active slot (radians on a phase slot, the " *
-        "relative factor d on a strength slot), from the same evaluation that builds " *
-        "the realised element, batched with `capacity`, written by rank 0, host-side " *
-        "on CUDA. OFF by default because it costs 8 bytes per active slot per turn " *
-        "without bound; the tracking, the luminosity, the moments and the " *
-        ":turn_modulation receipt are bitwise identical with it on and off. Inactive " *
-        "on a line with no modulated element (nothing to record, nothing written); a " *
-        "value other than true or false is refused by name. Read back with " *
-        "turn_modulation_provenance(path) or read(TaskOutput(path), :turn_modulation): " *
-        "each slot entry's `series` (nothing when the run did not record) and `nominal`, " *
-        "each element entry's `first_turn` and `turns` (the window the series covers). " *
-        "Resolved at prepare: the :run_artifact_output receipt's `recording` says " *
-        "whether recorders were built (the switch on AND a modulated element).";
+    record_turn_values=ConfigurationOptionMeta(Bool, false,
+        "Record Float64 source outputs and physical inputs from the turn plan in " *
+        "/turn_values/<slot>/values and fields. One row per completed turn, batched " *
+        "by capacity, on the host on rank zero. Off by default. Provenance is always " *
+        "written for a dynamic line. A static line leaves this switch inactive. " *
+        "Only true and false are accepted. The :run_artifact_output receipt records " *
+        "whether a recorder was built as recording. Read the series through " *
+        "turn_value_provenance or read(out, :turn_values).";
         category=:output, consumer=:run_artifact_output),
     storage=ConfigurationOptionMeta(Symbol, :file,
         "Where the rows live during the run. `:file` (default) writes the HDF5 file at " *
@@ -682,12 +587,12 @@ run_artifact_option_schema() = (
 # ---------------------------------------------------------------------------
 
 """
-    _ra_output_receipt(art, task_kind, turn_modulation, machine=nothing) -> NamedTuple
+    _ra_output_receipt(art, task_kind, turn_values, machine=nothing) -> NamedTuple
 
 The values of the `:run_artifact_output` receipt for `art` after this rank's
 prepare: `task`, `artifact` (the path; `nothing` for an in-memory artifact
 constructed without one), `append` and `continued`, `capacity`, `storage`,
-`record_turn_modulation` and `recording`, `machine_snapshot` and
+`record_turn_values` and `recording`, `machine_snapshot` and
 `machine_recorded`, `machine` (the name of the machine whose snapshot the
 artifact embeds: the task's `machine` option, the consumer of that option, or
 else the machine derived from the task's lattices; `nothing` for a task built
@@ -701,20 +606,19 @@ line), `found` the ISO 8601 time of the take -- or a tuple of such events in
 the order they happened when one take found both. On rank 0 `continued`,
 `execution` and `lock_event` are what the prepare decided; a non-root rank
 opens no file and decides none of them, so it carries `nothing` for each (said,
-not guessed), while `recording` -- the switch on AND a modulated element in the
+not guessed), while `recording` -- the switch on AND a turn plan in the
 line -- is the same truth on every rank.
 """
-function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_modulation, machine=nothing)
+function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_values, machine=nothing)
     root = _mp_is_root()
-    recording = root ? !isempty(art.turn_modulation_recorders) :
-                       (art.record_turn_modulation && !isempty(turn_modulation))
+    recording = root ? art.turn_value_recorder !== nothing : (art.record_turn_values && turn_values !== nothing)
     # `artifact` is the path, `nothing` for an in-memory artifact constructed
     # without one (its label is not a path anyone could read); `storage` is the
     # mode the rows live in, as applied (2026-11-03).
     return (task=Symbol(task_kind), artifact=_ra_has_path(art) ? art.path : nothing,
             append=art.append, continued=root ? art.continued : nothing,
             capacity=art.capacity,
-            record_turn_modulation=art.record_turn_modulation, recording=recording,
+            record_turn_values=art.record_turn_values, recording=recording,
             storage=art.storage,
             machine_snapshot=art.machine_snapshot,
             machine_recorded=root ? art.machine_recorded : nothing,
@@ -761,9 +665,9 @@ _ra_task_output_receipt(art::RunArtifact, channels; extra...) =
 The `:artifact` output entry of a task's `configuration_report`, shared by both
 task kinds. A report runs BEFORE the `execute!`, so it can state the request
 and what is already decided, not the resolution: `append=false` and
-`record_turn_modulation=false` leave nothing to decide (`:resolved`,
-"rewriting"); `append=true` and `record_turn_modulation=true` are decided at
-prepare (whether the file exists; whether the line has a modulated element)
+`record_turn_values=false` leave nothing to decide (`:resolved`,
+"rewriting"); `append=true` and `record_turn_values=true` are decided at
+prepare (whether the file exists; whether the line has a turn plan)
 and reported by the `:run_artifact_output` receipt, so the entry is
 `:unresolved` and says where the answer lands (before the 2026-10-16 fix
 batch the strong-strong report called the request `:resolved`, S4-2). No
@@ -772,7 +676,7 @@ artifact: `:inactive_dependency`.
 function _ra_artifact_entry(art::Union{Nothing,RunArtifact}, consumer::Symbol)
     art === nothing && return ConfigurationEntry(:artifact, nothing, nothing, :inactive_dependency,
                                                  "run-artifact output disabled", consumer)
-    pending = art.append || art.record_turn_modulation
+    pending = art.append || art.record_turn_values
     # File storage names the path as it always has; memory storage says so, and
     # names the path only where one was given (the file `append` loads and
     # `save_run_artifact` writes), 2026-11-03.
@@ -783,9 +687,8 @@ function _ra_artifact_entry(art::Union{Nothing,RunArtifact}, consumer::Symbol)
     reason = (art.append ? "continuing" : "rewriting") * " the run artifact " * location *
              (art.append ? " (whether an existing file is continued is decided at prepare: " *
                            "the :run_artifact_output receipt's `continued`)" : "") *
-             (art.record_turn_modulation ?
-              ", recording the turn-modulation series (whether the line has a modulated " *
-              "element is decided at prepare: the receipt's `recording`)" : "")
+             (art.record_turn_values ?
+              ", recording the turn-value series (prepare records the outcome as `recording`)" : "")
     return ConfigurationEntry(:artifact, art, art.path, pending ? :unresolved : :resolved,
                               reason, consumer)
 end
@@ -1071,7 +974,7 @@ end
 # tuples, a vector or a bare line, or a machine the codec refused; the prepare
 # warned by name) and `_RA_MACHINE_SNAPSHOT_DISABLED` when the artifact was
 # constructed with `machine_snapshot = false`. The snapshot's bulk tables (a
-# `TurnTable`'s offsets) go under `/machine_tables/<sha256>`, one Float64
+# `TurnValue`'s values) go under `/machine_tables/<sha256>`, one Float64
 # dataset per distinct table, shared by every row that references them.
 # Readers: `read(out, :machine)` (the text of one row), `read_machine(out)`
 # (the machine rebuilt with its tables), `read(out, :execution).machine_sha256`.
@@ -2381,12 +2284,8 @@ Open (or create) the artifact for one `execute!`: validate the file against
 this window -- every by-name refusal of the table `_RA_PREPARE_CHECKS`, run in
 the table's order after the open and BEFORE anything is written to a continued
 file -- then append this execution's ledger row, record the line's
-turn-modulation provenance `turn_modulation` (the receipt entries of
-`_turn_modulation_entries`) under `/turn_modulation/<slot>` for that row --
-nothing when empty -- with each active slot's nominal parameters from
-`turn_modulation_columns` (the aligned entries of `_turn_modulation_columns!`,
-required whenever `turn_modulation` is non-empty), create the `series`
-datasets and this execution's recorders when `record_turn_modulation` is on,
+versioned provenance `turn_values` for that row, create its series if
+requested and present,
 register the path by artifact identity, hold the file open, and record the
 `:run_artifact_output` receipt with what was resolved
 (`_ra_output_receipt`).
@@ -2421,15 +2320,14 @@ cursor within their rows, the blessed prefix in turn order: review lead R2-2 of
 plan step 9 (c), the commit's refusal on rank 0 after the ledger row before); it
 carries the `/execution` ledger with every column of `_RA_LEDGER_COLUMNS`
 (a continued file lacking any predates the seed columns of 2026-10-16 or the
-machine columns of 2026-11-25 and is refused by name rather than padded); no
-`/turn_modulation` slot is PARTIAL (a cursor
-behind its element count, the artefact of a writer that stopped mid-prepare;
-never rolled back); its `/losses` group, when present and `aperture_names`
-is given, names exactly this task's apertures (`aperture_names` is the
+machine columns of 2026-11-25 and is refused by name rather than padded).
+Every existing `/turn_values` slot must satisfy this version's reader.
+The `/losses` group, when present and `aperture_names` is given, names
+exactly this task's apertures (`aperture_names` is the
 task's loss record's names; `nothing`, the default, is a writer that records
-no losses and leaves the group unchecked); and the provenance slot the
-ledger row would take is free, with the recorder's column walk agreeing with
-the provenance; its `/beam_references` and `/beam_recipes` tables, its
+no losses and leaves the group unchecked). The new window's metadata
+round-trips through the same decoder before the ledger row. The file's
+`/beam_references` and `/beam_recipes` tables, its
 `/pic_mesh_cells` table and, when the take found lock events, its
 `/lock_events` table, are readable at their cursors with every column, and its
 `/losses` groups hold the layout the window's loss write merges
@@ -2489,8 +2387,7 @@ collective. Outside the multi-process policy nothing is communicated.
 """
 function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
                                first_turn::Int, planned_turns::Int;
-                               turn_modulation::AbstractVector=Any[],
-                               turn_modulation_columns::AbstractVector=Any[],
+                               turn_values=nothing,
                                aperture_names::Union{Nothing,AbstractVector{<:AbstractString},NamedTuple}=nothing,
                                task_kind::AbstractString="prepare_run_artifact!",
                                machine::Union{Nothing,Machine}=nothing,
@@ -2518,15 +2415,15 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
     # completed.
     if !_mp_is_root()
         # A recorder outlives nothing (a non-root rank never holds one either).
-        empty!(art.turn_modulation_recorders)
+        art.turn_value_recorder = nothing
         _ra_share_prepare_outcome(nothing)
         _record_execution!(:run_artifact_output, _observer_backend(),
-                           _ra_output_receipt(art, task_kind, turn_modulation, machine))
+                           _ra_output_receipt(art, task_kind, turn_values, machine))
         return nothing
     end
     try
         _ra_prepare_root!(art, labels, first_turn, planned_turns;
-                          turn_modulation=turn_modulation, turn_modulation_columns=turn_modulation_columns,
+                          turn_values=turn_values,
                           aperture_names=aperture_names, task_kind=task_kind, machine=machine,
                           machine_cache=machine_cache, channel_attrs=channel_attrs,
                           positional_labels=positional_labels)
@@ -2587,7 +2484,7 @@ What it raises is broadcast to every rank by its caller.
 """
 function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
                            first_turn::Int, planned_turns::Int;
-                           turn_modulation, turn_modulation_columns, aperture_names, task_kind,
+                           turn_values, aperture_names, task_kind,
                            machine, machine_cache, channel_attrs, positional_labels)
     # Decided by rank 0, which alone opens the file (a non-root rank's
     # `art.file` is always `nothing`), so broadcast with the other refusals.
@@ -2595,7 +2492,7 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
                                   "one artifact serves one execute! at a time")
     # A recorder outlives nothing: whatever the previous execute! left is gone
     # before this one decides whether it records.
-    empty!(art.turn_modulation_recorders)
+    art.turn_value_recorder = nothing
     # The machine snapshot (D14), rendered before the lock and the open so a
     # codec refusal touches nothing on disk: the text, its digest and the bulk
     # tables it references; three empty values without a machine.
@@ -2681,7 +2578,8 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
         # leaves the ledger as it found it (U5-3: a refusal after the append
         # left a phantom row the reader paired with a stranger group).
         ctx = (path=art.path, labels=applied, first_turn=Int64(first_turn),
-               entries=turn_modulation, columns=turn_modulation_columns,
+               turn_values=turn_values, turns=planned_turns, recording=art.record_turn_values,
+               header=Ref{Any}(nothing),
                aperture_names=aperture_names,
                lock_events=art.lock_line === nothing ? _RALockEvent[] :
                            _ra_lock_events(art.path, art.lock_line))
@@ -2702,6 +2600,9 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
         # resolves to nothing.
         _ra_write_machine_snapshot!(file, machine_digest, machine_text)
         _ra_write_machine_tables!(file, machine_tables)
+        # Mark the ledger and write the full header before committing the
+        # row. A lost header or a header without its row is then detectable.
+        art.turn_value_recorder = _ra_write_turn_values!(file, n+1, ctx.header[], art.capacity)
         row = (Int64(first_turn), Int64(planned_turns), Int64(first_turn) - 1, 0.0,
                UInt64(global_rng_seed()), string(global_rng_method()),
                machine_digest)
@@ -2729,19 +2630,6 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
         # cancelled file it came from goes once the receipt is recorded below.
         art.lock_line === nothing ||
             _ra_write_lock_events!(file, art.execution_slot, _ra_lock_events(art.path, art.lock_line))
-        # Keyed by the ledger row just appended, so written after it: the
-        # provenance groups and, with the switch on, each element's `series`
-        # dataset inside the same per-element loop, so the slot group's cursor
-        # blesses an element only once its dataset exists too.
-        _ra_write_turn_modulation!(file, art.path, art.execution_slot, turn_modulation,
-                                   turn_modulation_columns;
-                                   series=art.record_turn_modulation ?
-                                          (Int(first_turn), Int(planned_turns)) : nothing)
-        # The recorders over those datasets; the ONE branch the switch takes at
-        # prepare (the turn loops read them back through `_turn_modulation_sink`).
-        art.record_turn_modulation &&
-            _ra_build_turn_modulation_recorders!(art, file, art.execution_slot, turn_modulation,
-                                                 turn_modulation_columns)
         art.start_time_ns = time_ns()
         art.current_turn = Int64(first_turn) - 1
         # The window protocol's state (F-56/F-58): uncommitted until the task
@@ -2766,6 +2654,7 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
             copyto!(labels, applied)
         end
     catch
+        art.turn_value_recorder = nothing
         # A refusal leaves the artifact as it found it: a file closed, its
         # lock gone and -- the registry being written only below -- not
         # registered; a memory artifact's continued image put back where it
@@ -2796,7 +2685,7 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
     # The resolution, on record (S4-1, S4-2): recorded last, so a refused
     # prepare leaves no receipt claiming a prepared artifact.
     _record_execution!(:run_artifact_output, _observer_backend(),
-                       _ra_output_receipt(art, task_kind, turn_modulation, machine))
+                       _ra_output_receipt(art, task_kind, turn_values, machine))
     # The lock events are on record (the rows above, the receipt): the
     # cancelled file they came from is deleted. A prepare that refused never
     # gets here, so its cancelled file stays for the next writer to record.
@@ -2860,90 +2749,237 @@ function commit_run_artifact!(art::RunArtifact)
     return nothing
 end
 
-"""
-Refuse to continue a file holding a PARTIAL `/turn_modulation` slot: a slot
-group whose cursor `elements_valid_through` is behind its `element_count`, the
-artefact of a writer that stopped between creating the group and completing
-its last element (owner decision 2026-10-16: the reader reports it, nothing
-rolls it back, and a new execution does not stack on top of it). A slot
-group without the count (torn) or without the cursor (written before the
-cursor existed) is not this check's concern; the readers judge those.
-"""
-function _ra_check_partial_slots(file, path::String)
-    haskey(file, "turn_modulation") || return nothing
-    root = file["turn_modulation"]
-    for k in keys(root)
-        g = root[k]
-        g isa HDF5.Group || continue
-        n = _ra_get_attr(g, "element_count", nothing)
-        valid = _ra_get_attr(g, _RA_TM_CURSOR, nothing)
-        (n === nothing || valid === nothing) && continue
-        Int(valid) < Int(n) && throw(ArgumentError(
-            "RunArtifact(append=true): /turn_modulation/$(String(k)) at $(path) is partial " *
-            "($(Int(valid)) of $(Int(n)) modulated element group(s) written before the writer " *
-            "stopped): a crash artefact this writer neither continues past nor rolls back; " *
-            "use a new path, or remove the partial slot and its ledger row by hand"))
+# Version one stores the plan's two public projections. The columns contain
+# host working values, before the element's construction converts to its T.
+# A slot is immutable once written. The only update is to its common row
+# cursor, after BOTH series have reached the same extent.
+const _RA_TV_VERSION = Int64(1)
+const _RA_TV_MARKER = "turn_values_"
+const _RA_TV_SERIES = (:values, :fields)
+const _RA_TV_ATTRIBUTES = (version=Int64, first_turn=Int64, turns=Int64, recording=Int64,
+    source_count=Int64, value_count=Int64, field_count=Int64,
+    sources=Vector{String}, placements=Vector{String},
+    value_labels=Vector{String}, field_labels=Vector{String})
+
+function _ra_legacy_turn_error(product)
+    throw(ArgumentError("$product uses the retired /turn_modulation offsets. " *
+        "Use Octopus at commit 38bba821 to read those files. For new runs use " *
+        "RunArtifact(...; record_turn_values=true), turn_value_provenance or read(out, :turn_values). " *
+        "Read other compatible products directly, e.g. read(out, :moments)."))
+end
+turn_modulation_provenance(args...; kwargs...) = _ra_legacy_turn_error("turn_modulation_provenance")
+
+_ra_tv_invalid(path, reason) = throw(ArgumentError(
+    "$path is torn or incompatible ($reason). Check the original file and use a new path for a new run."))
+
+# The machine-data codec already represents a named tuple without rounding
+# UInt64 ids, losing signed zeros or converting precision names to code.
+# Limit its vocabulary to the data-only subset used here. Reading a run's
+# provenance must never invoke a user-supplied machine codec.
+function _ra_tv_literal(x)
+    x isa AbstractDict || return x isa Union{Bool,Integer,AbstractFloat,String}
+    tag = get(x, "type", nothing)
+    tag in ("NamedTuple", "Tuple") && return haskey(x, "values") && all(_ra_tv_literal, x["values"])
+    tag == "Scalar" && return get(x, "scalar_type", "") in keys(_MACHINE_DATA_TYPES)
+    tag == "Type" && return get(x, "value", "") in keys(_MACHINE_DATA_TYPES)
+    return tag in ("Nothing", "Symbol")
+end
+
+function _ra_tv_decode(text, path)
+    try
+        doc = TOML.parse(text)
+        length(doc) == 1 && _ra_tv_literal(doc["value"]) || _ra_tv_invalid(path, "invalid metadata")
+        return _decode_saved_value(doc["value"], _TomlContext(Float64, Dict{String,Any}(), [path]))::NamedTuple
+    catch err
+        err isa InterruptException && rethrow()
+        _ra_tv_invalid(path, sprint(showerror, err))
+    end
+end
+
+# Use the same validation before the ledger append and on every read.
+function _ra_tv_source(s, entry)
+    if s.kind in (:table, :program, :spectral)
+        haskey(s,:rows) && s.rows isa Int && s.rows > 0 &&
+            haskey(s,:sha256) && s.sha256 isa String && occursin(r"^[0-9a-f]{64}$",s.sha256) ||
+            _ra_tv_invalid(entry,"missing table length or SHA-256")
+    end
+    if s.kind in (:table, :program)
+        haskey(s,:input_type) && s.input_type isa DataType && s.input_type <: Real ||
+            _ra_tv_invalid(entry,"missing table input precision")
+    elseif s.kind in (:white,:pink,:correlated,:spectral)
+        all(k -> haskey(s,k), (:rng_id,:lanes,:method,:seed)) &&
+            s.rng_id isa UInt64 && s.rng_id > 0 && s.seed isa UInt64 &&
+            s.method in (:philox,:splitmix) && s.lanes isa Tuple &&
+            length(s.lanes) == s.outputs && allunique(s.lanes) &&
+            all(i -> i isa Int && 1 <= i <= _TURN_LANE_MAX, s.lanes) ||
+            _ra_tv_invalid(entry,"invalid generator identity or lanes")
+        if s.kind === :correlated
+            for key in (:covariance,:factor)
+                a = get(s,key,nothing)
+                a isa Tuple && length(a) == s.outputs &&
+                    all(r -> r isa Tuple && length(r) == s.outputs && all(isfinite,r),a) ||
+                    _ra_tv_invalid(entry,"invalid $key")
+            end
+        else
+            sigma = get(s,:sigma,nothing)
+            sigma isa Float64 && isfinite(sigma) && sigma >= 0 || _ra_tv_invalid(entry,"invalid sigma")
+            if s.kind === :pink
+                n = get(s,:octaves,nothing)
+                n isa Int && 1 <= n <= _PINK_MAX_OCTAVES || _ra_tv_invalid(entry,"invalid octaves")
+            elseif s.kind === :spectral
+                all(k -> haskey(s,k), (:band,:spectrum,:amplitudes,:f_rev)) &&
+                    s.method === :philox && s.amplitudes in _SPECTRAL_AMPLITUDES ||
+                    _ra_tv_invalid(entry,"invalid spectral provenance")
+            end
+        end
     end
     return nothing
 end
 
-# ---------------------------------------------------------------------------
-# /turn_modulation/<slot>: the turn-by-turn modulation provenance of ONE
-# execute!, keyed by its /execution ledger row (docs/design/turn_modulation.md,
-# D7: the table rule owns its provenance in the run artifact). Attributes
-# only, no turn axis: `element_count` on the slot group; one subgroup per
-# modulated element in line order (`/turn_modulation/<slot>/<k>`, attrs
-# `element`, `beam`, `slot_count`); one subgroup per ACTIVE slot below it named
-# by the slot label (`.../<k>/phase_noise[1]`, attrs `index`, `kind`, `rng_id`,
-# `digest`, `name`, `length`, `sigma`, `octaves` (the last two since
-# 2026-10-21, F-66), and the slot's nominal parameters as
-# `nominal_<name>`; HDF5 link names admit the brackets). Written at
-# prepare from the provenance entries the task computes (`_turn_modulation_entries`;
-# it records them as its `:turn_modulation` receipt after this prepare), so
-# the artifact and the `:turn_modulation` receipt derive from the one walk;
-# never rewritten or deleted, so a continued file keeps every generation.
-#
-# The SERIES (docs/design/turn_modulation_record.md, D3-D8; 2026-10-15): with
-# `record_turn_modulation` on, each element group `<k>` also holds the dataset
-# `series`, `turns` rows by one Float64 column per active slot in provenance
-# order -- the OFFSETS the rules produced, row i being absolute turn
-# `first_turn + i - 1` -- with the attributes `columns`, `first_turn`, `turns`,
-# created at prepare (zero rows) and appended by the recorder every `capacity`
-# turns and at finalize. The nominals a reader forms the realised values from
-# are the slot groups' `nominal_*` attributes, written with the provenance
-# whether or not the run records. The group name `state` directly under a slot
-# group is RESERVED for the checkpoint of a future stateful rule (D10: one
-# dataset per stateful slot, written once after the window's last turn); no
-# shipped rule is stateful, nothing writes it today, and the readers return
-# `nothing` for it.
-# ---------------------------------------------------------------------------
-
-"""
-Every refusal of the provenance writer, run BEFORE anything is written: the
-slot group must not exist, and the recorder's column walk must agree with
-the provenance element for element and slot for slot. `prepare_run_artifact!`
-runs it before it appends the ledger row and the writer runs it again before
-it creates the first group, so a refusal leaves neither a ledger row without
-its provenance (the phantom row, 2026-10-16 neighbour audit U5-6) nor a slot
-group every reader rejects as torn (U5-3). The message names both counts of
-the column walk (U5-4: it used to print the active count for either).
-"""
-function _ra_validate_turn_modulation!(file, path::String, slot::Int, entries, columns)
-    isempty(entries) && return nothing
-    _ra_check_turn_modulation_slot(file, path, slot, entries)
-    length(columns) == length(entries) || throw(ArgumentError(
-        "RunArtifact at $(path): the turn-modulation provenance lists $(length(entries)) " *
-        "modulated element(s) but the recorder's column walk lists $(length(columns)); " *
-        "the two walks over the line disagree"))
-    for (k, entry) in enumerate(entries)
-        col = columns[k]
-        (length(col.active) == length(entry.slots) && length(col.nominal) == length(entry.slots)) ||
-            throw(ArgumentError(
-                "RunArtifact at $(path): modulated element $(k) ($(entry.element)) has " *
-                "$(length(entry.slots)) active slot(s) in its provenance but " *
-                "$(length(col.active)) active and $(length(col.nominal)) nominal " *
-                "entries in the recorder's column walk"))
+function _ra_tv_metadata(h, path)
+    h.version == _RA_TV_VERSION || _ra_tv_invalid(path, "unsupported version $(h.version)")
+    h.first_turn >= 0 && h.turns >= 0 && h.recording in (0, 1) ||
+        _ra_tv_invalid(path, "invalid window or recording flag")
+    h.source_count == length(h.sources) && h.source_count > 0 ||
+        _ra_tv_invalid(path, "source_count disagrees with sources")
+    h.value_count == length(h.value_labels) &&
+        h.field_count == length(h.field_labels) == length(h.placements) ||
+        _ra_tv_invalid(path, "column counts disagree with labels or placements")
+    for labels in (h.value_labels, h.field_labels)
+        all(label -> !isempty(strip(label)) && !occursin('\0', label), labels) ||
+            _ra_tv_invalid(path, "invalid column label")
     end
+    sources = NamedTuple[]
+    outputs = 0
+    kinds = _turn_source_kinds()
+    for (i, text) in pairs(h.sources)
+        entry = "$path sources[$i]"
+        s = _ra_tv_decode(text, entry)
+        all(k -> haskey(s, k), (:id, :beam, :kind, :name, :outputs, :nominal)) &&
+            s.id === i && s.beam isa Int && s.beam in (1, 2) &&
+            s.kind in kinds && s.name isa String && !isempty(strip(s.name)) &&
+            s.outputs isa Int && s.outputs > 0 && s.nominal isa Tuple &&
+            s.outputs == length(s.nominal) && all(v -> v isa Float64 && isfinite(v), s.nominal) ||
+            _ra_tv_invalid(entry, "invalid source descriptor $(repr(s))")
+        _ra_tv_source(s,entry)
+        outputs += s.outputs
+        push!(sources, s)
+    end
+    outputs == h.value_count || _ra_tv_invalid(path, "source outputs disagree with value_count")
+    placements = NamedTuple[]
+    for (i, text) in pairs(h.placements)
+        entry = "$path placements[$i]"
+        p = _ra_tv_decode(text, entry)
+        all(k -> haskey(p, k), (:beam, :index, :name, :kind, :field)) &&
+            p.beam isa Int && p.beam in (1, 2) && p.index isa Int &&
+            p.name isa String && !isempty(p.name) && p.kind isa Symbol &&
+            p.field isa String && !isempty(p.field) || _ra_tv_invalid(entry, "invalid placement descriptor")
+        if p.kind === :reference_program
+            p.beam == 1 && p.index == 0 && p.name == "reference_program" ||
+                _ra_tv_invalid(entry, "invalid reference program")
+        else
+            p.index > 0 || _ra_tv_invalid(entry, "invalid line index")
+        end
+        haskey(p,:source_ids) && p.source_ids isa Tuple && !isempty(p.source_ids) &&
+            all(i -> i isa Int && i in eachindex(sources), p.source_ids) ||
+            _ra_tv_invalid(entry, "invalid source_ids")
+        push!(placements, p)
+    end
+    return sources, placements
+end
+
+# Hash the actual stored header, including column order. A per-window mark
+# on the ledger is written before extending it. Even the loss of the WHOLE
+# slot then differs from a static window, which writes neither mark nor slot.
+function _ra_tv_digest(h)
+    text = IOBuffer()
+    for k in keys(_RA_TV_ATTRIBUTES)
+        for x in (h[k] isa Integer ? (h[k],) : h[k])
+            s = string(x)
+            print(text, ncodeunits(s), '#', s)
+        end
+    end
+    return _ra_text_digest(String(take!(text)))
+end
+
+function _ra_check_turn_values(file, ctx)
+    meta = ctx.turn_values
+    meta === nothing && return nothing
+    path = "/turn_values/$(length(file["execution/start_turn"]) + 1) at $(ctx.path)"
+    h = (version=_RA_TV_VERSION, first_turn=ctx.first_turn, turns=Int64(ctx.turns),
+         recording=Int64(ctx.recording), source_count=length(meta.sources),
+         value_count=length(meta.value_labels), field_count=length(meta.field_labels),
+         sources=String[_machine_saved_value_text(s, :turn_values) for s in meta.sources],
+         placements=String[_machine_saved_value_text(p, :turn_values) for p in meta.placements],
+         value_labels=collect(String, meta.value_labels), field_labels=collect(String, meta.field_labels))
+    sources, placements = _ra_tv_metadata(h, path)
+    isequal(sources, meta.sources) && isequal(placements, meta.placements) ||
+        _ra_tv_invalid(path, "metadata did not round trip")
+    ctx.header[] = h
+    return nothing
+end
+
+function _ra_write_turn_values!(file, slot, h, capacity)
+    h === nothing && return nothing
+    _ra_set_attr!(file["execution"], _RA_TV_MARKER * string(slot), _ra_tv_digest(h))
+    root = haskey(file, "turn_values") ? file["turn_values"] : HDF5.create_group(file, "turn_values")
+    g = HDF5.create_group(root, string(slot))
+    for (k, v) in pairs(h)
+        _ra_set_attr!(g, String(k), v)
+    end
+    _ra_stamp_cursor!(g, 0, _RA_NO_TURN)
+    h.recording == 0 && return nothing
+    # A program can drive a reference with no other dynamic field. Retain
+    # the zero-width field matrix and keep its turn axis aligned.
+    sizes = (values=h.value_count, fields=h.field_count)
+    for (k, width) in pairs(sizes)
+        HDF5.create_dataset(g, String(k), HDF5.datatype(Float64),
+            HDF5.dataspace((0, width); max_dims=(-1, max(1, width)));
+            chunk=(min(256, capacity), max(1, width)))
+    end
+    block = min(capacity, h.turns)
+    return TurnValueRecorder(Matrix{Float64}(undef, block, sizes.values),
+                             Matrix{Float64}(undef, block, sizes.fields), h.turns, 0, 0)
+end
+
+# Called only AFTER both lines have tracked this turn. A failed field read
+# cannot advance the row count, so a crash flush includes complete rows only.
+_record_turn_values!(::Nothing, turn, layout) = nothing
+function _record_turn_values!(art::RunArtifact, turn, layout)
+    rec = art.turn_value_recorder
+    rec === nothing && return nothing
+    art.committed || error("turn $turn reached the turn-value recorder before the window committed")
+    n = rec.written + rec.pending
+    (n < rec.turns && turn == art.first_turn + n) ||
+        error("turn $turn is outside the turn-value recorder's next row ($n of $(rec.turns) already recorded)")
+    layout === nothing && error("turn $turn has no turn-value layout")
+    for k in _RA_TV_SERIES
+        buf, src = getproperty(rec, k), getproperty(layout, k)
+        size(buf, 2) == length(src) || error("turn $turn has $(length(src)) $k for $(size(buf, 2)) columns")
+        for j in eachindex(src)
+            buf[rec.pending + 1, j] = _turn_read(src[j])
+        end
+    end
+    rec.pending += 1
+    rec.pending == art.capacity && _ra_flush_turn_values!(art)
+    return nothing
+end
+
+function _ra_flush_turn_values!(art::RunArtifact)
+    rec = art.turn_value_recorder
+    (rec === nothing || rec.pending == 0) && return nothing
+    g = art.file["turn_values/$(art.execution_slot)"]
+    n = rec.written + rec.pending
+    for k in _RA_TV_SERIES
+        d, buf = g[String(k)], getproperty(rec, k)
+        width = size(buf, 2)
+        HDF5.set_extent_dims(d, (n, width))
+        width == 0 || (d[rec.written+1:n, :] = buf[1:rec.pending, :])
+    end
+    _ra_stamp_cursor!(g, n, art.first_turn + n - 1)
+    rec.written, rec.pending = n, 0
+    _ra_stamp_ledger!(art)
+    HDF5.flush(art.file)
     return nothing
 end
 
@@ -2952,7 +2988,8 @@ end
 # `prepare_run_artifact!` runs every entry, in order, after the open and before
 # its first write, so a refused continuation leaves the file byte-identical.
 # Each check takes the open file and the window's context
-# `(path, labels, first_turn, entries, columns, aperture_names, lock_events)` and returns
+# (path, labels, first_turn, turn_values, turns, recording, header,
+# aperture_names, lock_events). Each returns
 # `nothing` or throws the `ArgumentError` that names the cause. The order
 # matters where a later check reads what an earlier one established (the
 # ledger before its columns and the provenance slot). The suite derives one
@@ -3080,7 +3117,7 @@ function _ra_check_ledger_columns(file, ctx)
     for (name, _) in _RA_LEDGER_COLUMNS
         haskey(ex, name) || push!(absent, name)
     end
-    isempty(absent) && return nothing
+    isempty(absent) && return _ra_ledger_shape(ex,ctx.path; appending=true)
     generations = String[]
     any(in(("rng_seed", "rng_method")), absent) &&
         push!(generations, "the ledger's rng_seed and rng_method columns (2026-10-16)")
@@ -3093,8 +3130,33 @@ function _ra_check_ledger_columns(file, ctx)
         "and this writer does not continue it; use a new path or append=false"))
 end
 
-"""The table's method of `_ra_check_partial_slots`: no provenance slot is partial."""
-_ra_check_partial_slots(file, ctx::NamedTuple) = _ra_check_partial_slots(file, ctx.path)
+# A marker and the first two columns can survive a torn ledger append.
+# Check the whole row, including the seed, before reading a versioned
+# window or extending any column. String datasets expose Cstring in HDF5.
+function _ra_ledger_shape(ex, path; appending=false)
+    n = nothing
+    columns = haskey(ex,"machine_toml") ? (_RA_LEDGER_COLUMNS..., ("machine_toml",String)) : _RA_LEDGER_COLUMNS
+    for (name,T) in columns
+        site = "$path /execution/$name"
+        haskey(ex,name) || _ra_tv_invalid(site,"missing column")
+        d = ex[name]
+        d isa HDF5.Dataset && ndims(d) == 1 && eltype(d) === (T === String ? Cstring : T) ||
+            _ra_tv_invalid(site,"expected a $T vector")
+        n === nothing && (n = length(d))
+        length(d) == n || _ra_tv_invalid(site,"expected $n rows, found $(length(d))")
+        if appending
+            limit = only(last(HDF5.get_extent_dims(d)))
+            (limit == -1 || limit > n) || _ra_tv_invalid(site,"column cannot be extended")
+        end
+    end
+    return nothing
+end
+
+"""Check every prior slot by the reader's rules, including an interrupted prepare."""
+function _ra_check_partial_slots(file, ctx)
+    _ra_turn_values(file; data=false)
+    return nothing
+end
 
 """
 The `/losses` group, when the file has one and the task records losses
@@ -3147,16 +3209,6 @@ function _ra_check_loss_group_apertures(g, where::String, names::Vector{String},
         "append=false"))
     return nothing
 end
-
-"""
-The provenance slot the ledger row would take is free and the recorder's
-column walk agrees with the provenance (`_ra_validate_turn_modulation!`; the
-writer runs it again before it creates the first group). Reads the ledger, so
-it follows `_ra_check_ledger` in the table.
-"""
-_ra_check_turn_modulation(file, ctx) =
-    _ra_validate_turn_modulation!(file, ctx.path, length(file["execution"]["start_turn"]) + 1,
-                                  ctx.entries, ctx.columns)
 
 """
 The `/beam_references` table this window appends its rows to after the prepare
@@ -3249,235 +3301,9 @@ end
 
 const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_luminosity_channels, _ra_check_ledger,
                             _ra_check_ledger_columns, _ra_check_partial_slots,
-                            _ra_check_loss_apertures, _ra_check_turn_modulation,
+                            _ra_check_loss_apertures, _ra_check_turn_values,
                             _ra_check_beam_references, _ra_check_lock_events,
                             _ra_check_beam_recipes, _ra_check_pic_mesh_cells)
-
-"""
-Write `/turn_modulation/<slot>` for the ledger row `slot` just appended:
-nothing when `entries` is empty (an unmodulated `execute!` leaves no group for
-its slot), otherwise the element groups and their slot groups, each slot group
-carrying its nominal parameters from `columns` (the entries of
-`_turn_modulation_columns!`, aligned with `entries`; a misaligned pair is
-refused by name), and, with `series = (first_turn, planned_turns)`, each
-element's `series` dataset (zero rows, one `Float64` column per active slot,
-extendable, chunked `(256, ncols)`; attributes `columns`, `first_turn`,
-`turns`) created right after its slot groups. Nothing here is
-ever rewritten or deleted -- every execution that had a modulated element
-keeps its own record, so a continued file holds every generation of rules it
-ran; a slot group that already exists can only mean the ledger and the
-provenance disagree, and is refused by `_ra_check_turn_modulation_slot`, which
-`prepare_run_artifact!` runs BEFORE appending the row (U5-3) and this writer
-runs again.
-
-The slot group's CURSOR (owner decision 2026-10-16, the stage 3-4 audit's
-U5-2: no rollback, the reader reports): `elements_valid_through` is created
-at 0 BEFORE the first element group and advanced to `k` only after element
-`k` is complete -- its attributes, its slot groups with their nominals, and
-its `series` dataset when recording. A writer stopped by an HDF5 error
-mid-way leaves the cursor behind `element_count`: a PARTIAL slot, which the
-readers read as far as the cursor with a warning naming the slot, and which
-`append=true` refuses by name. The row groups' `rows_valid_through_turn` is
-the same protocol one level down.
-"""
-function _ra_write_turn_modulation!(file, path::String, slot::Int, entries, columns;
-                                    series::Union{Nothing,Tuple{Int,Int}}=nothing)
-    isempty(entries) && return nothing
-    _ra_validate_turn_modulation!(file, path, slot, entries, columns)
-    root = haskey(file, "turn_modulation") ? file["turn_modulation"] :
-           HDF5.create_group(file, "turn_modulation")
-    g = HDF5.create_group(root, string(slot))
-    _ra_set_attr!(g, "element_count", Int64(length(entries)))
-    # The cursor before any element group: nothing valid yet.
-    _ra_set_attr!(g, _RA_TM_CURSOR, Int64(0))
-    for (k, entry) in enumerate(entries)
-        col = columns[k]
-        eg = HDF5.create_group(g, string(k))
-        _ra_set_attr!(eg, "element", String(entry.element))
-        _ra_set_attr!(eg, "beam", Int64(entry.beam))
-        _ra_set_attr!(eg, "slot_count", Int64(length(entry.slots)))
-        for (i, s) in enumerate(entry.slots)
-            sg = HDF5.create_group(eg, String(s.slot))
-            _ra_set_attr!(sg, "index", Int64(i))
-            _ra_set_attr!(sg, "kind", String(s.kind))
-            _ra_set_attr!(sg, "rng_id", UInt64(s.rng_id))
-            _ra_set_attr!(sg, "digest", UInt64(s.digest))
-            _ra_set_attr!(sg, "name", String(s.name))
-            _ra_set_attr!(sg, "length", Int64(s.length))
-            _ra_set_attr!(sg, "sigma", Float64(s.sigma))
-            _ra_set_attr!(sg, "octaves", Int64(s.octaves))
-            for (name, value) in pairs(col.nominal[i])
-                _ra_set_attr!(sg, _RA_TM_NOMINAL_PREFIX * String(name), Float64(value))
-            end
-        end
-        if series !== nothing
-            labels = String[String(s.slot) for s in entry.slots]
-            ncols = length(labels)
-            d = HDF5.create_dataset(eg, "series", HDF5.datatype(Float64),
-                                    HDF5.dataspace((0, ncols); max_dims=(-1, ncols));
-                                    chunk=(256, ncols))
-            _ra_set_attr!(d, "columns", labels)
-            _ra_set_attr!(d, "first_turn", Int64(series[1]))
-            _ra_set_attr!(d, "turns", Int64(series[2]))
-        end
-        # Element k complete: the cursor blesses it.
-        _ra_set_attr!(g, _RA_TM_CURSOR, Int64(k))
-    end
-    return nothing
-end
-
-# The attribute prefix of a slot group's nominal parameters, the reserved
-# subgroup name of an execution slot (D10) and the slot group's cursor, the
-# three names the writer and the readers share.
-const _RA_TM_NOMINAL_PREFIX = "nominal_"
-const _RA_TM_STATE = "state"
-const _RA_TM_CURSOR = "elements_valid_through"
-
-"""
-Build this execution's recorders over the `series` datasets the provenance
-writer created for the ledger row `slot`: one `TurnModulationRecorder` per
-beam that has a modulated element, in `art.turn_modulation_recorders`, each
-element's buffer sized for `capacity` turns of its active columns up front
-(`sizehint!`; before the 2026-10-16 fix batch the buffers grew by doubling,
-about 580 bytes per turn averaged on the suite's fixture, U9-5 -- the
-recording hook is allocation-free below the flush now). Called by
-`prepare_run_artifact!` on rank 0 after `_ra_write_turn_modulation!` and
-only when `record_turn_modulation` is on; nothing when `entries` is empty
-(the option is inactive on a line with no modulated element). A dataset the
-writer did not create is an error naming it: the two run in one prepare.
-"""
-function _ra_build_turn_modulation_recorders!(art::RunArtifact, file, slot::Int, entries, columns)
-    empty!(art.turn_modulation_recorders)
-    isempty(entries) && return nothing
-    beams = Int[]
-    for entry in entries
-        Int(entry.beam) in beams || push!(beams, Int(entry.beam))
-    end
-    for beam in beams
-        keys_b = String[]
-        active_b = Vector{Int}[]
-        buffers_b = Vector{Float64}[]
-        for (k, entry) in enumerate(entries)
-            Int(entry.beam) == beam || continue
-            key = "turn_modulation/$(slot)/$(k)"
-            haskey(file[key], "series") || error(
-                "RunArtifact at $(art.path): $(key) has no series dataset although " *
-                "record_turn_modulation is on; the provenance writer and the recorder " *
-                "builder disagree")
-            active = collect(Int, columns[k].active)
-            push!(keys_b, key)
-            push!(active_b, active)
-            push!(buffers_b, sizehint!(Float64[], art.capacity * length(active)))
-        end
-        push!(art.turn_modulation_recorders,
-              TurnModulationRecorder(file, art.capacity, beam, keys_b, active_b, buffers_b, 0, 0, art))
-    end
-    return nothing
-end
-
-"""
-    _turn_modulation_sink(art, beam) -> Union{Nothing,TurnModulationRecorder}
-
-The recorder the turn loop hands the recording hook for `beam`'s line, or
-`nothing`: no artifact, the switch off, a non-root rank, or a line with no
-modulated element. Resolved once per `execute!`, before the first turn.
-"""
-_turn_modulation_sink(::Nothing, beam::Integer) = nothing
-function _turn_modulation_sink(art::RunArtifact, beam::Integer)
-    for rec in art.turn_modulation_recorders
-        rec.beam == beam && return rec
-    end
-    return nothing
-end
-
-"""
-    _record_turn_draws!(rec::TurnModulationRecorder, draws::Tuple)
-
-The recording hook's hand-over of one modulated element's draws (see
-`src/elements/turn_modulated.jl`): the next element of this beam's provenance
-in line order; its ACTIVE slots' values are appended to the element's buffer.
-A modulated element the provenance did not list is an error naming the beam,
-never an extra column.
-"""
-function _record_turn_draws!(rec::TurnModulationRecorder, draws::Tuple)
-    k = rec.cursor + 1
-    k <= length(rec.keys) || error(
-        "the turn-modulation recorder of beam $(rec.beam) met modulated element $(k) " *
-        "this turn but the provenance lists $(length(rec.keys)); the line and its " *
-        "provenance disagree")
-    rec.cursor = k
-    buf = rec.buffers[k]
-    for s in rec.active[k]
-        push!(buf, Float64(draws[s]))
-    end
-    return nothing
-end
-
-"""The turn loop's per-turn protocol: nothing on `nothing`, the recorder's otherwise."""
-_tm_begin_turn!(::Nothing) = nothing
-_tm_begin_turn!(rec::TurnModulationRecorder) = (rec.cursor = 0; nothing)
-_tm_end_turn!(::Nothing, turn::Integer) = nothing
-function _tm_end_turn!(rec::TurnModulationRecorder, turn::Integer)
-    if rec.cursor != length(rec.keys)
-        # Drop this turn's partial values first, so what the crash path flushes
-        # stays rectangular, then say what happened.
-        for k in eachindex(rec.keys)
-            resize!(rec.buffers[k], rec.rows * length(rec.active[k]))
-        end
-        met = rec.cursor
-        rec.cursor = 0
-        error("turn $(turn): the turn-modulation recorder of beam $(rec.beam) met $(met) " *
-              "modulated element(s) but the provenance lists $(length(rec.keys)); the " *
-              "turn's offsets are dropped, not written misaligned")
-    end
-    rec.rows += 1
-    rec.rows >= rec.capacity && _ra_flush_turn_modulation!(rec)
-    return nothing
-end
-
-"""
-Append the pending COMPLETE turns of every element of `rec` to its `series`
-dataset and flush the file: `rows` new rows per dataset, each buffer
-turn-major, the batching the luminosity rows take (`capacity` turns per flush,
-and the tail at finalize). Values beyond the complete rows belong to a turn
-that did not finish -- the crash path's finalize, a run stopped between
-`_tm_begin_turn!` and `_tm_end_turn!` -- and are dropped, never written as a
-misaligned row; the dataset's row count after a crash is the number of turns
-completed through the last flush, and the ledger's `current_turn` carries the
-progress, as for every producer. `keep_partial = true` is the mid-run
-`save_run_artifact`'s flush (`_ra_flush_producers!`, plan step 9): a save
-called from a line-placed hook inside a turn finds that turn still being
-recorded, so its values stay in the buffer for the turn's own `_tm_end_turn!`
-(dropped, its end of turn would find them short) and only the complete rows
-are written.
-"""
-function _ra_flush_turn_modulation!(rec::TurnModulationRecorder; keep_partial::Bool=false)
-    for k in eachindex(rec.keys)
-        ncols = length(rec.active[k])
-        buf = rec.buffers[k]
-        nvals = rec.rows * ncols
-        length(buf) >= nvals || error(
-            "the turn-modulation recorder of beam $(rec.beam) holds $(length(buf)) value(s) " *
-            "for element $(k) where $(rec.rows) complete turn(s) of $(ncols) column(s) need " *
-            "$(nvals)")
-        if rec.rows > 0
-            d = rec.file[rec.keys[k]]["series"]
-            n = size(d, 1)
-            HDF5.set_extent_dims(d, (n + rec.rows, ncols))
-            d[(n + 1):(n + rec.rows), :] = permutedims(reshape(view(buf, 1:nvals), ncols, rec.rows))
-        end
-        (keep_partial && length(buf) > nvals) ? deleteat!(buf, 1:nvals) : empty!(buf)
-    end
-    if rec.rows > 0
-        # Rows first, the ledger after, flushed together (the luminosity
-        # channel's ordering): a crash in between leaves rows the ledger does
-        # not yet claim, which is the conservative side.
-        rec.owner === nothing || _ra_stamp_ledger!(rec.owner)
-        HDF5.flush(rec.file)
-    end
-    rec.rows = 0
-    return nothing
-end
 
 """
 Record one collision's luminosity for one turn. Rows land on THIS label's own
@@ -3506,7 +3332,7 @@ end
 
 Persist the `/execution` ledger's live-progress columns, `current_turn` and
 `elapsed`, for this `execute!`'s row. Called by EVERY flush -- the luminosity
-channel, the probe rows (moments, BPM), the turn-modulation series -- and by
+channel, the probe rows (moments, BPM), the turn-value series -- and by
 finalize, so a reader of a running or killed file learns how far the run got
 whatever channels it carries. Before the 2026-10-16 neighbour audit (leads
 U5-1 and U4-1) only the luminosity flush and finalize stamped it, so a
@@ -3813,7 +3639,7 @@ function _ra_write_losses!(art::RunArtifact, record, s_positions, summary,
 end
 
 """
-Flush every pending group (the luminosity channels, the turn-modulation
+Flush every pending group (the luminosity channels, the turn-value
 series), stamp this execution's elapsed time, close, and release the sidecar
 lock -- after the close, so the next writer to take the lock finds the file
 released. Every path that closes the artifact runs through here: the success
@@ -3834,9 +3660,7 @@ function finalize_run_artifact!(art::RunArtifact)
         for label in collect(keys(art.pending_turns))
             _ra_flush_luminosity!(art, label)
         end
-        for rec in art.turn_modulation_recorders
-            _ra_flush_turn_modulation!(rec)
-        end
+        _ra_flush_turn_values!(art)
         _ra_stamp_ledger!(art)
         HDF5.flush(art.file)
     finally
@@ -3850,7 +3674,7 @@ function finalize_run_artifact!(art::RunArtifact)
             close(art.file)
         end
         art.file = nothing
-        empty!(art.turn_modulation_recorders)
+        art.turn_value_recorder = nothing
         art.committed = false
         empty!(art.pending_probes)
         empty!(art.bound_producers)
@@ -3889,13 +3713,13 @@ first `execute!` began -- between windows, after a run that failed (the image
 is kept), or from an observer, a hook or other code while a run is live. A
 mid-run save is complete up to its turn (plan step 9, owner decision 17 of
 2026-12-05): before the image is taken it flushes every producer that batches
-rows under `capacity` -- the luminosity channels, the turn-modulation
-recorders, and every probe bound to the artifact in this `execute!` (the
+rows under `capacity` -- the luminosity channels, the turn-value
+recorder, and every probe bound to the artifact in this `execute!` (the
 moment observers' buffers, the BPM's artifact rows) -- each through its own
 flush function, so its cursor moves with it, and stamps the ledger's
 `current_turn` (`_ra_flush_producers!`). Saved from a task-level observer at
 turn `k`, the file holds the batched products' rows through turn `k` -- the
-luminosity, the turn-modulation series, the moment, BPM and snapshot rows --
+luminosity, the turn-value series, the moment, BPM and snapshot rows --
 and the ledger at `k`; the flush is each producer's ordinary partial flush, so
 the rows and the file after the run are those of a run without the save (only
 the batched datasets' chunk boundaries may differ). Before that change the
@@ -4132,9 +3956,8 @@ _ra_flush_producer!(producer) = nothing
 The first step of a mid-run [`save_run_artifact`](@ref) (plan step 9, owner
 decision 17): every producer that batches rows under `capacity` flushes its
 pending rows through its own flush function, so each cursor moves with its
-rows -- the luminosity channels (`_ra_flush_luminosity!`), the turn-modulation
-recorders (`_ra_flush_turn_modulation!`, which keeps a turn still being
-recorded for its own end of turn) and every probe bound to the artifact in this
+rows -- the luminosity channels (`_ra_flush_luminosity!`), the turn-value
+recorder (`_ra_flush_turn_values!`) and every probe bound to the artifact in this
 `execute!` (`art.bound_producers`, `_ra_flush_producer!`) -- then the ledger's
 live-progress columns are stamped, as every flush stamps them. The flush is
 each producer's ordinary partial flush, the one `finalize` runs on the tail:
@@ -4148,9 +3971,7 @@ function _ra_flush_producers!(art::RunArtifact)
     for label in collect(keys(art.pending_turns))
         _ra_flush_luminosity!(art, label)
     end
-    for rec in art.turn_modulation_recorders
-        _ra_flush_turn_modulation!(rec; keep_partial=true)
-    end
+    _ra_flush_turn_values!(art)
     for producer in art.bound_producers
         _ra_flush_producer!(producer)
     end
@@ -4368,7 +4189,7 @@ open's own error propagates unchanged, unretried (FX2 of plan step 9, review
 lead R2-3: every lock left by a writer of before plan step 9 is `:unjudged`,
 and kept F-60's wording beside a missing file). Only the open is retried and
 rewrapped, never `f`: a torn group `f` refuses keeps its own error. Every
-public reader goes through here -- `TaskOutput`, `turn_modulation_provenance`
+public reader goes through here -- `TaskOutput`, `turn_value_provenance`
 and the `MomentOutput` HDF5 reads -- so a standalone (pre-artifact) moment
 file, which never has a lock, reads as before.
 """
@@ -4441,7 +4262,7 @@ read(out, :snapshot; name="inj", turn=2)     # one fired block
 read(out, :snapshot; name="inj", particle_id=7)  # one particle's rows across the blocks
 read(out, :losses)                           # rows + apertures + summary
 read(out, :execution)                        # one ledger row per execute!
-read(out, :turn_modulation)                  # modulation provenance per execute!
+read(out, :turn_values)                  # turn-value provenance per execute!
 read(out, :all)                              # every product, nested by kind
 ```
 
@@ -4543,7 +4364,7 @@ end
 # correct and had no tripwire).
 const _RA_GROUPS = (luminosity=:named, moments=:named, snapshot=:named, bpm=:named,
                     reset_trials=:named, reset_losses=:named,
-                    losses=:single, execution=:single, turn_modulation=:slotted,
+                    losses=:single, execution=:single, turn_values=:slotted,
                     beam_references=:single, pic_mesh_cells=:single, lock_events=:single,
                     beam_recipes=:single)
 const _RA_NAMED_KINDS = Tuple(k for (k, shape) in pairs(_RA_GROUPS) if shape === :named)
@@ -5278,319 +5099,134 @@ function _ra_write_lock_events!(file, slot::Integer, events)
     return nothing
 end
 
-"""
-Refuse a `/turn_modulation/<slot>` group that already exists when `entries`
-is non-empty: `slot` is the ledger row `prepare_run_artifact!` is about to
-append, so an existing group means the file's ledger and its provenance
-disagree. An unmodulated execute! (`entries` empty) writes no group and
-claims none, so a stranger group does not refuse it. The one source of the
-refusal: `prepare_run_artifact!` runs it BEFORE the ledger append (so a
-refused call leaves the ledger unchanged, U5-3) and the writer runs it again.
-"""
-function _ra_check_turn_modulation_slot(file, path::String, slot::Int, entries)
-    isempty(entries) && return nothing
-    haskey(file, "turn_modulation") || return nothing
-    haskey(file["turn_modulation"], string(slot)) && throw(ArgumentError(
-        "RunArtifact at $(path): /turn_modulation/$(slot) already exists although " *
-        "no execute! has recorded execution ledger row $(slot) yet; the file's " *
-        "ledger and provenance disagree. Use a new path."))
-    return nothing
+function _ra_tv_attr(obj, key, T, path)
+    v = _ra_get_attr(obj, key, nothing)
+    v isa T || _ra_tv_invalid(path, "missing or invalid $key attribute")
+    return v
 end
 
-"""
-An attribute of a provenance group read WITHOUT a default: a group lacking it
-is TORN, refused by an `ArgumentError` naming the group and the attribute. One
-message shape for every attribute the reader needs -- the counts through
-`_ra_tm_count`, the eight others (`index`, `kind`, `rng_id`, `digest`,
-`name`, `length` on a slot group; `element`, `beam` on an element group) and
-the series dataset's three (`columns`, `first_turn`, `turns`) --
-where a bare `attributes(g)[name]` surfaced `KeyError: key "index" not found`,
-naming the attribute but not the group (2026-10-13 neighbour audit, U5-1).
-"""
-function _ra_tm_attr(g, name::String, where::String)
-    a = HDF5.attributes(g)
-    haskey(a, name) || throw(ArgumentError(
-        "$(where) is torn: the $(name) attribute is missing"))
-    return read(a[name])
-end
-
-"""A count attribute read WITHOUT a default: a group lacking it is torn."""
-_ra_tm_count(g, name::String, where::String) = Int(_ra_tm_attr(g, name, where))
-
-"""
-The nominal parameters of a slot group as a NamedTuple, from its `nominal_*`
-attributes in name order (`(phase, strengthX, strengthY)` on a crab cavity
-slot, `(phase, strength)` on an RF cavity slot), or `nothing` when the group
-carries none -- a file written before the nominals existed (2026-10-15), the
-posture of the `/losses` reader for its later-added attributes. A group whose
-element recorded a `series` must carry them: `_ra_turn_modulation` refuses that
-combination as torn.
-"""
-function _ra_tm_nominal(sg)
-    a = HDF5.attributes(sg)
-    names = sort!([String(n) for n in keys(a) if startswith(String(n), _RA_TM_NOMINAL_PREFIX)])
-    isempty(names) && return nothing
-    offset = length(_RA_TM_NOMINAL_PREFIX)
-    return (; (Symbol(n[(offset + 1):end]) => Float64(read(a[n])) for n in names)...)
-end
-
-"""
-The recorded `series` of an element group as `(columns, first_turn, turns)`:
-one `Vector{Float64}` per column in the order of `labels` (the element's slot
-labels by `index`) and the window the dataset's two attributes declare; or
-`nothing` when the element recorded none (the run had `record_turn_modulation`
-off, or predates it). With `data=false` (the table of contents) the dataset is
-not read: the recorded row count stands in for each column. Torn by name: a
-missing `columns`, `first_turn` or `turns` attribute, a `columns` attribute
-that does not name the slot groups in index order, or a data width other than
-the column count. The ROW COUNT is authoritative for how many turns were
-recorded: a dataset with fewer rows than its `turns` attribute is a run
-stopped before its window completed (killed, or interrupted between two
-flushes), read as it stands -- never padded, never refused -- with one
-warning naming the dataset (review F2, 2026-10-15; before, it read back
-silently).
-"""
-function _ra_tm_series(eg, where_e::String, labels::Vector{String}, data::Bool)
-    haskey(eg, "series") || return nothing
-    d = eg["series"]
-    where_d = where_e * "/series"
-    columns = String.(_ra_tm_attr(d, "columns", where_d))
-    first_turn = Int(_ra_tm_attr(d, "first_turn", where_d))
-    turns = Int(_ra_tm_attr(d, "turns", where_d))
-    columns == labels || throw(ArgumentError(
-        "$(where_d) is torn: its columns $(columns) do not name the slot groups " *
-        "$(labels) in index order"))
-    nrows, ncols = size(d)
-    ncols == length(columns) || throw(ArgumentError(
-        "$(where_d) is torn: $(ncols) data column(s) for $(length(columns)) labelled column(s)"))
-    nrows < turns && @warn(
-        "$(where_d) holds $(nrows) recorded turn(s) of the $(turns) its turns attribute " *
-        "declares (first_turn $(first_turn)): the run was stopped before its window " *
-        "completed; the rows are read as they stand and the row count is authoritative")
-    # The other side (2026-10-16 neighbour audit, U5-10): more rows than the
-    # window declares is not a run this writer produced; read as they stand,
-    # said out loud.
-    nrows > turns && @warn(
-        "$(where_d) holds $(nrows) recorded turn(s) but its turns attribute declares " *
-        "$(turns) (first_turn $(first_turn)): more rows than the window planned, which " *
-        "no run of this writer produces; the rows are read as they stand")
-    data || return (columns=fill(nrows, ncols), first_turn=first_turn, turns=turns)
-    block = nrows == 0 ? zeros(Float64, 0, ncols) : read(d)
-    return (columns=[Vector{Float64}(block[:, j]) for j in 1:ncols],
-            first_turn=first_turn, turns=turns)
-end
-
-"""
-Read a present `/turn_modulation` group: one entry per execution slot that
-recorded modulation, in ledger order, in the shape `turn_modulation_provenance`
-documents -- each slot entry carrying its `nominal` and its `series`, the
-latter the recorded column (or the row count with `data=false`, the table of
-contents' metadata-only read) or `nothing` when the run did not record; each
-execution entry carrying `state = nothing`, the reserved checkpoint group of
-docs/design/turn_modulation_record.md D10, which nothing writes today and
-which the element count skips. Every count is checked against the
-subgroups present and every attribute is read without a default; a mismatch,
-a missing count or a missing attribute is a TORN group, refused by an
-`ArgumentError` naming the group (and the attribute) rather than read short.
-
-A PARTIAL slot is not torn (owner decision 2026-10-16, the stage 3-4 audit's
-U5-2): its cursor `elements_valid_through` is behind its `element_count`,
-the artefact of a writer stopped by an HDF5 error between creating the group
-and completing its last element. It is read as far as the cursor -- the
-complete element groups, in order -- with one warning naming the slot and
-the counts; the half-written group beyond the cursor (at most one) is
-skipped, never read as torn, and nothing rolls it back (`append=true`
-refuses such a file by name instead). A slot written before the cursor
-existed (2026-10-16) carries none and is complete by construction: its
-writer validated before writing, and its count must match the groups.
-
-A slot's `kind` is a rule's `_rule_kind` label; one outside the catalogue's
-vocabulary (`_turn_rule_kinds()`, derived from the `AbstractTurnRule` tree)
-is a file from a newer writer or a corrupted attribute, read as it stands
-with a warning naming the slot group and the known kinds (S4-5: it used to
-round-trip in silence).
-"""
-function _ra_turn_modulation(f; data::Bool=true)
-    root = f["turn_modulation"]
-    slots = sort!([parse(Int, String(k)) for k in keys(root) if root[k] isa HDF5.Group])
-    kinds = _turn_rule_kinds()
-    out = NamedTuple[]
-    for slot in slots
-        where = "/turn_modulation/$(slot)"
-        g = root[string(slot)]
-        present = count(k -> String(k) != _RA_TM_STATE && g[k] isa HDF5.Group, keys(g))
-        n = _ra_tm_count(g, "element_count", where)
-        cursor = _ra_get_attr(g, _RA_TM_CURSOR, nothing)
-        valid = cursor === nothing ? n : Int(cursor)
-        valid <= n || throw(ArgumentError(
-            "$(where) is torn: $(_RA_TM_CURSOR) = $(valid) exceeds element_count = $(n)"))
-        if valid < n
-            # The partial slot: the complete prefix 1:valid, perhaps one
-            # half-written group beyond it, nothing else.
-            (valid <= present <= valid + 1) || throw(ArgumentError(
-                "$(where) is torn: $(_RA_TM_CURSOR) = $(valid) of element_count = $(n) but " *
-                "$(present) element group(s) present"))
-            @warn "$(where) is partial: $(valid) of $(n) modulated element group(s) were " *
-                  "written before the writer stopped (an error during prepare_run_artifact!); " *
-                  "the slot is read as far as its cursor and is never rolled back, and " *
-                  "append=true refuses the file by name" path = HDF5.filename(f)
-        else
-            present == n || throw(ArgumentError(
-                "$(where) is torn: element_count = $(n) but $(present) element group(s) present"))
-        end
-        elements = NamedTuple[]
-        for k in 1:valid
-            haskey(g, string(k)) || throw(ArgumentError(
-                "$(where) is torn: element group $(k) of $(n) is missing"))
-            eg = g[string(k)]
-            where_e = "$(where)/$(k)"
-            labels = [String(l) for l in keys(eg) if eg[l] isa HDF5.Group]
-            nslots = _ra_tm_count(eg, "slot_count", where_e)
-            length(labels) == nslots || throw(ArgumentError(
-                "$(where_e) is torn: slot_count = $(nslots) but $(length(labels)) " *
-                "slot group(s) present"))
-            entries = Tuple{Int,NamedTuple}[]
-            for label in labels
-                sg = eg[label]
-                where_s = "$(where_e)/$(label)"
-                kind_label = String(_ra_tm_attr(sg, "kind", where_s))
-                Symbol(kind_label) in kinds || @warn(
-                    "$(where_s) carries the kind $(repr(kind_label)), which is not a rule kind " *
-                    "this reader knows ($(join(string.(kinds), ", "))): a file from a newer " *
-                    "writer, or a corrupted attribute; read as it stands")
-                push!(entries, (Int(_ra_tm_attr(sg, "index", where_s)),
-                                (slot=label, kind=Symbol(kind_label),
-                                 rng_id=UInt64(_ra_tm_attr(sg, "rng_id", where_s)),
-                                 digest=UInt64(_ra_tm_attr(sg, "digest", where_s)),
-                                 name=String(_ra_tm_attr(sg, "name", where_s)),
-                                 length=Int(_ra_tm_attr(sg, "length", where_s)),
-                                 # with defaults: a file from before 2026-10-21
-                                 # carries neither (F-66), the nominals' posture
-                                 sigma=Float64(_ra_get_attr(sg, "sigma", 0.0)),
-                                 octaves=Int(_ra_get_attr(sg, "octaves", 0)),
-                                 nominal=_ra_tm_nominal(sg))))
-            end
-            sort!(entries; by=first)
-            ordered = NamedTuple[s for (_, s) in entries]
-            series = _ra_tm_series(eg, where_e, String[s.slot for s in ordered], data)
-            if series !== nothing
-                # A recorded element whose slot group lost its nominals is torn
-                # like any other missing attribute: the series cannot be formed
-                # into realised values without them.
-                for s in ordered
-                    s.nominal === nothing && throw(ArgumentError(
-                        "$(where_e)/$(s.slot) is torn: the $(_RA_TM_NOMINAL_PREFIX)* " *
-                        "attributes are missing although the element recorded a series"))
-                end
-            end
-            slots_out = NamedTuple[merge(s, (series = series === nothing ? nothing : series.columns[j],))
-                                   for (j, s) in enumerate(ordered)]
-            # The window the series covers, from the dataset's attributes
-            # (`nothing`, like `series`, when the run did not record): a reader
-            # compares it with the row count, which is authoritative (F2).
-            push!(elements, (element=String(_ra_tm_attr(eg, "element", where_e)),
-                             beam=Int(_ra_tm_attr(eg, "beam", where_e)),
-                             first_turn=series === nothing ? nothing : series.first_turn,
-                             turns=series === nothing ? nothing : series.turns,
-                             slots=slots_out))
-        end
-        push!(out, (execution=slot, elements=elements, state=nothing))
+function _ra_tv_read_slot(g, ledger, slot, path, data)
+    h = (; (k => _ra_tv_attr(g, String(k), T, path) for (k,T) in pairs(_RA_TV_ATTRIBUTES))...)
+    sources, placements = _ra_tv_metadata(h, path)
+    for (key, value) in (("start_turn", h.first_turn), ("turns", h.turns))
+        haskey(ledger, key) && ledger[key] isa HDF5.Dataset && slot <= length(ledger[key]) &&
+            ledger[key][slot] === value || _ra_tv_invalid(path, "disagrees with /execution/$key")
     end
-    return out
+    marker = _RA_TV_MARKER * string(slot)
+    _ra_tv_attr(ledger, marker, String, path) == _ra_tv_digest(h) ||
+        _ra_tv_invalid(path, "metadata or labels disagree with /execution")
+    n = _ra_tv_attr(g, _RA_ROW_CURSOR, Int64, path)
+    last = _ra_tv_attr(g, _RA_TURN_CURSOR, Int64, path)
+    recording = h.recording == 1
+    0 <= n <= h.turns && (recording || n == 0) &&
+        last == (n == 0 ? _RA_NO_TURN : h.first_turn + n - 1) ||
+        _ra_tv_invalid(path, "invalid row cursor")
+    for key in keys(g)
+        if key == "state"
+            g[key] isa HDF5.Group && isempty(keys(g[key])) && isempty(keys(HDF5.attributes(g[key]))) ||
+                _ra_tv_invalid("$path/state", "reserved group")
+        elseif !recording || !(Symbol(key) in _RA_TV_SERIES)
+            _ra_tv_invalid("$path/$key", "unexpected group or dataset")
+        end
+    end
+    function series(key, width)
+        recording || return nothing
+        haskey(g, key) || _ra_tv_invalid("$path/$key", "missing series")
+        d = g[key]
+        d isa HDF5.Dataset && eltype(d) === Float64 && size(d) == (n, width) ||
+            _ra_tv_invalid("$path/$key", "expected a $n by $width Float64 matrix at the common row cursor")
+        return data ? read(d) : n
+    end
+    fields = series("fields", h.field_count)
+    outputs = series("values", h.value_count)
+    if recording && n < h.turns && data
+        @warn "$path holds $n of $(h.turns) planned turns from $(h.first_turn). Only complete rows are available."
+    end
+    return (execution=slot, version=h.version, first_turn=h.first_turn, turns=h.turns, recording=recording,
+            rows=n, sources=sources, placements=placements, value_labels=h.value_labels,
+            field_labels=h.field_labels, values=outputs, fields=fields, state=nothing)
 end
 
-_ra_turn_modulation_or_empty(f; data::Bool=true) =
-    haskey(f, "turn_modulation") ? _ra_turn_modulation(f; data=data) : NamedTuple[]
+function _ra_tv_index(key, path)
+    slot = tryparse(Int, key)
+    slot !== nothing && slot > 0 && string(slot) == key ||
+        _ra_tv_invalid("$path/$key", "expected a positive execution index")
+    return slot
+end
+
+function _ra_tv_markers(file)
+    haskey(file, "execution") || return Int[]
+    return Int[_ra_tv_index(chopprefix(k, _RA_TV_MARKER), "/execution/$(_RA_TV_MARKER)")
+               for k in keys(HDF5.attributes(file["execution"])) if startswith(k, _RA_TV_MARKER)]
+end
+
+function _ra_turn_values(file; data=true)
+    if haskey(file, "turn_modulation")
+        old = file["turn_modulation"]
+        # Name a stray legacy group as well as the unsupported product.
+        if old isa HDF5.Group
+            for k in keys(old)
+                tryparse(Int, k) === nothing && _ra_legacy_turn_error("/turn_modulation/$k")
+            end
+        end
+        _ra_legacy_turn_error("/turn_modulation")
+    end
+    expected = _ra_tv_markers(file)
+    if !haskey(file, "turn_values")
+        isempty(expected) || _ra_tv_invalid("/turn_values/$(minimum(expected))", "missing group")
+        return NamedTuple[]
+    end
+    root = file["turn_values"]
+    root isa HDF5.Group || _ra_tv_invalid("/turn_values", "expected a group")
+    slots = sort!(Int[_ra_tv_index(k, "/turn_values") for k in keys(root)])
+    for slot in setdiff(expected, slots)
+        _ra_tv_invalid("/turn_values/$slot", "missing group")
+    end
+    isempty(slots) && _ra_tv_invalid("/turn_values", "empty root")
+    haskey(file,"execution") && _ra_ledger_shape(file["execution"], "/turn_values")
+    result = NamedTuple[]
+    for slot in slots
+        path = "/turn_values/$slot"
+        try
+            g = root[string(slot)]
+            g isa HDF5.Group || _ra_tv_invalid(path, "expected a group")
+            haskey(file, "execution") || _ra_tv_invalid(path, "missing /execution ledger")
+            push!(result, _ra_tv_read_slot(g, file["execution"], slot, path, data))
+        catch err
+            err isa InterruptException && rethrow()
+            err isa ArgumentError && startswith(err.msg, path) && rethrow()
+            _ra_tv_invalid(path, sprint(showerror,err))
+        end
+    end
+    return result
+end
 
 """
-    turn_modulation_provenance(path::AbstractString) -> Vector{NamedTuple}
-    turn_modulation_provenance(artifact::RunArtifact) -> Vector{NamedTuple}
+    turn_value_provenance(path::AbstractString)
+    turn_value_provenance(artifact::RunArtifact)
 
-The turn-by-turn modulation provenance a run artifact recorded -- its
-`/turn_modulation/<slot>` groups (docs/design/turn_modulation.md, D7: the
-table rule owns its provenance in the run artifact): one entry per `execute!`
-whose line had a modulated element, in `/execution` ledger order,
+Return the `/turn_values` windows in ledger order, as does
+`read(TaskOutput(path), :turn_values)`. Static windows have no entry.
+Each entry identifies the `execution`, schema `version`, `first_turn`,
+planned `turns`, `recording` flag and number of complete recorded `rows`.
+`sources` holds the source descriptions in column order, each with an
+`id`, `beam`, `name`, `kind`, `outputs`, `nominal` and its kind's metadata.
+`placements` identifies each dynamic construction input by `beam`, line
+`index`, placement `name`, element `kind`, `field` and `source_ids`. Index
+zero belongs to the reference program. A shared source contributes its
+outputs once. Table metadata preserves the input type.
 
-    (execution = 1,                             # the /execution ledger row
-     elements  = [(element = "ThinCrabCavity",  # one per modulated element, line order
-                   beam    = 1,                 # 1; a strong-strong task records 1 then 2
-                   first_turn = 0, turns = 5,   # the window the series covers (its
-                                                # dataset's attributes); nothing when
-                                                # the run did not record
-                   slots   = [(slot = "phase_noise[1]", kind = :white,
-                               rng_id = 0x0000000000000007, digest = 0x0000000000000000,
-                               name = "", length = 0, sigma = 1.0e-5, octaves = 0,
-                               nominal = (phase = 0.0, strengthX = 0.002, strengthY = 0.0),
-                               series = [dphi_1, dphi_2, ...]),   # or nothing
-                              (slot = "strength_noise[1]", kind = :table,
-                               rng_id = 0x0000000000000000, digest = <FNV-1a 64 of the
-                               table's bytes>, name = "amp", length = 10,
-                               sigma = 0.0, octaves = 0,
-                               nominal = (phase = 0.0, strengthX = 0.002, strengthY = 0.0),
-                               series = [d_1, d_2, ...])])],      # or nothing
-     state     = nothing)                       # reserved (D10), written by nothing
-
-so a table's identity (`digest`, `name`, `length`), a stream rule's `rng_id`
-and its free parameters -- `sigma`, the rms in the slot's unit (white and
-pink), and the pink rule's `octaves`; 0.0 and 0 for the kinds without them,
-and the defaults a file written before 2026-10-21 reads back with (F-66) --
-travel with the file (`kind` is the rule's `_rule_kind` label, one
-of `_turn_rule_kinds()`, derived from the rule catalogue: `:white`, `:pink`,
-`:table`, and `:spectral` for the spec-level `SpectralNoise`, which resolves
-to a table at compile and so never reaches a file; a kind outside that
-vocabulary is read as it stands with a warning naming the slot group; the
-fields a kind does not use hold zeros and `""`). `nominal` is the slot's
-nominal parameters, read from its `nominal_*` attributes (the harmonic's
-`phase`, `strengthX`, `strengthY` on a crab cavity slot; `phase`, `strength`
-on an RF cavity slot; `nothing` for a file written before they existed).
-`series` is the slot's recorded column when the run had
-`RunArtifact(...; record_turn_modulation=true)` and `nothing` otherwise
-(docs/design/turn_modulation_record.md): one `Float64` per turn of that
-`execute!` window, entry `i` the OFFSET the rule produced for absolute turn
-`first_turn + i - 1` (the ledger row's `start_turn`; the dataset's `first_turn`
-and `turns` attributes repeat the window), radians on a phase slot and the
-dimensionless relative factor `d` on a strength slot, so the realised values
-are `nominal.phase + series[i]` and `nominal.strengthX * (1 + series[i])`,
-`nominal.strengthY * (1 + series[i])` (`nominal.strength * (1 + series[i])` on
-the RF cavity), exactly as the element formed them. The series and the
-nominals are stored as `Float64` whatever the element's numeric type `T`, so
-"exactly as the element formed them" holds bit for bit for `T = Float64` and
-to `Float64` rounding for any other `T`. The element entry's `first_turn` and
-`turns` are the window the series covers, read from the dataset's attributes
-(`nothing` when the run did not record); the ROW COUNT of a series is
-authoritative: a run stopped before its window completed (killed, or
-interrupted between two flushes) leaves fewer rows than `turns`, and such a
-series is read as it stands with a warning naming the dataset, never padded
-or refused. The `/execution` ledger's `current_turn` is a separate progress
-mark: both loops assign it at the top of each turn and every flush persists
-it (luminosity, probe rows, series; since the 2026-10-16 neighbour audit,
-before which a `TrackingTask` without strong beams wrote it only at
-finalize), so on a killed run the ledger may lead a channel by the one turn
-in flight and the rows decide. `state` is `nothing`: the
-group reserved for a future stateful rule's checkpoint (D10) is written by
-nothing today. Nothing in the group is ever
-rewritten or deleted: a continued (`append=true`) file keeps one entry per
-modulated execution, so every generation of rules it ran is on record. An
-empty vector means no `execute!` recorded in this file had a modulated
-element -- an unmodulated run, or a file from before the group existed;
-neither is an error (the `/losses` reader's posture for its later-added
-attributes). A group whose counts disagree with the subgroups present, or a
-series whose columns do not name the slot groups, is
-torn and refused with a message saying so. A PARTIAL slot is different
-(owner decision 2026-10-16): a writer stopped by an HDF5 error mid-prepare
-leaves the slot group's cursor `elements_valid_through` behind its
-`element_count`, and such a slot is read as far as the cursor -- the
-complete element groups only -- with one warning naming the slot; nothing
-rolls it back, and `RunArtifact(...; append=true)` refuses the file by
-name. `read(out, :turn_modulation)` on a
-[`TaskOutput`](@ref) returns the same vector.
+With `record_turn_values=true`, `values` and `fields` are Float64 matrices
+of source outputs and realised physical inputs. Row `i` belongs to turn
+`first_turn + i - 1`. Columns follow `value_labels` and `field_labels`.
+Without recording both matrices are `nothing`. `state` is reserved.
+An interrupted run with a complete header may have zero rows. A torn
+header, an unrecognised version or inconsistent series refuse by path.
+Read legacy `/turn_modulation` offsets with Octopus at commit `38bba821`.
+You can read compatible products directly, for example `read(out, :moments)`.
 """
-turn_modulation_provenance(path::AbstractString) =
-    _ra_open(_ra_turn_modulation_or_empty, path)
-# The artifact object: an in-memory artifact's live image, a file artifact's
-# path (2026-11-03, with `TaskOutput(artifact)`).
-turn_modulation_provenance(art::RunArtifact) =
-    _ra_open(_ra_turn_modulation_or_empty, TaskOutput(art))
+turn_value_provenance(path::AbstractString) = _ra_open(_ra_turn_values, path)
+turn_value_provenance(art::RunArtifact) = _ra_open(_ra_turn_values, TaskOutput(art))
 
 """
     _ra_machine_text(f, ex, slot, path) -> String
@@ -5785,7 +5421,7 @@ summary.logged` holds on a fresh file and the counts exceed `summary.logged`
 by the earlier windows' retained losses on a continued one. `:execution` returns the
 ledger -- one entry per `execute!`: `start_turn`, `turns`,
 `current_turn`/`elapsed` updated at every flush of every channel (luminosity,
-probe rows, turn-modulation series) and at finalize, and `rng_seed`/
+probe rows, turn-value series) and at finalize, and `rng_seed`/
 `rng_method`, the global stochastic seed and the counter-RNG method's name in
 force when that `execute!` began (`nothing` for a file written before
 2026-10-16), and `machine_sha256`, the SHA-256 hex digest of the embedded
@@ -5797,7 +5433,7 @@ the text itself lives once per distinct digest under `/machine_snapshots`
 column instead, which this ledger view no longer lists). `:machine` returns
 that text for one
 row -- the last `execute!`'s, or the row `slot` (the ledger's row index, the
-slot the turn-modulation provenance is keyed by) -- as `machine_toml(machine)`
+slot the turn-value provenance is keyed by) -- as `machine_toml(machine)`
 rendered it, byte for byte what `write_machine` writes, from either layout;
 `read_machine(out)`
 parses it with the bulk tables under `/machine_tables` into the `Machine`.
@@ -5807,13 +5443,8 @@ prepare warned; the remedy is the `Lattice` or `Machine` spelling), a row
 written with `machine_snapshot = false`, a `slot` outside
 the ledger's rows, a file written before the column existed, a digest whose
 snapshot the file does not hold, and `slot` with
-any other kind. `:turn_modulation` returns the turn-by-turn modulation provenance, one
-entry per `execute!` that had a modulated element, the vector
-[`turn_modulation_provenance`](@ref) documents (empty when no recorded
-`execute!` had one or the file predates the group), each slot entry with its
-`nominal` and, when the run recorded (`record_turn_modulation=true`), its
-`series`, each element entry with the window the series covers (`first_turn`,
-`turns`; the row count is authoritative, a shorter series warns by name).
+any other kind. `:turn_values` returns the vector of windows that
+[`turn_value_provenance`](@ref) documents. A static run returns an empty vector.
 """
 function Base.read(out::TaskOutput, kind::Symbol;
                    name::Union{Nothing,AbstractString}=nothing,
@@ -5821,6 +5452,7 @@ function Base.read(out::TaskOutput, kind::Symbol;
                    particle_id::Union{Nothing,Integer}=nothing,
                    orders=nothing, extra=(), exclude=(),
                    slot::Union{Nothing,Integer}=nothing)
+    kind === :turn_modulation && _ra_legacy_turn_error(":turn_modulation")
     kind === :all || kind === :machine || kind in _RA_KINDS || throw(ArgumentError(
         "unknown artifact product $(repr(kind)); one of " *
         join(string.(_RA_KINDS), ", ") * ", machine, all"))
@@ -5843,6 +5475,10 @@ function Base.read(out::TaskOutput, kind::Symbol;
     end
     if kind === :all
         present = _ra_contents(out)
+        # A removed slot root still has ledger markers. Do not let :all
+        # silently forget the requested product when the root is gone.
+        haskey(present, "turn_values") || haskey(present, "turn_modulation") ||
+            _ra_open(f -> _ra_turn_values(f; data=false), out)
         # `/beam_recipes` partially: a recipe text this process cannot decode reads as `nothing` with a warning
         # rather than refusing the whole artifact (review lead R1-3 of plan step 9 (c)).
         items = [Symbol(k) => (k == "beam_recipes" ? _ra_open(f -> _ra_beam_recipes(f; partial=true), out) :
@@ -5860,8 +5496,8 @@ function Base.read(out::TaskOutput, kind::Symbol;
         # The single-product kinds take their group through `_ra_require_group`
         # like the named kinds, so a file lacking the group answers "carries no
         # <kind>; present: ..." rather than a raw HDF5 KeyError (pre-existing;
-        # 2026-10-13 neighbour audit, U5-7). An absent /turn_modulation is the
-        # documented empty answer instead: no execute! recorded modulation.
+        # 2026-10-13 neighbour audit, U5-7). An absent /turn_values is the
+        # documented empty answer when no window had a turn plan.
         kind === :losses && return _ra_losses(_ra_require_group(f, out, kind))
         kind === :execution && return _ra_execution(_ra_require_group(f, out, kind))
         kind === :beam_references && return _ra_beam_references(_ra_require_group(f, out, kind))
@@ -5872,13 +5508,13 @@ function Base.read(out::TaskOutput, kind::Symbol;
         # An absent /lock_events is the documented empty answer, the
         # column table with no row: no take of this file found an event (the
         # normal case), or a file from before the group existed (FX2 of plan
-        # step 9, review lead R2-4; the /turn_modulation precedent).
+        # step 9, review lead R2-4; the /turn_values precedent).
         kind === :lock_events && return haskey(f, "lock_events") ?
             _ra_column_table(f["lock_events"], _RA_LOCK_EVENT_COLUMNS) : _ra_empty_column_table(_RA_LOCK_EVENT_COLUMNS)
         # The machine snapshot is a column of the ledger (D14), so its group
         # is /execution; the row is the last one unless `slot` picks another.
         kind === :machine && return _ra_machine_text(f, _ra_require_group(f, out, :execution), slot, out.path)
-        kind === :turn_modulation && return _ra_turn_modulation_or_empty(f)
+        kind === :turn_values && return _ra_turn_values(f)
         g = _ra_require_group(f, out, kind)
         one_group = kind === :luminosity ? _ra_lum_series : _ra_probe_columns
         if name === nothing
@@ -5926,16 +5562,16 @@ maps each snapshot's SHA-256 digest to its byte count, as `beam_recipe_texts`
 maps each beam recipe's text (plan step 9 part (c)), and `machine_tables`,
 present when a snapshot referenced a bulk table, maps each table's digest to
 its length;
-`turn_modulation` is its provenance vector whole (attributes, the nominals
-included), with each slot's `series` standing as the recorded ROW COUNT in
-place of the column that `read(out, :turn_modulation)` returns (`nothing`
-when the run did not record). One call
+`turn_values` holds all provenance with each series represented by its row
+count, or `nothing` when recording was off. One call
 tells you how to write every subsequent `read(out, kind; ...)`;
 `read(out, :all)` returns the same nesting with the data in it.
 """
 function Base.read(out::TaskOutput)
     _ra_open(out) do f
         toc = Dict{String,Any}()
+        tv = _ra_turn_values(f; data=false)
+        isempty(tv) || (toc["turn_values"] = tv)
         for kind in keys(f)
             obj = f[kind]
             k = String(kind)
@@ -5965,10 +5601,8 @@ function Base.read(out::TaskOutput)
                 # from the attribute the writer stamps (no data read).
                 toc[k] = Dict{String,Int}(String(name) => Int(_ra_get_attr(obj[name], "bytes", 0))
                                           for name in keys(obj))
-            elseif k == "turn_modulation"
-                # The provenance IS the metadata; a recorded series is read as
-                # its row count here, not as data.
-                toc[k] = _ra_turn_modulation(f; data=false)
+            elseif k == "turn_values"
+                continue
             elseif obj isa HDF5.Group
                 groups = Dict{String,NamedTuple}()
                 for name in keys(obj)

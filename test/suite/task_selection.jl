@@ -383,7 +383,7 @@ end
 
 @testset "Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam" begin
     rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
-    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(WhiteNoise(1.0e-3; rng_id=rid),))
+    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(WhiteNoise(1.0e-3; rng_id=rid),))
     lat = Lattice(BeamLine("TS_TURN", crab, CrabDispersionSpec(zeta1=0.1),
                            ApertureSpec(; x_limit=1.0, y_limit=1.0, name="ts_turn_ap")))
     task = TrackingTask(lat)
@@ -439,10 +439,10 @@ end
 end
 
 @testset "Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position" begin
-    table(task) = Octopus._slot_rules(Octopus._physics_line(Octopus._runtime_entries(task))[1].rule)[1][2]
-    crab() = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-        phase_noise=(SpectralNoise(1.0e-4, (1 / 64, 1 / 4), :flat;
-                                   rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000), turns=8),))
+    table(task) = only(Octopus._turn_plan(task).row.tables)
+    crab() = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),
+        phase=(SpectralNoise(1.0e-4, (1 / 64, 1 / 4), :flat;
+                              rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000), turns=8),))
     with_ap = Lattice(BeamLine("TS_SWAP_AP", crab(), CrabDispersionSpec(zeta1=0.1),
                                ApertureSpec(; x_limit=1.0, y_limit=1.0, name="ts_swap_ap")))
     without = Lattice(BeamLine("TS_SWAP", crab(), CrabDispersionSpec(zeta1=0.1)))
@@ -456,7 +456,7 @@ end
         t2 = table(task)
         @testset let line = lat.name
             @test (task.runtime_entries_cache[] !== cache) == recompiles
-            @test t2.digest == t1.digest && t2.resolved_seed == t1.resolved_seed && (t2 === t1) == !recompiles
+            @test t2.digest == t1.digest && (t2 === t1) == !recompiles
             # An 8-turn table cannot serve turns 4 to 9: the new beam is refused as the old one would be.
             lat.beam = _ts_beam(16, 3.0)
             before = (task.next_turn[], _ts_bytes(lat.beam))
@@ -1161,8 +1161,7 @@ end
 
 @testset "Execution measurement: a call that fails on a copy stops the measurement with its own error, logs the variant, and leaves the caller's task and representation as they were" begin
     # A 5-turn table asked for 6 turns: execute!'s window refusal, raised on the first variant's copy.
-    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                 phase_noise=(TurnTable(fill(0.02, 5); name="five"),))
+    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(TurnValue(fill(0.02,5);name="five"),))
     task = TrackingTask((crab,))
     rep = _ts_rep(32)
     keep = _ts_bytes(rep)
@@ -1175,7 +1174,7 @@ end
             e
         end
     end
-    @test err isa ArgumentError && occursin("never wraps", sprint(showerror, err))
+    @test err isa ArgumentError && occursin("insufficient", sprint(showerror, err))
     @test _ts_bytes(rep) == keep && task.next_turn[] == 0 && task.runtime_entries_cache[] === nothing
     @test _ts_empty_admission()
 end

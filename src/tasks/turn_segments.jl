@@ -14,8 +14,8 @@ _host_batchable(slot::_HostTurnSlot) = _host_batchable(slot.element)
 @inline _bare_turn(w::MisalignedElement) = MisalignedElement(_bare_turn(w.inner),w.qin,w.oin,w.qout,w.oout)
 @inline _bare_turn(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_bare_turn,w.ops))
 @inline _bare_turn(x) = x
-@inline function _refresh_host_slot!(slot::_HostTurnSlot,context,sink)
-    slot.element = _bare_turn(_update(slot.source,context[],sink))
+@inline function _refresh_host_slot!(slot::_HostTurnSlot,context)
+    slot.element = _bare_turn(_update(slot.source,context[]))
     return nothing
 end
 struct _LongTurnLine
@@ -35,11 +35,11 @@ Base.@nospecializeinfer function _long_turn_line(@nospecialize(elems))
     end
     return _LongTurnLine(ops,slots,Ref(TrackingContext()))
 end
-function _refresh_segment!(line::_LongTurnLine,ctx,sink)
+function _refresh_segment!(line::_LongTurnLine,ctx)
     isempty(line.slots) && return nothing
     line.context[] = ctx
     for slot in line.slots
-        _refresh_host_slot!(slot,line.context,sink)
+        _refresh_host_slot!(slot,line.context)
     end
     return nothing
 end
@@ -84,22 +84,22 @@ end
 @inline _device_entry(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_device_entry,w.ops))
 @inline _device_entry(x) = CUDA.cudaconvert(x)
 
-@generated function _patch_device_line(host::H,ready,ctx,sink) where H<:Tuple
-    entries = [_refresh_type(t) ? :(_device_entry(_update_entry(host[$i],ctx,sink))) : :(ready.ops[$i])
+@generated function _patch_device_line(host::H,ready,ctx) where H<:Tuple
+    entries = [_refresh_type(t) ? :(_device_entry(_update_entry(host[$i],ctx))) : :(ready.ops[$i])
                for (i,t) in enumerate(H.parameters)]
     return :(_DeviceLine(($(entries...),)))
 end
-function _refresh_piece!(piece::_DevicePiece{H},ctx,sink) where H
+function _refresh_piece!(piece::_DevicePiece{H},ctx) where H
     if _line_needs_refresh(H)
-        piece.ready = _patch_device_line(piece.host,piece.ready,ctx[],sink)
+        piece.ready = _patch_device_line(piece.host,piece.ready,ctx[])
     end
     return nothing
 end
-function _refresh_segment!(line::_DeviceSegments,ctx,sink)
+function _refresh_segment!(line::_DeviceSegments,ctx)
     isempty(line.changing) && return nothing
     line.context[] = ctx
     for p in line.changing
-        _refresh_piece!(p,line.context,sink)
+        _refresh_piece!(p,line.context)
     end
     return nothing
 end
@@ -143,7 +143,7 @@ function _execute_prepared_turns!(rep,line,turns,first_turn,policy,base_ctx,reco
         t0 = record ? time_ns() : UInt64(0)
         ctx = with_turn(base_ctx,turn)
         _refresh_plan!(tv,nothing,turn)
-        _line_active(line) && _refresh_segment!(line,ctx,nothing)
+        _line_active(line) && _refresh_segment!(line,ctx)
         _track_prepared!(rep,line,policy,ctx,nothing)
         _stamp_turn!(record,times,t0,backend)
     end
@@ -166,8 +166,8 @@ end
 mutable struct _DeviceLift{E}
     op::E
 end
-function _refresh_segment!(lifted::_DeviceLift,ctx,sink)
-    lifted.op = _update(lifted.op,ctx,sink)
+function _refresh_segment!(lifted::_DeviceLift,ctx)
+    lifted.op = _update(lifted.op,ctx)
     return nothing
 end
 struct _DeviceRuns
@@ -201,11 +201,11 @@ function _prepare_device_runs(rep, elems, policy, ctx)
     return _DeviceRuns(runs,changing,Ref(ctx))
 end
 # Keep the context in one typed cell across the mixed-run dispatch barrier.
-_refresh_run!(segment,context,sink) = _refresh_segment!(segment,context[],sink)
-function _refresh_segment!(line::_DeviceRuns,ctx,sink)
+_refresh_run!(segment,context) = _refresh_segment!(segment,context[])
+function _refresh_segment!(line::_DeviceRuns,ctx)
     line.context[] = ctx
     for segment in line.changing
-        _refresh_run!(segment,line.context,sink)
+        _refresh_run!(segment,line.context)
     end
     return nothing
 end
@@ -236,8 +236,8 @@ function _luminous_turn_line(elems)
     end
     return (line=_LongTurnLine(ops,slots,Ref(TrackingContext())), elements=Tuple(ops))
 end
-function _execute_long_luminous!(rep, prepared, beams, policy,ctx,sink)
-    _refresh_segment!(prepared.line,ctx,sink)
+function _execute_long_luminous!(rep, prepared, beams, policy,ctx)
+    _refresh_segment!(prepared.line,ctx)
     _track_fused_luminous!(rep,prepared.elements,beams,policy,ctx)
     return nothing
 end

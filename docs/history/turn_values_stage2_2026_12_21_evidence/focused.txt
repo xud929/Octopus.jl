@@ -1,0 +1,33 @@
+Test Summary:                                                        | Pass  Total   Time
+Placement paths and actual source consumers survive a nested compile |    4      4  17.6s
+Test Summary:                                                   | Pass  Total  Time
+Physical noise inputs preserve derivatives on static parameters |    8      8  7.7s
+Test Summary:                                                                     | Pass  Total   Time
+Spectral counter intersections use actual particle ids, turns and BPM occurrences |    8      8  31.8s
+Test Summary:                                                    | Pass  Total   Time
+Noise source ids bind bijectively across live knobs and overlays |    8      8  11.8s
+Test Summary:                                                           | Pass  Total   Time
+A programmed recompile preserves the admitted RNG and recording columns |    8      8  15.3s
+Test Summary:                                                                 | Pass  Total   Time
+Versioned turn values reject torn and foreign groups before continuing a file |  470    470  14.4s
+Test Summary:                                                                 | Pass  Total     Time
+RunArtifact stores the shared source outputs and physical construction inputs |  161    161  1m01.8s
+Precompiling packages...
+  34731.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+Precompiling packages...
+   8211.0 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+   7529.0 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and beam1/2 radiation overlap on rng_id 1000001, turn 1, particles 32:64, components (1, 3, 4). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /tmp/octopus-tv2-checks02/src/tasks/turn_record.jl:147
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /tmp/octopus-tv2-checks02/src/math/counter_rng.jl:312
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and BPM b overlap on rng_id 1000002, turn 1, occurrence 1, component 1. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /tmp/octopus-tv2-checks02/src/tasks/turn_record.jl:147
+public API block passed
+public API block passed

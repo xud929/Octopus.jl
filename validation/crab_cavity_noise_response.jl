@@ -47,23 +47,15 @@ declaration to the note's text).
 
 PART `noise` (question 1; CPU, about two and a half minutes after the
 Octopus load, the three spectral cases included).
-Reference model: the rule contracts of the design note. `WhiteNoise(sigma)` is
-a per-turn iid normal of rms `sigma`, flat spectrum. `PinkNoise(sigma;
-octaves=16)` is the Voss-McCartney sum of 16 unit-normal generators over
-sqrt(16) times sigma, per-turn rms `sigma`, equal power per octave band from
-f_rev/2^16 to f_rev/2 with the construction's ripple. `TurnTable(record)` is a
-pure consumer: the realised offset on absolute turn t is `record[t+1]`
-bitwise, and the record's FNV-1a digest travels in the run artifact. The
-sequences are produced the way a run produces them: a
-`ThinCrabCavitySpec{3}(197.0e6; strengthX = cc_strength_x, strengthY = (0,0,0),
-phase = (0,0,0), phase_noise = (r1, r2, nothing), strength_noise = (s1, s2,
-nothing))` with the example's strengths (`cckick = tan(12.5e-3) /
-sqrt(0.8 * 1300.0)`, weights (4/3, -1/3, 0)) is compiled with
-`compile_runtime` into a `TurnModulated`, and the PURE hook `Octopus._update`
-realises it on every absolute turn 0:N-1 (N = `turns`, default 65536 = 2^16,
-a power of two for whole octave bands) with a `TrackingContext(turn, seed =
-123456789, rng_method = :philox)` -- the example's seed, the context
-`execute!` builds. Per rule the specification is sigma_phase = 10e-6 rad on
+Reference model. WhiteNoise(sigma; rng_id) gives independent Gaussian
+offsets and PinkNoise(sigma; rng_id, octaves=16) uses the Voss-McCartney
+sum with equal expected power per octave band up to the construction's
+ripple. TurnValue(record; name) gives row t+1 on absolute turn t. The
+test drives the bound phase and both strengths on ThinCrabCavitySpec{3},
+using a TrackingTask's plan at each turn and the example's strengths
+(`cckick = tan(12.5e-3) / sqrt(0.8 * 1300.0)` and weights (4/3, -1/3, 0)).
+The seed is 123456789, the method Philox and the default length 65536.
+Per rule the specification is sigma_phase = 10e-6 rad on
 harmonics 1-2 and sigma_strength = 1e-4 on harmonics 1-2 -- the RELATIVE rms
 itself: a strength value d is a dimensionless factor the cavity realises as
 strengthX_i (1 + d) and strengthY_i (1 + d), one voltage driver per cavity
@@ -71,7 +63,7 @@ strengthX_i (1 + d) and strengthY_i (1 + d), one voltage driver per cavity
 rms 1e-4 |strengthX_i| was ADDED to both planes) --
 harmonic 3 (weight 0) inactive; two cavities with the example's explicit
 stream ids (examples/crab_cavity_noise.jl: tccb `10 + slot`, tcca `20 +
-slot`, slot = i for `phase_noise[i]` and 3 + i for `strength_noise[i]`, so
+slot`, phase lane i and strength lane 3 + i, so
 11, 12, 14, 15 and 21, 22, 24, 25). The table rule's record is the example's
 synthetic Gaussian white sequence: a master `Random.Xoshiro(20261014)` hands
 each active slot, in construction order (tccb phase 1, phase 2, strength 1,
@@ -112,7 +104,7 @@ Error metrics and tolerances (each printed as PASS/FAIL with its number):
                over k = 0..K-1 of `octopus_normal(seed, philox, turn >> k,
                rng_id, 0, 1024 + slot + 64 (k + 1))` times sigma over sqrt(K)
                (the key layout above `_RULE_COMPONENT_BASE` in
-               src/elements/turn_modulated.jl), accumulated in the rule's
+               src/knobs/turn_noise.jl), accumulated in the rule's
                order.
   pink draws   the M = sum_k max(1, N / 2^k) distinct generator draws the
                run used (131070 at N = 2^16) are unit normals: their mean
@@ -157,7 +149,7 @@ Error metrics and tolerances (each printed as PASS/FAIL with its number):
                every pair and printed; for white pairs it reproduces
                1/sqrt(N) to a few percent.
   exact        on every turn the element applied the rules' own values
-               (`_turn_offset`: sigma times the counter-RNG draw, the pink
+               (the source output: sigma times the counter-RNG draw, the pink
                sum, the table entry) BITWISE: phase_i == nominal + d on a
                phase slot and, on a strength slot, strengthX_i == strengthX_i
                (1 + d) with strengthY_i EXACTLY 0.0 (nominal 0: a horizontal
@@ -183,19 +175,19 @@ Error metrics and tolerances (each printed as PASS/FAIL with its number):
                record to 4 eps(1.0)); a short CPU
                `TrackingTask` run (256 macroparticles, 16 turns, the
                table-carrying cavity alone) writes a run artifact whose
-               `turn_modulation_provenance(path)` lists both cavities, each
+               `turn_value_provenance(path)` lists both cavities, each
                slot with kind :table, the rule's digest, name and length, and
-               `read(TaskOutput(path), :turn_modulation)` returns the same.
+               `read(TaskOutput(path), :turn_values)` returns the same.
   recorded     per rule, a CPU `TrackingTask` of the two cavities alone (the
                same 256-macroparticle beam) tracks N turns from turn 0 with
-               the artifact's `record_turn_modulation = true`
-               (docs/design/turn_modulation_record.md), and the `series`
-               every active slot reads back through the public reader
-               (`turn_modulation_provenance(path)`) equals the hook's replay
+               the artifact's `record_turn_values = true`
+               (docs/design/turn_values.md), and each `values` column
+               read back through the public reader
+               (`turn_value_provenance(path)`) equals the plan's replay
                above -- the rules' own values on turns 0:N-1 -- BITWISE, and
                for the table rule the record's first N entries as well: the
-               turn loop of `execute!` handed the element the value the pure
-               hook produces on every turn and the recorder wrote that value,
+               turn loop of `execute!` handed the element the value the plan
+               produces on every turn and the recorder wrote that value,
                not a re-evaluation (D5 of the record note). Cheap: a few
                seconds per rule.
   spectral     the spectral producer and the consumer together
@@ -204,24 +196,24 @@ Error metrics and tolerances (each printed as PASS/FAIL with its number):
                4e-3) cycles per turn and the :pink preset over (2^-14, 1/2),
                both with fixed amplitudes, and :flat over the narrow band
                with Rayleigh amplitudes. Per case the eight slots carry
-               `SpectralNoise(sigma, band, preset; rng_id, turns = N,
+               `SpectralNoise(sigma, band, preset; rng_id, lane, turns = N,
                amplitudes)` with the example's stream ids (11, 12, 14, 15
                and 21, 22, 24, 25), the rule parallel to WhiteNoise and
                PinkNoise that resolves when the line compiles into a
-               TurnTable under the global seed 123456789 (`set_global_rng!`,
+               TurnValue under the global seed 123456789 (`set_global_rng!`,
                the keying of the white and pink rules), through the same CPU
                `TrackingTask` of the two cavities alone (the
                256-macroparticle beam) over the N turns from turn 0 with
-               `record_turn_modulation = true`. The record per slot is the
+               `record_turn_values = true`. The record per slot is the
                library factory's own table under that keying,
                `spectral_turn_table(preset, sigma, band; turns = N, seed =
-               123456789, rng_id, slot, amplitudes)` with `slot` the slot
+               123456789, rng_id, lane, amplitudes)` with `lane` the slot
                index the rule sits in (phase harmonic i -> i, strength
                harmonic i -> 3 + i; the resolved table is keyed on it as
                well, so one rng_id per cavity would still give independent
                tables per slot): every slot's recorded series
                equals it BITWISE, and the provenance entry carries kind
-               :table, its digest, its canonical name and length N (the
+               :spectral, its digest, keys and length N (the
                rule resolved to the factory's table, and the consumer and
                the recorder applied and wrote it). The periodogram is |X_k|^2 of
                the recorded series, X = rfft(series) unnormalised (bins k =
@@ -274,10 +266,10 @@ with one column per active slot, `<cavity>_phase_noise_<i>` /
 `<cavity>_strength_noise_<i>`, one row per turn, each value its shortest
 round-trip repr (exact Float64). The phase offset is `sigma * n` exactly
 (nominal phase 0); the strength factor is the rule's own value `sigma * n`
-(`_turn_offset`), exact -- the realised strength is strengthX (1 + sigma n),
+(the source output), exact -- the realised strength is strengthX (1 + sigma n),
 from which the factor is not recoverable bitwise -- and the X plane is
 asserted equal to strengthX (1 + d), the Y plane to 0.0, turn by turn.
-Prints each column's FNV-1a digest, the value the run artifact records.
+Prints each column's SHA-256 digest, the value the run artifact records.
 
 PART `pilot` (the calibration; GPU). Runs the developer harness
 test/examples/crab_cavity_noise.jl as a subprocess per case,
@@ -310,7 +302,7 @@ chrom (`xi_x,xi_y`) and table_file (path or `none`) must match when present
 and must be present whenever the request departs from the harness default;
 device must be present (a harness predating it cannot show which device
 ran), an integer index under gpu=1 and NA under gpu=0; a table-fed run must
-carry the file's column digests in its `/turn_modulation` provenance. A run
+carry the file's column digests in its `/turn_values` provenance. A run
 that cannot show this is an error, not a row.
 Estimators (the theory note's section 7) from `read(TaskOutput(path), :moments; name =
 "weak_beam")` -- the means `m100000`, `m010000` and the CENTRAL second
@@ -567,7 +559,7 @@ if !isdefined(Main, :Octopus)
 end
 using .Octopus
 import FFTW
-using Printf, Random, Statistics, LinearAlgebra
+using Printf, Random, Statistics, LinearAlgebra, SHA
 
 # ---------------------------------------------------------------------------
 # The production point, shared by the parts (the example's numbers).
@@ -699,7 +691,7 @@ mc_pvalue(sorted::Vector{Float64}, ratio::Float64) =
 # The pink rule's documented construction rebuilt from the counter RNG for
 # one slot: generator k's distinct draws for the run (indices 0:n-1 of
 # `turn >> k`, n = max(1, N >> k)), the key layout of
-# src/elements/turn_modulated.jl (particle slot 0, component
+# src/knobs/turn_noise.jl (particle slot 0, component
 # `_RULE_COMPONENT_BASE + slot + _PINK_COMPONENT_STRIDE * (k + 1)`).
 function pink_generators(rng_id::Int, slot::Int, N::Int, K::Int)
     code = Octopus.rng_method_code(:philox)
@@ -723,77 +715,84 @@ end
 # freedom at the normal quantile z (z = 3.0902 for p = 0.999).
 chi2_quantile_wh(nu, z) = nu * (1 - 2 / (9nu) + z * sqrt(2 / (9nu)))^3
 
-# One cavity's spec at `scale` times the specification for `rule`
-# (:white, :pink, :table, :spectral); `tables` holds that cavity's four
-# records built at that scale for :table (raw vectors), and for :spectral
-# the NamedTuple `(preset, band, amplitudes, turns)` of the `SpectralNoise`
-# rule every slot carries (the rule keys on the slot's rng_id and the global
-# seed, as the white and pink rules do, and resolves into a TurnTable when
-# the line compiles). Stream ids and the synthetic table names are the
-# example's.
-function cavity_spec(rule::Symbol, scale::Float64, cav::Symbol, tables)
-    base = RNG_ID_BASE[cav]
-    sig_phase = scale * SIGMA_PHASE
-    sig_strength = (scale * REL_AMPLITUDE, scale * REL_AMPLITUDE)   # the relative rms itself, no |strengthX_i| factor
-    make(sigma, slot, k, label) =
-        rule === :white ? WhiteNoise(sigma; rng_id=base + slot) :
-        rule === :pink ? PinkNoise(sigma; rng_id=base + slot, octaves=PINK_OCTAVES) :
-        rule === :spectral ? SpectralNoise(sigma, tables.band, tables.preset; rng_id=base + slot,
-                                           turns=tables.turns, amplitudes=tables.amplitudes) :
-        TurnTable(tables[k]; name="$(cav)_$(label)_synthetic_white")
-    phase_rules = (make(sig_phase, 1, 1, "phase_noise[1]"), make(sig_phase, 2, 2, "phase_noise[2]"), nothing)
-    strength_rules = (make(sig_strength[1], 4, 3, "strength_noise[1]"),
-                      make(sig_strength[2], 5, 4, "strength_noise[2]"), nothing)
-    return ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX=CC_STRENGTH_X, strengthY=CC_STRENGTH_Y,
-                                 phase=(0.0, 0.0, 0.0), phase_noise=phase_rules,
-                                 strength_noise=strength_rules)
+# The first two harmonics have phase and relative amplitude noise. Reuse
+# each amplitude draw in both planes. The third harmonic stays untouched.
+const NOISE_LABELS = ("phase[1]", "phase[2]", "strength[1]", "strength[2]")
+function cavity_spec(rule::Symbol, scale::Float64, cav::Symbol, tables;
+                     phases=ntuple(_ -> scale * SIGMA_PHASE, 2),
+                     strengths=ntuple(_ -> scale * REL_AMPLITUDE, 2))
+    function source(sigma, j)
+        sigma > 0 || return nothing
+        lane = j <= 2 ? j : j + 1
+        rng_id = RNG_ID_BASE[cav] + lane
+        name = "$(cav).$(NOISE_LABELS[j])"
+        rule === :white && return WhiteNoise(sigma; rng_id, lane, name)
+        rule === :pink && return PinkNoise(sigma; rng_id, lane, name, octaves=PINK_OCTAVES)
+        rule === :spectral && return SpectralNoise(sigma, tables.band, tables.preset;
+            rng_id, lane, name, turns=tables.turns, amplitudes=tables.amplitudes)
+        rule === :table || error("unknown source $rule")
+        return TurnValue(tables[j]; name)
+    end
+    dp = ntuple(i -> source(phases[i], i), 2)
+    ds = ntuple(i -> source(strengths[i], i + 2), 2)
+    phase = ntuple(i -> i == 3 || dp[i] === nothing ? 0.0 : 0.0 + dp[i], 3)
+    scaled(x) = ntuple(i -> i == 3 || ds[i] === nothing ? x[i] : x[i] * (1 + ds[i]), 3)
+    return ThinCrabCavitySpec{3}(CC_FREQUENCY; name=String(cav), phase,
+        strengthX=scaled(CC_STRENGTH_X), strengthY=scaled(CC_STRENGTH_Y))
 end
 
-# Realise a compiled cavity on turns 0:N-1 through the pure hook. Returns
-#   seqs    the four active slot sequences AS THE ELEMENT CARRIES THEM: phase
-#           1, phase 2 as the realised phase minus the nominal (exact, nominal
-#           0); strength 1, strength 2 as the RELATIVE factor recovered from
-#           the X plane, (strengthX_realised - strengthX)/strengthX -- the
-#           subtraction is exact by Sterbenz, the (1 + d) rounding, the
-#           product's and the division's each cost up to one ulp of 1;
-#   draws   the rules' own values on each turn (`_turn_offset`: phase slots
-#           1, 2 and strength slots 3 + i), the bitwise reference for the
-#           pink-construction and table items;
-#   exact_ok whether the element applied every value BITWISE on every turn:
-#           phase_i == nominal + d (additive) and strengthX_i == strengthX_i
-#           (1 + d) with strengthY_i === 0.0 (relative, 2026-10-15: a
-#           horizontal cavity's amplitude noise kicks nothing vertically);
-#   worst_recover_ulps  max |recovered - d| over the strength slots in eps(1.0);
-#   inactive_ok  whether the inactive harmonic 3 stayed untouched.
-function realise_sequences(w::TurnModulated, N::Int)
-    base = w.base
-    seqs = [zeros(N) for _ in 1:4]
-    draws = [zeros(N) for _ in 1:4]
+# Use the task's real plan to exercise one fill and the bound element
+# construction per turn. Avoid task setup inside the million-turn loop.
+function realise_sequences(spec, N::Int)
+    set_global_rng!(seed=SEED, method=:philox)
+    task = TrackingTask((spec,); loss_report=false)
+    Octopus._runtime_entries(task)
+    plan = Octopus._turn_plan(task)
+    plan === nothing && error("no source active on $(getparam(spec,:name))")
+    Octopus._turn_window!(plan, 0, N)
+    binding = only(plan.bindings)
+    base = binding.base
+    positions = Dict(Octopus._turn_name(s) => k for (s,k) in zip(plan.row.sources,plan.row.offsets))
+    slots = map(label -> get(positions, "$(getparam(spec,:name)).$label", 0), NOISE_LABELS)
+    count(!iszero, slots) == length(positions) || error("unexpected source in $positions")
+    seqs = [zeros(N) for _ in slots]
+    draws = [zeros(N) for _ in slots]
     exact_ok = true
     worst_recover_ulps = 0.0
     inactive_ok = true
     for t in 0:N-1
-        ctx = TrackingContext(turn=t, seed=SEED, rng_method=:philox)
-        u = Octopus._update(w, ctx)
-        typeof(u) === typeof(w) || error("update changed the wrapper type on turn $(t)")
-        c = u.inner
+        Octopus._refresh_plan!(plan, nothing, t)
+        c = binding.cell.value
         for i in 1:2
-            dp = Octopus._turn_offset(w.rule.phase[i], ctx, i, Float64)[1]
+            dp = iszero(slots[i]) ? 0.0 : plan.row.values[slots[i]]
             draws[i][t+1] = dp
             seqs[i][t+1] = c.phase[i] - base.phase[i]
-            exact_ok &= c.phase[i] == base.phase[i] + dp
-            d = Octopus._turn_offset(w.rule.strength[i], ctx, 3 + i, Float64)[1]
+            exact_ok &= c.phase[i] === base.phase[i] + dp
+            d = iszero(slots[2+i]) ? 0.0 : plan.row.values[slots[2+i]]
             draws[2+i][t+1] = d
-            exact_ok &= c.strengthX[i] == base.strengthX[i] * (1 + d) && c.strengthY[i] === 0.0
+            exact_ok &= c.strengthX[i] === base.strengthX[i] * (1 + d) && c.strengthY[i] === 0.0
             recovered = (c.strengthX[i] - base.strengthX[i]) / base.strengthX[i]
             seqs[2+i][t+1] = recovered
             worst_recover_ulps = max(worst_recover_ulps, abs(recovered - d) / eps(1.0))
         end
-        inactive_ok &= c.phase[3] == base.phase[3] && c.strengthX[3] == base.strengthX[3] &&
-                       c.strengthY[3] == base.strengthY[3] && u.base === w.base
+        inactive_ok &= c.phase[3] === base.phase[3] && c.strengthX[3] === base.strengthX[3] &&
+                       c.strengthY[3] === base.strengthY[3] && binding.base === base
     end
     return seqs, draws, exact_ok, worst_recover_ulps, inactive_ok
 end
+
+function recorded_cavities(prov)
+    length(prov) == 1 || return 0
+    entry = only(prov)
+    all(p -> p.kind === :thin_crab_cavity && p.beam == 1, entry.placements) || return 0
+    length(entry.sources) == 8 && all(s -> s.outputs == 1, entry.sources) || return 0
+    return length(Set(p.index for p in entry.placements))
+end
+function recorded_column(entry, cav, label)
+    j = only(findall(s -> s.name == "$cav.$label", entry.sources))
+    return entry.sources[j], entry.values === nothing ? nothing : view(entry.values, :, j)
+end
+column_digest(x) = bytes2hex(sha256(reinterpret(UInt8, x)))
 
 function run_noise_part()
     N = opt_int("turns", 65536)
@@ -818,7 +817,7 @@ function run_noise_part()
             isfile(example_path) ? " (present in this tree)" : " (NOT present in this tree: the construction is the one its 2026-10-13 text declared)")
     println()
 
-    slot_labels = ["phase_noise[1]", "phase_noise[2]", "strength_noise[1]", "strength_noise[2]"]
+    slot_labels = NOISE_LABELS
     slot_sigmas = [SIGMA_PHASE, SIGMA_PHASE, REL_AMPLITUDE, REL_AMPLITUDE]   # rad, rad, relative, relative
     cavities = (:tccb, :tcca)
     sigmas8 = vcat(slot_sigmas, slot_sigmas)
@@ -873,7 +872,7 @@ function run_noise_part()
     push!(rows, join(["rule", "cavity", "slot", "check", "value", "expected", "tolerance", "pass"], '\t'))
     push!(corr_rows, join(["rule", "slot_a", "slot_b", "rho", "bartlett_se", "tolerance", "pass"], '\t'))
     rule_seqs = Dict{Symbol,Vector{Vector{Float64}}}()   # 8 sequences per rule, slot order
-    table_rule_digests = Dict{Symbol,Vector{UInt64}}()
+    table_rule_digests = Dict{Symbol,Vector{String}}()
     # The rules' own values per (rule, cavity), four slots over turns 0:N-1:
     # the bitwise reference of the `recorded` item below.
     rule_draws = Dict{Tuple{Symbol,Symbol},Vector{Vector{Float64}}}()
@@ -882,20 +881,18 @@ function run_noise_part()
         seqs8 = Vector{Float64}[]
         for cav in cavities
             spec = cavity_spec(rule, 1.0, cav, tables[cav])
-            w = compile_runtime(spec)
-            w isa TurnModulated || error("compile_runtime did not wrap the $(cav) cavity; got a $(typeof(w))")
             # `rule_values`, not `draws`: the pink item below rebinds `draws` to the
             # generator vector (a name clash that made the item compare a scalar).
-            seqs, rule_values, exact_ok, recover_ulps, inactive_ok = realise_sequences(w, N)
+            seqs, rule_values, exact_ok, recover_ulps, inactive_ok = realise_sequences(spec, N)
             append!(seqs8, seqs)
             rule_draws[(rule, cav)] = rule_values
             # The pink rms verdict reads the slot over the long window (header).
-            seqs_long = rule === :pink ? realise_sequences(w, N_LONG)[1] : nothing
+            seqs_long = rule === :pink ? realise_sequences(spec, N_LONG)[1] : nothing
             if rule === :table
-                table_rule_digests[cav] = [r.digest for r in (w.rule.phase[1], w.rule.phase[2], w.rule.strength[1], w.rule.strength[2])]
+                table_rule_digests[cav] = column_digest.(tables[cav])
             end
             # Scale linearity: the same draws at scale_check times the specification.
-            w_s = compile_runtime(cavity_spec(rule, scale_check, cav, tables_s[cav]))
+            w_s = cavity_spec(rule, scale_check, cav, tables_s[cav])
             seqs_s, _, exact_ok_s, _, _ = realise_sequences(w_s, N)
             for (k, label) in enumerate(slot_labels)
                 sigma = slot_sigmas[k]
@@ -928,7 +925,7 @@ function run_noise_part()
                     # phase + d or strengthX (1 + d), asserted by the exact item below.
                     same_cells = rec == rule_values[k]
                     ok = verdict!(same_cells, "$(cav) $(label) == counter-RNG construction",
-                                  string(same_cells), "bitwise, sum_k normal(turn >> k) sigma / sqrt(K), key layout of turn_modulated.jl; the rule's value, applied by the element per the exact item")
+                                  string(same_cells), "bitwise, sum_k normal(turn >> k) sigma / sqrt(K), key layout of turn_noise.jl; the rule's value, applied by the element per the exact item")
                     push!(rows, join([rule, cav, label, "pink_cells_bitwise", same_cells, true, "exact", ok], '\t'))
                     draws = reduce(vcat, gens)
                     M = length(draws)
@@ -1041,35 +1038,30 @@ function run_noise_part()
              cavity_spec(:table, 1.0, :tcca, tables[:tcca]))
     task = TrackingTask(specs; policy=policy, artifact=RunArtifact(artifact_path; capacity=64))
     execute!(task, beam; turns=16)
-    prov = turn_modulation_provenance(artifact_path)
-    ok = verdict!(length(prov) == 1 && length(prov[1].elements) == 2,
+    prov = turn_value_provenance(artifact_path)
+    ok = verdict!(length(prov) == 1 && recorded_cavities(prov) == 2,
                   "artifact lists one execution with two modulated elements",
-                  "executions = $(length(prov)), elements = $(isempty(prov) ? 0 : length(prov[1].elements))", "1 and 2")
-    push!(rows, join(["table", "both", "-", "provenance_elements", isempty(prov) ? 0 : length(prov[1].elements), 2, "exact", ok], '\t'))
+                  "executions = $(length(prov)), elements = $(isempty(prov) ? 0 : recorded_cavities(prov))", "1 and 2")
+    push!(rows, join(["table", "both", "-", "provenance_elements", isempty(prov) ? 0 : recorded_cavities(prov), 2, "exact", ok], '\t'))
     if ok
         for (c, cav) in enumerate(cavities)
-            el = prov[1].elements[c]
-            slots = el.slots
-            kinds_ok = el.element == "ThinCrabCavity" && length(slots) == 4 && all(s.kind === :table for s in slots)
-            digests = [s.digest for s in slots]
-            expected = table_rule_digests[cav]
-            digest_ok = digests == expected
-            length_ok = all(s.length == L for s in slots)
-            labels_ok = [s.slot for s in slots] == slot_labels
-            names_ok = [s.name for s in slots] == ["$(cav)_$(l)_synthetic_white" for l in slot_labels]
-            ok = verdict!(kinds_ok && digest_ok && length_ok && labels_ok && names_ok,
-                          "$(cav) provenance: 4 table slots, digests, names, length",
-                          "digests " * join([@sprintf("%016x", d) for d in digests], ","),
-                          "== the rules' FNV-1a digests, length $(L), labels $(join(slot_labels, ",")), names <cavity>_<slot>_synthetic_white")
-            push!(rows, join(["table", cav, "all", "provenance_digests", digest_ok && kinds_ok && length_ok && labels_ok && names_ok, true, "exact", ok], '\t'))
+            cols = map(label -> recorded_column(only(prov), cav, label), slot_labels)
+            sources = first.(cols)
+            digests = [s.sha256 for s in sources]
+            verified = all(s -> s.kind === :table && s.rows == L && s.input_type === Float64, sources) &&
+                       all(isnothing, last.(cols)) && only(prov).fields === nothing &&
+                       digests == table_rule_digests[cav]
+            ok = verdict!(verified, "$(cav) provenance: 4 tables, digests, names, length, no series",
+                          "digests " * join(digests, ","), "SHA-256 of source data and length $(L)")
+            push!(rows, join(["table", cav, "all", "provenance_digests", verified, true, "exact", ok], '\t'))
         end
     end
-    same = read(TaskOutput(artifact_path), :turn_modulation) == prov
-    ok = verdict!(same, "read(out, :turn_modulation) == turn_modulation_provenance", string(same), "equal")
-    push!(rows, join(["table", "both", "-", "read_turn_modulation", same, true, "exact", ok], '\t'))
+    same = read(TaskOutput(artifact_path), :turn_values) == prov
+    ok = verdict!(same, "read(out, :turn_values) == turn_value_provenance", string(same), "equal")
+    push!(rows, join(["table", "both", "-", "read_turn_values", same, true, "exact", ok], '\t'))
 
-    # The recorded series through a run artifact (`record_turn_modulation =
-    # true`; docs/design/turn_modulation_record.md, the `recorded` item of the
+    # The recorded series through a run artifact (`record_turn_values =
+    # true`; docs/design/turn_values.md, the `recorded` item of the
     # header): per rule, the two cavities alone track the same beam over the
     # N turns from turn 0 with the artifact recording, and every active slot's
     # `series`, read back through the public reader, must equal the hook's
@@ -1078,29 +1070,30 @@ function run_noise_part()
     # global seed is the task's context key, reset before each run as the
     # replay's `TrackingContext(seed = SEED, rng_method = :philox)` keyed it.
     println()
-    println("recorded series through a run artifact (record_turn_modulation = true, $(N) turns from turn 0, the two cavities alone)")
+    println("recorded series through a run artifact (record_turn_values = true, $(N) turns from turn 0, the two cavities alone)")
     for rule in (:white, :pink, :table)
         recorded_path = joinpath(OUT_DIR, "noise_recorded_$(rule).h5")
         set_global_rng!(seed=SEED, method=:philox)
         specs_r = (cavity_spec(rule, 1.0, :tccb, tables[:tccb]),
                    cavity_spec(rule, 1.0, :tcca, tables[:tcca]))
         task_r = TrackingTask(specs_r; policy=policy,
-                              artifact=RunArtifact(recorded_path; capacity=1024, record_turn_modulation=true))
+                              artifact=RunArtifact(recorded_path; capacity=1024, record_turn_values=true))
         t_run = @elapsed execute!(task_r, beam; turns=N)
-        prov_r = turn_modulation_provenance(recorded_path)
-        shape_ok = length(prov_r) == 1 && length(prov_r[1].elements) == 2
+        prov_r = turn_value_provenance(recorded_path)
+        shape_ok = length(prov_r) == 1 && recorded_cavities(prov_r) == 2
         ok = verdict!(shape_ok, "$(rule): recording artifact lists one execution with two elements",
-                      "executions = $(length(prov_r)), elements = $(isempty(prov_r) ? 0 : length(prov_r[1].elements)), execute! $(round(t_run; digits=1)) s",
+                      "executions = $(length(prov_r)), elements = $(isempty(prov_r) ? 0 : recorded_cavities(prov_r)), execute! $(round(t_run; digits=1)) s",
                       "1 and 2")
-        push!(rows, join([rule, "both", "-", "recorded_elements", isempty(prov_r) ? 0 : length(prov_r[1].elements), 2, "exact", ok], '\t'))
+        push!(rows, join([rule, "both", "-", "recorded_elements", isempty(prov_r) ? 0 : recorded_cavities(prov_r), 2, "exact", ok], '\t'))
         shape_ok || continue
         for (c, cav) in enumerate(cavities)
-            el = prov_r[1].elements[c]
+            cols = map(label -> recorded_column(only(prov_r), cav, label), slot_labels)
+            series = last.(cols)
             draws = rule_draws[(rule, cav)]
-            labels_ok = [s.slot for s in el.slots] == slot_labels
-            lengths = [s.series === nothing ? 0 : length(s.series) for s in el.slots]
-            series_ok = labels_ok && all(el.slots[k].series !== nothing && el.slots[k].series == draws[k] for k in 1:4)
-            record_ok = rule !== :table || all(el.slots[k].series == tables[cav][k][1:N] for k in 1:4)
+            labels_ok = all(col -> first(col).kind === rule, cols)
+            lengths = map(x -> x === nothing ? 0 : length(x), series)
+            series_ok = labels_ok && all(isequal(series[k], draws[k]) for k in 1:4)
+            record_ok = rule !== :table || all(isequal(series[k], tables[cav][k][1:N]) for k in 1:4)
             ok = verdict!(series_ok && record_ok, "$(cav) recorded series == hook replay ($(rule))",
                           "lengths $(lengths), labels $(labels_ok), bitwise $(series_ok)" *
                           (rule === :table ? ", == record $(record_ok)" : ""),
@@ -1129,7 +1122,7 @@ function run_noise_part()
     # is pinned, not the preset's scale.
     println()
     rng_ids8 = [RNG_ID_BASE.tccb .+ (1, 2, 4, 5)..., RNG_ID_BASE.tcca .+ (1, 2, 4, 5)...]
-    println("spectral rules through a run artifact (SpectralNoise resolved at compile; record_turn_modulation = true, $(N) turns from turn 0, ",
+    println("spectral rules through a run artifact (SpectralNoise resolved at compile; record_turn_values = true, $(N) turns from turn 0, ",
             "the two cavities alone; global seed $(SEED), rng_ids $(join(rng_ids8, ",")); the record per slot is spectral_turn_table under the same keying)")
     spectral_cases = (
         (preset = :flat, band = (3.0e-3, 4.0e-3), amplitudes = :fixed, S = f -> 1.0),
@@ -1156,7 +1149,7 @@ function run_noise_part()
         # three-harmonic cavity).
         slots8 = [1, 2, 4, 5, 1, 2, 4, 5]
         refs8 = [spectral_turn_table(case.preset, sigmas8[j], case.band;
-                                     turns = N, seed = SEED, rng_id = rng_ids8[j], slot = slots8[j],
+                                     turns = N, seed = SEED, rng_id = rng_ids8[j], lane = slots8[j],
                                      amplitudes = case.amplitudes)
                  for j in 1:8]
         recorded_path = joinpath(OUT_DIR, "noise_recorded_spectral_$(tag).h5")
@@ -1165,30 +1158,31 @@ function run_noise_part()
         specs_sp = (cavity_spec(:spectral, 1.0, :tccb, spectral_params),
                     cavity_spec(:spectral, 1.0, :tcca, spectral_params))
         task_sp = TrackingTask(specs_sp; policy = policy,
-                               artifact = RunArtifact(recorded_path; capacity = 1024, record_turn_modulation = true))
+                               artifact = RunArtifact(recorded_path; capacity = 1024, record_turn_values = true))
         t_run = @elapsed execute!(task_sp, beam; turns = N)
-        prov_sp = turn_modulation_provenance(recorded_path)
-        shape_ok = length(prov_sp) == 1 && length(prov_sp[1].elements) == 2
+        prov_sp = turn_value_provenance(recorded_path)
+        shape_ok = length(prov_sp) == 1 && recorded_cavities(prov_sp) == 2
         ok = verdict!(shape_ok, "spectral $(tag): artifact lists one execution with two elements",
-                      "executions = $(length(prov_sp)), elements = $(isempty(prov_sp) ? 0 : length(prov_sp[1].elements)), execute! $(round(t_run; digits = 1)) s",
+                      "executions = $(length(prov_sp)), elements = $(isempty(prov_sp) ? 0 : recorded_cavities(prov_sp)), execute! $(round(t_run; digits = 1)) s",
                       "1 and 2")
-        push!(rows, join([rule_tag, "both", "-", "recorded_elements", isempty(prov_sp) ? 0 : length(prov_sp[1].elements), 2, "exact", ok], '\t'))
+        push!(rows, join([rule_tag, "both", "-", "recorded_elements", isempty(prov_sp) ? 0 : recorded_cavities(prov_sp), 2, "exact", ok], '\t'))
         shape_ok || continue
         for (c, cav) in enumerate(cavities), k in 1:4
             j = 4 * (c - 1) + k
-            s = prov_sp[1].elements[c].slots[k]
-            tbl = refs8[j]
+            tbl = refs8[j].source
             sigma = sigmas8[j]
             label = slot_labels[k]
-            series_ok = s.slot == label && s.series !== nothing && s.series == tbl.offsets
-            prov_ok = s.kind === :table && s.digest == tbl.digest && s.name == tbl.name && s.length == N
+            s, x = recorded_column(only(prov_sp), cav, label)
+            series_ok = isequal(x, vec(tbl.values))
+            prov_ok = s.kind === :spectral && s.sha256 == tbl.digest && s.rows == N &&
+                      s.rng_id == rng_ids8[j] && s.lanes == (slots8[j],) && s.seed == SEED &&
+                      s.sigma == sigma && s.amplitudes === case.amplitudes && s.band == case.band
             ok = verdict!(series_ok && prov_ok, "$(cav) $(label) recorded series == factory table ($(tag))",
-                          "bitwise $(series_ok); provenance kind :table, digest, name, length $(N): $(prov_ok) " *
+                          "bitwise $(series_ok); provenance kind :spectral, digest, keys, length $(N): $(prov_ok) " *
                           "(recorded kind $(s.kind), name $(repr(s.name)); factory name $(repr(tbl.name)))",
                           "exact, over $(N) turns; rng_id $(rng_ids8[j]), seed $(SEED)")
             push!(rows, join([rule_tag, cav, label, "spectral_series_bitwise", series_ok && prov_ok, true, "exact", ok], '\t'))
             series_ok || continue
-            x = s.series
             P = abs2.(FFTW.rfft(x))                    # |X_k|^2 for k = 0..N/2, the unnormalised DFT
             c2 = sigma^2 * N^2 / weight_sum
             ratios = P[kband .+ 1] ./ (c2 .* S_band)   # 1 up to rounding for fixed amplitudes, Exp(1) for Rayleigh
@@ -1353,7 +1347,7 @@ end
 # per active slot, `<cavity>_phase_noise_<i>` / `<cavity>_strength_noise_<i>`,
 # one row per turn, every value printed as its shortest round-trip repr
 # (exact Float64). The phase offset is `sigma * n` exactly (nominal phase 0);
-# the strength factor is the rule's own value `sigma * n` (`_turn_offset`),
+# the strength factor is the rule's own value `sigma * n` (the source output),
 # exact, with the realised X plane asserted equal to strengthX (1 + d) and the
 # Y plane to 0.0 on every turn (relative semantics, 2026-10-15).
 function write_table_file(path::AbstractString; turns::Int, scale::Float64, phase_rms::Float64,
@@ -1361,32 +1355,11 @@ function write_table_file(path::AbstractString; turns::Int, scale::Float64, phas
     set_global_rng!(seed = SEED, method = :philox)
     cols = Pair{String,Vector{Float64}}[]
     for (cav, base) in pairs(RNG_ID_BASE)
-        rule(sigma, slot) = sigma > 0 ? WhiteNoise(sigma; rng_id = base + slot) : nothing
-        sp = scale * phase_rms
-        ss = scale * strength_rel_rms          # the relative rms, the rule's sigma (S (1 + d))
-        spec = ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX = CC_STRENGTH_X, strengthY = CC_STRENGTH_Y,
-                                     phase = (0.0, 0.0, 0.0),
-                                     phase_noise = (rule(sp, 1), rule(sp, 2), nothing),
-                                     strength_noise = (rule(ss, 4), rule(ss, 5), nothing))
-        w = compile_runtime(spec)
-        w isa TurnModulated || error("no rule active for the table file (phase_rms = $(phase_rms), strength_rel_rms = $(strength_rel_rms))")
-        ph = [zeros(turns), zeros(turns)]
-        st = [zeros(turns), zeros(turns)]
-        for t in 0:turns-1
-            ctx = TrackingContext(turn = t, seed = SEED, rng_method = :philox)
-            u = Octopus._update(w, ctx)
-            for i in 1:2
-                ph[i][t+1] = u.inner.phase[i] - w.base.phase[i]
-                if ss > 0
-                    d = Octopus._turn_offset(w.rule.strength[i], ctx, 3 + i, Float64)[1]
-                    u.inner.strengthX[i] == w.base.strengthX[i] * (1 + d) || error(
-                        "turn $(t), $(cav) strength_noise[$(i)]: the realised strengthX is not strengthX (1 + d) for the rule's value d")
-                    u.inner.strengthY[i] === 0.0 || error(
-                        "turn $(t), $(cav) strength_noise[$(i)]: the realised strengthY is $(u.inner.strengthY[i]), not 0.0 -- the relative semantics did not hold")
-                    st[i][t+1] = d
-                end
-            end
-        end
+        sp, ss = scale * phase_rms, scale * strength_rel_rms
+        spec = cavity_spec(:white, scale, cav, nothing; phases=(sp,sp), strengths=(ss,ss))
+        _, draws, exact_ok, _, inactive_ok = realise_sequences(spec, turns)
+        exact_ok && inactive_ok || error("the cavity did not apply its draws exactly")
+        ph, st = draws[1:2], draws[3:4]
         sp > 0 && foreach(i -> push!(cols, "$(cav)_phase_noise_$(i)" => ph[i]), 1:2)
         ss > 0 && foreach(i -> push!(cols, "$(cav)_strength_noise_$(i)" => st[i]), 1:2)
     end
@@ -1397,12 +1370,12 @@ function write_table_file(path::AbstractString; turns::Int, scale::Float64, phas
             println(io, join((repr(c.second[t]) for c in cols), '\t'))
         end
     end
-    digests = Dict(c.first => Octopus._fnv1a64(reinterpret(UInt8, c.second)) for c in cols)
+    digests = Dict(c.first => column_digest(c.second) for c in cols)
     println("wrote table file ", path, ": ", turns, " turns, columns ", join(first.(cols), ", "))
     return digests
 end
 
-# The FNV-1a digests of a table file's columns, as a TurnTable built from the
+# The SHA-256 digests of a table file's columns, as a TurnValue built from the
 # parsed Float64 vectors would record them.
 function table_file_digests(path::AbstractString)
     lines = readlines(path)
@@ -1415,26 +1388,23 @@ function table_file_digests(path::AbstractString)
             push!(cols[k], parse(Float64, v))
         end
     end
-    return Dict(String(header[k]) => Octopus._fnv1a64(reinterpret(UInt8, cols[k])) for k in eachindex(header))
+    return Dict(String(header[k]) => column_digest(cols[k]) for k in eachindex(header))
 end
 
 # Verify a table-fed run against the file it was fed: every active table slot
 # of the artifact's provenance carries the digest of the matching column.
 function verify_table_digests(artifact::AbstractString, table_file::AbstractString)
     want = table_file_digests(table_file)
-    prov = turn_modulation_provenance(artifact)
+    prov = turn_value_provenance(artifact)
     isempty(prov) && error("the T1 artifact $(artifact) records no turn modulation")
     problems = String[]
     seen = 0
-    for (c, el) in enumerate(prov[end].elements)
-        cav = c == 1 ? "tccb" : "tcca"
-        for s in el.slots
-            s.kind === :table || (push!(problems, "$(cav) $(s.slot) is $(s.kind), not a table"); continue)
-            key = cav * "_" * replace(replace(s.slot, "[" => "_"), "]" => "")
-            haskey(want, key) || (push!(problems, "$(cav) $(s.slot): no column $(key) in the file"); continue)
-            seen += 1
-            s.digest == want[key] || push!(problems, @sprintf("%s %s: digest %016x != file column %016x", cav, s.slot, s.digest, want[key]))
-        end
+    for s in only(prov).sources
+        key = s.name
+        s.kind === :table || (push!(problems, "$key has kind $(s.kind)"); continue)
+        haskey(want, key) || (push!(problems, "no column $key in the file"); continue)
+        seen += 1
+        s.sha256 == want[key] || push!(problems, "$key digest $(s.sha256) differs from file column $(want[key])")
     end
     seen == 0 && push!(problems, "no table slot found in the provenance")
     return problems
@@ -1687,7 +1657,7 @@ function run_tablefile_part()
     mkpath(OUT_DIR)
     digests = write_table_file(path; turns, scale, phase_rms, strength_rel_rms)
     for (k, d) in sort(collect(digests))
-        @printf("  %-24s digest %016x\n", k, d)
+        @printf("  %-24s digest %s\n", k, d)
     end
     println("CRAB-NOISE-TABLEFILE path=$(path) turns=$(turns) scale=$(scale) phase_rms=$(phase_rms) strength_rel_rms=$(strength_rel_rms)")
 end
@@ -1866,32 +1836,21 @@ function realised_band_ratio(r, lo::Float64, hi::Float64)
     r["rule"] in ("white", "pink") || return NaN
     kcc = 2pi * CC_FREQUENCY / CLIGHT
     sz = 6.0e-2
-    mk(sigma, id) = r["rule"] == "white" ? WhiteNoise(sigma; rng_id = id) : PinkNoise(sigma; rng_id = id, octaves = PINK_OCTAVES)
     power = [0.0, 0.0]
-    for (cav, base) in pairs(RNG_ID_BASE)
-        if phase_sigma > 0
-            spec = ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX = CC_STRENGTH_X, strengthY = (0.0, 0.0, 0.0), phase = (0.0, 0.0, 0.0),
-                                         phase_noise = (mk(phase_sigma, base + 1), mk(phase_sigma, base + 2), nothing))
+    for cav in keys(RNG_ID_BASE)
+        active_phase = phase_sigma > 0
+        active_phase || strength_rel > 0 || return NaN
+        spec = cavity_spec(Symbol(r["rule"]), 1.0, cav, nothing;
+            phases=(phase_sigma, phase_sigma),
+            strengths=active_phase ? (0.0,0.0) : (strength_rel,strength_rel))
+        sequences, _, exact, _, inactive = realise_sequences(spec, T)
+        exact && inactive || error("band-power replay changed the cavity application")
+        if active_phase
             weights = [(abs(CC_STRENGTH_X[i]) * exp(-(i * kcc * sz)^2 / 2) / (i * kcc))^2 for i in 1:2]
-            pick = (u, i) -> u.inner.phase[i]
-        elseif strength_rel > 0
-            # The relative rule (2026-10-15): sigma is the relative rms itself, the
-            # realised factor d is dimensionless and the kick it drives is
-            # -S_X,i d sin(i k z)/(i k), so S_X,i^2 enters the band-power weights;
-            # d is recovered from the X plane (strengthY stays exactly 0).
-            spec = ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX = CC_STRENGTH_X, strengthY = CC_STRENGTH_Y, phase = (0.0, 0.0, 0.0),
-                                         strength_noise = (mk(strength_rel, base + 4), mk(strength_rel, base + 5), nothing))
-            weights = [CC_STRENGTH_X[i]^2 * exp(-(i * kcc * sz)^2) * sz^2 for i in 1:2]
-            pick = (u, i) -> (u.inner.strengthX[i] - CC_STRENGTH_X[i]) / CC_STRENGTH_X[i]
+            seq = sequences[1:2]
         else
-            return NaN
-        end
-        w = compile_runtime(spec)
-        seq = [zeros(T), zeros(T)]
-        for t in 0:T-1
-            u = Octopus._update(w, TrackingContext(turn = t, seed = SEED, rng_method = :philox))
-            seq[1][t+1] = pick(u, 1)
-            seq[2][t+1] = pick(u, 2)
+            weights = [CC_STRENGTH_X[i]^2 * exp(-(i * kcc * sz)^2) * sz^2 for i in 1:2]
+            seq = sequences[3:4]
         end
         half = T ÷ 2
         for (h, part) in enumerate((1:half, half+1:T))
@@ -2329,33 +2288,13 @@ function run_control_part()
     # strengthY_i = 0 stays exactly 0 -- relative semantics, 2026-10-15), white
     # rules at `sigma_i`.
     function realised_white(cav, kind::Symbol, sigmas, turns)
-        base = RNG_ID_BASE[cav]
-        if kind === :phase
-            spec = ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX = CC_STRENGTH_X, strengthY = CC_STRENGTH_Y, phase = (0.0, 0.0, 0.0),
-                                         phase_noise = (WhiteNoise(sigmas[1]; rng_id = base + 1), WhiteNoise(sigmas[2]; rng_id = base + 2), nothing))
-        else
-            spec = ThinCrabCavitySpec{3}(CC_FREQUENCY; strengthX = CC_STRENGTH_X, strengthY = CC_STRENGTH_Y, phase = (0.0, 0.0, 0.0),
-                                         strength_noise = (WhiteNoise(sigmas[1]; rng_id = base + 4), WhiteNoise(sigmas[2]; rng_id = base + 5), nothing))
-        end
-        w = compile_runtime(spec)
-        seq = [zeros(turns), zeros(turns)]
-        for t in 0:turns-1
-            ctx = TrackingContext(turn = t, seed = SEED, rng_method = :philox)
-            u = Octopus._update(w, ctx)
-            for i in 1:2
-                if kind === :phase
-                    seq[i][t+1] = u.inner.phase[i]
-                else
-                    d = Octopus._turn_offset(w.rule.strength[i], ctx, 3 + i, Float64)[1]
-                    u.inner.strengthX[i] == CC_STRENGTH_X[i] * (1 + d) || error(
-                        "turn $(t), $(cav) strength_noise[$(i)]: the realised strengthX is not strengthX (1 + d) for the rule's value d")
-                    u.inner.strengthY[i] === 0.0 || error(
-                        "turn $(t), $(cav) strength_noise[$(i)]: the realised strengthY is $(u.inner.strengthY[i]), not 0.0 -- the relative semantics did not hold")
-                    seq[i][t+1] = d
-                end
-            end
-        end
-        return seq
+        zero_pair = (0.0,0.0)
+        spec = cavity_spec(:white, 1.0, cav, nothing;
+            phases=kind === :phase ? sigmas : zero_pair,
+            strengths=kind === :phase ? zero_pair : sigmas)
+        _, draws, exact, _, inactive = realise_sequences(spec, turns)
+        exact && inactive || error("centroid replay changed the cavity application")
+        return kind === :phase ? draws[1:2] : draws[3:4]
     end
     effective(r, key) = haskey(r, key) && r[key] != "NA" ? parse(Float64, r[key]) : NaN
 

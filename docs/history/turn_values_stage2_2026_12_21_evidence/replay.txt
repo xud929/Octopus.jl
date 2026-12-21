@@ -1,0 +1,9 @@
+Test Summary:                                                               | Pass  Total     Time
+Turn realisers reproduce every registered physical field after task binding | 1549   1549  2m44.3s
+Test Summary:                                                 | Pass  Total  Time
+The measured CUDA split point includes the actual turn inputs |    4      4  0.1s
+Test Summary:                                                                 | Pass  Total  Time
+Joint and delayed source columns are recorded once at their working precision |   30     30  3.7s
+Precompiling packages...
+  22343.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 24 seconds. 156 already precompiled.

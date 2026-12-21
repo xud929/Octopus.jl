@@ -480,12 +480,19 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
             # policy's shard-offset path. Radiation therefore checks the
             # actual global particle RNG keys, not just agreement between
             # two calls that could both have used the same wrong offset.
-            runtime = map(compile_runtime, result.line)
+            # The table drives the first cavity's phase. Evaluate that
+            # expression directly and compile a fresh numerical cavity so
+            # this oracle does not depend on task refresh or its cache.
+            spec = first(result.line)
+            suffix = map(compile_runtime, Base.tail(result.line))
             rows = Matrix{Float64}(undef, 17 * 4, 8)
             for turn in 0:3
                 ctx = TrackingContext(turn=turn, seed=psr_probe_seed(),
                                       rng_method=:philox, index_offset=0)
-                updated = Octopus._update_line(runtime, ctx)
+                phase = turn_value(only(param(spec, :phase)), turn; seed=psr_probe_seed(), method=:philox)
+                cavity = ThinCrabCavitySpec{1,T}(param(spec, :frequency);
+                    strengthX=param(spec, :strengthX), strengthY=param(spec, :strengthY), phase=(phase,))
+                updated = (compile_runtime(cavity), suffix...)
                 for particle in 1:17
                     coordinates = ntuple(i -> coordinate_arrays(result.initial)[i][particle], 6)
                     response = Octopus.fusedTrack(ctx, updated, particle, coordinates...)

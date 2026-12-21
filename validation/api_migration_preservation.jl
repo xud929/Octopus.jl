@@ -219,6 +219,9 @@ function toml_value(x)
     x isa AbstractString && return String(x)
     x isa NamedTuple && return Dict(string(k)=>toml_value(v) for (k,v) in pairs(x))
     x isa AbstractDict && return Dict(string(k)=>toml_value(v) for (k,v) in x)
+    # TOML has vectors, but no matrix type. Retain one vector per labelled
+    # source output and physical field, including single-output cases.
+    x isa AbstractMatrix && return [toml_value(v) for v in eachcol(x)]
     (x isa Tuple || x isa AbstractArray) && return [toml_value(v) for v in x]
     return repr(x; context=:limit=>false)
 end
@@ -261,10 +264,8 @@ function ordinary_line(T,which,ref)
     o=optics(T,which)
     sig=which==1 ? (2.0^-10,2.0^-11,2.0^-6) : (2.0^-11,2.0^-12,2.0^-7)
     (DriftSpec{T}(L=0.125),
-     ThinCrabCavitySpec{2,T}(197e6;strengthX=(2e-5,-4e-6),phase=(0.1,-0.05),
-        phase_noise=(WhiteNoise(T(1e-4);rng_id=UInt64(82000+which)),nothing)),
-     ThinRFCavitySpec{T}(1.0e8;strength=2e-7,reference=ref,phase=0.02,
-        phase_noise=WhiteNoise(T(1e-4);rng_id=UInt64(83000+which))),
+     ThinCrabCavitySpec{2,T}(197e6;strengthX=(2e-5,-4e-6),phase=(0.1+WhiteNoise(T(1e-4);rng_id=UInt64(82000+which),name="crab"),-0.05)),
+     ThinRFCavitySpec{T}(1.0e8;strength=2e-7,reference=ref,phase=0.02+WhiteNoise(T(1e-4);rng_id=UInt64(83000+which),name="rf")),
      Linear6DSpec{T}(o,advance_phase(o,(0.13,0.17,-0.019))),
      LumpedRadSpec{T}(;damping_turns=(4000,5000,2000),optics=o,emit=sig .^ 2 ./ o.twiss.beta,
         rng_id=UInt64(84000+which)))
@@ -276,7 +277,7 @@ function fixture(T,case,output,label;n=parse(Int,CONFIG["n"]),quiet=false,policy
     l1=quiet ? ordinary_line(T,1,b1.reference) : (ordinary_line(T,1,b1.reference)...,loss)
     # A fresh file per record (R1-3): `append=true` continued an existing file,
     # so a rerun into a used out= grew the ledger and turn-modulation rows.
-    artifact=output ? RunArtifact(joinpath(artifact_dir,label*".h5");append=false,record_turn_modulation=true) : nothing
+    artifact=output ? RunArtifact(joinpath(artifact_dir,label*".h5");append=false,record_turn_values=true) : nothing
     if startswith(case,"ws_")
         scale=case=="ws_explicit" ? (;kbb=-2.5e-10,klum=1.25e18) : (;charge=-1.0,npart=1.7203e11)
         strong=GaussianStrongBeamSpec{T}(;scale...,beta=(0.55,0.056),sigma=(0.001,0.0005),
@@ -523,6 +524,20 @@ function numerical(T,case,output)
         (!GPU || startswith(case,"ws_") || startswith(case,"GaussianPoissonSolver")) && @assert all(iszero,diffs)
         push!(controls,(;repeat,split=isodd(repeat)&&turns>1,initial_digests=control_initial,differences=diffs,digests=hashes,
                          next_turn=control.next_turn[],outputs=control_outputs))
+    end
+    if output && RANK == 0
+        # Reconstruct every source from the counter cells independently of
+        # the expression tape, including the new Float64 working type.
+        entry = only(outputs.turn_values)
+        for (j, source) in enumerate(entry.sources)
+            @assert source.kind === :white && source.lanes == (1,) && source.seed == SEED
+            @assert source.sigma === Float64(T(1e-4))
+            for i in axes(entry.values, 1)
+                normal = Octopus.octopus_normal(UInt64(SEED), Octopus.rng_method_code(:philox),
+                    Int64(i-1), source.rng_id, 0, Octopus._RULE_COMPONENT_BASE + 1, Float64)
+                @assert entry.values[i,j] === source.sigma * normal
+            end
+        end
     end
     write_record(joinpath(OUT,label*".toml"),(;case,precision=string(T),output,initial_hashes,final_hashes,
         initial_state,final_state=map(physical_state,beams),turns,next_turn=task.next_turn[],receipts,losses,outputs,controls,

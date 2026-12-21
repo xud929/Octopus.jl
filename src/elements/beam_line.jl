@@ -541,10 +541,14 @@ offset. Merging afterwards would silently reduce overrides to plain numbers.
 """
 function compile_runtime(entry::LineEntry, args...)
     spec = getfield(entry, :spec)
-    overrides = getfield(entry, :overrides)
-    isempty(overrides) && return compile_runtime(spec, args...)
-    merged = ElementSpec{kind(spec)}(_merged_params(entry))
-    return compile_runtime(merged, args...)
+    effective = isempty(getfield(entry, :overrides)) ? spec : ElementSpec{kind(spec)}(_merged_params(entry))
+    if isdefined(@__MODULE__, :_TURN_BUILD) && _TURN_BUILD[] !== nothing && _has_knob_parameters(effective)
+        path = _join_placement_path(_TURN_PLACEMENT[], getfield(entry,:path))
+        return Base.ScopedValues.with(_TURN_PLACEMENT => path) do
+            compile_runtime(effective, args...)
+        end
+    end
+    return compile_runtime(effective, args...)
 end
 
 # ---------------------------------------------------------------------------
@@ -688,8 +692,8 @@ _next_ordinal!(counts, label) = (counts[label] = get(counts, label, 0) + 1)
 # tuple or vector of children is a hole, and the sequence that survives is the
 # one authored without it -- same order, same container shapes, so every
 # counter, path, slot and id downstream is the hole-free author's. Only the
-# containers are walked: element parameters (a `phase_noise` tuple holding
-# `nothing` per harmonic), `LineEntry`s and built lines are never entered, and
+# containers are walked. Element parameters, `LineEntry`s and built lines
+# are never entered, and
 # every other object passes unchanged to the checks that judge it today. A
 # hole-free input is returned as itself (the same object) after one check
 # through the linear host walk `_any_host_bounded` (Track.jl) that large tuples

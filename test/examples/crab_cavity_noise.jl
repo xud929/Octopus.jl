@@ -85,8 +85,8 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
     OCTOPUS_NOISE_SCALE       multiplies both rms values (1.0); amplitude sweeps
     OCTOPUS_PHASE_RMS         rms of the RF phase offset per active harmonic,
                               rad (10e-6). ZERO MEANS NO RULE on the phase:
-                              every `phase_noise` slot is `nothing`, not a
-                              zero-sigma rule (an amplitude-only run)
+                              every phase stays at its nominal value
+                              (an amplitude-only run)
     OCTOPUS_STRENGTH_REL_RMS  relative rms of the kick strength per active
                               harmonic (1e-4): the strength rule's sigma
                               DIRECTLY (times OCTOPUS_NOISE_SCALE), no
@@ -155,7 +155,7 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               parallel to WhiteNoise and PinkNoise (the same
                               explicit rng_id per slot, the run's seed
                               OCTOPUS_SEED) that resolves when the line
-                              compiles into a TurnTable of
+                              compiles into a table of
                               max(OCTOPUS_TURNS, 256) entries (the floor keeps
                               a short smoke run's tables distinct, a 2-turn
                               synthesis holding one Nyquist bin; the run reads
@@ -165,9 +165,9 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               sqrt(S(f_k)) over the
                               band (fixed, or Rayleigh-scattered, below), bin
                               phases from the counter RNG keyed on (seed,
-                              rng_id, slot, bin), rms sigma by the analytic
-                              normalisation, and the library factory's
-                              canonical name in the provenance. Presets only
+                              rng_id, lane, bin), rms sigma by the analytic
+                              normalisation, and the inputs to synthesis
+                              in the provenance. Presets only
                               here; a custom `"label" => S` spectrum is the
                               example's and the library's. Refused under any
                               other rule, where it would go unread
@@ -231,19 +231,14 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               table do NOT change the derived name: set
                               OCTOPUS_CASE_NAME for those sweeps
     OCTOPUS_MOMENT_STEP       turns between moment rows (1); row 1 is turn 0
-    OCTOPUS_RECORD_TURN_MODULATION
-                              1|0 (1): the artifact's `record_turn_modulation`
-                              option (`?RunArtifact`, docs/design/
-                              turn_modulation_record.md): record the per-turn
-                              OFFSETS every active noise slot produced as the
-                              `series` dataset beside the cavity's provenance,
-                              one row per turn -- rad on a phase slot, the
-                              dimensionless relative factor d on a strength
-                              slot -- the very values the element used (one
-                              evaluation, shared; nothing in the tracking
-                              changes). ON by default here, as in the example
-                              (the library's default is off: 8 bytes per
-                              active slot per turn). When on, rank 0 reads the
+    OCTOPUS_RECORD_TURN_MODULATION   retired, read only to name the replacement
+    OCTOPUS_RECORD_TURN_VALUES
+                              1|0 (1): the artifact's `record_turn_values`
+                              option (`?RunArtifact`, docs/design/turn_values.md).
+                              Record source outputs and the realised fields
+                              from each turn's evaluation, including the shared
+                              strength factor once. Each column costs 8 bytes
+                              per turn. When on, rank 0 reads the
                               series back through the public reader and
                               REFUSES the run, with the numbers, unless every
                               active slot of this run recorded a series of
@@ -260,8 +255,8 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               the library's factory builds under the run's
                               seed, the slot's rng_id and the slot index
                               (what the rule must have resolved to), with the
-                              provenance carrying that table's canonical name
-                              (seed and rng_id asserted by name), and
+                              provenance carrying the synthesis parameters
+                              (seed and rng_id checked explicitly), and
                               with fixed amplitudes its rms equals sigma
                               within 1e-9 relative, the normalisation being
                               analytic over the table's whole period, which
@@ -279,7 +274,7 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               7.65 % at 2^16 turns; the verdict is
                               validation/crab_cavity_noise_response.jl part
                               `noise`, over 2^20 turns). When off, every slot
-                              must read back `series === nothing`, or the run
+                              must read back `values === nothing`, or the run
                               is refused: a series written unasked is a
                               configuration the code did not read
 
@@ -337,15 +332,13 @@ CUDA checks:
 Outputs: ONE run artifact, `<result_dir>/<seed>/<case_name>.h5`
 (docs/design/run_artifact.md) -- `/luminosity/strong_beam_1`,
 `/moments/weak_beam`, the `/execution` ledger and, for a modulated run,
-`/turn_modulation/<ledger row>` (with OCTOPUS_RECORD_TURN_MODULATION=1 the
-`series` dataset per cavity: one row per turn, one column per active slot);
-read through one handle, `read(TaskOutput(path), kind; name = ...)` (the
-series: `read(out, :turn_modulation)[1].elements[k].slots[j].series`, or
-`turn_modulation_provenance(path)`); plus the TSV of
+`/turn_values/<ledger row>`. With OCTOPUS_RECORD_TURN_VALUES=1 each window
+holds the source outputs (`values`) and physical inputs (`fields`), each
+matrix with one row per turn. Use `read(TaskOutput(path), :turn_values)` or
+`turn_value_provenance(path)`. The harness also writes the TSV of
 OCTOPUS_TURN_TIMING_PATH when asked for. The run prints the policy, the
-`:turn_modulation` execution receipt, the artifact's provenance per element
-and slot (the two cavities labelled by the line order this file owns, tccb
-before tcca, because the record itself names only the element type), one
+`:turn_values` execution receipt, the artifact's provenance per element
+and source (including each placement's name and line index), one
 `series <label>: ...` line per recorded slot (its entry count, rms, sigma,
 ratio and the band or bitwise verdict applied), and ends with the one line
 the validation driver parses (rank 0's under MPI):
@@ -356,7 +349,7 @@ where the fields through steady_ms_per_turn are the line as it was before
 the recording landed (2026-10-15), so a parser of `key=value` tokens
 (validation/crab_cavity_noise_response.jl, profiling/
 crab_cavity_noise_backends.jl) reads the same fields; record is
-OCTOPUS_RECORD_TURN_MODULATION as read, and with it on one `rms_<label>`
+OCTOPUS_RECORD_TURN_VALUES as read, and with it on one `rms_<label>`
 field per recorded slot follows, in slot order, the label the
 OCTOPUS_TABLE_FILE columns use (`tccb_phase_noise_1`, ...; absent with the
 switch off or under rule none); spectrum, band and amplitudes follow
@@ -380,7 +373,7 @@ request and the run is REFUSED, with both numbers, when they differ. The
 remaining fields are the request as the harness read it: rule, scale,
 phase_rms and strength_rel_rms (effective values), turns, n_macro, spectrum,
 band, amplitudes, and table_file -- the artifact records no path; what it
-records for a file-fed run is every active table slot's name and FNV-1a
+records for a file-fed run is every active table slot's name and SHA-256
 digest, checked here against the rules built from the file's columns (the
 validation driver checks the file's column digests again). phase_rms and
 strength_rel_rms are the EFFECTIVE values that ran:
@@ -633,9 +626,10 @@ isfinite(kbb_scale) || error("OCTOPUS_KBB_SCALE=$(kbb_scale) must be finite")
 use_radiation = env_bool("OCTOPUS_RADIATION", true)
 moment_step = env_parse(Int, "OCTOPUS_MOMENT_STEP", "1")
 moment_step >= 1 || error("OCTOPUS_MOMENT_STEP=$(moment_step) must be at least 1")
-# The artifact's `record_turn_modulation` (header): on by default, as the
+# The artifact's `record_turn_values` (header): on by default, as the
 # example's `output` block has it; read back and checked on rank 0 below.
-record_turn_modulation = env_bool("OCTOPUS_RECORD_TURN_MODULATION", true)
+haskey(ENV, "OCTOPUS_RECORD_TURN_MODULATION") && error("OCTOPUS_RECORD_TURN_MODULATION was removed. Use OCTOPUS_RECORD_TURN_VALUES.")
+record_turn_values = env_bool("OCTOPUS_RECORD_TURN_VALUES", true)
 
 # The multi-process and timing switches (the weak-strong harness's, with its
 # semantics), each read here so a bad value fails before any work -- and each
@@ -908,92 +902,42 @@ if !isempty(table_file)
 end
 
 # ---------------------------------------------------------------------------
-# The noise rules, as the example builds them: per active harmonic i,
-# `phase_noise[i]` with sigma = phase_rms * scale (rad, added to the phase)
-# and `strength_noise[i]` with sigma = strength_rel_rms * scale, the relative
-# rms itself (a realised value d scales both planes to S (1 + d); relative
-# since 2026-10-15, no |strengthX[i]| factor); zero-weight harmonics
-# stay inactive, and a parameter whose rms is 0 carries no rule at all.
-# Explicit stream ids (tccb 10 + slot, tcca 20 + slot; slot = i for a phase,
-# N + i for a strength; the beam claims 1, the radiation 2) keep the
-# provenance record identical from run to run -- with the default `rng_id = 0`
-# the id would come from a process-global counter and depend on construction
-# order -- and disjoint between the cavities, because two elements sharing an
-# id draw identical values. The strength factor scales BOTH planes' strengths
-# of its harmonic, one voltage driver per cavity (the example's comment on
-# the same lines); the vertical strength is zero here and stays exactly zero.
-# ---------------------------------------------------------------------------
-# The synthetic record's master generator exists only on the path that reads
-# the seed: the table rule without a file (the header's "inert otherwise").
+# Keep the draw order of the source files, including gaps for inactive
+# harmonics. A table file uses the same labels as the source names.
 table_master = (cn.rule === :table && isempty(cn.table_file)) ? Random.Xoshiro(cn.table_seed) : nothing
 table_slot_rms = Tuple{String,Float64}[]
-# Every table rule's record, keyed by the file-column label
-# `<cavity>_<parameter>_<i>` whatever its source (synthetic, file or
-# spectral): the bitwise reference the recorded series is checked against on
-# rank 0. For the spectral rule the record is the table the library's
-# factory builds under the SAME keying the rule resolves with -- the run's
-# global seed (`global_rng_seed()`, set from OCTOPUS_SEED above), the slot's
-# rng_id and the slot index -- and `spectral_names` holds that table's
-# canonical name, which the provenance must carry.
 table_offsets = Dict{String,Vector{Float64}}()
-# Every table rule's FNV-1a digest and name, keyed like `table_offsets`: what
-# the artifact's provenance must record for the slot (a spectral slot's are
-# the factory's reference table's, which the compiled rule must have resolved
-# to).
-table_digests = Dict{String,Tuple{UInt64,String}}()
-spectral_names = Dict{String,String}()
+table_digests = Dict{String,String}()
 spectral_ids = Dict{String,Int}()
-function noise_rule(parameter::String, cavity::String, i::Int, sigma, rng_id)
-    cn.rule === :white && return WhiteNoise(sigma; rng_id = rng_id)
-    cn.rule === :pink && return PinkNoise(sigma; rng_id = rng_id, octaves = cn.pink_octaves)
+function noise_rule(parameter, cavity, i, sigma, rng_id)
+    lane = parameter == "phase_noise" ? i : N_harmonics + i
+    name = "$(cavity)_$(parameter)_$i"
+    cn.rule === :white && return WhiteNoise(sigma; rng_id, lane, name)
+    cn.rule === :pink && return PinkNoise(sigma; rng_id, lane, name, octaves=cn.pink_octaves)
     if cn.rule === :spectral
-        # The spectral rule, parallel to the two above (the same explicit
-        # rng_id, the run's global seed); it resolves when the line compiles
-        # into a TurnTable of OCTOPUS_TURNS entries synthesised from the
-        # preset over the band, rms sigma by the analytic normalisation, named
-        # canonically (`spectral(<preset>; sigma=.., band=.., turns=..,
-        # seed=.., rng_id=.., slot=..)`). The record below is the factory's own
-        # output under that keying: what the compiled rule must have resolved
-        # to, bit for bit, name included. The keying includes the SLOT the
-        # rule sits in (phase harmonic i -> i, strength harmonic i -> N + i),
-        # so one rng_id per cavity would still give independent tables per
-        # slot, as it does for the white and pink rules.
-        slot = parameter == "phase_noise" ? i : N_harmonics + i
         reference = spectral_turn_table(cn.spectrum, sigma, cn.band;
-                                        turns = cn.table_turns, seed = global_rng_seed(),
-                                        rng_id = rng_id, slot = slot, amplitudes = cn.amplitudes)
-        offsets = reference.offsets
-        label = "$(cavity)_$(parameter)_$(i) = $(reference.name)"
-        spectral_names["$(cavity)_$(parameter)_$(i)"] = reference.name
-        spectral_ids["$(cavity)_$(parameter)_$(i)"] = rng_id
+            turns=cn.table_turns, seed=global_rng_seed(), rng_id, lane, amplitudes=cn.amplitudes)
+        offsets = vec(reference.source.values)
+        table_digests[name] = reference.source.digest
+        spectral_ids[name] = rng_id
         table = SpectralNoise(sigma, cn.band, cn.spectrum;
-                              rng_id = rng_id, turns = cn.table_turns, amplitudes = cn.amplitudes)
-    elseif isempty(cn.table_file)
-        offsets = sigma .* randn(Random.Xoshiro(rand(table_master, UInt64)), cn.table_turns)
-        label = "$(cavity)_$(parameter)[$(i)]_synthetic_white"
-        table = TurnTable(offsets; name = label)
+            rng_id, lane, name, turns=cn.table_turns, amplitudes=cn.amplitudes)
     else
-        label = "$(cavity)_$(parameter)_$(i)"
-        offsets = file_tables[label]
-        table = TurnTable(offsets; name = label)
+        offsets = isempty(cn.table_file) ?
+            sigma .* randn(Random.Xoshiro(rand(table_master, UInt64)), cn.table_turns) : file_tables[name]
+        table = TurnValue(offsets; name)
+        table_digests[name] = table.source.digest
     end
-    push!(table_slot_rms, (label, sqrt(sum(abs2, @view offsets[1:turns]) / turns)))
-    table_offsets["$(cavity)_$(parameter)_$(i)"] = offsets
-    table_digests["$(cavity)_$(parameter)_$(i)"] = cn.rule === :spectral ? (reference.digest, reference.name) :
-                                                                          (table.digest, table.name)
+    push!(table_slot_rms, (name, sqrt(sum(abs2, @view offsets[1:turns]) / turns)))
+    table_offsets[name] = offsets
     return table
 end
-function crab_noise_rules(cavity::String, id_base::Int)
-    phase = phase_on ? ntuple(N_harmonics) do i
-        harmonic_active(i) || return nothing
-        noise_rule("phase_noise", cavity, i, phase_sigma, id_base + i)
-    end : ()
-    strength = strength_on ? ntuple(N_harmonics) do i
-        harmonic_active(i) || return nothing
-        noise_rule("strength_noise", cavity, i, strength_sigma_rel,
-                   id_base + N_harmonics + i)
-    end : ()
-    return (phase_noise = phase, strength_noise = strength)
+function crab_noise_rules(cavity, base)
+    phase = ntuple(i -> phase_on && harmonic_active(i) ?
+        noise_rule("phase_noise", cavity, i, phase_sigma, base + i) : nothing, N_harmonics)
+    strength = ntuple(i -> strength_on && harmonic_active(i) ?
+        noise_rule("strength_noise", cavity, i, strength_sigma_rel, base + N_harmonics + i) : nothing, N_harmonics)
+    return (;phase, strength)
 end
 tccb_noise = crab_noise_rules("tccb", 10)
 tcca_noise = crab_noise_rules("tcca", 20)
@@ -1046,20 +990,17 @@ ip2tcca = Linear6DSpec{Float64}(;
 )
 ip2tcca_inv = Linear6DSpec{Float64}(matrix = inv(Matrix(Linear6D(ip2tcca))))
 
-tccb = ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
-    strengthX = cc_strength_x,
-    strengthY = input.crab_cavity.strength_y,
-    phase = input.crab_cavity.phase,
-    phase_noise = tccb_noise.phase_noise,
-    strength_noise = tccb_noise.strength_noise,
-)
-tcca = ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
-    strengthX = cc_strength_x,
-    strengthY = input.crab_cavity.strength_y,
-    phase = input.crab_cavity.phase,
-    phase_noise = tcca_noise.phase_noise,
-    strength_noise = tcca_noise.strength_noise,
-)
+# Reuse each harmonic's relative voltage error in both transverse planes.
+function crab_cavity(name, noise)
+    shifted(x, d) = d === nothing ? x : x + d
+    scaled(x, d) = d === nothing ? x : x * (1 + d)
+    return ThinCrabCavitySpec{N_harmonics}(input.crab_cavity.frequency;
+        name, phase=map(shifted, input.crab_cavity.phase, noise.phase),
+        strengthX=map(scaled, cc_strength_x, noise.strength),
+        strengthY=map(scaled, input.crab_cavity.strength_y, noise.strength))
+end
+tccb = crab_cavity("tccb", tccb_noise)
+tcca = crab_cavity("tcca", tcca_noise)
 
 one_turn = Linear6DSpec{Float64}(;
     beta1 = (wb.beta_x, wb.beta_y, beta_z),
@@ -1175,9 +1116,9 @@ task = TrackingTask(line_specs;
     policy = policy,
     record_turn_times = record_turn_times,
     artifact = RunArtifact(artifact_path; capacity = input.output.capacity,
-                           record_turn_modulation = record_turn_modulation))
+                           record_turn_values = record_turn_values))
 # One `execute!`, timed whole (JIT of its first turn included), inside an
-# execution audit so the `:turn_modulation` receipt can be read back.
+# execution audit so the `:turn_values` receipt can be read back.
 t0 = time()
 audit = with_execution_audit() do
     execute!(task, beam; turns = turns)
@@ -1295,45 +1236,28 @@ else
     println("n_macro = ", n_macro)
     println("artifact = ", artifact_path)
     println("  /luminosity/strong_beam_1, /moments/weak_beam, /execution",
-            (phase_on || strength_on) ? ", /turn_modulation" : "")
-    # The receipt and the provenance list the modulated elements in LINE ORDER
-    # and name only the element type, so the two cavities read alike. This file
-    # owns the line (tccb before tcca) and labels the entries by that order; the
-    # labels are this file's, not something the record stores. The receipt is
-    # per process and the same on every rank (the rules and the window are),
-    # so it is printed once, here.
-    modulated_cavities = ("tccb", "tcca")
-    cavity_label(k) = k <= length(modulated_cavities) ?
-        "element $(k) = $(modulated_cavities[k])" : "element $(k)"
-    tm_receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-    isempty(tm_receipts) && println("turn_modulation receipt = none recorded (the line has no " *
-                                    "modulated element: OCTOPUS_NOISE_RULE=", cn.rule,
-                                    ", effective phase_rms ", phase_sigma,
-                                    ", effective strength_rel_rms ", strength_sigma_rel, ")")
+            (phase_on || strength_on) ? ", /turn_values" : "")
+    # Read the placement, physical field and source labels from the run.
+    tm_receipts = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
+    isempty(tm_receipts) && println("turn_values receipt = none recorded (no active source)")
     for r in tm_receipts
-        println("turn_modulation receipt: first_turn = ", r.values.first_turn,
+        println("turn_values receipt: first_turn = ", r.values.first_turn,
                 ", turns = ", r.values.turns, ", backend = ", r.backend)
-        for (k, e) in enumerate(r.values.elements)
-            println("  [", cavity_label(k), "] ", e.element, " (beam ", e.beam, "): ",
-                    join(("$(s.slot) $(s.kind)" for s in e.slots), ", "))
+        for p in r.values.placements
+            println("  beam ", p.beam, ", index ", p.index, ", ", p.name, ".", p.field)
         end
     end
-    for entry in turn_modulation_provenance(artifact_path)
-        println("turn_modulation provenance, /execution row ", entry.execution, ":")
-        for (k, e) in enumerate(entry.elements)
-            println("  [", cavity_label(k), "] ", e.element, " (beam ", e.beam, ")")
-            for s in e.slots
-                if s.kind === :table
-                    println("    ", s.slot, ": table digest = 0x", string(s.digest; base = 16, pad = 16),
-                            ", name = ", repr(s.name), ", length = ", s.length)
-                else
-                    println("    ", s.slot, ": ", s.kind, ", rng_id = ", Int(s.rng_id))
-                end
-            end
+    provenance = turn_value_provenance(artifact_path)
+    for entry in provenance
+        println("turn_values provenance, /execution row ", entry.execution)
+        for s in entry.sources
+            key = s.kind === :table ? "sha256 = $(s.sha256)" :
+                "rng_id = $(s.rng_id), lane = $(only(s.lanes))"
+            println("  ", s.name, " ", s.kind, " ", key)
         end
     end
 
-    # The recorded series (OCTOPUS_RECORD_TURN_MODULATION, on by default): the
+    # The recorded series (OCTOPUS_RECORD_TURN_VALUES, on by default): the
     # offsets every active slot produced, read back from the artifact through
     # the public reader -- entry i of a slot's `series` is the value applied on
     # absolute turn i - 1 of this one `execute!` (first_turn 0), the very value
@@ -1357,139 +1281,107 @@ else
     if phase_on || strength_on
         rms_tol = max(0.10, 5 / sqrt(2 * turns))
         recorded_labels = String[]
-        for entry in turn_modulation_provenance(artifact_path)
-            for (k, e) in enumerate(entry.elements)
-                k <= length(modulated_cavities) || error(
-                    "the provenance lists $(length(entry.elements)) modulated elements; this line has $(length(modulated_cavities))")
-                cavity = modulated_cavities[k]
-                for s in e.slots
-                    m = match(r"^(phase_noise|strength_noise)\[([0-9]+)\]$", s.slot)
-                    m === nothing && error(
-                        "slot label $(repr(s.slot)) of $(cavity_label(k)) is not of the form phase_noise[i] or strength_noise[i]")
-                    parameter = String(m.captures[1])
-                    label = "$(cavity)_$(parameter)_$(m.captures[2])"
-                    if !record_turn_modulation
-                        s.series === nothing || error(
-                            "OCTOPUS_RECORD_TURN_MODULATION=0, but $(label) read back a series of " *
-                            "$(length(s.series)) entries: the artifact recorded what was not asked for")
-                        continue
+        length(provenance) == 1 || error("expected one turn-value window")
+        for entry in provenance
+            sort([s.name for s in entry.sources]) == sort(needed_labels) || error("wrong source labels")
+            (entry.fields !== nothing) == record_turn_values || error("wrong field recording mode")
+            for (j, s) in enumerate(entry.sources)
+                label = s.name
+                s.kind === cn.rule || error("unexpected source $(s.kind) for $label")
+                parameter = occursin("_phase_noise_", label) ? "phase_noise" : "strength_noise"
+                series = entry.values === nothing ? nothing : view(entry.values, :, j)
+                if !record_turn_values
+                    series === nothing || error(
+                        "OCTOPUS_RECORD_TURN_VALUES=0, but $(label) read back a series of " *
+                        "$(length(series)) entries: the artifact recorded what was not asked for")
+                    continue
+                end
+                series === nothing && error(
+                    "OCTOPUS_RECORD_TURN_VALUES=1, but $(label) read back no series (nothing)")
+                n = length(series)
+                n == turns || error(
+                    "$(label): the recorded series has $(n) entries for a run of $(turns) turns")
+                push!(recorded_labels, label)
+                rms = sqrt(sum(abs2, series) / n)
+                sigma = parameter == "phase_noise" ? phase_sigma : strength_sigma_rel
+                if s.kind === :white
+                    ratio = rms / sigma
+                    abs(ratio - 1) <= rms_tol || error(
+                        "$(label) (white): the recorded series has rms $(rms) against sigma $(sigma), " *
+                        "ratio $(ratio), outside 1 +- $(rms_tol) (max(10 %, 5/sqrt(2 turns)) at $(turns) turns)")
+                    println("series ", label, ": white, ", n, " entries, rms = ", rms, ", sigma = ", sigma,
+                            ", ratio = ", ratio, " (within 1 +- ", rms_tol, ")")
+                elseif s.kind in (:table, :spectral)
+                    record = table_offsets[label]
+                    s.sha256 == table_digests[label] || error("$label table digest differs")
+                    if !isequal(series, record[1:turns])
+                        first_bad = findfirst(i -> series[i] !== record[i], 1:turns)
+                        error("$label differs from the table at entry $first_bad")
                     end
-                    s.series === nothing && error(
-                        "OCTOPUS_RECORD_TURN_MODULATION=1, but $(label) read back no series (nothing)")
-                    n = length(s.series)
-                    n == turns || error(
-                        "$(label): the recorded series has $(n) entries for a run of $(turns) turns")
-                    push!(recorded_labels, label)
-                    rms = sqrt(sum(abs2, s.series) / n)
-                    sigma = parameter == "phase_noise" ? phase_sigma : strength_sigma_rel
-                    if s.kind === :white
+                    if cn.rule === :spectral
+                        s.seed == global_rng_seed() && s.rng_id == spectral_ids[label] &&
+                            s.amplitudes === cn.amplitudes && s.band == cn.band ||
+                            error("$label spectral provenance differs from the request")
+                    end
+                    if cn.rule === :spectral && cn.amplitudes === :rayleigh
+                        # Rayleigh amplitudes: sigma is the EXPECTED rms of the
+                        # stationary Gaussian process, and one realisation's
+                        # rms^2/sigma^2 is a weighted mean of K exponential
+                        # variables (one per band bin, mean 1, variance 1), so
+                        # for a FLAT band its one-sigma is 1/sqrt(K) and the rms's
+                        # 1/(2 sqrt(K)); a sloped band (the pink preset) puts its
+                        # weight in fewer bins and wanders more. Printed with
+                        # that band and no pin; the statistics are the
+                        # validation's item `spectral`.
                         ratio = rms / sigma
-                        abs(ratio - 1) <= rms_tol || error(
-                            "$(label) (white): the recorded series has rms $(rms) against sigma $(sigma), " *
-                            "ratio $(ratio), outside 1 +- $(rms_tol) (max(10 %, 5/sqrt(2 turns)) at $(turns) turns)")
-                        println("series ", label, ": white, ", n, " entries, rms = ", rms, ", sigma = ", sigma,
-                                ", ratio = ", ratio, " (within 1 +- ", rms_tol, ")")
-                    elseif s.kind === :table
-                        record = table_offsets[label]
-                        # The provenance's identity of the table: the digest (and
-                        # for a synthetic or file table the name, the column label
-                        # under OCTOPUS_TABLE_FILE) of the rule this run built --
-                        # for a file-fed run, what shows the file's columns are
-                        # what the slots carried (U7-3).
-                        want_digest, want_name = table_digests[label]
-                        s.digest == want_digest || error(
-                            "$(label) (table): the provenance records digest 0x$(string(s.digest; base = 16, pad = 16)) " *
-                            "while the rule this run built has 0x$(string(want_digest; base = 16, pad = 16))")
-                        s.name == want_name || error(
-                            "$(label) (table): the provenance names the table $(repr(s.name)); the rule this run built is named $(repr(want_name))")
-                        if s.series != record[1:turns]
-                            first_bad = findfirst(i -> s.series[i] !== record[i], 1:turns)
-                            error("$(label) (table): the recorded series differs from the record's first $(turns) " *
-                                  "entries; first difference at entry $(first_bad): recorded $(s.series[first_bad]), " *
-                                  "record $(record[first_bad])")
-                        end
-                        if cn.rule === :spectral
-                            # The provenance must carry the canonical name of the
-                            # table the rule resolved to, which is the factory's
-                            # under the run's seed and this slot's rng_id: the
-                            # record's name, built above from the same keying. The
-                            # two keys are asserted by name first, so a mismatch
-                            # says WHICH key the rule resolved with differently.
-                            expected_name = spectral_names[label]
-                            occursin("seed=$(global_rng_seed())", s.name) || error(
-                                "$(label) (spectral): the provenance name $(repr(s.name)) does not carry " *
-                                "seed=$(global_rng_seed()), the run's global seed the rule must have resolved with")
-                            occursin("rng_id=$(spectral_ids[label])", s.name) || error(
-                                "$(label) (spectral): the provenance name $(repr(s.name)) does not carry " *
-                                "rng_id=$(spectral_ids[label]), this slot's explicit stream id")
-                            s.name == expected_name || error(
-                                "$(label) (spectral): the provenance names the resolved table $(repr(s.name)); " *
-                                "the factory under the run's seed $(global_rng_seed()) and this slot's rng_id names " *
-                                "it $(repr(expected_name)) -- the rule did not resolve with the run's keying")
-                        end
-                        if cn.rule === :spectral && cn.amplitudes === :rayleigh
-                            # Rayleigh amplitudes: sigma is the EXPECTED rms of the
-                            # stationary Gaussian process, and one realisation's
-                            # rms^2/sigma^2 is a weighted mean of K exponential
-                            # variables (one per band bin, mean 1, variance 1), so
-                            # for a FLAT band its one-sigma is 1/sqrt(K) and the rms's
-                            # 1/(2 sqrt(K)); a sloped band (the pink preset) puts its
-                            # weight in fewer bins and wanders more. Printed with
-                            # that band and no pin; the statistics are the
-                            # validation's item `spectral`.
-                            ratio = rms / sigma
-                            K = count(k -> cn.band[1] <= k / cn.table_turns <= cn.band[2], 1:(cn.table_turns ÷ 2))
-                            println("series ", label, ": spectral table (rayleigh amplitudes), ", n,
-                                    " entries == the table bitwise, rms = ", rms, ", sigma = ", sigma,
-                                    ", ratio = ", ratio, " (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = ",
-                                    K == 0 ? "n/a" : string(1 / (2 * sqrt(K))), " for a flat band of K = ", K, " bins)")
-                        elseif cn.rule === :spectral
-                            # Fixed amplitudes: the spectral table's rms is ANALYTIC
-                            # over its whole period (D5 of
-                            # docs/design/spectral_turn_table.md): the band bins are
-                            # orthogonal over the table's N entries, so the rms of
-                            # all N equals sigma up to rounding -- pinned at 1e-9
-                            # relative here (the validation's item `spectral` pins
-                            # the same identity at 1e-12), and only when the recorded
-                            # series IS the whole period, which it is whenever the
-                            # table is exactly OCTOPUS_TURNS long; a partial period
-                            # has no such identity and is printed without a pin.
-                            ratio = rms / sigma
-                            if n == cn.table_turns
-                                abs(ratio - 1) <= 1e-9 || error(
-                                    "$(label) (spectral table): the recorded series has rms $(rms) against sigma " *
-                                    "$(sigma), ratio $(ratio), outside 1 +- 1e-9 although the run covers the " *
-                                    "table's whole period ($(n) of $(cn.table_turns) entries): the analytic " *
-                                    "normalisation did not hold")
-                                println("series ", label, ": spectral table, ", n, " entries == the table bitwise, rms = ",
-                                        rms, ", sigma = ", sigma, ", ratio = ", ratio,
-                                        " (within 1 +- 1e-9: analytic normalisation over the whole period)")
-                            else
-                                println("series ", label, ": spectral table, ", n, " entries == the table's first ", turns,
-                                        " entries bitwise, rms = ", rms, ", sigma = ", sigma, ", ratio = ", ratio,
-                                        " (no pin: a partial period, ", n, " of ", cn.table_turns,
-                                        " table entries, has not the period's rms)")
-                            end
+                        K = count(k -> cn.band[1] <= k / cn.table_turns <= cn.band[2], 1:(cn.table_turns ÷ 2))
+                        println("series ", label, ": spectral table (rayleigh amplitudes), ", n,
+                                " entries == the table bitwise, rms = ", rms, ", sigma = ", sigma,
+                                ", ratio = ", ratio, " (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = ",
+                                K == 0 ? "n/a" : string(1 / (2 * sqrt(K))), " for a flat band of K = ", K, " bins)")
+                    elseif cn.rule === :spectral
+                        # Fixed amplitudes: the spectral table's rms is ANALYTIC
+                        # over its whole period (D5 of
+                        # docs/design/spectral_turn_table.md): the band bins are
+                        # orthogonal over the table's N entries, so the rms of
+                        # all N equals sigma up to rounding -- pinned at 1e-9
+                        # relative here (the validation's item `spectral` pins
+                        # the same identity at 1e-12), and only when the recorded
+                        # series IS the whole period, which it is whenever the
+                        # table is exactly OCTOPUS_TURNS long; a partial period
+                        # has no such identity and is printed without a pin.
+                        ratio = rms / sigma
+                        if n == cn.table_turns
+                            abs(ratio - 1) <= 1e-9 || error(
+                                "$(label) (spectral table): the recorded series has rms $(rms) against sigma " *
+                                "$(sigma), ratio $(ratio), outside 1 +- 1e-9 although the run covers the " *
+                                "table's whole period ($(n) of $(cn.table_turns) entries): the analytic " *
+                                "normalisation did not hold")
+                            println("series ", label, ": spectral table, ", n, " entries == the table bitwise, rms = ",
+                                    rms, ", sigma = ", sigma, ", ratio = ", ratio,
+                                    " (within 1 +- 1e-9: analytic normalisation over the whole period)")
                         else
-                            println("series ", label, ": table, ", n, " entries == the record's first ", turns,
-                                    " entries bitwise, rms = ", rms)
+                            println("series ", label, ": spectral table, ", n, " entries == the table's first ", turns,
+                                    " entries bitwise, rms = ", rms, ", sigma = ", sigma, ", ratio = ", ratio,
+                                    " (no pin: a partial period, ", n, " of ", cn.table_turns,
+                                    " table entries, has not the period's rms)")
                         end
                     else
-                        cn.rule === :spectral && error(
-                            "$(label): the spectral rule resolves into a table at compile, so its provenance " *
-                            "entry should read kind :table; it reads kind $(repr(s.kind))")
-                        println("series ", label, ": ", s.kind, ", ", n, " entries, rms = ", rms, ", sigma = ", sigma,
-                                ", ratio = ", rms / sigma, " (no pin: band-limited sum, the finite-run rms wanders)")
+                        println("series ", label, ": table, ", n, " entries == the record's first ", turns,
+                                " entries bitwise, rms = ", rms)
                     end
-                    push!(series_fields, "rms_$(label)=$(rms)")
+                else
+                    println("series ", label, ": ", s.kind, ", ", n, " entries, rms = ", rms, ", sigma = ", sigma,
+                            ", ratio = ", rms / sigma, " (no pin: band-limited sum, the finite-run rms wanders)")
                 end
+                push!(series_fields, "rms_$(label)=$(rms)")
             end
         end
-        if record_turn_modulation
+        if record_turn_values
             sort(recorded_labels) == sort(needed_labels) || error(
                 "the recorded series name the slots $(sort(recorded_labels)) while this run activates $(sort(needed_labels))")
         else
-            println("turn_modulation series = none recorded (OCTOPUS_RECORD_TURN_MODULATION=0; every slot read back nothing)")
+            println("turn_values series = none recorded (OCTOPUS_RECORD_TURN_VALUES=0; every slot read back nothing)")
         end
     end
 
@@ -1565,7 +1457,7 @@ else
         " steady_ms_per_turn=", steady_text,
         # Appended AFTER the pre-2026-10-15 fields, so a parser of the fields
         # above reads them unchanged (the header's note on the line).
-        " record=", record_turn_modulation,
+        " record=", record_turn_values,
         isempty(series_fields) ? "" : " " * join(series_fields, " "),
         # The spectral rule's preset, band and amplitudes (2026-10-16), after
         # every earlier field for the same reason; none under the other rules.

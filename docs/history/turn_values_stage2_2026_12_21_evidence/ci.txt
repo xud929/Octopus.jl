@@ -1,0 +1,15 @@
+html_url https://github.com/xud929/Octopus.jl/actions/runs/50746049177
+head_sha 38bba821dc21852f3991d98f3aada1989361695c
+created_at 2026-12-21T06:49:30Z
+updated_at 2026-12-21T08:02:40Z
+event push
+conclusion success
+156591970167 Julia 1.12 CPU full gate, shard 3 2026-12-21T06:49:36Z 2026-12-21T07:39:55Z success
+156591970435 Julia 1.12 CPU full gate, shard 6 2026-12-21T06:49:37Z 2026-12-21T07:41:15Z success
+156591970479 Julia 1.12 CPU full gate, shard 4 2026-12-21T06:49:38Z 2026-12-21T07:57:31Z success
+156591970486 Julia 1.12 CPU full gate, shard 2 2026-12-21T06:49:37Z 2026-12-21T07:41:33Z success
+156591970489 Julia 1.12 CPU full gate, shard 1 2026-12-21T06:49:38Z 2026-12-21T08:02:16Z success
+156591970588 Julia 1.12 CPU full gate, shard 5 2026-12-21T06:49:36Z 2026-12-21T07:34:24Z success
+156624693389 Join the shards' accounting 2026-12-21T08:02:22Z 2026-12-21T08:02:39Z success
+warning  Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, julia-actions/setup-julia@v2. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+notice Suite minutes per file (shards of this run) analysis_twiss.jl 5.1; artifact_observers.jl 11.1; beam_core.jl 7.9; beam_reference.jl 2.1; contracts_metadata.jl 12.2; core.jl 6.1; cuda.jl 0.7; cuda_validation.jl 0.3; element_constructors.jl 2.7; elements_tracking.jl 25.4; emittance_interface.jl 4.8; examples_validation.jl 16.7; large_lattice_execution.jl 2.0; lattice_identity.jl 2.3; lattice_machine.jl 26.1; machine_composition.jl 2.7; madx_expressions.jl 0.7; madx_geometry.jl 0.5; madx_ptc.jl 1.8; madx_reference.jl 1.4; madx_translator.jl 1.3; mpi.jl 61.1; ptc_elements.jl 1.9; reference_preparation.jl 11.0; rounding_float32.jl 19.8; rounding_float64.jl 22.3; strong_beam_scales.jl 2.6; strong_strong.jl 13.3; task_selection.jl 4.8; turn_modulation.jl 18.3

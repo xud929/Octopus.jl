@@ -9,9 +9,9 @@ harmonic of a thin crab cavity produces; how that error maps onto an orbit
 offset at the interaction point (IP); how fast the rms emittance grows under
 white and coloured offset sequences; and what the rigid strong beam adds.
 
-The crab-cavity-noise example in `examples/` and the validation script
-`validation/crab_cavity_noise_response.jl` use it; both are added by the
-campaign this note opens, and at the note's first commit neither exists yet.
+The [example](../../examples/crab_cavity_noise.jl) and
+[validation](../../validation/crab_cavity_noise_response.jl) apply these
+equations with [turn sources](../public_api.md#turn-modulation).
 The numbers they measure belong to the campaign's record under
 `docs/history/`, not to this note. The rules themselves (white, pink, table,
 their offset semantics, additive on a phase and relative on a strength since
@@ -27,7 +27,7 @@ beam-line is the EIC weak–strong case of `examples/weak_strong_tracking.jl`.
   amplitude noise of rms $\sigma_A = 10^{-4}$ on the proton crab cavities of
   the EIC weak–strong case.
 - Rules under test: `WhiteNoise`, `PinkNoise` (Voss–McCartney, 16 octaves)
-  and `TurnTable` (a recorded sequence), all at the same rms.
+  and `TurnValue` (a recorded sequence), all at the same rms.
 - Interpretation adopted here and flagged for the owner (section 8):
   (i) 10 µrad applies to **each active harmonic cavity independently**
   (separate LLRF systems, independent streams); the alternative is a common
@@ -76,11 +76,10 @@ $$
 with $x$, $y$, $z$ unchanged; $p_{x,y}$ are the transverse momenta in units
 of the reference momentum (radians), $s_i$ is in m⁻¹, $\phi_i$ in radians.
 The two active harmonics are separate cavities; harmonic 3 is inactive. The
-`realize` method of the `CrabCavityNoise` container adds the realised phase
-offset to `phase[i]` and scales **both** `strengthX[i]` and `strengthY[i]`
-by the realised factor $1 + d_i$ (the relative semantics of 2026-10-15,
-section 3.2; before that date it added one absolute offset to both), once
-per turn on the host, before the turn is tracked.
+phase expression adds the realised phase error to the design phase.
+The same source $d_i$ scales **both** `strengthX[i]` and `strengthY[i]`
+by $1 + d_i$ (section 3.2). The host evaluates the expressions once
+per turn before tracking.
 
 Assumptions:
 
@@ -98,7 +97,7 @@ Assumptions:
    dimensionless relative factor $d$ on both `strengthX[i]` and
    `strengthY[i]` (the absolute strength error is $s_i d$, in m⁻¹),
    independent across cavities (distinct `rng_id`) and across harmonics
-   (distinct slots of one `rng_id`), Gaussian with the stated ensemble rms.
+   (distinct lanes of one `rng_id`), Gaussian with the stated ensemble rms.
 4. Small-offset regime: offsets much smaller than $\sigma^*$ and total
    growth over a run much smaller than $\varepsilon$; the response is linear
    in $\delta\phi$ and $\delta s$.
@@ -254,7 +253,7 @@ emittance directly, with no decoherence needed (section 4.2).
 
 ### 3.2 The vertical plane
 
-The strength rule's offset is a relative factor: `realize` scales both
+The shared fractional amplitude error scales both
 planes' strengths of the harmonic by the same $1 + d$, so the absolute
 errors are $\delta s_X = s_i d$ and $\delta s_Y = s_{y,i} d$ (owner decision
 2026-10-15, one voltage driver per cavity: design note section 10 and
@@ -660,12 +659,12 @@ strengths; before 2026-10-15 the absolute $s\cdot10^{-4}|s_i|$).
 | B0 | none | – | on | 2/2 | $10^5$ | baseline: drift floor of $\bar J_{\rm raw}$, $\varepsilon_c$; mismatch transient |
 | W1 W2 W3 | phase `WhiteNoise` | 1, 2, 4 | on | 2/2 | $10^5$ | rate vs $1.72\times10^{-7}s^2$; exponent; $\varepsilon_c$ follows $\bar J_{\rm raw}$; $J_c$ bounded |
 | P1 | phase `PinkNoise`(16 octaves) | 1 | on | 2/2 | $2^{17}$ | pink/white ratio vs $\bar\rho_x$ |
-| T1 | phase `TurnTable` = W1's realised offsets | 1 | on | 2/2 | $10^5$ | bitwise reproduction of W1 |
-| T2 | phase `TurnTable` = independent seeded white record | 1 | on | 2/2 | $10^5$ | table reproduces the white rate |
+| T1 | phase `TurnValue` = W1's realised offsets | 1 | on | 2/2 | $10^5$ | bitwise reproduction of W1 |
+| T2 | phase `TurnValue` = independent seeded white record | 1 | on | 2/2 | $10^5$ | table reproduces the white rate |
 | A05 A1 A2 | strength `WhiteNoise` | 0.5, 1, 2 | on | 2/2 | $10^5$ (A2: 25 000) | $x$ rate and exponent (small-growth set); $y$ the coupling of 4.5 only; no centroid motion |
 | A4 A4s | strength `WhiteNoise` | 4 | on | 2/2 | 25 000 / 12 500 | INFO: the small-growth regime's edge (39 % / 21 % growth) |
 | AP1 | strength `PinkNoise` | 1 | on | 2/2 | $2^{17}$ | pink/white in $x$ ($y$ information) |
-| AT1 | strength `TurnTable` = seeded white record of relative factors | 1 | on | 2/2 | $10^5$ | table reproduces white |
+| AT1 | strength `TurnValue` = seeded white record of relative factors | 1 | on | 2/2 | $10^5$ | table reproduces white |
 | C0 | none | – | 0 | 0/0 | $10^5$ | linear baseline |
 | C1 | phase `WhiteNoise` | 1 | 0 | 0/0 | $10^5$ | direct term: centroid vs exact linear prediction; $\varepsilon_c$ flat |
 | C2 | strength `WhiteNoise` | 1 | 0 | 0/0 | $10^5$ | direct term lands in $\varepsilon_c$ in $x$; $\varepsilon_{c,y}$ at the baseline; centroid flat |

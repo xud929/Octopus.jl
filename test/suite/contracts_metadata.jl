@@ -1730,6 +1730,7 @@ end
     line = BeamLine("bool_probe_line", DriftSpec(L=1.0))
     samples = Dict{Symbol,Any}(
         :allow_lost_particles => () -> ((identity,), (;)),
+        :spectral_turn_table => () -> ((:flat,0.001,(1/128,.5)),(; turns=128,seed=11,rng_id=12)),
         :BeamLine => () -> (("bool_probe_line", DriftSpec(L=1.0)), (;)),
         :beam_statistics => () -> ((sample_beam.rep,), (;)),
         :BPMObserver => () -> (("bpm",), (;)),
@@ -1859,7 +1860,7 @@ end
     # (unit E's census and this batch's), each named, are in the derived set (their default is
     # `_NOT_GIVEN`), and every row of it refuses a given `nothing` by name.
     expected_removed = [(:BPMObserver, :capacity), (:BPMObserver, :path), (:Beam, :seed), (:Beam, :sigma),
-                        (:MomentObserver, :capacity),
+                        (:MomentObserver, :capacity), (:spectral_turn_table, :slot), (:RunArtifact, :record_turn_modulation),
                         (:StrongStrongTask, :luminosity), (:StrongStrongTask, :luminosity_append),
                         (:StrongStrongTask, :luminosity_path), (:StrongStrongTask, :seed),
                         (:TrackingTask, :actions), (:TrackingTask, :loss_log), (:TrackingTask, :luminosity),

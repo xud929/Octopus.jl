@@ -56,9 +56,9 @@ function setup(T,case,flat)
         (GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.0,1.0),sigma=(1e-3,1e-3),ns=1,sigz=1e-2),) : ()
     phase=flat ? 0.0 : asin(case=="two_noise" ? 0.25 : 0.5)
     noise=case=="two_noise" ? WhiteNoise(T(1e-5);rng_id=87200) : nothing
-    rf=ThinRFCavitySpec{T}(;harmon=1,voltage=2e5,phase,reference=REF,phase_noise=noise)
-    second=case=="two_noise" ? (ThinRFCavitySpec{T}(;harmon=2,voltage=2e5,phase,reference=REF,
-                   phase_noise=WhiteNoise(T(2e-5);rng_id=87201)),) : ()
+    rf=ThinRFCavitySpec{T}(;harmon=1,voltage=2e5,phase=noise === nothing ? phase : phase + noise,reference=REF)
+    second=case=="two_noise" ? (ThinRFCavitySpec{T}(;harmon=2,voltage=2e5,reference=REF,
+                   phase=phase+WhiteNoise(T(2e-5);rng_id=87201)),) : ()
     body=case=="large" ? ntuple(i->isodd(i) ? DriftSpec{T}(L=0.625) : ThinQuadrupoleSpec{T}(k1l=1e-5),160) : (DriftSpec{T}(L=100.0),)
     elems=case=="boundary" ? (Linear6DSpec{T}(matrix=M),) : (body...,Linear6DSpec{T}(matrix=M),kick...,rf,second...)
     task=TrackingTask(elems;reference_program=REF,policy=EXECUTION,loss_report=false)

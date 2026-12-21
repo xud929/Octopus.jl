@@ -765,4 +765,4 @@ function _refresh_solenoid(f::_TurnSolenoid{C,T}, base, nominal) where {C,T}
 end
 (f::_TurnSolenoid)(base, ref) = _refresh_solenoid(f,base,false)
 _turn_base(spec::ElementSpec{:solenoid}, base::Solenoid) =
-    _refresh_solenoid(_turn_solenoid(_TurnRow(),spec,base),base,true)
+    _refresh_solenoid(_turn_solenoid(_TurnRow(;nominal_only=true),spec,base),base,true)

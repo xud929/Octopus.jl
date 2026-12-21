@@ -2716,7 +2716,7 @@ strong_strong_task_option_schema() = (
         "and MomentOutput(path; name=...). The :strong_strong_output receipt, " *
         "recorded once per execute! after the artifact is prepared, carries the " *
         "path and the collision labels its luminosity channels opened with; the " *
-        "artifact's own options (append, capacity, record_turn_modulation) are " *
+        "artifact's own options (append, capacity, record_turn_values) are " *
         "carried as resolved by the :run_artifact_output receipt its prepare records.";
         category=:output, consumer=:strong_strong_output),
     loss_report=ConfigurationOptionMeta(Bool, true,
@@ -3061,7 +3061,7 @@ function validate_configuration_metadata()
         isequal(getproperty(default_tracking, name), meta.default) || push!(errors,
             "TrackingTask.$(name) metadata default disagrees with constructor")
     end
-    # RunArtifact's own options (2026-10-15, with `record_turn_modulation`;
+    # RunArtifact's own options (2026-10-15, with `record_turn_values`;
     # `append` and `capacity` had shipped without a schema), the same three
     # checks against a CONSTRUCTED artifact -- the constructor touches no file,
     # so the probe path is never created.
@@ -3616,7 +3616,7 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
         policy=configuration_report(public_policy, beam1.rep),
         # The one artifact entry both task reports share (`_ra_artifact_entry`,
         # src/tasks/RunArtifact.jl): `:unresolved` while `append` or
-        # `record_turn_modulation` is requested, since both are decided at
+        # `record_turn_values` is requested, since both are decided at
         # prepare and reported by the `:run_artifact_output` receipt -- this
         # entry used to call the request `:resolved` (2026-10-16, S4-2).
         # `loss_report` beside it, the TrackingTask report's pair (plan step 4).
@@ -3708,13 +3708,8 @@ function _strong_strong_task(line1, line2;
         _check_provenance_slot(slots[2], machine, "StrongStrongTask", " (slot 2)")
         machine
     end
-    # A cavity in beam 1 and one in beam 2 sharing an rng_id draw identical
-    # per-turn offsets, so the duplicate-stream checks span both lines: the
-    # turn-modulation one since stages 3-4, the radiation sibling since the
-    # 2026-10-16 neighbour audit (lead S1-3; the "stays ledgered" gap had no
-    # ledger row). Both are the TrackingTask constructor's calls.
     _warn_duplicate_radiation_streams((line_tuple1..., line_tuple2...))
-    reported_sharing = _warn_duplicate_turn_modulation_streams((line_tuple1..., line_tuple2...))
+    reported_sharing = ReportedSharing()
     # Retired with the TrackingTask twin (2026-10-16 neighbour audit, U3-1):
     # the keyword warned and then ignored the value.
     # A retired keyword is refused by its PRESENCE (`_given`; plan step 5b, the owner's answer 6 of
@@ -4424,19 +4419,14 @@ function _reject_unsharded_strong_strong_features(blocks1, blocks2)
 end
 
 """
-    _check_strong_strong_turn_window(elems::Tuple, beam::Int, first_turn::Int64, turns::Int)
+    _check_strong_strong_turn_window(plan, beam, first_turn, turns)
 
-The `_check_turn_window` walk over one beam's physics line, its refusal
-re-thrown with the beam in front (`"in beam 2's line: the turn table ..."`):
-the walk's `where` names the element and the slot
-(`"ThinCrabCavity strength_noise[1]"`), and the same cavity kind may sit in
-both lines, so without the prefix a strong-strong refusal did not say which
-line to fix (2026-10-13 neighbour audit, U4-2). Only the `ArgumentError` the
-window check throws is prefixed; anything else propagates unchanged.
+Check a line's turn sources before either beam moves. Report the beam
+even when the two lines have identical placement names.
 """
-function _check_strong_strong_turn_window(elems::Tuple, beam::Int, first_turn::Int64, turns::Int)
+function _check_strong_strong_turn_window(plan, beam::Int, first_turn::Int64, turns::Int)
     try
-        _check_turn_window(elems, first_turn, turns)
+        _turn_window!(plan, first_turn, turns)
     catch err
         err isa ArgumentError || rethrow()
         throw(ArgumentError("in beam $(beam)'s line: " * err.msg))
@@ -4482,7 +4472,7 @@ function _execute_strong_strong_task!(
     # The `:strong_strong_output` receipt is recorded below, AFTER the artifact
     # is prepared, the observers are prepared and the window is committed
     # (2026-10-16 fix batch, S4-2; fix batch 3, U6-5): recorded here it carried the
-    # artifact's `append` and `record_turn_modulation` as REQUESTED, before
+    # artifact's `append` and `record_turn_values` as REQUESTED, before
     # the prepare decided whether the file was continued or created fresh and
     # whether the line had anything to record (Measured Lesson 11). Those two
     # are the artifact's options and travel in the `:run_artifact_output`
@@ -4504,31 +4494,18 @@ function _execute_strong_strong_task!(
     # A turn table that cannot serve this window is refused HERE, before any
     # strong-strong turn runs (src/elements/turn_modulated.jl), the message
     # naming the beam whose line holds the table (U4-2).
-    _turn_window!(blocks1.turn_plan, first_turn, turns)
-    _turn_window!(blocks2.turn_plan, first_turn, turns)
-    _check_strong_strong_turn_window(_strong_strong_physics_line(blocks1), 1, first_turn, turns)
-    _check_strong_strong_turn_window(_strong_strong_physics_line(blocks2), 2, first_turn, turns)
+    _check_strong_strong_turn_window(blocks1.turn_plan, 1, first_turn, turns)
+    _check_strong_strong_turn_window(blocks2.turn_plan, 2, first_turn, turns)
     # A beam whose element type differs from any element's in its line (one
     # precision rule for every kind, owner decision 2026-10-16) is refused
     # HERE by name, per line, as the TrackingTask twin refuses in
     # `_runtime_entries` (fix D put three kinds behind it, fix H every kind).
     _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks1), 1, beam1.rep)
     _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks2), 2, beam2.rep)
-    # A spectral table resolved at compile keeps the seed it was synthesised
-    # under; while the global seed differs, every execute! says so by name,
-    # the site naming the beam's line (as at the TrackingTask site; U3-2).
-    _warn_resolved_seed_drift(((_strong_strong_physics_line(blocks1), 1),
-                               (_strong_strong_physics_line(blocks2), 2)))
-    # The turn-modulation entries (docs/design/turn_modulation.md 5.6), as at
-    # the TrackingTask site: both lines are walked, beam 1's entries first,
-    # each tagged with its beam. They go into the artifact's /turn_modulation
-    # group below and into the `:turn_modulation` receipt, which is recorded
-    # AFTER the solver preflight, the artifact's prepare and the observers'
-    # prepare, immediately before the first turn: a run one of those refuses
-    # leaves no receipt claiming it ran (2026-10-16 neighbour audit, U3-6; the
-    # receipt sat here, ahead of all three, before).
-    prov = vcat(_turn_modulation_entries(_strong_strong_physics_line(blocks1), 1),
-                _turn_modulation_entries(_strong_strong_physics_line(blocks2), 2))
+    plans = (blocks1.turn_plan, blocks2.turn_plan)
+    draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,
+                                (blocks1.physics,blocks2.physics),(beam1.rep,beam2.rep))
+    layout = task.artifact === nothing ? nothing : _turn_layout(plans)
     solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
     _preflight_solver_kbb(task, solvers, beam1, beam2)
     # Validate every output preparer BEFORE any of them commits, then commit.
@@ -4561,11 +4538,6 @@ function _execute_strong_strong_task!(
     labels = task.artifact === nothing ? nothing :
              String[String(b.collision.label) for b in blocks1 if b.collision !== nothing]
     if task.artifact !== nothing
-        # The recorder's columns walk both lines in the order of `prov` (beam
-        # 1's elements, then beam 2's), so the k-th entry describes the k-th
-        # element group (docs/design/turn_modulation_record.md D5, D8).
-        columns = vcat(_turn_modulation_columns!(Any[], _strong_strong_physics_line(blocks1)),
-                       _turn_modulation_columns!(Any[], _strong_strong_physics_line(blocks2)))
         # The apertures each beam records losses for (its record's names; none
         # when that line has no aperture): a continued file's /losses/beam_<i>
         # must name exactly these (`_ra_check_loss_apertures`; units R and S of
@@ -4578,7 +4550,7 @@ function _execute_strong_strong_task!(
         # on every rank so a recipe the codec refuses is refused alike before the artifact opens.
         recipe_entries = _ra_window_beam_recipes((beam1, beam2))
         prepare_run_artifact!(task.artifact, labels, Int(first_turn), Int(turns);
-                              turn_modulation=prov, turn_modulation_columns=columns,
+                              turn_values=_turn_header(layout),
                               aperture_names=(beam_1=beam_apertures[1], beam_2=beam_apertures[2]),
                               task_kind=string(nameof(typeof(task))),
                               machine=task.machine, machine_cache=task.machine_snapshot_cache,
@@ -4648,13 +4620,6 @@ function _execute_strong_strong_task!(
     # way, unit F).
     _record_execution!(:strong_strong_output, backend_type(policy),
                        _ra_task_output_receipt(task.artifact, labels; loss_report=task.loss_report))
-    # Recorded only when a line has a modulated element, so an unmodulated
-    # run's ledger is unchanged; the window RESOLVED for this call, not the
-    # turns completed (a crash mid-way leaves it, as the ledger row does).
-    if !isempty(prov)
-        _record_execution!(:turn_modulation, backend_type(policy),
-                           (elements = prov, first_turn = first_turn, turns = turns))
-    end
     # What each line's compile bound -- the aperture count and whether this
     # beam's loss record (and its per-particle rows) is attached, the surveyed
     # cavities and the circumference `ds_turn` wraps -- one receipt per beam,
@@ -4668,11 +4633,12 @@ function _execute_strong_strong_task!(
     try
         ctx = TrackingContext()
         Base.ScopedValues.with(_ACTIVE_STRONG_STRONG_DIAGNOSTICS => task.diagnostics,
-                               _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times) do
+                               _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times,
+                               _SPECTRAL_DRAWS => draws) do
             try
                 _execute_strong_strong_turns!(
                     task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
-                    turns, first_turn, task.artifact)
+                    turns, first_turn, task.artifact, layout)
                 _record_turn_plan!(blocks1.turn_plan, policy, first_turn, turns; beam=1)
                 _record_turn_plan!(blocks2.turn_plan, policy, first_turn, turns; beam=2)
             finally
@@ -4964,7 +4930,7 @@ end
 
 function _execute_strong_strong_turns!(
         task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
-        turns::Int, first_turn::Int64, art)
+        turns::Int, first_turn::Int64, art, layout)
     backend = backend_type(policy)
     streams = _strong_strong_segment_streams(policy)
     memory_log_every = _strong_strong_cuda_memory_log_every(backend)
@@ -4991,14 +4957,6 @@ function _execute_strong_strong_turns!(
     if task.diagnostics.record_turn_times
         backend === CUDABackend && CUDA.synchronize()
     end
-    # One turn-modulation series recorder per beam (or `nothing`: no artifact,
-    # the switch off, a non-root rank, no modulated element in that line),
-    # resolved once. Within a turn each beam's blocks run in line order, so
-    # each recorder meets its beam's modulated elements as the provenance
-    # lists them; the two beams interleave block by block, which is why the
-    # recorders are per beam (docs/design/turn_modulation_record.md D5, D8).
-    sink1 = _turn_modulation_sink(art, 1)
-    sink2 = _turn_modulation_sink(art, 2)
     for offset in 0:(turns - 1)
         turn = first_turn + offset
         turn_t0 = task.diagnostics.record_turn_times ? time_ns() : UInt64(0)
@@ -5017,8 +4975,6 @@ function _execute_strong_strong_turns!(
         art === nothing || (art.current_turn = Int64(ctx.turn))
         _refresh_plan!(blocks1.turn_plan, nothing, turn)
         _refresh_plan!(blocks2.turn_plan, nothing, turn)
-        _tm_begin_turn!(sink1)
-        _tm_begin_turn!(sink2)
         turn_range = _cuda_nvtx_push(backend, "strongstrong turn")
         for j in eachindex(blocks1)
             # Each block read once per turn (a pointer load, see
@@ -5029,7 +4985,7 @@ function _execute_strong_strong_turns!(
             _execute_strong_strong_segment_pair!(
                 beam1.rep, block1, task.plan_cache1,
                 beam2.rep, block2, task.plan_cache2,
-                policy, ctx1, ctx2, streams, j, sink1, sink2,
+                policy, ctx1, ctx2, streams, j,
             )
             _cuda_nvtx_pop(backend, line_range)
             collision = block1.collision
@@ -5061,10 +5017,7 @@ function _execute_strong_strong_turns!(
             end
         end
         _cuda_nvtx_pop(backend, turn_range)
-        # Both beams' rows of this turn closed (and flushed every `capacity`
-        # turns) before the turn is counted.
-        _tm_end_turn!(sink1, turn)
-        _tm_end_turn!(sink2, turn)
+        art === nothing || _record_turn_values!(art,turn,layout)
         _strong_strong_maybe_log_cuda_memory(backend, ctx.turn, memory_log_every)
         if task.diagnostics.record_turn_times
             backend === CUDABackend && CUDA.synchronize()
@@ -5325,9 +5278,7 @@ end
 
 # One context per beam: they differ only in `index_offset`, each beam's own
 # shard offset under a divided run (step 4b), and are the same object in a
-# single-process run. One turn-modulation sink per beam likewise (`nothing`
-# when that beam records nothing); the recording hook runs on the host before
-# either beam's launch is queued, on both streams' paths alike.
+# single-process run.
 # A compiled segment of a strong-strong line: the entries between two
 # collisions (or before the first / after the last), the collision that
 # closes it (`nothing` for the trailing block) and the hoisted hooks.
@@ -5381,20 +5332,19 @@ Base.iterate(blocks::StrongStrongBlocks, state...) = iterate(blocks.blocks, stat
 
 function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, plan_cache1,
                                               rep2, block2::StrongStrongBlock, plan_cache2,
-                                              policy, ctx1, ctx2, streams, block_index::Integer,
-                                              sink1=nothing, sink2=nothing)
+                                              policy, ctx1, ctx2, streams, block_index::Integer)
     if policy isa ResolvedCUDAExecutionPolicy && streams !== nothing
         _execute_strong_strong_segment!(rep1, block1, plan_cache1, policy, ctx1, block_index,
-                                        streams[1], sink1)
+                                        streams[1])
         _execute_strong_strong_segment!(rep2, block2, plan_cache2, policy, ctx2, block_index,
-                                        streams[2], sink2)
+                                        streams[2])
         CUDA.synchronize(streams[1])
         CUDA.synchronize(streams[2])
     else
         _execute_strong_strong_segment!(rep1, block1, plan_cache1, policy, ctx1, block_index,
-                                        nothing, sink1)
+                                        nothing)
         _execute_strong_strong_segment!(rep2, block2, plan_cache2, policy, ctx2, block_index,
-                                        nothing, sink2)
+                                        nothing)
     end
     return nothing
 end
@@ -5408,7 +5358,7 @@ function _strong_strong_segment_streams(policy)
 end
 
 function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cache, policy, ctx,
-                                         block_index::Integer, stream=nothing, sink=nothing)
+                                         block_index::Integer, stream=nothing)
     entries = block.entries
     isempty(entries) && return nothing
     # Active-hook state alone is not unique: blocks before and after a collision
@@ -5418,7 +5368,7 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
     # The key reads the block's hoisted hooks and the cache is probed without a
     # closure (the do-block would copy the entries tuple every turn): U1-3.
     plan = _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
-    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream, sink=sink)
+    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream)
     return nothing
 end
 
@@ -5486,19 +5436,6 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
     cache[] = (blocks, _has_knob_parameters(line), kepoch, sepoch, record,
                _has_reference_cavity(line), _REFERENCE_CONTEXT[])
     empty!(which == 1 ? task.plan_cache1 : task.plan_cache2)
-    # The equal-digest check over the RESOLVED lines (`_warn_resolved_duplicate_tables`,
-    # src/tasks/Tasks.jl) runs once per compilation of the PAIR, spanning both
-    # lines as the constructor's check does: at the fill that leaves both caches
-    # current. When the other line's cache is empty or stale its own fill, which
-    # follows in the same execute!, is that fill.
-    other = (which == 1 ? task.runtime_entries_cache2 : task.runtime_entries_cache1)[]
-    if _strong_strong_cache_current(other)
-        blocks1 = which == 1 ? blocks : other[1]
-        blocks2 = which == 1 ? other[1] : blocks
-        _warn_resolved_duplicate_tables(((task.line1, _strong_strong_physics_line(blocks1), 1),
-                                         (task.line2, _strong_strong_physics_line(blocks2), 2)),
-                                        task.reported_sharing)
-    end
     return blocks
 end
 

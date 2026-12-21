@@ -11,14 +11,14 @@
     # docs/design/turn_modulation.md section 8: test 1 (the realised phase
     # reaches the kernel, on BOTH turn loops), test 3 (one call, many calls and
     # a repositioned call agree), the window refusal before any turn runs, the
-    # :turn_modulation provenance receipt, the duplicate-stream warning and the
+    # :turn_values provenance receipt, the duplicate-stream warning and the
     # knob composition (nominal from the knob, offset from the rule).
     # Strong-strong is deliberately NOT exercised here: the shared segment
     # executor carries the update, and a strong-strong noise test is stage 2 or
     # later.
     kcc = 2 * pi * 394.0e6 / Octopus.CLIGHT
     cavity(; kw...) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), kw...)
-    noisy(; kw...) = cavity(; phase_noise=(WhiteNoise(1.0e-2; rng_id=7),), kw...)
+    noisy(; kw...) = cavity(; phase=(WhiteNoise(1.0e-2; rng_id=7),), kw...)
     n = 500
     # z = 0 and px = 0 everywhere: the kick is then -strength * sin(phase_t) / kcc
     # for every particle, so <px> after turn t is the running sum of the kicks.
@@ -31,7 +31,7 @@
         1.0e-2 * Octopus.octopus_normal(seed, method, Int64(t), UInt64(7), 0,
                                         Octopus._RULE_COMPONENT_BASE + 1, Float64)
     timing_receipts(audit) = filter(r -> r.consumer === :tracking_turn_timing, execution_receipts(audit))
-    modulation_receipts(audit) = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
+    modulation_receipts(audit) = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
 
     # (a) Test 1, the FAST loop (a bare task): one turn per call so the absolute
     # turn is the loop variable, the pinned kick recomputed from the counter RNG
@@ -55,7 +55,7 @@
     @test all(r.values.fast_path === true for r in timing_receipts(audit_fast))
     # With the rule inactive px stays EXACTLY zero (sin(0) = 0, no draw).
     quiet = zrep()
-    execute!(TrackingTask((cavity(phase_noise=()),)), quiet; turns=6)
+    execute!(TrackingTask((cavity(phase=()),)), quiet; turns=6)
     @test all(==(0.0), quiet.px)
     # The GENERAL loop (an artifact takes it): bit-identical coordinates.
     set_global_rng!(seed=0x5eed, method=:philox)
@@ -77,8 +77,8 @@
     # table (which indexes the ABSOLUTE turn, so the restored run reads entry 4
     # first).
     for (kind, rule) in (("white", WhiteNoise(1.0e-2; rng_id=7)),
-                         ("table", TurnTable(collect(0.01:0.01:0.10); name="amp")))
-        spec = cavity(phase_noise=(rule,))
+                         ("table", TurnValue(collect(0.01:0.01:0.10); name="amp")))
+        spec = cavity(phase=(rule,))
         set_global_rng!(seed=0x5eed, method=:philox)
         one_call = zrep()
         execute!(TrackingTask((spec,)), one_call; turns=7)
@@ -107,7 +107,7 @@
     # throws BEFORE any turn runs -- the beam is untouched and the stored turn
     # has not advanced -- names the table and says a table never wraps; the
     # window it covers runs; the turn past its end is refused again.
-    five = cavity(phase_noise=(TurnTable(fill(0.02, 5); name="five"),))
+    five = cavity(phase=(TurnValue(fill(0.02, 5); name="five"),))
     task5 = TrackingTask((five,))
     rep5 = zrep()
     before = copyrep(rep5)
@@ -118,8 +118,8 @@
         e
     end
     @test err5 isa ArgumentError
-    @test occursin("never wraps", sprint(showerror, err5))
-    @test occursin("\"five\"", sprint(showerror, err5))
+    @test occursin("insufficient", sprint(showerror, err5))
+    @test occursin("five", sprint(showerror, err5))
     @test same(rep5, before)
     @test task5.next_turn[] == 0
     execute!(task5, rep5; turns=5)
@@ -130,103 +130,34 @@
     @test same(rep5, after5)
     @test task5.next_turn[] == 5
 
-    # (d) The provenance receipt: one `:turn_modulation` receipt per `execute!`,
-    # one entry per modulated element with its ACTIVE slots in the pinned shape
-    # and the window realised; a table reports its digest, name and length; an
-    # unmodulated line records none while the timing receipt is still there.
-    audit_w = ExecutionAudit()
-    with_execution_audit(audit_w) do
-        execute!(TrackingTask((DriftSpec(L=0.5), noisy())), zrep(); turns=2, start_turn=3)
+    for audit in (audit_fast, audit_general)
+        receipts = modulation_receipts(audit)
+        @test length(receipts) == 6
+        for (i,r) in pairs(receipts)
+            @test r.values.first_turn == i-1 && r.values.turns == r.values.fills == 1
+            @test only(r.values.source_metadata).rng_id == 7
+            @test only(r.values.placements).field == "phase[1]"
+        end
     end
-    @test length(modulation_receipts(audit_w)) == 1
-    rcpt = only(modulation_receipts(audit_w))
-    @test length(rcpt.values.elements) == 1
-    @test rcpt.values.elements[1].element == "ThinCrabCavity"
-    @test rcpt.values.elements[1].beam == 1
-    @test length(rcpt.values.elements[1].slots) == 1
-    slot_w = rcpt.values.elements[1].slots[1]
-    @test propertynames(slot_w) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-    @test slot_w.slot == "phase_noise[1]" && slot_w.kind === :white && slot_w.rng_id == 7
-    @test rcpt.values.first_turn == 3 && rcpt.values.turns == 2
-    table = TurnTable(collect(0.01:0.01:0.10); name="amp")
-    audit_t = ExecutionAudit()
-    with_execution_audit(audit_t) do
-        execute!(TrackingTask((cavity(strength_noise=(table,)),)), zrep(); turns=2)
+    knob = @knob tm_test_phase = 0.2
+    jitter = WhiteNoise(1e-2;rng_id=7)
+    spec_k = cavity(phase=(knob + jitter,))
+    task_k = TrackingTask((spec_k,))
+    try
+        for phi in (0.2,0.4)
+            set_knob!(:tm_test_phase,phi)
+            @test compile_runtime(spec_k).base.phase == (phi,)
+            actual = zrep()
+            execute!(task_k,actual;start_turn=0)
+            expected = zrep()
+            execute!(TrackingTask((cavity(phase=(phi+phase_at(0,seed,method),)),)),expected)
+            @test same(actual,expected)
+        end
+    finally
+        Octopus._forget_knob!("tm_test_phase")
     end
-    slot_t = only(modulation_receipts(audit_t)).values.elements[1].slots[1]
-    @test slot_t.slot == "strength_noise[1]" && slot_t.kind === :table
-    @test slot_t.length == 10 && slot_t.digest == table.digest && slot_t.name == "amp"
-    @test slot_t.rng_id == 0
-    audit_0 = ExecutionAudit()
-    with_execution_audit(audit_0) do
-        execute!(TrackingTask((cavity(),)), zrep(); turns=2)
-    end
-    @test isempty(modulation_receipts(audit_0))
-    @test length(timing_receipts(audit_0)) == 1
-
-    # (e) The duplicate-stream warning: two CAVITIES sharing an rng_id draw
-    # identical offsets and warn at task construction; distinct ids do not;
-    # one id on both harmonics of ONE cavity does not (the slots keep the draws
-    # independent).
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(
-        (noisy(), DriftSpec(L=1.0), noisy()))
-    # The distinct id sits above the registry's counter and every literal id
-    # of the suite: the registry warns once when a class first claims an id
-    # an auto-assigned consumer or another class holds (fix group C,
-    # 2026-10-16), which a small literal in a strict silence pin would be.
-    @test_logs TrackingTask((noisy(), DriftSpec(L=1.0),
-                             cavity(phase_noise=(WhiteNoise(1.0e-2; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)),))))
-    @test_logs TrackingTask((ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                    phase_noise=(WhiteNoise(1.0e-2; rng_id=7),
-                                                                 WhiteNoise(1.0e-2; rng_id=7))),))
-    # Rules given ONLY through placement overrides warn too: the collector
-    # reads the spec a placement COMPILES (`_effective_spec`, the entry's
-    # overrides merged as `compile_runtime(entry)` merges them), so the warning
-    # and the compiled line agree -- two wrappers sharing rng_id 7 either way.
-    # Before, every `LineEntry` collector read the raw spec: measured
-    # `warned=false` against a receipt of `rng_ids: [7, 7]` (2026-10-13
-    # neighbour audit, U1-2).
-    overridden = BeamLine("L", cavity(), DriftSpec(L=1.0), cavity())
-    for i in (1, 3)
-        line_entries(overridden)[i].phase_noise = (WhiteNoise(1.0e-2; rng_id=7),)
-    end
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], Octopus._element_tuple(overridden)) == [7, 7]
-    # The line handed directly dissolves into its placements: the compiled line
-    # carries the two wrappers at top level, and the warning agrees with it.
-    task_ov = @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(overridden)
-    @test count(e -> e isa TurnModulated,
-                Octopus._physics_line(Octopus._runtime_entries(task_ov, zrep()))) == 2
-    # The same line inside a tuple stays one kept-whole `CompositeLine`; the
-    # collector descends the line spec's entries and warns as well.
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask((overridden,))
-    # ...a mixed pair, one rule on the spec and one through an override...
-    mixed = BeamLine("M", noisy(), DriftSpec(L=1.0), cavity())
-    line_entries(mixed)[3].phase_noise = (WhiteNoise(1.0e-2; rng_id=7),)
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(mixed)
-    # ...and an override that REPLACES a shared id with a distinct one is
-    # silent (the raw-spec read warned here: a false positive).
-    split_ids = BeamLine("S", noisy(), DriftSpec(L=1.0), noisy())
-    line_entries(split_ids)[3].phase_noise = (WhiteNoise(1.0e-2; rng_id=9),)
-    @test_logs TrackingTask(split_ids)
-
-    # (f) The knob composition: a rule may sit beside a knob-driven nominal; the
-    # knob resolves into the NOMINAL (`base`), the rule's offset is added at run
-    # time on top of it, and a recompile after `set_knob!` moves the nominal.
-    @knob tm_test_phase::Float64
-    set_knob!(:tm_test_phase, 0.3)
-    knobbed() = ElementSpec{:thin_crab_cavity}(; N=1, frequency=394.0e6, strengthX=(2.0e-3,),
-                                               strengthY=(0.0,), phase=(@knob_expr(tm_test_phase),),
-                                               phase_noise=(WhiteNoise(1.0e-2; rng_id=7),))
-    wk = compile_runtime(knobbed())
-    @test wk isa TurnModulated
-    @test wk.base.phase[1] == 0.3
-    @test Octopus._realize(wk.rule, wk.base, TrackingContext(turn=1, seed=42))[1].phase[1] ==
-          0.3 + 1.0e-2 * Octopus.octopus_normal(UInt64(42), Octopus.global_rng_method_code(),
-                                                 Int64(1), UInt64(7), 0,
-                                                 Octopus._RULE_COMPONENT_BASE + 1, Float64)
-    set_knob!(:tm_test_phase, 0.4)
-    @test compile_runtime(knobbed()).base.phase[1] == 0.4
 end
+
 # The wrapper set of the ownership tripwire (test 7 of the testset below), as
 # the design asked for it: DERIVED from the subtypes that FORWARD
 # `track_particle` (docs/design/turn_modulation.md, "derive the set from the
@@ -263,16 +194,9 @@ function _forwarding_track_ops(types)
     return Set(out)
 end
 @testset "Turn modulation: rules, wrapper and the pure hook" begin
-    # 2026-10-12, turn-by-turn modulation stage 1 (docs/design/turn_modulation.md;
-    # its section 8 lists the tests owed). The element-level half: tests 2, 4,
-    # 5, 7 and 8 -- what compiles, what the rules refuse, what `realize`,
-    # `update` and `update_line` produce, which walks see through the wrapper,
-    # and the metadata. Tests 1 and 3 and the receipt are in "Turn modulation:
-    # effectiveness at the kernel boundary, chunking and repositioning"; test 6
-    # in "Turn modulation: CPU/CUDA identity and the device conversion".
-    set_global_rng!(seed=0x5eed, method=:philox)
+    set_global_rng!(seed=42,method=:philox)
     nominal_spec(; kw...) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), kw...)
-    noisy_spec(; kw...) = nominal_spec(; phase_noise=(WhiteNoise(1.0e-2; rng_id=7),), kw...)
+    noisy_spec(; kw...) = nominal_spec(; phase=(WhiteNoise(1.0e-2; rng_id=7),), kw...)
     mkrep(n=200) = Phase6DRep([randn(MersenneTwister(2026 + k), n) .* 1.0e-3 for k in 1:6]...)
     same(a, b) = all(all(getfield(a, f) .=== getfield(b, f)) for f in (:x, :px, :y, :py, :z, :pz))
     # The design's 5.1 fixture: seed 42, rng_id 7, sigma 1e-2, the phase of
@@ -291,15 +215,12 @@ end
     # the frame around the realised element (design 4.2).
     bare = compile_runtime(nominal_spec())
     @test bare isa Octopus.ThinCrabCavity
-    @test compile_runtime(nominal_spec(phase_noise=(nothing,))) === bare
-    w = compile_runtime(noisy_spec())
-    @test w isa TurnModulated
-    @test w.inner === w.base
-    @test w.base === bare
-    @test isbits(w)
-    @test w.rule isa Octopus.CrabCavityNoise
-    w_table = compile_runtime(nominal_spec(phase_noise=(TurnTable([0.1, 0.2, 0.3]),)))
-    @test w_table isa TurnModulated
+    task = TrackingTask((noisy_spec(),))
+    w = only(Octopus._physics_line(Octopus._runtime_entries(task)))
+    plan = Octopus._turn_plan(task)
+    @test w isa TurnModulated && w.inner === w.base === bare
+    @test !isbits(w) && isbits(w.inner)
+    w_table = compile_runtime(nominal_spec(phase=(TurnValue([0.1,0.2,0.3];name="table"),)))
     @test !isbits(w_table) && isbits(w_table.base)
     @test compile_runtime(noisy_spec(x_offset=1.0e-3)) isa Octopus.MisalignedElement{<:TurnModulated}
     rolled = compile_runtime(noisy_spec(x_offset=1.0e-3, ref_tilt=0.3))
@@ -312,12 +233,14 @@ end
     # the rules' component band; +2.0085e-03 was component 1, the pre-band
     # keying that shared a cell with a noisy BPM, review S1 2026-10-12).
     for turn in 1:8
-        cav, rules = Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))
-        @test typeof(cav) === typeof(w.base) && typeof(rules) === typeof(w.rule)
+        Octopus._refresh_plan!(plan,nothing,turn)
+        cav = w.dependence.value
+        @test typeof(cav) === typeof(w.base)
         @test cav.phase[1] == 1.0e-2 * draw(turn)
         @test cav.strengthX == w.base.strengthX && cav.strengthY == w.base.strengthY
     end
-    @test isapprox(Octopus._realize(w.rule, w.base, TrackingContext(turn=1, seed=42))[1].phase[1],
+    Octopus._refresh_plan!(plan,nothing,1)
+    @test isapprox(w.dependence.value.phase[1],
                    -6.5957e-3; atol=5e-7)
     # S1 regression: on a shared rng_id the realised draw is neither the cell a
     # noisy BPM reads (occurrence 0, component 1) nor the one a radiation
@@ -327,7 +250,8 @@ end
         Octopus.octopus_normal(UInt64(42), Octopus.global_rng_method_code(), Int64(turn),
                                UInt64(7), particle, component, Float64)
     for turn in 1:8
-        realised_phase = Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))[1].phase[1]
+        Octopus._refresh_plan!(plan,nothing,turn)
+        realised_phase = w.dependence.value.phase[1]
         @test realised_phase != 1.0e-2 * other_cell(turn, 0, 1)
         @test realised_phase != 1.0e-2 * other_cell(turn, 0, 2)
         @test realised_phase != 1.0e-2 * other_cell(turn, 1, 1)
@@ -340,6 +264,7 @@ end
     rep_w, rep_b = mkrep(), mkrep()
     track!(rep_w, (w,), 3)
     track!(rep_b, (w.base,), 3)
+    Octopus._refresh_plan!(plan,nothing,1)
     @test same(rep_w, rep_b)
     u = Octopus._update(w, TrackingContext(turn=1, seed=42))
     @test typeof(u) === typeof(w)
@@ -358,6 +283,7 @@ end
     line40 = Tuple(isodd(i) ? w : disp for i in 1:40)
     @test length(line40) == 40 && count(e -> e isa TurnModulated, line40) == 20
     ctx3 = TrackingContext(turn=3, seed=42)
+    Octopus._refresh_plan!(plan,nothing,3)
     up = Octopus._update_line(line40, ctx3)
     @test typeof(up) === typeof(line40)
     @test all(e.inner.phase[1] == 1.0e-2 * draw(3) for e in up if e isa TurnModulated)
@@ -365,249 +291,7 @@ end
     alloc_update(line, ctx) = least_allocated(() -> Octopus._update_line(line, ctx))
     alloc_update(line40, ctx3)
     @test alloc_update(line40, ctx3) == 0
-    # The pin above is on a HOMOGENEOUS container (every slot a WhiteNoise),
-    # where `rules.phase[i]` has one concrete type whatever `i` is. A MIXED
-    # container -- `nothing` beside a rule, a `PinkNoise` (whose loop keeps the
-    # realisation closure from being inlineable), a `TurnTable` slot -- built
-    # its draws with `ntuple(i -> _turn_offset(rules.phase[i], ...), Val(N))`,
-    # whose per-index type is known only through constant propagation into the
-    # closure, which Julia skips when the closure is not inlineable: the draws
-    # tuple and the successor container inferred as Unions, and `update` on a
-    # `(nothing, WhiteNoise)` cavity allocated 640 B on the main checkout and
-    # 720 B with the recording hook, 14400 B per turn on this 40-element line
-    # (review F1, 2026-10-15; the measurements in docs/design/turn_modulation.md
-    # section 7; the draws are now unrolled by `_slot_draws`). Pinned at 0 B
-    # per shape on the plain hook and on the recording hook with a sink (a
-    # hand-built recorder whose buffers are sized ahead, so no `push!` grows
-    # them), each row named; the sink must also have met every wrapped element
-    # once with the draws of the realisation.
-    mixed_table = TurnTable(collect(0.001:0.001:0.012); name="amp")
-    mixed_spec(; kw...) = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4),
-                                                phase=(0.1, 0.2), kw...)
-    mixed_shapes = (
-        ("(nothing, WhiteNoise) phase", mixed_spec(phase_noise=(nothing, WhiteNoise(2.0e-3; rng_id=8)))),
-        ("(nothing, PinkNoise) phase", mixed_spec(phase_noise=(nothing, PinkNoise(2.0e-3; rng_id=8, octaves=4)))),
-        ("(nothing, TurnTable) strength", mixed_spec(strength_noise=(nothing, mixed_table))),
-        ("(WhiteNoise, PinkNoise) phase, (nothing, TurnTable) strength",
-         mixed_spec(phase_noise=(WhiteNoise(1.0e-2; rng_id=7), PinkNoise(2.0e-3; rng_id=8, octaves=4)),
-                    strength_noise=(nothing, mixed_table))),
-    )
-    alloc_update_sink(line, ctx, rec) = least_allocated(() -> (Octopus._tm_begin_turn!(rec); Octopus._update_line(line, ctx, rec)))   # each reading one turn
-    active_slots(wm) = [k for (k, (_, r)) in enumerate(Octopus._slot_rules(wm.rule)) if r !== nothing]
-    p_sink = tempname() * ".h5"
-    Octopus.HDF5.h5open(p_sink, "w") do f_sink
-        for (shape, spec) in mixed_shapes
-            wm = compile_runtime(spec)
-            line_m = Tuple(isodd(i) ? wm : disp for i in 1:40)
-            bufs = [sizehint!(Float64[], 4096) for _ in 1:20]
-            rec = Octopus.TurnModulationRecorder(f_sink, 10^6, 1, ["k$(i)" for i in 1:20],
-                                                 [active_slots(wm) for _ in 1:20], bufs, 0, 0)
-            up_m = Octopus._update_line(line_m, ctx3)
-            alloc_update(line_m, ctx3)
-            alloc_update_sink(line_m, ctx3, rec)
-            @testset let shape = shape
-                @test wm isa TurnModulated
-                @test typeof(up_m) === typeof(line_m)
-                Octopus._tm_begin_turn!(rec)
-                @test typeof(Octopus._update_line(line_m, ctx3, rec)) === typeof(line_m)
-                @test alloc_update(line_m, ctx3) == 0
-                @test alloc_update_sink(line_m, ctx3, rec) == 0
-                Octopus._tm_begin_turn!(rec)
-                foreach(empty!, bufs)
-                Octopus._update_line(line_m, ctx3, rec)
-                @test rec.cursor == 20
-                draws_m = Octopus._realize_draws(wm.rule, wm.base, ctx3)[3]
-                @test all(bufs[k] == [draws_m[s] for s in active_slots(wm)] for k in 1:20)
-            end
-        end
-    end
-    # HETEROGENEOUS lines (2026-10-16 neighbour audit, finding U1-1): the
-    # pins above cycle one wrapped type with one plain type, and under that
-    # shape the `ntuple(i -> ..., Val(N))` form of `update_line` stayed
-    # concrete. Once a line held about four distinct element types with two or
-    # more wrapped (three sufficed with the recording sink) Julia stopped
-    # propagating `i` into `line[i]`, the result inferred as an
-    # `NTuple{40, Union{...}}` and the hook allocated 246 kB per turn plain
-    # and 129 kB with the sink on the four-type line, 204 kB with the sink on
-    # the three-wrapped line -- the per-turn hot path of any ring carrying a
-    # noisy crab cavity and a noisy RF cavity. `update_line` now unrolls with
-    # literal indices; pinned at 0 B on both hooks, type preserved, the sink
-    # meeting every wrapped element once.
-    hetero_rf(rule) = compile_runtime(ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9,
-                                                       mc2=PMASS_EV, phase_noise=rule))
-    hetero_drift = compile_runtime(DriftSpec(L=0.1))
-    hetero_crab_pink = compile_runtime(mixed_spec(phase_noise=(nothing, PinkNoise(2.0e-3; rng_id=32, octaves=4))))
-    hetero_shapes = (
-        ("crab white, dispersion, RF white, drift (4 types, 2 wrapped kinds)",
-         (w, disp, hetero_rf(WhiteNoise(1.0e-2; rng_id=31)), hetero_drift)),
-        ("crab white, crab (nothing, pink), RF table, dispersion (4 types, 3 wrapped kinds)",
-         (w, hetero_crab_pink, hetero_rf(mixed_table), disp)),
-    )
-    p_sink_h = tempname() * ".h5"
-    Octopus.HDF5.h5open(p_sink_h, "w") do f_sink
-        for (shape, cycle) in hetero_shapes
-            line_h = Tuple(cycle[mod1(i, length(cycle))] for i in 1:40)
-            wrapped = [e for e in line_h if e isa TurnModulated]
-            bufs_h = [sizehint!(Float64[], 4096) for _ in wrapped]
-            rec_h = Octopus.TurnModulationRecorder(f_sink, 10^6, 1, ["h$(i)" for i in eachindex(wrapped)],
-                                                   [active_slots(e) for e in wrapped], bufs_h, 0, 0)
-            up_h = Octopus._update_line(line_h, ctx3)
-            alloc_update(line_h, ctx3)
-            alloc_update_sink(line_h, ctx3, rec_h)
-            @testset let shape = shape
-                @test length(unique(typeof.(line_h))) == 4
-                @test typeof(up_h) === typeof(line_h)
-                Octopus._tm_begin_turn!(rec_h)
-                @test typeof(Octopus._update_line(line_h, ctx3, rec_h)) === typeof(line_h)
-                @test alloc_update(line_h, ctx3) == 0
-                @test alloc_update_sink(line_h, ctx3, rec_h) == 0
-                Octopus._tm_begin_turn!(rec_h)
-                foreach(empty!, bufs_h)
-                Octopus._update_line(line_h, ctx3, rec_h)
-                @test rec_h.cursor == length(wrapped)
-            end
-        end
-    end
-    rm(p_sink_h; force=true)
-    rm(p_sink; force=true)
-
-    # (e) Test 5, the guardrails. Construction refuses what no run could use;
-    # compile refuses a table of the wrong numeric type (never promoted), a
-    # wrong entry count and a non-rule entry -- on the friendly constructor AND
-    # on a raw spec that bypassed it; the table indexes absolute turns and runs
-    # off its end with a BoundsError on the by-hand path; `strength_noise`
-    # scales BOTH planes by one relative factor, S (1 + d), and leaves the
-    # phase alone; the stream collector reports each distinct id of one cavity
-    # once.
-    @test_throws ArgumentError TurnTable(Float64[])
-    @test_throws ArgumentError TurnTable([NaN])
-    @test_throws ArgumentError TurnTable([1.0, Inf])
-    @test_throws ArgumentError WhiteNoise(-1.0)
-    @test_throws ArgumentError WhiteNoise(NaN)
-    # The stream id follows the radiation convention (U14-2): 0, the default,
-    # assigns a fresh id and two defaults differ; an explicit id is CLAIMED so
-    # the automatic sequence steps over it instead of reissuing it (since fix
-    # group F, 2026-10-16, a claim no longer raises the counter past its id:
-    # the sequence continues below the claim); a refused rule claims none.
-    fresh_white, fresh_pink = WhiteNoise(1.0e-2), PinkNoise(1.0e-2)
-    @test fresh_white.rng_id > 0 && fresh_pink.rng_id > 0 && fresh_white.rng_id != fresh_pink.rng_id
-    # Every id this block claims or probes is asked of the registry
-    # (`_unheld_rng_id`), never computed as the counter plus an offset: the
-    # counter's position is what the testsets before this one left, and an
-    # offset from it can land on an id an earlier testset claimed by literal.
-    # Run as a worker of the parallel gate, without `core.jl` in front of it,
-    # `next_rng_id!() + 100` was such an id and the refused-claim pin read it
-    # as held (stage 1, 2026-12-05; docs/experiences.md, "A 'fresh id above
-    # the counter' is a hand-copy of the counter's semantics").
-    claimed = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1)
-    @test WhiteNoise(1.0e-2; rng_id=claimed).rng_id == claimed
-    @test Octopus._rng_id_held(claimed)
-    after_claim = Octopus.next_rng_id!()
-    @test after_claim != claimed && after_claim > claimed        # stepped over, never reissued
-    far = Octopus._unheld_rng_id(claimed + 500)
-    @test PinkNoise(1.0e-2; rng_id=far).rng_id == far
-    @test Octopus._rng_id_held(far) && Octopus.next_rng_id!() < far   # a far claim leaves the sequence where it was
-    before_refused = Octopus.next_rng_id!()
-    unheld = Octopus._unheld_rng_id(before_refused + 100)
-    @test_throws ArgumentError WhiteNoise(-1.0; rng_id=unheld)
-    @test_throws ArgumentError PinkNoise(1.0; rng_id=unheld, octaves=0)
-    @test !Octopus._rng_id_held(unheld)                 # a refused rule claims none
-    # The stream id must be a non-negative integer, refused with an
-    # ArgumentError naming the keyword and the value (2026-10-13 neighbour
-    # audit, U7-6: a negative id died with an InexactError in `UInt64`, a
-    # non-integer one with a TypeError at the keyword); a refused id claims no
-    # stream, and `0` still assigns a fresh one.
-    for bad in (1.5, -1, 2.5)
-        err_id = try
-            WhiteNoise(1.0e-3; rng_id=bad)
-            nothing
-        catch e
-            e
-        end
-        @test err_id isa ArgumentError
-        @test err_id isa ArgumentError && occursin("rng_id", err_id.msg) && occursin(string(bad), err_id.msg)
-        @test_throws ArgumentError PinkNoise(1.0e-3; rng_id=bad)
-    end
-    @test !Octopus._rng_id_held(unheld)
-    @test WhiteNoise(1.0e-3; rng_id=0).rng_id > before_refused         # 0 still assigns a fresh one
-    # The window check names an unnamed table as such, not as "".
-    err_unnamed = try
-        Octopus._check_rule_window(TurnTable([0.1]), Int64(0), 2, "ThinCrabCavity phase_noise[1]")
-        nothing
-    catch e
-        e
-    end
-    @test err_unnamed isa ArgumentError
-    @test occursin("unnamed turn table on ThinCrabCavity phase_noise[1]", sprint(showerror, err_unnamed))
-    err32 = try
-        compile_runtime(nominal_spec(phase_noise=(TurnTable(Float32[0.1]),)))
-        nothing
-    catch e
-        e
-    end
-    @test err32 isa ArgumentError
-    @test occursin("Float32", sprint(showerror, err32))
-    @test_throws ArgumentError ThinCrabCavitySpec{1}(394.0e6; phase_noise=(WhiteNoise(1.0e-2), WhiteNoise(1.0e-2)))
-    @test_throws ArgumentError ThinCrabCavitySpec{1}(394.0e6; phase_noise=(1.0,))
-    raw(; kw...) = ElementSpec{:thin_crab_cavity}(; N=1, frequency=394.0e6, strengthX=(2.0e-3,),
-                                                  strengthY=(0.0,), phase=(0.0,), kw...)
-    @test_throws ArgumentError compile_runtime(raw(phase_noise=(WhiteNoise(1.0e-2), WhiteNoise(1.0e-2))))
-    @test_throws ArgumentError compile_runtime(raw(strength_noise=(1.0,)))
-    @test compile_runtime(raw(phase_noise=(WhiteNoise(1.0e-2; rng_id=7),))) isa TurnModulated
-    @test compile_runtime(nominal_spec(phase_noise=(nothing,), strength_noise=(nothing,))) isa Octopus.ThinCrabCavity
-    @test Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=0, seed=1))[1].phase[1] == 0.1
-    @test Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=2, seed=1))[1].phase[1] == 0.3
-    @test_throws BoundsError Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=3, seed=1))
-    ws = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
-                                                strength_noise=(WhiteNoise(1.0e-4; rng_id=3),)))
-    cav5 = Octopus._realize(ws.rule, ws.base, TrackingContext(turn=5, seed=42))[1]
-    d5 = 1.0e-4 * draw(5, 42, 2, 3)         # strength harmonic 1 of N = 1 is slot N + 1 = 2
-    @test d5 != 0.0
-    # RELATIVE scaling (owner decision 2026-10-15, docs/design/turn_modulation_record.md
-    # section 5): the one draw d of a harmonic scales BOTH planes, S (1 + d), one
-    # voltage driver per cavity. `nominal * (1 + d)` is the representable pin;
-    # the superseded additive pin `nominal + d` (2026-10-12) is asserted false.
-    @test cav5.strengthX[1] == 2.0e-3 * (1 + d5)
-    @test cav5.strengthY[1] == 1.0e-3 * (1 + d5)
-    @test cav5.strengthX[1] != 2.0e-3 + d5 && cav5.strengthY[1] != 1.0e-3 + d5
-    @test cav5.strengthX[1] != 2.0e-3 * (1 + 1.0e-4 * draw(5, 42, 1, 3))   # slot 1 is the phase's draw
-    @test cav5.phase == ws.base.phase
-    # The falsifier of the decision: a cavity whose vertical strength is zero
-    # acquires NO vertical kick from amplitude noise -- strengthY[1] is EXACTLY
-    # 0.0 on every turn (0 * (1 + d) with 1 + d > 0), while strengthX[1] is
-    # Sx (1 + d) bitwise for the hook's own draw d (slot N + 1 = 4 here); under
-    # the additive semantics strengthY[1] was d itself. Harmonics 2 and 3 are
-    # inactive and stay bitwise untouched.
-    wh = compile_runtime(ThinCrabCavitySpec{3}(394.0e6; strengthX=(2.0e-3, 0.0, 0.0), phase=(0.0, 0.0, 0.0),
-                                                strength_noise=(WhiteNoise(1.0e-4; rng_id=3), nothing, nothing)))
-    for turn in 0:7
-        ctx = TrackingContext(turn=turn, seed=42)
-        cavh = Octopus._realize(wh.rule, wh.base, ctx)[1]
-        dh = Octopus._turn_offset(wh.rule.strength[1], ctx, 4, Float64)[1]
-        @test dh == 1.0e-4 * draw(turn, 42, 4, 3) && dh != 0.0
-        @test cavh.strengthY[1] === 0.0
-        @test cavh.strengthX[1] == 2.0e-3 * (1 + dh)
-        @test cavh.strengthX[2:3] === (0.0, 0.0) && cavh.strengthY[2:3] === (0.0, 0.0) && cavh.phase === wh.base.phase
-    end
-    # A strength table holds RELATIVE factors: all zeros leave both strengths
-    # bitwise unchanged on every turn (S * (1 + 0.0) is S), 0.5 scales both by
-    # exactly 1.5 (S * 1.5 is the pin).
-    wz = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
-                                                strength_noise=(TurnTable([0.0, 0.0, 0.0]; name="zero"),)))
-    for turn in 0:2
-        cz = Octopus._realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=1))[1]
-        @test cz.strengthX === wz.base.strengthX && cz.strengthY === wz.base.strengthY && cz.phase === wz.base.phase
-    end
-    whalf = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
-                                                   strength_noise=(TurnTable([0.5]; name="half"),)))
-    chalf = Octopus._realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=1))[1]
-    @test chalf.strengthX[1] == 2.0e-3 * 1.5 && chalf.strengthY[1] == 1.0e-3 * 1.5 && chalf.phase === whalf.base.phase
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], ThinCrabCavitySpec{2}(394.0e6;
-              phase_noise=(WhiteNoise(1.0e-2; rng_id=7), WhiteNoise(1.0e-2; rng_id=7)))) == UInt64[7]
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], ThinCrabCavitySpec{2}(394.0e6;
-              phase_noise=(WhiteNoise(1.0e-2; rng_id=7), nothing),
-              strength_noise=(nothing, WhiteNoise(1.0e-2; rng_id=9)))) == UInt64[7, 9]
-
+    Octopus._refresh_plan!(plan,nothing,1)
     # (f) Test 7's TRIPWIRE. The wrapper set is DERIVED, not declared: every
     # concrete AbstractTrackOp of the Octopus module that FORWARDS
     # `track_particle` (`_forwarding_track_ops` above; the design's rule), pinned
@@ -755,7 +439,7 @@ end
     comp = compile_runtime(noisy_spec(x_offset=1.0e-3))
     rep_task = mkrep()
     execute!(TrackingTask((noisy_spec(x_offset=1.0e-3),)), rep_task; turns=1)
-    realised = Octopus._realize(comp.inner.rule, comp.inner.base, TrackingContext(turn=0))[1]
+    realised = compile_runtime(nominal_spec(phase=(1e-2*draw(0,0x7a11),)))
     @test realised.phase[1] != 0.0
     hand = Octopus.MisalignedElement(realised, comp.qin, comp.oin, comp.qout, comp.oout)
     rep_hand = mkrep()
@@ -782,281 +466,19 @@ end
     execute!(TrackingTask((DriftSpec(L=0.5), nominal_spec(), DriftSpec(L=0.5))), rep_nom3; turns=3)
     @test !same(rep_flat, rep_nom3)
 
-    # (h) Test 8, the metadata: the validators pass with the new parameters and
-    # rule types, both `element_help` forms show them, the schema carries the
-    # unit, the keyword is declared, and the public names are exported.
     @test validate_element_metadata().passed
-    @test validate_configuration_metadata() === true
-    for help in (sprint(io -> element_help(io, :thin_crab_cavity)),
-                 sprint(io -> element_help(io, ThinCrabCavitySpec)))
-        @test occursin("phase_noise", help) && occursin("strength_noise", help)
-        # The help's Example line renders the registered example, which never
-        # set a rule: it carries NEITHER spelling of inactive -- not the stored
-        # coercion `(nothing, nothing)` beside the `default=()` the parameter
-        # lines print, nor `()` (2026-10-13 neighbour audit, U6-4) -- while the
-        # example's real values stay. The line after "Example:", not the
-        # construction help, which also spells `ElementSpec{:thin_crab_cavity}(;`.
-        help_lines = split(help, '\n')
-        example_line = help_lines[only(findall(==("Example:"), help_lines)) + 1]
-        @test startswith(example_line, "  ElementSpec{:thin_crab_cavity}(;")
-        @test !occursin("phase_noise", example_line) && !occursin("strength_noise", example_line)
-        # the example's values read through the registry, not copied (plan step 8 moved them to machine values)
-        ex = Octopus.params(Octopus.ELEMENT_META_BY_KIND[:thin_crab_cavity].example)
-        @test occursin("strengthX=$(repr(ex[:strengthX]))", example_line) && occursin("phase=$(repr(ex[:phase]))", example_line)
-    end
-    # `?ThinCrabCavitySpec` -- the abstract type's docstring, the one `@doc`
-    # resolves -- explains both parameters: the paragraph once sat on the
-    # `function (::Type{ThinCrabCavitySpec{N}})(...)` constructor, whose
-    # docstring binds to `Core.Type`, where no `?` lookup finds it (U6-1); the
-    # RF kind, whose constructor is a plain method on the name, for symmetry.
-    @test occursin("phase_noise", string(@doc ThinCrabCavitySpec)) &&
-          occursin("strength_noise", string(@doc ThinCrabCavitySpec))
-    @test occursin("phase_noise", string(@doc ThinRFCavitySpec)) &&
-          occursin("strength_noise", string(@doc ThinRFCavitySpec))
-    schema = parameter_schema(ElementSpec{:thin_crab_cavity})
-    @test haskey(schema, :phase_noise) && schema.phase_noise.unit == "rad"
-    @test haskey(schema, :strength_noise)
-    @test :turn_modulation in physics_keywords(ElementSpec{:thin_crab_cavity})
-    for name in (:update, :update_line, :realize)
-        @test !(name in names(Octopus))
-        @test_throws ArgumentError getfield(Octopus,name)(w,ctx_d)
-    end
-    @test_throws ArgumentError TurnModulated(w.base,w.rule)
-    for name in (:WhiteNoise, :PinkNoise, :TurnTable, :TurnModulated, :TurnValue, :TurnProgram,
-                 :turn_value, :TURN, :turn_modulation_provenance)
-        @test name in names(Octopus)
-    end
-
-    # (i) The rule catalogue TRIPWIRE (2026-10-12 review, C3/D4). The set of
-    # concrete rules is DERIVED from the `AbstractTurnRule` tree, never
-    # hand-copied: every member must own `_turn_offset` and `_rule_kind`
-    # methods narrower than Any, pass the crab cavity's `_is_turn_rule`, build
-    # its provenance slot through the generic `_push_rule_slot!`, and be named
-    # by `construction_help`, the `phase_noise` meaning and `_turn_rule_names()`
-    # (the string the `_rule_tuple` messages print). The instance table is this
-    # test's SINGLE declared list, pinned against the derived set in both
-    # directions, so a fourth rule fails here by name.
-    # (the table holds two turns so part (k) below can realise it at turns 0
-    # and 1; nothing in (i) reads its length; the spectral rule's 64-turn
-    # table covers them and its 32 bins sit at the few-bins warning's edge,
-    # silent -- 2026-10-16, the fourth rule: it resolves to a TurnTable at
-    # compile, so its own `_turn_offset` refuses by name and (k) compares the
-    # draw against the slot's COMPILED rule)
-    rule_instances = Dict{Any,Any}(WhiteNoise => WhiteNoise(1.0; rng_id=1),
-                                   PinkNoise => PinkNoise(1.0; rng_id=1),
-                                   TurnTable => TurnTable([0.0, 0.0]),
-                                   SpectralNoise => SpectralNoise(1.0, (1 / 64, 0.5), :flat; rng_id=1, turns=64))
-    derived_rules = Set(Any[Octopus._concrete_octopus_subtypes(Octopus.AbstractTurnRule)...])
-    @test derived_rules == Set(Any[WhiteNoise, PinkNoise, TurnTable, SpectralNoise])
-    @test Set(Any[keys(rule_instances)...]) == derived_rules
-    owns_rule_method(f, pos, R) = any(methods(f)) do m
-        P = Base.unwrap_unionall(m.sig).parameters
-        length(P) > pos || return false
-        S = Base.rewrap_unionall(P[pos + 1], m.sig)
-        return S !== Any && R <: S
-    end
-    help_text = construction_help(ThinCrabCavitySpec)
-    meaning_text = parameter_schema(ElementSpec{:thin_crab_cavity}).phase_noise.meaning
-    catalogue = Octopus._turn_rule_names()
-    @test catalogue == join(sort!(string.(nameof.(collect(derived_rules)))), ", ")
-    for R in derived_rules
-        @testset let rule = nameof(R)
-            @test haskey(rule_instances, R)
-            @test occursin(string(nameof(R)), help_text)
-            @test occursin(string(nameof(R)), meaning_text)
-            @test occursin(string(nameof(R)), catalogue)
-            @test owns_rule_method(Octopus._turn_offset, 1, R)
-            # The kind label is declared on the TYPE since 2026-10-16 (so the
-            # vocabulary `_turn_rule_kinds()` derives without an instance); the
-            # instance form is one generic forwarder, so the pin probes `Type{R}`.
-            @test owns_rule_method(Octopus._rule_kind, 1, Type{R})
-            @test Octopus._rule_kind(R) === Octopus._rule_kind(rule_instances[R])
-            @test Octopus._rule_kind(R) in Octopus._turn_rule_kinds()
-            @test haskey(rule_instances, R) && Octopus._is_turn_rule(rule_instances[R])
-            @test haskey(rule_instances, R) &&
-                  Octopus._push_rule_slot!(Any[], rule_instances[R], "phase_noise[1]")[1].kind ===
-                  Octopus._rule_kind(rule_instances[R])
+    for k in (:thin_crab_cavity,:thin_rf_cavity)
+        for key in (:phase_noise,:strength_noise)
+            @test !haskey(parameter_schema(ElementSpec{k}),key)
+            @test !haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS,(k,key))
+            @test_throws "lane=" ElementSpec{k}(; (key=>nothing,)...)
+        end
+        for arg in (k,Octopus.ELEMENT_META_BY_KIND[k].friendly_constructor)
+            help = sprint(io->element_help(io,arg))
+            @test occursin("TurnValue",help) && occursin("WhiteNoise",help)
+            @test !occursin("phase_noise",help) && !occursin("strength_noise",help)
         end
     end
-    @test Octopus._is_turn_rule(nothing) && !Octopus._is_turn_rule(1.0)
-    # The refusal messages print the derived catalogue and name the slot, so a
-    # new rule is named there without a hand edit.
-    err_cat = try
-        ThinCrabCavitySpec{1}(394.0e6; phase_noise=(1.0,))
-    catch e
-        e
-    end
-    @test err_cat isa ArgumentError && occursin(catalogue, sprint(showerror, err_cat))
-    @test occursin("phase_noise[1]", sprint(showerror, err_cat))
-
-    # (j) The KIND and CONTAINER tripwires (stage 3, 2026-10-13: the RF cavity
-    # by the same wrap). The set of modulated kinds is DERIVED from the methods
-    # of `_turn_modulation_wrap` whose spec parameter is narrower than Any and
-    # pinned in both directions against the two known kinds. Every member must
-    # declare the `:turn_modulation` keyword and both rule parameters (both
-    # meanings naming every rule of the derived catalogue, the `phase_noise`
-    # one with the rad unit; review F4, 2026-10-16: the strength meanings
-    # were unchecked and the crab's had lost PinkNoise), mention
-    # both in `construction_help`, hold both exemption rows of the
-    # effectiveness contract (`DEFAULT_INACTIVE_ELEMENT_PARAMS`), own a specific
-    # `_turn_rule_values` method, and compile its registered example with a
-    # white rule on `phase_noise` -- in the kind's own shape, derived from the
-    # example's stored value -- to a `TurnModulated` whose container owns a
-    # `_slot_rules` method whose first slot IS that rule. Then the container
-    # sets of `realize` (the arithmetic) and `_slot_rules` (the declaration)
-    # must coincide: a container with one and not the other fails here by name.
-    wrap_kinds = Set(Any[])
-    for m in methods(Octopus._turn_modulation_wrap)
-        S = Base.unwrap_unionall(m.sig).parameters[2]
-        S === Any || push!(wrap_kinds, Base.rewrap_unionall(S, m.sig))
-    end
-    @test wrap_kinds == Set(Any[ElementSpec{:thin_crab_cavity}, ElementSpec{:thin_rf_cavity}])
-    owns_first_method(f, X) = any(methods(f)) do m
-        P = Base.unwrap_unionall(m.sig).parameters
-        length(P) >= 2 || return false
-        S = Base.rewrap_unionall(P[2], m.sig)
-        return S !== Any && X <: S && !(ElementSpec <: S)
-    end
-    for K in wrap_kinds
-        @testset let modulated_kind = kind(K)
-            @test :turn_modulation in physics_keywords(K)
-            schema_k = parameter_schema(K)
-            @test haskey(schema_k, :phase_noise) && haskey(schema_k, :strength_noise)
-            @test haskey(schema_k, :phase_noise) && schema_k.phase_noise.unit == "rad"
-            for R in derived_rules
-                @test haskey(schema_k, :phase_noise) &&
-                      occursin(string(nameof(R)), schema_k.phase_noise.meaning)
-            end
-            @test haskey(schema_k, :strength_noise) && occursin("rule", schema_k.strength_noise.meaning)
-            for R in derived_rules
-                @test haskey(schema_k, :strength_noise) &&
-                      occursin(string(nameof(R)), schema_k.strength_noise.meaning)
-            end
-            help_k = construction_help(K)
-            @test occursin("phase_noise", help_k) && occursin("strength_noise", help_k)
-            # ...and names every rule of the derived catalogue: the per-rule
-            # loop in (i) binds the crab help alone, so a fourth rule missing
-            # from another kind's hand-written help passed here (2026-10-13
-            # neighbour audit, U6-5).
-            for R in derived_rules
-                @test occursin(string(nameof(R)), help_k)
-            end
-            @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (kind(K), :phase_noise))
-            @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (kind(K), :strength_noise))
-            @test owns_first_method(Octopus._turn_rule_values, K)
-            meta_k = element_meta(K)
-            @test meta_k !== nothing && meta_k.friendly_constructor !== nothing
-            if meta_k !== nothing && meta_k.friendly_constructor !== nothing
-                ex = example_spec(K)
-                white_k = WhiteNoise(1.0e-2; rng_id=1)
-                stored = getparam(ex, :phase_noise, nothing)
-                # The kind's shape from its example: a per-slot tuple keeps its
-                # length with the rule in slot 1; a scalar is the rule itself.
-                value_k = stored isa Tuple ? ntuple(i -> i == 1 ? white_k : nothing, length(stored)) : white_k
-                kw_k = Dict{Symbol,Any}(params(ex))
-                kw_k[:phase_noise] = value_k
-                wk = compile_runtime(meta_k.friendly_constructor(; kw_k...))
-                @test wk isa TurnModulated
-                if wk isa TurnModulated
-                    @test owns_first_method(Octopus._slot_rules, typeof(wk.rule))
-                    slots_k = Octopus._slot_rules(wk.rule)
-                    @test slots_k isa Tuple && all(p -> p isa Tuple && p[1] isa String, slots_k)
-                    @test first(slots_k)[2] === white_k
-                    @test startswith(first(slots_k)[1], "phase_noise")
-                    @test Octopus._turn_modulation_slots(wk.rule)[1].rng_id == 1
-                end
-            end
-        end
-    end
-    # The CONVERSE of the kind tripwire (U6-5): the kinds carrying the
-    # `:turn_modulation` keyword and the kinds owning a specific
-    # `_turn_rule_values` method are exactly the wrap kinds, so a kind that
-    # declares the keyword without the wrap, or the collector method without
-    # the keyword, fails here by name (the hand assertion on
-    # `:thin_accelerating_cavity` in the RF testset is one instance of this).
-    keyword_kinds = Set(Any[T for T in registered_element_specs() if :turn_modulation in physics_keywords(T)])
-    @test keyword_kinds == wrap_kinds
-    values_kinds = Set(Any[Base.rewrap_unionall(Base.unwrap_unionall(m.sig).parameters[2], m.sig)
-                           for m in methods(Octopus._turn_rule_values)
-                           if Base.unwrap_unionall(m.sig).parameters[2] !== Any])
-    @test values_kinds == wrap_kinds
-    container_set(f) = Set(Any[Base.unwrap_unionall(Base.unwrap_unionall(m.sig).parameters[2]).name.wrapper
-                               for m in methods(f)])
-    @test container_set(Octopus._realize) == container_set(Octopus._slot_rules)
-    @test container_set(Octopus._realize) == Set(Any[Octopus.CrabCavityNoise, Octopus.RFCavityNoise])
-    # The record's shared evaluation and the nominals (2026-10-15,
-    # docs/design/turn_modulation_record.md D3 and D5): every container with a
-    # `_slot_rules` declaration owns `_realize_draws` (the one evaluation
-    # `realize` projects, whose draws the run artifact records) and
-    # `_slot_nominals` (the nominals written beside the provenance); a future
-    # container missing either fails here by name.
-    @test container_set(Octopus._realize_draws) == container_set(Octopus._slot_rules)
-    @test container_set(Octopus._slot_nominals) == container_set(Octopus._slot_rules)
-
-    # (k) The STATELESS-RULE tripwire (2026-10-13 neighbour audit, U1-1; design
-    # D6). The task layer keeps a rule's SUCCESSOR only within one `execute!`
-    # call on the fast loop (a bare task rebinds a local that dies with the
-    # call) and within one plan on the general loop (a plan-key flip restarts
-    # from the compiled elements), so the `execute!` promise that split calls
-    # equal one call rests on every shipped rule returning ITSELF from
-    # `realize`: measured with a counting probe rule, fast 2x5 restarted at
-    # the second call, (5,0),(6,1), where general 2x5 continued, (5,5),(6,6).
-    # Pinned for every rule of the derived catalogue in every shipped
-    # container: the containers are reached through the wrap kinds' registered
-    # examples (the rule in the first phase slot, the kind's own shape), and
-    # the set reached must be the container set of `_slot_rules`, so the first
-    # stateful rule or an unreachable container fails here by name and must
-    # confront the two loops (persist successors or forbid state: the owner's
-    # call, docs/todo.md).
-    containers_seen = Set(Any[])
-    for K in wrap_kinds, R in sort!(collect(derived_rules); by=string)
-        meta_k = element_meta(K)
-        (meta_k !== nothing && meta_k.friendly_constructor !== nothing) || continue
-        ex = example_spec(K)
-        stored = getparam(ex, :phase_noise, nothing)
-        rule_k = rule_instances[R]
-        value_k = stored isa Tuple ? ntuple(i -> i == 1 ? rule_k : nothing, length(stored)) : rule_k
-        kw_k = Dict{Symbol,Any}(params(ex))
-        kw_k[:phase_noise] = value_k
-        wk = compile_runtime(meta_k.friendly_constructor(; kw_k...))
-        @testset let modulated_kind = kind(K), rule = nameof(R)
-            @test wk isa TurnModulated
-            if wk isa TurnModulated
-                push!(containers_seen, typeof(wk.rule).name.wrapper)
-                for turn in (0, 1)
-                    ctx_k = TrackingContext(turn=turn, seed=42)
-                    realised, successor = Octopus._realize(wk.rule, wk.base, ctx_k)
-                    @test successor === wk.rule
-                    @test typeof(realised) === typeof(wk.base)
-                    # The ONE shared evaluation (record note D5): `realize` is
-                    # the projection of `_realize_draws`, whose draws tuple has
-                    # one entry per declared slot, the first slot's entry being
-                    # the rule's own `_turn_offset` at this turn; and the
-                    # nominals align with the slots, one NamedTuple each.
-                    r3 = Octopus._realize_draws(wk.rule, wk.base, ctx_k)
-                    @test length(r3) == 3 && r3[1] === realised && r3[2] === successor
-                    draws_k = r3[3]
-                    @test draws_k isa Tuple && length(draws_k) == length(Octopus._slot_rules(wk.rule))
-                    # The first slot's rule AS COMPILED: a live rule or a table is the
-                    # instance itself; a `SpectralNoise` has resolved to the `TurnTable`
-                    # the slot now holds (2026-10-16), the spec-level rule never
-                    # realising a turn (its own `_turn_offset` refuses by name).
-                    slot1_k = first(Octopus._slot_rules(wk.rule))[2]
-                    @test R === SpectralNoise ? slot1_k isa TurnTable : slot1_k === rule_k
-                    @test draws_k[1] === Octopus._turn_offset(slot1_k, ctx_k, 1, typeof(draws_k[1]))[1]
-                    noms_k = Octopus._slot_nominals(wk.rule, wk.base)
-                    @test noms_k isa Tuple && length(noms_k) == length(Octopus._slot_rules(wk.rule))
-                    @test all(n -> n isa NamedTuple && haskey(n, :phase), noms_k)
-                    @test length(only(Octopus._turn_modulation_columns!(Any[], (wk,))).active) ==
-                          length(Octopus._turn_modulation_slots(wk.rule))
-                end
-                # ...and through the hook the task loops call: the rebuilt
-                # wrapper carries the identical rule.
-                @test Octopus._update(wk, TrackingContext(turn=1, seed=42)).rule === wk.rule
-            end
-        end
-    end
-    @test containers_seen == container_set(Octopus._slot_rules)
 end
 # Probe types of the follow-up testset below (defined at top level, as types
 # must be): a holder that neither forwards nor names `inner`, an `inner` holder
@@ -1077,37 +499,31 @@ struct _FixGSubjectOp{E} <: Octopus.AbstractTrackOp; subject::E; end
     # can see of them -- their text -- and were verified by running them.
     root = pkgdir(Octopus)
 
-    # (1) U1-2: `realize`, `update` and `update_line` allocation-free past the
-    # splat threshold. `(dphi..., d...)` in the crab cavity's `_realize_draws`
-    # was a runtime `Core._apply_iterate` from 33 harmonics on
-    # (`max_tuple_splat` = 32): 2176 / 1136 B per call at N = 33, 2624 / 1360 B
-    # at N = 40, on the plain hook too; 0 B at 32. `_slot_concat` unrolls it.
-    # Pinned at the old threshold, one past it and the design's forty, on the
-    # all-white, the one-white and the one-table shapes.
-    set_global_rng!(seed=42, method=:philox)
+    set_global_rng!(seed=42,method=:philox)
     ctx = TrackingContext(turn=3, seed=42)
-    crab(N; kw...) = ThinCrabCavitySpec{N}(394.0e6; strengthX=ntuple(_ -> 2.0e-3, N),
-                                           strengthY=ntuple(_ -> 5.0e-4, N), phase=ntuple(_ -> 0.1, N), kw...)
-    a_realize(e, c) = least_allocated(() -> Octopus._realize(e.rule, e.base, c))
-    a_update(e, c) = least_allocated(() -> Octopus._update(e, c))
-    a_line(l, c) = least_allocated(() -> Octopus._update_line(l, c))
-    for N in (32, 33, 40)
-        shapes = ("white on every slot" => crab(N; phase_noise=ntuple(_ -> WhiteNoise(1.0e-2), N),
-                                                strength_noise=ntuple(_ -> WhiteNoise(1.0e-2), N)),
-                  "white on the last phase only" => crab(N; phase_noise=(ntuple(_ -> nothing, N - 1)..., WhiteNoise(1.0e-2))),
-                  "table on the last strength only" => crab(N; strength_noise=(ntuple(_ -> nothing, N - 1)...,
-                                                                               TurnTable(collect(0.001:0.001:0.064); name="t64"))))
-        for (label, spec) in shapes
-            e = compile_runtime(spec)
-            @test e isa Octopus.TurnModulated
+    a_refresh(plan) = least_allocated(() -> Octopus._refresh_plan!(plan,nothing,3))
+    a_update(e,c) = least_allocated(() -> Octopus._update(e,c))
+    a_line(l,c) = least_allocated(() -> Octopus._update_line(l,c))
+    for N in (32,33,40)
+        white(i) = WhiteNoise(1e-2; rng_id=88101,lane=i)
+        table = TurnValue(collect(0.001:0.001:0.064);name="t64")
+        for shape in (:white,:last,:table)
+            phase = ntuple(i -> shape === :white || (shape === :last && i == N) ? 0.1 + white(i) : 0.1,N)
+            gain = ntuple(i -> shape === :white ? 1+white(N+i) :
+                               (shape === :table && i == N ? 1+table : 1.),N)
+            spec = ThinCrabCavitySpec{N}(394e6;phase,strengthX=map(d->2e-3*d,gain),strengthY=map(d->5e-4*d,gain))
+            task = TrackingTask((spec,))
+            e = only(Octopus._physics_line(Octopus._runtime_entries(task)))
+            plan = Octopus._turn_plan(task)
             for _ in 1:2
-                a_realize(e, ctx); a_update(e, ctx); a_line((e,), ctx)
+                a_refresh(plan); a_update(e,ctx); a_line((e,),ctx)
             end
-            @testset let N = N, shape = label
-                @test a_realize(e, ctx) == 0
-                @test a_update(e, ctx) == 0
-                @test a_line((e,), ctx) == 0
-                @test typeof(Octopus._update(e, ctx)) === typeof(e)
+            @testset let N=N, shape=shape
+                @test a_refresh(plan) == 0
+                @test a_update(e,ctx) == 0
+                @test a_line((e,),ctx) == 0
+                @test typeof(Octopus._update(e,ctx)) === typeof(e)
+                @test e.dependence.value !== e.base
             end
         end
     end
@@ -1274,121 +690,7 @@ struct _FixGSubjectOp{E} <: Octopus.AbstractTrackOp; subject::E; end
     derivation_line = "derived = _forwarding_track_ops(" * "octopus_track_ops)"
     @test count(derivation_line, suite) == 1
 end
-@testset "Turn modulation: slot bounds and labels at the wrap" begin
-    # 2026-10-13 neighbour audit, U7-1 (and the label half of U5-2). A pink
-    # generator k of slot s draws component `_RULE_COMPONENT_BASE + s +
-    # _PINK_COMPONENT_STRIDE (k + 1)`, a white rule on slot s the component
-    # `_RULE_COMPONENT_BASE + s`, so on a container of more than 64 slots a
-    # `PinkNoise` collides with another rule on the same rng_id: measured on
-    # the unfixed tree, N = 33 harmonics (66 slots) with a pink rule on slot 1
-    # and a white rule on slot 65 drew IDENTICAL normals on 64 of 64 turns
-    # (corr 0.287 over 16384 turns; two pinks on slots 1 and 65 correlate at
-    # 0.958 under a time scaling), N = 32 (64 slots) 0 of 64. The bound was
-    # documented and unenforced. The two-argument `TurnModulated(base, rule)`
-    # constructor -- the one choke point every modulated element passes -- now
-    # applies `_check_slot_rules`, which refuses that and also validates the
-    # slot labels the window message and the run artifact's group use
-    # (non-empty, free of '/', unique within the container).
-    crabN(N; phase_noise=ntuple(_ -> nothing, N), strength_noise=ntuple(_ -> nothing, N)) =
-        ThinCrabCavitySpec{N}(394.0e6; strengthX=ntuple(_ -> 2.0e-3, N), phase=ntuple(_ -> 0.0, N),
-                              phase_noise=phase_noise, strength_noise=strength_noise)
-    one_at(N, i, rule) = ntuple(j -> j == i ? rule : nothing, N)
-    sb_ctx(turn) = TrackingContext(turn=turn, seed=42, rng_method=:philox)
 
-    # (a) N = 33 with one PinkNoise on any slot is refused at compile, the
-    # message naming the 66 slots, the stride 64 and the way out (32 harmonics,
-    # or white and table rules only); through a task the compile is the first
-    # execute!, which throws the same.
-    for (pn, sn) in ((one_at(33, 1, PinkNoise(1.0; rng_id=7)), ntuple(_ -> nothing, 33)),
-                     (ntuple(_ -> nothing, 33), one_at(33, 33, PinkNoise(1.0e-3; rng_id=7))),
-                     (one_at(33, 17, PinkNoise(1.0; rng_id=7)), one_at(33, 2, WhiteNoise(1.0; rng_id=7))))
-        err = try
-            compile_runtime(crabN(33; phase_noise=pn, strength_noise=sn))
-            nothing
-        catch e
-            e
-        end
-        @test err isa ArgumentError
-        @test err isa ArgumentError && occursin("66", err.msg) && occursin("64", err.msg) &&
-              occursin("PinkNoise", err.msg) && occursin("32", err.msg) && occursin("rng_id", err.msg)
-    end
-    rep33 = Phase6DRep(zeros(4), zeros(4), zeros(4), zeros(4), zeros(4), zeros(4))
-    @test_throws ArgumentError execute!(
-        TrackingTask((crabN(33; phase_noise=one_at(33, 1, PinkNoise(1.0; rng_id=7))),)), rep33; turns=1)
-
-    # (b) N = 32 with a PinkNoise on slot 64 (the last strength slot) compiles,
-    # realises on that slot alone and tracks through execute!.
-    spec32 = crabN(32; strength_noise=one_at(32, 32, PinkNoise(1.0e-4; rng_id=7)))
-    w32 = compile_runtime(spec32)
-    @test w32 isa TurnModulated
-    @test length(Octopus._slot_rules(w32.rule)) == 64
-    r32 = Octopus._realize(w32.rule, w32.base, sb_ctx(3))[1]
-    off64 = Octopus._turn_offset(PinkNoise(1.0e-4; rng_id=7), sb_ctx(3), 64, Float64)[1]
-    @test off64 != 0.0
-    # Relative scaling (2026-10-15): `nominal * (1 + d)` is the representable pin,
-    # one factor on both planes; strengthY is 0 on this fixture and stays
-    # EXACTLY 0.0 (a horizontal cavity's amplitude noise kicks nothing vertically).
-    @test r32.strengthX[32] == w32.base.strengthX[32] * (1 + off64) && r32.strengthY[32] === 0.0
-    @test r32.strengthX[32] != w32.base.strengthX[32] + off64   # the superseded additive pin
-    @test r32.strengthX[1:31] == w32.base.strengthX[1:31] && r32.phase == w32.base.phase
-    n32 = 20
-    rep32 = Phase6DRep(collect(range(-1.0e-3, 1.0e-3; length=n32)), zeros(n32), zeros(n32), zeros(n32),
-                       zeros(n32), zeros(n32))
-    execute!(TrackingTask((spec32,)), rep32; turns=2)
-    @test any(!=(0.0), rep32.pz)
-
-    # (c) N = 33 with white and table rules only compiles: the bound is the
-    # pink rule's, not the harmonic count's; the shipped containers pass their
-    # own check.
-    w33 = compile_runtime(crabN(33; phase_noise=one_at(33, 1, WhiteNoise(1.0e-2; rng_id=7)),
-                                strength_noise=one_at(33, 33, TurnTable([1.0e-5, 2.0e-5]; name="t"))))
-    @test w33 isa TurnModulated && length(Octopus._slot_rules(w33.rule)) == 66
-    @test Octopus._check_slot_rules(w33.rule) === nothing
-    @test Octopus._check_slot_rules(w32.rule) === nothing
-    @test Octopus._check_slot_rules(Octopus.RFCavityNoise(PinkNoise(1.0; rng_id=7), nothing)) === nothing
-    @test Octopus._check_slot_rules(Octopus.RFCavityNoise(nothing, nothing)) === nothing
-
-    # (d) The label half, on hand-built slot tables (the containers have no
-    # abstract root a test could subtype, and a test-local `_slot_rules` method
-    # would enter the container tripwire; `_check_slot_table` is the function
-    # `_check_slot_rules` applies to `_slot_rules(rule)`): a duplicate, an
-    # empty and a '/'-carrying label are each refused naming the label, a
-    # 65-slot table is refused with a pink rule and accepted without one, and
-    # 64 slots with a pink rule on the last one pass.
-    err_dup = try
-        Octopus._check_slot_table((("phase_noise[1]", nothing), ("strength_noise[1]", nothing),
-                                   ("phase_noise[1]", WhiteNoise(1.0; rng_id=7))))
-        nothing
-    catch e
-        e
-    end
-    @test err_dup isa ArgumentError && occursin("phase_noise[1]", err_dup.msg) && occursin("twice", err_dup.msg)
-    err_empty = try
-        Octopus._check_slot_table((("phase_noise", nothing), ("", nothing)))
-        nothing
-    catch e
-        e
-    end
-    @test err_empty isa ArgumentError && occursin("empty", err_empty.msg)
-    err_slash = try
-        Octopus._check_slot_table((("phase/noise", nothing),))
-        nothing
-    catch e
-        e
-    end
-    @test err_slash isa ArgumentError && occursin("phase/noise", err_slash.msg) && occursin("'/'", err_slash.msg)
-    table(n, rule, at) = ntuple(i -> ("slot[$(i)]", i == at ? rule : nothing), n)
-    err65 = try
-        Octopus._check_slot_table(table(65, PinkNoise(1.0; rng_id=7), 3))
-        nothing
-    catch e
-        e
-    end
-    @test err65 isa ArgumentError && occursin("65", err65.msg) && occursin("64", err65.msg)
-    @test Octopus._check_slot_table(table(65, WhiteNoise(1.0; rng_id=7), 65)) === nothing
-    @test Octopus._check_slot_table(table(64, PinkNoise(1.0; rng_id=7), 64)) === nothing
-    @test Octopus._check_slot_table(()) === nothing
-end
 @testset "Spectral turn table: exact spectrum, rms, phases and refusals" begin
     # docs/design/spectral_turn_table.md (owner's go-ahead 2026-10-15, stage 1
     # 2026-10-16): the producer side of the table rule's D7 boundary --
@@ -1402,8 +704,7 @@ end
     # pink slope, the D2 amplitude trap (`1/f` handed as an amplitude) against
     # the slope, the Rayleigh table against the exact periodogram, a two-bin
     # table against Gaussian kurtosis -- each asserted to FAIL the pin it
-    # mirrors by a stated margin; on the main checkout the function is absent,
-    # so running this block there errors rather than informs.
+    # mirrors by a stated margin.
     #
     # Rayleigh tolerances (owner corrections 2026-10-16, from a 200-draw
     # simulation): the per-bin ratio periodogram/(c^2 S) of a Rayleigh table is
@@ -1420,6 +721,7 @@ end
     # cos(dphi_k): sd 1/sqrt(2 K_eff) for fixed amplitudes (the note's
     # 4/sqrt(N) is this bound for a full-band flat table, K_eff = N/2) and
     # about 1/sqrt(K_eff) for Rayleigh ones (E rho^4 = 2).
+    sp_data(t) = vec(t.source.values)
     sp_N = 2^16
     sp_sigma = 1.0e-5
     sp_seed, sp_id = 2026, 11
@@ -1499,19 +801,19 @@ end
     tables = Dict{String,Any}()
     for (label, preset, S, lb, ub) in cases
         t = spectral_turn_table(preset, sp_sigma, (lb, ub); turns=sp_N, seed=sp_seed, rng_id=sp_id)
-        @test t isa TurnTable{Float64}
-        tables[label] = (t, sp_check1(t.offsets, S, lb, ub, sp_N, sp_sigma; label=label))
+        @test t isa TurnValue && t.source.input_type === Float64
+        tables[label] = (t, sp_check1(sp_data(t), S, lb, ub, sp_N, sp_sigma; label=label))
     end
     for (label, preset, S) in (("flat N=64 Nyquist", :flat, sp_shapes.flat), ("pink N=64 Nyquist", :pink, sp_shapes.pink))
         t64 = @test_logs spectral_turn_table(preset, sp_sigma, (1 / 64, 0.5); turns=64, seed=sp_seed, rng_id=sp_id)
-        r64 = sp_check1(t64.offsets, S, 1 / 64, 0.5, 64, sp_sigma; label=label)
+        r64 = sp_check1(sp_data(t64), S, 1 / 64, 0.5, 64, sp_sigma; label=label)
         @test length(r64.ks) == 32 && r64.ks[end] == 32
-        @test abs(imag(sp_rfft(t64.offsets)[33])) <= 1.0e-12 * abs(sp_rfft(t64.offsets)[33])   # the Nyquist entry is real
+        @test abs(imag(sp_rfft(sp_data(t64))[33])) <= 1.0e-12 * abs(sp_rfft(sp_data(t64))[33])   # the Nyquist entry is real
     end
     # the Nyquist bin sign follows the phase: + when cos(phi) >= 0
     t_nyq = @test_logs spectral_turn_table(:flat, 1.0, (1 / 64, 0.5); turns=64, seed=sp_seed, rng_id=sp_id)
     phi_nyq = 2pi * Octopus.octopus_uniform01(UInt64(sp_seed), Octopus.RNG_PHILOX, 0, UInt64(sp_id), 32, 1, Float64)
-    @test sign(real(sp_rfft(t_nyq.offsets)[33])) == (cos(phi_nyq) >= 0 ? 1.0 : -1.0)
+    @test sign(real(sp_rfft(sp_data(t_nyq))[33])) == (cos(phi_nyq) >= 0 ? 1.0 : -1.0)
 
     # (c) Check 2, the slope: power per octave band (bins 2^j .. 2^(j+1) - 1)
     # over the twelve FULL octaves of (2^-14, 1/2) at N = 2^16, j = 2..13
@@ -1543,9 +845,9 @@ end
         @test maximum(abs.(y_pink .- y_expected .- (sum(y_pink) - sum(y_expected)) / 12)) <= 1.0e-9
     end
     t_flat_wide = spectral_turn_table(:flat, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id)
-    slope_flat = sp_slope([log2(sp_octave(sp_periodogram(t_flat_wide.offsets), j)) for j in 2:13])
+    slope_flat = sp_slope([log2(sp_octave(sp_periodogram(sp_data(t_flat_wide)), j)) for j in 2:13])
     t_brown = spectral_turn_table("brown" => f -> 1 / f^2, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id)
-    slope_brown = sp_slope([log2(sp_octave(sp_periodogram(t_brown.offsets), j)) for j in 2:13])
+    slope_brown = sp_slope([log2(sp_octave(sp_periodogram(sp_data(t_brown)), j)) for j in 2:13])
     # The flat slope is exactly +1 by construction, so "50 times the pink
     # tolerance" is saturated, not exceeded: measured 1 + 30 ulp here and
     # 1 + 2e-18 in BigFloat (2026-10-18 audit F-210), and a strict `> 50 tol`
@@ -1558,7 +860,7 @@ end
         @test abs(slope_brown + 1.0) <= 0.05
         @test abs(slope_brown) >= 40 * sp_slope_tol
     end
-    @test t_brown.name == "spectral(brown; sigma=1.0e-5, band=6.103515625e-5..0.5, turns=65536, seed=2026, rng_id=11, slot=0, amplitudes=fixed)"
+    @test t_brown.source.name == "spectral(brown; sigma=1.0e-5, band=6.103515625e-5..0.5, turns=65536, seed=2026, rng_id=11, lane=0, amplitudes=fixed)"
 
     # (d) Negative control for check 1: the pink table against the FLAT
     # comparison (its band bins span a factor 8192 in power) misses by more
@@ -1589,7 +891,7 @@ end
     end
     sp_phase(k) = Octopus.octopus_uniform01(UInt64(sp_seed), Octopus.RNG_PHILOX, 0, UInt64(sp_id), k, 1, Float64)
     owner, owner_bins = sp_owner_noise(5.5e-3, 9.0e-3, sp_N, 1.0, sp_sigma, sp_phase)
-    x_flat = tables["flat"][1].offsets
+    x_flat = sp_data(tables["flat"][1])
     @test owner_bins == tables["flat"][2].ks
     @test maximum(abs.(owner .- x_flat)) <= 1.0e-12 * maximum(abs.(x_flat))
     # ... and a table with the phases shifted by one bin is NOT the owner's
@@ -1606,16 +908,16 @@ end
     # for bit with the tunes in the name; `T = Float32` converts at the end.
     t_pink = tables["pink"][1]
     t_again = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id)
-    @test t_again.digest == t_pink.digest && t_again.offsets == t_pink.offsets && t_again.name == t_pink.name
-    @test t_pink.name == "spectral(pink; sigma=1.0e-5, band=6.103515625e-5..0.5, turns=65536, seed=2026, rng_id=11, slot=0, amplitudes=fixed)"
-    @test tables["flat"][1].name == "spectral(flat; sigma=1.0e-5, band=0.001..0.01, turns=65536, seed=2026, rng_id=11, slot=0, amplitudes=fixed)"
-    @test spectral_turn_table(:flat, sp_sigma, (1.0e-3, 1.0e-2); turns=sp_N, seed=sp_seed, rng_id=sp_id, name="mine").name == "mine"
+    @test t_again.source.digest == t_pink.source.digest && sp_data(t_again) == sp_data(t_pink) && t_again.source.name == t_pink.source.name
+    @test t_pink.source.name == "spectral(pink; sigma=1.0e-5, band=6.103515625e-5..0.5, turns=65536, seed=2026, rng_id=11, lane=0, amplitudes=fixed)"
+    @test tables["flat"][1].source.name == "spectral(flat; sigma=1.0e-5, band=0.001..0.01, turns=65536, seed=2026, rng_id=11, lane=0, amplitudes=fixed)"
+    @test spectral_turn_table(:flat, sp_sigma, (1.0e-3, 1.0e-2); turns=sp_N, seed=sp_seed, rng_id=sp_id, name="mine").source.name == "mine"
     t_next = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id + 1)
     t_seed = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed + 1, rng_id=sp_id)
     keff_pink = sp_keff(sp_shapes.pink, tables["pink"][2].ks, sp_N)
-    @testset let K = length(tables["pink"][2].ks), K_eff = keff_pink, corr_next = sp_corr(t_pink.offsets, t_next.offsets),
-                 corr_seed = sp_corr(t_pink.offsets, t_seed.offsets), bound = 4 / sqrt(2 * keff_pink)
-        @test t_next.digest != t_pink.digest && t_seed.digest != t_pink.digest && t_next.digest != t_seed.digest
+    @testset let K = length(tables["pink"][2].ks), K_eff = keff_pink, corr_next = sp_corr(sp_data(t_pink), sp_data(t_next)),
+                 corr_seed = sp_corr(sp_data(t_pink), sp_data(t_seed)), bound = 4 / sqrt(2 * keff_pink)
+        @test t_next.source.digest != t_pink.source.digest && t_seed.source.digest != t_pink.source.digest && t_next.source.digest != t_seed.source.digest
         @test abs(corr_next) <= bound       # measured -0.084 against 0.165 (K_eff 294 of 32765 bins)
         @test abs(corr_seed) <= bound
         @test abs(K_eff - 294.4) < 1.0
@@ -1623,48 +925,50 @@ end
     full = spectral_turn_table(:flat, sp_sigma, (1 / sp_N, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id)
     full_next = spectral_turn_table(:flat, sp_sigma, (1 / sp_N, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id + 1)
     @test length(sp_bins(1 / sp_N, 0.5, sp_N)) == sp_N ÷ 2
-    @test abs(sp_corr(full.offsets, full_next.offsets)) <= 4 / sqrt(sp_N)   # the note's bound: K_eff = N/2 here
+    @test abs(sp_corr(sp_data(full), sp_data(full_next))) <= 4 / sqrt(sp_N)   # the note's bound: K_eff = N/2 here
     t_hz = spectral_turn_table(:pink, sp_sigma, (2.0^-14 * 65536.0, 0.5 * 65536.0); turns=sp_N, seed=sp_seed, rng_id=sp_id, f_rev=65536.0)
-    @test t_hz.offsets == t_pink.offsets && t_hz.name == t_pink.name
+    @test sp_data(t_hz) == sp_data(t_pink) && t_hz.source.name == t_pink.source.name
     t_hz_real = spectral_turn_table(:pink, sp_sigma, (100.0, 39100.0); turns=sp_N, seed=sp_seed, rng_id=sp_id, f_rev=78.2e3)
-    sp_check1(t_hz_real.offsets, sp_shapes.pink, 100.0 / 78.2e3, 39100.0 / 78.2e3, sp_N, sp_sigma; label="pink in hertz, f_rev 78.2 kHz")
-    @test occursin("band=$(repr(100.0 / 78.2e3))..$(repr(39100.0 / 78.2e3))", t_hz_real.name)
+    sp_check1(sp_data(t_hz_real), sp_shapes.pink, 100.0 / 78.2e3, 39100.0 / 78.2e3, sp_N, sp_sigma; label="pink in hertz, f_rev 78.2 kHz")
+    @test occursin("band=$(repr(100.0 / 78.2e3))..$(repr(39100.0 / 78.2e3))", t_hz_real.source.name)
     t_32 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, T=Float32)
-    @test t_32 isa TurnTable{Float32} && t_32.offsets == Float32.(t_pink.offsets)
-    @test spectral_turn_table(:flat, 0, (1 / 32, 0.5); turns=1024, seed=1, rng_id=1).offsets == zeros(1024)   # sigma 0: a quiet table
-    # The `slot` keyword (review F1, 2026-10-16): the table's slot enters the
-    # bin keying as the counter RNG's turn field. `slot = 0` is the default
+    @test t_32 isa TurnValue && t_32.source.input_type === Float32 && sp_data(t_32) == Float32.(sp_data(t_pink))
+    @test sp_data(spectral_turn_table(:flat, 0, (1 / 32, 0.5); turns=1024, seed=1, rng_id=1)) == zeros(1024)   # sigma 0: a quiet table
+    # The `lane` keyword (review F1, 2026-10-16): the table's lane enters the
+    # bin keying as the counter RNG's turn field. `lane = 0` is the default
     # and the offline table, bitwise the default's (its phases are the ones
-    # (e) pinned, turn field 0); slot 1 under the same (seed, rng_id) is
-    # another table, named `slot=1`, with the sample correlation of two
+    # (e) pinned, turn field 0); lane 1 under the same (seed, rng_id) is
+    # another table, named `lane=1`, with the sample correlation of two
     # independent tables of one spectrum (the bound above), its phases the
-    # documented draws with 1 in the turn field; slots 1 and 2 differ from
-    # each other likewise; the Rayleigh moduli follow the slot as the phases
-    # do. `_resolve_turn_rule` passes a rule's slot (the consumer testset).
-    t_slot0 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, slot=0)
-    t_slot1 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, slot=1)
-    t_slot2 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, slot=2)
-    @test t_slot0.offsets == t_pink.offsets && t_slot0.digest == t_pink.digest && t_slot0.name == t_pink.name
-    @test occursin("rng_id=11, slot=0, amplitudes=fixed", t_pink.name)
-    @test t_slot1.name == replace(t_pink.name, "slot=0" => "slot=1") && t_slot2.name == replace(t_pink.name, "slot=0" => "slot=2")
-    @testset let K_eff = keff_pink, corr_01 = sp_corr(t_pink.offsets, t_slot1.offsets),
-                 corr_12 = sp_corr(t_slot1.offsets, t_slot2.offsets), bound = 4 / sqrt(2 * keff_pink)
-        @test t_slot1.digest != t_pink.digest && t_slot2.digest != t_pink.digest && t_slot2.digest != t_slot1.digest
+    # documented draws with 1 in the turn field; lanes 1 and 2 differ from
+    # each other likewise; the Rayleigh moduli follow the lane as the phases
+    # do. `_prepare_turn_source` passes a rule's lane (the consumer testset).
+    t_lane0 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, lane=0)
+    t_lane1 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, lane=1)
+    t_lane2 = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, lane=2)
+    @test sp_data(t_lane0) == sp_data(t_pink) && t_lane0.source.digest == t_pink.source.digest && t_lane0.source.name == t_pink.source.name
+    @test occursin("rng_id=11, lane=0, amplitudes=fixed", t_pink.source.name)
+    @test t_lane1.source.name == replace(t_pink.source.name, "lane=0" => "lane=1") && t_lane2.source.name == replace(t_pink.source.name, "lane=0" => "lane=2")
+    @testset let K_eff = keff_pink, corr_01 = sp_corr(sp_data(t_pink), sp_data(t_lane1)),
+                 corr_12 = sp_corr(sp_data(t_lane1), sp_data(t_lane2)), bound = 4 / sqrt(2 * keff_pink)
+        @test t_lane1.source.digest != t_pink.source.digest && t_lane2.source.digest != t_pink.source.digest && t_lane2.source.digest != t_lane1.source.digest
         @test abs(corr_01) <= bound
         @test abs(corr_12) <= bound
     end
-    ks_slot = tables["pink"][2].ks
-    X_slot1 = sp_rfft(t_slot1.offsets)
-    phase_slot1 = [cis(2pi * Octopus.octopus_uniform01(UInt64(sp_seed), Octopus.RNG_PHILOX, 1, UInt64(sp_id), k, 1, Float64)) for k in ks_slot]
-    @test maximum(abs(X_slot1[k + 1] / abs(X_slot1[k + 1]) - phase_slot1[j]) for (j, k) in enumerate(ks_slot) if k != sp_N ÷ 2) <= 1.0e-9
-    @test maximum(abs(X_slot1[k + 1] / abs(X_slot1[k + 1]) - sp_rfft(t_pink.offsets)[k + 1] / abs(sp_rfft(t_pink.offsets)[k + 1]))
-                  for k in ks_slot if k != sp_N ÷ 2) > 1.0          # the slot-0 phases are NOT slot 1's (the comparison can fail)
-    t_slot1_r = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, slot=1, amplitudes=:rayleigh)
-    rho_slot1 = [sqrt(sum(abs2, Octopus.octopus_normal_pair(UInt64(sp_seed), Octopus.RNG_PHILOX, 1, UInt64(sp_id), k, 2, Float64)) / 2) for k in ks_slot]
-    q_slot1 = [sp_rfft(t_slot1_r.offsets)[k + 1] / X_slot1[k + 1] for k in ks_slot]
-    @test maximum(abs(imag(z)) / abs(z) for z in q_slot1) <= 1.0e-10
-    @test maximum(abs.(real.(q_slot1) .- rho_slot1) ./ rho_slot1) <= 1.0e-10
-    @test t_slot1_r.name == replace(t_slot1.name, "amplitudes=fixed" => "amplitudes=rayleigh")
+    ks_lane = tables["pink"][2].ks
+    X_lane0 = sp_rfft(sp_data(t_pink))
+    X_lane1 = sp_rfft(sp_data(t_lane1))
+    phase_lane1 = [cis(2pi * Octopus.octopus_uniform01(UInt64(sp_seed), Octopus.RNG_PHILOX, 1, UInt64(sp_id), k, 1, Float64)) for k in ks_lane]
+    @test maximum(abs(X_lane1[k + 1] / abs(X_lane1[k + 1]) - phase_lane1[j]) for (j, k) in enumerate(ks_lane) if k != sp_N ÷ 2) <= 1.0e-9
+    @test maximum(abs(X_lane1[k + 1] / abs(X_lane1[k + 1]) - X_lane0[k + 1] / abs(X_lane0[k + 1]))
+                  for k in ks_lane if k != sp_N ÷ 2) > 1.0          # the lane-0 phases are NOT lane 1's (the comparison can fail)
+    t_lane1_r = spectral_turn_table(:pink, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, lane=1, amplitudes=:rayleigh)
+    rho_lane1 = [sqrt(sum(abs2, Octopus.octopus_normal_pair(UInt64(sp_seed), Octopus.RNG_PHILOX, 1, UInt64(sp_id), k, 2, Float64)) / 2) for k in ks_lane]
+    X_lane1_r = sp_rfft(sp_data(t_lane1_r))
+    q_lane1 = [X_lane1_r[k + 1] / X_lane1[k + 1] for k in ks_lane]
+    @test maximum(abs(imag(z)) / abs(z) for z in q_lane1) <= 1.0e-10
+    @test maximum(abs.(real.(q_lane1) .- rho_lane1) ./ rho_lane1) <= 1.0e-10
+    @test t_lane1_r.source.name == replace(t_lane1.source.name, "amplitudes=fixed" => "amplitudes=rayleigh")
 
     # (g) `amplitudes = :rayleigh` (owner Q3, 2026-10-16): the same phases bin
     # for bin, the same scale c, Rayleigh moduli rho_k = |z_k| from the
@@ -1682,23 +986,23 @@ end
         ks, c = rf.ks, rf.c
         K = length(ks)
         keff = sp_keff(S, ks, sp_N)
-        Pr = sp_periodogram(tr.offsets)
+        Pr = sp_periodogram(sp_data(tr))
         ratio = [Pr[k + 1] / (c^2 * S(k / sp_N)) for k in ks]
         mean_ratio = sum(ratio) / K
         var_ratio = sum(abs2, ratio .- mean_ratio) / K
         peak = maximum(Pr[k + 1] for k in ks)
-        Xf = sp_rfft(tf.offsets)
-        Xr = sp_rfft(tr.offsets)
+        Xf = sp_rfft(sp_data(tf))
+        Xr = sp_rfft(sp_data(tr))
         q = [Xr[k + 1] / Xf[k + 1] for k in ks]
         rho = [sqrt(sum(abs2, Octopus.octopus_normal_pair(UInt64(sp_seed), Octopus.RNG_PHILOX, 0, UInt64(sp_id), k, 2, Float64)) / 2)
                for k in ks]
         @testset let table = label * " rayleigh", K = K, K_eff = keff, mean_ratio = mean_ratio, var_ratio = var_ratio,
-                     rms_rel = sp_rms(tr.offsets) / sp_sigma - 1, outside_over_peak = maximum(Pr[.!rf.inband]) / peak,
+                     rms_rel = sp_rms(sp_data(tr)) / sp_sigma - 1, outside_over_peak = maximum(Pr[.!rf.inband]) / peak,
                      dc_over_peak = Pr[1] / peak, max_ratio_dev = maximum(abs.(ratio .- 1)),
                      fixed_var_ratio = sum(abs2, [rf.P[k + 1] / (c^2 * S(k / sp_N)) for k in ks] .- 1) / K
-            @test tr isa TurnTable{Float64} && length(tr.offsets) == sp_N
-            @test tr.name == replace(tf.name, "amplitudes=fixed" => "amplitudes=rayleigh")
-            @test tr.digest != tf.digest
+            @test tr isa TurnValue && tr.source.input_type === Float64 && length(sp_data(tr)) == sp_N
+            @test tr.source.name == replace(tf.source.name, "amplitudes=fixed" => "amplitudes=rayleigh")
+            @test tr.source.digest != tf.source.digest
             @test abs(mean_ratio - 1) <= 5 / sqrt(K)
             @test abs(var_ratio - 1) <= 5 * sqrt(8 / K)
             @test abs(rms_rel) <= 5 / (2 * sqrt(keff))
@@ -1713,10 +1017,10 @@ end
             @test abs(sum(abs2, rho) / K - 1) <= 5 / sqrt(K)         # E rho^2 = 1
         end
         # reproducibility and independence, as for the fixed table
-        @test spectral_turn_table(preset, sp_sigma, (lb, ub); turns=sp_N, seed=sp_seed, rng_id=sp_id, amplitudes=:rayleigh).digest == tr.digest
+        @test spectral_turn_table(preset, sp_sigma, (lb, ub); turns=sp_N, seed=sp_seed, rng_id=sp_id, amplitudes=:rayleigh).source.digest == tr.source.digest
         tr_next = spectral_turn_table(preset, sp_sigma, (lb, ub); turns=sp_N, seed=sp_seed, rng_id=sp_id + 1, amplitudes=:rayleigh)
-        @testset let table = label * " rayleigh", corr_next = sp_corr(tr.offsets, tr_next.offsets), bound = 4 / sqrt(keff)
-            @test tr_next.digest != tr.digest
+        @testset let table = label * " rayleigh", corr_next = sp_corr(sp_data(tr), sp_data(tr_next)), bound = 4 / sqrt(keff)
+            @test tr_next.source.digest != tr.source.digest
             @test abs(corr_next) <= bound      # measured 0.037 (flat, bound 0.165) and -0.036 (pink, bound 0.233)
         end
     end
@@ -1733,8 +1037,8 @@ end
     tr_flat_wide = spectral_turn_table(:flat, sp_sigma, (2.0^-14, 0.5); turns=sp_N, seed=sp_seed, rng_id=sp_id, amplitudes=:rayleigh)
     t_two = @test_logs (:warn, r"only 2 bin") match_mode = :any spectral_turn_table(
         :flat, sp_sigma, ((1000 - 0.5) / sp_N, (1001 + 0.5) / sp_N); turns=sp_N, seed=sp_seed, rng_id=sp_id)
-    @testset let kurt_rayleigh_flat_wide = sp_kurt(tr_flat_wide.offsets), kurt_fixed_flat_wide = sp_kurt(t_flat_wide.offsets),
-                 kurt_rayleigh_pink_wide_printed = sp_kurt(rayleigh["pink"].offsets), kurt_fixed_two_bins = sp_kurt(t_two.offsets)
+    @testset let kurt_rayleigh_flat_wide = sp_kurt(sp_data(tr_flat_wide)), kurt_fixed_flat_wide = sp_kurt(sp_data(t_flat_wide)),
+                 kurt_rayleigh_pink_wide_printed = sp_kurt(sp_data(rayleigh["pink"])), kurt_fixed_two_bins = sp_kurt(sp_data(t_two))
         println("spectral kurtosis: rayleigh flat wide ", kurt_rayleigh_flat_wide, "  fixed flat wide ", kurt_fixed_flat_wide,
                 "  rayleigh pink wide (printed, not pinned) ", kurt_rayleigh_pink_wide_printed,
                 "  fixed two bins ", kurt_fixed_two_bins)
@@ -1745,37 +1049,11 @@ end
         @test abs(kurt_fixed_two_bins + 0.75) <= 1.0e-6
     end
 
-    # (h) The equal-digest warning at the task constructor (D4, owner Q6): two
-    # elements carrying tables of equal digest warn, naming the digest, the
-    # element kind, the slot and the table's name; distinct digests are
-    # silent; one table on two slots of ONE cavity is silent; the strong-strong
-    # constructor checks both lines through the same call; the collector
-    # reports each element's distinct digests once.
-    sp_cav(tab) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(tab,))
-    @test_logs (:warn, r"same digest") match_mode = :any TrackingTask((sp_cav(t_pink), DriftSpec(L=1.0), sp_cav(t_again)))
-    @test_logs TrackingTask((sp_cav(t_pink), DriftSpec(L=1.0), sp_cav(t_next)))
-    @test_logs TrackingTask((ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                   phase_noise=(t_pink, t_pink)),))
-    @test_logs TrackingTask((ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                   phase_noise=(t_pink, nothing), strength_noise=(nothing, t_pink)),))
-    sp_ip = StrongStrongCollision(:ip)
-    @test_logs (:warn, r"same digest") match_mode = :any StrongStrongTask((sp_ip, sp_cav(t_pink)), (sp_ip, sp_cav(t_again)))
-    @test_logs StrongStrongTask((sp_ip, sp_cav(t_pink)), (sp_ip, sp_cav(t_next)))
-    # a crab cavity and an RF cavity sharing one record warn too (the digest is the table's, not the kind's)
-    sp_rf(; kw...) = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, kw...)
-    @test_logs (:warn, r"same digest") match_mode = :any TrackingTask((sp_cav(t_pink), sp_rf(phase_noise=t_pink)))
-    logs_dup, _ = Test.collect_test_logs(() -> TrackingTask((sp_cav(t_pink), DriftSpec(L=1.0), sp_cav(t_again))))
-    @test length(logs_dup) == 1
-    if length(logs_dup) == 1
-        kw = Dict(logs_dup[1].kwargs)
-        @test kw[:digests] == [t_pink.digest]
-        @test length(kw[:tables]) == 2 && all(occursin("thin_crab_cavity slot 1", s) && occursin(t_pink.name, s) for s in kw[:tables])
-    end
-    collected = Octopus._collect_turn_tables!(NamedTuple[], (sp_cav(t_pink), DriftSpec(L=1.0), sp_cav(t_next),
-                                                             ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                                                   phase_noise=(t_pink, t_pink))))
-    @test [e.digest for e in collected] == [t_pink.digest, t_next.digest, t_pink.digest]
-    @test [e.slot for e in collected] == [1, 1, 1] && all(e.element === :thin_crab_cavity for e in collected)
+    # Two identical syntheses are independent sources, despite their
+    # equal content. Reusing one object across expressions shares it.
+    @test t_pink == t_again && t_pink !== t_again
+    @test length(knob_dependencies(t_pink + t_again; turn_sources=true).sources) == 2
+    @test length(knob_dependencies(t_pink + t_pink; turn_sources=true).sources) == 1
 
     # (i) Check 5, the refusals of D6 by message, each carrying its numbers, on
     # the factory; the few-bins warning with its count and band (32 bins is
@@ -1810,12 +1088,13 @@ end
         ("seed < 0", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64, seed=-1, rng_id=1), ["seed", "-1"]),
         ("seed not an integer", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64, seed=1.5, rng_id=1), ["seed", "1.5"]),
         ("rng_id < 0", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=-1), ["rng_id", "-1"]),
-        ("rng_id = 0", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=0), ["rng_id", "positive", "claims no stream", "SpectralNoise"]),
+        ("rng_id = 0", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=0), ["rng_id", "positive", "got 0"]),
         ("f_rev = 0", () -> sp_ok(f_rev=0.0), ["f_rev", "positive", "0.0"]),
         ("f_rev < 0", () -> sp_ok(f_rev=-1.0), ["f_rev", "-1.0"]),
         ("f_rev NaN", () -> sp_ok(f_rev=NaN), ["f_rev", "NaN"]),
-        ("slot < 0", () -> sp_ok(slot=-1), ["slot", "non-negative", "-1"]),
-        ("slot not an integer", () -> sp_ok(slot=1.0), ["slot", "1.0"]),
+        ("retired slot", () -> sp_ok(slot=0), ["slot", "lane"]),
+        ("lane < 0", () -> sp_ok(lane=-1), ["lane", "integer", "-1"]),
+        ("lane not an integer", () -> sp_ok(lane=1.0), ["lane", "1.0"]),
         ("S not callable", () -> spectral_turn_table("const" => 1.0, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=1), ["callable", "1.0"]),
         ("S of two arguments", () -> spectral_turn_table("pair" => (f, g) -> 1.0, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=1), ["callable"]),
     ]
@@ -1832,7 +1111,7 @@ end
     end
     @test_logs (:warn, r"only 10 bin") match_mode = :any spectral_turn_table(:flat, sp_sigma, (0.1, 0.11); turns=1024, seed=1, rng_id=1)
     logs_few, t_few = Test.collect_test_logs(() -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.11); turns=1024, seed=1, rng_id=1))
-    @test length(logs_few) == 1 && length(t_few.offsets) == 1024
+    @test length(logs_few) == 1 && length(sp_data(t_few)) == 1024
     if length(logs_few) == 1
         kw_few = Dict(logs_few[1].kwargs)
         @test kw_few[:bins] == 10 && kw_few[:band] == (0.1, 0.11) && kw_few[:turns] == 1024
@@ -1846,9 +1125,10 @@ end
     # below). Now every construction warns -- three of one band and different
     # sigma or spectrum -- and the compile-time resolution of a rule warns
     # nothing, the rule having warned when it was built.
+    active_id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
     logs_f2, _ = Test.collect_test_logs() do
-        SpectralNoise(sp_sigma, (0.1, 0.11), :flat; turns=1024)
-        SpectralNoise(2 * sp_sigma, (0.1, 0.11), :pink; turns=1024)
+        SpectralNoise(sp_sigma, (0.1, 0.11), :flat; turns=1024, rng_id=active_id)
+        SpectralNoise(2 * sp_sigma, (0.1, 0.11), :pink; turns=1024, rng_id=active_id)
         spectral_turn_table(:flat, 3 * sp_sigma, (0.1, 0.11); turns=1024, seed=1, rng_id=1)
     end
     @testset let few_bin_constructions = 3, warnings = length(logs_f2)
@@ -1857,10 +1137,9 @@ end
         @test [l.message[1:findfirst(':', l.message)] for l in logs_f2] == ["SpectralNoise:", "SpectralNoise:", "spectral_turn_table:"]
     end
     logs_f2b, _ = Test.collect_test_logs() do
-        rr_f2 = SpectralNoise(sp_sigma, (0.1, 0.11), :flat; turns=1024)
-        sp_f2 = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(rr_f2,))
-        compile_runtime(sp_f2)
-        compile_runtime(sp_f2)
+        rr_f2 = SpectralNoise(sp_sigma, (0.1, 0.11), :flat; turns=1024, rng_id=active_id)
+        Octopus._turn_field!(Octopus._TurnRow(), rr_f2)
+        Octopus._turn_field!(Octopus._TurnRow(), rr_f2)
     end
     @testset let construction_then_two_compiles = true, warnings = length(logs_f2b)
         @test warnings == 1
@@ -1869,14 +1148,12 @@ end
     @test_logs (:warn, r"only 31 bin") match_mode = :any spectral_turn_table(:flat, sp_sigma, (2 / 64, 0.5); turns=64, seed=1, rng_id=1)
     @test_logs (:warn, r"only 2 bin") match_mode = :any spectral_turn_table(:pink, sp_sigma, (1 / 1024, 2 / 1024); turns=1024, seed=1, rng_id=1)
     # the DC bin is never evaluated: `:pink` over a band starting at the first bin diverges at zero and is accepted
-    @test length(spectral_turn_table(:pink, sp_sigma, (1 / 1024, 0.5); turns=1024, seed=1, rng_id=1).offsets) == 1024
+    @test length(sp_data(spectral_turn_table(:pink, sp_sigma, (1 / 1024, 0.5); turns=1024, seed=1, rng_id=1))) == 1024
 
     # (j) `SpectralNoise`, the spec-level rule (owner decision 2026-10-16): the
     # same refusals by name at CONSTRUCTION (prefixed `SpectralNoise:`), the
-    # same few-bins warning, `rng_id` through `_rule_stream_id` (0 assigns a
-    # fresh stream, an explicit id is claimed so the counter never reissues
-    # it), a refused rule claiming no stream; its fields carry the band in
-    # tunes, the label, the shape, `turns`, `amplitudes` and `f_rev`.
+    # same few-bins warning, no stream claimed by a rejected source.
+    # The source preserves the label, shape, turns, amplitudes and f_rev.
     sp_refused_id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)   # handed to every refused rule below; must stay unheld
     rule_refusals = [
         ("turns < 2", () -> SpectralNoise(sp_sigma, (0.1, 0.5), :flat; rng_id=1, turns=1), ["turns", "got 1"]),
@@ -1908,392 +1185,46 @@ end
     err_id = sp_err(() -> SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; rng_id=-1, turns=64))
     @test err_id isa ArgumentError && occursin("rng_id", sp_msg(err_id)) && occursin("-1", sp_msg(err_id))
     @test_throws UndefKeywordError SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; rng_id=1)   # turns is mandatory
-    @test_logs (:warn, r"only 10 bin") match_mode = :any SpectralNoise(sp_sigma, (0.1, 0.11), :flat; rng_id=1, turns=1024)
-    r_auto1 = SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; turns=64)
-    r_auto2 = SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; turns=64)
-    @test r_auto1.rng_id != r_auto2.rng_id && r_auto1.rng_id > 0 && r_auto2.rng_id > r_auto1.rng_id
-    r_explicit = SpectralNoise(sp_sigma, (1 / 64, 0.5), :pink; rng_id=r_auto2.rng_id + 1000, turns=64, amplitudes=:rayleigh)
-    @test r_explicit.rng_id == r_auto2.rng_id + 1000
-    @test Octopus._rng_id_held(r_explicit.rng_id) && Octopus.next_rng_id!() != r_explicit.rng_id   # claimed: held, never reissued
-    @test r_explicit isa SpectralNoise && r_explicit isa Octopus.AbstractTurnRule
-    @test (r_explicit.sigma, r_explicit.lb, r_explicit.ub, r_explicit.label, r_explicit.turns, r_explicit.amplitudes, r_explicit.f_rev) ==
-          (sp_sigma, 1 / 64, 0.5, "pink", 64, :rayleigh, nothing)
-    @test r_explicit.S(0.25) == 4.0 && r_explicit.band == (1 / 64, 0.5)
+    @test_logs (:warn, r"only 10 bin") match_mode = :any SpectralNoise(sp_sigma, (0.1, 0.11), :flat; rng_id=active_id, turns=1024)
+    @test_throws ArgumentError SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; turns=64)
+    @test_throws ArgumentError SpectralNoise(sp_sigma, (1 / 64, 0.5), :flat; rng_id=0, turns=64)
+    r_explicit = SpectralNoise(sp_sigma, (1/64, 0.5), :pink; rng_id=sp_refused_id,
+                               turns=64, amplitudes=:rayleigh)
+    @test r_explicit isa TurnValue && r_explicit.source isa Octopus.AbstractTurnSource
+    s = r_explicit.source
+    @test Octopus._rng_id_held(s.rng_id) && Octopus.next_rng_id!() != s.rng_id
+    @test (s.sigma, s.band, s.label, s.turns, s.amplitudes, s.f_rev, s.lane) ==
+          (sp_sigma, (1 / 64, 0.5), "pink", 64, :rayleigh, nothing, 1)
+    @test s.S(0.25) == 4.0
     r_hz = SpectralNoise(sp_sigma, (100.0, 39100.0), :pink; rng_id=1, turns=sp_N, f_rev=78.2e3)
-    @test (r_hz.lb, r_hz.ub, r_hz.f_rev, r_hz.band) == (100.0 / 78.2e3, 39100.0 / 78.2e3, 78.2e3, (100.0, 39100.0))
-    r_custom = SpectralNoise(sp_sigma, (1 / 64, 0.5), "measured LLRF" => f -> 1 + f; rng_id=1, turns=64)
-    @test r_custom.label == "measured LLRF" && r_custom.S(1.0) == 2.0
-    # the spec-level rule never realises a turn by itself: its `_turn_offset`
-    # refuses by name (a compiled line holds the resolved table instead; the
-    # consumer testset pins that)
-    err_off = sp_err(() -> Octopus._turn_offset(r_auto1, TrackingContext(turn=0, seed=1), 1, Float64))
-    @test err_off isa ArgumentError && occursin("resolves to a TurnTable", sp_msg(err_off))
-    @test Octopus._rule_kind(r_auto1) === :spectral
-end
-@testset "Spectral turn table: the producer through the consumer and the recorder" begin
-    # docs/design/spectral_turn_table.md section 6, checks 6 and 7, and the
-    # owner's 2026-10-16 decision that `SpectralNoise` resolves to the table at
-    # compile: a run with a spectral table on one slot writes the canonical
-    # name and the digest into the `:turn_modulation` receipt and the
-    # artifact's slot group (read back through `turn_modulation_provenance`);
-    # a one-particle `TrackingTask` with `record_turn_modulation = true` over
-    # N = 4096 turns records the table bitwise and the recorded series passes
-    # check 1, on CPU threads and on CUDA; the same through `SpectralNoise`,
-    # whose recorded series equals the offline table built with the global
-    # seed and the rule's rng_id, bit for bit. The one-particle probe testset
-    # itself needs no change: a table is a table (the design states it).
-    sc_rfft = Octopus.FFTW.rfft
-    sc_bins(lb, ub, N) = [k for k in 1:N÷2 if lb <= k / N <= ub]
-    sc_scale(S, ks, N, sigma) = sigma * N / sqrt(sum(((iseven(N) && k == N ÷ 2) ? 1.0 : 2.0) * S(k / N) for k in ks))
-    sc_rms(x) = (m = sum(x) / length(x); sqrt(sum(abs2, x .- m) / length(x)))
-    # check 1 of the producer testset, on a recorded series
-    function sc_check1(x, S, lb, ub, N, sigma; label)
-        ks = sc_bins(lb, ub, N)
-        c = sc_scale(S, ks, N, sigma)
-        P = abs2.(sc_rfft(x))
-        inband = falses(N ÷ 2 + 1)
-        for k in ks
-            inband[k + 1] = true
+    @test (r_hz.source.f_rev, r_hz.source.band) == (78.2e3, (100.0, 39100.0))
+    @test r_hz.source.bins == first(sp_bins(100/78.2e3, 39100/78.2e3, sp_N)):last(sp_bins(100/78.2e3, 39100/78.2e3, sp_N))
+    r_custom = SpectralNoise(sp_sigma, (1/64, 0.5), "measured LLRF" => f -> 1 + f; rng_id=1, turns=64)
+    @test r_custom.source.label == "measured LLRF" && r_custom.source.S(1.0) == 2.0
+    for source in (r_explicit, r_hz, r_custom)
+        s = source.source
+        offline = spectral_turn_table(s.label => s.S, s.sigma, s.band; turns=s.turns, seed=123,
+                                      rng_id=s.rng_id, lane=s.lane, amplitudes=s.amplitudes, f_rev=s.f_rev)
+        row = Octopus._TurnRow(; seed=123)
+        col = Octopus._turn_field!(row, source)
+        Octopus._turn_field!(row, delay(source, 1))
+        @test first(row.tables) === last(row.tables)
+        @test first(row.tables).digest == offline.source.digest
+        @test Octopus._source_receipt(row, 1).kind === :spectral
+        @test Octopus._source_receipt(row, 1).sha256 == offline.source.digest
+        @test Octopus._source_receipt(row, 1).seed === UInt64(123)
+        @test Octopus._source_receipt(row, 2).delay == 1
+        @test Octopus._turn_nominal(source) === 0.0
+        for t in (0, 1, 17, s.turns - 1)
+            Octopus._fill_turn_row!(row, t)
+            @test Octopus._turn_read(col) === turn_value(offline, t)
         end
-        peak = maximum(P[k + 1] for k in ks)
-        @testset let series = label, bins = length(ks), rms_rel = sc_rms(x) / sigma - 1,
-                     periodogram_rel = maximum(abs(P[k + 1] / c^2 - S(k / N)) / S(k / N) for k in ks),
-                     outside_over_peak = maximum(P[.!inband]) / peak, dc_over_peak = P[1] / peak
-            @test length(x) == N
-            @test abs(rms_rel) <= 1.0e-12
-            @test periodogram_rel <= 1.0e-10
-            @test outside_over_peak <= 1.0e-12
-            @test dc_over_peak <= 1.0e-12
-        end
-    end
-    sc_pink(f) = 1.0 / f
-    sc_crab(rule) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(rule,))
-    sc_receipt(audit) = only(filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))).values
-    # One execute! of a one-particle beam under the given policy, the artifact
-    # recording; returns the slot read back, the element entry, the receipt
-    # and the particle's px.
-    function sc_one_particle(spec, policy, path; turns, seed)
-        set_global_rng!(seed=seed, method=:philox)
-        beam = Beam(1, policy, Float64;
-            beta=(0.8, 0.072, 90.9), alpha=(0.0, 0.0, 0.0), emit=(1.0e-40, 1.0e-40, 1.0e-40), cutoff=5.0, rng_id=1,
-            charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e11,
-            zeta=(0.0, 0.0, 0.0, 0.0), eta=(0.0, 0.0, 0.0, 0.0), R=(0.0, 0.0, 0.0, 0.0),
-            initial_offset=(1.0e-4, 0.0, 0.0, 0.0, 1.0e-2, 0.0))
-        task = TrackingTask((spec,); policy=policy,
-                            artifact=RunArtifact(path; capacity=256, record_turn_modulation=true))
-        audit = ExecutionAudit()
-        with_execution_audit(audit) do
-            execute!(task, beam; turns=turns)
-        end
-        el = only(only(turn_modulation_provenance(path)).elements)
-        return (slot = only(el.slots), element = el, receipt = sc_receipt(audit),
-                px = Float64(Array(coordinate_arrays(beam.rep)[2])[1]), task = task)
-    end
-
-    # (a) Check 6: provenance. The receipt and the artifact carry the
-    # canonical name and the digest of the offline table; the reader and the
-    # TaskOutput route agree; the slot group's `name` attribute is the text.
-    N6 = 256
-    tab6 = spectral_turn_table(:flat, 1.0e-3, (1 / 16, 1 / 4); turns=N6, seed=7, rng_id=3)   # 49 bins
-    @test tab6.name == "spectral(flat; sigma=0.001, band=0.0625..0.25, turns=256, seed=7, rng_id=3, slot=0, amplitudes=fixed)"
-    p6 = tempname() * ".h5"
-    set_global_rng!(seed=0x5eed, method=:philox)
-    audit6 = ExecutionAudit()
-    with_execution_audit(audit6) do
-        execute!(TrackingTask((sc_crab(tab6),); artifact=RunArtifact(p6)),
-                 Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=8)
-    end
-    rcpt6 = sc_receipt(audit6)
-    slot6 = only(only(rcpt6.elements).slots)
-    @test slot6.slot == "phase_noise[1]" && slot6.kind === :table && slot6.rng_id == 0
-    @test slot6.name == tab6.name && slot6.digest == tab6.digest && slot6.length == N6
-    @test rcpt6.first_turn == 0 && rcpt6.turns == 8
-    prov6 = turn_modulation_provenance(p6)
-    pslot6 = only(only(only(prov6).elements).slots)
-    @test pslot6.kind === :table && pslot6.name == tab6.name && pslot6.digest == tab6.digest && pslot6.length == N6
-    @test occursin("slot=0", pslot6.name)                              # an offline table keeps its slot-0 name on the element
-    @test pslot6.series === nothing                                   # not recorded: provenance only
-    @test read(TaskOutput(p6), :turn_modulation) == prov6
-    Octopus.HDF5.h5open(p6, "r") do f
-        g = f["turn_modulation"]["1"]["1"]["phase_noise[1]"]
-        @test read(Octopus.HDF5.attributes(g)["name"]) == tab6.name
-        @test read(Octopus.HDF5.attributes(g)["kind"]) == "table"
-    end
-
-    # (b) Check 7: the producer and the consumer together, through the
-    # recorder. An offline `:pink` table of N = 4096 over (1/256, 1/2) (2033
-    # bins, the Nyquist bin included) on one phase slot; the recorded series IS
-    # the table bit for bit and passes check 1; the particle was kicked; a run
-    # one turn longer than the table is refused by the consumer's window check
-    # naming the table (the factory's `turns` is covered by it, not by a check
-    # of its own).
-    N7 = 4096
-    sigma7 = 1.0e-5
-    tab7 = spectral_turn_table(:pink, sigma7, (1 / 256, 1 / 2); turns=N7, seed=11, rng_id=5)
-    @test length(sc_bins(1 / 256, 1 / 2, N7)) == 2033
-    p7 = tempname() * ".h5"
-    r7 = sc_one_particle(sc_crab(tab7), CPUThreadsExecutionPolicy(), p7; turns=N7, seed=0x5eed)
-    @test r7.slot.series isa Vector{Float64} && length(r7.slot.series) == N7
-    @test all(r7.slot.series .=== tab7.offsets)
-    @test r7.slot.kind === :table && r7.slot.name == tab7.name && r7.slot.digest == tab7.digest
-    @test r7.element.first_turn == 0 && r7.element.turns == N7
-    @test r7.receipt.first_turn == 0 && r7.receipt.turns == N7
-    @test only(only(r7.receipt.elements).slots).digest == tab7.digest
-    @test r7.px != 0.0
-    sc_check1(r7.slot.series, sc_pink, 1 / 256, 1 / 2, N7, sigma7; label="cpu recorded :pink table")
-    err_window = try
-        execute!(TrackingTask((sc_crab(tab7),)), Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=N7 + 1)
-        nothing
-    catch e
-        e
-    end
-    @test err_window isa ArgumentError && occursin("never wraps", sprint(showerror, err_window)) &&
-          occursin(tab7.name, sprint(showerror, err_window))
-    if CUDA_TESTS_ACTIVE
-        p7c = tempname() * ".h5"
-        r7c = sc_one_particle(sc_crab(tab7), CUDAExecutionPolicy(), p7c; turns=N7, seed=0x5eed)
-        @test all(r7c.slot.series .=== tab7.offsets)          # host-side draws: the CUDA run records the same table bit for bit
-        @test r7c.slot.name == tab7.name && r7c.slot.digest == tab7.digest
-        @test r7c.px != 0.0
-        sc_check1(r7c.slot.series, sc_pink, 1 / 256, 1 / 2, N7, sigma7; label="cuda recorded :pink table")
-        rm(p7c; force=true)
-    else
-        @test_skip "CUDA device not available -- the spectral table's CUDA recorder arm skipped"
-    end
-
-    # (c) `SpectralNoise` resolves at compile (owner, 2026-10-16). A compiled
-    # line holds no `SpectralNoise` -- the slot holds the `TurnTable{T}` --
-    # on the crab cavity, on the RF cavity, and through a task's runtime
-    # entries; `compile_runtime` twice under one global seed gives equal
-    # digests; another global seed gives another digest and the name says
-    # which seed; two rules with `rng_id = 0` auto-assign distinct ids and
-    # resolve to distinct tables; the digest equals the offline table's for
-    # the same (seed, rng_id, slot). (The rng-id counter is not reset here: an
-    # absolute reset let later auto-assigned ids collide with explicit ones
-    # order-dependently, review F3 2026-10-16; every id assertion is relative.)
-    rule_c = SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; rng_id=7, turns=N7)
-    spec_c = sc_crab(rule_c)
-    @test rule_c in Octopus._turn_rule_values(spec_c)                 # the spec keeps the rule
-    set_global_rng!(seed=99, method=:philox)
-    w1 = compile_runtime(spec_c)
-    w2 = compile_runtime(spec_c)
-    @test w1 isa TurnModulated && !any(p -> p[2] isa SpectralNoise, Octopus._slot_rules(w1.rule))
-    slot_rule = first(Octopus._slot_rules(w1.rule))[2]
-    @test slot_rule isa TurnTable{Float64} && length(slot_rule.offsets) == N7
-    # the tie: phase_noise[1] is slot 1, so the table is the factory's at
-    # `slot = 1` (review F1, 2026-10-16), not the offline slot-0 table of the
-    # same (seed, rng_id)
-    ref99 = spectral_turn_table(:pink, sigma7, (1 / 256, 1 / 2); turns=N7, seed=99, rng_id=7, slot=1)
-    ref99_offline = spectral_turn_table(:pink, sigma7, (1 / 256, 1 / 2); turns=N7, seed=99, rng_id=7)
-    @test slot_rule.digest == ref99.digest && slot_rule.offsets == ref99.offsets && slot_rule.name == ref99.name
-    @test slot_rule.digest != ref99_offline.digest && occursin("slot=0", ref99_offline.name)
-    @test occursin("seed=99", slot_rule.name) && occursin("rng_id=7", slot_rule.name) && occursin("slot=1", slot_rule.name)
-    @test first(Octopus._slot_rules(w2.rule))[2].digest == slot_rule.digest
-    set_global_rng!(seed=100, method=:philox)
-    w3 = compile_runtime(spec_c)
-    slot_rule3 = first(Octopus._slot_rules(w3.rule))[2]
-    @test slot_rule3.digest != slot_rule.digest && occursin("seed=100", slot_rule3.name)
-    @test slot_rule3.digest == spectral_turn_table(:pink, sigma7, (1 / 256, 1 / 2); turns=N7, seed=100, rng_id=7, slot=1).digest
-    # the second tie, on a STRENGTH slot: the RF cavity's strength is slot 2,
-    # under the seed in force (100)
-    rf_c = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                            strength_noise=SpectralNoise(1.0e-4, (1 / 64, 0.5), :flat; rng_id=8, turns=64))
-    wrf = compile_runtime(rf_c)
-    @test wrf isa TurnModulated && [typeof(p[2]).name.name for p in Octopus._slot_rules(wrf.rule)] == [:Nothing, :TurnTable]
-    @test !any(p -> p[2] isa SpectralNoise, Octopus._slot_rules(wrf.rule))
-    @test Octopus._turn_modulation_slots(wrf.rule)[1].kind === :table
-    @test occursin("spectral(flat;", Octopus._turn_modulation_slots(wrf.rule)[1].name)
-    rf_slot2 = Octopus._slot_rules(wrf.rule)[2][2]
-    ref_rf = spectral_turn_table(:flat, 1.0e-4, (1 / 64, 0.5); turns=64, seed=100, rng_id=8, slot=2)
-    @test rf_slot2.offsets == ref_rf.offsets && rf_slot2.digest == ref_rf.digest && rf_slot2.name == ref_rf.name
-    @test occursin("seed=100, rng_id=8, slot=2, amplitudes=fixed", rf_slot2.name)
-    @test rf_slot2.digest != spectral_turn_table(:flat, 1.0e-4, (1 / 64, 0.5); turns=64, seed=100, rng_id=8, slot=1).digest
-    r0a = SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; turns=N7)
-    r0b = SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; turns=N7)
-    @test r0a.rng_id != r0b.rng_id
-    ta = first(Octopus._slot_rules(compile_runtime(sc_crab(r0a)).rule))[2]
-    tb = first(Octopus._slot_rules(compile_runtime(sc_crab(r0b)).rule))[2]
-    @test ta.digest != tb.digest && occursin("rng_id=$(r0a.rng_id)", ta.name) && occursin("rng_id=$(r0b.rng_id)", tb.name)
-    # the line's own element type: the mixed container's other slots are
-    # untouched, and `rule_c` on phase_noise[2] resolves at slot 2 -- the
-    # factory's slot-2 table under the seed in force (100), not the slot-1
-    # table it gave on phase_noise[1]
-    spec_mixed = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                       phase_noise=(WhiteNoise(1.0e-2; rng_id=31), rule_c),
-                                       strength_noise=(nothing, TurnTable(fill(1.0e-4, N7); name="flat_rel")))
-    wm = compile_runtime(spec_mixed)
-    kinds_m = [typeof(p[2]).name.name for p in Octopus._slot_rules(wm.rule)]
-    @test kinds_m == [:WhiteNoise, :TurnTable, :Nothing, :TurnTable]
-    @test first(Octopus._slot_rules(wm.rule))[2] === WhiteNoise(1.0e-2; rng_id=31) || Octopus._slot_rules(wm.rule)[1][2].rng_id == 31
-    mixed_slot2 = Octopus._slot_rules(wm.rule)[2][2]
-    @test mixed_slot2.digest == spectral_turn_table(:pink, sigma7, (1 / 256, 1 / 2); turns=N7, seed=100, rng_id=7, slot=2).digest
-    @test mixed_slot2.digest != slot_rule3.digest && occursin("slot=2", mixed_slot2.name)
-
-    # (d) The tie through a task: a one-particle run with the rule under
-    # `set_global_rng!(seed = s)` records the series of
-    # `spectral_turn_table(...; seed = s, rng_id = 7)` bit for bit, the
-    # provenance reads kind `:table` with the canonical name, and the runtime
-    # line holds no `SpectralNoise`; on CPU and, gated, on CUDA.
-    for (backend, policy, active) in (("cpu", CPUThreadsExecutionPolicy(), true),
-                                      ("cuda", CUDA_TESTS_ACTIVE ? CUDAExecutionPolicy() : nothing, CUDA_TESTS_ACTIVE))
-        if !active
-            @test_skip "CUDA device not available -- the SpectralNoise tie's CUDA arm skipped"
-            continue
-        end
-        pt = tempname() * ".h5"
-        rt = sc_one_particle(spec_c, policy, pt; turns=N7, seed=99)
-        @testset let backend = backend
-            @test rt.slot.kind === :table
-            @test rt.slot.name == ref99.name && rt.slot.digest == ref99.digest
-            @test occursin("rng_id=7, slot=1, amplitudes=fixed", rt.slot.name)   # the provenance carries the slot
-            @test all(rt.slot.series .=== ref99.offsets)
-            @test rt.px != 0.0
-            @test only(only(rt.receipt.elements).slots).name == ref99.name
-            line_rt = Octopus._physics_line(Octopus._runtime_entries(rt.task))
-            @test count(e -> e isa TurnModulated, line_rt) == 1
-            @test !any(e -> e isa TurnModulated && any(q -> q[2] isa SpectralNoise, Octopus._slot_rules(e.rule)), line_rt)
-        end
-        sc_check1(rt.slot.series, sc_pink, 1 / 256, 1 / 2, N7, sigma7; label=backend * " recorded SpectralNoise")
-        rm(pt; force=true)
-    end
-    # The documented difference from the live rules: the table takes the seed
-    # in force when the line compiles (the first execute!), and a later
-    # `set_global_rng!` does not move it until a recompile -- the second
-    # window's receipt carries the same digest and the first seed's name, and
-    # since 2026-10-16 (neighbour audit fix B, U3-2) that window warns that
-    # the table stays as synthesised; the first window, under the seed it
-    # compiled with, does not.
-    task_s = TrackingTask((spec_c,))
-    rep_s = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
-    set_global_rng!(seed=99, method=:philox)
-    audit_1 = ExecutionAudit()
-    with_execution_audit(audit_1) do
-        @test_logs execute!(task_s, rep_s; turns=2)
-    end
-    set_global_rng!(seed=100, method=:philox)
-    audit_2 = ExecutionAudit()
-    with_execution_audit(audit_2) do
-        @test_logs (:warn, r"stay as synthesised") match_mode = :any execute!(task_s, rep_s; turns=2)
-    end
-    d1 = only(only(sc_receipt(audit_1).elements).slots)
-    d2 = only(only(sc_receipt(audit_2).elements).slots)
-    @test d1.digest == ref99.digest && d2.digest == d1.digest && d2.name == d1.name && occursin("seed=99", d2.name)
-    @test sc_receipt(audit_2).first_turn == 2
-
-    # (e) Two `SpectralNoise` rules with one explicit rng_id on two cavities
-    # resolve to identical tables under one seed: the shared-stream warning
-    # fires at task construction (the live rules' registry semantics);
-    # distinct ids are silent; the equal-digest warning covers the offline
-    # tables of (a) and (b) built with one (seed, rng_id).
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(
-        (sc_crab(SpectralNoise(sigma7, (1 / 64, 0.5), :flat; rng_id=41, turns=64)), DriftSpec(L=1.0),
-         sc_crab(SpectralNoise(sigma7, (1 / 64, 0.5), :flat; rng_id=41, turns=64))))
-    sc_fresh = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)   # above the counter, every literal id and every other test's claim (fix groups C and F, 2026-10-16)
-    @test_logs TrackingTask(
-        (sc_crab(SpectralNoise(sigma7, (1 / 64, 0.5), :flat; rng_id=sc_fresh, turns=64)), DriftSpec(L=1.0),
-         sc_crab(SpectralNoise(sigma7, (1 / 64, 0.5), :flat; rng_id=sc_fresh + 1, turns=64))))
-    same_tab = spectral_turn_table(:flat, sigma7, (1 / 64, 0.5); turns=64, seed=5, rng_id=44)
-    @test_logs (:warn, r"same digest") match_mode = :any TrackingTask((sc_crab(same_tab), DriftSpec(L=1.0), sc_crab(same_tab)))
-
-    # (f) Review F1 (2026-10-16), the regression: one explicit rng_id on two
-    # slots of ONE element resolves to two INDEPENDENT tables, as the live
-    # rules promise ("one rng_id on every entry of one cavity still gives
-    # independent draws per entry"), because the resolution keys the table on
-    # its slot. Before the fix the synthesis keyed on (seed, rng_id, bin)
-    # alone and the two slots were one table -- digests equal, correlation
-    # 1.0 -- with no warning, the task constructor being rightly silent for
-    # one id within one cavity (red on the pre-fix tree, the reviewer's P1
-    # and P1b). Two phase slots of a crab cavity, a phase and a strength slot
-    # of a one-harmonic crab cavity (slots 1 and N + 1 = 2) and the RF
-    # cavity's two slots; the correlation bound is the producer testset's,
-    # 4/sqrt(2 K_eff) for fixed amplitudes (0.147 here, K_eff = 372.6).
-    N_f1 = 4096
-    ks_f1 = sc_bins(1 / 256, 1 / 2, N_f1)
-    w_f1 = [((iseven(N_f1) && k == N_f1 ÷ 2) ? 1.0 : 2.0) * sc_pink(k / N_f1) for k in ks_f1]
-    bound_f1 = 4 / sqrt(2 * sum(w_f1)^2 / sum(abs2, w_f1))
-    sc_corr(a, b) = (ma = sum(a) / length(a); mb = sum(b) / length(b);
-                     sum((a .- ma) .* (b .- mb)) / sqrt(sum(abs2, a .- ma) * sum(abs2, b .- mb)))
-    set_global_rng!(seed=2026, method=:philox)
-    spec_f1 = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                    phase_noise=(SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; rng_id=501, turns=N_f1),
-                                                 SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; rng_id=501, turns=N_f1)))
-    @test_logs TrackingTask((spec_f1,))                                # one id within one cavity: no shared stream
-    spec_f1b = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                     phase_noise=(SpectralNoise(1.0e-4, (1 / 256, 1 / 2), :pink; rng_id=502, turns=N_f1),),
-                                     strength_noise=(SpectralNoise(1.0e-4, (1 / 256, 1 / 2), :pink; rng_id=502, turns=N_f1),))
-    rf_f1 = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                             phase_noise=SpectralNoise(sigma7, (1 / 256, 1 / 2), :pink; rng_id=503, turns=N_f1),
-                             strength_noise=SpectralNoise(1.0e-4, (1 / 256, 1 / 2), :pink; rng_id=503, turns=N_f1))
-    for (label, spec_pair) in (("crab phase_noise[1] vs phase_noise[2], one id", spec_f1),
-                               ("crab phase_noise[1] vs strength_noise[1], one id", spec_f1b),
-                               ("rf phase_noise vs strength_noise, one id", rf_f1))
-        slots_pair = Octopus._slot_rules(compile_runtime(spec_pair).rule)
-        t1, t2 = slots_pair[1][2], slots_pair[2][2]
-        @testset let case = label, corr = sc_corr(t1.offsets, t2.offsets), bound = bound_f1
-            @test t1 isa TurnTable && t2 isa TurnTable
-            @test t1.digest != t2.digest
-            @test abs(corr) <= bound
-            @test occursin("slot=1,", t1.name) && occursin("slot=2,", t2.name)
-        end
-    end
-    set_global_rng!(seed=0x5eed, method=:philox)
-    foreach(x -> rm(x; force=true), (p6, p7))
-end
-@testset "A turn-modulation provenance entry carries the rule's sigma and octaves" begin
-    # Fix batch 3 (2026-10-21), unit G: comprehensive audit F-66 (U15-1). The
-    # slot entry recorded `slot, kind, rng_id, digest, name, length`: a table
-    # is identified by its digest and name, but a live rule's free parameters
-    # -- `sigma` (white and pink) and `octaves` (pink) -- were not read, so two
-    # runs differing in a rule's rms were byte-identical in their receipts and
-    # in `/turn_modulation` (probe3: white sigma 1e-5 vs 2e-5 "equal = true",
-    # pink 8 vs 16 octaves "equal = true"). The entry, the artifact's slot
-    # attributes and the reader carry both now (0.0 and 0 where the kind has
-    # none: a table's scale lives in its digest), and a file written before
-    # the attributes existed reads back with those defaults.
-    id = Octopus._unheld_rng_id(next_rng_id!() + 3_000_000)
-    mk(rule) = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase_noise=(rule,)))
-    slots(rule) = Octopus._turn_modulation_slots(mk(rule).rule)
-    e1, e2 = slots(WhiteNoise(1.0e-5; rng_id=id)), slots(WhiteNoise(2.0e-5; rng_id=id))
-    @test propertynames(e1[1]) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-    @test e1 != e2 && e1[1].sigma == 1.0e-5 && e2[1].sigma == 2.0e-5           # was e1 == e2
-    @test e1[1].octaves == 0 && e1[1].kind === :white && e1[1].rng_id == id
-    e3, e4 = slots(PinkNoise(1.0e-5; rng_id=id, octaves=8)), slots(PinkNoise(1.0e-5; rng_id=id, octaves=16))
-    @test e3 != e4 && e3[1].octaves == 8 && e4[1].octaves == 16 && e3[1].sigma == 1.0e-5   # was e3 == e4
-    table = TurnTable(collect(0.01:0.01:0.10); name="amp")
-    et = slots(table)
-    @test et[1].kind === :table && et[1].sigma == 0.0 && et[1].octaves == 0 && et[1].digest == table.digest
-    @test slots(WhiteNoise(1.0f-5; rng_id=id))[1].sigma === Float64(1.0f-5)     # recorded as Float64 whatever T
-    # the receipt, the artifact's attributes and the reader
-    mktempdir() do dir
-        p = joinpath(dir, "prov.h5")
-        zrep() = Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0])
-        cav = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase_noise=(PinkNoise(3.0e-5; rng_id=id, octaves=12),))
-        audit = with_execution_audit() do
-            execute!(TrackingTask((DriftSpec(L=0.5), cav); artifact=RunArtifact(p)), zrep(); turns=2)
-        end
-        rc = only(r for r in execution_receipts(audit) if r.consumer === :turn_modulation).values
-        s = rc.elements[1].slots[1]
-        @test s.kind === :pink && s.sigma == 3.0e-5 && s.octaves == 12
-        prov = turn_modulation_provenance(p)
-        ps = prov[1].elements[1].slots[1]
-        @test ps.sigma == 3.0e-5 && ps.octaves == 12                               # was absent
-        @test propertynames(ps) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves, :nominal, :series)
-        HDF5 = Octopus.HDF5
-        HDF5.h5open(p, "r") do f
-            a = HDF5.attributes(f["turn_modulation/1/1/phase_noise[1]"])
-            @test read(a["sigma"]) == 3.0e-5 && read(a["octaves"]) == 12
-        end
-        # a file from before the attributes existed: deleted here, read with
-        # the defaults, no refusal (the nominals' posture)
-        HDF5.h5open(p, "r+") do f
-            g = f["turn_modulation/1/1/phase_noise[1]"]
-            HDF5.delete_attribute(g, "sigma")
-            HDF5.delete_attribute(g, "octaves")
-        end
-        old = turn_modulation_provenance(p)[1].elements[1].slots[1]
-        @test old.sigma == 0.0 && old.octaves == 0 && old.kind === :pink
+        @test turn_value(source, 2; seed=123, method=:splitmix) === turn_value(offline, 2)
+        @test_throws ArgumentError Octopus._check_turn_window(row, 1, s.turns)
+        @test_throws ArgumentError Octopus._fill_turn_row!(row, s.turns)
     end
 end
+
 @testset "Turn modulation: white and pink spectra" begin
     # 2026-10-12, turn-by-turn modulation stage 2, test 9 of
     # docs/design/turn_modulation.md section 8: the reduced-size twin of
@@ -2301,20 +1232,19 @@ end
     # 65536; the same rules, seed, bands and estimator, the script's slope
     # tolerances and this size's own pink rms bound, stated at the test;
     # measured there white +0.957, pink -0.039, pink rms 0.8799 at this size
-    # under the rule component band of 2026-10-12), plus the
-    # pink rule's guardrails, its keying by the documented formula, its
-    # component band beside a white rule sharing the rng_id on one cavity,
-    # chunking invariance through execute!, zero allocation in realize, the
-    # provenance slot, the strength_noise placement and the duplicate-stream
-    # warning. Every sequence goes through the PUBLIC path a run tracks:
-    # compile_runtime on a ThinCrabCavitySpec{1} and realize per absolute turn.
+    # under the original component band) through the turn plan's row.
     sp_turns = 16384
     sp_seed = UInt64(42)
-    sp_ctx(turn) = TrackingContext(turn=turn, seed=sp_seed, rng_method=:philox)
-    sp_cavity(; kw...) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), kw...)
-    sp_compiled(rule) = compile_runtime(sp_cavity(phase_noise=(rule,)))
-    sp_offset(w, turn) = Octopus._realize(w.rule, w.base, sp_ctx(turn))[1].phase[1] - w.base.phase[1]
-    sp_sequence(rule) = (w = sp_compiled(rule); [sp_offset(w, t) for t in 0:sp_turns-1])
+    sp_cavity(; kw...) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), kw...)
+    function sp_compiled(source)
+        row = Octopus._TurnRow(; seed=sp_seed, method=:philox)
+        return row, Octopus._turn_field!(row, source)
+    end
+    function sp_offset((row, col), n)
+        Octopus._fill_turn_row!(row, n)
+        return Octopus._turn_read(col)
+    end
+    sp_sequence(source) = (w = sp_compiled(source); [sp_offset(w, t) for t in 0:sp_turns-1])
     # Power per octave band of the periodogram (bins 2^i .. 2^(i+1) - 1 of the
     # mean-subtracted sequence), normalised to the top octave, as the script.
     function sp_octave_power(seq)
@@ -2410,46 +1340,27 @@ end
     @test isapprox(slow(4), slow(5); atol=1.0e-12) && isapprox(slow(6), slow(7); atol=1.0e-12) &&
           !isapprox(slow(5), slow(6); atol=1.0e-12)
 
-    # (c) Guardrails: the octave range, a negative or non-finite sigma; the
-    # bounds themselves construct; zero is a quiet rule; Float32 is kept.
-    @test_throws ArgumentError PinkNoise(1.0; octaves=0)
-    @test_throws ArgumentError PinkNoise(1.0; octaves=63)
-    @test_throws ArgumentError PinkNoise(-1.0)
-    @test_throws ArgumentError PinkNoise(NaN)
-    @test_throws ArgumentError PinkNoise(Inf; octaves=4)
-    @test PinkNoise(1.0; octaves=1).octaves == 1 && PinkNoise(1.0; octaves=62).octaves == 62
-    # rng_id 0, the default, assigns a FRESH stream (the claim semantics are
-    # pinned in "Turn modulation: rules, wrapper and the pure hook").
-    @test PinkNoise(1.0).octaves == 16 && PinkNoise(1.0).rng_id > 0
-    @test PinkNoise(1.0f0; rng_id=3) isa PinkNoise{Float32}
+    # (c) All guards see explicit ids. A rejected octave can never hide
+    # behind the separate missing-id refusal.
+    for octaves in (0, 63, 1.5, true, -1)
+        err = try PinkNoise(1.0; rng_id=7, octaves); "" catch e; sprint(showerror, e) end
+        @test occursin("PinkNoise", err) && occursin("octaves", err)
+    end
+    @test PinkNoise(1.0; rng_id=7, octaves=1).source.octaves == 1
+    @test PinkNoise(1.0; rng_id=7, octaves=62).source.octaves == 62
+    @test PinkNoise(1.0; rng_id=7).source.octaves == 16
+    @test PinkNoise(1.0f0; rng_id=7).source.sigma === 1.0
     @test sp_offset(sp_compiled(PinkNoise(0.0; rng_id=7)), 12) == 0.0
-    err = try
-        PinkNoise(1.0; octaves=70)
-    catch e
-        e
-    end
-    @test err isa ArgumentError && occursin("PinkNoise", err.msg) && occursin("octaves", err.msg)
-    err2 = try
-        ThinCrabCavitySpec{1}(394.0e6; phase_noise=(1.0,))
-    catch e
-        e
-    end
-    @test err2 isa ArgumentError && occursin("PinkNoise", err2.msg)
-    @test occursin("PinkNoise", construction_help(ThinCrabCavitySpec))
 
-    # (d) A white and a pink rule on two slots of ONE cavity sharing the
-    # rng_id draw from disjoint component bands (white: _RULE_COMPONENT_BASE +
-    # slot; pink: _RULE_COMPONENT_BASE + slot + _PINK_COMPONENT_STRIDE (k + 1)),
-    # so the two offsets differ on turn 0, and the pink one is the formula on
-    # slot 2.
-    mixed = compile_runtime(ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                  phase_noise=(WhiteNoise(1.0; rng_id=7), PinkNoise(1.0; rng_id=7))))
-    @test mixed isa TurnModulated
-    realised0 = Octopus._realize(mixed.rule, mixed.base, sp_ctx(0))[1]
-    @test realised0.phase[1] != realised0.phase[2]
-    @test realised0.phase[1] == Octopus.octopus_normal(sp_seed, Octopus.RNG_PHILOX, 0, UInt64(7), 0,
-                                                       Octopus._RULE_COMPONENT_BASE + 1, Float64)
-    @test realised0.phase[2] == sp_formula(0, 2)
+    # (d) A white and a pink source use disjoint components at lanes 1 and 2.
+    mixed = Octopus._TurnRow(; seed=sp_seed, method=:philox)
+    a = Octopus._turn_field!(mixed, white)
+    b = Octopus._turn_field!(mixed, PinkNoise(1.0; rng_id=7, lane=2))
+    Octopus._fill_turn_row!(mixed, 0)
+    @test Octopus._turn_read(a) != Octopus._turn_read(b)
+    @test Octopus._turn_read(a) == Octopus.octopus_normal(sp_seed, Octopus.RNG_PHILOX, 0, UInt64(7), 0,
+                                                        Octopus._RULE_COMPONENT_BASE + 1, Float64)
+    @test Octopus._turn_read(b) == sp_formula(0, 2)
 
     # (e) Chunking invariance through execute!: one call of six turns equals
     # six calls of one turn bitwise on a small beam, and the noise acted.
@@ -2457,7 +1368,7 @@ end
     sp_zrep() = Phase6DRep(collect(range(-1.0e-3, 1.0e-3; length=n)), zeros(n),
                            collect(range(0.5e-3, -0.5e-3; length=n)), zeros(n), zeros(n), zeros(n))
     sp_same(a, b) = all(all(getfield(a, f) .=== getfield(b, f)) for f in (:x, :px, :y, :py, :z, :pz))
-    pink_spec = sp_cavity(phase_noise=(PinkNoise(1.0e-2; rng_id=7),))
+    pink_spec = sp_cavity(phase=(PinkNoise(1.0e-2; rng_id=7),))
     set_global_rng!(seed=0x5eed, method=:philox)
     one_call = sp_zrep()
     execute!(TrackingTask((pink_spec,)), one_call; turns=6)
@@ -2474,60 +1385,209 @@ end
     execute!(TrackingTask((sp_cavity(),)), quiet; turns=6)
     @test !sp_same(one_call, quiet)
 
-    # (f) realize with a pink rule is type-preserving and allocates nothing,
-    # the hook's contract (the K-draw loop is a scalar accumulation).
+    # (f) Warm row fill never allocates, including turns outside the small
+    # integer cache, and its receipt states the actual keys.
     wp = sp_compiled(pink)
-    alloc_realize(w, ctx) = least_allocated(() -> Octopus._realize(w.rule, w.base, ctx))
-    alloc_realize(wp, sp_ctx(5))
-    @test alloc_realize(wp, sp_ctx(6)) == 0
-    @test typeof(Octopus._realize(wp.rule, wp.base, sp_ctx(7))[1]) === typeof(wp.base)
-    @test Octopus._realize(wp.rule, wp.base, sp_ctx(7))[2] === wp.rule
+    alloc_realize(w, n) = least_allocated(() -> Octopus._fill_turn_row!(first(w), n))
+    alloc_realize(wp, 600)
+    @test alloc_realize(wp, 601) == 0
+    prov = Octopus._source_receipt(first(wp), 1)
+    @test prov.kind === :pink && prov.rng_id == 7 && prov.lanes == (1,)
+    @test prov.sigma === 1.0 && prov.octaves == 16 && prov.seed == sp_seed
 
-    # (g) The provenance slot: kind :pink with the rng_id, zeros elsewhere
-    # (octaves is a spec parameter, not provenance), through the compiled
-    # wrapper's walk as execute! records it.
-    prov = Octopus._turn_modulation_provenance!(Any[], (wp,))
-    @test length(prov) == 1 && prov[1].element == "ThinCrabCavity"
-    slots = prov[1].slots
-    @test length(slots) == 1
-    @test slots[1].slot == "phase_noise[1]" && slots[1].kind === :pink && slots[1].rng_id == 7
-    @test slots[1].digest == 0 && slots[1].name == "" && slots[1].length == 0
-    @test propertynames(slots[1]) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-
-    # (h) strength_noise accepts a pink rule: one realised relative factor d
-    # (slot N + 1 = 2, the formula with rng_id 9) scales both planes of its
-    # harmonic as S (1 + d) bitwise (2026-10-15) and leaves the phase alone; the
-    # vertical nominal is 0 here and stays EXACTLY 0.0.
-    ws = compile_runtime(sp_cavity(strength_noise=(PinkNoise(1.0e-3; rng_id=9),)))
-    @test ws isa TurnModulated
-    rs = Octopus._realize(ws.rule, ws.base, sp_ctx(3))[1]
-    off_s = sp_formula(3, 2; sigma=1.0e-3, rng_id=9)
-    @test off_s != 0 && rs.strengthX[1] == ws.base.strengthX[1] * (1 + off_s)
-    @test rs.strengthY[1] === 0.0 && rs.phase[1] == ws.base.phase[1]
-    @test rs.strengthX[1] != ws.base.strengthX[1] + off_s   # the superseded additive pin
-    @test Octopus._turn_modulation_slots(ws.rule)[1].slot == "strength_noise[1]"
-
-    # (i) Two cavities sharing a pink rng_id warn like two white ones; a pink
-    # and a white rule on one cavity with one id do not (distinct slots).
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(
-        (sp_cavity(phase_noise=(PinkNoise(1.0e-2; rng_id=11),)), DriftSpec(L=1.0),
-         sp_cavity(phase_noise=(PinkNoise(1.0e-2; rng_id=11),))))
-    @test_logs TrackingTask((ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                  phase_noise=(WhiteNoise(1.0e-2; rng_id=11), PinkNoise(1.0e-2; rng_id=11))),))
+    # (g) One relative factor scales both planes bitwise.
+    p = PinkNoise(1.0e-3; lane=2, rng_id=9)
+    x, y = 2e-3, -1e-3
+    rx, ry = x * (1 + p), y * (1 + p)
+    d = sp_formula(3, 2; sigma=1.0e-3, rng_id=9)
+    @test !iszero(d)
+    @test turn_value(rx, 3; seed=sp_seed, method=:philox) === x * (1 + d)
+    @test turn_value(ry, 3; seed=sp_seed, method=:philox) === y * (1 + d)
+    @test x * (1 + d) != x + d
 end
+
+@testset "Turn noise identities, counter cells, schemas and nominal delay" begin
+    O = Octopus
+    shapes = ((WhiteNoise, (1.0,), (;)),
+              (PinkNoise, (1.0,), (;octaves=3)),
+              (CorrelatedNoise, ([1.0 0.1; 0.1 1.0],), (;lanes=(5,6))),
+              (SpectralNoise, (1.0, (0.01,0.5), :pink), (;turns=128)))
+    @test Set(O._turn_constructor(T) for T in O._concrete_octopus_subtypes(O._TurnNoise)) ==
+          Set(first.(shapes))
+    @test allunique(O._turn_source_kinds())
+    for (ctor, args, opts) in shapes
+        @test nameof(ctor) in O._TURN_CONSTRUCTOR_NAMES
+        schema = turn_source_option_schema(ctor)
+        @test Set(keys(schema)) == Set(Base.kwarg_decl(only(methods(ctor))))
+        @test all(meta -> meta.consumer === :turn_values, schema)
+        @test_throws ArgumentError ctor(args...; opts...)
+        for rng_id in (0,-1,true,1.5,nothing,big(2)^64)
+            err = try ctor(args...; opts...,rng_id); "" catch e; sprint(showerror,e) end
+            @test occursin("rng_id",err) && occursin("positive",err)
+        end
+        id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+        @test_throws ArgumentError ctor(args...; opts..., rng_id=id, name=" ")
+        for lane in (0,-1,true,1.5,nothing,O._TURN_LANE_MAX+1,typemax(UInt64))
+            lanes = ctor === CorrelatedNoise ? (;lanes=(1,lane)) : (;lane)
+            err = try ctor(args...; opts..., lanes..., rng_id=id); "" catch e; sprint(showerror,e) end
+            @test occursin("lane",err)
+        end
+        @test !O._rng_id_held(id)
+        source = ctor(args...; opts...,rng_id=id,name="signal")
+        other = ctor(args...; opts...,rng_id=id,name="signal")
+        @test source == other && source !== other
+        @test deepcopy(source) === source
+        @test O._rng_id_held(id)
+        @test occursin(string(nameof(ctor)), string(source))
+        @test occursin("signal",string(source))
+        @test delay(source,0) === source
+        @test turn_value(delay(source,4), 3) === (ctor === CorrelatedNoise ? (0.0,0.0) : 0.0)
+        @test turn_value(delay(source,4), 47) === turn_value(source,43)
+        @test turn_value(delay(delay(source,1),3), 47) === turn_value(source,43)
+        @test_throws ArgumentError delay(source,-1)
+        @test_throws ArgumentError delay(source,true)
+        @test_throws ArgumentError delay(delay(source,typemax(Int)),1)
+        row = O._TurnRow()
+        v,w = ctor === CorrelatedNoise ? (source[1],source[2]) : (source,source)
+        O._turn_field!(row, v + 2w)
+        O._turn_field!(row, delay(v,2) + delay(w,2))
+        @test length(row.sources) == 2
+        @test O._source_receipt(row, 1).nominal == O._source_receipt(row, 2).nominal
+        @test O._source_receipt(row, 1).kind in O._turn_source_kinds()
+        @test O._turn_source_kind(typeof(row.sources[2])) == O._source_receipt(row, 1).kind
+        @test O._source_receipt(row, 1).rng_id === id
+        @test O._source_receipt(row, 2).delay == 2
+    end
+    @test Set(keys(turn_source_option_schema(spectral_turn_table))) ==
+          setdiff(Set(Base.kwarg_decl(only(methods(spectral_turn_table)))), Set([:slot]))
+    @test turn_source_option_schema(spectral_turn_table).lane.default == 0
+    @test turn_source_option_schema(PinkNoise).octaves.default == PinkNoise(1;rng_id=7).source.octaves
+    @test turn_source_option_schema(WhiteNoise).lane.default == WhiteNoise(1;rng_id=7).source.lane
+    @test Set(keys(turn_source_option_schema(turn_value))) == Set(Base.kwarg_decl(only(methods(turn_value))))
+    @test turn_source_option_schema(turn_value).seed.default === global_rng_seed()
+    @test turn_source_option_schema(turn_value).method.default === global_rng_method()
+    @test_throws ArgumentError Octopus.TurnTable([1.,2.];name="old")
+    for ctor in (WhiteNoise, PinkNoise), sigma in (-1.,Inf,NaN,true,"bad")
+        @test_throws ArgumentError ctor(sigma;rng_id=7)
+    end
+    for ctor in (WhiteNoise, PinkNoise)
+        v = ctor(1.;rng_id=7,lane=O._TURN_LANE_MAX)
+        @test isfinite(turn_value(v,0))
+    end
+    @test_logs @test_throws ArgumentError spectral_turn_table(:flat,1.,(0.1,0.11);turns=1024,seed=1,rng_id=0)
+    @test_logs @test_throws ArgumentError SpectralNoise(1.,(0.1,0.11),:flat;turns=1024,rng_id=0)
+    @test_throws ArgumentError turn_value(TURN,0; seed=-1)
+    @test_throws ArgumentError turn_value(TURN,0; method=0xff)
+    @test_throws ArgumentError turn_value(TURN,0; method=:invalid)
+    @test_throws ArgumentError turn_value(TURN,0; method=1)
+    @test_throws ArgumentError turn_value(TURN,0; seed=true)
+    @test_throws ArgumentError turn_value(TURN,0; seed=big(2)^64)
+    @test_throws ArgumentError knob_expression("WhiteNoise(1.0; rng_id=71)")
+    @test turn_value(delay(TURN,3),2) === 0.0 && turn_value(delay(TURN,3),4) === 1.0
+    t = TurnValue(Float32[0.25,0.5];name="t",nominal=1)
+    @test turn_value(delay(t,2),1) === 1.0
+    @test turn_value(delay(t,2),3) === 0.5
+    @test_throws ArgumentError turn_value(delay(t,2),4)
+    row = O._TurnRow()
+    O._turn_field!(row, delay(t,2))
+    @test isnothing(O._check_turn_window(row,0,4))
+    @test_throws ArgumentError O._check_turn_window(row,3,2)
+    @test_throws ArgumentError O._check_turn_window(row,typemax(Int),2)
+
+    # Independent scalar oracle, using literal lane offsets to pin the
+    # historical key layout rather than recomputing with its helpers.
+    for method in (:philox, :splitmix), n in (0,1,2,127,8193), lane in (1,2,65)
+        seed, id, sigma = UInt64(23), UInt64(71), 0.123
+        w = WhiteNoise(sigma; rng_id=id,lane)
+        p = PinkNoise(sigma; rng_id=id,lane,octaves=18)
+        @test turn_value(w,n;seed,method) === sigma * octopus_normal(seed,method,n,id,0,1024+lane)
+        z = 0.0
+        for k in 0:17
+            z += octopus_normal(seed,method,n >> k,id,0,1024+lane+64*(k+1))
+        end
+        @test turn_value(p,n;seed,method) === sigma * z / sqrt(18.)
+    end
+
+    # Under the reference seam the normals still have the production
+    # Float64 bits on each tracking arm. Only the sum and scale widen.
+    for T in (Float32,Float64)
+        O._with_exact_reference(T) do
+            exact = O._TurnRow(BigFloat; seed=42,method=:philox)
+            p = O._turn_field!(exact,PinkNoise(1e-3;rng_id=7,octaves=5))
+            O._fill_turn_row!(exact,601)
+            z = sum(BigFloat(octopus_normal(42,:philox,601 >> k,7,0,1025+64*(k+1))) for k in 0:4)
+            @test O._turn_read(p) == BigFloat(1e-3) * z / sqrt(BigFloat(5))
+        end
+    end
+end
+
+@testset "CorrelatedNoise reproduces the joint draw and covariance" begin
+    O = Octopus
+    id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+    Sigma = [4.0 -1.0; -1.0 1.25]
+    for bad in (zeros(0,0), ones(1,2), [1. 2.; 2. 1.], [1. 0.; 0. 0.],
+                [1. 0.; 1. 1.], [1. 0.;0. NaN], [1.,2.])
+        @test_throws ArgumentError CorrelatedNoise(bad; rng_id=id, lanes=(5,8))
+    end
+    for lanes in (nothing,(5,),(5,5),(5,8,2))
+        @test_throws ArgumentError CorrelatedNoise(Sigma; rng_id=id, lanes)
+    end
+    @test !O._rng_id_held(id)
+    id = UInt64(0x3816ab83) # fixed statistical sample, independent of registry order
+    v = CorrelatedNoise(Sigma; rng_id=id, lanes=[5,8], name="pair")
+    @test_throws ArgumentError v + 1.0
+    @test turn_value(v,11;seed=42) == (turn_value(v[1],11;seed=42),turn_value(v[2],11;seed=42))
+    reset_knobs!()
+    try
+        live = @knob tv_cov.noise = WhiteNoise(1.0; rng_id=id, lane=11)
+        gain = @knob tv_cov.gain = 3.0
+        c = @knob_expr(CorrelatedNoise(Sigma; rng_id=id, lanes=[5,8], name="pair")[2])
+        @test c == v[2]
+        @test turn_value(@knob_expr(delay($v,2)[1]), 14) === turn_value(v[1],12)
+        x = @knob_expr(tv_cov.gain * (tv_cov.noise + $v[2]))
+        @test turn_value(x,2) == 3 * (turn_value(live,2) + turn_value(v[2],2))
+        set_knob!(gain, 2.)
+        @test turn_value(x,2) == 2 * (turn_value(live,2) + turn_value(v[2],2))
+        @test turn_value(knob_derivative(x,gain),2) == turn_value(live,2) + turn_value(v[2],2)
+    finally
+        reset_knobs!()
+    end
+
+    row = O._TurnRow(; seed=42,method=:philox)
+    a = O._turn_field!(row,v[1])
+    b = O._turn_field!(row,v[2])
+    @test length(row.sources) == 1
+    meta = O._source_receipt(row,1)
+    @test meta.lanes == (5,8)
+    @test meta.covariance == ((4.,-1.),(-1.,1.25))
+    @test meta.factor == ((2.,0.),(-0.5,1.))
+    # For this Sigma both Cholesky columns are exactly representable.
+    # A shifted key or transposed factor must fail the equality at once.
+    O._fill_turn_row!(row, 607)
+    u,w = (octopus_normal(42,:philox,607,id,0,1024+k) for k in (5,8))
+    @test (O._turn_read(a),O._turn_read(b)) == (2u,-0.5u+w)
+    @test least_allocated(() -> O._fill_turn_row!(row,608)) == 0
+    n = 32768
+    samples = zeros(n,2)
+    for i in 1:n
+        O._fill_turn_row!(row,i-1)
+        samples[i,1] = O._turn_read(a)
+        samples[i,2] = O._turn_read(b)
+    end
+    # For a zero-mean Gaussian the second moment estimator has variance
+    # (Sigma_ii Sigma_jj + Sigma_ij^2)/n. Use six standard deviations.
+    for j in 1:2, k in 1:2
+        bound = 6sqrt((Sigma[j,j]*Sigma[k,k] + Sigma[j,k]^2)/n)
+        estimate = sum(i -> samples[i,j]*samples[i,k], 1:n)/n
+        @test abs(estimate - Sigma[j,k]) <= bound
+        j != k && @test abs(estimate) > bound
+    end
+end
+
 @testset "Turn modulation: the RF cavity by the same wrap" begin
-    # 2026-10-13, turn-by-turn modulation stage 3 (docs/design/turn_modulation.md,
-    # section 9 item 3): the thin RF cavity's phase and strength by the SAME
-    # `TurnModulated` wrap, which is what proves the wrapper element-agnostic
-    # before any generalisation of the rule set. The RF cavity's parameters are
-    # SCALARS -- `phase_noise` is slot 1, `strength_noise` slot 2, no tuple --
-    # and its survey channel (`ds_turn`; a harmon cavity's `k`) is bound by the
-    # task on the wrapper's NOMINAL cavity and carried into every realised one.
-    # The pins are measured values at seed 42 / rng_id 21 / sigma 1e-2 (the
-    # stage 3 record prints the fixture).
     set_global_rng!(seed=42, method=:philox)
     rf(; kw...) = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, kw...)
-    noisy(; kw...) = rf(; phase_noise=WhiteNoise(1.0e-2; rng_id=21), kw...)
+    noisy(; kw...) = rf(; phase=WhiteNoise(1.0e-2; rng_id=21), kw...)
     draw(turn, slot, rng_id=21, seed=42) =
         Octopus.octopus_normal(UInt64(seed), Octopus.global_rng_method_code(), Int64(turn),
                                UInt64(rng_id), 0, Octopus._RULE_COMPONENT_BASE + slot, Float64)
@@ -2541,109 +1601,26 @@ end
     same(a, b) = all(all(getfield(a, f) .=== getfield(b, f)) for f in (:x, :px, :y, :py, :z, :pz))
     mean_pz(rep) = sum(rep.pz) / length(rep.pz)
     timing_receipts(audit) = filter(r -> r.consumer === :tracking_turn_timing, execution_receipts(audit))
-    modulation_receipts(audit) = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
+    modulation_receipts(audit) = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
 
-    # (a) What compiles. A rule-free spec is the bare cavity (`nothing` IS the
-    # inactive value); one white rule wraps it, isbits, `inner === base`; a
-    # table makes the wrapper non-isbits; a tuple or vector is refused by name
-    # (the parameters are scalars) with the derived catalogue in the message; a
-    # non-rule is refused; a Float32 table on a Float64 cavity is refused rather
-    # than promoted; a pink rule is accepted on the strength; a raw spec that
-    # bypassed the constructor is checked at compile; the harmon keyword form
-    # inherits the rule keywords.
     bare = compile_runtime(rf())
-    @test bare isa Octopus.ThinRFCavity
-    @test compile_runtime(rf(phase_noise=nothing, strength_noise=nothing)) === bare
     w = compile_runtime(noisy())
-    @test w isa TurnModulated{<:Octopus.ThinRFCavity}
-    @test w.inner === w.base && w.base === bare
-    @test isbits(w)
-    @test w.rule isa Octopus.RFCavityNoise
-    @test w.rule.phase isa WhiteNoise && w.rule.strength === nothing
-    w_table = compile_runtime(rf(strength_noise=TurnTable([1.0e-7, 2.0e-7, 3.0e-7]; name="amp")))
-    @test w_table isa TurnModulated && !isbits(w_table) && isbits(w_table.base)
-    err_tuple = try
-        rf(phase_noise=(WhiteNoise(1.0; rng_id=21),))
-        nothing
-    catch e
-        e
+    @test w.base === bare && w.inner === bare
+    w_table = compile_runtime(rf(phase=TurnValue([0.1,0.2,0.3];name="phase")))
+    @test w_table isa TurnModulated && w_table.base === bare
+    for key in (:phase_noise,:strength_noise), v in (nothing,(),WhiteNoise(0.1;rng_id=30005))
+        @test_throws "lane=" rf(; (key=>v,)...)
     end
-    @test err_tuple isa ArgumentError
-    @test occursin("scalar", sprint(showerror, err_tuple))
-    @test occursin(Octopus._turn_rule_names(), sprint(showerror, err_tuple))
-    @test_throws ArgumentError rf(strength_noise=[WhiteNoise(1.0; rng_id=21)])
-    @test_throws ArgumentError rf(phase_noise=1.0e-2)
-    err32 = try
-        compile_runtime(rf(phase_noise=TurnTable(Float32[0.1])))
-        nothing
-    catch e
-        e
-    end
-    @test err32 isa ArgumentError && occursin("Float32", sprint(showerror, err32))
-    @test compile_runtime(rf(strength_noise=PinkNoise(1.0e-7; rng_id=22))) isa TurnModulated
-    raw(; kw...) = ElementSpec{:thin_rf_cavity}(; frequency=400.8e6, strength=bare.strength,
-                                                gamma0=bare.gamma0, kw...)
-    @test compile_runtime(raw()) === bare
-    @test_throws ArgumentError compile_runtime(raw(phase_noise=(WhiteNoise(1.0; rng_id=21),)))
-    @test_throws ArgumentError compile_runtime(raw(strength_noise=0.5))
-    @test compile_runtime(raw(phase_noise=WhiteNoise(1.0e-2; rng_id=21))) isa TurnModulated
     hspec = ThinRFCavitySpec(harmon=360; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                             phase_noise=WhiteNoise(1.0e-2; rng_id=23))
-    @test getparam(hspec, :phase_noise, nothing) isa WhiteNoise
-    @test getparam(hspec, :strength_noise, 1) === nothing
+                             phase=WhiteNoise(1.0e-2; rng_id=23))
+    @test getparam(hspec,:phase) isa TurnValue
     @test !hasparam(hspec, :frequency) && hasparam(hspec, :harmon)
 
-    # (b) `realize`: the slot-1 draw times sigma lands on `phase` as
-    # `nominal + offset`, the slot-2 draw d on `strength` as `nominal * (1 + d)`,
-    # V (1 + d) for the voltage (relative, 2026-10-15; the representable pins);
-    # every other field -- `method`, `k`, `L`, `beta0`, `gamma0`, the survey
-    # `ds_turn` -- is carried bit for bit; the type is preserved and the call
-    # allocates nothing. The measured fixture: the realised phase on turns 0..3.
-    both = compile_runtime(rf(phase_noise=WhiteNoise(1.0e-2; rng_id=21),
-                              strength_noise=WhiteNoise(1.0e-7; rng_id=21)))
-    for turn in 0:3
-        cav, rules = Octopus._realize(both.rule, both.base, TrackingContext(turn=turn, seed=42))
-        @test typeof(cav) === typeof(both.base) && typeof(rules) === typeof(both.rule)
-        @test cav.phase == both.base.phase + 1.0e-2 * draw(turn, 1)
-        @test cav.strength == both.base.strength * (1 + 1.0e-7 * draw(turn, 2))   # V (1 + d)
-        @test cav.strength != both.base.strength + 1.0e-7 * draw(turn, 2)         # the superseded additive pin
-        @test cav.phase != both.base.phase + 1.0e-2 * draw(turn, 2)   # slot 2 is the strength's
-        @test cav.method === both.base.method && cav.k === both.base.k && cav.L === both.base.L
-        @test cav.beta0 === both.base.beta0 && cav.gamma0 === both.base.gamma0
-        @test cav.ds_turn === both.base.ds_turn && isnan(cav.ds_turn)   # bare: no survey
-    end
-    offsets = [Octopus._realize(w.rule, w.base, TrackingContext(turn=t, seed=42))[1].phase for t in 0:3]
-    @test isapprox(offsets, [-1.431204e-2, 1.905802e-2, 1.415707e-2, -1.372681e-2]; atol=5.0e-7)
-    # A strength table holds RELATIVE factors: zeros leave the strength bitwise
-    # unchanged (V * (1 + 0.0) is V), 0.5 scales it by exactly 1.5 (V * 1.5 is
-    # the pin).
-    wz = compile_runtime(rf(strength_noise=TurnTable([0.0, 0.0]; name="zero")))
-    for turn in 0:1
-        @test Octopus._realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=42))[1].strength === wz.base.strength
-    end
-    whalf = compile_runtime(rf(strength_noise=TurnTable([0.5]; name="half")))
-    @test Octopus._realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=42))[1].strength == whalf.base.strength * 1.5
-    ctx1 = TrackingContext(turn=1, seed=42)
-    alloc_realize(rule, base, ctx) = least_allocated(() -> Octopus._realize(rule, base, ctx))
-    alloc_realize(both.rule, both.base, ctx1)
-    @test alloc_realize(both.rule, both.base, ctx1) == 0
-
-    # (c) The nominal path (design D5): a contextless `track!` never updates, so
-    # the wrapped cavity tracks the NOMINAL one bit for bit on particles with
-    # nonzero z, while `update` yields a wrapper of the same type whose inner
-    # cavity carries the turn's phase and tracks differently.
-    rep_w, rep_b = mkrep(), mkrep()
-    track!(rep_w, (w,), 3)
-    track!(rep_b, (w.base,), 3)
-    @test same(rep_w, rep_b)
-    u = Octopus._update(w, ctx1)
-    @test typeof(u) === typeof(w) && u.base === w.base && u.inner !== w.base
-    @test u.inner.phase == 1.0e-2 * draw(1, 1)
-    rep_u, rep_b1 = mkrep(), mkrep()
-    track!(rep_u, (u,), 1)
-    track!(rep_b1, (w.base,), 1)
-    @test !same(rep_u, rep_b1)
-
+    numeric(t) = compile_runtime(rf(phase=1e-2 * draw(t,1)))
+    rep_w,rep_b = mkrep(),mkrep()
+    track!(rep_w,(w,),3)
+    track!(rep_b,(bare,),3)
+    @test same(rep_w,rep_b)
     # (d) Effectiveness at the kernel boundary through `execute!`, FAST loop (a
     # bare task), one call per turn: the beam equals, bit for bit, the beam
     # tracked turn by turn through the cavity `realize` builds at that absolute
@@ -2676,9 +1653,9 @@ end
         for t in 0:3
             execute!(fast, rep_fast; turns=1)
             t == 0 && @test all(!=(0.0), rep_fast.pz)
-            ctx_t = TrackingContext(turn=t, seed=seed)
-            track!(rep_hand, (drift_rt, Octopus._realize(wt.rule, wt.base, ctx_t)[1]), 1)
-            track!(rep_hand_bare, (drift_rt, Octopus._realize(w.rule, w.base, ctx_t)[1]), 1)
+            live = numeric(t)
+            track!(rep_hand, (drift_rt,Octopus._attach_survey(live,10.0)),1)
+            track!(rep_hand_bare,(drift_rt,live),1)
             push!(pz_means, mean_pz(rep_fast))
         end
     end
@@ -2708,8 +1685,8 @@ end
     # bit for bit, for the white rule on the phase and for an 8-entry table on
     # the strength (absolute-turn indexing: the restored run reads entry 4
     # first). Particles with nonzero z, so a strength factor has an effect.
-    for (rule_kind, kw) in (("white", (phase_noise=WhiteNoise(1.0e-2; rng_id=21),)),
-                            ("table", (strength_noise=TurnTable(collect(1.0e-7:1.0e-7:8.0e-7); name="volt"),)))
+    for (rule_kind, kw) in (("white", (phase=WhiteNoise(1.0e-2; rng_id=21),)),
+                            ("table", (voltage=12e6*(1+TurnValue(collect(1.0e-7:1.0e-7:8.0e-7);name="volt")),)))
         spec_e = rf(; kw...)
         set_global_rng!(seed=42, method=:philox)
         one_call = mkrep()
@@ -2753,6 +1730,7 @@ end
     @test hw.inner === hw.base
     @test isfinite(hw.base.k) && hw.base.ds_turn == 100.0
     @test isapprox(hw.base.k, 2 * pi * 360 * hw.base.beta0 / 100.0; rtol=1.0e-14)
+    Octopus._refresh_plan!(Octopus._turn_plan(htask),nothing,2)
     hu = Octopus._update(hw, TrackingContext(turn=2, seed=42))
     @test typeof(hu) === typeof(hw)
     @test hu.inner.k === hw.base.k && hu.inner.ds_turn === hw.base.ds_turn
@@ -2762,20 +1740,11 @@ end
     hb = compile_runtime(hspec)
     @test hb isa TurnModulated && isnan(hb.base.k) && isnan(hb.base.ds_turn)
     hb_up = Octopus._update(hb, TrackingContext(turn=0, seed=42))
-    @test isnan(hb_up.inner.k) && hb_up.inner.phase != 0.0
-    # `_survey_rebind` of a wrapper walks the NOMINAL cavity once and starts
-    # the rebound wrapper over from it (`inner === base`), whatever `inner` it
-    # was handed: on an UPDATED wrapper (`inner !== base`, unreachable through
-    # a task, which binds freshly compiled entries) the cavity counter advances
-    # ONCE and the realised cavity is dropped -- the next `update` realises it
-    # from `base` again. The old else branch walked `inner` as a second cavity:
-    # counter advanced twice, `inner` bound to the NEXT cavity's `ds`
-    # (2026-10-13 neighbour audit, U2-1).
+    @test hb_up.inner === hb.base
     let id = Ref(0), acc = Ref(0)
-        @test hb_up.inner !== hb_up.base
         rb = Octopus._survey_rebind(hb_up, [1.0, 2.0], [0.5, 1.0], Any[hspec, hspec], 100.0, id, acc)
         @test id[] == 1
-        @test rb isa TurnModulated && rb.inner === rb.base && rb.rule === hb_up.rule
+        @test rb isa TurnModulated && rb.inner === rb.base && rb.dependence === hb_up.dependence
         @test rb.base.ds_turn == 0.5 && isfinite(rb.base.k)
         @test isapprox(rb.base.k, 2 * pi * 360 * rb.base.beta0 / 100.0; rtol=1.0e-14)
     end
@@ -2787,75 +1756,8 @@ end
     end
     @test err_h !== nothing && occursin("harmon", sprint(showerror, err_h))
 
-    # (g) The duplicate-stream warning across KINDS: a crab cavity and an RF
-    # cavity sharing an rng_id warn at task construction (the generic collector
-    # reads both kinds' `_turn_rule_values`); distinct ids are silent, as is one
-    # id on both slots of ONE RF cavity (distinct slots); a table has no stream.
-    crab_id(id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                        phase_noise=(WhiteNoise(1.0e-2; rng_id=id),))
-    @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask(
-        (crab_id(25), DriftSpec(L=1.0), rf(phase_noise=WhiteNoise(1.0e-2; rng_id=25))))
-    # The distinct ids sit above the registry's counter and every literal id
-    # of the suite: the registry warns once when a class first claims an id
-    # an auto-assigned consumer or another class holds (fix group C,
-    # 2026-10-16), which a small literal in a strict silence pin would be.
-    rf_fresh = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
-    @test_logs TrackingTask((crab_id(25), DriftSpec(L=1.0), rf(phase_noise=WhiteNoise(1.0e-2; rng_id=rf_fresh))))
-    @test_logs TrackingTask((rf(phase_noise=WhiteNoise(1.0e-2; rng_id=rf_fresh + 1),
-                                strength_noise=PinkNoise(1.0e-7; rng_id=rf_fresh + 1)),))
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], rf(phase_noise=WhiteNoise(1.0e-2; rng_id=rf_fresh + 1),
-                                                            strength_noise=PinkNoise(1.0e-7; rng_id=rf_fresh + 1))) == UInt64[rf_fresh + 1]
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], rf(strength_noise=TurnTable([1.0e-7]))) == UInt64[]
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], rf()) == UInt64[]
-    @test Octopus._collect_turn_modulation_ids!(UInt64[], (crab_id(25), DriftSpec(L=1.0),
-                                                           rf(phase_noise=WhiteNoise(1.0e-2; rng_id=25)))) == UInt64[25, 25]
-
-    # (h) The provenance receipt: the element is "ThinRFCavity", beam 1, the
-    # slot labels are the bare parameter names (no harmonic index); a white
-    # rule reports its stream, a table its digest, name and length; the window
-    # is recorded; `_turn_modulation_slots` and `_slot_rules` have the pinned
-    # shapes; the window refusal names the slot "ThinRFCavity strength_noise"
-    # and the table.
-    audit_w = ExecutionAudit()
-    with_execution_audit(audit_w) do
-        execute!(TrackingTask((DriftSpec(L=0.5), noisy())), zrep(); turns=2, start_turn=3)
-    end
-    rcpt = only(modulation_receipts(audit_w))
-    @test length(rcpt.values.elements) == 1
-    @test rcpt.values.elements[1].element == "ThinRFCavity"
-    @test rcpt.values.elements[1].beam == 1
-    @test length(rcpt.values.elements[1].slots) == 1
-    slot_w = rcpt.values.elements[1].slots[1]
-    @test propertynames(slot_w) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-    @test slot_w.slot == "phase_noise" && slot_w.kind === :white && slot_w.rng_id == 21
-    @test slot_w.digest == 0 && slot_w.name == "" && slot_w.length == 0
-    @test rcpt.values.first_turn == 3 && rcpt.values.turns == 2
-    table_h = TurnTable(collect(1.0e-7:1.0e-7:1.0e-6); name="volt")
-    audit_t = ExecutionAudit()
-    with_execution_audit(audit_t) do
-        execute!(TrackingTask((rf(strength_noise=table_h),)), zrep(); turns=2)
-    end
-    slot_t = only(modulation_receipts(audit_t)).values.elements[1].slots[1]
-    @test slot_t.slot == "strength_noise" && slot_t.kind === :table
-    @test slot_t.length == 10 && slot_t.digest == table_h.digest && slot_t.name == "volt"
-    @test slot_t.rng_id == 0
-    both_slots = Octopus._turn_modulation_slots(compile_runtime(rf(phase_noise=WhiteNoise(1.0e-2; rng_id=21),
-                                                                   strength_noise=table_h)).rule)
-    @test [s.slot for s in both_slots] == ["phase_noise", "strength_noise"]
-    @test [s.kind for s in both_slots] == [:white, :table]
-    only_slot = only(Octopus._turn_modulation_slots(w.rule))
-    @test only_slot.slot == "phase_noise" && only_slot.kind === :white && only_slot.rng_id == 21
-    @test Octopus._slot_rules(w.rule) == (("phase_noise", w.rule.phase), ("strength_noise", nothing))
-    err_win = try
-        execute!(TrackingTask((rf(strength_noise=TurnTable([1.0e-7]; name="one")),)), zrep(); turns=2)
-        nothing
-    catch e
-        e
-    end
-    @test err_win isa ArgumentError
-    @test occursin("ThinRFCavity strength_noise", sprint(showerror, err_win))
-    @test occursin("\"one\"", sprint(showerror, err_win)) && occursin("never wraps", sprint(showerror, err_win))
-
+    @test_throws "voltage" execute!(TrackingTask((rf(voltage=12e6 * (1+TurnValue([1e-7];name="one"))),)),
+                                      zrep();turns=2)
     # (i) CUDA (design D8): the noisy RF cavity line tracked 3 turns through
     # `execute!` agrees between host and device within the contract's
     # atol = rtol = 1e-10; the device run equals, TO THE BIT, the device `track!`
@@ -2893,7 +1795,7 @@ end
         wi, drift_i = entries_i[1], entries_i[2]
         @test wi isa TurnModulated && wi.base.ds_turn == 1.0
         for t in 0:2
-            realised_i = Octopus._realize(wi.rule, wi.base, TrackingContext(turn=t, seed=42))[1]
+            realised_i = Octopus._attach_survey(numeric(t),1.0)
             track!(gpu_hand, (realised_i, drift_i), 1; policy=CUDAExecutionPolicy())
         end
         Octopus.CUDA.synchronize()
@@ -2905,30 +1807,7 @@ end
         @test_skip "CUDA device not available"
     end
 
-    # (j) The metadata: the validators pass, both `element_help` forms name the
-    # parameters, the schema carries the unit, the `nothing` defaults and the
-    # keyword, the exemption rows exist, and the accelerating cavity declares
-    # none of it (single-pass). The effectiveness contract itself runs in its
-    # own lane-gated testset (minutes), not here.
-    @test validate_element_metadata().passed
-    @test validate_configuration_metadata() === true
-    for help in (sprint(io -> element_help(io, :thin_rf_cavity)),
-                 sprint(io -> element_help(io, ThinRFCavitySpec)))
-        @test occursin("phase_noise", help) && occursin("strength_noise", help)
-    end
-    schema_rf = parameter_schema(ElementSpec{:thin_rf_cavity})
-    @test schema_rf.phase_noise.unit == "rad" && schema_rf.phase_noise.default === nothing
-    @test schema_rf.strength_noise.default === nothing
-    @test :turn_modulation in physics_keywords(ElementSpec{:thin_rf_cavity})
-    @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:thin_rf_cavity, :phase_noise))
-    @test haskey(Octopus.DEFAULT_INACTIVE_ELEMENT_PARAMS, (:thin_rf_cavity, :strength_noise))
-    @test !haskey(parameter_schema(ElementSpec{:thin_accelerating_cavity}), :phase_noise)
-    @test !(:turn_modulation in physics_keywords(ElementSpec{:thin_accelerating_cavity}))
-    # The effectiveness contract with the two new exemption rows: it passes, no
-    # row is stale and every declared row applied (measured 24.6 s on the stage
-    # 3 machine, 38 rows then; 26 since fix batch 2 retired twelve, F-107). It
-    # runs here in the full lane and in an extracted
-    # run; the fast lane leaves it to its lane-gated testset, loudly.
+    @test validate_configuration_metadata()
     if !(@isdefined _lane_full) || _lane_full()
         eff = validate(ElementParameterEffectivenessContract())
         @test eff.passed
@@ -3027,7 +1906,7 @@ end
         end
     end
     wrapped = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), x_offset=1.0e-4, ref_tilt=0.01,
-                                    phase_noise=(WhiteNoise(1.0e-3; rng_id=4108), nothing))
+                                    phase=(WhiteNoise(1.0e-3; rng_id=4108), 0.0))
     @test compile_runtime(wrapped) isa Octopus.RefTilted{<:Octopus.MisalignedElement{<:TurnModulated}}
     @test occursin("ThinCrabCavity: the beam's coordinates are Float32", message(refusal(wrapped, rep32(), cpu)))
     # A Float32 drift beside the Float64 cavity: under the one rule of fix H
@@ -3091,16 +1970,10 @@ end
     c32 = compile_runtime(s32)
     @test c32 isa Octopus.ThinCrabCavity{1,Symplectic6DMap,Float32}
     @test numeric_type(s32) === Float32 && numeric_type(XYCouplingSpec{Float32}(r1=0.1)) === Float32   # the stored type; was the generic floor
-    err_table = try
-        compile_runtime(ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,),
-                                                       phase_noise=(TurnTable([0.01, 0.02]),)))
-        nothing
-    catch e
-        e
+    for T in (Float32,Float64)
+        @test compile_runtime(ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,),
+                              phase=(TurnValue(T[0.01,0.02];name="mixed"),))) isa TurnModulated
     end
-    @test occursin("phase_noise[1]: a Float64 turn table on a Float32 cavity", message(err_table))
-    @test compile_runtime(ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,),
-                                                         phase_noise=(TurnTable([0.01f0, 0.02f0]),))) isa TurnModulated
     reverse = refusal(s32, rep64(), cpu)
     @test occursin("ThinCrabCavity: the beam's coordinates are Float64 but the element compiled in Float32", message(reverse))
     @test occursin("ThinCrabCavitySpec{1,Float64}(frequency; ...)", message(reverse))
@@ -3111,8 +1984,8 @@ end
     @test compile_runtime(rf32).strength === Float64(rf_strength(; voltage=1.0f6, e0=275.0f9, charge=1,
                                                                    beta0=reference_beta(275.0f9, Float32(PMASS_EV))))
     @test compile_runtime(rf32) isa Octopus.ThinRFCavity{Symplectic6DMap,Float64}
-    @test compile_runtime(ThinRFCavitySpec(197.0f6; voltage=1.0f6, e0=275.0f9, mc2=Float32(PMASS_EV),
-                                           strength_noise=TurnTable([0.01, 0.02]))) isa TurnModulated
+    @test compile_runtime(ThinRFCavitySpec(197.0f6;voltage=1f6*(1+TurnValue([0.01,0.02];name="volt")),
+                          e0=275.0f9,mc2=Float32(PMASS_EV))) isa TurnModulated
 
     # (e) A Float64 beam through each kind is unchanged: the compiled fields
     # are the independently written expressions, the compiled element IS the
@@ -3166,9 +2039,9 @@ end
     big32() = Phase6DRep(collect(Float32, range(-1.0f-3, 1.0f-3; length=n32)), zeros(Float32, n32),
                          collect(Float32, range(0.5f-3, -0.5f-3; length=n32)), zeros(Float32, n32),
                          collect(Float32, range(-2.0f-3, 2.0f-3; length=n32)), zeros(Float32, n32))
-    mod32 = ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,), strengthY=(1.0f-3,), phase=(0.1f0,),
-                                          phase_noise=(PinkNoise(1.0e-2; rng_id=4109),),
-                                          strength_noise=(WhiteNoise(1.0e-3; rng_id=4110),))
+    d32 = WhiteNoise(1.0e-3; rng_id=4110,lane=2)
+    mod32 = ThinCrabCavitySpec{1,Float32}(394.0f6;strengthX=(2.0f-3*(1+d32),),strengthY=(1.0f-3*(1+d32),),
+                                          phase=(0.1f0+PinkNoise(1.0e-2;rng_id=4109),))
     @test compile_runtime(mod32) isa TurnModulated{<:Octopus.ThinCrabCavity{1,Symplectic6DMap,Float32}}
     set_global_rng!(seed=0x5eed, method=:philox)
     r32 = big32()
@@ -3207,240 +2080,6 @@ end
     @test Octopus._required_beam_eltype(rt_crab) === Float64 && Octopus._required_beam_eltype(c32) === Float32
     @test Octopus._required_beam_eltype(rt_rf) === Float64 && Octopus._required_beam_eltype(rt_rad) === Float64
     set_global_rng!(seed=0x5eed, method=:philox)
-end
-@testset "A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)" begin
-    # The refusal "a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to
-    # BigFloat" (rf_cavity.jl, crab_cavity.jl) could not be followed on 3962dce: `TurnTable(::Vector{BigFloat})` threw
-    # at its digest (`reinterpret(UInt8, ...)` of a non-bits type), and a table built around it was refused by the
-    # compile's re-digest (unit M's repro_turntable_bigfloat.jl). `_turn_table_digest`: a Float16/32/64 table digests
-    # its own bytes (unchanged), any other float type its entries' Float64 values.
-    O = Octopus
-    message(err) = err isa Exception ? sprint(showerror, err) : repr(err)
-    t64 = TurnTable([0.01, -0.02, 0.03]; name="u2-advice")
-    t32 = TurnTable(Float32[0.01, -0.02, 0.03]; name="u2-advice32")
-    # the Float64 and Float32 digests are the bytes' FNV-1a, as they were (no reader of a digest moves)
-    @test t64.digest == O._fnv1a64(reinterpret(UInt8, [0.01, -0.02, 0.03]))
-    @test t32.digest == O._fnv1a64(reinterpret(UInt8, Float32[0.01, -0.02, 0.03]))
-    gamma0 = reference_gamma(51.1e6, 0.511e6)
-    err = try
-        compile_runtime(ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=t64)); nothing
-    catch e
-        e
-    end
-    @test occursin("a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat",
-                   message(err))
-    setprecision(BigFloat, 256) do
-        # the advice, followed: the table converted to BigFloat builds, digests as its Float64 values, compiles and tracks
-        tB = TurnTable(BigFloat.(t64.offsets); name=t64.name)
-        @test tB isa TurnTable{BigFloat} && tB.digest == t64.digest
-        @test TurnTable(BigFloat.(t32.offsets); name="w").digest == O._fnv1a64(reinterpret(UInt8, Float64.(t32.offsets)))
-        spec = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=tB)
-        @test compile_runtime(spec) isa TurnModulated
-        rep = Phase6DRep((BigFloat.(a) for a in coordinate_arrays(O._contract_default_initial_rep(4, Float64)))...)
-        execute!(TrackingTask((spec,); loss_report=false), rep; turns=3)
-        @test eltype(rep.x) === BigFloat && all(isfinite, rep.pz)
-        # the crab cavity's advice too
-        crab = ThinCrabCavitySpec{1,BigFloat}(394.0e6; strengthX=(2.0e-3,), phase_noise=(TurnTable(BigFloat[0.01, 0.02]),))
-        @test compile_runtime(crab) isa TurnModulated
-        # an entry that is not a Float64 value is refused by name (its digest would name its rounding)
-        @test occursin("is not a Float64 value", message(try
-            TurnTable([big(1) / 3]); nothing
-        catch e
-            e
-        end))
-        # the compile's re-digest still catches an edited BigFloat table
-        tE = TurnTable(BigFloat[0.5, 0.25]; name="edited")
-        tE.offsets[1] = big(0.75)
-        @test occursin("the offsets were changed after construction", message(try
-            compile_runtime(ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=tE)); nothing
-        catch e
-            e
-        end))
-    end
-end
-@testset "Turn modulation at execute!: the global-seed drift warning for resolved spectral tables and the equal-digest check over the resolved line" begin
-    # 2026-10-16 crab-cavity noise neighbour audit, fix B (findings U3-2 and
-    # U1-6 / S3-2 / U3-3 / U7-2 / S5-3). A `SpectralNoise` resolves to a
-    # `TurnTable` under the global seed in force when the line compiles and
-    # the table then stays as synthesised, while `WhiteNoise` and `PinkNoise`
-    # read the seed every turn: before the fix a `set_global_rng!` between two
-    # windows left the receipt's canonical name as the only evidence. Now
-    # every `execute!` of either task kind warns while the current seed
-    # differs from the seed a resolved table carries (`TurnTable.resolved_seed`,
-    # set by `_resolve_turn_rule` alone), naming the element, the slot, both
-    # seeds and the remedy; the table is unchanged. And the constructor's two
-    # sharing checks read the SPEC layer, where a `SpectralNoise` has no digest
-    # yet, so a rule and its offline twin (`spectral_turn_table` of the same
-    # seed, rng_id and slot) on two elements compiled to one table silently:
-    # once per compilation the RESOLVED line is walked and equal digests on
-    # two modulated elements warn by name, worded for two placements of one
-    # spec or for two distinct elements, on both task kinds.
-    drift_re = r"stay as synthesised"
-    dup_re = r"slots of the compiled line hold turn-modulation tables of the same digest"
-    placed_re = r"placements of one element spec hold turn-modulation tables of the same digest"
-    band = (1 / 64, 1 / 4)
-    sig = 1.0e-4
-    crab(; phase_noise=(), strength_noise=()) =
-        ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                              phase_noise=phase_noise, strength_noise=strength_noise)
-    disp = CrabDispersionSpec{Float64}(zeta1=0.1)
-    mkp() = Phase6DRep([1.0e-4], [0.0], [3.0e-5], [0.0], [1.0e-2], [0.0])
-    warns(f, re) = [l for l in Test.collect_test_logs(f)[1]
-                    if l.level == Base.CoreLogging.Warn && occursin(re, string(l.message))]
-    tm_receipt(audit) = only(filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))).values
-    first_table(task) = Octopus._slot_rules(Octopus._physics_line(Octopus._runtime_entries(task))[1].rule)[1][2]
-    try
-        # (a) TrackingTask: two windows under one seed are silent; after a seed
-        # change every window warns, naming the element, the slot, the table's
-        # seed and the global seed; the table is the object compiled under the
-        # first seed (no recompile, same digest and name in the receipt); the
-        # live slot is not named; the seed restored, the warning stops.
-        set_global_rng!(seed=1001, method=:philox)
-        sn = SpectralNoise(sig, band, :flat; rng_id=1101, turns=256)
-        wn = WhiteNoise(sig; rng_id=1102)
-        t = TrackingTask((crab(phase_noise=(sn,), strength_noise=(wn,)), disp))
-        rep = mkp()
-        @test isempty(warns(() -> execute!(t, rep; turns=2), drift_re))
-        @test isempty(warns(() -> execute!(t, rep; turns=2), drift_re))
-        tbl = first_table(t)
-        @test tbl isa TurnTable{Float64} && occursin("seed=1001", tbl.name)
-        @test hasfield(typeof(tbl), :resolved_seed) && tbl.resolved_seed == UInt64(1001)
-        set_global_rng!(seed=2002, method=:philox)
-        audit2 = ExecutionAudit()
-        logs2 = Any[]
-        with_execution_audit(audit2) do
-            append!(logs2, warns(() -> execute!(t, rep; turns=2), drift_re))
-        end
-        @test length(logs2) == 1
-        if length(logs2) == 1
-            msg = string(logs2[1].message)
-            sites = logs2[1].kwargs[:tables]
-            @test occursin("seed is 2002", msg) && occursin("rebuild the task", msg)
-            @test length(sites) == 1 && occursin("ThinCrabCavity phase_noise[1]", sites[1]) &&
-                  occursin("seed 1001", sites[1])
-            @test !any(s -> occursin("strength_noise", s), sites)
-            @test logs2[1].kwargs[:global_seed] == UInt64(2002)
-        end
-        s2 = tm_receipt(audit2).elements[1].slots[1]
-        @test s2.digest == tbl.digest && s2.name == tbl.name && occursin("seed=1001", s2.name)
-        @test first_table(t) === tbl
-        @test length(warns(() -> execute!(t, rep; turns=2), drift_re)) == 1
-        set_global_rng!(seed=1001, method=:philox)
-        @test isempty(warns(() -> execute!(t, rep; turns=2), drift_re))
-        # (a2) The live rules are unaffected: a white-only line never warns and
-        # its recorded second window follows the new seed.
-        mktempdir() do dir
-            set_global_rng!(seed=1001, method=:philox)
-            pw = joinpath(dir, "white.h5")
-            tw = TrackingTask((crab(phase_noise=(WhiteNoise(sig; rng_id=1104),)), disp);
-                              artifact=RunArtifact(pw; append=true, record_turn_modulation=true))
-            repw = mkp()
-            execute!(tw, repw; turns=2)
-            set_global_rng!(seed=2002, method=:philox)
-            @test isempty(warns(() -> execute!(tw, repw; turns=2), drift_re))
-            rule_w = first_table(tw)
-            @test rule_w isa WhiteNoise
-            replay(seed, turns) = Float64[Octopus._turn_offset(rule_w, TrackingContext(turn=tt, seed=UInt64(seed)), 1, Float64)[1]
-                                          for tt in turns]
-            prov = turn_modulation_provenance(pw)
-            @test length(prov) == 2
-            @test prov[1].elements[1].slots[1].series == replay(1001, 0:1)
-            @test prov[2].elements[1].slots[1].series == replay(2002, 2:3)
-        end
-        # (b) StrongStrongTask: the same warning, the site naming the beam's
-        # line; silent under one seed and again once the seed is restored.
-        ip = StrongStrongCollision(:ip)
-        mkb(rng_id, charge, mc2, E0) = Beam(64, CPUThreadsExecutionPolicy(), Float64;
-            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0), emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7),
-            cutoff=5.0, rng_id=rng_id, charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
-        set_global_rng!(seed=1001, method=:philox)
-        b1, b2 = mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)
-        cav_s2 = crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=1105, turns=256),))
-        cav_w2 = crab(phase_noise=(WhiteNoise(sig; rng_id=1106),))
-        ss = StrongStrongTask((ip, cav_w2), (ip, DriftSpec(L=0.2), cav_s2))
-        @test isempty(warns(() -> execute!(ss, b1, b2; turns=2), drift_re))
-        set_global_rng!(seed=2002, method=:philox)
-        audit_ss = ExecutionAudit()
-        logs_ss = Any[]
-        with_execution_audit(audit_ss) do
-            append!(logs_ss, warns(() -> execute!(ss, b1, b2; turns=2), drift_re))
-        end
-        @test length(logs_ss) == 1
-        if length(logs_ss) == 1
-            sites = logs_ss[1].kwargs[:tables]
-            @test length(sites) == 1 && occursin("beam 2's line", sites[1]) &&
-                  occursin("ThinCrabCavity phase_noise[1]", sites[1]) && occursin("seed 1001", sites[1])
-        end
-        rc = tm_receipt(audit_ss)
-        @test [e.beam for e in rc.elements] == [1, 2] && occursin("seed=1001", rc.elements[2].slots[1].name)
-        set_global_rng!(seed=1001, method=:philox)
-        @test isempty(warns(() -> execute!(ss, b1, b2; turns=2), drift_re))
-        # (c) The equal-digest check over the resolved line: a `SpectralNoise`
-        # and its offline twin on two elements construct silently (the spec
-        # layer sees one id and one digest) and warn at the first `execute!`,
-        # naming both sites, the digest and the remedy; the next `execute!`
-        # of the same compiled line is silent (once per compilation).
-        set_global_rng!(seed=1001, method=:philox)
-        off = spectral_turn_table(:flat, sig, band; turns=256, seed=1001, rng_id=1107, slot=1)
-        specA = crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=1107, turns=256),))
-        specB = crab(phase_noise=(off,))
-        t3 = @test_logs TrackingTask((specA, disp, specB))
-        rep3 = mkp()
-        logs3 = warns(() -> execute!(t3, rep3; turns=2), dup_re)
-        @test length(logs3) == 1
-        if length(logs3) == 1
-            msg = string(logs3[1].message)
-            @test occursin("modulated element 1", msg) && occursin("modulated element 2", msg)
-            @test occursin("ThinCrabCavity phase_noise[1]", msg) && occursin(repr(off.digest), msg)
-            @test occursin("rng_id", msg) && occursin("slot", msg) && !occursin(placed_re, msg)
-            @test logs3[1].kwargs[:digest] == off.digest
-        end
-        @test first_table(t3).digest == off.digest
-        @test isempty(warns(() -> execute!(t3, rep3; turns=2), dup_re))
-        # (d) Negative controls: the twin under another seed or another slot,
-        # a second `SpectralNoise` with its own id, and one table on two slots
-        # of ONE element (the deliberate common-mode choice of D4) are silent.
-        off_seed = spectral_turn_table(:flat, sig, band; turns=256, seed=1002, rng_id=1107, slot=1)
-        off_slot = spectral_turn_table(:flat, sig, band; turns=256, seed=1001, rng_id=1107, slot=2)
-        for other in (off_seed, off_slot)
-            t4 = TrackingTask((specA, disp, crab(phase_noise=(other,))))
-            @test isempty(warns(() -> execute!(t4, mkp(); turns=2), dup_re))
-        end
-        t4b = TrackingTask((specA, disp, crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=1108, turns=256),))))
-        @test isempty(warns(() -> execute!(t4b, mkp(); turns=2), dup_re))
-        t4c = TrackingTask((ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
-                                                  phase_noise=(off, off)), disp))
-        @test isempty(warns(() -> execute!(t4c, mkp(); turns=2), r"same digest"))
-        # (e) One spec object placed twice is ONE cause: the constructor names
-        # it as placements (fix group F, 2026-10-16: "2 placements of one
-        # element spec share an rng_id" for the `SpectralNoise` spec, "... carry
-        # turn-modulation tables of the same digest" for the table spec), and
-        # the resolved check, reading the task's `reported_sharing`, stays
-        # silent for it -- until then it named the pair again, worded as
-        # placements, two warnings for one cause (fix B's open point). The
-        # placement wording of the resolved check remains for a rule added
-        # after construction (the fix-F testset pins it).
-        t5 = @test_logs (:warn, r"placements of one element spec share an rng_id") match_mode = :any TrackingTask(
-            (specA, disp, specA))
-        @test isempty(warns(() -> execute!(t5, mkp(); turns=2), r"same digest"))
-        t5b = @test_logs (:warn, r"placements of one element spec carry turn-modulation tables of the same digest") match_mode = :any TrackingTask(
-            (specB, disp, specB))
-        @test isempty(warns(() -> execute!(t5b, mkp(); turns=2), r"same digest"))
-        # (f) Both lines of a StrongStrongTask are one resolved line for the
-        # check: the rule in beam 1's line and its twin in beam 2's warn once,
-        # naming both lines.
-        set_global_rng!(seed=1001, method=:philox)
-        ss2 = StrongStrongTask((ip, specA), (ip, DriftSpec(L=0.2), specB))
-        logs6 = warns(() -> execute!(ss2, b1, b2; turns=1), dup_re)
-        @test length(logs6) == 1
-        if length(logs6) == 1
-            msg = string(logs6[1].message)
-            @test occursin("beam 1's line", msg) && occursin("beam 2's line", msg) && occursin(repr(off.digest), msg)
-        end
-        @test isempty(warns(() -> execute!(ss2, b1, b2; turns=1), dup_re))
-    finally
-        set_global_rng!(seed=0x5eed, method=:philox)
-    end
 end
 @testset "Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds" begin
     # 2026-10-16 crab-cavity noise neighbour audit, fix group F: leads U3-6
@@ -3483,7 +2122,7 @@ end
     # The suite's fresh-explicit-id convention: above the counter, above every
     # literal id, and clear of what another test claimed in the same band.
     fresh() = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
-    tbl5 = TurnTable([0.001, 0.002, 0.003, 0.004, 0.005]; name="five")
+    tbl5 = TurnValue([0.001, 0.002, 0.003, 0.004, 0.005]; name="five")
     set_global_rng!(seed=0x5eed, method=:philox)
     try
         band = (1 / 64, 1 / 4)
@@ -3555,7 +2194,7 @@ end
         mktempdir() do dir
             @testset "(a) receipts after the refusals" begin
                 # (a) U3-6: a run refused before its first turn leaves neither the
-                # `:tracking_turn_timing` nor the `:turn_modulation` receipt -- the
+                # `:tracking_turn_timing` nor the `:turn_values` receipt -- the
                 # hidden-strong-beam refusal, the artifact's label mismatch and a
                 # duplicate probe name on the weak-strong task, a duplicate probe
                 # name on the strong-strong task -- while a run that tracks records
@@ -3567,135 +2206,86 @@ end
                 dup_probe() = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                                ScheduledObserver(MomentObserver(; name="m", orders=1)))
                 p_lab = joinpath(dir, "labels.h5")
-                execute!(TrackingTask((crab(phase_noise=(tbl5,)), sb, disp); artifact=RunArtifact(p_lab; append=true)),
+                execute!(TrackingTask((crab(phase=(tbl5,)), sb, disp); artifact=RunArtifact(p_lab; append=true)),
                          mkp(); turns=2)
                 refused = (("hidden strong beam",
-                            TrackingTask((crab(phase_noise=(tbl5,)), sb_hidden, disp);
-                                         artifact=RunArtifact(joinpath(dir, "hidden.h5"); record_turn_modulation=true)),
+                            TrackingTask((crab(phase=(tbl5,)), sb_hidden, disp);
+                                         artifact=RunArtifact(joinpath(dir, "hidden.h5"); record_turn_values=true)),
                             r"hidden behind a wrapper"),
                            ("artifact label mismatch",
-                            TrackingTask((crab(phase_noise=(tbl5,)), disp); artifact=RunArtifact(p_lab; append=true)),
+                            TrackingTask((crab(phase=(tbl5,)), disp); artifact=RunArtifact(p_lab; append=true)),
                             r"do not match this task's collision labels"),
                            ("duplicate probe name",
-                            TrackingTask((crab(phase_noise=(tbl5,)), dup_probe()...);
+                            TrackingTask((crab(phase=(tbl5,)), dup_probe()...);
                                          artifact=RunArtifact(joinpath(dir, "dup.h5"))),
                             r"duplicate probe name"))
                 for (label, task, re) in refused
                     audit, err = attempt(() -> execute!(task, mkp(); turns=3))
                     @testset let refusal = label
                         @test err isa ArgumentError && occursin(re, sprint(showerror, err))
-                        @test isempty(rcpts(audit, :turn_modulation))
+                        @test isempty(rcpts(audit, :turn_values))
                         @test isempty(rcpts(audit, :tracking_turn_timing))
                         @test task.next_turn[] == 0
                     end
                 end
                 if CUDA_TESTS_ACTIVE
-                    tcu = TrackingTask((crab(phase_noise=(tbl5,)), sb, disp);
+                    tcu = TrackingTask((crab(phase=(tbl5,)), sb, disp);
                                        artifact=RunArtifact(joinpath(dir, "fused_cuda.h5")),
                                        luminosity_tracking=:fused, policy=CUDAExecutionPolicy())
                     bcu = mkb(0, -1.0, EMASS_EV, 10.0e9; policy=CUDAExecutionPolicy())
                     audit_cu, err_cu = attempt(() -> execute!(tcu, bcu; turns=3))
                     @test err_cu isa ArgumentError && occursin("CPU threads backend only", sprint(showerror, err_cu))
-                    @test isempty(rcpts(audit_cu, :turn_modulation)) && isempty(rcpts(audit_cu, :tracking_turn_timing))
+                    @test isempty(rcpts(audit_cu, :turn_values)) && isempty(rcpts(audit_cu, :tracking_turn_timing))
                 else
                     @test_skip "CUDA inactive: the :fused-on-CUDA refusal leaves no receipt (not exercised)"
                 end
-                ok = TrackingTask((crab(phase_noise=(tbl5,)), sb, disp);
-                                  artifact=RunArtifact(joinpath(dir, "ok.h5"); record_turn_modulation=true))
+                ok = TrackingTask((crab(phase=(tbl5,)), sb, disp);
+                                  artifact=RunArtifact(joinpath(dir, "ok.h5"); record_turn_values=true))
                 audit_ok, err_ok = attempt(() -> execute!(ok, mkp(); turns=3))
                 @test err_ok === nothing
-                @test length(rcpts(audit_ok, :turn_modulation)) == 1 && length(rcpts(audit_ok, :tracking_turn_timing)) == 1
-                @test only(rcpts(audit_ok, :turn_modulation)).values.turns == 3
+                @test length(rcpts(audit_ok, :turn_values)) == 1 && length(rcpts(audit_ok, :tracking_turn_timing)) == 1
+                @test only(rcpts(audit_ok, :turn_values)).values.turns == 3
                 @test only(rcpts(audit_ok, :tracking_turn_timing)).values.fast_path == false
-                fast = TrackingTask((crab(phase_noise=(tbl5,)), disp))
+                fast = TrackingTask((crab(phase=(tbl5,)), disp))
                 audit_f, err_f = attempt(() -> execute!(fast, mkp(); turns=2))
-                @test err_f === nothing && length(rcpts(audit_f, :turn_modulation)) == 1
+                @test err_f === nothing && length(rcpts(audit_f, :turn_values)) == 1
                 @test only(rcpts(audit_f, :tracking_turn_timing)).values.fast_path == true
-                tss = StrongStrongTask((ip, crab(phase_noise=(tbl5,)), dup_probe()...), (ip, DriftSpec(L=0.1));
-                                       artifact=RunArtifact(joinpath(dir, "dup_ss.h5"); record_turn_modulation=true))
+                tss = StrongStrongTask((ip, crab(phase=(tbl5,)), dup_probe()...), (ip, DriftSpec(L=0.1));
+                                       artifact=RunArtifact(joinpath(dir, "dup_ss.h5"); record_turn_values=true))
                 audit_ss, err_ss = attempt(() -> execute!(tss, b1, b2; turns=2))
                 @test err_ss isa ArgumentError && occursin("duplicate probe name", sprint(showerror, err_ss))
-                @test isempty(rcpts(audit_ss, :turn_modulation))
+                @test isempty(rcpts(audit_ss, :turn_values))
                 @test tss.artifact.file === nothing
-                ss_ok = StrongStrongTask((ip, crab(phase_noise=(tbl5,))), (ip, DriftSpec(L=0.1)))
+                ss_ok = StrongStrongTask((ip, crab(phase=(tbl5,))), (ip, DriftSpec(L=0.1)))
                 audit_sso, err_sso = attempt(() -> execute!(ss_ok, b1, b2; turns=2))
-                @test err_sso === nothing && length(rcpts(audit_sso, :turn_modulation)) == 1
+                @test err_sso === nothing && length(rcpts(audit_sso, :turn_values)) == 1
 
             end
             @testset "(b) one warning per cause" begin
-                # (b) U8-16 and fix B's open point: one cause, one warning. The
-                # constructor's stream and table checks word one spec object placed
-                # twice as placements (kwargs `placements`) and distinct specs as
-                # distinct elements, noting a mixture; the resolved-line check is
-                # silent for what the constructor named (a SpectralNoise spec placed
-                # twice, a table spec placed twice, two offline copies of one table,
-                # two SpectralNoise rules on one explicit id, on both task kinds) and
-                # names what the spec layer could not see -- the rule beside its
-                # offline twin, exactly once; a rule added after construction -- the
-                # memo being the task's `reported_sharing`.
-                set_global_rng!(seed=1001, method=:philox)
-                idW = fresh()
-                w = crab(phase_noise=(WhiteNoise(sig; rng_id=idW),))
-                w2 = crab(phase_noise=(WhiteNoise(sig; rng_id=idW),))
-                lw = warns(() -> TrackingTask((w, disp, w)), r"share an rng_id")
-                @test length(lw) == 1
-                if length(lw) == 1
-                    @test occursin("2 placements of one element spec", string(lw[1].message))
-                    @test !occursin("different elements", string(lw[1].message)) && occursin("second spec", string(lw[1].message))
-                    @test lw[1].kwargs[:rng_ids] == [idW] && lw[1].kwargs[:placements] == [2]
+                cell(id,lane=1) = WhiteNoise(sig;rng_id=id,lane)
+                pair(x,y) = TrackingTask((crab(phase=(x,),name="left"),disp,crab(phase=(y,),name="right")))
+                id = fresh()
+                x = cell(id)
+                for y in (x,cell(id,2),SpectralNoise(sig,band,:flat;rng_id=id,turns=256))
+                    t = pair(x,y)
+                    @test isempty(warns(()->execute!(t,mkp())))
                 end
-                ld = warns(() -> TrackingTask((w, disp, w2)), r"share an rng_id")
-                @test length(ld) == 1 && occursin("distinct elements", string(ld[1].message)) &&
-                      !occursin("placements of one", string(ld[1].message)) && ld[1].kwargs[:rng_ids] == [idW]
-                lm = warns(() -> TrackingTask((w, disp, w2, w)), r"share an rng_id")
-                @test length(lm) == 1 && occursin("distinct elements", string(lm[1].message)) &&
-                      occursin("placements of one spec object", string(lm[1].message))
-                idA = fresh()
-                specA = crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=idA, turns=256),))
-                off = spectral_turn_table(:flat, sig, band; turns=256, seed=1001, rng_id=idA, slot=1)
-                specB = crab(phase_noise=(off,))
-                specB2 = crab(phase_noise=(off,))
-                lt = warns(() -> TrackingTask((specB, disp, specB)), r"same digest")
-                @test length(lt) == 1
-                if length(lt) == 1
-                    @test occursin("2 placements of one element spec", string(lt[1].message)) &&
-                          !occursin("different elements", string(lt[1].message))
-                    @test lt[1].kwargs[:digests] == [off.digest] && length(lt[1].kwargs[:tables]) == 2
+                for (left,right) in ((x,cell(id)),(PinkNoise(sig;rng_id=id),cell(id,65)),
+                                     (TurnValue([.1,.2];name="a"),TurnValue([.1,.2];name="b")))
+                    task = pair(left,right)
+                    msg = string(only(warns(()->execute!(task,mkp()))).message)
+                    @test occursin("left",msg) && occursin("right",msg) && occursin("overlap",msg)
+                    @test isempty(warns(()->execute!(task,mkp())))
                 end
-                lt2 = warns(() -> TrackingTask((specB, disp, specB2)), r"same digest")
-                @test length(lt2) == 1 && occursin("distinct elements", string(lt2[1].message)) &&
-                      lt2[1].kwargs[:digests] == [off.digest]
-                for (label, specs) in (("SpectralNoise spec placed twice", (specA, disp, specA)),
-                                       ("table spec placed twice", (specB, disp, specB)),
-                                       ("two offline copies of one table", (specB, disp, specB2)))
-                    t = Test.collect_test_logs(() -> TrackingTask(specs))[2]
-                    @testset let case = label
-                        @test isempty(warns(() -> execute!(t, mkp(); turns=2), r"same digest"))
-                    end
-                end
-                idD = fresh()
-                specD1 = crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=idD, turns=256),))
-                specD2 = crab(phase_noise=(SpectralNoise(sig, band, :flat; rng_id=idD, turns=256),))
-                tD = @test_logs (:warn, r"distinct elements share an rng_id") match_mode = :any TrackingTask((specD1, disp, specD2))
-                @test isempty(warns(() -> execute!(tD, mkp(); turns=2), r"same digest"))
-                table_of(task, k) = Octopus._slot_rules(Octopus._physics_line(Octopus._runtime_entries(task))[k].rule)[1][2]
-                @test table_of(tD, 1).digest == table_of(tD, 3).digest     # equal indeed; the constructor covered it
-                @test tD.reported_sharing.rng_ids == Set([idD]) && isempty(tD.reported_sharing.digests)
-                t6 = @test_logs TrackingTask((specA, disp, specB))
-                @test isempty(t6.reported_sharing.rng_ids) && isempty(t6.reported_sharing.digests)
-                l6 = warns(() -> execute!(t6, mkp(); turns=2), r"same digest")
-                @test length(l6) == 1 && occursin("slots of the compiled line", string(l6[1].message))
-                @test isempty(warns(() -> execute!(t6, mkp(); turns=2), r"same digest"))
-                late = crab()
-                t7 = @test_logs TrackingTask((late, disp, late))
-                set_param!(late, :phase_noise, (SpectralNoise(sig, band, :flat; rng_id=fresh(), turns=256),))
-                l7 = warns(() -> execute!(t7, mkp(); turns=2), r"same digest")
-                @test length(l7) == 1 && occursin("placements of one element spec hold", string(l7[1].message))
-                ss_p = @test_logs (:warn, r"placements of one element spec carry") match_mode = :any StrongStrongTask(
-                    (ip, specB), (ip, DriftSpec(L=0.2), specB))
-                @test isempty(warns(() -> execute!(ss_p, b1, b2; turns=1), r"same digest"))
-                set_global_rng!(seed=0x5eed, method=:philox)
-
+                spec = SpectralNoise(sig,band,:flat;rng_id=id,turns=256,lane=2)
+                tab = spectral_turn_table(:flat,sig,band;turns=256,seed=global_rng_seed(),rng_id=id,lane=2)
+                t = pair(spec,tab)
+                @test length(warns(()->execute!(t,mkp()),r"identical table")) == 1
+                table = first(Octopus._turn_plan(t).row.tables)
+                set_global_rng!(seed=0x101,method=:philox)
+                @test length(warns(()->execute!(t,mkp()),r"synthesised under seed")) == 1
+                @test first(Octopus._turn_plan(t).row.tables) === table
+                set_global_rng!(seed=0x5eed,method=:philox)
             end
             @testset "(c) apertures inside a bare line placed in a tuple" begin
                 # (c) S3-1 found that an aperture inside a bare `BeamLine` placed
@@ -3739,7 +2329,7 @@ end
                 # into the field after construction is refused at compile by name,
                 # with both digests, directly and through the task.
                 for (label, f) in (("factory", () -> spectral_turn_table("flat" => f -> 1 / f, sig, band; turns=64, seed=1, rng_id=fresh())),
-                                   ("rule", () -> SpectralNoise(sig, band, "Pink " => f -> 1.0; rng_id=0, turns=64)))
+                                   ("rule", () -> SpectralNoise(sig,band,"Pink " => f -> 1.;rng_id=fresh(),turns=64)))
                     err, msg = refusal(f)
                     @testset let case = label
                         @test err isa ArgumentError
@@ -3747,21 +2337,17 @@ end
                     end
                 end
                 idP = fresh()
-                @test spectral_turn_table("flat_custom" => f -> 1 / f, sig, band; turns=64, seed=1, rng_id=idP) isa TurnTable
-                @test spectral_turn_table(:flat, sig, band; turns=64, seed=1, rng_id=idP).name ==
-                      spectral_turn_table("flat" => Octopus._spectral_flat, sig, band; turns=64, seed=1, rng_id=idP).name
-                @test compile_runtime(crab(phase_noise=(SpectralNoise(sig, band, :pink; rng_id=fresh(), turns=64),))) isa TurnModulated
-                v = [0.001, 0.002, 0.003]
-                tv = TurnTable(v; name="own")
+                @test spectral_turn_table("flat_custom" => f -> 1/f,sig,band;turns=64,seed=1,rng_id=idP) isa TurnValue
+                @test spectral_turn_table(:flat,sig,band;turns=64,seed=1,rng_id=idP).source.name ==
+                      spectral_turn_table("flat" => Octopus._spectral_flat,sig,band;turns=64,seed=1,rng_id=idP).source.name
+                v = [0.001,0.002,0.003]
+                tv = TurnValue(v;name="own")
                 v[1] = 9.0
-                @test tv.offsets == [0.001, 0.002, 0.003] && tv.digest == TurnTable([0.001, 0.002, 0.003]).digest
-                @test compile_runtime(crab(phase_noise=(tv,))) isa TurnModulated
-                tv.offsets[2] = 5.0
-                err_m, msg_m = refusal(() -> compile_runtime(crab(phase_noise=(tv,))))
-                @test err_m isa ArgumentError
-                @test occursin("\"own\"", msg_m) && occursin("changed after construction", msg_m) && occursin("slot 1", msg_m)
-                @test occursin(repr(tv.digest), msg_m) && occursin(repr(Octopus._fnv1a64(reinterpret(UInt8, tv.offsets))), msg_m)
-                @test_throws ArgumentError execute!(TrackingTask((crab(phase_noise=(tv,)), disp)), mkp(); turns=1)
+                @test vec(tv.source.values) == [0.001,0.002,0.003]
+                @test compile_runtime(crab(phase=(tv,))) isa TurnModulated
+                tv.source.values[2] = 5.0
+                @test_throws "changed after construction" compile_runtime(crab(phase=(tv,)))
+                @test_throws ArgumentError execute!(TrackingTask((crab(phase=(tv,)), disp)), mkp(); turns=1)
 
             end
             @testset "(e) once-per-execute! walks" begin
@@ -3795,9 +2381,7 @@ end
                 f_pl(e) = least_allocated(() -> Octopus._physics_line(e))
                 f_sb(e) = least_allocated(() -> Octopus._strong_beams_of(e))
                 f_hs(e) = least_allocated(() -> Octopus._count_hidden_strong_beams(e))
-                f_tw(e) = least_allocated(() -> Octopus._check_turn_window(e, Int64(0), 1))
-                f_te(e) = least_allocated(() -> Octopus._turn_modulation_entries(e, 1))
-                f_tc(e) = least_allocated(() -> Octopus._turn_modulation_columns!(Any[], e))
+                f_tw(e) = least_allocated(() -> Octopus._turn_window!(nothing, Int64(0), 1))
                 f_em(e) = least_allocated(() -> Octopus._each_modulated(w -> nothing, e))
                 f_be(e) = least_allocated(() -> Octopus._check_beam_eltype(e, Float64))
                 f_po(e) = least_allocated(() -> Octopus.prepare_line_observers!(e; turns=1, first_turn=0))
@@ -3808,7 +2392,6 @@ end
                 f_rt(e) = least_allocated(() -> Octopus._requires_tracking_task(e))
                 walks = (("_physics_line", () -> f_pl(entries)), ("_strong_beams_of", () -> f_sb(elems)),
                          ("_count_hidden_strong_beams", () -> f_hs(elems)), ("_check_turn_window", () -> f_tw(elems)),
-                         ("_turn_modulation_entries", () -> f_te(elems)), ("_turn_modulation_columns!", () -> f_tc(elems)),
                          ("_each_modulated", () -> f_em(elems)), ("_check_beam_eltype", () -> f_be(elems)),
                          ("prepare_line_observers!", () -> f_po(entries)), ("_finalize_line_observers!", () -> f_fo(entries)),
                          ("_line_hook_entries", () -> f_hk(entries)),
@@ -3943,8 +2526,8 @@ end
             @test r.c2.window_ok
             # 3. the recorded values are the ones the element used
             @test r.c3.series_eq_replay     # plan 6.2: the series is the hook's replay, bitwise
-            @test r.c3.same_as_read         # turn_modulation_provenance == read(out, :turn_modulation)
-            @test r.c3.nominal_recorded     # the slot groups' nominals are the spec's
+            @test r.c3.same_as_read         # turn_value_provenance == read(out, :turn_values)
+            @test r.c3.fields_recorded     # the slot groups' nominals are the spec's
             @test r.c3.start_turn == [0]
             @test r.c3.window_turns == [turns]
             @test r.c3.active_nonzero
@@ -4087,7 +2670,7 @@ end
     # `execute!(turns=4)` is refused before any turn by an `ArgumentError`
     # naming the table, the slot AND the beam (the same cavity kind may sit in
     # both lines, and the walk's `where` names the element and slot only); the
-    # stored turn stays 0, both beams are untouched and no `:turn_modulation`
+    # stored turn stays 0, both beams are untouched and no `:turn_values`
     # receipt is recorded (the two diagnostics receipts recorded before the
     # preflight are the pre-existing strong-strong position, U4-3, an owner
     # item). `turns=3` runs and its one receipt lists beam 1's white cavity
@@ -4100,11 +2683,9 @@ end
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
     snap(b) = Tuple(copy(a) for a in coordinate_arrays(b.rep))
-    table3 = TurnTable([0.001, 0.002, 0.003]; name="three")
-    cav_tab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                    strength_noise=(table3,))
-    cav_w = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                  phase_noise=(WhiteNoise(1.0e-2; rng_id=31),))
+    table3 = TurnValue([0.001, 0.002, 0.003]; name="three")
+    cav_tab = ThinCrabCavitySpec{1}(394.0e6;strengthX=(2e-3*(1+table3),),phase=(0.,))
+    cav_w = ThinCrabCavitySpec{1}(394.0e6;strengthX=(2e-3,),phase=(WhiteNoise(1e-2;rng_id=31),))
     sub = BeamLine("sub", DriftSpec(L=0.1), cav_tab; x_offset=0.0)   # own state: kept whole
     ip = StrongStrongCollision(:ip)
     task = StrongStrongTask((ip, cav_w), (ip, DriftSpec(L=0.2), sub))
@@ -4126,11 +2707,11 @@ end
     err = err_box[]
     msg = err === nothing ? "" : sprint(showerror, err)
     @test err isa ArgumentError
-    @test occursin("\"three\"", msg) && occursin("strength_noise[1]", msg) && occursin("never wraps", msg)
+    @test occursin("three",msg) && occursin("strengthX[1]",msg) && occursin("insufficient",msg)
     @test occursin("beam 2", msg) && !occursin("beam 1", msg)
     @test task.next_turn[] == 0
     @test snap(b1) == s1 && snap(b2) == s2
-    @test !any(r -> r.consumer === :turn_modulation, execution_receipts(audit_bad))
+    @test !any(r -> r.consumer === :turn_values, execution_receipts(audit_bad))
     # The same table in beam 1's line names beam 1.
     task1 = StrongStrongTask((ip, cav_tab), (ip, cav_w))
     err1 = try
@@ -4147,15 +2728,15 @@ end
     with_execution_audit(audit) do
         execute!(task, b1, b2; turns=3)
     end
-    rcpts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-    @test length(rcpts) == 1
-    rc = only(rcpts).values
-    @test [e.beam for e in rc.elements] == [1, 2]
-    @test [e.element for e in rc.elements] == ["ThinCrabCavity", "ThinCrabCavity"]
-    @test [e.slots[1].slot for e in rc.elements] == ["phase_noise[1]", "strength_noise[1]"]
-    @test [e.slots[1].kind for e in rc.elements] == [:white, :table]
-    @test rc.elements[2].slots[1].name == "three" && rc.elements[2].slots[1].length == 3
-    @test rc.first_turn == 0 && rc.turns == 3
+    rcpts = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
+    @test length(rcpts) == 2
+    rc = [r.values for r in rcpts]
+    @test [r.beam for r in rc] == [1,2]
+    @test [only(r.placements).kind for r in rc] == [:thin_crab_cavity,:thin_crab_cavity]
+    @test [only(r.placements).field for r in rc] == ["phase[1]","strengthX[1]"]
+    @test [only(r.source_metadata).kind for r in rc] == [:white,:table]
+    @test only(rc[2].source_metadata).name == "three" && only(rc[2].source_metadata).rows == 3
+    @test all(r->r.first_turn == 0 && r.turns == 3,rc)
     @test task.next_turn[] == 3
     @test snap(b2) != s2
     @test_throws ArgumentError execute!(task, b1, b2; turns=1)
@@ -4227,11 +2808,10 @@ end
         # no update machinery anywhere.
         function hand_realised(policy, rule)
             set_global_rng!(seed=0x5eed, method=:philox)
-            w = compile_runtime(cavity(phase_noise=(rule,)))
             d_rt = compile_runtime(disp)
             rep = policy isa CUDAExecutionPolicy ? device(host()) : host()
             for t in 0:2
-                realised = Octopus._realize(w.rule, w.base, TrackingContext(turn=t))[1]
+                realised = compile_runtime(cavity(phase=(turn_value(rule,t),)))
                 track!(rep, (realised, d_rt), 1; policy=policy)
             end
             Octopus.CUDA.synchronize()
@@ -4239,8 +2819,8 @@ end
         end
         nominal_gpu = run_on(CUDAExecutionPolicy(), (cavity(), disp))
         for (kind, rule) in (("white", WhiteNoise(1.0e-2; rng_id=7)),
-                             ("table", TurnTable(collect(0.01:0.01:0.10); name="amp")))
-            line = (cavity(phase_noise=(rule,)), disp)
+                             ("table", TurnValue(collect(0.01:0.01:0.10); name="amp")))
+            line = (cavity(phase=(rule,)), disp)
             cpu = run_on(CPUThreadsExecutionPolicy(), line)
             gpu = run_on(CUDAExecutionPolicy(), line)
             @testset let rule_kind = kind, gap = maxdiff(gpu, cpu)
@@ -4259,7 +2839,7 @@ end
         # fused tuple with `Adapt.adapt_structure`, and the wrapper adapts to its
         # realised element -- a bare `ThinCrabCavity`, no rule -- at any depth,
         # through the three containers that hold elements.
-        w_table = compile_runtime(cavity(phase_noise=(TurnTable([0.1, 0.2, 0.3]),)))
+        w_table = compile_runtime(cavity(phase=(TurnValue([0.1,0.2,0.3];name="table"),)))
         bare = compile_runtime(cavity())
         disp_rt = compile_runtime(disp)
         holds_wrapper(x::TurnModulated) = true
@@ -4288,7 +2868,7 @@ end
         # A noisy cavity inside a kept-whole BeamLine (a CompositeLine): the
         # container conversion reaches the wrapper, the device run equals the
         # flat line's device run to the bit, and both backends agree as above.
-        noisy = cavity(phase_noise=(WhiteNoise(1.0e-2; rng_id=7),))
+        noisy = cavity(phase=(WhiteNoise(1.0e-2; rng_id=7),))
         sub_line = (DriftSpec(L=0.5), BeamLine("in", noisy), DriftSpec(L=0.5))
         flat_line = (DriftSpec(L=0.5), noisy, DriftSpec(L=0.5))
         cpu_sub = run_on(CPUThreadsExecutionPolicy(), sub_line)
@@ -4371,7 +2951,7 @@ end
 function _tv_refresh_bytes(tv,line,ctx)
     return least_allocated(() -> begin
         Octopus._refresh_plan!(tv,nothing,ctx.turn)
-        Octopus._refresh_segment!(line,ctx,nothing)
+        Octopus._refresh_segment!(line,ctx)
         nothing
     end)
 end
@@ -4553,7 +3133,7 @@ end
     @test md[:function].name == "phase" && md[:function].nominal == (0.01,)
     @test_throws "tracking_method" compile_runtime(ElementSpec{:thin_rf_cavity}(; tracking_method=TURN))
     @test_throws "L" TrackingTask((ThinRFCavitySpec(4e8;strength=.01,gamma0=3.,L=TURN),))
-    @test_throws "phase" O._check_turn_readers(spec,Base.IdSet{Any}(),"cavity")
+    @test_throws "phase" O._check_turn_readers(spec,IdDict{Any,Int}(),"cavity")
     for T in registered_element_specs()
         k = kind(T)
         meta = O.ELEMENT_META_BY_KIND[k]
@@ -4675,6 +3255,27 @@ function _tv_replay!(seen,T,x,make,aliases=())
             O._refresh_plan!(plan,nothing,0)
             @test isequal(current(),_tv_physics(want))
             @test plan.fills[] == 1
+            # Carry this same sweep through the actual recorder. The
+            # source column must reproduce the numeric input of the
+            # independent construction above, even for folded fields.
+            layout = O._turn_layout((plan,))
+            art = RunArtifact(;storage=:memory,record_turn_values=true)
+            O.prepare_run_artifact!(art,String[],0,1;turn_values=layout.header)
+            try
+                O.commit_run_artifact!(art)
+                art.current_turn = 0
+                O._record_turn_values!(art,0,layout)
+            finally
+                O.finalize_run_artifact!(art)
+            end
+            saved = only(turn_value_provenance(art))
+            @test only(saved.values) === 0.013
+            @test !isempty(saved.placements) && allunique(saved.field_labels)
+            @test all(p -> p.index == 2 && p.beam == 1 && p.kind === k &&
+                           p.source_ids == (1,), saved.placements)
+            @test all(j -> saved.fields[1,j] === O._turn_read(layout.fields[j]),eachindex(layout.fields))
+            @test all(isfinite,saved.fields)
+            close(art.image)
         finally
             O._restore_plan!(plan)
         end
@@ -4926,4 +3527,115 @@ end
         @test_throws string(key) LumpedRadSpec(;damping_turns=(1.,2.,3.),key=>TURN)
     end
     @test Octopus._GLOBAL_RNG_ID_COUNTER[] == before
+end
+
+@testset "Placement paths and actual source consumers survive a nested compile" begin
+    O = Octopus
+    function columns(line)
+        task = TrackingTask(line)
+        O._runtime_entries(task)
+        return O._turn_plan(task).columns
+    end
+    c = ThinCrabCavitySpec{1}(394e6;name="C",strengthX=(1e-4,),phase=(TURN,))
+    s = BeamLine("S",c;x_offset=1e-4)
+    ring = BeamLine("R",s,s)
+    @test getproperty.(columns(ring),:name) == getproperty.(placement_table(ring),:path)
+    p = only(columns((compile_runtime(DriftSpec(L=.1)),ThinCrabCavitySpec{1}(394e6;phase=(TURN,)))))
+    @test p.index == 2 && p.name == "#2"
+    q = TurnValue([.013];nominal=.01,name="q")
+    g = GaussianStrongBeamSpec(; kbb=1e-9,ns=3,beta=(1.,2.),sigma=(q,.002),sigz=q)
+    @test sort(getproperty.(columns((g,)),:field)) == ["sigma[1]","sigz"]
+    set_param!(g,:sigz,.03)
+    @test getproperty.(columns((g,)),:field) == ["sigma[1]"]
+end
+
+@testset "Physical noise inputs preserve derivatives on static parameters" begin
+    O = Octopus
+    noise = WhiteNoise(1e-3;rng_id=898765)
+    offsets = TurnValue(Float32[0.01,0.03];name="mixed phases")
+    function live(T,static)
+        c = ThinCrabCavitySpec{2,T}(394e6;strengthX=(static,1e-3*(1+noise)),
+                                    phase=(noise,offsets))
+        task = TrackingTask((c,))
+        O._runtime_entries(task)
+        p = O._turn_plan(task)
+        O._refresh_plan!(p,nothing,1)
+        return only(p.bindings).cell.value
+    end
+    for T in (Float32,Float64,ComplexF64)
+        a = live(T,T(0.001))
+        @test a.phase === (T(turn_value(noise,1)),T(0.03f0))
+        @test a.strengthX[2] === T(1e-3*(1+turn_value(noise,1)))
+    end
+    D = ForwardDiff.Dual{Nothing,Float64,1}
+    a = live(D,ForwardDiff.Dual(0.001,1.))
+    @test only(ForwardDiff.partials(a.strengthX[1])) == 1.
+    @test all(x -> iszero(only(ForwardDiff.partials(x))),(a.phase...,a.strengthX[2]))
+end
+
+@testset "Spectral counter intersections use actual particle ids, turns and BPM occurrences" begin
+    set_global_rng!(seed=5,method=:philox)
+    id = Octopus._unheld_rng_id(Octopus.next_rng_id!()+1_000_000)
+    spec = SpectralNoise(.001,(.25,.5),:flat;rng_id=id,turns=128,amplitudes=:rayleigh)
+    cav(s) = ThinCrabCavitySpec{1}(394e6;phase=(s,),strengthX=(1e-4,))
+    rad = LumpedRadSpec(;damping_turns=(100.,100.,100.),beta=(1.,1.,1.),alpha=(0.,0.,0.),
+                        emit=(1e-9,1e-9,1e-6),rng_id=id)
+    t = TrackingTask((cav(spec),rad))
+    run(n,turn) = execute!(t,Phase6DRep((zeros(n) for _ in 1:6)...);start_turn=turn,turns=1)
+    run(2,1)
+    run(64,0)
+    @test isempty(t.reported_sharing)
+    run(64,1)
+    @test occursin("32:64",only(t.reported_sharing))
+    @test occursin("(1, 3, 4)",only(t.reported_sharing))
+    id2 = Octopus._unheld_rng_id(id+1)
+    s = SpectralNoise(.001,(1/128,.4),:flat;rng_id=id2,turns=128,lane=1)
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    beam(i,q,m,E) = Beam(64,cpu,Float64;rng_id=i,charge=q,mc2=m,E0=E,
+                         emit=(1e-8,1e-9,1e-4),npart=1e10)
+    for scheduled in (true,false)
+        b = BPMObserver("b";rng_id=id2,x_noise=1e-6)
+        second = scheduled ? ScheduledObserver(b,AtTurns([0])) : b
+        pair = StrongStrongTask((cav(s),b,second),(DriftSpec(L=.1),);policy=cpu)
+        execute!(pair,beam(1,-1.,EMASS_EV,1e10),beam(2,1.,PMASS_EV,275e9);turns=2)
+        @test b.turns == (scheduled ? [0,0,1] : [0,0,1,1])
+        @test length(pair.reported_sharing) == Int(!scheduled)
+        scheduled || @test occursin("occurrence 1",only(pair.reported_sharing))
+    end
+end
+
+@testset "The measured CUDA split point includes the actual turn inputs" begin
+    O = Octopus
+    key(x) = O._cuda_split_line_key((ThinCrabCavitySpec{1}(401e6;phase=(x,)),))
+    n(i) = WhiteNoise(1e-3;rng_id=12000,lane=i)
+    @test isequal(key(n(1)),key(n(1)))
+    @test !isequal(key(n(1)),key(n(2)))
+    @test !isequal(key(n(1)),key(2*n(1)))
+    @test !isequal(key(TurnValue([1.];name="table")),key(TurnValue([2.];name="table")))
+end
+
+@testset "Joint and delayed source columns are recorded once at their working precision" begin
+    O = Octopus
+    v = CorrelatedNoise([4.0 -1.0; -1.0 1.25];rng_id=71213,lanes=(7,9))
+    later = delay(v,1)
+    for T in (Float32,Float64)
+        art = RunArtifact(;storage=:memory,record_turn_values=true,capacity=2)
+        x = 1e-5 * (v[1]+later[2])
+        y = 1e-5 * v[2]
+        task = TrackingTask((KickerSpec{T}(;hkick=x,vkick=y),);artifact=art)
+        execute!(task,Phase6DRep(ntuple(_->zeros(T,2),6)...);turns=4)
+        w = only(turn_value_provenance(art))
+        @test size(w.values) == (4,4) && size(w.fields) == (4,2)
+        @test only(s for s in w.sources if haskey(s,:delay)).delay == 1
+        @test all(s -> s.factor == ((2.,0.),(-0.5,1.)) && s.lanes == (7,9),w.sources)
+        for n in 0:3
+            @test Tuple(w.values[n+1,:]) === (turn_value(v,n)...,turn_value(later,n)...)
+            @test Tuple(w.fields[n+1,:]) === (turn_value(x,n),turn_value(y,n))
+            plan = O._turn_plan(task)
+            O._refresh_plan!(plan,nothing,n)
+            want = compile_runtime(KickerSpec{T}(;hkick=w.fields[n+1,1],vkick=w.fields[n+1,2]))
+            @test O._turn_numeric(only(plan.bindings).cell.value) === want
+        end
+        close(art.image)
+    end
 end

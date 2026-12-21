@@ -61,7 +61,7 @@ again; an unknown name is refused listing the keys, as `machine[name]` does.
 ```julia
 dba_trim = with_overrides(lattice, sel"DBA_RING/QF[2]" => (kn = (0.0, 1.52),))
 scan     = [with_overrides(lattice, QuadrupoleSpec => (nst = n,); name = "DBA_nst\$n") for n in (2, 4, 8)]
-eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; rng_id = 11), nothing, nothing),))
+eic_var  = with_overrides(eic, :ESR, :crab => (phase = (WhiteNoise(1e-5; rng_id = 11), 0.0, 0.0),))
 ```
 """
 function with_overrides(lattice::Lattice, pairs::Pair...; name::AbstractString=_lattice_name(lattice))

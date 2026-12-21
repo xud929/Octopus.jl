@@ -1,0 +1,36 @@
+Precompiling packages...
+  33238.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+ERROR: LoadError: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /tmp/octopus-tv2-record/result/f61.jl:2
+ArgumentError: ArgumentError: invalid base 10 digit 'f' in "foreign"
+F-61: Test Failed at /tmp/octopus-tv2-record/result/f61.jl:11
+  Expression: occursin("/turn_modulation/foreign", sprint(showerror, err))
+   Evaluated: occursin("/turn_modulation/foreign", "ArgumentError: invalid base 10 digit 'f' in \"foreign\"")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /tmp/octopus-tv2-record/result/f61.jl:11 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] (::var"#5#6")(dir::String)
+   @ Main /tmp/octopus-tv2-record/result/f61.jl:8
+ArgumentError: ArgumentError: invalid base 10 digit 'f' in "foreign"
+F-61: Test Failed at /tmp/octopus-tv2-record/result/f61.jl:11
+  Expression: occursin("/turn_modulation/foreign", sprint(showerror, err))
+   Evaluated: occursin("/turn_modulation/foreign", "ArgumentError: invalid base 10 digit 'f' in \"foreign\"")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /tmp/octopus-tv2-record/result/f61.jl:11 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] (::var"#5#6")(dir::String)
+   @ Main /tmp/octopus-tv2-record/result/f61.jl:8
+Test Summary: | Fail  Total  Time
+F-61          |    2      2  1.3s
+RNG of the outermost testset: Random.Xoshiro(0xac264b5902062ff5, 0xc4c9c22bc1d34332, 0x05edde2ca70242af, 0xbc082e72508214f6, 0x3c622ddbbe19d9b0)

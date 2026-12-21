@@ -86,6 +86,7 @@ _DATAFLOW = ("set by message arrival timing in the dataflow schedule "
              "(src/tasks/strongstrong/pic_cpu_sliced.jl); the batched schedule "
              "the fixtures run records a constant 0")
 VOLATILE_RECEIPT_FIELDS = {
+    ("turn_values", "row_and_realiser_ns_per_turn"): ("drop", "host refresh clock, measured per execution"),
     ("run_artifact_output", "artifact"): ("basename", _OUT_DIRECTORY),
     ("tracking_output", "artifact"): ("basename", _OUT_DIRECTORY),
     ("strong_strong_output", "artifact"): ("basename", _OUT_DIRECTORY),

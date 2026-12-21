@@ -11,33 +11,9 @@ luminosity(elem, ctx::TrackingContext, rep) = 0.0
 luminosity(elem::Union{ThinStrongBeam,GaussianStrongBeam}, ctx::TrackingContext, rep) =
     elem.last_luminosity
 
-"""
-    ReportedSharing(rng_ids::Set{UInt64}, digests::Set{UInt64})
-
-What a task's constructor named in its two sharing warnings over the SPEC
-layer -- the stream ids of `_warn_duplicate_turn_modulation_streams` and the
-table digests of `_warn_duplicate_turn_tables` -- kept on the task
-(`TrackingTask.reported_sharing`, `StrongStrongTask.reported_sharing`) and
-read by the equal-digest check over the RESOLVED line
-(`_warn_resolved_duplicate_tables`, once per compilation), which skips a
-digest group whose every site the constructor already covered: a table slot
-whose spec-level rule is the table with that digest when the digest was
-named, or a stochastic rule (`SpectralNoise`) whose `rng_id` was named. One
-cause, one warning: one spec placed twice, two offline copies of one table,
-and two `SpectralNoise` rules sharing an explicit id on two elements were
-warned about at construction and again at the compile-cache fill (2026-10-16
-neighbour audit, U8-16, and fix B's open point). Values rather than spec
-identities, because an overridden placement compiles a fresh merged spec at
-every walk, so an identity recorded at construction would not be found at the
-compile; and what the constructor did NOT see -- a rule added by a
-post-construction `set_param!`, a `SpectralNoise` beside its offline twin --
-is not in the memo and still warns.
-"""
-struct ReportedSharing
-    rng_ids::Set{UInt64}
-    digests::Set{UInt64}
-end
-ReportedSharing() = ReportedSharing(Set{UInt64}(), Set{UInt64}())
+# Warnings are derived from the resolved row. The two beam plans are
+# admitted together so an overlap spanning the collision is visible.
+const ReportedSharing = Set{String}
 
 # Mutable storage has a stable object identity and can be held weakly.
 # Immutable array wrappers (notably SubArray) may be boxed afresh when passed
@@ -397,7 +373,7 @@ function TrackingTask(elements;
         "set_global_rng!(seed=$(_retired_seed_value(seed))) before constructing the task"))
     _warn_duplicate_radiation_streams(element_tuple)
     _warn_duplicate_particle_tune_streams(element_tuple)
-    reported_sharing = _warn_duplicate_turn_modulation_streams(element_tuple)
+    reported_sharing = ReportedSharing()
     action_tuple, observer_tuple = classify_task_hooks(hooks)
     art = artifact === nothing ? nothing :
           artifact isa RunArtifact ? artifact : RunArtifact(String(artifact))
@@ -504,7 +480,7 @@ tracking_task_option_schema() = (
         "The :tracking_output receipt carries the path and the channel labels the " *
         "artifact opened with, as applied (a continued file written with the positional " *
         "labels keeps them); the artifact's own options (append, capacity, " *
-        "record_turn_modulation) are carried as resolved by the :run_artifact_output " *
+        "record_turn_values) are carried as resolved by the :run_artifact_output " *
         "receipt its prepare records.";
         category=:output, consumer=:tracking_output),
     loss_report=ConfigurationOptionMeta(Bool, true,
@@ -601,7 +577,7 @@ observer placed in a line, which compile routes elsewhere). Every spec-level
 walk over a line's placements reads THIS, never `getfield(entry, :spec)`: the
 four `LineEntry` collectors (`_collect_radiation_ids!`,
 `_collect_aperture_specs!`, `_collect_declared!` here,
-`_collect_turn_modulation_ids!` in src/elements/turn_modulated.jl) read
+the turn plan) read
 the raw spec, so a rule, a radiation stream or an aperture given only through
 a placement override was invisible to every pre-tracking walk while the
 compiled line carried it -- measured as two
@@ -655,270 +631,6 @@ _collect_radiation_ids!(ids, element::ElementSpec{:lumped_radiation}) =
     (push!(ids, UInt64(getparam(element, :rng_id, 0))); ids)
 _collect_radiation_ids!(ids, element) = ids
 
-"""
-    _warn_duplicate_turn_modulation_streams(elements::Tuple) -> ReportedSharing
-
-The turn-modulation sibling of `_warn_duplicate_radiation_streams`: two ELEMENTS
-whose stochastic rules (`WhiteNoise`, `PinkNoise`, `SpectralNoise`) share an
-`rng_id` draw identical per-turn offsets (the counter RNG keys on
-`(seed, turn, rng_id, slot)` and the slot numbering is per element), so their
-noise is fully correlated. Each element contributes each of its distinct ids
-ONCE (`_collect_turn_modulation_streams!`, src/elements/turn_modulated.jl), so
-one id shared by the entries of a single cavity -- independent by slot -- does
-not warn, while the same id on two cavities does. Two causes, one warning
-each (2026-10-16 neighbour audit, U8-16): one spec OBJECT placed more than
-once, whose rules hold one stream at every placement (the natural way is a
-repeated `BeamLine` cell), worded as placements with the remedy "a second
-spec"; and distinct specs sharing an id, worded as distinct elements with the
-remedy "their own rng_id" (and a note when some of them are placements of one
-spec). The message said "on different elements" for both until then. Runs
-`_warn_duplicate_turn_tables`, the table analogue, first, so every constructor
-that checks streams checks tables through the one call it already makes
-(`TrackingTask` here; `StrongStrongTask` over both lines in
-src/tasks/strongstrong/interface.jl), and returns what both named as a
-`ReportedSharing` for the task to keep.
-"""
-function _warn_duplicate_turn_modulation_streams(elements::Tuple)
-    digests = _warn_duplicate_turn_tables(elements)
-    streams = _collect_turn_modulation_streams!(Any[], elements)
-    ids = UInt64[s.rng_id for s in streams]
-    dup = UInt64[id for id in unique(ids) if count(==(id), ids) > 1]
-    isempty(dup) && return ReportedSharing(Set{UInt64}(), digests)
-    placed, placements, distinct, mixed = _partition_shared(dup, id -> Any[s.spec for s in streams if s.rng_id == id])
-    if !isempty(placed)
-        @warn "$(_placement_phrase(placements)) share an rng_id through its turn-modulation " *
-              "rules: a spec's rules draw from one stream wherever the spec is placed, so slots " *
-              "of the same index apply identical per-turn offsets at every placement (fully " *
-              "correlated noise; different slot indices stay independent). Place a second spec " *
-              "with its own rng_id instead of the same object twice." rng_ids = placed placements = placements
-    end
-    if !isempty(distinct)
-        @warn "multiple turn-modulation rules on distinct elements share an rng_id: slots of " *
-              "the same index draw identical values on every element holding it (fully " *
-              "correlated noise; different slot indices, and spectral tables of different " *
-              "lengths, stay independent). Give each element's rules their own rng_id." *
-              (mixed ? " Some of these elements are placements of one spec object." : "") rng_ids = distinct
-    end
-    return ReportedSharing(Set(dup), digests)
-end
-
-# Split the duplicated keys (ids or digests) by cause: `placed` holds the keys
-# whose owners (`owners_of(key)`, the spec objects holding the key, one per
-# placement visited) are ONE object, with the placement count per key;
-# `distinct` the keys held by two or more distinct specs; `mixed` whether any
-# of the latter also has one spec placed twice among its owners.
-function _partition_shared(dup::Vector{UInt64}, owners_of)
-    placed, placements, distinct = UInt64[], Int[], UInt64[]
-    mixed = false
-    for key in dup
-        owners = owners_of(key)
-        if all(o -> o === owners[1], owners)
-            push!(placed, key)
-            push!(placements, length(owners))
-        else
-            push!(distinct, key)
-            length(unique(objectid, owners)) < length(owners) && (mixed = true)
-        end
-    end
-    return placed, placements, distinct, mixed
-end
-_placement_phrase(placements::Vector{Int}) =
-    length(unique(placements)) == 1 ? "$(placements[1]) placements of one element spec" :
-    "the placements of one element spec ($(join(placements, ", ")) placements per shared key)"
-
-"""
-    _warn_duplicate_turn_tables(elements::Tuple)
-
-The table analogue of `_warn_duplicate_turn_modulation_streams`, run from it
-(design `docs/design/spectral_turn_table.md`, D4; owner's go-ahead
-2026-10-15): two ELEMENTS whose `TurnTable`s carry equal digests apply
-identical per-turn offsets, so their noise is fully correlated -- the shape
-`spectral_turn_table` produces when two slots are built with the same
-`(seed, rng_id)`, and what two copies of one measured record produce. Each
-element contributes each of its distinct digests ONCE (`_collect_turn_tables!`,
-src/elements/turn_modulated.jl), so one table on two slots of a single
-element -- a deliberate common-mode choice -- does not warn, while equal
-digests on two elements do; distinct digests are silent. The message names
-the digests and, for each table carrying one, the element kind, the slot
-number and the table's name; as for the streams, one spec object placed more
-than once is worded as placements and distinct specs as distinct elements,
-one warning per cause (U8-16). A `SpectralNoise` has no digest before it
-resolves, so this check cannot see a rule beside its offline twin; the
-resolved-line check `_warn_resolved_duplicate_tables` below repeats the
-comparison on the compiled line once per compilation (2026-10-16), skipping
-what was named here. Returns the set of digests named.
-"""
-function _warn_duplicate_turn_tables(elements::Tuple)
-    tables = _collect_turn_tables!(NamedTuple[], elements)
-    digests = UInt64[t.digest for t in tables]
-    dup = UInt64[d for d in unique(digests) if count(==(d), digests) > 1]
-    isempty(dup) && return Set{UInt64}()
-    site(t) = "$(t.element) slot $(t.slot): $(repr(t.name)) digest $(repr(t.digest))"
-    placed, placements, distinct, mixed = _partition_shared(dup, d -> Any[t.spec for t in tables if t.digest == d])
-    if !isempty(placed)
-        @warn "$(_placement_phrase(placements)) carry turn-modulation tables of the same digest " *
-              "at every placement: the placements apply identical per-turn offsets (fully " *
-              "correlated noise). Place a second spec holding its own table instead of the " *
-              "same object twice." digests = placed tables = [site(t) for t in tables if t.digest in placed]
-    end
-    if !isempty(distinct)
-        @warn "multiple turn-modulation tables on distinct elements carry the same digest: " *
-              "their per-turn offsets are identical (fully correlated noise). Build each " *
-              "element's table with its own seed or rng_id, or hand each its own record." *
-              (mixed ? " Some of these elements are placements of one spec object." : "") digests = distinct tables = [site(t) for t in tables if t.digest in distinct]
-    end
-    return Set(dup)
-end
-
-"""
-    _warn_resolved_seed_drift(lines)
-
-The `execute!`-time companion of the two constructor checks above, run on
-EVERY `execute!` of both task kinds after the line compiled and its window
-was checked: `lines` is a tuple of `(elems, beam)` pairs, a compiled physics
-line with `nothing` (a `TrackingTask`) or its beam number (the two lines of
-a `StrongStrongTask`). A `SpectralNoise` resolves to a `TurnTable` under the
-global seed in force when the line compiles and the table then stays as
-synthesised, while `WhiteNoise` and `PinkNoise` read the seed every turn
-(`?SpectralNoise`); before this warning a `set_global_rng!` between two
-windows left the receipt's canonical name (`seed=<s>`) as the only evidence
-(2026-10-16 neighbour audit, U3-2). One `@warn` per `execute!` while the
-current `global_rng_seed()` differs from the seed any resolved table carries
-(`TurnTable.resolved_seed`, collected by `_resolved_seed_drift` in
-src/elements/turn_modulated.jl), naming each drifted element and slot with
-its seed and digest, the global seed, that the series are unchanged, and the
-remedy: a table is re-synthesised only when its line recompiles, which a new
-task does at its first `execute!` (a knob assignment, an in-place spec change
-or, on a line with apertures, a beam of another shape or backend recompiles
-too: `_runtime_entries`). Nothing is changed by the warning; the table stays
-frozen (owner decision, 2026-10-16).
-"""
-function _warn_resolved_seed_drift(lines)
-    seed = global_rng_seed()
-    sites = String[]
-    for (elems, beam) in lines
-        for d in _resolved_seed_drift(elems, seed)
-            push!(sites, _line_site(beam) * "$(d.element) $(d.slot): synthesised under seed $(d.seed), " *
-                         "digest $(repr(d.digest))")
-        end
-    end
-    isempty(sites) && return nothing
-    @warn "the global RNG seed is $(seed) but $(length(sites)) spectral table(s) of this task's " *
-          "compiled line were resolved from SpectralNoise rules under another seed and stay as " *
-          "synthesised: a SpectralNoise reads the global seed once, when the line compiles (its " *
-          "table's canonical name records that seed), while WhiteNoise and PinkNoise read it every " *
-          "turn. The tables' series are unchanged. To re-synthesise them under the current seed " *
-          "rebuild the task (a new TrackingTask or StrongStrongTask compiles its line at its first " *
-          "execute!) or set the seed before the task's first execute!; a knob assignment or a " *
-          "spec-parameter change recompiles the line too (?SpectralNoise)." tables = sites global_seed = seed
-    return nothing
-end
-
-_line_site(::Nothing) = ""
-_line_site(beam::Integer) = "beam $(beam)'s line: "
-
-"""
-    _warn_resolved_duplicate_tables(lines)
-
-The equal-digest check over the RESOLVED line, run once per compilation from
-the compile-cache fill of both task kinds (`_runtime_entries` here; the fill
-that leaves both lines current in `_strong_strong_runtime_blocks`,
-src/tasks/strongstrong/interface.jl): `lines` is a tuple of
-`(specs, elems, beam)` triples, a task's spec line, its compiled physics line
-and `nothing` or the beam number. The constructor's two checks read the SPEC
-layer, where a `SpectralNoise` has no digest yet, so a rule and an offline
-`spectral_turn_table` of the same seed, rng_id and slot on two elements
-compiled to one table with no warning (2026-10-16 neighbour audit, U1-6 /
-S3-2 / U3-3 / S5-3). Here every table slot of every modulated element
-(`_resolved_table_slots`, resolved spectral tables included) joins one list
-across the lines, and each digest carried by two or more DISTINCT modulated
-elements warns once, naming every site (element, slot, modulated-element
-index as the provenance receipt counts it, the beam's line), the digest and
-the remedy: a distinct rng_id or slot, or a record of its own. One table on
-two slots of ONE element is the deliberate common-mode choice of D4 and
-stays silent, as at construction. The wording tells two placements of one
-spec object from two distinct elements: the spec-side owners
-(`_modulated_spec_owners`) are paired with the compiled modulated elements
-index by index when the two walks agree in length, and the message says so
-when they do not. A group the constructor already named -- every site's
-spec-level rule is the table whose digest it named, or a stochastic rule
-whose `rng_id` it named (`reported`, the task's `ReportedSharing`;
-`_site_sharing_reported`) -- is skipped: two placements of one spec, two
-offline copies of one table and two `SpectralNoise` rules on one explicit id
-warned twice for one cause until the 2026-10-16 neighbour audit (U8-16, fix
-B's open point). What the constructor could not see -- a rule beside its
-offline twin, a rule added after construction -- still warns here.
-"""
-function _warn_resolved_duplicate_tables(lines, reported::ReportedSharing=ReportedSharing())
-    sites = NamedTuple[]
-    for (specs, elems, beam) in lines
-        modulated = _resolved_table_slots(elems)
-        owners = _modulated_spec_owners(specs)
-        aligned = length(owners) == length(modulated)
-        for (k, m) in enumerate(modulated), s in m.slots
-            owner = aligned ? owners[k] : nothing
-            push!(sites, (beam = beam, index = k, element = m.element, slot = s.slot, digest = s.digest,
-                          name = s.name, owner = owner, aligned = aligned,
-                          counts = (length(owners), length(modulated)),
-                          reported = _site_sharing_reported(owner, s.index, s.digest, reported)))
-        end
-    end
-    for digest in unique(s.digest for s in sites)
-        group = [s for s in sites if s.digest == digest]
-        length(unique((s.beam, s.index) for s in group)) >= 2 || continue
-        # Every site covered by a constructor warning: one cause, one warning.
-        all(s -> s.reported, group) && continue
-        labels = ["$(s.element) $(s.slot) (modulated element $(s.index)" *
-                  (s.beam === nothing ? ")" : " of beam $(s.beam)'s line)") for s in group]
-        placed = all(s.aligned for s in group) && all(s.owner === group[1].owner for s in group)
-        if placed
-            @warn "$(length(group)) placements of one element spec hold turn-modulation tables of the " *
-                  "same digest $(repr(digest)): $(join(labels, ", ")). A spec's rules resolve to the same " *
-                  "table at every placement, so the placements apply identical per-turn offsets (fully " *
-                  "correlated noise). Place a second spec with its own rng_id, or hand it its own record, " *
-                  "instead of the same object twice." digest = digest slots = labels
-        else
-            note = if !all(s.aligned for s in group)
-                counts = first(s.counts for s in group if !s.aligned)
-                " Whether two of them are placements of one spec could not be told: the spec walk " *
-                "counted $(counts[1]) modulated spec(s) against $(counts[2]) compiled modulated element(s)."
-            elseif length(unique(objectid(s.owner) for s in group)) < length(group)
-                " Some of them are placements of one spec."
-            else
-                ""
-            end
-            @warn "$(length(group)) slots of the compiled line hold turn-modulation tables of the same " *
-                  "digest $(repr(digest)): $(join(labels, ", ")). Their per-turn offsets are identical, so " *
-                  "the slots apply fully correlated noise. A SpectralNoise resolves when the line compiles " *
-                  "to the spectral_turn_table of (global seed, rng_id, slot), so a rule and an offline " *
-                  "table built from the same three numbers are one table. Give each element its own " *
-                  "rng_id or slot, or hand each its own record." * note digest = digest slots = labels
-        end
-    end
-    return nothing
-end
-
-"""
-    _site_sharing_reported(owner, index::Int, digest::UInt64, reported::ReportedSharing) -> Bool
-
-Whether the constructor's sharing warnings already covered a resolved table
-slot: the spec-level rule at `index` of the owning spec's `_turn_rule_values`
-(the position `_resolved_table_slots` carries beside the slot label) is a
-table carrying `digest` when the constructor named that digest, or a
-stochastic rule -- a `SpectralNoise` that resolved to this table -- whose
-`rng_id` it named. An unknown owner (the spec walk and the compiled walk
-disagree in count) or a slot beyond the spec's rules is never covered, so the
-resolved check warns.
-"""
-function _site_sharing_reported(owner, index::Int, digest::UInt64, reported::ReportedSharing)
-    owner === nothing && return false
-    values = _turn_rule_values(owner)
-    index <= length(values) || return false
-    rule = values[index]
-    hasfield(typeof(rule), :digest) && return rule.digest == digest && digest in reported.digests
-    hasfield(typeof(rule), :rng_id) && return rule.rng_id in reported.rng_ids
-    return false
-end
 
 """
 Aperture specs in the line, in lattice order. Their position **is** their
@@ -1505,19 +1217,6 @@ _collect_declared!(out, element::AbstractElementSpec, getter) =
 _collect_declared!(out, element, getter) = out
 
 """
-    _turn_modulation_entries(elems, beam::Int) -> Vector{Any}
-
-The `:turn_modulation` receipt entries of one compiled line: the
-`_turn_modulation_provenance!` walk's `(element, slots)` entries with the
-task's `beam` attached -- 1 for a `TrackingTask` line, 1 or 2 for the two
-lines of a `StrongStrongTask` -- so the receipt and the run artifact's
-`/turn_modulation` group say which line a modulated element sat in.
-"""
-_turn_modulation_entries(elems, beam::Int) =
-    Any[(element = e.element, beam = beam, slots = e.slots)
-        for e in _turn_modulation_provenance!(Any[], elems)]
-
-"""
     execute!(task::TrackingTask; turns=1, start_turn=nothing)
     execute!(task::TrackingTask, nothing; turns=1, start_turn=nothing)
     execute!(task::TrackingTask, beam::Beam; turns=1, start_turn=nothing)
@@ -1553,16 +1252,8 @@ are tracked through the resulting runtime element sequence in place.
 
 Successful calls continue from the task's next absolute turn, so splitting a
 run across multiple `execute!` calls preserves schedules, counter-based random
-streams and the turn-dependent updates of the shipped turn-modulation rules.
-The last holds because every shipped rule is a pure function of the
-`TrackingContext`: `_realize` returns the rule itself as its successor, which
-the suite's stateless-rule tripwire pins for every rule of the derived
-catalogue. A rule's SUCCESSOR is kept only within one call on the fast loop
-(a bare task) and within one plan on the general loop (a plan-key flip
-restarts from the compiled elements), so a stateful rule, which design D6
-admits (`docs/design/turn_modulation.md`), would make split calls differ from
-one call until the owner decides to persist successors or forbid state
-(2026-10-13 neighbour audit, U1-1). Set `start_turn` to a non-negative
+streams and physical inputs. Turn values are addressable by absolute turn.
+Set `start_turn` to a non-negative
 integer to explicitly reposition the task before that call, for example when
 restoring a checkpoint. A failed call does not advance the stored turn,
 whatever failed: a turn, a finalizer after the last turn, or the output tail
@@ -1930,14 +1621,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     _check_program_entrance(task,first_turn)
     runtime_entries = _runtime_entries(task, rep)
     runtime_elems = _physics_line(runtime_entries)
-    # A turn table that cannot serve this window throws HERE, before any turn
-    # runs and before the stored turn advances (src/elements/turn_modulated.jl).
-    _check_turn_window(runtime_elems, first_turn, nturns)
     _turn_window!(_turn_plan(task), first_turn, nturns)
-    # A spectral table resolved at compile keeps the seed it was synthesised
-    # under; while the global seed differs, every execute! says so by name
-    # (`TurnTable.resolved_seed`; 2026-10-16 neighbour audit, U3-2).
-    _warn_resolved_seed_drift(((runtime_elems, nothing),))
     resolved_policy = _resolve_execution_policy(task.policy, rep)
     # The explicit CUDA cuts (`SegmentCuts`, `SubLines`; docs/design/gpu_line_segments.md, D5, D6, D7),
     # resolved against the task's placements before anything runs, refused by name here when they cannot be
@@ -1974,31 +1658,22 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             # neighbour audit, U1-5). Every rank reads the same data and throws
             # alike, ahead of the shard collective below.
             _reject_unsharded_tracking_features(task, _read_tracking_runtime(captured_entries))
-            # The turn-modulation entries of the compiled line: one walk, two
-            # consumers, the artifact's /turn_modulation group and the
-            # `:turn_modulation` receipt (docs/design/turn_modulation.md D7,
-            # 5.6). Both per-run receipts -- `:tracking_turn_timing` and
-            # `:turn_modulation` -- are recorded inside
-            # `_execute_tracking_task!` immediately before the first turn, after
-            # every refusal that can still stop the run with no turn tracked
-            # (`_record_tracking_receipts!`; they sat here, ahead of all but
-            # the divided-run refusal, until the 2026-10-16 neighbour audit,
-            # U3-6).
-            prov = _turn_modulation_entries(_read_tracking_runtime(captured_elems), 1)
             # Once per call, inside the policy scope: deriving the shard is a
             # collective, and every fold inside the run reads it from here
             # instead of paying for its own.
             _with_shard(rep, _mp_resolve_shard(length(rep))) do
+                draws = _check_turn_sources!(task.reported_sharing, (_turn_plan(task),), first_turn,nturns,
+                    (_read_tracking_runtime(captured_elems),), (rep,))
                 tune_state = _prepare_particle_tunes!(task, rep, _read_tracking_runtime(captured_entries))
                 reset_state = _prepare_phase_space_reset!(task, rep, _read_tracking_runtime(captured_entries); turns=nturns)
                 reset_state === nothing || (reset_state.running = true)
                 tune_state === nothing || (tune_state.running = true)
                 try
                     # The window's artifact in scope for a swap's `/beam_recipes` row (plan step 9 part (c)).
-                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact) do
+                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact, _SPECTRAL_DRAWS => draws) do
                         _execute_tracking_task!(
                             task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
-                            turn_modulation=prov, segment_plan=segment_plan)
+                            segment_plan=segment_plan)
                     end
                 finally
                     _restore_plan!(_turn_plan(task))
@@ -2342,7 +2017,7 @@ _fast_tracking_path(task, runtime_entries) =
 _has_explicit_segments(policy) = policy isa CUDAExecutionPolicy && _explicit_segments(policy.launch.segments)
 
 """
-    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, prov)
+    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
 
 The two per-run receipts of a `TrackingTask`, recorded immediately before its
 first turn (the output receipt `:tracking_output` beside them, by the caller,
@@ -2357,15 +2032,10 @@ U1-5 had moved only that one). `:tracking_turn_timing` carries the window and
 whether the fast loop is taken (`_fast_tracking_path`, the one predicate this
 receipt and the branch both read, so the pin is non-vacuous: it is the only
 way a test can assert the instrument ran on the loop the benchmark takes).
-`:turn_modulation` (the stage-1 record, docs/history/turn_modulation_stage1_2026_10_12.md
-section 2; the design's 5.6 is the table rule) is recorded only when the line
-has a modulated element, so an unmodulated run's ledger is unchanged, and
-names the window RESOLVED for this call -- not the turns completed: a crash at
-turn 2 of 5 still leaves a receipt saying turns = 5, as the ledger row written
-at prepare does, the ledger's current_turn carrying the progress (U1-3).
+The `:turn_values` receipt records actual fills at the end of execution.
 """
 function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, first_turn::Int64,
-                                    prov::AbstractVector, segment_plan::NamedTuple=_NO_TASK_SEGMENT_CUTS)
+                                    segment_plan::NamedTuple=_NO_TASK_SEGMENT_CUTS)
     _record_execution!(:tracking_turn_timing, backend_type(policy), (
         record_turn_times=task.record_turn_times,
         turns=turns,
@@ -2377,8 +2047,6 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
         segment_cuts=segment_plan.cuts, segment_paths=segment_plan.paths, segment_fallback=segment_plan.fallback,
         segment_rule=segment_plan.rule,
     ))
-    isempty(prov) || _record_execution!(:turn_modulation, backend_type(policy),
-                                        (elements = prov, first_turn = first_turn, turns = turns))
     # What this line's compile bound (`_bind_line_entries`): the aperture
     # count and whether a loss record is attached, the surveyed cavities, the
     # circumference `ds_turn` wraps, and the inert collision markers (R2,
@@ -2388,7 +2056,7 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
     cached === nothing || _record_execution!(:tracking_line_binding, backend_type(policy), cached[6])
     # The strong beams' scales this compile resolved (design S8) with the
     # tracked beam's factors they came from: one receipt per execute! whose
-    # line holds a strong beam, like the turn-modulation receipt, carrying
+    # line holds a strong beam, like the turn-value receipt, carrying
     # what the run used rather than what was requested.
     if cached !== nothing && !isempty(cached[8])
         f = cached[7]
@@ -2404,7 +2072,6 @@ end
 
 function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                                  turns::Int, first_turn::Int64, policy;
-                                 turn_modulation::AbstractVector=Any[],
                                  segment_plan::NamedTuple=_NO_TASK_SEGMENT_CUTS)
     segment_cuts = segment_plan.cuts
     # Large captures enter as Ref{Any}; reading here bounds this function's
@@ -2425,7 +2092,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # the loss-report switch the accounting below reads.
         _record_execution!(:tracking_output, backend_type(policy),
                            _ra_task_output_receipt(nothing, nothing; loss_report=task.loss_report))
-        _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation)
+        _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn)
         _execute_fast_tracking_turns!(
             rep, runtime_elems, turns, first_turn, policy,
             with_index_offset(TrackingContext(), first(_mp_current_shard(rep))),
@@ -2493,14 +2160,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     channels = art === nothing ? nothing :
                _weak_strong_channels(task.elements, strong_beams, task.reported_channel_clash)
     labels = channels === nothing ? nothing : channels.labels
+    layout = art === nothing ? nothing : _turn_layout((_turn_plan(task),))
     if art !== nothing
         # The artifact opens BEFORE the observers prepare, because named probes
         # bind to it during their prepare through the active-artifact scope.
-        # The receipt's entries are the artifact's: one walk, two consumers
-        # (docs/design/turn_modulation.md D7, 5.6). The recorder's columns --
-        # each modulated element's active slot indices and nominals -- come
-        # from the sibling walk over the same compiled line
-        # (docs/design/turn_modulation_record.md D3, D5).
         # The apertures this task records losses for (its loss record's names;
         # none when the line has no aperture): a continued file's /losses must
         # name exactly these, as its luminosity groups must match the labels
@@ -2511,8 +2174,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # stops the run before the artifact opens; written beside the `/beam_references` row below.
         recipe_entries = _ra_window_beam_recipes((something(_executing_beam(1), rep),))
         prepare_run_artifact!(art, labels, Int(first_turn), Int(turns);
-                              turn_modulation=turn_modulation,
-                              turn_modulation_columns=_turn_modulation_columns!(Any[], runtime_elems),
+                              turn_values=_turn_header(layout),
                               aperture_names=record === nothing ? String[] : aperture_names(record),
                               task_kind=string(nameof(typeof(task))),
                               machine=task.machine, machine_cache=task.machine_snapshot_cache,
@@ -2594,7 +2256,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     _record_execution!(:tracking_output, backend_type(policy),
                        _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
                                                loss_report=task.loss_report))
-    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation, segment_plan)
+    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
     tv = _turn_plan(task)
     receipt = ramp === nothing ? nothing : _program_receipt(task, tv.program, first_turn, turns)
     if artifact_diagnostics
@@ -2618,14 +2280,6 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         _record_turns = task.record_turn_times
         _turn_backend = backend_type(policy)
         _open_turn_boundary(_record_turns, _turn_backend)
-        # The turn-modulation series recorder of this line (beam 1), or
-        # `nothing`: no artifact, `record_turn_modulation` off, a non-root rank
-        # or no modulated element. Resolved once; the segments' recording hook
-        # fills it in line order and `_tm_end_turn!` closes each turn's row
-        # (docs/design/turn_modulation_record.md D5-D8). The fast loop has no
-        # sink because it is never taken with an artifact (its predicate in
-        # `_execute_tracking_task!` requires `task.artifact === nothing`).
-        _tm_sink = _turn_modulation_sink(art, 1)
         # Hoisted out of the turn loop (U1-3): the per-turn plan key consults
         # the hooks only, never the heterogeneous entries tuple.
         hook_entries = _line_hook_entries(runtime_entries)
@@ -2651,7 +2305,9 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 _turn_program(reference_energy(ramp)) === tv.program || throw(ArgumentError(
                     "reference_program changed inside the tracking window before turn $turn"))
                 _restore_plan!(tv)
-                live_entries = _runtime_entries(task, rep)
+                live_entries = Base.ScopedValues.with(_RECOMPILE_ROW => tv.row) do
+                    _runtime_entries(task, rep)
+                end
                 live_elems = _physics_line(live_entries)
                 live_hooks = _line_hook_entries(live_entries)
                 live_beams = art === nothing ? () : _strong_beams_of(live_elems)
@@ -2659,6 +2315,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 previous = tv
                 tv = _turn_plan(task)
                 _continue_turn_window!(tv,previous,turn,turns-offset)
+                layout === nothing || (layout = _turn_layout((tv,)))
             end
             plan = _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
                                         reset_state, tune_state, segment_cuts, rep, policy)
@@ -2669,11 +2326,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # after the observers until the 2026-10-16 neighbour audit (U5-1),
             # when nothing but the luminosity flush persisted it anyway.
             art === nothing || (art.current_turn = Int64(turn))
-            _tm_begin_turn!(_tm_sink)
             _refresh_plan!(tv, ramp, turn)
-            _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink)
+            _execute_tracking_plan_turn!(rep, plan, policy, ctx)
             ramp === nothing || _step_reference!(rep, ramp, tv.program, turn)
-            _tm_end_turn!(_tm_sink, turn)
+            art === nothing || _record_turn_values!(art,turn,layout)
             # The turn's luminosity rows BEFORE the task-level observers (plan
             # step 9, owner decision 17 (i)): the values were stored while the
             # strong beams tracked, so an observer of this turn -- one calling
@@ -2857,7 +2513,7 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
         # an artifact (see the predicate in `_execute_tracking_task!`), so there
         # is no series to record here and the general loop owns the recorder.
         _refresh_plan!(tv,nothing,turn)
-        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
+        runtime_elems = _segment_update(runtime_elems, ctx)
         track!(rep, runtime_elems, 1, policy, ctx)
         _stamp_turn!(record, times, t0, backend)
     end
@@ -2884,7 +2540,7 @@ Base.@nospecializeinfer function _execute_large_tracking_turns!(rep, @nospeciali
         t0 = record ? time_ns() : UInt64(0)
         ctx = with_turn(base_ctx, turn)
         _refresh_plan!(tv,nothing,turn)
-        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
+        runtime_elems = _segment_update(runtime_elems, ctx)
         track!(rep, runtime_elems, 1, policy, ctx)
         _stamp_turn!(record, times, t0, backend)
     end
@@ -3029,11 +2685,6 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
         (entries, task.reference_program !== nothing || _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales),
          reference, preparation)
     empty!(task.plan_cache)
-    # Once per compilation, over the RESOLVED line: equal table digests across
-    # modulated elements (a SpectralNoise beside its offline twin, one spec
-    # placed twice), which the constructor's spec-layer checks cannot see.
-    _warn_resolved_duplicate_tables(((task.elements, _physics_line(entries), nothing),),
-                                    task.reported_sharing)
     return _checked_beam_eltype(entries, rep)
 end
 
@@ -3148,8 +2799,7 @@ _check_beam_eltype(elem, ::Type{B}) where {B} =
     _refuse_beam_eltype(elem, _required_beam_eltype(elem), B)
 _check_beam_eltype(elems::Tuple, ::Type{B}) where {B} =
     _foreach_unrolled(e -> _check_beam_eltype(e, B), elems)
-# The wrapper's NOMINAL element: `inner` is rebuilt from `base` every turn by
-# `_realize`, with exactly the type of `base`, so the two agree.
+# Refresh preserves the element type, including inside frames.
 _check_beam_eltype(w::TurnModulated, ::Type{B}) where {B} =
     _check_beam_eltype(w.base, B)
 _check_beam_eltype(elem::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} =
@@ -3406,7 +3056,7 @@ _aperture_rebind(op::RefTilted, record, id) =
     RefTilted(_aperture_rebind(op.inner, record, id), op.c, op.s)
 function _aperture_rebind(op::TurnModulated, record, id)
     base = _aperture_rebind(op.base, record, id)
-    return TurnModulated(base, base, op.rule, op.dependence)
+    return TurnModulated(base, base, op.dependence)
 end
 
 """
@@ -3551,7 +3201,7 @@ _survey_rebind(op::RefTilted, kicks, ds, ents, total, id, acc_id) =
 # NEXT cavity's `ds` (2026-10-13 neighbour audit, U2-1).
 function _survey_rebind(op::TurnModulated, kicks, ds, ents, total, id, acc_id)
     base = _survey_rebind(op.base, kicks, ds, ents, total, id, acc_id)
-    return TurnModulated(base, base, op.rule, op.dependence)
+    return TurnModulated(base, base, op.dependence)
 end
 
 """
@@ -3681,7 +3331,7 @@ _chain_rebind(op::RefTilted, replacements, id) =
     RefTilted(_chain_rebind(op.inner, replacements, id), op.c, op.s)
 function _chain_rebind(op::TurnModulated, replacements, id)
     base = _chain_rebind(op.base, replacements, id)
-    return TurnModulated(base, base, op.rule, op.dependence)
+    return TurnModulated(base, base, op.dependence)
 end
 
 """
@@ -4159,6 +3809,9 @@ function _append_runtime_line!(out, element, hook_counter)
     if runtime isa Tuple
         _append_runtime_line!(out, runtime, hook_counter)
     else
+        # Runtime maps bypass _turn_request, but occupy a physical position.
+        build = _TURN_BUILD[]
+        build === nothing || element isa AbstractElementSpec || (build.position += 1)
         push!(out, PhysicsEntry(runtime))
     end
     return out
@@ -4188,15 +3841,8 @@ end
 
 _has_line_hooks(entries::Tuple) = any(entry -> entry isa Union{LineObserverEntry,LineActionEntry}, entries)
 
-# The segments hold their element tuple in a `Ref` because the per-turn update
-# is PURE (`_update_line`, docs/design/turn_modulation.md section 4.4): the turn
-# loop reads the tuple out, rebuilds it and stores the rebuilt tuple back,
-# which is what carries a stateful rule's successor from turn to turn. A plan
-# built later under another plan key starts from the COMPILED (nominal)
-# elements in `runtime_entries_cache`, not from a sibling plan's stored tuple:
-# exact for stateless rules (the shipped `WhiteNoise` and `TurnTable` are
-# functions of the absolute turn alone), and the reason a stateful rule would
-# have to keep its state in the element rather than in the tuple.
+# A segment stores its typed tuple between turns. Source ownership and
+# recording are independent of the segment selected by the hook schedule.
 struct FusedSegment{Elems}
     elements::Base.RefValue{Elems}
     prepared::Base.RefValue{Any}
@@ -4739,75 +4385,61 @@ _strong_beam_units(e) =
 requires_isolated_tracking(elem) = false
 requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = true
 
-# `sink` is the turn-modulation series recorder of the line being tracked
-# (`_turn_modulation_sink`; `nothing` when the run does not record), handed to
-# the recording form of the pure hook in every element-carrying segment; the
-# plan's segments run in line order, so the recorder meets the modulated
-# elements in the order the provenance lists them. Both the weak-strong general
-# loop and the strong-strong loop reach the segments through here.
 # The plan has validated all dynamic fields by the time these segments run.
 # Walk literal indices to avoid boxing a segment on a heterogeneous line.
-function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing,
-                                      reference=nothing)
-    _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream,
-                                                                 sink=sink, reference=reference), plan)
+function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing)
+    _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream), plan)
     return nothing
 end
 
-@inline _segment_update(elems::Tuple, ctx, sink, ::Nothing) =
-    _line_needs_refresh(typeof(elems)) ? _update_line(elems,ctx,sink) : elems
-@inline _segment_update(elem, ctx, sink, ::Nothing) =
-    _line_needs_refresh(typeof(elem)) ? _update(elem,ctx,sink) : elem
+@inline _segment_update(elems::Tuple, ctx) =
+    _line_needs_refresh(typeof(elems)) ? _update_line(elems,ctx) : elems
+@inline _segment_update(elem, ctx) =
+    _line_needs_refresh(typeof(elem)) ? _update(elem,ctx) : elem
 
-# The per-turn update is PURE (design 4.4): read the segment's tuple out of its
-# `Ref`, rebuild it with `_update_line`, store the rebuilt tuple back for the
-# next turn, and track the rebuilt one. The stored tuple is what carries a
-# stateful rule's successor from turn to turn. The rebuild happens on the host
-# BEFORE the tracking call converts anything for a device, so the draws the
-# sink records are the host-side values on every backend.
 function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing, reference=nothing)
+                                        stream=nothing)
     if policy isa ResolvedCUDAExecutionPolicy || _host_fusion_large(typeof(segment.elements[]))
         line = _prepared_segment!(segment,rep,policy,ctx)
         if line !== nothing
-            _line_active(line) && _refresh_segment!(line,ctx,sink)
+            _line_active(line) && _refresh_segment!(line,ctx)
             _track_prepared!(rep,line,policy,ctx,stream)
             return nothing
         end
     end
-    elems = _segment_update(segment.elements[], ctx, sink, reference)
+    elems = _segment_update(segment.elements[], ctx)
     _line_needs_refresh(typeof(elems)) && (segment.elements[] = elems)
     _track_fused_runtime!(rep, elems, policy, ctx, stream)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::LuminousFusedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing, reference=nothing)
+                                        stream=nothing)
     segment.prepared === nothing ||
-        return _execute_long_luminous!(rep,segment.prepared,segment.beams,policy,ctx,sink)
-    elems = _segment_update(segment.elements[], ctx, sink, reference)
+        return _execute_long_luminous!(rep,segment.prepared,segment.beams,policy,ctx)
+    elems = _segment_update(segment.elements[], ctx)
     _line_needs_refresh(typeof(elems)) && (segment.elements[] = elems)
     _track_fused_luminous!(rep, elems, segment.beams, policy, ctx)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::IsolatedSegment, policy, ctx;
-                                        stream=nothing, sink=nothing, reference=nothing)
-    elem = _segment_update(segment.element[], ctx, sink, reference)
+                                        stream=nothing)
+    elem = _segment_update(segment.element[], ctx)
     segment.element[] = elem
     _track_isolated_runtime!(rep, elem, policy, ctx, stream)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy, ctx;
-                                        stream=nothing, sink=nothing, reference=nothing)
+                                        stream=nothing)
     _synchronize_segment_stream(stream)
     run_observers!((segment.observer,), ctx, rep)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ctx;
-                                        stream=nothing, sink=nothing, reference=nothing)
+                                        stream=nothing)
     _synchronize_segment_stream(stream)
     run_actions!((segment.action,), ctx, rep)
     return nothing

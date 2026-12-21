@@ -1,5 +1,5 @@
 #=
-Turn-value stage 0, additional preservation fixtures on the unchanged tracking code.
+Turn-value preservation against the frozen stage 0 fixtures.
 Run from the project root with Julia 1.12, one process per backend, e.g.
   julia --startup-file=no --project=. --threads=4 validation/turn_value_fixtures.jl backend=cpu out=result/tv-cpu
 Arguments: backend=cpu|cuda, case=all|rf, out=<empty directory>. No environment switches.
@@ -14,8 +14,8 @@ and each recorded offset with the rule evaluated for the same turn (bitwise).
 Save fixtures.tsv (sorted key, value), per-case HDF5 artifacts and final
 coordinate bytes. SHA-256 over the native coordinate vectors in coordinate_arrays
 order and over individual Float64 series, no framing. Compare digests within
-one backend, precision and host. RF strengths are retained for measuring the
-subsequent change of rounding order. These are preservation data, not a physics
+one backend, precision and host. The RF strength and offset comparison measures the D8 change in arithmetic.
+Legacy labels and FNV digests below are comparison keys only. These are preservation data, not a physics
 tolerance for differences between CPU and CUDA.
 =#
 using Octopus, SHA, Test
@@ -67,10 +67,13 @@ end
 
 # The audit identifies the backend that executed. Check that the matching
 # consumer ran, and that this call has one complete modulation window.
-function receipt(key, audit, turns)
+function receipt(key, audit, turns; beams=1)
     receipts = execution_receipts(audit)
-    r = only(r for r in receipts if r.consumer === :turn_modulation)
-    @assert r.backend === (GPU ? CUDABackend : CPUThreadsBackend)
+    rr = filter(r -> r.consumer === :turn_values, receipts)
+    @assert [r.values.beam for r in rr] == 1:beams
+    @assert all(r -> r.backend === (GPU ? CUDABackend : CPUThreadsBackend) &&
+        r.values.first_turn == 0 && r.values.turns == turns && r.values.fills == turns, rr)
+    r = first(rr)
     if GPU
         @assert any(r -> r.consumer === :cuda_device, receipts)
         @assert any(r -> r.consumer in (:cuda_fused_launch, :cuda_weak_strong_launch), receipts)
@@ -83,11 +86,11 @@ function receipt(key, audit, turns)
     record("$key.backend", r.backend)
     record("$key.first_turn", r.values.first_turn)
     record("$key.turns", r.values.turns)
-    return r.values.elements
+    return map(x -> x.values, rr)
 end
 
 # Check the committed window as well as the planned turns in the receipt.
-function recorded_elements(key, path, seed)
+function recorded_window(key, path, seed, rc)
     out = TaskOutput(path)
     ledger = read(out, :execution)
     @assert only(ledger.start_turn) == 0 && only(ledger.turns) == NTURNS
@@ -95,40 +98,36 @@ function recorded_elements(key, path, seed)
     @assert only(ledger.rng_seed) == seed && only(ledger.rng_method) == "philox"
     record("$key.seed", only(ledger.rng_seed))
     record("$key.rng_method", only(ledger.rng_method))
-    return only(read(out, :turn_modulation)).elements
+    entry = only(read(out, :turn_values))
+    @assert entry.first_turn == 0 && entry.turns == NTURNS
+    @assert Tuple(entry.sources) == Tuple(rc.source_metadata)
+    @assert Tuple(entry.placements) == Tuple(rc.placements)
+    @assert size(entry.values) == (NTURNS, rc.sources)
+    @assert size(entry.fields) == (NTURNS, length(entry.placements))
+    @assert all(isfinite, entry.values) && all(isfinite, entry.fields)
+    @assert all(s -> s.beam == 1 && s.outputs == 1, entry.sources)
+    return entry
 end
 
-# Compare all active columns, retaining the slot number in the RNG key even
-# when a preceding harmonic is inactive. Recompile only for this check.
-function series(key, elem, rc, spec, T, seed)
-    w = compile_runtime(spec)
-    slots = Octopus._slot_rules(w.rule)
-    nominals = Octopus._slot_nominals(w.rule, w.base)
-    @assert (elem.first_turn, elem.turns) == (0, NTURNS)
-    @assert (elem.beam, elem.element) == (rc.beam, rc.element)
-    @assert length(elem.slots) == length(rc.slots) == count(p -> last(p) !== nothing, slots) > 0
-    for (s, reported) in zip(elem.slots, rc.slots)
-        @assert all(k -> getproperty(s, k) == getproperty(reported, k), keys(reported))
-        lane = only(i for i in eachindex(slots) if slots[i][1] == s.slot)
-        rule = slots[lane][2]
-        @assert s.kind == Octopus._rule_kind(rule)
-        @assert s.nominal === map(Float64, nominals[lane])
-        @assert length(s.series) == NTURNS && all(isfinite, s.series)
-        if rule isa TurnTable
-            @assert (s.name, s.digest, s.length) == (rule.name, rule.digest, length(rule.offsets))
-        else
-            @assert s.rng_id == rule.rng_id && s.sigma == rule.sigma
-        end
-        for (i, value) in enumerate(s.series)
-            ctx = TrackingContext(turn=i-1, seed=seed, rng_method=:philox)
-            expected = first(Octopus._turn_offset(rule, ctx, lane, T))
-            value === Float64(expected) || error("$key.$(s.slot) disagrees at turn $(i-1)")
-        end
-        record("$key.$(s.slot).source", reported)
-        record("$key.$(s.slot).nominal", s.nominal)
-        record("$key.$(s.slot).series_sha256", bytes2hex(sha256(reinterpret(UInt8, s.series))))
+# Project actual source metadata onto the old comparison keys. For a table
+# the pinned hash covers *all* rows, not just the 128 rows of this window.
+function stage0_slot(s, slot; table=nothing, name="")
+    if table === nothing
+        @assert s.kind in (:white, :pink)
+        return (;slot, kind=s.kind, rng_id=s.rng_id, digest=UInt64(0), name="", length=0,
+                sigma=s.sigma, octaves=get(s,:octaves,0))
     end
-    return w
+    @assert s.kind in (:table, :spectral)
+    bytes = reinterpret(UInt8, vec(table))
+    @assert s.sha256 == bytes2hex(sha256(bytes)) && length(table) == s.rows
+    digest = foldl((h, x) -> (h ⊻ UInt64(x)) * 0x100000001b3, bytes; init=0xcbf29ce484222325)
+    return (;slot, kind=:table, rng_id=UInt64(0), digest, name, length=s.rows, sigma=0.0, octaves=0)
+end
+
+function save_series(key, slot, nominal, samples, projected)
+    record("$key.$slot.source", projected)
+    record("$key.$slot.nominal", nominal)
+    record("$key.$slot.series_sha256", bytes2hex(sha256(reinterpret(UInt8, collect(samples)))))
 end
 
 function rf(T)
@@ -139,25 +138,52 @@ function rf(T)
     ref = ReferenceParticle(:proton; E0=275e9)
     beam = Beam(129, policy, T; reference=ref, npart=1e10, rng_id=1,
                 beta=(1,1,1), emit=(1e-8,1e-8,1e-6))
-    spec = ThinRFCavitySpec{T}(400.8e6; voltage=12.0e6, reference=ref, phase=0.3,
-                               strength_noise=WhiteNoise(1e-4; rng_id=21))
+    source = WhiteNoise(1e-4; rng_id=21, lane=2)
+    cavity(v) = ThinRFCavitySpec{T}(400.8e6; voltage=v, reference=ref, phase=0.3)
+    v0 = 12.0e6
+    spec = cavity(v0 * (1 + source))
     path = joinpath(OUT, "$key.h5")
-    task = TrackingTask((spec,); policy, artifact=RunArtifact(path; record_turn_modulation=true))
+    task = TrackingTask((spec,); policy, artifact=RunArtifact(path; record_turn_values=true))
     audit = with_execution_audit() do
         execute!(task, beam; turns=NTURNS)
     end
     rc = only(receipt(key, audit, NTURNS))
-    elem = only(recorded_elements(key, path, seed))
-    w = series(key, elem, rc, spec, T, seed)
-    s = only(elem.slots)
-    @assert s.slot == "strength_noise" && s.kind == :white && s.rng_id == 21
-    strengths = map(eachindex(s.series)) do i
-        ctx = TrackingContext(turn=i-1, seed=seed, rng_method=:philox)
-        v = first(Octopus._realize(w.rule, w.base, ctx)).strength
-        @assert v === w.base.strength * (one(T) + T(s.series[i]))
-        v
+    entry = recorded_window(key, path, seed, rc)
+    s = only(entry.sources)
+    @assert s.kind === :white && s.rng_id == 21 && s.lanes == (2,)
+    @assert only(entry.placements).field == "voltage"
+    plan = Octopus._turn_plan(task)
+    binding = only(plan.bindings)
+    nominal = (;phase=Float64(binding.base.phase),strength=Float64(binding.base.strength))
+    samples = vec(entry.values)
+    save_series(key, "strength_noise", nominal, samples, stage0_slot(s, "strength_noise"))
+    strengths = T[]
+    previous = Float64[]
+    # Replay the same plan and compare every strength with a fresh numeric
+    # construction at the *recorded* voltage. Keep the old draws separately
+    # so that even a changed low bit can be measured without h5py.
+    Octopus._turn_window!(plan, 0, NTURNS)
+    try
+        for i in eachindex(samples)
+            n = i - 1
+            Octopus._refresh_plan!(plan, nothing, n)
+            @assert samples[i] === turn_value(source, n; seed, method=:philox)
+            voltage = only(view(entry.fields, i, :))
+            @assert voltage === v0 * (1 + samples[i])
+            tracked = binding.cell.value.strength
+            @assert tracked === compile_runtime(cavity(voltage)).strength
+            push!(strengths, tracked)
+            u = Octopus.octopus_normal(UInt64(seed), Octopus.rng_method_code(:philox), Int64(n),
+                                       s.rng_id, 0, Octopus._RULE_COMPONENT_BASE + only(s.lanes), T)
+            push!(previous, Float64(T(s.sigma) * u))
+        end
+    finally
+        Octopus._restore_plan!(plan)
     end
-    @assert eltype(strengths) === T && !allequal(strengths)
+    @assert !allequal(strengths)
+    open(joinpath(OUT, "$key.draws.bin"), "w") do f
+        write(f, previous, samples)
+    end
     record("$key.strengths", join(strengths, ','))
     coordinates(key, beam, T, 129)
 end
@@ -188,17 +214,51 @@ end
 
 function check_crab(m, rule)
     key = "crab.$rule"
-    rc = receipt(key, m.audit, NTURNS)
-    elems = recorded_elements(key, m.artifact_path, m.input.seed)
-    @assert m.cn.rule === rule && length(elems) == length(rc) == length(m.modulated_cavities) == 2
-    for (label, elem, entry) in zip(m.modulated_cavities, elems, rc)
-        spec = getproperty(m, Symbol(label))
-        series("$key.$label", elem, entry, spec, Float64, m.input.seed)
-        @assert length(elem.slots) == 2 * count(!iszero, m.input.crab_cavity.harmonic_weights)
-        for s in elem.slots
-            @assert s.kind == (rule === :spectral ? :table : rule)
-            @assert startswith(s.name, "spectral(") == (rule === :spectral)
+    rc = only(receipt(key, m.audit, NTURNS))
+    entry = recorded_window(key, m.artifact_path, m.input.seed, rc)
+    @assert m.cn.rule === rule && rc.sources == 4 * count(!iszero, m.input.crab_cavity.harmonic_weights)
+    @assert Set(p.name for p in entry.placements) == Set(["tccb", "tcca"])
+    for (j, s) in enumerate(entry.sources)
+        @assert s.kind === rule
+        tag = match(r"^(tccb|tcca)\.(phase|strength)\[([0-9]+)\]$", s.name)
+        @assert tag !== nothing
+        cavity, signal = String(tag[1]), String(tag[2])
+        i = parse(Int, tag[3])
+        lane = signal == "phase" ? i : m.N_harmonics + i
+        slot = "$(signal)_noise[$i]"
+        inputs = getproperty(m, Symbol(cavity * "_noise"))
+        source = getproperty(inputs, Symbol(signal))[i]
+        samples = entry.values[:,j]
+        if rule === :table
+            @assert s.input_type === Float64
+            table = source.source.values
+            projected = stage0_slot(s, slot; table, name="$(cavity)_$(slot)_synthetic_white")
+            @assert isequal(samples, table[1:NTURNS])
+        else
+            @assert s.lanes == (lane,) && s.rng_id == (cavity == "tccb" ? 10 : 20) + lane
+            @assert s.seed == m.input.seed && s.method === :philox
+            if rule === :spectral
+                @assert s.band == m.cn.band && s.amplitudes === m.cn.amplitudes
+                @assert s.spectrum == string(m.cn.spectrum)
+                table = spectral_turn_table(m.cn.spectrum, s.sigma, m.cn.band;
+                    turns=m.cn.table_turns, seed=m.input.seed, rng_id=s.rng_id, lane,
+                    amplitudes=m.cn.amplitudes).source
+                projected = stage0_slot(s, slot; table=table.values, name=replace(table.name, "lane="=>"slot="))
+                @assert isequal(samples, table.values[1:NTURNS])
+            else
+                projected = stage0_slot(s, slot)
+                @assert all(n -> samples[n+1] === turn_value(source, n; seed=m.input.seed, method=:philox),
+                            0:NTURNS-1)
+            end
         end
+        nominal = (;phase=m.input.crab_cavity.phase[i], strengthX=m.cc_strength_x[i],
+                   strengthY=m.input.crab_cavity.strength_y[i])
+        for field in (signal == "phase" ? (:phase,) : (:strengthX, :strengthY))
+            k = only(findall(p -> p.name == cavity && p.field == "$field[$i]", entry.placements))
+            want = field === :phase ? nominal.phase .+ samples : getproperty(nominal,field) .* (1 .+ samples)
+            @assert isequal(entry.fields[:,k], want)
+        end
+        save_series("$key.$cavity", slot, nominal, samples, projected)
     end
     coordinates(key, m.beam, Float64, m.config.n_macro)
 end
@@ -207,13 +267,23 @@ end
 # inside the existing local scope so the baseline needs no copy of its setup,
 # assertions, parameters or tracking calls.
 include(joinpath(ROOT, "test", "suite_structure.jl"))
-function capture_strong(audit, b1, b2, turns)
-    entries = receipt("strong", audit, turns)
+function capture_strong(audit, b1, b2, task)
+    turns = task.next_turn[]
+    entries = receipt("strong", audit, turns; beams=2)
     record("strong.seed", global_rng_seed())
     record("strong.rng_method", global_rng_method())
     for (i, (entry, beam)) in enumerate(zip(entries, (b1, b2)))
         key = "strong.beam$i"
-        record("$key.receipt", entry)
+        source = only(entry.source_metadata)
+        @assert all(p -> p.kind === :thin_crab_cavity && p.beam == i, entry.placements)
+        if i == 1
+            @assert source.kind === :white && source.lanes == (1,)
+            projected = stage0_slot(source, "phase_noise[1]")
+        else
+            table = only(task.runtime_entries_cache2[][1].turn_plan.row.sources)
+            projected = stage0_slot(source, "strength_noise[1]"; table=table.values, name=source.name)
+        end
+        record("$key.receipt", (;element="ThinCrabCavity", beam=entry.beam, slots=Any[projected]))
         coordinates(key, beam, Float64, 64)
     end
 end
@@ -227,7 +297,7 @@ function strong()
                 if u.kind === :testset && u.name == title)
     block = unit.expr.args[end]
     @assert block.head === :block
-    push!(block.args, :(capture_strong(audit, b1, b2, task.next_turn[])))
+    push!(block.args, :(capture_strong(audit, b1, b2, task)))
     counts = Test.get_test_counts(Core.eval(Main, unit.expr))
     @assert counts.passes > 0 && counts.broken == counts.cumulative_broken == 0
     record("strong.passes", counts.passes + counts.cumulative_passes)
@@ -237,7 +307,9 @@ for T in (Float32, Float64)
     rf(T)
 end
 if CASE == "all"
-    kinds = Octopus._turn_rule_kinds()
+    # The historical baseline predates the joint process and the program,
+    # function and TURN sources. A new kind requires a coverage decision.
+    kinds = filter(k -> k ∉ (:correlated, :turn, :program, :function), Octopus._turn_source_kinds())
     length(kinds) == 4 || error("check the baseline coverage against the rule catalogue: $kinds")
     foreach(crab, kinds)
     GPU || strong()

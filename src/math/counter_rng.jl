@@ -290,10 +290,15 @@ registry (`_RNG_ID_REGISTRY`) sees both, and the policy (owner decision
     `UInt64` conversion with an `InexactError`, on `LumpedRadSpec`, `Beam` and
     `BPMObserver`; the rules refused it themselves).
 
-Each `(id, class)` pair warns once; a warning is a shared stream, not a
+Turn sources require positive ids at construction. The plan checks
+their occupied counter cells and reports the overlapping placements.
+An id in common with a known class alone does not warn for a turn source.
+Other consumers retain the registry rules above.
+
+Each `(id, class)` pair warns at most once; a warning is a shared stream, not a
 refusal, because sharing is sometimes intended. Two consumers on one stream
 draw identical normals wherever their key regions coincide (the key layout
-above `_RULE_COMPONENT_BASE` in `src/elements/turn_modulated.jl` says which
+above `_RULE_COMPONENT_BASE` in `src/knobs/turn_noise.jl` says which
 classes do). `consumer` keeps its default so a call site that has not been
 taught its class still compiles; the suite's tripwire requires every call site
 in `src/` to pass one.
@@ -336,6 +341,10 @@ function _register_rng_id_claim!(uid::UInt64, consumer::Symbol)
 end
 
 function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_classes)
+    # Only the plan knows which cells a turn source will consume. Its
+    # spectral tables can share bins with radiation and BPM readings.
+    # Keep the registry check for an unknown automatic holder.
+    consumer === :turn_rule && auto !== missing && return nothing
     holders = String[]
     auto === nothing || push!(holders,
         auto === missing ?
@@ -343,17 +352,16 @@ function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_cl
             "the class of the last $(_RNG_ID_CLASS_WINDOW) automatic assignments)" :
             "a $(auto) consumer (auto-assigned at construction)")
     for class in explicit_classes
+        class === :turn_rule && continue
         push!(holders, "a $(class) consumer (explicit)")
     end
+    isempty(holders) && return nothing
+    remedy = consumer === :turn_rule ? "Use an explicit unheld positive rng_id." :
+        "Choose an unheld id, or leave rng_id = 0 to assign a fresh stream."
     return "rng_id $(id), claimed explicitly by a $(consumer) consumer, is already held in " *
            "this process by $(join(holders, ", ")): two consumers on one counter-RNG stream " *
            "draw identical normals wherever their key regions coincide (the key layout above " *
-           "_RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). " *
-           "Give the new consumer an id above the registry's counter " *
-           "($(_GLOBAL_RNG_ID_COUNTER[])), or leave rng_id = 0, which assigns a fresh stream " *
-           "at construction. (One class reusing one id is the reproducibility handle and " *
-           "stays silent; placements sharing a stream within one task are warned by the " *
-           "task constructor.)"
+           "_RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). " * remedy
 end
 
 """
@@ -458,7 +466,7 @@ const _COUNTER_RNG_FLOAT_NAMES = join(string.(_COUNTER_RNG_FLOAT_TYPES), " or ")
 
 The one refusal of a counter-RNG draw in a floating-point type outside
 `_COUNTER_RNG_FLOAT_TYPES` (a BigFloat or Float16 beam through the radiation
-element's excitation or a noise rule, a direct call), by name, with the
+element's excitation, or a direct call), by name, with the
 supported types and the remedy. Until plan step 9 (2026-12-08; found by the
 rounding triage) such a draw called itself: `octopus_uniform01`'s forwarding
 method took every AbstractFloat and re-dispatched a UInt8 method code to
@@ -488,8 +496,8 @@ building (AGENTS.md; `_numeric_type_parameter` is the same pattern).
 """
 @generated function _refuse_counter_draw_type(::Type{T}) where {T}
     message = "the counter RNG draws $(_COUNTER_RNG_FLOAT_NAMES) only, not $(T): a drawing " *
-              "element (the radiation element's excitation, a white- or pink-noise turn " *
-              "rule) or a direct counter-RNG draw met a beam or a line in $(T). Track the " *
+              "element (radiation excitation) or a direct counter-RNG draw met a beam " *
+              "or a line in $(T). Track the " *
               "beam and its line in Float64 or Float32 (Beam(n, policy, Float64) and each " *
               "element's Spec{Float64}(; ...) form)"
     return :(throw(ArgumentError($message)))

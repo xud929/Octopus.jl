@@ -375,6 +375,12 @@ function apply_overlay(machine::Machine, path::AbstractString)
     return apply_overlay(machine, read_overlay(path))
 end
 function apply_overlay(machine::Machine, overlay::MachineOverlay)
+    return _with_snapshot_sources() do
+        _apply_overlay(machine, overlay)
+    end
+end
+
+function _apply_overlay(machine::Machine, overlay::MachineOverlay)
     src = overlay.source
     mname = getfield(machine, :name)
     overlay.machine === nothing || overlay.machine == mname || _overlay_refuse(src, "machine",

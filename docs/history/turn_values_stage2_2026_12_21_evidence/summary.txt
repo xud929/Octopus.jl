@@ -1,0 +1,85 @@
+Changes Counter({'D8': 72, '7a': 24})
+D8 ramp rows 14 max by coordinate 0.0 0.0 0.0 0.0 1.4901161193847656e-08 4.656612873077393e-10
+7a ramp rows 24 max by coordinate 3.6064446883293105e-08 2.4942892196122557e-10 3.828007737530226e-08 3.002597193408338e-10 2.957634137601417e-13 1.1877651640013198e-14
+control cpu accepted 33 of 40
+  Float32 endpoint max 0.0 draw max 0.0 exceptions 5 {'pic_mesh_cells': 5}
+  Float64 endpoint max 0.0 draw max 0.0 exceptions 7 {'pic_mesh_cells': 7}
+baseline cpu accepted 16 of 40
+  Float32 endpoint max 1.6007106751203537e-10 draw max 6.398126009576378e-11 exceptions 262 {'coordinates': 20, 'losses': 20, 'moments': 216, 'pic_mesh_cells': 6}
+  Float64 endpoint max 0.0 draw max 0.0 exceptions 6 {'pic_mesh_cells': 6}
+repeat cpu accepted 17 of 40
+  Float32 endpoint max 1.6007106751203537e-10 draw max 6.398126009576378e-11 exceptions 262 {'coordinates': 20, 'losses': 20, 'moments': 216, 'pic_mesh_cells': 6}
+  Float64 endpoint max 0.0 draw max 0.0 exceptions 6 {'pic_mesh_cells': 6}
+same_tree cpu accepted 33 of 40
+  Float32 endpoint max 0.0 draw max 0.0 exceptions 5 {'pic_mesh_cells': 5}
+  Float64 endpoint max 0.0 draw max 0.0 exceptions 5 {'pic_mesh_cells': 5}
+old phase cpu 36 exact 36 max 0.0 above stage 0 0
+control cuda accepted 38 of 40
+  Float32 endpoint max 9.313225746154785e-10 draw max 0.0 exceptions 5 {'moments': 5}
+  Float64 endpoint max 1.734723475976807e-18 draw max 0.0 exceptions 0 {}
+baseline cuda accepted 30 of 40
+  Float32 endpoint max 1.862645149230957e-09 draw max 6.398126009576378e-11 exceptions 85 {'moments': 77, 'coordinates': 8}
+  Float64 endpoint max 1.734723475976807e-18 draw max 0.0 exceptions 0 {}
+repeat cuda accepted 31 of 40
+  Float32 endpoint max 9.313225746154785e-10 draw max 6.398126009576378e-11 exceptions 84 {'moments': 76, 'coordinates': 8}
+  Float64 endpoint max 3.469446951953614e-18 draw max 0.0 exceptions 0 {}
+same_tree cuda accepted 39 of 40
+  Float32 endpoint max 1.862645149230957e-09 draw max 0.0 exceptions 1 {'moments': 1}
+  Float64 endpoint max 3.469446951953614e-18 draw max 0.0 exceptions 0 {}
+old phase cuda 36 exact 12 max 9.313225746154785e-10 above stage 0 0
+cpu rf.Float32 coordinates  6.984919309616089e-10
+cpu rf.Float32 strength 42 3.637978807091713e-12
+cpu rf.Float32 draw 128 2.654838140232936e-10
+cpu rf.Float64 coordinates  1.3010426069826053e-18
+cpu rf.Float64 strength 47 6.776263578034403e-21
+cpu rf.Float64 draw 0 0.0
+cuda rf.Float32 coordinates  6.984919309616089e-10
+cuda rf.Float32 strength 42 3.637978807091713e-12
+cuda rf.Float32 draw 128 2.654838140232936e-10
+cuda rf.Float64 coordinates  8.673617379884035e-19
+cuda rf.Float64 strength 47 6.776263578034403e-21
+cuda rf.Float64 draw 0 0.0
+cpu Float32 rows 10 misses 0
+  host_pct 5.364793397154512e-05 0.08850257060183048
+  total_pct -13.974516730837927 5.711453729170013
+  wall_pct -6.849290611155878 6.652155183260922
+  short_pct -13.599493165070298 6.233192233016838
+cpu Float64 rows 10 misses 0
+  host_pct 4.9186056163108025e-05 0.05917808226463694
+  total_pct -13.45218931782709 11.83689935750747
+  wall_pct -13.69984212585762 13.463143984198723
+  short_pct -4.519569143847802 13.269558960642591
+cuda Float32 rows 10 misses 0
+  host_pct 0.009119966428622306 0.5364104014957685
+  total_pct -0.5210739315647417 0.7678144250381935
+  wall_pct 0.2670762824971584 3.0540900032622442
+  short_pct -0.1227295332604128 14.271836484885082
+cuda Float64 rows 10 misses 0
+  host_pct 0.0026891661408779267 0.024779315748237135
+  total_pct -0.6916592537982269 0.40733118648941247
+  wall_pct -3.4344851470641147 0.9172828931729882
+  short_pct -6.919223859920198 8.02275580329348
+noise cpu Float32 40 10 equal False
+  bytes_per_100 0 0
+  host_ns 1113.618 1642.62
+  host_pct 0.024938846395447658 0.035489377892348545
+  live_ns 4.465395e6 4.6284835e6
+  wall_ns 5.373193416666666e6 5.158196333333334e6
+noise cpu Float64 40 10 equal True
+  bytes_per_100 0 0
+  host_ns 1220.773 1650.725
+  host_pct 0.024786911701374453 0.041201671853509265
+  live_ns 4.925071e6 4.0064515000000005e6
+  wall_ns 5.451397916666667e6 4.166617583333333e6
+noise cuda Float32 40 10 equal False
+  bytes_per_100 0 0
+  host_ns 1136.739 1600.096
+  host_pct 0.14257391840942785 0.20012957612597398
+  live_ns 797298.0 799530.0000000001
+  wall_ns 870245.8333333333 851718.5833333333
+noise cuda Float64 40 10 equal True
+  bytes_per_100 0 0
+  host_ns 2024.98 1622.185
+  host_pct 0.024053884559575855 0.019717054851039566
+  live_ns 8.4185155e6 8.227319e6
+  wall_ns 8.543378e6 8.337834833333334e6

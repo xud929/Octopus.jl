@@ -1,0 +1,24 @@
+=== PARALLEL GATE SUMMARY: 15 workers, at most 7 at a time, wall 27.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      5.3 min    25     0     1      405       1        0       1
+      failed in: No method grows a Core.Box outside the argued allowlist
+  lattice_machine.jl          failed     18.1 min    90     0     2     5087       2        0       1
+      failed in: Machine description: every element parameter declares its value class, the validator holds the declaration, and element_help prints it; Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route
+  elements_tracking.jl        ok         22.2 min   143     0     0    12297       0        0      32
+  beam_core.jl                ok          8.0 min    49     0     0     2505       0        0      10
+  strong_strong.jl            ok         14.9 min   134     0     0    33266       0        0      42
+  cuda.jl                     ok          0.8 min    25     0     0      383       0        0      18
+  turn_modulation.jl          ok         15.3 min    29     0     0     3146       0        0      12
+  contracts_metadata.jl       failed     16.5 min    19     0     2     1242       1        1       3
+      failed in: Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts; Public keywords: every Bool keyword refuses a wrong type by name, every removed keyword a given nothing (plan step 5b, items (f) and (o))
+  artifact_observers.jl       ok         12.4 min    46     0     0     4171       0        0       6
+  element_constructors.jl     ok          2.4 min    10     0     0      829       0        0       0
+  task_selection.jl           ok          4.1 min    36     0     0      546       0        0       4
+  reference_preparation.jl    failed      9.6 min    38     0     1     1181       1        0       0
+      failed in: Reference preparation: the snapshot round trip of a voltage-built cavity reproduces its compiled element, the typed Float32 form and the knob-built reference included
+  examples_validation.jl      ok          7.0 min     4     0     0      161       0        0       0
+  rounding_float64.jl         failed     25.3 min    12     0     1     3877       2        0       3
+      failed in: The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)
+  rounding_float32.jl         failed     19.9 min     6     0     1     3670       2        0       4
+      failed in: The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)
+  testset units expected: 674; exactly-once violations: 0

@@ -812,9 +812,9 @@ function rounding_suite_widening(::Type{T}) where {T}
             @test getparam(O._cross_backend_in_precision(O._cross_backend_in_precision(s, Float32), BigFloat), :kn) ===
                   (0.0, Float64(Float32(1.2)))
             w = O._widen_through(Float32, WhiteNoise(5.0e-3; rng_id=9_121_101))
-            @test w isa WhiteNoise{BigFloat} && w.sigma == BigFloat(Float32(5.0e-3)) && w.rng_id == UInt64(9_121_101)
-            t = O._widen_through(Float32, TurnTable(Float32[0.1, -0.2]; name="u2"))
-            @test t isa TurnTable{BigFloat} && t.offsets == BigFloat.(Float32[0.1, -0.2]) && t.name == "u2"
+            @test w.source.sigma === 5.0e-3 && w.source.rng_id == UInt64(9_121_101)
+            t = O._widen_through(Float32, TurnValue(Float32[0.1, -0.2]; name="u2"))
+            @test vec(t.source.values) == BigFloat.(Float32[0.1, -0.2]) && t.source.name == "u2"
             @test O._widen_through(Float32, pi) === Float64(Float32(pi)) && O._widen_through(Float32, 7) === 7
         end
     end
@@ -909,16 +909,13 @@ function _widening_fallback_floats!(acc, ::Type{S}, x, path) where {S}
     end
     return acc
 end
-function _widening_tables(x, acc=Any[], depth=0)
-    depth > 16 && return acc
-    if x isa TurnTable
-        push!(acc, x)
-    elseif x isa Union{Tuple,NamedTuple,AbstractArray}
-        foreach(v -> _widening_tables(v, acc, depth + 1), x)
-    elseif !(x isa _WIDENING_OPAQUE || x isa Number || x === nothing) && isstructtype(typeof(x))
-        foreach(f -> isdefined(x, f) && _widening_tables(getfield(x, f), acc, depth + 1), fieldnames(typeof(x)))
-    end
-    return acc
+function _widening_tables(spec)
+    task = TrackingTask((spec,))
+    Octopus._runtime_entries(task)
+    plan = Octopus._turn_plan(task)
+    plan === nothing && return []
+    Octopus._refresh_plan!(plan,nothing,1)
+    return [plan.row.values[j] for (j,t) in zip(plan.row.offsets,plan.row.tables) if t !== nothing]
 end
 function _widening_float_leaves(x, acc=BigFloat[], depth=0)
     depth > 16 && return acc
@@ -959,12 +956,12 @@ function rounding_suite_widened_spec(::Type{T}) where {T}
     # (2) RV's cases, built in T: SpectralNoise on a crab cavity's phase and strength and on an RF cavity's strength
     # (its table synthesised in T at the reference's compile, through the draw seam), a quadrupole whose k1 is a knob
     # expression (resolved and rounded through T)
-    rule(sigma, spectrum) = Logging.with_logger(Logging.NullLogger()) do
-        SpectralNoise(sigma, (1.0e-3, 0.3), spectrum; turns=64)
+    rule(sigma,spectrum,lane) = Logging.with_logger(Logging.NullLogger()) do
+        SpectralNoise(sigma,(1.0e-3,0.3),spectrum;turns=64,rng_id=9120180,lane)
     end
-    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.1,), phase_noise=(rule(1.0e-3, :pink),),
-                                 strength_noise=(rule(3.0e-2, :flat),))
-    rf = ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6), strength_noise=rule(3.0e-2, :flat))
+    crab = ThinCrabCavitySpec{1}(394e6; strengthX=(2e-3*(1+rule(3e-2,:flat,2)),),
+                                     phase=(0.1+rule(1e-3,:pink,1),))
+    rf = ThinRFCavitySpec(197e6; strength=1e-4*(1+rule(3e-2,:flat,2)),gamma0=reference_gamma(51.1e6,0.511e6))
     quad = QuadrupoleSpec(L=0.3, k1=knob_expression("0.3 * 4"))
     literal = QuadrupoleSpec(L=0.3, k1=1.2)
     for (label, spec, ntables) in (("crab cavity, SpectralNoise on phase and strength", crab, 2),
@@ -978,13 +975,16 @@ function rounding_suite_widened_spec(::Type{T}) where {T}
                  O._rounding_compiled_ops(O._cross_backend_exact_reference(O._cross_backend_in_precision(literal, T), T)))
             end
         end
-        ref_tables, arm_tables = _widening_tables(ref_ops), _widening_tables(O._rounding_compiled_ops(arm))
-        differ = [count(k -> tr.offsets[k] != BigFloat(ta.offsets[k]), eachindex(ta.offsets)) for (tr, ta) in zip(ref_tables, arm_tables)]
+        ref_tables = O._with_exact_reference(T) do
+            _widening_tables(widened(arm))
+        end
+        arm_tables = _widening_tables(arm)
+        differ = ref_tables .!= BigFloat.(arm_tables)
         @testset let case = label, T = T
             @test isempty(off)
             @test isempty(fallback)
             @test length(ref_tables) == length(arm_tables) == ntables
-            @test all(t -> eltype(t.offsets) === BigFloat, ref_tables) && all(==(0), differ)
+            @test all(t -> t isa BigFloat, ref_tables) && all(==(0), differ)
             spec === quad && @test _widening_float_leaves(only(ref_ops)) == _widening_float_leaves(only(ref_lit))
         end
         println("  $(label) [$(T)]: widened-spec floats off $(T): $(length(off)); tables $(length(ref_tables)), entries off the arm's: $(differ)")
@@ -1063,7 +1063,10 @@ end
 # them built alone differing from the whole set's).
 function rounding_suite_labels(::Type{T}) where {T}
     O = Octopus
-    key(r) = sprint(show, O._line_key(Tuple(O._rounding_compiled_ops(r.element))); context=:limit => false)
+    function key(r)
+        line = r.element isa Tuple ? r.element : (r.element,)
+        return sprint(show, O._cuda_split_line_key(line); context=:limit => false)
+    end
     same(a, b) = (a.label, a.turns, a.arms, a.runtime_label, a.aperture) == (b.label, b.turns, b.arms, b.runtime_label, b.aperture)
     set = rounding_suite_instances(T)
     keys_set = Dict(r.label => key(r) for r in set)
@@ -1106,7 +1109,7 @@ function rounding_suite_labels(::Type{T}) where {T}
         class = startswith(label, "radiation") ? :lumped_radiation : :turn_rule
         @testset let row = label, id = id
             @test claim !== nothing && claim.auto === nothing && claim.classes == [class]
-            @test occursin(repr(id), keys_set[label]) || occursin(string(id), keys_set[label])   # the compiled line holds it
+            @test occursin(repr(id), keys_set[label]) || occursin(string(id), keys_set[label])
         end
     end
     @test_throws "holds no row labelled \"no such row\"" O._rounding_instances(T; labels=["class point: drift", "no such row"])

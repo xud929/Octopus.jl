@@ -188,16 +188,17 @@ disagree:
   `LongitudinalSlicing`, a schedule, a virtual drift, a launch configuration)
   recursively by theirs, each under `type = "<TypeName>"`, and are rebuilt by
   the type's keyword constructor in the LATTICE's numeric type (the tables
-  carry none of their own, so a solver or rule of another numeric type than
+  carry none of their own, so a solver of another numeric type than
   its lattice's is refused by name at write); a key the schema does not
   declare is refused listing the schema's, a key the table omits takes the
   constructor's default; a type with no schema is refused by name. A
   `MomentObserver` prints its resolved moments by their canonical names
   (`m100000`) and is rebuilt through its `moments` keyword.
-  Turn rules (`WhiteNoise`, `PinkNoise`) print their fields; a `TurnTable`'s
-  offsets go to the sidecar by reference, `{ type = "TurnTable", name =
-  "...", length = n, sha256 = "<hex>" }`, and the reader verifies the digest
-  of what it loads; a `SpectralNoise` holds a function and is refused.
+  Turn sources are expression leaves. White, pink and correlated noise
+  preserve their explicit ids and lanes. A `TurnValue` table keeps its
+  original element type in the text and its Float64 data in the sidecar
+  by SHA-256 digest. A spectral shape or a Julia function must be tabulated
+  before writing a snapshot.
 - **Lines** print every placement as a member `{ ref, path, tags, overrides }`
   (tags and overrides only when present; override values by the element
   rules) referencing an element, hook, marker or kept-whole nested line of
@@ -450,9 +451,34 @@ end
 
 _supported_machine_format(value) = value isa Integer && !(value isa Bool) && value in (1, 2, 3)
 
+function _with_snapshot_sources(f)
+    snapshot = _TurnSnapshot()
+    result = Base.ScopedValues.with(f, _TURN_SNAPSHOT => snapshot)
+    # Decoding a leaf also runs during file-only comparisons. Reserve
+    # stream ids only after accepting the complete machine document.
+    for source in values(snapshot.sources)
+        source isa _TurnNoise && _claim_turn_source(source)
+    end
+    return result
+end
+
 function _parse_machine_document(doc; kwargs...)
-    return Base.ScopedValues.with(_TURN_SNAPSHOT => _TurnSnapshot()) do
-        _read_machine_document(doc; kwargs...)
+    # A later lattice or data error must not publish a program knob without
+    # its source claim. Existing definitions are compared and never replaced.
+    # Hold the same lock as declaration so readers see only accepted knobs.
+    return lock(_KNOB_LOCK) do
+        original = Set(keys(_KNOB_TABLE))
+        try
+            _with_snapshot_sources() do
+                _read_machine_document(doc; kwargs...)
+            end
+        catch
+            for path in setdiff(keys(_KNOB_TABLE), original)
+                _remove_reverse_edges_locked!(path, _KNOB_TABLE[path].expression)
+                delete!(_KNOB_TABLE, path)
+            end
+            rethrow()
+        end
     end
 end
 
@@ -991,8 +1017,12 @@ end
 # still checks all fields and conflicts before installing a single knob.
 function _toml_live_sources!(raw, node, ctx)
     raw isa AbstractDict || return
-    if node isa TurnSource && haskey(raw, "source_id")
-        _toml_bind_source(raw["source_id"], node.source, ctx)
+    if node isa TurnSource && get(raw, "source", nothing) == "delay"
+        _toml_live_sources!(get(raw, "input", nothing), TurnSource(_base_turn_source(node.source), node.column), ctx)
+    elseif node isa TurnSource && haskey(raw, "source_id")
+        source = _base_turn_source(node.source)
+        _toml_bind_source(raw["source_id"], source, ctx) === source || _toml_refuse(ctx,
+            "source_id $(raw["source_id"]) is shared in the file but distinct on existing knobs")
     elseif node isa KnobCall && get(raw, "args", nothing) isa AbstractVector
         for (data, arg) in zip(raw["args"], node.args)
             _toml_live_sources!(data, arg, ctx)
@@ -1021,6 +1051,20 @@ function _toml_expression_tree(node, ctx)
     end
     s = node.source
     s isa _TurnCounter && return "TURN"
+    s isa _DelayedSource && return _TomlTable("source" => "delay", "turns" => s.lag,
+        "input" => _toml_expression_tree(TurnSource(s.source, node.column), ctx))
+    s isa _SpectralNoise && _toml_refuse(ctx,
+        "SpectralNoise $(repr(s.name)) holds a spectral shape function. Use spectral_turn_table to save its values.")
+    if s isa _TurnNoise
+        common = ("source" => string(nameof(_turn_constructor(typeof(s)))), "source_id" => _toml_source_id(s),
+                  "name" => s.name, "rng_id" => _toml_option_encode(s.rng_id, _toml_at(ctx, "rng_id")))
+        if s isa _CorrelatedNoise
+            return _TomlTable(common..., "column" => node.column, "lanes" => collect(s.lanes),
+                              "covariance" => [collect(row) for row in s.covariance])
+        end
+        extras = s isa _PinkNoise ? ("octaves" => s.octaves,) : ()
+        return _TomlTable(common..., "lane" => s.lane, "sigma" => s.sigma, extras...)
+    end
     s isa _TurnFunction && _toml_refuse(ctx,
         "turn function $(repr(s.name)) cannot be snapshotted. Sample it into a TurnValue table first.")
     _check_turn_data(s)
@@ -1028,7 +1072,7 @@ function _toml_expression_tree(node, ctx)
               "sha256" => _toml_store_table!(ctx, vec(s.values)),
               "input_type" => _toml_type_name(s.input_type, ctx))
     s isa _TurnProgram && return _TomlTable("source" => "TurnProgram", common..., "start_turn" => s.start_turn)
-    return _TomlTable("source" => "TurnValue", common..., "nominal" => s.nominal,
+    return _TomlTable("source" => "TurnValue", common..., "nominal" => collect(s.nominal),
                       "column" => node.column)
 end
 
@@ -1042,6 +1086,35 @@ function _toml_expression_node(data, ctx)
         return _lower_knob(Expr(:call, Symbol(data["op"]), args...))
     end
     kind = get(data, "source", nothing)
+    if kind == "delay"
+        keys(data) == Set(("source", "turns", "input")) ||
+            _toml_refuse(ctx, "missing or unexpected field in delay")
+        v = _toml_expression_node(data["input"], ctx)
+        v isa TurnSource || _toml_refuse(ctx, "delay expects a turn source")
+        return delay(v, data["turns"])
+    end
+    if kind in ("WhiteNoise", "PinkNoise", "CorrelatedNoise")
+        fields = kind == "CorrelatedNoise" ? ("column", "lanes", "covariance") :
+                 kind == "PinkNoise" ? ("lane", "sigma", "octaves") : ("lane", "sigma")
+        keys(data) == Set(("source", "source_id", "name", "rng_id", fields...)) ||
+            _toml_refuse(ctx, "missing or unexpected field in $kind")
+        id, name = data["rng_id"], data["name"]
+        if kind == "CorrelatedNoise"
+            rows = data["covariance"]
+            rows isa AbstractVector && !isempty(rows) &&
+                all(row -> row isa AbstractVector && length(row) == length(rows), rows) ||
+                _toml_refuse(ctx, "CorrelatedNoise needs a nonempty square covariance matrix")
+            covariance = Any[row[j] for row in rows, j in eachindex(rows)]
+            input = _correlated_noise(covariance, id, data["lanes"], name)
+            col = data["column"]
+            col isa Int && 1 <= col <= _turn_count(input) ||
+                _toml_refuse(ctx, "invalid CorrelatedNoise column $(repr(col))")
+            return TurnSource(_toml_bind_source(data["source_id"], input, ctx), col)
+        end
+        noise = kind == "WhiteNoise" ? _white_noise(data["sigma"], id, data["lane"], name) :
+            _pink_noise(data["sigma"], id, data["lane"], data["octaves"], name)
+        return TurnSource(_toml_bind_source(data["source_id"], noise, ctx))
+    end
     kind in ("TurnProgram", "TurnValue") || _toml_refuse(ctx, "unknown turn source $(repr(kind))")
     fields = kind == "TurnProgram" ? ("start_turn",) : ("nominal", "column")
     keys(data) == Set(("source", "name", "source_id", "sha256", "input_type", fields...)) ||
@@ -1171,6 +1244,8 @@ method) from its name alone, refusing any other key, and refuses every other
 type by name.
 """
 function _toml_decode_object(tbl::AbstractDict, ctx::_TomlContext)
+    get(tbl, "type", nothing) == "TurnTable" && _toml_refuse(ctx,
+        "TurnTable was removed. Use a TurnValue expression in the physical field.")
     get(tbl,"type",nothing) == "ReferenceRamp" && _toml_refuse(ctx,
         "ReferenceRamp was removed. Rebuild using a TurnProgram knob and TrackingTask's reference_program.")
     haskey(tbl, "type") || _toml_refuse(ctx, "an object table needs `type`")
@@ -2494,7 +2569,7 @@ end
 function _toml_collect_digests!(out, x)
     if x isa AbstractDict
         # A table reference is any inline table carrying a `sha256` hex digest:
-        # a typed object (`{ type = "TurnTable", sha256, ... }`) or a bare
+        # a typed object in a legacy file or a bare
         # source table. The 64-hex-digit form guards against a stray key.
         haskey(x, "sha256") && x["sha256"] isa AbstractString &&
             occursin(r"^[0-9a-f]{64}$", x["sha256"]) && push!(out, String(x["sha256"]))

@@ -53,9 +53,9 @@ end
 function refresh(plan,line,ctx)
     O._refresh_plan!(plan,nothing,ctx.turn)
     if line isa Tuple
-        return O._segment_update(line,ctx,nothing,nothing)
+        return O._segment_update(line,ctx)
     end
-    O._refresh_segment!(line,ctx,nothing)
+    O._refresh_segment!(line,ctx)
     return nothing
 end
 

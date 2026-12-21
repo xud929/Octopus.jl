@@ -504,7 +504,7 @@ end
     @test Octopus._requires_cuda_elementwise(rad) && !Octopus._requires_cuda_elementwise(rad, ctx0)
     wraps = (("MisalignedElement", inner -> Octopus.MisalignedElement(inner, eye, (0.0, 0.0, 0.0), eye, (0.0, 0.0, 0.0))),
              ("RefTilted", inner -> Octopus.RefTilted(inner, 1.0, 0.0)),
-             ("TurnModulated", inner -> Octopus._noise_wrapper(inner, Octopus.RFCavityNoise(nothing, nothing))),
+             ("TurnModulated", inner -> TurnModulated(inner,inner,Octopus._TurnCell(inner,nothing))),
              ("CompositeLine", inner -> Octopus.CompositeLine((drift, inner, drift))))
     for (name, wrap) in wraps
         @testset let wrapper = name
@@ -590,7 +590,7 @@ end
         # fold is the same device sum.
         identity_wraps = (("MisalignedElement(identity)", inner -> Octopus.MisalignedElement(inner, eye, (0.0, 0.0, 0.0), eye, (0.0, 0.0, 0.0))),
                           ("RefTilted(1, 0)", inner -> Octopus.RefTilted(inner, 1.0, 0.0)),
-                          ("TurnModulated(inactive)", inner -> Octopus._noise_wrapper(inner, Octopus.RFCavityNoise(nothing, nothing))),
+                          ("TurnModulated(inactive)", inner -> TurnModulated(inner,inner,Octopus._TurnCell(inner,nothing))),
                           ("CompositeLine((beam,))", inner -> Octopus.CompositeLine((inner,))),
                           ("MisalignedElement(RefTilted(beam))",
                            inner -> Octopus.MisalignedElement(Octopus.RefTilted(inner, 1.0, 0.0), eye, (0.0, 0.0, 0.0), eye, (0.0, 0.0, 0.0))))

@@ -5,7 +5,9 @@
 > runtime. [Stage 1a](../history/turn_values_stage1a_2026_12_20.md)
 > implements deterministic turn sources and the flat reference program
 > for the first kinds in section 9. [Stage 1b](../history/turn_values_stage1b_2026_12_21.md)
-> extends the physical inputs across the registry. For current syntax see the
+> extends the physical inputs across the registry.
+> [Stage 2](../history/turn_values_stage2_2026_12_21.md) adds explicit noise lanes, correlation, delay and versioned
+> recording. For current syntax see the
 > [public API](../public_api.md#turn-values-and-reference-programs).
 > Items in later stages remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
@@ -575,8 +577,8 @@ realiser receives the value as a number and converts it to the element's
    `T(rf_strength(V)) * (1 + d)`; under the realiser the noisy voltage passes
    through the compile's arithmetic, `rf_strength(V (1 + d))`, the same relative
    voltage error at another rounding (the review's probe: 26,712 of 100,000
-   turns differ). No baseline fixture holds such a cavity; the suite's RF
-   strength-noise pins are re-recorded with the measured distance, and the
+   turns differ). The stage 0 RF fixture records both
+   precisions so the migration can report the distance, and the
    strength route's `strength = S * (1 + r)` is the bitwise spelling.
 2. **Float32 lines move**: today a rule draws in `T` and adds in `T`; under
    `W` the draw and the sum are Float64 and rounded once, so a Float32

@@ -6,15 +6,15 @@
 # with its own seed. Three comparisons per verification:
 #
 #   1. recording on against recording off, same seed and rules: every moment
-#      column bitwise, the `:turn_modulation` receipt identical;
+#      column bitwise, the `:turn_values` receipt identical except its timer;
 #   2. the modulated run against the same line with every slot `nothing`: the
 #      px and pz steps differ from turn 0, py bitwise equal;
-#   3. the rows predicted from the RECORDED offsets and the recorded nominals,
+#   3. the rows predicted from the RECORDED offsets and the known nominal inputs,
 #      formed exactly as `track_particle` forms the kick (`S0 (1 + d_n)`,
 #      `phi0 + dphi_n`, the same operation order), against the observed rows:
 #      bitwise (0 ulp) on CPU and MPI, within one state ulp plus 1e-14 of the
 #      kick magnitude on CUDA (libdevice sin/cos, the FMA-contracted phase);
-#      the recorded series bitwise equal to the hook's replay (plan 6.2).
+#      the recorded series bitwise equal to direct source evaluation (plan 6.2).
 #
 # A separate file because THREE sides need it identically: the suite's testset
 # "Turn modulation: the one-particle probe verifies the loop per harmonic" on
@@ -84,24 +84,29 @@ function tm_probe_coverage(schedule)
                      Set(vcat((vcat(v.phase_kinds, v.strength_kinds) for v in alls)...)) == both)
 end
 
-tm_probe_rule(kind::Symbol, sigma, id) =
-    kind === :white ? Octopus.WhiteNoise(sigma; rng_id=id) :
-    kind === :pink ? Octopus.PinkNoise(sigma; rng_id=id) :
+tm_probe_rule(kind::Symbol, sigma, id, lane, name) =
+    kind === :white ? Octopus.WhiteNoise(sigma; rng_id=id, lane, name) :
+    kind === :pink ? Octopus.PinkNoise(sigma; rng_id=id, lane, name) :
     error("tm_probe_rule: unknown kind $(kind)")
 
-"""The cavity spec of a verification: `modulated=false` is the same line with
-every slot `nothing` (comparison 2's reference)."""
-function tm_probe_spec(v; modulated::Bool)
+"""The same source references drive both transverse strengths."""
+function tm_probe_sources(v; modulated::Bool)
     at(i) = findfirst(==(i), v.harmonics)
     pn = ntuple(i -> (modulated && at(i) !== nothing) ?
-                     tm_probe_rule(v.phase_kinds[at(i)], tm_probe_sigma_phase(), tm_probe_phase_id(i)) :
-                     nothing, 3)
+                     tm_probe_rule(v.phase_kinds[at(i)], tm_probe_sigma_phase(), tm_probe_phase_id(i),
+                                   i, "phase[$i]") : nothing, 3)
     sn = ntuple(i -> (modulated && at(i) !== nothing) ?
-                     tm_probe_rule(v.strength_kinds[at(i)], tm_probe_sigma_strength(), tm_probe_strength_id(i)) :
-                     nothing, 3)
+                     tm_probe_rule(v.strength_kinds[at(i)], tm_probe_sigma_strength(), tm_probe_strength_id(i),
+                                   3 + i, "strength[$i]") : nothing, 3)
+    return pn, sn
+end
+
+function tm_probe_spec(v; modulated::Bool)
+    pn, sn = tm_probe_sources(v; modulated)
+    scale(base) = map((x, d) -> d === nothing ? x : x * (1 + d), base, sn)
+    phase = map((x, d) -> d === nothing ? x : x + d, tm_probe_nominal_phase(), pn)
     return Octopus.ThinCrabCavitySpec{3}(tm_probe_frequency();
-                                         strengthX=tm_probe_nominal_sx(), strengthY=tm_probe_nominal_sy(),
-                                         phase=tm_probe_nominal_phase(), phase_noise=pn, strength_noise=sn)
+        strengthX=scale(tm_probe_nominal_sx()), strengthY=scale(tm_probe_nominal_sy()), phase)
 end
 
 # --- one run ---------------------------------------------------------------
@@ -130,8 +135,8 @@ end
 One `execute!` of the probe into `path`: the global seed set to the
 verification's, the one-particle beam at the verification's offsets, the
 cavity and a `MomentObserver` every turn, `RunArtifact(path; capacity=64,
-record_turn_modulation=record)`, `tm_probe_turns()` turns under an execution
-audit. `receipt` is the `:turn_modulation` receipt's values, `nothing` when the
+record_turn_values=record)`, `tm_probe_turns()` turns under an execution
+audit. `receipt` is the `:turn_values` receipt's values, `nothing` when the
 run had none (the all-`nothing` line).
 """
 function tm_probe_run(v, spec, policy, path; record::Bool)
@@ -146,14 +151,17 @@ function tm_probe_run(v, spec, policy, path; record::Bool)
     observer = Octopus.ScheduledObserver(Octopus.MomentObserver(; name="probe"),
                                          Octopus.EveryNSteps(start=0, step=1))
     task = Octopus.TrackingTask((spec, observer); policy=policy,
-                                artifact=Octopus.RunArtifact(path; capacity=64, record_turn_modulation=record))
+                                artifact=Octopus.RunArtifact(path; capacity=64, record_turn_values=record))
     audit = Octopus.with_execution_audit() do
         Octopus.execute!(task, beam; turns=tm_probe_turns())
     end
-    receipts = filter(r -> r.consumer === :turn_modulation, Octopus.execution_receipts(audit))
-    length(receipts) <= 1 || error("tm_probe_run: $(length(receipts)) :turn_modulation receipts")
-    return (init=init, nlocal=nlocal, counts=counts,
-            receipt=isempty(receipts) ? nothing : receipts[1].values)
+    receipts = filter(r -> r.consumer === :turn_values, Octopus.execution_receipts(audit))
+    length(receipts) <= 1 || error("tm_probe_run: $(length(receipts)) :turn_values receipts")
+    # Compare the physics and scheduling receipt. The clock is a measurement
+    # of each run and is the only varying field.
+    receipt = isempty(receipts) ? nothing :
+        Base.structdiff(only(receipts).values, (;row_and_realiser_ns_per_turn=nothing))
+    return (; init, nlocal, counts, receipt)
 end
 
 """The moment rows as plain vectors: turn, x, px, y, py, z, pz."""
@@ -175,75 +183,58 @@ tm_probe_max_abs_gap(a, b) =
 """
     tm_probe_recorded(path; turns) -> NamedTuple
 
-The recorded offsets of the one modulated element of `path`, read through the
-public reader `turn_modulation_provenance`: `dphi` and `d` as `turns x 3`
-matrices in harmonic order (an inactive harmonic, which the record does not
-list, stays zero), `nominal` the slot groups' nominals, `labels` the active
-slot labels in record order, and the window of the one ledger row
-(`start_turn`, `turns`). `series_present` says whether every listed slot
-carried a series (`false` is the record of a run with the option off) and
-`same_as_read` that `read(TaskOutput(path), :turn_modulation)` returned the
-same entries.
+Read both source outputs and physical inputs. Their orders need not agree.
+Index by source name and by the physical field, keeping the inactive
+harmonics zero for the kick predictor.
 """
 function tm_probe_recorded(path; turns::Int=tm_probe_turns())
-    prov = Octopus.turn_modulation_provenance(path)
-    same = isempty(prov) || prov == read(Octopus.TaskOutput(path), :turn_modulation)
+    prov = Octopus.turn_value_provenance(path)
+    same = prov == read(Octopus.TaskOutput(path), :turn_values)
     ledger = read(Octopus.TaskOutput(path), :execution)
     dphi = zeros(turns, 3)
     d = zeros(turns, 3)
     labels = String[]
-    nominal = Dict{String,Any}()
-    present = true
-    elements = 0
+    fields = Dict{String,Vector{Float64}}()
+    present = false
     if !isempty(prov)
-        length(prov) == 1 || error("tm_probe_recorded: $(length(prov)) execution entries in $(path)")
-        e = prov[1]
-        elements = length(e.elements)
-        elements == 1 || error("tm_probe_recorded: $(elements) modulated elements in $(path)")
-        el = e.elements[1]
-        el.element == "ThinCrabCavity" || error("tm_probe_recorded: element $(el.element)")
-        for s in el.slots
-            push!(labels, s.slot)
-            nominal[s.slot] = s.nominal
-            m = match(r"^(phase_noise|strength_noise)\[([123])\]$", s.slot)
-            m === nothing && error("tm_probe_recorded: unexpected slot label $(s.slot)")
-            if s.series === nothing
-                present = false
-                continue
-            end
-            length(s.series) == turns || error(
-                "tm_probe_recorded: slot $(s.slot) carries $(length(s.series)) entries for $(turns) turns")
-            (m[1] == "phase_noise" ? dphi : d)[:, parse(Int, m[2])] .= s.series
+        e = only(prov)
+        present = e.values !== nothing
+        present == (e.fields !== nothing) || error("missing one series in $path")
+        present && size(e.values) != (turns, length(e.sources)) && error("wrong source series shape")
+        for (j, source) in enumerate(e.sources)
+            push!(labels, source.name)
+            m = match(r"^(phase|strength)\[([123])\]$", source.name)
+            m === nothing && error("unexpected source $(source.name)")
+            i = parse(Int, m[2])
+            lane = m[1] == "phase" ? i : 3 + i
+            source.lanes == (lane,) && source.nominal == (0.0,) || error("bad source $(source.name)")
+            present && ((lane == i ? dphi : d)[:, i] .= view(e.values, :, j))
+        end
+        for (j, p) in enumerate(e.placements)
+            p.beam == 1 && p.index == 1 && p.kind === :thin_crab_cavity || error("wrong placement $p")
+            haskey(fields, p.field) && error("duplicate field $(p.field)")
+            present && (fields[p.field] = e.fields[:, j])
         end
     end
-    return (dphi=dphi, d=d, labels=labels, nominal=nominal, series_present=present,
-            elements=elements, same_as_read=same,
+    return (;dphi, d, labels=sort!(labels), fields, series_present=present,
+            elements=length(prov), same_as_read=same,
             start_turn=collect(ledger.start_turn), window_turns=collect(ledger.turns))
 end
 
-"""The hook's own replay of the offsets (`_turn_offset`, slot `i` for the phase
-of harmonic `i`, `N + i` for its strength, the numbering `realize` hands it),
-for the plan's 6.2 identity "the series equal to the hook's replay bitwise".
-Not the source of the prediction: that is the record."""
-function tm_probe_replay(spec, v; turns::Int=tm_probe_turns())
-    pr = Octopus.param(spec, :phase_noise)
-    sr = Octopus.param(spec, :strength_noise)
+"""Replay the draws from the scheduled ids and lanes, independently of the record."""
+function tm_probe_replay(v; turns::Int=tm_probe_turns())
+    pr, sr = tm_probe_sources(v; modulated=true)
     dphi = zeros(turns, 3)
     d = zeros(turns, 3)
-    for n in 0:turns-1
-        ctx = Octopus.TrackingContext(turn=n, seed=v.seed, rng_method=:philox)
-        for i in 1:3
-            dphi[n + 1, i] = Octopus._turn_offset(pr[i], ctx, i, Float64)[1]
-            d[n + 1, i] = Octopus._turn_offset(sr[i], ctx, 3 + i, Float64)[1]
-        end
+    for i in v.harmonics, n in 0:turns-1
+        dphi[n + 1, i] = Octopus.turn_value(pr[i], n; seed=v.seed, method=:philox)
+        d[n + 1, i] = Octopus.turn_value(sr[i], n; seed=v.seed, method=:philox)
     end
     return (dphi=dphi, d=d)
 end
 
-"""The slot labels the record must list for `v`: the active harmonics' phase
-and strength slots, phases first, as `_slot_rules` orders them."""
 tm_probe_expected_labels(v) =
-    vcat(["phase_noise[$(i)]" for i in v.harmonics], ["strength_noise[$(i)]" for i in v.harmonics])
+    sort!(vcat(["phase[$i]" for i in v.harmonics], ["strength[$i]" for i in v.harmonics]))
 
 # --- the prediction --------------------------------------------------------
 
@@ -337,7 +328,7 @@ end
 """
     tm_probe_verify(v, policy, dir; exact, cpu_ref=nothing) -> NamedTuple
 
-Runs A (`record_turn_modulation=true`), B (`false`) and N (every slot
+Runs A (`record_turn_values=true`), B (`false`) and N (every slot
 `nothing`, recording on, which records nothing) into `dir`, then the three
 comparisons; every verdict and number is a field, so the parent asserts each
 and the child prints them. Under the multi-process policy only rank 0 holds
@@ -392,10 +383,12 @@ function tm_probe_verify(v, policy, dir; exact::Bool, cpu_ref=nothing)
           window_ok=ra.receipt !== nothing && ra.receipt.first_turn == 0 && ra.receipt.turns == turns)
 
     # 3. the prediction from the RECORD
-    replay = tm_probe_replay(spec_mod, v; turns=turns)
-    nominal_recorded = all(
-        rec_a.nominal[l] == (phase=nominal.phase[i], strengthX=nominal.strengthX[i], strengthY=nominal.strengthY[i])
-        for (l, i) in ((l, parse(Int, match(r"\[([123])\]", l)[1])) for l in rec_a.labels))
+    replay = tm_probe_replay(v; turns=turns)
+    fields_recorded = length(rec_a.fields) == 3 * length(v.harmonics) && all(
+        isequal(rec_a.fields["phase[$i]"], nominal.phase[i] .+ rec_a.dphi[:,i]) &&
+        isequal(rec_a.fields["strengthX[$i]"], nominal.strengthX[i] .* (1 .+ rec_a.d[:,i])) &&
+        isequal(rec_a.fields["strengthY[$i]"], nominal.strengthY[i] .* (1 .+ rec_a.d[:,i]))
+        for i in v.harmonics)
     pm = tm_probe_predict(rows_a, init, nominal, rec_a.dphi, rec_a.d; turns=turns)
     pn = tm_probe_predict(rows_n, init, nominal, zeros(turns, 3), zeros(turns, 3); turns=turns)
     active_nonzero = all(any(!=(0.0), rec_a.dphi[:, i]) && any(!=(0.0), rec_a.d[:, i]) for i in v.harmonics)
@@ -403,7 +396,7 @@ function tm_probe_verify(v, policy, dir; exact::Bool, cpu_ref=nothing)
                         for i in setdiff(1:3, v.harmonics))
     c3 = (series_eq_replay=rec_a.series_present &&
                            all(rec_a.dphi .=== replay.dphi) && all(rec_a.d .=== replay.d),
-          same_as_read=rec_a.same_as_read, nominal_recorded=nominal_recorded,
+          same_as_read=rec_a.same_as_read, fields_recorded=fields_recorded,
           start_turn=rec_a.start_turn, window_turns=rec_a.window_turns,
           active_nonzero=active_nonzero, inactive_zero=inactive_zero,
           max_dphi=maximum(abs, rec_a.dphi), max_d=maximum(abs, rec_a.d),
@@ -428,7 +421,7 @@ function tm_probe_pass(r)
     (r === nothing || !r.root) && return false
     c1 = r.c1.bitwise && r.c1.receipt_identical && r.c1.series_on && r.c1.series_off && r.c1.nothing_recorded_for_plain
     c2 = r.c2.px_all && r.c2.pz_all && r.c2.py_equal && r.c2.receipts == (1, 1, 0) && r.c2.window_ok
-    c3 = r.c3.series_eq_replay && r.c3.same_as_read && r.c3.nominal_recorded &&
+    c3 = r.c3.series_eq_replay && r.c3.same_as_read && r.c3.fields_recorded &&
          r.c3.start_turn == [0] && r.c3.window_turns == [tm_probe_turns()] &&
          r.c3.active_nonzero && r.c3.inactive_zero && r.c3.within &&
          r.c3.mod.py_const && r.c3.mod.dpy_zero && r.c3.mod.xyz_const && r.c3.mod.turns_ok &&
@@ -459,7 +452,7 @@ function tm_probe_line(backend, v, r)
         " series_on=", r.c1.series_on, " series_off=", r.c1.series_off,
         " | C2 px_all=", r.c2.px_all, " first=", r.c2.px_first === nothing ? "none" : string(r.c2.px_first - 1),
         " pz_all=", r.c2.pz_all, " py_equal=", r.c2.py_equal, " receipts=", r.c2.receipts,
-        " | C3 series_eq_replay=", r.c3.series_eq_replay, " nominal_recorded=", r.c3.nominal_recorded,
+        " | C3 series_eq_replay=", r.c3.series_eq_replay, " fields_recorded=", r.c3.fields_recorded,
         " start_turn=", r.c3.start_turn, " px_ulp=", u(pm.px_ulp), " pz_ulp=", u(pm.pz_ulp),
         " px_excess=", f(pm.px_excess), " pz_excess=", f(pm.pz_excess),
         " step_ulp(px,pz)=", u(pm.px_step_ulp), ",", u(pm.pz_step_ulp),

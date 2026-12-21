@@ -313,7 +313,7 @@ end
         "canonical, N = big(2)" => () -> ThinCrabCavitySpec(; frequency=f, N=big(2), strengthX=s),
         "canonical, a vector" => () -> ThinCrabCavitySpec(; frequency=f, strengthX=collect(s)),
         "canonical, empty collections beside" => () -> ThinCrabCavitySpec(; frequency=f, strengthX=s, strengthY=(),
-                                                                          phase=Float64[], phase_noise=Any[], strength_noise=()),
+                                                                          phase=Float64[]),
     ]
     for (label, build) in spellings
         @testset let spelling = label
@@ -327,11 +327,10 @@ end
             end
         end
     end
-    # Each of the five collections alone determines N; the others take the fill
-    # at the inferred length (zeros for strengths and phases, nothing for noise).
-    w = WhiteNoise(1.0e-3)
+    # Each collection alone determines the length, including deferred inputs.
+    w = WhiteNoise(1.0e-3; rng_id=9120061)
     alone = [(:strengthX, (1.0e-3, 2.0e-3, 3.0e-3), 3), (:strengthY, [1.0e-3, 2.0e-3], 2),
-             (:phase, 0.1:0.1:0.3, 3), (:phase_noise, (w, nothing), 2), (:strength_noise, (nothing, nothing, nothing), 3)]
+             (:phase, 0.1:0.1:0.3, 3), (:phase, (w,0.0), 2)]
     for (key, value, n) in alone
         @testset let key = key
             x = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, NamedTuple{(key,)}((value,))...))
@@ -341,21 +340,18 @@ end
                 for other in (:strengthX, :strengthY, :phase)
                     other === key || @test Octopus.params(x)[other] === ntuple(_ -> 0.0, n)
                 end
-                for other in (:phase_noise, :strength_noise)
-                    other === key || @test Octopus.params(x)[other] === ntuple(_ -> nothing, n)
-                end
             end
         end
     end
-    mixed = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, strengthX=s, phase=[0.1, 0.2], strength_noise=(nothing, w)))
+    mixed = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, strengthX=s, phase=(0.1,w)))
     @test mixed isa ElementSpec
-    mixed isa ElementSpec && @test Octopus.params(mixed)[:N] === 2 && Octopus.params(mixed)[:strength_noise][2] === w
+    mixed isa ElementSpec && @test Octopus.params(mixed)[:N] === 2 && Octopus.params(mixed)[:phase][2] === w
     # An explicit N = 0 with nothing else is the identity cavity, exactly.
     coords = (1.0e-3, -2.0e-4, 5.0e-4, 1.0e-4, 2.0e-3, 3.0e-4)
     identity = ThinCrabCavitySpec(; frequency=f, N=0)
     @test Octopus.params(identity)[:N] === 0 && Octopus.params(identity)[:strengthX] === ()
     @test _ec_point(identity) === coords
-    @test _ec_point(ThinCrabCavitySpec(; frequency=f, N=0, strengthX=(), phase_noise=())) === coords
+    @test _ec_point(ThinCrabCavitySpec(; frequency=f, N=0, strengthX=(), phase=())) === coords
     # The class form derives from an inferred spec and replaces keys: the template's
     # N stays, so a collection of another length is refused; a new count is given
     # with N and every stored collection.
@@ -366,8 +362,7 @@ end
     @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(explicit; name="ec_d3", strengthX=(1.0, 2.0, 3.0))),
                      "N = 2", "strengthX has 3") == ""
     three = (0.0, 0.0, 0.0)
-    d3 = ThinCrabCavitySpec(explicit; name="ec_d3", N=3, strengthX=(1.0, 2.0, 3.0), strengthY=three, phase=three,
-                            phase_noise=(nothing, nothing, nothing), strength_noise=(nothing, nothing, nothing))
+    d3 = ThinCrabCavitySpec(explicit; name="ec_d3", N=3, strengthX=(1.0, 2.0, 3.0), strengthY=three, phase=three)
     @test Octopus.params(d3)[:N] === 3
     # The snapshot carries the materialized N: an inferred spec writes the same
     # text as the explicit one and reads back equal to it (the reader rebuilds the
@@ -409,11 +404,11 @@ end
     # Collections that disagree, named with their lengths.
     @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(; frequency=f, strengthX=s, phase=(0.0, 0.1, 0.2))),
                      "strengthX has 2", "phase has 3") == ""
-    @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(; frequency=f, strengthY=[1.0e-3], strength_noise=(nothing, nothing))),
-                     "strengthY has 1", "strength_noise has 2") == ""
+    @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(; frequency=f, strengthY=[1.0e-3], phase=(0.,0.))),
+                     "strengthY has 1", "phase has 2") == ""
     # An explicit count against the collections, by keyword and by type parameter.
     @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(; frequency=f, N=3, strengthX=s)), "N = 3", "strengthX has 2") == ""
-    @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec{1}(f; phase_noise=(nothing, nothing))), "N = 1", "phase_noise has 2") == ""
+    @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec{1}(f; phase=(0.,0.))), "N = 1", "phase has 2") == ""
     @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec(; frequency=f, N=0, strengthX=s)), "N = 0", "strengthX has 2") == ""
     # The type parameter against an N keyword (G3).
     @test _ec_misses(_ec_refusal(() -> ThinCrabCavitySpec{2}(f; N=3)), "N = 3", "N = 2") == ""
@@ -456,11 +451,7 @@ end
             y isa ElementSpec && @test _ec_attempt(() -> compile_runtime(y)) isa Octopus.ThinCrabCavity{2,Symplectic6DMap,Float32}
         end
     end
-    # The bare `nothing` noise keyword stays refused (an owner item decides it,
-    # docs/todo.md), with the rule catalogue named, on every route: an explicit N,
-    # N inferred from strengthX, nothing else given, the parametric form, and a raw
-    # spec at compile.
-    catalogue = Octopus._turn_rule_names()
+    # Even an explicitly inactive retired keyword names its replacement.
     for key in (:phase_noise, :strength_noise)
         bare = NamedTuple{(key,)}((nothing,))
         routes = ["explicit N" => () -> ThinCrabCavitySpec(; frequency=f, N=2, bare...),
@@ -471,7 +462,7 @@ end
                                                                                          strengthY=(0.0, 0.0), phase=(0.0, 0.0), bare...))]
         for (label, build) in routes
             @testset let key = key, route = label
-                @test _ec_misses(_ec_refusal(build), string(key), catalogue, "Nothing") == ""
+                @test _ec_misses(_ec_refusal(build), string(key), "lane=", "removed") == ""
             end
         end
     end
@@ -483,14 +474,12 @@ end
             @test _ec_misses(_ec_refusal(() -> G(4.0e8; frequency=-1.0, strengthX=(1.0e-3,))), "frequency", "positionally and as a keyword") == ""
         end
     end
-    # The noise-slot bound holds at an inferred count: a PinkNoise on 33 harmonics
-    # (66 slots, beyond the pink stride of 64) is refused at compile.
-    pink = PinkNoise(1.0e-3)
-    big33 = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, phase_noise=(pink, ntuple(_ -> nothing, 32)...)))
+    pink = PinkNoise(1.0e-3; rng_id=9120062)
+    big33 = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, phase=(pink, ntuple(_ -> 0., 32)...)))
     @test big33 isa ElementSpec
     if big33 isa ElementSpec
         @test Octopus.params(big33)[:N] === 33
-        @test _ec_misses(_ec_refusal(() -> compile_runtime(big33)), "pink stride", "32 harmonics") == ""
+        @test compile_runtime(big33) isa TurnModulated
     end
 end
 
@@ -587,30 +576,26 @@ end
 end
 
 @testset "Element constructors: no construction route reassigns a stochastic stream id" begin
-    # Section 2.3 of the stage-1 plan. The rules claim their streams when the caller
-    # builds them (an automatic id for WhiteNoise, explicit ids for PinkNoise and
-    # SpectralNoise); every construction route stores those objects as given, draws
-    # no fresh id and records no new claim, and the compiled cavities realise one
-    # draw sequence. RED on 005a7d9 only for the routes that had no method.
+    # Every constructor keeps the selected source identities and stream ids.
     f, s = 3.94e8, (2.0e-3, 1.0e-3)
-    w = WhiteNoise(1.0e-4)
-    pk = PinkNoise(2.0e-4; rng_id=9_120_001)
-    tt = TurnTable([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]; name="ec_table")
-    sp = SpectralNoise(1.0e-4, (1 / 64, 0.5), :flat; rng_id=9_120_002, turns=64)
-    rules = (phase_noise=(w, pk), strength_noise=(tt, sp))
+    w = WhiteNoise(1.0e-4; rng_id=9_120_003)
+    pk = PinkNoise(2.0e-4; rng_id=9_120_001,lane=2)
+    tt = TurnValue([0.1, 0.2, 0.3, 0.4, 0.5, 0.6]; name="ec_table")
+    sp = SpectralNoise(1.0e-4, (1 / 64, 0.5), :flat; rng_id=9_120_002, lane=4, turns=64)
+    rules = (phase=(w, pk), strengthX=(s[1]*(1+tt), s[2]*(1+sp)))
     before = _ec_rng_registry()
     sandbox = Module()
     Core.eval(sandbox, :(using Main.Octopus))
-    routes = ["canonical, explicit N" => () -> ThinCrabCavitySpec(; frequency=f, N=2, strengthX=s, rules...),
-              "canonical, N inferred" => () -> ThinCrabCavitySpec(; frequency=f, strengthX=s, rules...),
-              "untyped positional" => () -> ThinCrabCavitySpec(f; strengthX=s, rules...),
-              "{2}, positional" => () -> ThinCrabCavitySpec{2}(f; strengthX=s, rules...),
-              "{2}, keyword frequency" => () -> ThinCrabCavitySpec{2}(; frequency=f, strengthX=s, rules...),
-              "{2,Float64}, positional" => () -> ThinCrabCavitySpec{2,Float64}(f; strengthX=s, rules...),
-              "{2,Float64}, keyword frequency" => () -> ThinCrabCavitySpec{2,Float64}(; frequency=f, strengthX=s, rules...),
-              "class form" => () -> ThinCrabCavitySpec(ThinCrabCavitySpec{2}(f; strengthX=s, rules...); name="ec_e_derived"),
+    routes = ["canonical, explicit N" => () -> ThinCrabCavitySpec(; frequency=f, N=2, rules...),
+              "canonical, N inferred" => () -> ThinCrabCavitySpec(; frequency=f, rules...),
+              "untyped positional" => () -> ThinCrabCavitySpec(f; rules...),
+              "{2}, positional" => () -> ThinCrabCavitySpec{2}(f; rules...),
+              "{2}, keyword frequency" => () -> ThinCrabCavitySpec{2}(; frequency=f, rules...),
+              "{2,Float64}, positional" => () -> ThinCrabCavitySpec{2,Float64}(f; rules...),
+              "{2,Float64}, keyword frequency" => () -> ThinCrabCavitySpec{2,Float64}(; frequency=f, rules...),
+              "class form" => () -> ThinCrabCavitySpec(ThinCrabCavitySpec{2}(f; rules...); name="ec_e_derived"),
               "@elements" => () -> Core.eval(sandbox, Octopus._elements_rewrite_statement(
-                  :(X = thin_crab_cavity($f; strengthX=$s, phase_noise=$(rules.phase_noise), strength_noise=$(rules.strength_noise))),
+                  :(X = thin_crab_cavity($f; phase=$(rules.phase), strengthX=$(rules.strengthX))),
                   :Float64))]
     built = Any[]
     for (label, build) in routes
@@ -620,25 +605,32 @@ end
             @test x isa ElementSpec
             if x isa ElementSpec
                 stored = Octopus.params(x)
-                @test stored[:phase_noise][1] === w && stored[:phase_noise][2] === pk
-                @test stored[:strength_noise][1] === tt && stored[:strength_noise][2] === sp
+                @test stored[:phase][1] === w && stored[:phase][2] === pk
+                @test only(knob_dependencies(stored[:strengthX][1];turn_sources=true).sources) === tt
+                @test only(knob_dependencies(stored[:strengthX][2];turn_sources=true).sources) === sp
             end
             @test isequal(_ec_rng_registry(), before)
         end
     end
-    ids = sort!(Octopus._collect_turn_modulation_ids!(UInt64[], built[1]))
-    @test w.rng_id in ids && pk.rng_id in ids
+    ids_of(x) = sort!([v.source.rng_id for key in (:phase,:strengthX) for expr in params(x)[key]
+                       if expr isa Octopus.AbstractKnobExpression for v in knob_dependencies(expr;turn_sources=true).sources
+                       if hasproperty(v.source,:rng_id)])
+    ids = ids_of(built[1])
+    @test ids == sort([w.source.rng_id,pk.source.rng_id,sp.source.rng_id])
     for (i, x) in enumerate(built)
         @testset let route = first(routes[i])
-            x isa ElementSpec && @test sort!(Octopus._collect_turn_modulation_ids!(UInt64[], x)) == ids
+            x isa ElementSpec && @test ids_of(x) == ids
         end
     end
     # One draw sequence: every route's compiled cavity, realised at one turn and seed.
     realised = map(built) do x
         x isa ElementSpec || return nothing
         set_global_rng!(seed=0x5eed, method=:philox)
-        c = compile_runtime(x)
-        cavity = Octopus._realize(c.rule, c.base, TrackingContext(turn=5, seed=42))[1]
+        t = TrackingTask((x,))
+        Octopus._runtime_entries(t)
+        plan = Octopus._turn_plan(t)
+        Octopus._refresh_plan!(plan,nothing,5)
+        cavity = only(plan.bindings).cell.value
         return (cavity.strengthX, cavity.strengthY, cavity.phase)
     end
     @test realised[1] !== nothing && realised[1][1] != s          # the strength rules acted (anti-vacuity)
@@ -653,9 +645,9 @@ end
     # three): the reader rebuilds the written rules with the same ids, the inferred
     # and the explicit spelling write one text, and no fresh id is issued.
     mktempdir() do dir
-        snap_rules = (phase_noise=(w, pk), strength_noise=(tt, nothing))
-        explicit = ThinCrabCavitySpec(; frequency=f, N=2, strengthX=s, snap_rules...)
-        inferred = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, strengthX=s, snap_rules...))
+        snap_rules = (phase=(w, pk), strengthX=(s[1]*(1+tt),s[2]))
+        explicit = ThinCrabCavitySpec(; frequency=f, N=2, snap_rules...)
+        inferred = _ec_attempt(() -> ThinCrabCavitySpec(; frequency=f, snap_rules...))
         pe, pi_ = joinpath(dir, "explicit.toml"), joinpath(dir, "inferred.toml")
         lattice = Lattice(BeamLine("EC_RULES", explicit); eltype=Float64)
         write_machine(pe, lattice)
@@ -665,8 +657,7 @@ end
         back = read_lattice(pe)
         @test back == lattice
         spec_back = getfield(first(Octopus.line_entries(getfield(back, :line))), :spec)
-        @test sort!(Octopus._collect_turn_modulation_ids!(UInt64[], spec_back)) ==
-              sort!(Octopus._collect_turn_modulation_ids!(UInt64[], explicit))
+        @test ids_of(spec_back) == ids_of(explicit)
         @test Octopus._GLOBAL_RNG_ID_COUNTER[] == before[1]
     end
 end
@@ -682,8 +673,7 @@ end
     # failed compile for Int32(2) and UInt8(2), `KeyError` for an omitted tuple, and
     # the turn-rule walk and the spec's indexing reading `true` as one harmonic.
     f = 3.94e8
-    full = (frequency=f, strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 0.0), phase=(0.0, 0.0),
-            phase_noise=(nothing, nothing), strength_noise=(nothing, nothing))
+    full = (frequency=f, strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 0.0), phase=(0.0, 0.0))
     friendly = ThinCrabCavitySpec(; N=2, full...)
     @test _ec_misses(_ec_refusal(() -> compile_runtime(ElementSpec{:thin_crab_cavity}(; full...))), "missing the parameter N") == ""
     @test _ec_misses(_ec_refusal(() -> compile_runtime(ElementSpec{:thin_crab_cavity}(; N=2, strengthX=(1.0e-3, 0.0)))),
@@ -692,7 +682,7 @@ end
         @testset let N = bad
             raw = ElementSpec{:thin_crab_cavity}(; N=bad, full...)
             @test _ec_misses(_ec_refusal(() -> compile_runtime(raw)), "harmonic count N", repr(bad)) == ""
-            @test _ec_misses(_ec_refusal(() -> Octopus._collect_turn_modulation_ids!(UInt64[], raw)), "harmonic count N") == ""
+            @test _ec_misses(_ec_refusal(() -> Octopus._runtime_entries(TrackingTask((raw,)))), "harmonic count N") == ""
             @test _ec_misses(_ec_refusal(() -> raw[1, 1]), "harmonic count N") == ""
         end
     end

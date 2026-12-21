@@ -1409,7 +1409,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     # list -- under BOTH task kinds, and the artifact's receipt carries what
     # the prepare RESOLVED, not the request: `append=true` on a path that does
     # not exist resolves to `continued=false`, then `true` when the same task
-    # continues its own file; `record_turn_modulation=true` resolves to
+    # continues its own file; `record_turn_values=true` resolves to
     # `recording=true` with a modulated element in the line and `false`
     # without one (the strong-strong fixture). Every artifact option is away
     # from its default across the fixtures -- `storage` in the memory fixture
@@ -1421,18 +1421,16 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
         # and are unheld (the suite's fresh-id convention, `_unheld_rng_id`):
         # the contract's own fixtures then auto-assign nothing in the small-id
         # range the strong-strong base beams claim (`rng_id = 1`, `2`; built
-        # first, at the top of this function, F-49). A `WhiteNoise` without an
-        # id took the next automatic id, 2 in a fresh process.
-        modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                          phase_noise=(WhiteNoise(1.0e-3;
-                                              rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)),))
+        # first, at the top of this function, F-49).
+        jitter = WhiteNoise(1.0e-3; rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))
+        modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(0.1 + jitter,))
         hooks = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                  ScheduledObserver(CoordinateSnapshotObserver(; name="s", npart=2)),
                  ScheduledObserver(BPMObserver("b"; artifact=true,
                                                rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))))
         task = TrackingTask((line..., modulated, hooks...); policy=cpu, loss_report=false,
                             artifact=RunArtifact(joinpath(dir, "output.h5"); append=true,
-                                                 capacity=2, record_turn_modulation=true))
+                                                 capacity=2, record_turn_values=true))
         rep = _contract_rep_for_backend(base, CPUThreadsBackend)
         audit_fresh, audit_continued = ExecutionAudit(), ExecutionAudit()
         with_execution_audit(audit_fresh) do
@@ -1449,7 +1447,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                                         poisson_solver=GaussianPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6))
         ss_task = StrongStrongTask((line[1], ss_ip()), (line[1], ss_ip()); policy=cpu, loss_report=false,
                                    artifact=RunArtifact(joinpath(dir, "output_ss.h5"); append=true,
-                                                        capacity=2, record_turn_modulation=true))
+                                                        capacity=2, record_turn_values=true))
         audit_ss = ExecutionAudit()
         with_execution_audit(audit_ss) do
             execute!(ss_task, ss_beam1, ss_beam2; turns=1)
@@ -1457,22 +1455,21 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
         # The in-memory storage (2026-11-03): the one artifact option the two
         # fixtures above leave at its default, away from it here beside every
         # other -- `append=true` continuing the image in the process,
-        # `capacity=2`, `record_turn_modulation=true` with a modulated
+        # `capacity=2`, `record_turn_values=true` with a modulated
         # element, the three probes -- under a TrackingTask. Its receipts must
         # carry `storage=:memory` and resolve the continuation as the file
         # fixture's do, nothing may reach disk until `save_run_artifact`, and
         # the saved file must read as the image does.
         mem_path = joinpath(dir, "output_memory.h5")
-        mem_modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                              phase_noise=(WhiteNoise(1.0e-3;
-                                                  rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)),))
+        mem_jitter = WhiteNoise(1.0e-3; rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))
+        mem_modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(0.1 + mem_jitter,))
         mem_hooks = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                      ScheduledObserver(CoordinateSnapshotObserver(; name="s", npart=2)),
                      ScheduledObserver(BPMObserver("b"; artifact=true,
                                                    rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))))
         mem_task = TrackingTask((line..., mem_modulated, mem_hooks...); policy=cpu, loss_report=false,
                                 artifact=RunArtifact(mem_path; storage=:memory, append=true,
-                                                     capacity=2, record_turn_modulation=true))
+                                                     capacity=2, record_turn_values=true))
         mem_rep = _contract_rep_for_backend(base, CPUThreadsBackend)
         audit_mem_fresh, audit_mem_continued = ExecutionAudit(), ExecutionAudit()
         with_execution_audit(audit_mem_fresh) do
@@ -1514,6 +1511,20 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                                         one(audit_ss, :run_artifact_output)
         ra_mem_fresh, ra_mem_continued = one(audit_mem_fresh, :run_artifact_output),
                                          one(audit_mem_continued, :run_artifact_output)
+        # Check the persisted columns, including the second window, against
+        # the actual keyed draw. A receipt alone cannot detect a missing row.
+        function series_ok(art, noise)
+            slots = turn_value_provenance(art)
+            length(slots) == 2 || return false
+            for (i, slot) in enumerate(slots)
+                start = 3*(i-1)
+                slot.first_turn == start && slot.turns == slot.rows == 3 || return false
+                expected = [turn_value(noise,n) for n in start:start+2]
+                slot.values == reshape(expected,:,1) && slot.fields == reshape(0.1 .+ expected,:,1) || return false
+                only(slot.placements).field == "phase[1]" || return false
+            end
+            return true
+        end
         resolution = (
             # `storage` as applied: the file fixtures' receipts say `:file`,
             # the memory fixture's `:memory`; the image continued in the
@@ -1531,8 +1542,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
             memory_rows_equal_saved=mem_live.turn == collect(0.0:5.0) && mem_live == mem_saved,
             append_resolved=ra_fresh.append === true && ra_fresh.continued === false &&
                             ra_continued.continued === true,
-            recording_resolved=ra_fresh.record_turn_modulation === true && ra_fresh.recording === true &&
-                               ra_ss.record_turn_modulation === true && ra_ss.recording === false,
+            recording_resolved=ra_fresh.record_turn_values === true && ra_fresh.recording === true &&
+                               ra_ss.record_turn_values === true && ra_ss.recording === false,
+            recorded_turn_series=series_ok(task.artifact,jitter) && series_ok(mem_task.artifact,mem_jitter) &&
+                                 series_ok(mem_saved_path,mem_jitter) && isempty(turn_value_provenance(ss_task.artifact)),
             capacity_carried=ra_fresh.capacity == 2 && ra_ss.capacity == 2,
             execution_rows=(ra_fresh.execution, ra_continued.execution, ra_ss.execution) == (1, 2, 1),
             task_kinds=(ra_fresh.task, ra_ss.task) == (:TrackingTask, :StrongStrongTask),
@@ -2208,33 +2221,15 @@ function _cross_backend_composed_line(::Type{T}=Float64; table_turns::Integer=16
         # beta0 at compile, bit for bit the reference_beta this call typed.
         ThinRFCavitySpec(197.0e6; strength=1.0e-4,
                          gamma0=reference_gamma(51.1e6, 0.511e6)),
-        # The two cavities WITH turn-modulation rules (2026-10-16 neighbour audit,
-        # S2-1). The bare cavities above cover the kernels; these cover what a
-        # rule adds -- the `TurnModulated` wrap, its device conversion
-        # (`adapt_structure` drops to the realised element at the launch) and the
-        # per-turn `update_line` on the host -- which the Verification Matrix names
-        # this script for and which no case here exercised. A white rule on a
-        # fixed stream id (realised on the host, identically for both backends,
-        # from the seed in force, the id, the turn and the slot) beside a table of
-        # `table_turns` entries (the task refuses a shorter window, by name: the
-        # line contracts run `turns`, so the table covers it, 16 at least; the
-        # instance set's modulated cavities carry tables of their own), so a
-        # stream rule and a table rule each ride both cavity kinds; mild
-        # strengths, as for every element here. The wrap tripwire after the
-        # coverage tripwire fails the run if a cavity kind compiles to no wrapper.
+        # White phase and relative amplitude sources on both cavity kinds,
+        # with the table in the opposite position on the second map.
         ThinCrabCavitySpec{2}(197.0e6;
-            strengthX=(1.0e-5, -2.0e-6),
-            strengthY=(3.0e-6, 0.0),
-            phase=(0.0, 0.2),
-            phase_noise=(WhiteNoise(2.0e-3; rng_id=7001), nothing),
-            strength_noise=(nothing, TurnTable(T[0.05 * sin(2pi * k / 7) for k in 1:table_turns];
-                                               name="contract_crab_amp")),
-        ),
-        ThinRFCavitySpec(197.0e6; strength=1.0e-4,
+            strengthX=(1.0e-5, -2.0e-6 * (1 + TurnValue(T[0.05 * sin(2pi * k / 7) for k in 1:table_turns];
+                                                        name="contract_crab_amp"))),
+            strengthY=(3.0e-6, 0.0), phase=(WhiteNoise(2.0e-3; rng_id=7001), 0.2)),
+        ThinRFCavitySpec(197.0e6; strength=1.0e-4 * (1 + WhiteNoise(5.0e-3; rng_id=7002,lane=2)),
                          gamma0=reference_gamma(51.1e6, 0.511e6),
-                         phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:table_turns];
-                                               name="contract_rf_phase"),
-                         strength_noise=WhiteNoise(5.0e-3; rng_id=7002)),
+                         phase=TurnValue(T[0.02 * cos(2pi * k / 5) for k in 1:table_turns];name="contract_rf_phase")),
         # The accelerating cavity is NOT here: it is single-pass by contract and
         # rides its own one-turn line below.
         PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01),
@@ -2423,11 +2418,13 @@ function _cuda_split_point_lines(::Type{T}) where {T<:AbstractFloat}
     case_l = (rf, ntuple(i -> (qf, sf, d18, bend, d20, qd, sd, d18, bend, d20)[mod1(i, 10)], 10 * ncell)...)
     # the mixed line
     nt = 64
-    crab(sx, sy, ph, rng, table) = P(ThinCrabCavitySpec{2}(197.0e6; strengthX=sx, strengthY=sy, phase=ph,
-        phase_noise=(WhiteNoise(2.0e-3; rng_id=rng), nothing),
-        strength_noise=(nothing, TurnTable(T[table(k) for k in 1:nt]; name="split_point_crab_$(rng)"))))
+    function crab(sx, sy, ph, rng, table)
+        d = TurnValue(T[table(k) for k in 1:nt]; name="split_point_crab_$(rng)")
+        P(ThinCrabCavitySpec{2}(197.0e6; strengthX=(sx[1],sx[2]*(1+d)), strengthY=(sy[1],sy[2]*(1+d)),
+                                 phase=(ph[1]+WhiteNoise(2.0e-3; rng_id=rng),ph[2])))
+    end
     mixed = (P(ThinRFCavitySpec(beta0 * 299792458.0 * 320 / 120.0; voltage=2.0e6, e0=275.0e9, mc2=PMASS_EV, charge=1,
-                                phase=0.0, phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:nt]; name="split_point_rf"))),
+                                phase=TurnValue(T[0.02 * cos(2pi * k / 5) for k in 1:nt]; name="split_point_rf"))),
              P(QuadrupoleSpec(L=0.3, k1=1.6, nst=2, x_offset=1.0e-4, y_offset=-5.0e-5)),
              P(DriftSpec(L=0.35)),
              crab((1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2), 7101, k -> 0.05 * sin(2pi * k / 7)),
@@ -2497,24 +2494,10 @@ question 11 of the rounding simplification batch, 2026-12-11). Every stored
 floating-point parameter is rounded through `T` first and then widened
 exactly (`BigFloat(T(p))`; a Float64 instance's values are unchanged), at
 every depth: nested specs, tuples, arrays, a line's members and its
-placements' overrides, a turn table's entries (`TurnTable{BigFloat}`, its
-`resolved_seed` kept), a white- or pink-noise rule's `sigma`
-(`WhiteNoise{BigFloat}`, `PinkNoise{BigFloat}`: converted at use, `T(sigma)`,
-so a stored Float64 would be a narrow leaf of the compiled reference), a
-constant or array particle-tune source (to BigFloat for the same reason), an
-`Irrational` (to its value in `T`), a knob expression (resolved as the arm's
-compile resolves it, `resolve_knobs`, a flag by the flag rule, then rounded
-through `T`: the knob values in force when the reference is built, the arm's
-when both are built in one call; a placement's override on a knob the same
-way). A `SpectralNoise` is kept: its floats (`sigma`, the band) are the
-synthesis's inputs, which the arm's compile reads in Float64 whatever `T`
-(`_widening_kept_fields` declares them), and its TABLE, the parameter the
-arm runs, is synthesised at the reference's compile in the arm's type through
-the draw seam and widened exactly (`_resolve_turn_rule`'s BigFloat method,
-src/elements/turn_modulated.jl), so the reference runs the arm's table to the
-bit; rounding the inputs through `T` instead would synthesise another table
-(lead RV-6 of the batch's first review; unit F3's probe `f3_widen.jl`, its
-part (4)). Integers (counts, seeds, stream ids) and functions are kept. So
+placement overrides, static knob values and particle-tune sources. Deferred
+expressions keep their Float64 inputs. The reference widens the same random
+draw and evaluates source arithmetic and the expression tape in BigFloat.
+Spectral synthesis uses the original Float64 inputs in both runs.
 the reference runs the arm's
 parameters and the distance it measures is the arithmetic of `T` alone; the
 rounding of the literals to `T` is the physics of choosing `T`, which the
@@ -2593,7 +2576,9 @@ _widen_through(::Type, x) = x
 # reference does the same through `S` (lead RV-6). A spec's own parameters resolve through `resolve_knobs`
 # (the flag rule included), a placement's override through `_resolve_knob_value` (its method,
 # src/elements/beam_line.jl); this method serves a knob expression met anywhere else.
-_widen_through(::Type{S}, x::AbstractKnobExpression) where {S} = _widen_through(S, _resolve_knob_param(x))
+_widen_through(::Type{S}, x::AbstractKnobExpression) where {S} =
+    _has_turn_value(x) ? x : _widen_through(S, _resolve_knob_param(x))
+_widening_kept_fields(x::KnobCall) = _has_turn_value(x) ? (:args,) : ()
 _widen_through(::Type{S}, x::AbstractFloat) where {S<:Union{Float32,Float64}} = oftype(x, S(x))
 _widen_through(::Type{S}, x::Irrational) where {S<:Union{Float32,Float64}} = Float64(S(x))
 _widen_through(::Type{S}, x::Tuple) where {S} = map(v -> _widen_through(S, v), x)
@@ -2601,7 +2586,7 @@ _widen_through(::Type{S}, x::NamedTuple) where {S} = map(v -> _widen_through(S, 
 _widen_through(::Type{S}, x::AbstractArray) where {S} = map(v -> _widen_through(S, v), x)
 function _widen_through(::Type{S}, spec::ElementSpec{K}) where {S,K}
     # the knob expressions resolved first, as the arm's compile resolves them (a nested spec with its parent)
-    resolved = resolve_knobs(spec)
+    resolved = _has_turn_value(spec) ? spec : resolve_knobs(spec)
     params = Dict{Symbol,Any}(k => (k === :numeric_type ? v : _widen_through(S, v)) for (k, v) in getfield(resolved, :params))
     haskey(params, :entries) && (params[:entries] = LineEntry[_widen_through(S, e) for e in params[:entries]])
     return ElementSpec{K}(params)
@@ -5548,29 +5533,6 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     (:lumped_radiation, :alpha) => "optics input used to build the damping/excitation moments, folded before the map",
     (:lumped_radiation, :beta) => "optics input folded before the map, as alpha is",
     (:thin_strong_beam, :klum) => "reaches the runtime but feeds the luminosity diagnostic, not the coordinate map",
-    # Turn-modulation rule parameters (docs/design/turn_modulation.md): each
-    # entry is `nothing` or a rule object, and the realised offset is added by
-    # the per-turn `update` the task loops call, which the bare deterministic
-    # call below never runs (design decision D5). A decision, not a crash
-    # guard: `_perturb_candidates` forms no candidate for a tuple of rules, so
-    # without these rows the two pairs are merely counted unperturbable
-    # (measured 2026-10-12: 43 instead of 41, the contract still passing); the
-    # rows say WHY they are inert here and where their effect is pinned.
-    (:thin_crab_cavity, :phase_noise) => "a per-turn rule object, not a number; the generic perturbation cannot form a rule and the bare deterministic call never runs an update -- its effect is pinned at the kernel boundary by the turn-modulation testsets",
-    (:thin_crab_cavity, :strength_noise) => "a per-turn rule object, not a number; the generic perturbation cannot form a rule and the bare deterministic call never runs an update -- its effect is pinned at the kernel boundary by the turn-modulation testsets",
-    # The RF cavity's scalar rule parameters (turn-modulation stage 3): the
-    # same decision, a different pin. Their default is `nothing`, for which
-    # `_perturb_candidates` offers (true, false, 1e-3, 1) -- none a rule, each
-    # refused by the constructor, so the sweep counts the pair REJECTED, not
-    # unperturbable (the crab rows above protect `unperturbable`, these two
-    # protect `rejected`: measured 2026-10-13, neighbour audit U6-3, shipped
-    # 41 unperturbable / 23 rejected; without the RF rows 41 / 25, without the
-    # crab rows 43 / 23, the contract passing in every variant). The suite's
-    # ratchet pins `rejected <= 23`, so dropping these rows fails there; the
-    # rows say why the pair is inert here and where its effect is pinned ("Turn
-    # modulation: the RF cavity by the same wrap").
-    (:thin_rf_cavity, :phase_noise) => "a per-turn rule object or nothing, not a number; the generic perturbation cannot form a rule and the bare deterministic call never runs an update -- its effect is pinned at the kernel boundary by the turn-modulation testsets",
-    (:thin_rf_cavity, :strength_noise) => "a per-turn rule object or nothing, not a number; the generic perturbation cannot form a rule and the bare deterministic call never runs an update -- its effect is pinned at the kernel boundary by the turn-modulation testsets",
     # A function, a string and an output handle have no meaningful perturbation:
     # there is no "slightly different" predicate or label whose effect this
     # contract could measure. They are declared inert here rather than left to
@@ -5779,7 +5741,7 @@ strong beam's `virtual_drift` does -- whose `ParamMeta` declares no
 `alternatives`: the schema's omission, not this contract's, and the one reason
 an owner can retire by declaring them); `:rule_or_object_tuple` (a tuple
 holding a turn-modulation rule object or `nothing`, the per-harmonic
-`phase_noise` shape, which has no numeric neighbourhood -- never a
+tuple shape, which has no numeric neighbourhood -- never a
 `Float64(nothing)`; 2026-10-12 review, C4); `:no_candidate_for_type` (a
 matrix, a sub-spec, a line's entries). [`_perturb_candidates`](@ref) returns
 `()` for every reason.

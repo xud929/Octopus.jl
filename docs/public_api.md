@@ -210,9 +210,8 @@ element_help(:thin_crab_cavity)
 element_help(ThinCrabCavitySpec)
 ```
 
-`element_help(:thin_crab_cavity)` also documents the crab cavity's
-turn-by-turn modulation parameters `phase_noise` and `strength_noise` (see
-"Turn Modulation" below).
+For a shared amplitude error on the two crab-cavity planes see
+[Turn Modulation](#turn-modulation) and `element_help(:thin_crab_cavity)`.
 
 Then use focused metadata queries when needed:
 
@@ -235,11 +234,9 @@ to `T` beside `Spec{T}`, `harmon` beside the RF cavity's positional frequency
 (stage 1 of the API migration, `design/api_reference_and_task_interfaces.md`).
 
 The crab cavity infers its harmonic count `N` from the nonempty `strengthX`,
-`strengthY`, `phase`, `phase_noise` and `strength_noise` collections it is
-given; their lengths must agree, and agree with `N` when `N` is given, and
-the spec stores `N`. Omitted or empty collections are zero-filled
-(strengths, phases) or inactive (noise); when no collection determines the
-count, give `N` (`N = 0` is the identity cavity). `N` is a non-negative
+`strengthY` and `phase` collections. Their lengths must agree with each
+other and with any explicit `N`. Omitted or empty tuples are zero-filled.
+When no collection determines the count, give `N` (`N = 0` is the identity cavity). `N` is a non-negative
 integer, never a `Bool` or a float. These spellings build one spec:
 
 ```julia
@@ -558,13 +555,11 @@ keywords `actions` and `observers` (give every task-level hook through
 ..., launch = CUDALaunchConfig(threads = ..., blocks = ...))`), and the
 backend-tag and positional-policy `track!` (use `track!(rep, elems, turns;
 policy = ..., context = ...)`).
-The counter RNG draws `Float32` and `Float64` only: a line holding an element
-that draws from it every turn (the lumped radiation element with its excitation
-on, a cavity with a white- or pink-noise rule) on a beam in another type
-(`BigFloat`, `Float16`) is refused by name by `track!` and by both task kinds
-before any element is tracked, the beam unchanged and no action run; a
-damping-only radiation element or a table rule draws nothing and tracks in any
-type (plan step 9 part (c)).
+The counter RNG draws `Float32` and `Float64`. Lumped radiation with
+excitation draws in the beam precision. Both task kinds and `track!`
+refuse an unsupported draw type before the first element. Damping alone
+requires no draw. Turn noise draws Float64 on the host before the realiser
+converts the field to its element type.
 
 Runnable examples live in `examples/` and are self-documenting at the top of
 each source file. They are clean precedents with a small top-of-file `config`
@@ -574,7 +569,7 @@ environment variables) live in `test/examples/`.
 A task's outputs land in ONE run artifact — an HDF5 file the task carries
 (`artifact = RunArtifact(path)` or `artifact = path` on `TrackingTask` and
 `StrongStrongTask`; its options `append`, `capacity` and
-`record_turn_modulation` are described by `run_artifact_option_schema()`;
+`record_turn_values` are described by `run_artifact_option_schema()`;
 design note `docs/design/run_artifact.md`). Probes are
 named views into it: `MomentObserver(; name = ...)`,
 `CoordinateSnapshotObserver(; name = ...)`, `BPMObserver(...; artifact =
@@ -636,7 +631,7 @@ save_run_artifact(art, "elsewhere.h5")             # or to another path
 A save called while the run is live -- from an observer, a hook or other
 code -- is complete up to its turn (plan step 9, owner decision 17 of
 2026-12-05): it first flushes every producer that batches rows under
-`capacity` (the luminosity channels, the turn-modulation series, the moment
+`capacity` (the luminosity channels, the turn-value series, the moment
 observers' and the artifact-mode BPMs' rows), each through its own flush so
 its cursor moves with it, and stamps the ledger's `current_turn`; the run's
 own rows and its finished artifact are those of a run without the save.
@@ -748,7 +743,7 @@ records a cancelled release or a takeover says so in its
 `/lock_events` table (`read(out, :lock_events)`: the window's `slot`,
 `event`, the old `line`, `found`), created only when an event occurs; in a
 file without one the same read returns the table with no row.
-Reading does not take the lock: `TaskOutput`, `turn_modulation_provenance`
+Reading does not take the lock: `TaskOutput`, `turn_value_provenance`
 and `MomentOutput` read a file another process is writing as of its last
 flush, say so once per writer with an `@info` naming the lock's line (rows
 valid through each group's `rows_valid_through_turn` cursor and the ledger's
@@ -771,7 +766,7 @@ What a run's artifact RESOLVED is on record (2026-10-16): under
 `with_execution_audit`, `prepare_run_artifact!` records one
 `:run_artifact_output` receipt per `execute!` with `task`, `artifact` (the
 path), `append` beside `continued` (an existing file continued, or created
-fresh), `capacity`, `record_turn_modulation` beside `recording` (recorders
+fresh), `capacity`, `record_turn_values` beside `recording` (recorders
 built: the switch on and a modulated element in the line) and `execution`
 (the ledger row); the task records its own output receipt beside it --
 `:tracking_output` (`artifact`, `channels`, `loss_report`) or
@@ -843,16 +838,15 @@ new rows (1 and 2).
 each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
 (`configuration_report(task, beam1, beam2)` for a strong-strong task)
 carries an `output` entry pair whose artifact entry is `:unresolved` while
-`append` or `record_turn_modulation` is requested (both are decided at
+`append` or `record_turn_values` is requested (both are decided at
 prepare) and names the receipt field that carries the answer. The probes'
 `:observer_output` receipts carry the fields their `observer_option_schema`
 names (`name`, `moments`, `npart` beside `captured`, `artifact`, the
-artifact's `capacity`). A `/turn_modulation` slot a crashed prepare left
-half-written is PARTIAL (its cursor `elements_valid_through` behind its
-`element_count`): the readers read it as far as the cursor with a warning
-naming it, never roll it back, and `append = true` onto such a file is
-refused by name; `append = true` onto an existing file that is not HDF5 is
-refused by name too.
+artifact's `capacity`). The turn-value reader checks the version, labels,
+placement and source records, ledger and row cursor before returning a
+window. A torn group blocks continuation. A complete header with a shorter
+recorded series gives the complete rows with a warning. Appending to an
+existing file outside the HDF5 format is refused by name too.
 
 Developer-facing numerical checks live in `validation/`. They may use internal
 helpers and should not be treated as public API examples.
@@ -1003,202 +997,111 @@ its single pass at turn zero. Its realised gain determines the energy for
 following physical-input thin cavities and the beam's exit reference.
 A zero-turn call leaves that reference unchanged.
 
-The `:turn_values` receipt reports the window, sources, fields, fills,
-realisers, program and recompiles. The existing noise products still
-have their original format. See the [design](design/turn_values.md) for
-later stages.
+Under `with_execution_audit`, the `:turn_values` receipt reports the
+window, beam, source metadata, field labels, fills, realisers, reference
+program, recompiles and host time. Each dynamic beam has a receipt.
+See the [design](design/turn_values.md) for later stages.
 
 ## Turn Modulation
 
-Element parameters that change from turn to turn inside one tracking run
-(crab cavity RF phase and amplitude noise first), realised once per turn on
-the host by the `TurnModulated` compile-time wrap and never read by a kernel;
-design note in `docs/design/turn_modulation.md`. The crab cavity's
-`phase_noise` and `strength_noise` parameters are documented by
-`element_help(:thin_crab_cavity)`; the thin RF cavity declares the same two
-parameters as scalars, one rule or `nothing` each
-(`element_help(:thin_rf_cavity)`). Use Julia help:
+Use a source as part of a physical field expression. A phase error is
+additive, in radians. An amplitude error is a dimensionless fraction.
+Use one source object for both strengths when one driver excites both
+planes. This two-harmonic example shares a driver on the first harmonic.
 
 ```julia
-?TurnModulated
-?WhiteNoise
-?PinkNoise
-?TurnTable
-?SpectralNoise
-?spectral_turn_table
-?TurnValue
-?TurnProgram
-?turn_value
-?turn_modulation_provenance
+set_global_rng!(seed=42, method=:philox)
+phase_error = WhiteNoise(1e-3; rng_id=11, lane=1, name="phase error")
+d = PinkNoise(1e-4; rng_id=12, lane=3, octaves=12, name="driver")
+crab = ThinCrabCavitySpec(; name="CC", frequency=197e6,
+    phase=(0.1 + phase_error, 0.0),
+    strengthX=(2e-3 * (1 + d), -5e-4),
+    strengthY=(1e-4 * (1 + d), 0.0))
+art = RunArtifact(; storage=:memory, append=true, record_turn_values=true)
+task = TrackingTask((crab,); artifact=art)
+beam = Beam(128, CPUThreadsExecutionPolicy(), Float64; rng_id=1)
+execute!(task, beam; turns=3)
+execute!(task, beam; turns=2)
+first_window, second_window = turn_value_provenance(art)
+@assert first_window.values == read(TaskOutput(art), :turn_values)[1].values
+@assert second_window.first_turn == 3
+i = only(findall(p -> p.field == "strengthX[1]", first_window.placements))
+@assert first_window.fields[1,i] === 2e-3 * (1 + turn_value(d,0))
 ```
 
-Noise of a chosen spectrum (design `docs/design/spectral_turn_table.md`,
-owner decisions 2026-10-15 and 2026-10-16): the fourth rule, `SpectralNoise(sigma,
-band, spectrum; rng_id = 0, turns, amplitudes = :fixed, f_rev = nothing)`, is
-the spec-level form -- `rng_id` claimed at construction as for `WhiteNoise`,
-`turns` mandatory -- and resolves when the line COMPILES into the `TurnTable`
-that `spectral_turn_table(spectrum, sigma, band; turns, seed, rng_id,
-slot = 0, amplitudes = :fixed, f_rev = nothing, T = Float64, name = nothing)`,
-its offline form, returns for `seed = global_rng_seed()`, the rule's `rng_id`
-and the entry's slot: at run time it IS a table (D7, the window check, the
-recorder and the provenance unchanged, kind `table`, the canonical name
-`spectral(<label>; sigma=.., band=.., turns=.., seed=.., rng_id=.., slot=.., amplitudes=..)`
-beside the digest). `spectrum` is a preset (`:flat`, `:pink`) or `"<label>" =>
-S` with `S(f) >= 0` the one-sided POWER SPECTRAL DENSITY shape; the bin
-amplitude is `sqrt(S(f_k))`, so `f -> 1/f` is pink, while `1/f` handed as an
-amplitude -- the custom PSD `f -> 1/f^2` -- is brown, one unit per octave
-steeper (the classic trap; the suite pins it). `band = (lb, ub)` is in cycles
-per turn with `0 < lb < ub <= 1/2` (hertz with `f_rev`; the DC bin is never
-in the band); the phases are the counter RNG keyed on `(seed, rng_id, slot,
-bin)`, `slot` the table's slot on its element -- `0` for an offline table;
-for a rule the slot it realises on (crab cavity: phase harmonic `i` is slot
-`i`, strength harmonic `i` slot `N + i`; RF cavity: phase 1, strength 2) --
-so one `rng_id` on several slots of one cavity gives independent tables, as
-it gives the live rules independent draws per entry, while two cavities
-sharing an explicit id resolve to identical tables slot for slot and the task
-constructor's shared-id warning fires (to regenerate a resolved table
-offline, pass the slot its name records); with `amplitudes = :fixed` the rms over the table's period is `sigma` and the
-periodogram the target EXACTLY (fixed bin amplitudes, Gaussian only in the
-limit of many bins), with `:rayleigh` `sigma` is the EXPECTED rms of a
-stationary Gaussian process whose periodogram scatters exponentially around
-the target. The rule takes the global seed in force when the line compiles
-(the first `execute!`, or a recompile after a knob assignment), unlike the
-live rules, which read it every turn; the name records the seed used, and
-every `execute!` of either task kind warns, naming the element, the slot and
-both seeds, while the global seed differs from the one a resolved table
-carries (the table stays as synthesised; rebuild the task to re-synthesise
-it under the current seed; 2026-10-16). The offline table claims no stream,
-so `rng_id = 0` is refused there; its sharing checks are the task
-constructor's equal-digest warning (two tables of one `(seed, rng_id, slot)`
-over one band are the same noise) and, once per compilation of the line, the
-equal-digest check over the RESOLVED line, which names what the constructor
-could not see -- a `SpectralNoise` beside its offline twin -- and skips what
-it already named (one spec placed twice, two offline copies of one table, two
-rules on one explicit id), one warning per cause, on both task kinds; a
-custom spectrum labelled with a preset's name is refused (2026-10-16):
+Every stochastic source takes an explicit positive `rng_id`. The live
+`lane` defaults to 1. Inspect `turn_source_option_schema(PinkNoise)`
+for the range and defaults. Separate declarations are independent objects
+even when their parameters are identical. Coincident counter cells cause
+a warning. Pink octave `k` (starting at zero) uses component
+`1024 + lane + 64*(k+1)` and turn `n >> k`. For example, white lane 65
+and pink lane 1 share the first octave on the same stream. Reuse an object
+or a program knob to request sharing explicitly.
 
 ```julia
-set_global_rng!(seed = 42); rule = SpectralNoise(1.0e-5, (1.0e-4, 1.0e-2), :pink; rng_id = 7, turns = 2^20)
-cavity = ThinCrabCavitySpec{1}(394.0e6; strengthX = (2.0e-3,), phase = (0.0,), phase_noise = (rule,))   # phase_noise[1] is slot 1
-table = spectral_turn_table(:pink, 1.0e-5, (1.0e-4, 1.0e-2); turns = 2^20, seed = 42, rng_id = 7, slot = 1)   # the same table, offline
+xy = CorrelatedNoise([1.0 0.6; 0.6 2.0]; rng_id=13, lanes=(1,2))
+kicker = KickerSpec(; hkick=1e-5*xy[1], vkick=1e-5*xy[2])
+later = delay(xy[2], 3)
+@assert turn_value(later, 2) == 0.0
+@assert turn_value(later, 7) === turn_value(xy, 4)[2]
 ```
 
-A resolved spectral slot reads back from the receipt and the artifact as a
-table (`kind = :table`, `rng_id = 0`, as for any `TurnTable`): the stream id
-survives only inside the canonical name above, so a reader selecting slots
-by `rng_id` must parse it from there (2026-10-16 neighbour audit, U7-7).
+`CorrelatedNoise` uses the lower Cholesky factor of a symmetric positive
+definite covariance. A delayed output takes its nominal value before the
+lag elapses. Use `turn_value(v,n; seed=42,method=:philox)` to inspect a
+source without changing global RNG settings.
 
-Offset semantics (owner decision 2026-10-15, stage 0 of
-`docs/design/turn_modulation_record.md`): a `phase_noise` rule's offsets are
-radians added to the nominal phase; a `strength_noise` rule's offsets are
-dimensionless relative factors `d`, one per harmonic, scaling both planes'
-strengths of the harmonic, `strengthX (1 + d)` and `strengthY (1 + d)`, and
-on the RF cavity the voltage, `V (1 + d)` (one voltage driver per cavity; a
-second driver is a second cavity). A rule's `sigma` is therefore the phase
-rms in radians or the relative amplitude rms itself: `WhiteNoise(1e-4)` on a
-strength slot is a 1e-4 relative amplitude noise, with no multiplication by
-the nominal strength, and a strength `TurnTable` holds relative factors.
-Before 2026-10-15 the strength offset was added in the strengths' unit to
-both planes; a strength table produced for that convention is wrong by the
-nominal strength under this one.
+Use `SpectralNoise(1e-5, (1/128, 0.25), :pink; rng_id=14, turns=1024)`
+for a band in cycles per turn. With `f_rev` supplied, give band edges in
+Hz. The spectral shape is a power density. The lower edge must be positive.
+`amplitudes=:fixed` sets the bin magnitudes and `:rayleigh` randomises them.
+Compilation of the plan synthesises the table using Philox. A cached table
+keeps its seed and a later window warns when it differs from the current
+seed. A live spectral shape or a Julia function cannot be saved in a
+machine. For a portable spectral table use
+`spectral_turn_table(:pink, 1e-5, (1/128, 0.25); seed=42, rng_id=14, lane=1, turns=1024)`.
+Its offline lane defaults to 0. Supply the live lane to match that source.
 
-A bare `track!` through a `TurnModulated` line tracks the NOMINAL element on
-every turn. Only a task's `execute!` refreshes it. The former `update`,
-`update_line` and `realize` hooks are internal. Use `turn_value` to read a
-source or an expression independently.
+**Migration from the earlier cavity rules**
 
-The production-shaped precedent is `examples/crab_cavity_noise.jl`: the EIC
-weak-strong crab crossing with RF phase and amplitude noise on both proton
-crab cavities, white, pink, a tabulated record or a spectral rule
-(`SpectralNoise`) through one switch, each
-cavity on independent streams (harness `test/examples/crab_cavity_noise.jl`,
-study `validation/crab_cavity_noise_response.jl`); the physics it measures
-is derived in `docs/theory/crab_cavity_noise_response.md`. The example also
-runs divided under the MPI execution policy (`config.execution =
-:multiprocess`, package mode under a launcher; `OCTOPUS_USE_MPI=1` on the
-harness), and `profiling/crab_cavity_noise_backends.jl` benchmarks it across
-CPU threads, MPI ranks and CUDA with output digests; the numbers are in
-`docs/history/crab_cavity_noise_mpi_benchmark_2026_10_14.md`. Since
-2026-10-15 the example's default run records the realised offsets
-(`record_turn_modulation = true` in its output block) and prints, per
-cavity and active slot, the recorded series' rms against the rule's sigma;
-the harness toggle `OCTOPUS_RECORD_TURN_MODULATION` (default on) refuses a
-run whose series are short, whose white rms leaves
-`max(10 %, 5/sqrt(2 turns))` of its sigma or whose table series differ
-from the record, and appends `record=` and `rms_*` fields to its
-`CRAB-NOISE` line (record
-`docs/history/turn_modulation_record_2026_10_15.md`, section 3). Under
-`OCTOPUS_NOISE_RULE=spectral` the harness reads three more toggles,
-`OCTOPUS_SPECTRUM` (`flat` or `pink`), `OCTOPUS_BAND` (`<lb>,<ub>` in cycles
-per turn) and `OCTOPUS_SPECTRAL_AMPLITUDES` (`fixed` or `rayleigh`), refused
-under any other rule; it builds a `SpectralNoise` per slot, checks every
-recorded series bitwise against the factory's table for the run's global
-seed, the slot's `rng_id` and its slot, and appends the trailing fields
-`spectrum= band= amplitudes=` to the `CRAB-NOISE` line (`none` under the
-other rules; record `docs/history/spectral_turn_table_2026_10_16.md`,
-section 3). To read the
-`:turn_modulation` execution receipt, the run's own statement of which
-elements and slots it realised and over which window, wrap the `execute!`
-call in `with_execution_audit` and filter `execution_receipts` -- outside an
-audit no receipt is recorded, while the artifact's provenance
-(`turn_modulation_provenance(path)`, `read(TaskOutput(path),
-:turn_modulation)`) is written by every `execute!` regardless:
+| Earlier input | Current input |
+|---|---|
+| `phase_noise` | Pass `phase=phi+r` on RF, or `phi_i+r_i` in the crab phase tuple. Use lane 1 on RF and lane `i` on crab harmonic `i`. |
+| `strength_noise` | Use `strength=S*(1+d)` or `voltage=V*(1+d)` on RF, with lane 2. On a crab use lane `N+i` and the same `d_i` for both planes. |
+| `TurnTable(offsets; name)` | Use `TurnValue(offsets; name)` and include the offset in the field expression. |
+| `spectral_turn_table(...; slot)` | Use `lane`. |
+| `record_turn_modulation` | Use `record_turn_values` on the artifact. |
+| `turn_modulation_provenance` or `:turn_modulation` | Use `turn_value_provenance` or `read(out, :turn_values)` for new files. |
 
-```julia
-audit = with_execution_audit() do; execute!(task, beam; turns = turns); end
-receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-```
+Both tracking precisions use Float64 draws and expressions. Float32 inputs
+can therefore round differently. Modulating the RF voltage before computing
+strength can change Float64 rounding too. The normalized strength route
+preserves the old multiplication order.
 
-To record the offsets the rules realised, turn by turn, switch the run
-artifact's `record_turn_modulation` option on and read the series back
-through the existing provenance reader (design
-`docs/design/turn_modulation_record.md`, stage 1 landed 2026-10-15;
-`?RunArtifact`, `?run_artifact_option_schema`, `?turn_modulation_provenance`;
-off by default):
+**Reading a window**
 
-```julia
-task = TrackingTask(line; artifact = RunArtifact(path; record_turn_modulation = true))
-slot = read(TaskOutput(path), :turn_modulation)[1].elements[1].slots[1]   # or turn_modulation_provenance(path)
-```
+Version 1 of `/turn_values/<slot>` always carries provenance for a dynamic
+window. A static window contributes no group. Each `placements` entry
+identifies a field, beam, line index and name, with `source_ids` pointing
+into `sources`. Unnamed bare placements use `#<index>`. The reference
+program uses index zero. On a two-beam run a shared source appears once
+in the combined record. Its first beam owns the data and both fields
+reference its id.
 
-`slot.series` is a `Vector{Float64}` with one entry per turn of that
-`execute!` window (entry `i` is absolute turn `first_turn + i - 1`), or
-`nothing` when the run did not record; `slot.nominal` holds the nominal
-parameters of the harmonic (or cavity) the slot modulates, `(phase,
-strengthX, strengthY)` on a crab cavity slot and `(phase, strength)` on an
-RF cavity slot, written whether or not the run recorded (`nothing` only for
-a file written before 2026-10-15). The numbers are the OFFSETS the rule
-produced, not the realised values: on a phase slot radians, the realised
-phase being `slot.nominal.phase + slot.series[i]`; on a strength slot the
-dimensionless factor `d`, the realised strengths being
-`slot.nominal.strengthX * (1 + d)` and `slot.nominal.strengthY * (1 + d)`
-(on the RF cavity `slot.nominal.strength * (1 + d)`), exactly as the element
-forms them. The recorded sequence is the one the element used (one
-evaluation, shared between the realised element and the recorder), and
-recording changes nothing in the tracking: the coordinates, the luminosity,
-the moments and the receipt are bitwise identical with the switch on and
-off; the cost is 8 bytes per active slot per turn, batched with the
-artifact's `capacity`, written by rank 0 under MPI and host-side on CUDA.
-Each execution entry also carries `state = nothing`, the group reserved for
-a future stateful rule's checkpoint; the bare `read(TaskOutput(path))`
-table of contents stays metadata-only and reports the recorded row count in
-`series` instead of the column. Each element entry carries `first_turn` and
-`turns`, the window the series covers (`nothing` when the run did not
-record); the row count is authoritative, so a series shorter than `turns`
--- a run killed before its window completed -- reads as it stands with one
-warning naming the dataset (2026-10-15). Series and nominals are stored as
-`Float64` whatever the element's numeric type, so "exactly as the element
-forms them" is bitwise for `Float64` lines.
+With `record_turn_values=true`, rows in `values` and `fields` are turns
+starting at `first_turn`. Use `value_labels` and `field_labels` for column
+order. The former matrix contains each source's outputs, the latter the
+physical inputs used for construction before conversion to the tracking
+precision. With the default `false` both matrices are `nothing`. A requested
+record with no completed turns has zero rows. `turns` is the requested
+count and `rows` counts stored rows. A short series warns. A torn group
+or unsupported version names its path and refuses continuation.
 
-Bounds the wrapper enforces at `TurnModulated(base, rule)`: a `PinkNoise` is
-refused on a rule container with more than 64 slots (the pink component
-stride), so a crab cavity with more than 32 harmonics may carry white and
-table rules only; slot labels must be non-empty, free of '/' and unique. An
-explicit `rng_id` must be a non-negative integer (`0`, the default, assigns
-a fresh stream). The two kinds spell "inactive" differently because their
-parameters have different shapes: the crab cavity takes `()` or a tuple of
-`nothing` and refuses a bare `nothing`, the RF cavity takes `nothing` and
-refuses a tuple; `element_help` of each kind says so.
+For a file with legacy `/turn_modulation` offsets, read compatible products
+directly, for example `read(out, :moments; name="m")`. Use the old reader
+at [38bba821](https://github.com/xud929/Octopus.jl/tree/38bba821) in a
+separate checkout to recover offsets. Start a new artifact for new runs.
+See [the crab example](../examples/crab_cavity_noise.jl) for a full run.
 
 ## Beam And Runtime Helpers
 
@@ -1357,7 +1260,7 @@ shipped DBA example declares its ring this way in a module, and
 `examples/weak_strong_machine_description.jl` is the shipped shape of a
 lattice whose definition of record is a file: `read_machine` retrieves its
 lattice, saved IP optics and ordinary Beam initialization keywords. The
-module derives the run's variant through `with_overrides` (noise rules on
+module derives the run's variant through `with_overrides` (noise sources on
 the crab cavities), explicitly carries its saved data into the run machine,
 and checks that the artifact embeds that machine. The MAD-X class
 form (R11 of `docs/design/machine_description_followups.md`, 2026-11-26) is
@@ -1603,7 +1506,7 @@ Machine(esr) == Machine("ESR"; lattices = (esr,))   # the implicit one-lattice m
 `docs/history/machine_description_stage4_2026_11_25.md`). The machine
 description has a data form (design D13): `write_machine(path, machine)`
 writes the TOML snapshot (`write_machine(path, lattice)` writes the implicit
-one-lattice machine), with the bulk tables a `TurnTable` holds in the sidecar
+one-lattice machine), with the tables a `TurnValue` holds in the sidecar
 `<path without extension>.tables.h5` beside it, and `read_machine(path)`
 reads it back into an equal machine, declaring the file's knobs in the
 process (independent knobs first, then the dependent ones in dependency
@@ -1670,7 +1573,7 @@ saying so. The shipped strong-strong example writes
 `result/<seed>/<case_name>.machine.toml` beside its artifact.
 
 ```julia
-write_machine("result/eic.machine.toml", eic)      # the data form; eic.machine.tables.h5 beside it when a TurnTable is held
+write_machine("result/eic.machine.toml", eic)      # the data form; eic.machine.tables.h5 beside it when the machine holds a table
 eic2 = read_machine("result/eic.machine.toml")      # == eic, the file's knobs declared in the process
 text = machine_toml(eic)                            # the same text, no file; parse_machine(text) reads it
 out  = TaskOutput("result/42/pic_hcc.h5")
@@ -1736,7 +1639,7 @@ on the spec, which every placement reads.
 ```julia
 dba_trim = with_overrides(lattice, sel"DBA_RING/QF[2]" => (kn = (0.0, 1.52),))   # one magnet of a family
 scan     = [with_overrides(lattice, QuadrupoleSpec => (nst = n,); name = "DBA_nst$n") for n in (2, 4, 8)]
-eic_var  = with_overrides(eic, :ESR, :crab => (phase_noise = (WhiteNoise(1e-5; rng_id = 11), nothing, nothing),))
+eic_var  = with_overrides(eic, :ESR, :crab => (phase = (WhiteNoise(1e-5; rng_id = 11), 0.0, 0.0),))
 lattice == dba_trim                                  # false; the source lattice and its line are untouched
 write_machine("result/dba_trim.machine.toml", dba_trim)   # the QF[2] member carries `overrides = { kn = [0.0, 1.52] }`
 ```

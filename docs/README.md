@@ -213,7 +213,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   once per turn on the host. The note covers the reference program, shared
   sources, precision, recording, migration and checks for stages 0 through 8.
   Stages 1a and 1b cover deterministic programs and element inputs.
-  The subsequent stages remain planned.
+  Stage 2 covers noise, delay, source sharing and versioned recording.
+  Stages 3 through 8 remain planned.
 
 ## Development guides (`guides/`)
 
@@ -1024,6 +1025,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 2](history/turn_values_stage2_2026_12_21.md) records
+  the noise and cavity migration, numerical controls and costs. The
+  [neighbour audit](history/audit_turn_values_stage2_2026_12_21.md)
+  covers source identity, placement, window boundaries and artifact integrity.
+<!-- indexed-wholesale: history/turn_values_stage2_2026_12_21_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage2_2026_12_21_unit_reports -->
 - [Turn values, stage 1b](history/turn_values_stage1b_2026_12_21.md) covers
   the physical input sweep, numerical comparisons and timings. The
   [neighbour audit](history/audit_turn_values_stage1b_2026_12_21.md)

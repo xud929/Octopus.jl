@@ -1024,7 +1024,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
     # Numeric inputs are retained on the spec wherever possible. Only the
     # covariance derivations lose their inputs at construction. Keep the
     # original arguments there, together with a checked nominal kernel.
-    derivation = (; beta, alpha, sigma, coupling, covariance, sigma_delta)
+    derivation = _gaussian_derivation((;beta,alpha,sigma,coupling,covariance,sigma_delta))
     dispersive = optics isa LinearOptics &&
                  !(all(iszero, optics.dispersion.zeta) && all(iszero, optics.dispersion.eta))
     if covariance isa AbstractMatrix && _has_turn_value((beta, alpha, sigma))
@@ -3097,6 +3097,7 @@ end
 # The construction record describes the original covariance. A replacement
 # at its storage site shadows this whole derivation. Other fields (including
 # the scale and the slice length) are read from the effective spec itself.
+_gaussian_derivation(x) = (;x.beta,x.alpha,x.sigma,x.coupling,x.covariance,x.sigma_delta)
 function _gaussian_turn_inputs(spec)
     inputs = getparam(spec, :_turn_inputs, nothing)
     inputs === nothing && return nothing
@@ -3117,7 +3118,7 @@ end
 function _turn_nominal(spec::ElementSpec{:gaussian_strong_beam})
     nominal = invoke(_turn_nominal, Tuple{ElementSpec}, spec)
     _gaussian_turn_inputs(spec) === nothing && return nominal
-    row = _TurnRow()
+    row = _TurnRow(;nominal_only=true)
     sigz = _turn_field!(row, getparam(spec, :sigz, nothing))
     get4, get6 = _turn_distribution(row, spec, param(spec, :thin), sigz, numeric_type(nominal))
     if get6 !== nothing

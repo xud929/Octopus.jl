@@ -162,13 +162,13 @@ Octopus.observe!(::_NoopLineObserver, ctx::Octopus.TrackingContext, rep) = nothi
     rep = beam_of(BigFloat)
     @test refused_before(refusal_of(() -> track!(rep, (element,), 2; policy=policy, context=TrackingContext())))
     @test unchanged(rep, saved)
-    # - a noise rule: the beam given, the message naming the rule and its slot;
-    noisy = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
-                                       strength_noise=WhiteNoise(5.0e-3))
+    # A source draws in Float64 even on a BigFloat cavity. The element's
+    # own counter consumer (radiation above) remains subject to preflight.
+    noisy = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4*(1+WhiteNoise(5e-3;rng_id=9120100,lane=2)),
+                                        gamma0=reference_gamma(51.1e6,0.511e6))
     rep = beam_of(BigFloat)
-    err = refusal_of(() -> execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), noisy); policy=policy), rep; turns=2))
-    @test refused_before(err) && occursin("strength_noise (WhiteNoise)", message(err))
-    @test unchanged(rep, saved)
+    @test execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.5), noisy);policy),rep;turns=2) === rep
+    @test !unchanged(rep,saved) && all(a -> all(isfinite,a),coordinate_arrays(rep))
     # - a line longer than `_HOST_FUSION_LIMIT` tracks element by element: refused before the
     #   upstream elements move the beam (on 362b5f2 the beam the upstream elements alone give);
     drift = compile_runtime(DriftSpec{BigFloat}(; L=0.5))
@@ -273,33 +273,26 @@ end
             @test derived == !(method isa Damping6DMap)
         end
     end
-    # Every concrete turn-rule type, one instance each (the table is checked against the
-    # enumeration, so a new rule type without an instance fails here).
-    rules = (WhiteNoise(1.0e-3; rng_id=9_120_101), PinkNoise(1.0e-3; rng_id=9_120_102), TurnTable([0.1, 0.2]),
-             SpectralNoise(1.0e-4, (1 / 64, 0.5), :flat; rng_id=9_120_103, turns=64))
-    @test Set{Any}(Base.unwrap_unionall(typeof(r)).name.wrapper for r in rules) ==
-          Set{Any}(Base.unwrap_unionall(T).name.wrapper for T in O._concrete_octopus_subtypes(O.AbstractTurnRule))
-    for r in rules
-        @testset let rule = nameof(typeof(r))
-            @test O._turn_rule_draws(r) == counter_refusal(() -> O._turn_offset(r, ctx, 1, BigFloat))
+    # The plan reads the live source types. Spectral tables are already
+    # synthesised and an expression never draws in its element's precision.
+    sources = (WhiteNoise(1e-3;rng_id=9120101),PinkNoise(1e-3;rng_id=9120102),
+               CorrelatedNoise([1.0 0.0;0.0 1.0];rng_id=9120104, lanes=(1,2)),
+               SpectralNoise(1e-4,(1/64,0.5),:flat;rng_id=9120103,turns=64))
+    @test Set(Base.unwrap_unionall(typeof(v.source)).name.wrapper for v in sources) ==
+          Set(Base.unwrap_unionall(t).name.wrapper for t in O._concrete_octopus_subtypes(O._TurnNoise))
+    for v in sources
+        src = v.source
+        @test O._counter_draw_type(src,BigFloat) === (src isa O._SpectralNoise ? nothing : Float64)
+        @test !counter_refusal(() -> turn_value(v,1))
+        for dx in (0.0,1e-6)
+            spec = ThinCrabCavitySpec{1,BigFloat}(197e6;phase=(v[1],),x_offset=dx)
+            t = TrackingTask((spec,))
+            ops = O._physics_line(O._runtime_entries(t))
+            @test O._first_undrawable(ops,BigFloat) === nothing
+            @test only(O._turn_plan(t).row.sources) === src
+            @test !counter_refusal(() -> O._refresh_plan!(O._turn_plan(t),nothing,1))
         end
     end
-    @test O._turn_rule_draws(rules[1]) && O._turn_rule_draws(rules[2])      # anti-vacuity
-    # A modulated element: draws, in its element's type, exactly when a slot holds a drawing
-    # rule; through the wrappers the walk descends.
-    cav(; kw...) = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6), kw...)
-    for (spec, draws) in ((cav(strength_noise=WhiteNoise(5.0e-3)), true), (cav(phase_noise=PinkNoise(5.0e-3)), true),
-                          (cav(), false),
-                          (cav(strength_noise=WhiteNoise(5.0e-3), x_offset=1.0e-6), true))
-        rt = compile_runtime(spec)
-        @testset let runtime = nameof(typeof(rt)), draws = draws
-            @test (O._first_undrawable((rt,), BigFloat) !== nothing) == draws
-            @test counter_refusal(() -> O._update_line((rt,), ctx)) == draws
-        end
-    end
-    # A Float64 rule on a Float64 element draws in Float64 whatever the beam: not refused.
-    @test O._first_undrawable((compile_runtime(ThinRFCavitySpec(197.0e6; strength=1.0e-4,
-                                  gamma0=reference_gamma(51.1e6, 0.511e6), strength_noise=WhiteNoise(5.0e-3))),), BigFloat) === nothing
 end
 @testset "The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)" begin
     # docs/design/rounding_simplification.md, section 3 (the drawing kinds). `_DRAW_SHADOW` (src/math/counter_rng.jl) is
@@ -2447,7 +2440,7 @@ end
         end
     end
 end
-@testset "One rng_id policy: zero assigns a fresh stream everywhere, ids are UInt64, the registry warns on an explicit claim of an auto-assigned id and on cross-class sharing" begin
+@testset "Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells" begin
     # The 2026-10-16 crab-noise neighbour audit, seam S1 (leads S1-1, S1-2,
     # S1-5, S1-6, S1-7) and the todo rows 34 and 38, under the owner's policy
     # of 2026-10-16: `rng_id = 0` requests a fresh stream for EVERY consumer
@@ -2521,12 +2514,12 @@ end
     # Until fix group F (2026-10-16) the claim raised the counter and the fresh
     # id landed at peek + 51.
     @test getparam(LumpedRadSpec(; rad_kw...), :rng_id) == peek + 2
-    # (d) S1-5: a Beam and a SpectralNoise on one explicit id warn, naming
-    # both classes; row 38: radiation and a BPM on one explicit id warn.
+    # A beam draws on turn zero. A live spectral source uses a positive
+    # lane as its turn key. Both id claims remain registered.
     id5 = peek + 100
     @test isempty(rng_warns(() -> Beam(8, CPUThreadsExecutionPolicy(); rng_id=id5)))
     w5 = rng_warns(() -> SpectralNoise(1.0e-3, (1 / 64, 0.5), :flat; rng_id=id5, turns=64))
-    @test length(w5) == 1 && occursin(string(id5), w5[1]) && occursin("beam", w5[1]) && occursin("turn_rule", w5[1])
+    @test isempty(w5) && Octopus._rng_id_held_by(id5,:turn_rule) && Octopus._rng_id_held_by(id5,:beam)
     id38 = peek + 200
     @test isempty(rng_warns(() -> LumpedRadSpec(; rad_kw..., rng_id=id38)))
     w38 = rng_warns(() -> BPMObserver("b"; x_noise=1.0e-6, rng_id=id38))
@@ -2541,7 +2534,7 @@ end
     rad_a, rad_b = LumpedRadSpec(; rad_kw..., rng_id=id_same + 1), nothing
     @test isempty(rng_warns(() -> (rad_b = LumpedRadSpec(; rad_kw..., rng_id=id_same + 1))))
     @test_logs (:warn, r"share an rng_id") match_mode = :any TrackingTask((rad_a, DriftSpec(L=1.0), rad_b))
-    @test isempty(rng_warns(() -> (WhiteNoise(1.0e-3), PinkNoise(1.0e-3), LumpedRadSpec(; rad_kw...),
+    @test isempty(rng_warns(() -> (WhiteNoise(1.0e-3;rng_id=id_same+2), PinkNoise(1.0e-3;rng_id=id_same+3), LumpedRadSpec(; rad_kw...),
                                    BPMObserver("f"), Beam(8, CPUThreadsExecutionPolicy()))))
     err0, msg0 = refusal(() -> Octopus.claim_rng_id!(0))
     @test err0 isa ArgumentError && occursin("fresh stream", msg0) && occursin("next_rng_id!", msg0)

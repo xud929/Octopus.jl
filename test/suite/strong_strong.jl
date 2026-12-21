@@ -161,8 +161,7 @@ end
     @test isempty(setdiff(cpu_key, cuda_key))      # the drift that happened twice
 end
 @testset "Phase-space reset: refused window preserves resolved spectral noise" begin
-    spectral_reset_table(task) = Octopus._slot_rules(
-        Octopus._physics_line(Octopus._runtime_entries(task))[2].rule)[1][2]
+    spectral_reset_table(task) = only(Octopus._turn_plan(task).row.tables)
     saved_seed, saved_method = global_rng_seed(), global_rng_method()
     try
         mktempdir() do directory
@@ -171,15 +170,15 @@ end
                     set_global_rng!(seed=1001, method=:philox)
                     rng_id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
                     noise = SpectralNoise(1e-4, (1 / 64, 1 / 4), :flat; rng_id=rng_id, turns=256)
-                    cavity = ThinCrabCavitySpec{1}(394e6; strengthX=(2e-3,), phase=(0.0,), phase_noise=(noise,))
+                    cavity = ThinCrabCavitySpec{1}(394e6; strengthX=(2e-3,), phase=(noise,))
                     artifact = output ? RunArtifact(joinpath(directory, "spectral.h5"); append=true,
-                                                    record_turn_modulation=true) : nothing
+                                                    record_turn_values=true) : nothing
                     task = TrackingTask((PhaseSpaceResetSpec(), cavity, CrabDispersionSpec(zeta1=0.1));
                                         artifact=artifact)
                     rep = Phase6DRep([1e-4], [0.0], [3e-5], [0.0], [1e-2], [0.0])
                     execute!(task, rep; turns=1)
                     previous_table = spectral_reset_table(task)
-                    @test previous_table.resolved_seed == UInt64(1001)
+                    @test Octopus._turn_plan(task).row.seed == UInt64(1001)
                     previous_summary = phase_space_reset_summary(task)
                     set_global_rng!(seed=2002, method=:philox)
                     @test_throws ArgumentError execute!(task, rep; turns=1, start_turn=256)
@@ -191,9 +190,9 @@ end
                     current_table = spectral_reset_table(task)
                     @test current_table === previous_table
                     @test current_table.digest == previous_table.digest
-                    @test current_table.resolved_seed == UInt64(1001)
-                    receipt = only(filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))).values
-                    @test receipt.elements[1].slots[1].digest == previous_table.digest
+                    @test Octopus._turn_plan(task).row.seed == UInt64(1001)
+                    receipt = only(filter(r -> r.consumer === :turn_values, execution_receipts(audit))).values
+                    @test only(receipt.source_metadata).sha256 == previous_table.digest
                 end
             end
         end

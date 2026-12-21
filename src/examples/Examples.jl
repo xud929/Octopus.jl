@@ -120,8 +120,8 @@ function example_catalog()
             "streams; the weak beam takes its species and energy as one " *
             "ReferenceParticle. The precedent for declaring turn modulation and reading " *
             "back its execution receipt, its artifact provenance and -- with the " *
-            "artifact's record_turn_modulation option on, as its default run has " *
-            "it -- the per-turn offsets every active slot produced, whose realised " *
+            "artifact's record_turn_values option on, as its default run has " *
+            "it -- the per-turn outputs and physical fields, whose realised " *
             "rms it prints against the requested rms. It supports " *
             "three verification questions: does the rule generate the specified " *
             "noise (provenance and the recorded series' realised rms, read from " *
@@ -130,8 +130,7 @@ function example_catalog()
             "how do the rules compare. Its configurable development harness is " *
             "test/examples/crab_cavity_noise.jl; the numerical study is " *
             "validation/crab_cavity_noise_response.jl.",
-            Type[TrackingTask, ThinCrabCavitySpec, WhiteNoise, PinkNoise, SpectralNoise,
-                 TurnTable, TurnModulated, RunArtifact, LinearOptics, ReferenceParticle]),
+            Type[TrackingTask, ThinCrabCavitySpec, TurnValue, RunArtifact, LinearOptics, ReferenceParticle]),
         ReferenceExample(
             "examples/weak_strong_machine_description.jl",
             "The weak-strong crab-crossing case with its beam line and its " *
@@ -153,7 +152,7 @@ function example_catalog()
             "execution modes, :multiprocess included. Its " *
             "noise-free reference run is the same file with both rms at zero.",
             Type[TrackingTask, Lattice, ReferenceParticle, LinearOptics, Beam,
-                 WhiteNoise, RunArtifact, ThinCrabCavitySpec,
+                 RunArtifact, ThinCrabCavitySpec,
                  GaussianStrongBeamSpec]),
         ReferenceExample(
             "examples/knob_control.jl",

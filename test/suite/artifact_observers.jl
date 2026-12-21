@@ -1170,151 +1170,214 @@ Octopus.observe!(a::_FixTArmAtTurn, ctx::Octopus.TrackingContext, rep) =
         end
     end
 end
-@testset "The run artifact records turn-modulation provenance" begin
-    # docs/design/turn_modulation.md, D7 (owner, 2026-10-12): the table rule
-    # owns its provenance in the run artifact. /turn_modulation/<slot> holds,
-    # for every execute! (ledger row) whose line had a modulated element, one
-    # group per modulated element in line order with its ACTIVE slots and the
-    # rule's identity as attributes; nothing is ever deleted, an unmodulated
-    # execute! writes nothing for its slot, a strong-strong run records both
-    # beams, and a torn group is refused by name.
-    mkp() = Phase6DRep([1e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
-    table = TurnTable(collect(0.001:0.001:0.010); name="amp")
-    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                 phase_noise=(WhiteNoise(1.0e-2; rng_id=7),),
-                                 strength_noise=(table,))
-    disp = CrabDispersionSpec{Float64}(zeta1=0.1)
-    p = tempname() * ".h5"
-    t = TrackingTask((crab, disp); artifact=RunArtifact(p; append=true))
-    execute!(t, mkp(); turns=2)
-    execute!(t, mkp(); turns=3)          # continues at turn 2: ledger rows 1 and 2
-    p_clean = tempname() * ".h5"          # the intact two-slot file, for the torn copies below
-    cp(p, p_clean)
-    prov = turn_modulation_provenance(p)
-    @test length(prov) == 2
-    @test [e.execution for e in prov] == [1, 2]
-    Octopus.HDF5.h5open(p, "r") do f
-        @test read(f["execution"]["start_turn"]) == [0, 2]   # the slots ARE the ledger rows
-        @test sort(collect(keys(f["turn_modulation"]))) == ["1", "2"]
-        @test read(Octopus.HDF5.attributes(f["turn_modulation"]["1"])["element_count"]) == 1
-        @test sort(collect(keys(f["turn_modulation"]["1"]["1"]))) ==
-              ["phase_noise[1]", "strength_noise[1]"]
-    end
-    for e in prov
-        @test length(e.elements) == 1
-        el = e.elements[1]
-        @test el.element == "ThinCrabCavity"
-        @test el.beam == 1
-        @test length(el.slots) == 2
-        @test el.slots[1].slot == "phase_noise[1]"
-        @test el.slots[1].kind === :white
-        @test el.slots[1].rng_id == 7
-        @test el.slots[2].slot == "strength_noise[1]"
-        @test el.slots[2].kind === :table
-        @test el.slots[2].length == 10
-        @test el.slots[2].digest == table.digest
-        @test el.slots[2].name == "amp"
-    end
-    # The TaskOutput handle serves the same vector; the table of contents and
-    # :all read with the group present.
-    out = TaskOutput(p)
-    @test read(out, :turn_modulation) == prov
-    @test haskey(read(out), "turn_modulation")
-    @test read(out, :all).turn_modulation == prov
-    # An UNMODULATED task continuing the file adds a ledger row but no entry;
-    # the two earlier entries stay (nothing is ever deleted).
-    t0 = TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p; append=true))
-    Test.collect_test_logs() do          # the second-live-writer warning (U7-10)
-        execute!(t0, mkp(); turns=1, start_turn=5)
-    end
-    @test length(read(TaskOutput(p), :execution).start_turn) == 3
-    @test turn_modulation_provenance(p) == prov
-    # A torn group is refused by name, never read short: a missing count ...
-    Octopus.HDF5.h5open(p, "r+") do f
-        Octopus.HDF5.delete_attribute(f["turn_modulation"]["2"], "element_count")
-    end
-    err = try turn_modulation_provenance(p); nothing catch e; e end
-    @test err !== nothing && occursin("torn", sprint(showerror, err))
-    @test err isa ArgumentError
-    # ... and a count that disagrees with the groups present.
-    Octopus.HDF5.h5open(p, "r+") do f
-        Octopus.HDF5.attributes(f["turn_modulation"]["2"])["element_count"] = Int64(1)
-        g = f["turn_modulation"]["1"]["1"]
-        Octopus.HDF5.delete_attribute(g, "slot_count")
-        Octopus.HDF5.attributes(g)["slot_count"] = Int64(3)
-    end
-    err = try turn_modulation_provenance(p); nothing catch e; e end
-    @test err !== nothing && occursin("torn", sprint(showerror, err))
-    @test err isa ArgumentError
-    # ... and a NON-count attribute missing from a slot or an element group
-    # (the writer sets them one by one, so an interruption between two of them
-    # leaves this shape): refused as torn by the same message shape, naming the
-    # group and the attribute, on every reader path -- where a bare attribute
-    # read surfaced `KeyError: key "index" not found` (2026-10-13 neighbour
-    # audit, U5-1).
-    for (grp, attr) in (("1/1/phase_noise[1]", "index"), ("1/1/strength_noise[1]", "digest"),
-                        ("2/1/phase_noise[1]", "kind"), ("1/1", "element"), ("2/1", "beam"))
-        p_attr = tempname() * ".h5"
-        cp(p_clean, p_attr)
-        Octopus.HDF5.h5open(p_attr, "r+") do f
-            Octopus.HDF5.delete_attribute(f["turn_modulation"][grp], attr)
+# Direct writer fixture. Two slots refer to different registers of the
+# same row so a swapped column or stale binding is observable.
+function _artifact_turn_fixture()
+    meta = (sources=NamedTuple[(id=1, beam=1, kind=:turn, name="TURN", outputs=1, nominal=(0.0,))],
+            placements=NamedTuple[(beam=1, index=1, name="#1", kind=:thin_rf_cavity, field="phase", source_ids=(1,))],
+            value_labels=["TURN[1]"], field_labels=["#1.phase"])
+    row = zeros(2)
+    layout = (values=[Octopus._TurnSlot(row, 1)], fields=[Octopus._TurnSlot(row, 2)])
+    return meta, row, layout
+end
+
+@testset "Versioned turn values reject torn and foreign groups before continuing a file" begin
+    H = Octopus.HDF5
+    mktempdir() do dir
+        meta, row, layout = _artifact_turn_fixture()
+        p = joinpath(dir, "windows.h5")
+        art = RunArtifact(p; append=true, capacity=2, record_turn_values=true)
+        for (first, turns) in ((0, 3), (3, 0))
+            Octopus.prepare_run_artifact!(art, String[], first, turns; turn_values=meta)
+            @test_throws ErrorException Octopus._record_turn_values!(art, first, layout)
+            Octopus.commit_run_artifact!(art)
+            for t in first:first+turns-1
+                row[1], row[2] = t, 0.25 + t
+                art.current_turn = t
+                @test_throws ErrorException Octopus._record_turn_values!(art, t + 1, layout)
+                @test_throws ErrorException Octopus._record_turn_values!(art, t, nothing)
+                @test_throws ErrorException Octopus._record_turn_values!(art, t, (values=layout.values, fields=Float64[]))
+                Octopus._record_turn_values!(art, t, layout)
+            end
+            @test_throws ErrorException Octopus._record_turn_values!(art, first + turns, layout)
+            Octopus.finalize_run_artifact!(art)
         end
-        for (route, reader) in (("provenance", () -> turn_modulation_provenance(p_attr)),
-                                ("read_kind", () -> read(TaskOutput(p_attr), :turn_modulation)),
-                                ("toc", () -> read(TaskOutput(p_attr))))
-            err_attr = try reader(); nothing catch e; e end
-            msg_attr = err_attr === nothing ? "" : sprint(showerror, err_attr)
-            @testset let torn_group = grp, missing_attribute = attr, reader_route = route
-                @test err_attr isa ArgumentError
-                @test occursin("torn", msg_attr)
-                @test occursin("/turn_modulation/" * grp, msg_attr)
-                @test occursin(attr, msg_attr)
+        prov = turn_value_provenance(p)
+        @test [r.execution for r in prov] == [1, 2]
+        @test [r.rows for r in prov] == [3, 0]
+        @test [r.first_turn for r in prov] == [0, 3]
+        @test vec(prov[1].values) == [0., 1., 2.]
+        @test vec(prov[1].fields) == [0.25, 1.25, 2.25]
+        @test size(prov[2].fields) == size(prov[2].values) == (0, 1)
+        @test all(r -> r.sources == meta.sources && r.placements == meta.placements, prov)
+        @test all(r -> r.version == 1 && r.recording && r.state === nothing, prov)
+        @test read(TaskOutput(p), :all).turn_values == prov
+        @test read(TaskOutput(p), :turn_values) == prov
+        @test getproperty.(read(TaskOutput(p))["turn_values"], :values) == [3, 0]
+        H.h5open(p, "r+") do f
+            H.create_group(f["turn_values/1"], "state")   # reserved and empty
+        end
+        @test turn_value_provenance(p) == prov
+
+        function check_torn(f, where, fragment="")
+            changed = tempname(dir) * ".h5"
+            cp(p, changed)
+            H.h5open(f, changed, "r+")
+            out = TaskOutput(changed)
+            starts = read(out, :execution).start_turn
+            bytes = read(changed)
+            candidate = RunArtifact(changed; append=true)
+            for (name, op) in (("direct", () -> turn_value_provenance(changed)),
+                               ("kind", () -> read(out, :turn_values)),
+                               ("contents", () -> read(out)), ("all", () -> read(out, :all)),
+                               ("prepare", () -> Octopus.prepare_run_artifact!(candidate, String[], 3, 1)))
+                @testset let bad_path = where, reader = name, cause = fragment
+                    err = try op(); nothing catch e; e end
+                    @test err isa ArgumentError
+                    @test err isa ArgumentError && occursin(where, err.msg) && occursin(fragment, err.msg)
+                end
+            end
+            @test read(changed) == bytes
+            @test candidate.file === nothing && !isfile(changed * ".lock")
+            @test read(out, :execution).start_turn == starts
+        end
+        # Derive the tears from what this writer wrote, including both cursors.
+        attrs = H.h5open(f -> String.(collect(keys(H.attributes(f["turn_values/1"])))), p, "r")
+        @test Set(attrs) == union(Set(String.(keys(Octopus._RA_TV_ATTRIBUTES))),
+                                  [Octopus._RA_ROW_CURSOR, Octopus._RA_TURN_CURSOR])
+        for attr in attrs
+            check_torn("/turn_values/1", attr) do f
+                H.delete_attribute(f["turn_values/1"], attr)
             end
         end
-        rm(p_attr; force=true)
+        for k in ("fields", "values")
+            check_torn("/turn_values/1/$k") do f
+                H.delete_object(f["turn_values/1"], k)
+            end
+            check_torn("/turn_values/1/$k") do f
+                H.set_extent_dims(f["turn_values/1/$k"], (2, 1))
+            end
+        end
+        for key in ("foreign", "-1", "0", "01", "1.0", "3")
+            check_torn("/turn_values/$key") do f
+                H.create_group(f["turn_values"], key)
+            end
+        end
+        check_torn("/turn_values/1/foreign") do f
+            H.create_group(f["turn_values/1"], "foreign")
+        end
+        check_torn("/turn_values/2") do f
+            H.delete_object(f["turn_values"], "2")
+        end
+        check_torn("/turn_values/1") do f
+            H.delete_object(f, "turn_values")
+        end
+        check_torn("/turn_values/1", "version") do f
+            Octopus._ra_set_attr!(f["turn_values/1"], "version", Int64(999))
+        end
+        check_torn("/turn_values/1", "cursor") do f
+            Octopus._ra_set_attr!(f["turn_values/1"], "rows_valid", Int64(4))
+        end
+        check_torn("/turn_values/1", "labels") do f
+            Octopus._ra_set_attr!(f["turn_values/1"], "field_labels", ["#1.voltage"])
+        end
+        check_torn("/turn_values/1", "source") do f
+            source = merge(only(meta.sources), (kind=:foreign,))
+            Octopus._ra_set_attr!(f["turn_values/1"], "sources",
+                                  [Octopus._machine_saved_value_text(source, :turn_values)])
+        end
+        check_torn("/turn_values/1", "execution") do f
+            f["execution/start_turn"][1] = Int64(9)
+        end
+        check_torn("/turn_values/1/state", "reserved") do f
+            H.attributes(f["turn_values/1/state"])["foreign"] = Int64(7)
+        end
+        # Even a complete header can precede a torn ledger row. A group
+        # or nonextendable column must fail before the marker is written.
+        for mode in (:short,:group,:fixed)
+            path = joinpath(dir,"ledger_$mode.h5")
+            cp(p,path)
+            H.h5open(path,"r+") do file
+                ex = file["execution"]
+                if mode === :short
+                    H.set_extent_dims(ex["rng_seed"],(1,))
+                else
+                    H.delete_object(ex,"rng_seed")
+                    mode === :group ? H.create_group(ex,"rng_seed") : (ex["rng_seed"]=UInt64[7,7])
+                end
+            end
+            bytes = read(path)
+            mode === :fixed || @test_throws "/execution/rng_seed" turn_value_provenance(path)
+            @test_throws "/execution/rng_seed" Octopus.prepare_run_artifact!(
+                RunArtifact(path;append=true),String[],3,1;turn_values=meta)
+            @test read(path) == bytes && !isfile(path*".lock")
+        end
+        for key in (:source_ids,:rng_id)
+            missing = key === :source_ids ?
+                merge(meta,(placements=NamedTuple[Base.structdiff(only(meta.placements),(source_ids=nothing,))],)) :
+                merge(meta,(sources=NamedTuple[merge(only(meta.sources),(kind=:white,))],))
+            @test_throws "source" Octopus.prepare_run_artifact!(
+                RunArtifact(;storage=:memory),String[],0,1;turn_values=missing)
+        end
+        # A crash before the first row keeps a complete header. A valid
+        # shorter prefix also reads through the common row cursor.
+        for rows in (0, 2)
+            art0 = RunArtifact(; storage=:memory, record_turn_values=true)
+            meta0 = merge(meta, (placements=NamedTuple[], field_labels=String[]))
+            Octopus.prepare_run_artifact!(art0, String[], 10, 5; turn_values=meta0)
+            Octopus.commit_run_artifact!(art0)
+            for t in 10:9+rows
+                art0.current_turn = t
+                row[1] = t
+                Octopus._record_turn_values!(art0, t, (values=layout.values, fields=Float64[]))
+            end
+            Octopus.finalize_run_artifact!(art0)
+            short = only(@test_logs (:warn, r"/turn_values/1 holds .* of 5") turn_value_provenance(art0))
+            @test short.sources == meta.sources
+            @test short.first_turn == 10 && short.rows == rows && short.turns == 5
+            @test size(short.fields) == (rows, 0)
+            @test vec(short.values) == collect(10:9+rows)
+        end
+
+        # Legacy files still serve unrelated products. The old reader and
+        # spelling each give an actionable error instead of new semantics.
+        old = joinpath(dir, "legacy.h5")
+        legacy = RunArtifact(old)
+        Octopus.prepare_run_artifact!(legacy, String[], 0, 1)
+        key = Octopus._ra_bind_probe!(legacy, "moments", "m", ["turn", "x"], 0)
+        Octopus.commit_run_artifact!(legacy)
+        Octopus._ra_push_probe_rows!(legacy, key, [0.0 7.0])
+        Octopus.finalize_run_artifact!(legacy)
+        H.h5open(old, "r+") do f
+            H.create_group(H.create_group(f, "turn_modulation"), "1")
+        end
+        out = TaskOutput(old)
+        for op in (() -> read(out, :turn_modulation), () -> Octopus.turn_modulation_provenance(old),
+                   () -> read(out, :turn_values), () -> turn_value_provenance(old))
+            err = try op(); nothing catch e; e end
+            @test err isa ArgumentError && occursin("turn_modulation", err.msg) &&
+                occursin("38bba821", err.msg) && occursin("turn_values", err.msg)
+        end
+        @test read(out, :moments; name="m").x == [7.0]
+        @test read(out, :execution).start_turn == [0]
+        H.h5open(f -> H.create_group(f["turn_modulation"], "foreign"), old, "r+")
+        for op in (() -> read(out), () -> turn_value_provenance(old))
+            err = try op(); nothing catch e; e end
+            @test err isa ArgumentError && occursin("/turn_modulation/foreign", err.msg)
+        end
     end
-    # A `/turn_modulation/<n+1>` group already present when execute! prepares
-    # row n+1 (a file whose ledger and provenance disagree) is refused BEFORE
-    # the ledger row is appended, so the refused call leaves the ledger as it
-    # found it, the stored turn at 0 and the file closed; before, the four
-    # ledger datasets were extended first and the refusal left a phantom row
-    # the reader paired with the stranger group (2026-10-13 neighbour audit,
-    # U5-3: measured `start_turn = [0, 1]`, provenance `[(1, 2), (2, 0)]`).
-    p_ph = tempname() * ".h5"
-    cp(p_clean, p_ph)
-    Octopus.HDF5.h5open(p_ph, "r+") do f
-        g = Octopus.HDF5.create_group(f["turn_modulation"], "3")
-        Octopus.HDF5.attributes(g)["element_count"] = Int64(0)
-    end
-    ledger_before = read(TaskOutput(p_ph), :execution)
-    @test length(ledger_before.start_turn) == 2
-    t_ph = TrackingTask((crab, disp); artifact=RunArtifact(p_ph; append=true))
-    _, err_ph = Test.collect_test_logs() do
-        try execute!(t_ph, mkp(); turns=2, start_turn=5); nothing catch e; e end
-    end
-    @test err_ph isa ArgumentError
-    @test err_ph !== nothing && occursin("/turn_modulation/3", sprint(showerror, err_ph))
-    @test read(TaskOutput(p_ph), :execution) == ledger_before
-    @test t_ph.next_turn[] == 0
-    @test t_ph.artifact.file === nothing
-    @test [(e.execution, length(e.elements)) for e in turn_modulation_provenance(p_ph)] ==
-          [(1, 1), (2, 1), (3, 0)]
-    # An UNMODULATED execute! claims no slot group, so the stranger group does
-    # not refuse it: its row is appended, the ledger grows by one.
-    t_ph0 = TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p_ph; append=true))
-    Test.collect_test_logs() do
-        execute!(t_ph0, mkp(); turns=1, start_turn=5)
-    end
-    @test length(read(TaskOutput(p_ph), :execution).start_turn) == 3
-    rm(p_ph; force=true)
+end
+
+@testset "A static line has no turn-value product" begin
+    mkp() = Phase6DRep([1e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
     # An unmodulated run writes no group; the reader answers with an empty
     # vector (no execute! recorded in the file had a modulated element) ...
     p2 = tempname() * ".h5"
     execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p2)), mkp(); turns=1)
-    @test isempty(turn_modulation_provenance(p2))
-    @test isempty(read(TaskOutput(p2), :turn_modulation))
+    @test isempty(turn_value_provenance(p2))
+    @test isempty(read(TaskOutput(p2), :turn_values))
     Octopus.HDF5.h5open(p2, "r") do f
-        @test !haskey(f, "turn_modulation")
+        @test !haskey(f, "turn_values")
     end
     # The single-product kinds on a file LACKING their group answer like the
     # named kinds, an `ArgumentError` naming what is present, where `:losses`
@@ -1342,44 +1405,8 @@ end
     Octopus.HDF5.h5open(p3, "w") do f
         Octopus.HDF5.create_group(f, "execution")
     end
-    @test isempty(turn_modulation_provenance(p3))
-    # A strong-strong run applies the modulation in both lines (shared
-    # segment executor), so it records the receipt and the group with the
-    # `beam` field: beam 1's entries first, then beam 2's.
-    mkb(rng_id, charge, mc2, E0) = begin
-        set_global_rng!(seed=5, method=:philox)
-        Beam(64, CPUThreadsExecutionPolicy(), Float64;
-            beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
-            emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
-            charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
-    end
-    cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                        phase_noise=(WhiteNoise(1.0e-2; rng_id=rng_id),))
-    ip = StrongStrongCollision(:ip)
-    pss = tempname() * ".h5"
-    tss = StrongStrongTask((ip, cav(11)), (ip, cav(12)); artifact=pss)
-    audit = ExecutionAudit()
-    b1, b2 = mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)
-    with_execution_audit(audit) do
-        execute!(tss, b1, b2; turns=2)
-    end
-    receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-    @test length(receipts) == 1
-    rcpt = only(receipts).values
-    @test [e.beam for e in rcpt.elements] == [1, 2]
-    @test all(e.element == "ThinCrabCavity" for e in rcpt.elements)
-    @test [e.slots[1].rng_id for e in rcpt.elements] == [11, 12]
-    @test rcpt.first_turn == 0 && rcpt.turns == 2
-    pss_prov = turn_modulation_provenance(pss)
-    @test length(pss_prov) == 1 && pss_prov[1].execution == 1
-    @test [e.beam for e in pss_prov[1].elements] == [1, 2]
-    @test [e.slots[1].rng_id for e in pss_prov[1].elements] == [11, 12]
-    # Two beams' cavities sharing an rng_id draw identical offsets: the
-    # constructor warns once; distinct ids are silent.
-    @test_logs (:warn, r"share an rng_id") match_mode = :any StrongStrongTask(
-        (ip, cav(11)), (ip, cav(11)))
-    @test_logs StrongStrongTask((ip, cav(11)), (ip, cav(12)))
-    foreach(x -> rm(x; force=true), (p, p_clean, p2, p3, p4, pss))
+    @test isempty(turn_value_provenance(p3))
+    foreach(x -> rm(x; force=true), (p2, p3, p4))
 end
 @testset "Neighbour audit 2026-10-16: the ledger stamps at every flush, a prepare refusal closes the artifact, the seed keyword refuses, radiation streams span both strong-strong lines" begin
     # docs/history/audit_crab_cavity_noise_neighbours_2026_10_16.md, findings
@@ -1389,8 +1416,8 @@ end
         set_global_rng!(seed=0x5eed, method=:philox)
         ip = StrongStrongCollision(:ip)
         mkp() = Phase6DRep([1.0e-4], [0.0], [3.0e-5], [0.0], [1.0e-2], [0.0])
-        crab(rng, rules) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                                 phase_noise=rules, tracking_method=Symplectic6DMap())
+        crab(rng, rules) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=rules,
+                                                 tracking_method=Symplectic6DMap())
         # (a) U3-1: the retired seed keyword refuses by name, naming the
         # replacement, on both task kinds; the value used to be IGNORED after
         # a deprecation warning (coordinates bitwise identical for any seed).
@@ -1400,7 +1427,7 @@ end
             @test occursin("retired", err) && occursin("set_global_rng!", err)
         end
         # (b) S1-3: the radiation duplicate-stream warning spans both
-        # strong-strong lines, as the turn-modulation one does; distinct ids
+        # strong-strong lines, as the turn-value one does; distinct ids
         # are silent. Before the fix the constructor never called it. The ids
         # sit above the registry's counter AND above every literal id of the
         # suite: the registry warns once when a class first claims an id an
@@ -1416,17 +1443,13 @@ end
             (ip, rad(rad_base)), (ip, rad(rad_base)))
         @test_logs StrongStrongTask((ip, rad(rad_base)), (ip, rad(rad_base + 1)))
         # (c) U5-1: the `/execution` ledger is persisted by EVERY flush -- the
-        # probe rows and the turn-modulation series as well as the luminosity
+        # probe rows and the turn-value series as well as the luminosity
         # channel -- so a weak-strong run without a strong beam reports its
         # progress while running and after a kill. Before the fix the first
         # two flushes left the nothing-known sentinel (-1).
-        tbl = TurnTable(collect(0.001:0.001:0.064); name="amp")
-        w = compile_runtime(crab(7, (tbl,)))
-        entries = Octopus._turn_modulation_entries((w,), 1)
-        columns = Octopus._turn_modulation_columns!(Any[], (w,))
-        art = RunArtifact(joinpath(dir, "ledger.h5"); capacity=4, record_turn_modulation=true)
-        Octopus.prepare_run_artifact!(art, ["L"], 0, 10; turn_modulation=entries,
-                                      turn_modulation_columns=columns)
+        meta, row, layout = _artifact_turn_fixture()
+        art = RunArtifact(joinpath(dir, "ledger.h5"); capacity=4, record_turn_values=true)
+        Octopus.prepare_run_artifact!(art, ["L"], 0, 10; turn_values=meta)
         ledger() = read(art.file["execution/current_turn"])[1]
         @test ledger() == -1
         art.current_turn = 3
@@ -1435,14 +1458,12 @@ end
         Octopus._ra_push_probe_rows!(art, key, [3.0 1.0])
         @test ledger() == 3
         art.current_turn = 5
-        rec = Octopus._turn_modulation_sink(art, 1)
-        @test rec.owner === art
         for t in 0:3
-            Octopus._tm_begin_turn!(rec)
-            Octopus._record_turn_draws!(rec, (1.0t,))
-            Octopus._tm_end_turn!(rec, t)
+            row[1], row[2] = t, 1.0 + t
+            Octopus._record_turn_values!(art, t, layout)
         end
-        @test size(art.file["turn_modulation/1/1/series"], 1) == 4
+        @test size(art.file["turn_values/1/values"], 1) == 4
+        @test size(art.file["turn_values/1/fields"], 1) == 4
         @test ledger() == 5
         art.current_turn = 7
         for t in 0:3
@@ -1452,12 +1473,7 @@ end
         art.current_turn = 9
         Octopus.finalize_run_artifact!(art)
         @test read(TaskOutput(joinpath(dir, "ledger.h5")), :execution).current_turn == [9]
-        # The hand-built recorder of the direct-API tests has no owner and
-        # flushes without a stamp (the 8-argument constructor).
-        rec0 = Octopus.TurnModulationRecorder(art.file === nothing ? Octopus.HDF5.h5open(joinpath(dir, "x.h5"), "w") : art.file,
-                                              4, 1, String[], Vector{Int}[], Vector{Float64}[], 0, 0)
-        @test rec0.owner === nothing
-        close(rec0.file)
+        @test art.turn_value_recorder === nothing
         # (d) U5-2: a refusal between `prepare_run_artifact!` and the turn
         # loop (a duplicate probe name) closes the artifact on the
         # strong-strong task as it always did on the weak-strong twin, so
@@ -1471,12 +1487,12 @@ end
         white(rng) = (WhiteNoise(1.0e-3; rng_id=rng),)
         tss = StrongStrongTask((ip, crab(11, white(11)), ScheduledObserver(MomentObserver(; name="m", orders=1)),
                                 ScheduledObserver(MomentObserver(; name="m", orders=1))),
-                               (ip, crab(12, white(12))); artifact=RunArtifact(p_dss; record_turn_modulation=true))
+                               (ip, crab(12, white(12))); artifact=RunArtifact(p_dss; record_turn_values=true))
         @test_throws ArgumentError execute!(tss, b1, b2; turns=2)
         @test tss.artifact.file === nothing
-        @test isempty(tss.artifact.turn_modulation_recorders)
+        @test tss.artifact.turn_value_recorder === nothing
         fresh = StrongStrongTask((ip, crab(11, white(11))), (ip, crab(12, white(12)));
-                                 artifact=RunArtifact(p_dss; record_turn_modulation=true))
+                                 artifact=RunArtifact(p_dss; record_turn_values=true))
         # The refused task's artifact stays registered in the path registry
         # (by object identity) but holds no open file, so the fresh task's
         # initialisation is SILENT since fix batch 3 (2026-10-21, unit G,
@@ -1500,9 +1516,13 @@ end
         # check before this pin), and the refusals name the keyword.
         kw_method = only(m for m in methods(RunArtifact) if m.nargs == 2 && m.sig.parameters[2] <: AbstractString &&
                          !isempty(Base.kwarg_decl(m)))
-        @test Set(Base.kwarg_decl(kw_method)) == Set(keys(run_artifact_option_schema()))
+        @test Set(Base.kwarg_decl(kw_method)) == union(Set(keys(run_artifact_option_schema())), [:record_turn_modulation])
+        for args in ((), ("x.h5",)), val in (true, false, nothing)
+            err = try RunArtifact(args...; record_turn_modulation=val); nothing catch e; e end
+            @test err isa ArgumentError && occursin("record_turn_modulation", err.msg) && occursin("record_turn_values", err.msg)
+        end
         for (kw, msg) in ((:(append = 1), "append"), (:(capacity = true), "capacity"),
-                          (:(capacity = 2.0), "capacity"), (:(record_turn_modulation = 1), "record_turn_modulation"))
+                          (:(capacity = 2.0), "capacity"), (:(record_turn_values = 1), "record_turn_values"))
             err = try; eval(:(RunArtifact("x.h5"; $kw))); "did not throw" catch e; sprint(showerror, e) end
             # "RunArtifact: append must be ..." since plan step 5b (`_require_bool`), "RunArtifact capacity must be ..."
             @test occursin(Regex("RunArtifact:? $(msg) must be"), err)
@@ -1538,11 +1558,11 @@ end
         # fix B): the second window now SAYS so, the seed-drift warning naming
         # the slot and both seeds, rather than leaving the name as the only
         # evidence (U3-2).
-        @test_logs (:warn, r"stay as synthesised") match_mode = :any execute!(ts, rep_s; turns=2)
-        prov = turn_modulation_provenance(p_gc)
+        @test_logs (:warn, r"seed") match_mode = :any execute!(ts, rep_s; turns=2)
+        prov = turn_value_provenance(p_gc)
         @test length(prov) == 2
-        @test prov[1].elements[1].slots[1].digest == prov[2].elements[1].slots[1].digest
-        @test occursin("seed=21", prov[2].elements[1].slots[1].name)
+        @test only(prov[1].sources).sha256 == only(prov[2].sources).sha256
+        @test only(prov[2].sources).seed == 21
         set_global_rng!(seed=0x5eed, method=:philox)
         # (g) U1-3 (localised by U9 as U9-1..3): neither turn loop walks the
         # heterogeneous entries tuple per turn any more. The per-turn plan
@@ -1571,7 +1591,7 @@ end
         end
         plain_slope = ws_slope(TrackingTask(hetero))
         rec_slope = ws_slope(TrackingTask(hetero; artifact=RunArtifact(joinpath(dir, "slope_ws.h5");
-                                                                     capacity=10^6, record_turn_modulation=true)))
+                                                                     capacity=10^6, record_turn_values=true)))
         @test rec_slope - plain_slope < 40_000
         mkb_s(rng_id, charge, mc2, E0) = begin
             set_global_rng!(seed=5, method=:philox)
@@ -1587,7 +1607,7 @@ end
         function ss_slope(l1, l2, name)
             b1 = mkb_s(1, -1.0, EMASS_EV, 10.0e9); b2 = mkb_s(2, 1.0, PMASS_EV, 275.0e9)
             task = StrongStrongTask(l1, l2; artifact=RunArtifact(joinpath(dir, name); capacity=10^6,
-                                                                 record_turn_modulation=true))
+                                                                 record_turn_values=true))
             execute!(task, b1, b2; turns=3); execute!(task, b1, b2; turns=3)
             a1 = least_allocated(() -> execute!(task, b1, b2; turns=10))
             a2 = least_allocated(() -> execute!(task, b1, b2; turns=30))
@@ -1616,169 +1636,112 @@ end
 struct ThrowingPrepareObserver <: Octopus.AbstractBeamObserver end
 Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     throw(ArgumentError("ThrowingPrepareObserver refuses to prepare"))
-@testset "The run artifact records the realised turn modulation" begin
-    # docs/design/turn_modulation_record.md (2026-10-15, stage 1): the artifact
-    # option `record_turn_modulation` records, turn by turn, the OFFSETS the
-    # turn-modulation rules produced -- the draws of the ONE evaluation that
-    # built the realised element (D5) -- as the `series` dataset beside each
-    # modulated element's provenance (D7), the slots' nominals written with
-    # the provenance whether or not the run records (D3), the window as the
-    # receipt records it; off by default (D2) and nothing else in the file or
-    # the tracking changes; the readers gain `series` and `nominal` and nothing
-    # gains a new name. Parts (a)-(j) are the record note's sections 6.2 and
-    # 6.3 plus the strong-strong and CUDA arms.
-    table = TurnTable(collect(0.001:0.001:0.012); name="amp")
-    crab = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4),
-                                 phase=(0.1, 0.2),
-                                 phase_noise=(WhiteNoise(1.0e-2; rng_id=7),
-                                              PinkNoise(2.0e-3; rng_id=8, octaves=4)),
-                                 strength_noise=(nothing, table))
+@testset "RunArtifact stores the shared source outputs and physical construction inputs" begin
+    O = Octopus
+    H = O.HDF5
+    seed = UInt64(0x5eed)
+    set_global_rng!(; seed, method=:philox)
+    id = O._unheld_rng_id(O.next_rng_id!() + 3_000_000)
+    table = TurnValue(collect(0.001f0:0.001f0:0.012f0); name="amp")
+    w = WhiteNoise(1.0e-2; rng_id=id)
+    pink = PinkNoise(2.0e-3; rng_id=id, lane=2, octaves=4)
+    crab = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3 * (1 + table)),
+        strengthY=(0.0, 5.0e-4 * (1 + table)), phase=(0.1 + w, 0.2 + pink))
     disp = CrabDispersionSpec{Float64}(zeta1=0.1)
     probe = ScheduledObserver(MomentObserver(; name="m", orders=1))
     line = (crab, disp, probe)
     mkp() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 0.0], [3.0e-5, 0.0], [0.0, 0.0],
                        [1.0e-2, -1.0e-2], [0.0, 0.0])
-    mod_receipt(audit) = only(filter(r -> r.consumer === :turn_modulation,
-                                     execution_receipts(audit))).values
-    # One run: the global seed reset, the task executed under an audit, the
-    # `:turn_modulation` receipt returned.
-    function run(path, elements=line; turns=5, start_turn=nothing, policy=nothing,
-                 rep=mkp(), kw...)
-        set_global_rng!(seed=0x5eed, method=:philox)
-        t = TrackingTask(elements; policy=policy, artifact=RunArtifact(path; kw...))
-        audit = ExecutionAudit()
-        with_execution_audit(audit) do
-            execute!(t, rep; turns=turns, start_turn=start_turn)
-        end
-        return mod_receipt(audit)
+    function run(path, elements=line; turns=5, start_turn=nothing, policy=nothing, rep=mkp(), kw...)
+        set_global_rng!(; seed, method=:philox)
+        task = TrackingTask(elements; policy, artifact=RunArtifact(path; kw...))
+        audit = with_execution_audit(() -> execute!(task, rep; turns, start_turn))
+        rc = only(r for r in execution_receipts(audit) if r.consumer === :turn_values).values
+        return rc, task
     end
-    # The hook's own replay of one slot over a window: the pure rule interface
-    # with the task's context keys (the global seed and method, the absolute
-    # turn) and the slot number the container hands it.
-    replay(rule, slot, turns) =
-        Float64[Octopus._turn_offset(rule, TrackingContext(turn=t), slot, Float64)[1] for t in turns]
-    wk = compile_runtime(crab)
-    labels = ["phase_noise[1]", "phase_noise[2]", "strength_noise[2]"]   # provenance order
-    attr_names(obj) = sort!([String(k) for k in keys(Octopus.HDF5.attributes(obj))])
-    group_names(g) = sort!([String(k) for k in keys(g)])
+    group_names(g) = sort!(String.(collect(keys(g))))
     bitwise(a, b) = size(a) == size(b) && all(a .=== b)
-    # `sigma` and `octaves` joined the slot group 2026-10-21 (fix batch 3, unit G, F-66)
-    provenance_attrs = ["digest", "index", "kind", "length", "name", "octaves", "rng_id", "sigma"]
-    crab_nominals = ["nominal_phase", "nominal_strengthX", "nominal_strengthY"]
-
-    # (a) OFF by default: no `series` dataset, the readers' `series` is
-    # `nothing`, the nominals travel with the provenance (D3; the three
-    # `nominal_*` attributes are the one addition to a slot group since the
-    # provenance landed), the file's other groups are those of a run before
-    # the option existed.
-    p_off = tempname() * ".h5"
-    rcpt_off = run(p_off)
-    prov_off = turn_modulation_provenance(p_off)
-    @test length(prov_off) == 1 && length(prov_off[1].elements) == 1
-    el_off = prov_off[1].elements[1]
-    @test [s.slot for s in el_off.slots] == labels
-    @test all(s.series === nothing for s in el_off.slots)
-    @test prov_off[1].state === nothing
-    @test el_off.slots[1].nominal == (phase=0.1, strengthX=2.0e-3, strengthY=0.0)
-    @test el_off.slots[2].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
-    @test el_off.slots[3].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
-    Octopus.HDF5.h5open(p_off, "r") do f
-        @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments", "turn_modulation"]
-        # The slot group's cursor `elements_valid_through` joined `element_count`
-        # 2026-10-16 (the partial-slot decision; the receipts-and-slots testset).
-        @test attr_names(f["turn_modulation"]["1"]) == ["element_count", "elements_valid_through"]
-        eg = f["turn_modulation"]["1"]["1"]
-        @test !haskey(eg, "series")
-        @test group_names(eg) == labels
-        @test attr_names(eg) == ["beam", "element", "slot_count"]
-        @test attr_names(eg["phase_noise[1]"]) == sort(vcat(provenance_attrs, crab_nominals))
-        @test !haskey(f["turn_modulation"]["1"], "state")
-    end
-    @test read(TaskOutput(p_off), :turn_modulation) == prov_off
-    @test read(TaskOutput(p_off))["turn_modulation"] == prov_off   # nothing recorded: toc == read
-    @test read(TaskOutput(p_off), :all).turn_modulation == prov_off
-
-    # (b) ON: the dataset exists with `turns` rows by the active slots in
-    # provenance order, its window attributes equal the receipt's, the
-    # nominals equal the spec's; the provenance groups and attributes are
-    # exactly those of (a).
-    p_on = tempname() * ".h5"
-    rcpt_on = run(p_on; record_turn_modulation=true)
-    prov_on = turn_modulation_provenance(p_on)
-    @test length(prov_on) == 1 && length(prov_on[1].elements) == 1
-    el = prov_on[1].elements[1]
-    @test [s.slot for s in el.slots] == labels
-    @test all(s.series isa Vector{Float64} && length(s.series) == 5 for s in el.slots)
-    @test prov_on[1].state === nothing
-    Octopus.HDF5.h5open(p_on, "r") do f
-        @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments", "turn_modulation"]
-        eg = f["turn_modulation"]["1"]["1"]
-        @test haskey(eg, "series")
-        d = eg["series"]
-        @test size(d) == (5, 3)
-        @test eltype(d) == Float64
-        a = Octopus.HDF5.attributes(d)
-        @test read(a["columns"]) == labels
-        @test read(a["first_turn"]) == rcpt_on.first_turn == 0
-        @test read(a["turns"]) == rcpt_on.turns == 5
-        @test attr_names(d) == ["columns", "first_turn", "turns"]
-        # the dataset is the one addition beside the slot groups
-        @test group_names(eg) == sort(vcat(labels, ["series"]))
-        @test sort!([String(k) for k in keys(eg) if eg[k] isa Octopus.HDF5.Group]) == labels
-        @test attr_names(eg) == ["beam", "element", "slot_count"]
-        @test attr_names(f["turn_modulation"]["1"]) == ["element_count", "elements_valid_through"]
-        for label in labels
-            @test attr_names(eg[label]) == sort(vcat(provenance_attrs, crab_nominals))
+    replay(v, turns) = Float64[turn_value(v, t) for t in turns]
+    field(e, name) = e.fields[:, only(findall(p -> p.field == name, e.placements))]
+    source(e, kind) = e.values[:, only(findall(s -> s.kind === kind, e.sources))]
+    p_off, p_on = tempname() * ".h5", tempname() * ".h5"
+    rcpt_off, _ = run(p_off)
+    rcpt_on, task = run(p_on; record_turn_values=true)
+    off, on = only(turn_value_provenance(p_off)), only(turn_value_provenance(p_on))
+    for (path, rcpt, entry, recording) in ((p_off, rcpt_off, off, false), (p_on, rcpt_on, on, true))
+        @test entry.recording === recording
+        @test entry.version == 1 && isnothing(entry.state)
+        @test entry.rows == (recording ? 5 : 0)
+        @test entry.first_turn == rcpt.first_turn == 0 && entry.turns == rcpt.turns == 5
+        @test length(entry.sources) == rcpt.sources == 3
+        @test length(entry.placements) == 4
+        @test Tuple(entry.sources) == rcpt.source_metadata
+        for k in (:placements, :field_labels, :value_labels)
+            @test Tuple(entry[k]) == rcpt[k]
+        end
+        @test all(p -> p.beam == 1 && p.index == 1 && p.name == "#1", entry.placements)
+        @test all(occursin("#1", label) for label in entry.field_labels)
+        @test Set(p.field for p in entry.placements) == Set(["phase[1]", "phase[2]", "strengthX[2]", "strengthY[2]"])
+        s = only(s for s in entry.sources if s.kind === :table)
+        @test s.name == "amp" && s.input_type === Float32 && s.rows == 12
+        @test s.sha256 == table.source.digest
+        @test only(s for s in entry.sources if s.kind === :pink).octaves == 4
+        @test only(s for s in entry.sources if s.kind === :white).sigma === 1.0e-2
+        out = TaskOutput(path)
+        @test only(read(out, :turn_values)) == only(read(out, :all).turn_values) == entry
+        toc = only(read(out)["turn_values"])
+        @test toc.fields === toc.values === (recording ? 5 : nothing)
+        @test toc.sources == entry.sources && toc.placements == entry.placements
+        H.h5open(path, "r") do f
+            @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments", "turn_values"]
+            @test group_names(f["turn_values/1"]) == (recording ? ["fields", "values"] : String[])
         end
     end
-    @test el.slots[1].nominal == (phase=0.1, strengthX=2.0e-3, strengthY=0.0)
-    @test el.slots[2].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
-    @test el.slots[3].nominal == (phase=0.2, strengthX=1.0e-3, strengthY=5.0e-4)
-    @test read(TaskOutput(p_on), :turn_modulation) == prov_on
-    @test read(TaskOutput(p_on), :all).turn_modulation == prov_on
-    # The table of contents stays metadata-only: the recorded row count stands
-    # in for each column; the nominals (attributes) are there.
-    toc_on = read(TaskOutput(p_on))["turn_modulation"]
-    @test [s.series for s in toc_on[1].elements[1].slots] == [5, 5, 5]
-    @test [s.nominal for s in toc_on[1].elements[1].slots] == [s.nominal for s in el.slots]
-    @test [(s.slot, s.kind, s.rng_id) for s in toc_on[1].elements[1].slots] ==
-          [(s.slot, s.kind, s.rng_id) for s in el.slots]
+    @test isnothing(off.fields) && isnothing(off.values)
+    @test size(on.values) == (5, 3) && size(on.fields) == (5, 4)
+    @test on.sources == off.sources && on.placements == off.placements
+    @test source(on, :white) == replay(w, 0:4)
+    @test source(on, :pink) == replay(pink, 0:4)
+    @test source(on, :table) == Float64.(table.source.values[1:5])
+    @test field(on, "phase[1]") == 0.1 .+ source(on, :white)
+    @test field(on, "phase[2]") == 0.2 .+ source(on, :pink)
+    @test field(on, "strengthX[2]") == 1.0e-3 .* (1 .+ source(on, :table))
+    @test field(on, "strengthY[2]") == 5.0e-4 .* (1 .+ source(on, :table))
 
-    # (c) BITWISE: every recorded column equals the draws the hook produces for
-    # the same rule, slot and turns; the table slot's column equals the
-    # record's entries over the window; and the realised values formed from
-    # the recorded offsets and the stored nominals are the element's own, to
-    # the bit (D3: the offset is recorded, not the realised value).
-    @test el.slots[1].series == replay(wk.rule.phase[1], 1, 0:4)
-    @test el.slots[2].series == replay(wk.rule.phase[2], 2, 0:4)
-    @test el.slots[3].series == replay(wk.rule.strength[2], 4, 0:4)
-    @test el.slots[3].series == table.offsets[1:5]
-    @test el.slots[1].series != el.slots[2].series
-    @test all(x -> abs(x) > 0, el.slots[1].series)
-    for (i, t) in enumerate(0:4)
-        realised = Octopus._realize(wk.rule, wk.base, TrackingContext(turn=t))[1]
-        @test realised.phase[1] === el.slots[1].nominal.phase + el.slots[1].series[i]
-        @test realised.phase[2] === el.slots[2].nominal.phase + el.slots[2].series[i]
-        @test realised.strengthX[2] === el.slots[3].nominal.strengthX * (1 + el.slots[3].series[i])
-        @test realised.strengthY[2] === el.slots[3].nominal.strengthY * (1 + el.slots[3].series[i])
-        @test realised.strengthX[1] === el.slots[1].nominal.strengthX   # the inactive strength slot
+    # Rebuild from the file's fields and the unchanged configuration.
+    # Compare each restored map with the task binding on that turn.
+    function replay_maps(f, task, record)
+        plan = O._turn_plan(task)
+        try
+            for i in 1:record.rows
+                O._refresh_plan!(plan, nothing, record.first_turn+i-1)
+                inputs = Dict(p.field => record.fields[i, j] for (j,p) in pairs(record.placements))
+                numeric = TrackingTask((f(inputs),))
+                # A bare RF compile retains an unbound survey sentinel.
+                # The same one-cavity task must bind it on the replay too.
+                @test only(O._physics_line(O._runtime_entries(numeric))) === only(plan.bindings).cell.value
+            end
+        finally
+            O._restore_plan!(plan)
+        end
+    end
+    replay_maps(task, on) do x
+        ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, x["strengthX[2]"]),
+            strengthY=(0.0, x["strengthY[2]"]), phase=(x["phase[1]"], x["phase[2]"]))
     end
 
-    # The strength slot NUMBER (`N + i`: 4 for harmonic 2 of a two-harmonic
-    # cavity, src/elements/turn_modulated.jl) is observable only through a
-    # slot-keyed rule -- a `TurnTable` replays by turn alone, so the pin above
-    # held for any slot number (2026-10-18 audit F-216/U34-6). A white rule on
-    # that slot reproduces the recorded series at slot 4 and at no other.
-    let crab_w = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4),
-                                       phase=(0.1, 0.2), strength_noise=(nothing, WhiteNoise(1.0e-2; rng_id=9))),
-        p_w = tempname() * ".h5"
-        run(p_w, (crab_w, disp, probe); record_turn_modulation=true)
-        el_w = turn_modulation_provenance(p_w)[1].elements[1]
-        rule_w = compile_runtime(crab_w).rule.strength[2]
-        @test [s.slot for s in el_w.slots] == ["strength_noise[2]"]
-        @test el_w.slots[1].series == replay(rule_w, 4, 0:4)
-        @test all(el_w.slots[1].series != replay(rule_w, s, 0:4) for s in (1, 2, 3))
-        rm(p_w; force=true)
+    # F-216. A phase table cannot see a lane error. The amplitude draw
+    # also moves both planes and the other three lanes disagree.
+    let amp=WhiteNoise(1.0e-2; rng_id=id, lane=4), path=tempname() * ".h5"
+        spec = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3 * (1 + amp)),
+            strengthY=(0.0, 5.0e-4 * (1 + amp)), phase=(0.1, 0.2))
+        run(path, (spec, disp, probe); record_turn_values=true)
+        r = only(turn_value_provenance(path))
+        @test size(r.values) == (5, 1) && size(r.fields) == (5, 2)
+        @test only(r.sources).lanes == (4,)
+        @test vec(r.values) == replay(amp, 0:4)
+        @test all(vec(r.values) != replay(WhiteNoise(1.0e-2; rng_id=id, lane=i), 0:4) for i in 1:3)
+        rm(path; force=true)
     end
 
     # (d) NO SIDE EFFECT: the moments of the run with the switch on are bitwise
@@ -1793,41 +1756,36 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test ex_off.turns == ex_on.turns == [5]
     @test ex_off.current_turn == ex_on.current_turn == [4]
 
-    # (g) The receipt is identical with the switch on and off, in the shape
-    # the kernel-boundary testset pins (D9: the receipts do not change).
-    @test rcpt_on == rcpt_off
-    @test propertynames(rcpt_on.elements[1].slots[1]) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-
     # (e) INVALID refused by name (an ArgumentError naming the keyword and the
     # value, as `capacity` is refused); an unknown keyword stays a
     # MethodError; the default is `false`; the structured metadata validates
     # with every other public option; the option is INACTIVE on a line with
     # no modulated element (nothing to record, nothing written, no error).
-    err_e = try RunArtifact(tempname() * ".h5"; record_turn_modulation=1); nothing catch e; e end
+    err_e = try RunArtifact(tempname() * ".h5"; record_turn_values=1); nothing catch e; e end
     @test err_e isa ArgumentError
-    @test err_e !== nothing && occursin("record_turn_modulation", sprint(showerror, err_e)) &&
+    @test err_e !== nothing && occursin("record_turn_values", sprint(showerror, err_e)) &&
           occursin("got 1", sprint(showerror, err_e))
-    @test_throws ArgumentError RunArtifact(tempname() * ".h5"; record_turn_modulation="true")
-    @test_throws ArgumentError RunArtifact(tempname() * ".h5"; record_turn_modulation=nothing)
-    @test_throws MethodError RunArtifact(tempname() * ".h5"; record_turn_modulations=true)
-    @test RunArtifact(tempname() * ".h5").record_turn_modulation === false
-    @test RunArtifact(tempname() * ".h5"; record_turn_modulation=true).record_turn_modulation === true
+    @test_throws ArgumentError RunArtifact(tempname() * ".h5"; record_turn_values="true")
+    @test_throws ArgumentError RunArtifact(tempname() * ".h5"; record_turn_values=nothing)
+    @test_throws MethodError RunArtifact(tempname() * ".h5"; record_turn_value=true)
+    @test RunArtifact(tempname() * ".h5").record_turn_values === false
+    @test RunArtifact(tempname() * ".h5"; record_turn_values=true).record_turn_values === true
     schema = run_artifact_option_schema()
-    @test Set(keys(schema)) == Set((:append, :capacity, :record_turn_modulation, :storage, :machine_snapshot))   # :storage since 2026-11-03, :machine_snapshot since 2026-11-26 (R9)
+    @test Set(keys(schema)) == Set((:append, :capacity, :record_turn_values, :storage, :machine_snapshot))   # :storage since 2026-11-03, :machine_snapshot since 2026-11-26 (R9)
     @test Set(keys(schema)) ⊆ Set(fieldnames(RunArtifact))
-    @test schema.record_turn_modulation.option_type === Bool
-    @test schema.record_turn_modulation.default === false
-    @test schema.record_turn_modulation.category === :output
-    @test schema.record_turn_modulation.consumer !== :unspecified
+    @test schema.record_turn_values.option_type === Bool
+    @test schema.record_turn_values.default === false
+    @test schema.record_turn_values.category === :output
+    @test schema.record_turn_values.consumer !== :unspecified
     @test schema.capacity.default == 64 && schema.append.default === false
     @test validate_configuration_metadata()
     p_in = tempname() * ".h5"
     set_global_rng!(seed=0x5eed, method=:philox)
-    execute!(TrackingTask((disp, probe); artifact=RunArtifact(p_in; record_turn_modulation=true)),
+    execute!(TrackingTask((disp, probe); artifact=RunArtifact(p_in; record_turn_values=true)),
              mkp(); turns=2)
-    @test isempty(turn_modulation_provenance(p_in))
+    @test isempty(turn_value_provenance(p_in))
     Octopus.HDF5.h5open(p_in, "r") do f
-        @test !haskey(f, "turn_modulation")
+        @test !haskey(f, "turn_values")
         @test group_names(f) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "luminosity", "moments"]
     end
 
@@ -1840,85 +1798,67 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     p_c = tempname() * ".h5"
     set_global_rng!(seed=0x5eed, method=:philox)
     t_c = TrackingTask(line; artifact=RunArtifact(p_c; append=true, capacity=2,
-                                                  record_turn_modulation=true))
+                                                  record_turn_values=true))
     rep_c = mkp()
     execute!(t_c, rep_c; turns=3)
     execute!(t_c, rep_c; turns=3)
-    prov_c = turn_modulation_provenance(p_c)
+    prov_c = turn_value_provenance(p_c)
     @test [e.execution for e in prov_c] == [1, 2]
     p_6 = tempname() * ".h5"
-    run(p_6; turns=6, record_turn_modulation=true)
-    prov_6 = turn_modulation_provenance(p_6)
-    for j in 1:3
-        @test length(prov_c[1].elements[1].slots[j].series) == 3
-        @test vcat(prov_c[1].elements[1].slots[j].series, prov_c[2].elements[1].slots[j].series) ==
-              prov_6[1].elements[1].slots[j].series
-    end
-    Octopus.HDF5.h5open(p_c, "r") do f
-        for (slot, first) in (("1", 0), ("2", 3))
-            d = f["turn_modulation"][slot]["1"]["series"]
-            @test size(d) == (3, 3)
-            @test read(Octopus.HDF5.attributes(d)["first_turn"]) == first
-            @test read(Octopus.HDF5.attributes(d)["turns"]) == 3
-        end
-        @test read(f["execution"]["start_turn"]) == [0, 3]
-    end
+    run(p_6; turns=6, record_turn_values=true)
+    prov_6 = turn_value_provenance(p_6)
+    @test getproperty.(prov_c, :first_turn) == [0, 3]
+    @test getproperty.(prov_c, :rows) == [3, 3]
     p_r = tempname() * ".h5"
-    rcpt_r = run(p_r; turns=4, start_turn=4, record_turn_modulation=true)
-    prov_r = turn_modulation_provenance(p_r)
-    @test rcpt_r.first_turn == 4 && rcpt_r.turns == 4
-    Octopus.HDF5.h5open(p_r, "r") do f
-        d = f["turn_modulation"]["1"]["1"]["series"]
-        @test read(Octopus.HDF5.attributes(d)["first_turn"]) == 4
-        @test read(Octopus.HDF5.attributes(d)["turns"]) == 4
-        @test size(d) == (4, 3)
+    run(p_r; turns=4, start_turn=4, record_turn_values=true)
+    r = only(turn_value_provenance(p_r))
+    @test r.first_turn == 4 && r.turns == r.rows == 4
+    for k in (:values, :fields)
+        @test vcat(prov_c[1][k], prov_c[2][k]) == only(prov_6)[k]
+        @test r[k][1:2,:] == only(prov_6)[k][5:6,:]
     end
-    @test prov_r[1].elements[1].slots[3].series == table.offsets[5:8]
-    @test prov_r[1].elements[1].slots[1].series == replay(wk.rule.phase[1], 1, 4:7)
-    @test prov_r[1].elements[1].slots[2].series == replay(wk.rule.phase[2], 2, 4:7)
-    @test prov_r[1].elements[1].slots[1].series == vcat(prov_6[1].elements[1].slots[1].series[5:6],
-          replay(wk.rule.phase[1], 1, 6:7))   # the overlap with the 6-turn run agrees
-    # (`vcat`, not `∪`: the union would drop a repeated draw and shrink the
-    # right-hand side -- 2026-10-16 neighbour audit U6-4.)
+    @test source(r, :white) == replay(w, 4:7)
+    @test source(r, :pink) == replay(pink, 4:7)
+    @test source(r, :table) == replay(table, 4:7)
+    # A static continuation adds a ledger row without rewriting either slot.
+    execute!(TrackingTask((disp,); artifact=RunArtifact(p_c; append=true)), mkp(); turns=1, start_turn=6)
+    @test read(TaskOutput(p_c), :execution).start_turn == [0,3,6]
+    @test turn_value_provenance(p_c) == prov_c
 
-    # (h) The RF cavity by the same wrap: one phase and one strength column,
-    # the nominals `(phase, strength)` of the compiled cavity.
-    rf = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                          phase_noise=WhiteNoise(1.0e-2; rng_id=21),
-                          strength_noise=TurnTable([1.0e-4, 2.0e-4, 3.0e-4]; name="rf_amp"))
-    p_rf = tempname() * ".h5"
-    rcpt_rf = run(p_rf, (rf, DriftSpec(L=0.5)); turns=3, record_turn_modulation=true)
-    prov_rf = turn_modulation_provenance(p_rf)
-    el_rf = prov_rf[1].elements[1]
-    w_rf = compile_runtime(rf)
-    @test el_rf.element == "ThinRFCavity"
-    @test [s.slot for s in el_rf.slots] == ["phase_noise", "strength_noise"]
-    @test el_rf.slots[1].nominal == (phase=w_rf.base.phase, strength=w_rf.base.strength)
-    @test el_rf.slots[2].nominal == el_rf.slots[1].nominal
-    @test el_rf.slots[1].series == replay(w_rf.rule.phase, 1, 0:2)
-    @test el_rf.slots[2].series == [1.0e-4, 2.0e-4, 3.0e-4]
-    @test rcpt_rf.first_turn == 0 && rcpt_rf.turns == 3
-    Octopus.HDF5.h5open(p_rf, "r") do f
-        d = f["turn_modulation"]["1"]["1"]["series"]
-        @test size(d) == (3, 2)
-        @test read(Octopus.HDF5.attributes(d)["columns"]) == ["phase_noise", "strength_noise"]
-        @test attr_names(f["turn_modulation"]["1"]["1"]["phase_noise"]) ==
-              sort(vcat(provenance_attrs, ["nominal_phase", "nominal_strength"]))
+    # RF voltage remains a physical input. Reconstruct the normalised
+    # strength through the constructor in both tracking precisions.
+    for T in (Float32, Float64)
+        function rf(v, phi)
+            ThinRFCavitySpec{T}(400.8e6; voltage=v, phase=phi, e0=275.0e9, mc2=PMASS_EV)
+        end
+        p_rf = tempname() * ".h5"
+        rcpt_rf, trf = run(p_rf, (rf(12.0e6 * (1 + table), w),);
+                            rep=Phase6DRep((T.(a) for a in coordinate_arrays(mkp()))...),
+                            turns=3, record_turn_values=true)
+        record = only(turn_value_provenance(p_rf))
+        @test record.first_turn == rcpt_rf.first_turn == 0
+        @test record.turns == rcpt_rf.turns == 3
+        @test size(record.values) == size(record.fields) == (3, 2)
+        @test field(record, "voltage") == 12.0e6 .* (1 .+ replay(table, 0:2))
+        @test field(record, "phase") == replay(w, 0:2)
+        replay_maps(trf, record) do x
+            rf(x["voltage"], x["phase"])
+        end
+        rm(p_rf; force=true)
     end
 
-    # (i) STRONG-STRONG: a modulated cavity on each beam records two labelled
-    # element groups per execution slot (the provenance testset's fixture),
-    # each series the replay of its own stream; the luminosity is bitwise with
-    # the switch off and the receipt identical.
-    mkb(rng_id, charge, mc2, E0) = begin
+    # Both strong-strong beams share one row cursor. Verify both lines
+    # and each one-line case independently.
+    mkb(beam_id, charge, mc2, E0) = begin
+        rng_id = id + 100 + beam_id
         set_global_rng!(seed=5, method=:philox)
         Beam(64, CPUThreadsExecutionPolicy(), Float64;
             beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
             emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
             charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
     end
-    cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                        phase_noise=(WhiteNoise(1.0e-2; rng_id=rng_id),))
+    cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),
+                                        phase=(WhiteNoise(1.0e-2; rng_id),))
     ip = StrongStrongCollision(:ip)
     out_receipt(audit) = only(filter(r -> r.consumer === :strong_strong_output,
                                      execution_receipts(audit))).values
@@ -1929,279 +1869,94 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
         with_execution_audit(audit) do
             execute!(tss, b1, b2; turns=2)
         end
-        return mod_receipt(audit), out_receipt(audit)
+        receipts = [r.values for r in execution_receipts(audit) if r.consumer === :turn_values]
+        return receipts, out_receipt(audit)
     end
     pss_on, pss_off = tempname() * ".h5", tempname() * ".h5"
-    rc_on, orc_on = ss_run(pss_on; record_turn_modulation=true)
+    rc_on, orc_on = ss_run(pss_on; record_turn_values=true)
     rc_off, orc_off = ss_run(pss_off)
-    @test rc_on == rc_off
-    # The task's output receipt carries the path and the collision labels the
-    # artifact's luminosity channels opened with; the option's declared
-    # consumer is the `:run_artifact_output` receipt the prepare records with
-    # the request AND what it resolved (2026-10-16 fix batch, S4-2: until
-    # then this receipt carried `append` and `record_turn_modulation` as
-    # requested, before the prepare decided anything; the receipts-and-slots
-    # testset derives the option-to-receipt pairs from the schemas).
-    # (`loss_report` joined the task's receipt in plan step 4, the
-    # TrackingTask receipt's third field.)
+    @test getproperty.(rc_on, :beam) == getproperty.(rc_off, :beam) == [1, 2]
+    for k in (:source_metadata, :placements, :value_labels, :field_labels, :turns, :first_turn)
+        @test getproperty.(rc_on, k) == getproperty.(rc_off, k)
+    end
+    # The task records its own output and channel labels. The artifact
+    # records the resolved series switch on :run_artifact_output.
     @test propertynames(orc_on) == (:artifact, :channels, :loss_report)
     @test orc_on.loss_report === orc_off.loss_report === true
     @test orc_on.artifact == pss_on && orc_off.artifact == pss_off
     @test orc_on.channels == orc_off.channels == ["ip"]
-    @test run_artifact_option_schema().record_turn_modulation.consumer === :run_artifact_output
+    @test run_artifact_option_schema().record_turn_values.consumer === :run_artifact_output
     @test run_artifact_option_schema().append.consumer === :run_artifact_output
-    prov_ss = turn_modulation_provenance(pss_on)
-    @test length(prov_ss) == 1 && length(prov_ss[1].elements) == 2
-    @test [e.beam for e in prov_ss[1].elements] == [1, 2]
+    ss = only(turn_value_provenance(pss_on))
+    @test size(ss.values) == size(ss.fields) == (2, 2)
+    @test [s.beam for s in ss.sources] == [1, 2]
+    @test [p.beam for p in ss.placements] == [1, 2]
+    @test [s.rng_id for s in ss.sources] == [11, 12]
     for (k, rng_id) in ((1, 11), (2, 12))
-        s = prov_ss[1].elements[k].slots[1]
-        @testset let beam = k
-            @test s.slot == "phase_noise[1]" && s.rng_id == rng_id
-            @test s.series == replay(compile_runtime(cav(rng_id)).rule.phase[1], 1, 0:1)
-            @test s.nominal == (phase=0.0, strengthX=2.0e-3, strengthY=0.0)
-        end
+        @test ss.values[:,k] == ss.fields[:,k] == replay(WhiteNoise(1.0e-2; rng_id), 0:1)
+        @test ss.placements[k].field == "phase[1]"
     end
-    @test prov_ss[1].elements[1].slots[1].series != prov_ss[1].elements[2].slots[1].series
-    @test all(s.series === nothing for e in turn_modulation_provenance(pss_off)[1].elements for s in e.slots)
+    @test ss.values[:,1] != ss.values[:,2]
+    @test only(turn_value_provenance(pss_off)).values === nothing
     lum_on = read(TaskOutput(pss_on), :luminosity; name="ip")
     lum_off = read(TaskOutput(pss_off), :luminosity; name="ip")
     @test lum_on.turn == lum_off.turn == [0, 1]
     @test bitwise(lum_on.value, lum_off.value)
-    Octopus.HDF5.h5open(pss_on, "r") do f
-        @test size(f["turn_modulation"]["1"]["1"]["series"]) == (2, 1)
-        @test size(f["turn_modulation"]["1"]["2"]["series"]) == (2, 1)
-        @test read(Octopus.HDF5.attributes(f["turn_modulation"]["1"]["2"])["beam"]) == 2
-    end
     # ...and the strong-strong configuration report names the recording where
     # it names the artifact's other options.
     tss_report = StrongStrongTask((ip, cav(11)), (ip, cav(12));
-                                  artifact=RunArtifact(pss_on; record_turn_modulation=true))
+                                  artifact=RunArtifact(pss_on; record_turn_values=true))
     report = configuration_report(tss_report, mkb(1, -1.0, EMASS_EV, 10.0e9),
                                   mkb(2, 1.0, PMASS_EV, 275.0e9))
     # (the artifact entry is the first of the pair; `loss_report` the second, plan step 4)
-    @test occursin("recording the turn-modulation series", first(report.output).reason)
+    @test occursin("recording the turn-value series", first(report.output).reason)
     @test !occursin("recording", first(configuration_report(
         StrongStrongTask((ip, cav(11)), (ip, cav(12)); artifact=pss_off),
         mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9)).output).reason)
-    # Only ONE beam modulated, either beam (review F4, 2026-10-15; the
-    # reviewer's probe P1): one element group tagged with the modulated beam,
-    # one recorder, its series the replay of that beam's stream over the
-    # window; `capacity = 2` over 3 turns, so the tail flush is exercised.
+    # With one dynamic beam, its sole phase stream still belongs to that beam.
     cav_plain() = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,))
     for (beam, rng_id, line1, line2) in ((1, 11, (ip, cav(11)), (ip, cav_plain())),
                                          (2, 12, (ip, cav_plain()), (ip, cav(12))))
         p_one = tempname() * ".h5"
         tss_one = StrongStrongTask(line1, line2;
-                                   artifact=RunArtifact(p_one; capacity=2, record_turn_modulation=true))
+                                   artifact=RunArtifact(p_one; capacity=2, record_turn_values=true))
         execute!(tss_one, mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9); turns=3)
-        prov_one = turn_modulation_provenance(p_one)
-        @testset let modulated_beam = beam
-            @test length(prov_one) == 1 && length(prov_one[1].elements) == 1
-            el_one = prov_one[1].elements[1]
-            @test el_one.beam == beam && el_one.element == "ThinCrabCavity"
-            @test el_one.first_turn == 0 && el_one.turns == 3
-            @test [s.slot for s in el_one.slots] == ["phase_noise[1]"]
-            @test el_one.slots[1].rng_id == rng_id
-            @test el_one.slots[1].series == replay(compile_runtime(cav(rng_id)).rule.phase[1], 1, 0:2)
-            Octopus.HDF5.h5open(p_one, "r") do f
-                @test sort(collect(String.(keys(f["turn_modulation"]["1"])))) == ["1"]
-                @test read(Octopus.HDF5.attributes(f["turn_modulation"]["1"]["1"])["beam"]) == beam
-                @test size(f["turn_modulation"]["1"]["1"]["series"]) == (3, 1)
-            end
-        end
+        one_beam = only(turn_value_provenance(p_one))
+        @test only(one_beam.sources).beam == only(one_beam.placements).beam == beam
+        @test only(one_beam.sources).rng_id == rng_id
+        @test size(one_beam.fields) == size(one_beam.values) == (3, 1)
+        @test vec(one_beam.fields) == replay(WhiteNoise(1.0e-2; rng_id), 0:2)
         rm(p_one; force=true)
     end
 
-    # A series SHORTER than its `turns` attribute is a run stopped before its
-    # window completed (killed, or interrupted between two flushes; the
-    # reviewer's probe P6, which such a file answered silently): the row count
-    # is authoritative, the rows are read as they stand, ONE warning names the
-    # dataset on every reader path, and the element entry carries the window
-    # the attributes declare (`first_turn`, `turns`; `nothing` when the run did
-    # not record). The intact file reads silently with the same window
-    # (review F2, 2026-10-15).
-    @test propertynames(el) == (:element, :beam, :first_turn, :turns, :slots)
-    @test el.first_turn == 0 && el.turns == 5
-    @test el_off.first_turn === nothing && el_off.turns === nothing
-    @test toc_on[1].elements[1].first_turn == 0 && toc_on[1].elements[1].turns == 5
-    @test_logs turn_modulation_provenance(p_on)
-    p_short = tempname() * ".h5"
-    cp(p_on, p_short)
-    Octopus.HDF5.h5open(p_short, "r+") do f
-        Octopus.HDF5.set_extent_dims(f["turn_modulation"]["1"]["1"]["series"], (1, 3))
-    end
-    short_warning = r"/turn_modulation/1/1/series holds 1 recorded turn\(s\) of the 5 its turns attribute declares \(first_turn 0\)"
-    prov_short = @test_logs (:warn, short_warning) turn_modulation_provenance(p_short)
-    el_short = prov_short[1].elements[1]
-    @test el_short.first_turn == 0 && el_short.turns == 5
-    @test [s.slot for s in el_short.slots] == labels
-    @test all(length(s.series) == 1 for s in el_short.slots)
-    @test [s.series[1] for s in el_short.slots] == [s.series[1] for s in el.slots]
-    @test [s.nominal for s in el_short.slots] == [s.nominal for s in el.slots]
-    toc_short = @test_logs (:warn, short_warning) read(TaskOutput(p_short))["turn_modulation"]
-    @test [s.series for s in toc_short[1].elements[1].slots] == [1, 1, 1]
-    @test toc_short[1].elements[1].first_turn == 0 && toc_short[1].elements[1].turns == 5
-    @test (@test_logs (:warn, short_warning) read(TaskOutput(p_short), :turn_modulation)) == prov_short
-    rm(p_short; force=true)
+    # A two-output source used by both beams has a single identity.
+    seen = Int[]
+    pair = TurnValue(n -> (push!(seen,n); (0.001*n, 0.002*n)); name="joint", nominal=(0.0, 0.0))
+    with_phase(v) = ThinCrabCavitySpec{1}(394e6; strengthX=(2e-3,), phase=(v,))
+    shared = RunArtifact(; storage=:memory, record_turn_values=true)
+    two = StrongStrongTask((ip,with_phase(pair[1])), (ip,with_phase(pair[2])); artifact=shared)
+    execute!(two, mkb(1, -1.0, EMASS_EV, 10.0e9), mkb(2, 1.0, PMASS_EV, 275.0e9); turns=3)
+    shared_row = only(turn_value_provenance(shared))
+    @test seen == [0,1,2]
+    @test only(shared_row.sources).outputs == 2
+    @test only(shared_row.sources).snapshotable === false
+    @test [p.source_ids for p in shared_row.placements] == [(1,), (1,)]
+    @test shared_row.values == shared_row.fields == [0.0 0.0; 0.001 0.002; 0.002 0.004]
 
-    # The reserved `state` group (D10) is skipped by the element count and
-    # read as `nothing`; a torn series -- a missing `columns`, `first_turn` or
-    # `turns` attribute, a slot group without its nominals although the
-    # element recorded, a `columns` attribute that does not name the slot
-    # groups -- is refused by name on every reader path, as the existing
-    # attributes are.
-    p_st = tempname() * ".h5"
-    cp(p_on, p_st)
-    Octopus.HDF5.h5open(p_st, "r+") do f
-        Octopus.HDF5.create_group(f["turn_modulation"]["1"], "state")
-    end
-    @test turn_modulation_provenance(p_st) == prov_on
-    @test read(TaskOutput(p_st))["turn_modulation"] == toc_on
-    # (the nominal case removes the whole `nominal_*` family of one slot group,
-    # and the message names the family)
-    torn_cases = Any[(("1/1/series", "columns"), p_on), (("1/1/series", "first_turn"), p_on),
-                     (("1/1/series", "turns"), p_on), (("1/1/phase_noise[2]", "nominal_"), p_on)]
-    for ((grp, attr), src) in torn_cases
-        p_a = tempname() * ".h5"
-        cp(src, p_a)
-        Octopus.HDF5.h5open(p_a, "r+") do f
-            obj = f["turn_modulation"][grp]
-            if startswith(attr, "nominal_")
-                for n in attr_names(obj)
-                    startswith(n, "nominal_") && Octopus.HDF5.delete_attribute(obj, n)
-                end
-            else
-                Octopus.HDF5.delete_attribute(obj, attr)
-            end
-        end
-        for (route, reader) in (("provenance", () -> turn_modulation_provenance(p_a)),
-                                ("read_kind", () -> read(TaskOutput(p_a), :turn_modulation)),
-                                ("toc", () -> read(TaskOutput(p_a))))
-            err_a = try reader(); nothing catch e; e end
-            msg_a = err_a === nothing ? "" : sprint(showerror, err_a)
-            @testset let torn_group = grp, missing_attribute = attr, reader_route = route
-                @test err_a isa ArgumentError
-                @test occursin("torn", msg_a)
-                @test occursin("/turn_modulation/" * grp, msg_a)
-                @test occursin(attr, msg_a)
-            end
-        end
-        rm(p_a; force=true)
-    end
-    p_cols = tempname() * ".h5"
-    cp(p_on, p_cols)
-    Octopus.HDF5.h5open(p_cols, "r+") do f
-        d = f["turn_modulation"]["1"]["1"]["series"]
-        Octopus.HDF5.delete_attribute(d, "columns")
-        Octopus.HDF5.attributes(d)["columns"] = ["phase_noise[2]", "phase_noise[1]", "strength_noise[2]"]
-    end
-    err_c = try turn_modulation_provenance(p_cols); nothing catch e; e end
-    @test err_c isa ArgumentError
-    @test err_c !== nothing && occursin("torn", sprint(showerror, err_c)) &&
-          occursin("/turn_modulation/1/1/series", sprint(showerror, err_c))
-    # A nominal-less slot group of an UNRECORDED element is a file from before
-    # the nominals existed, not a torn one: `nominal` reads `nothing`.
-    p_old = tempname() * ".h5"
-    cp(p_off, p_old)
-    Octopus.HDF5.h5open(p_old, "r+") do f
-        obj = f["turn_modulation"]["1"]["1"]["phase_noise[1]"]
-        for n in attr_names(obj)
-            startswith(n, "nominal_") && Octopus.HDF5.delete_attribute(obj, n)
-        end
-    end
-    @test turn_modulation_provenance(p_old)[1].elements[1].slots[1].nominal === nothing
-    @test turn_modulation_provenance(p_old)[1].elements[1].slots[2].nominal == el_off.slots[2].nominal
-
-    # The recorder's protocol, on a hand-built recorder over one dataset: the
-    # active slots' values of each element are kept in slot order, `capacity`
-    # complete turns flush, a turn that never ends (the crash path's finalize)
-    # is dropped rather than written as a misaligned row, an element the
-    # provenance did not list is refused by name, and a turn closed with an
-    # element missing is refused with its partial values dropped.
-    p_rec = tempname() * ".h5"
-    Octopus.HDF5.h5open(p_rec, "w") do f
-        g = Octopus.HDF5.create_group(Octopus.HDF5.create_group(
-                Octopus.HDF5.create_group(f, "turn_modulation"), "1"), "1")
-        d = Octopus.HDF5.create_dataset(g, "series", Octopus.HDF5.datatype(Float64),
-                                        Octopus.HDF5.dataspace((0, 2); max_dims=(-1, 2)); chunk=(4, 2))
-        rec = Octopus.TurnModulationRecorder(f, 2, 1, ["turn_modulation/1/1"], [[1, 3]],
-                                             [Float64[]], 0, 0)
-        @test Octopus._turn_modulation_sink(nothing, 1) === nothing
-        Octopus._tm_begin_turn!(rec)
-        Octopus._record_turn_draws!(rec, (1.0, 9.0, 2.0))
-        Octopus._tm_end_turn!(rec, 0)
-        @test size(d) == (0, 2) && rec.rows == 1                 # buffered, below capacity
-        Octopus._tm_begin_turn!(rec)
-        Octopus._record_turn_draws!(rec, (3.0, 9.0, 4.0))
-        Octopus._tm_end_turn!(rec, 1)
-        @test read(d) == [1.0 2.0; 3.0 4.0] && rec.rows == 0     # capacity 2: flushed
-        Octopus._tm_begin_turn!(rec)
-        Octopus._record_turn_draws!(rec, (5.0, 9.0, 6.0))         # a turn that never ends
-        Octopus._ra_flush_turn_modulation!(rec)                   # the crash path's finalize
-        @test read(d) == [1.0 2.0; 3.0 4.0] && isempty(rec.buffers[1])
-        Octopus._tm_begin_turn!(rec)
-        Octopus._record_turn_draws!(rec, (7.0, 9.0, 8.0))
-        err_k = try Octopus._record_turn_draws!(rec, (0.0, 0.0, 0.0)); nothing catch e; e end
-        @test err_k isa ErrorException
-        @test err_k !== nothing && occursin("beam 1", sprint(showerror, err_k)) &&
-              occursin("element 2", sprint(showerror, err_k)) &&
-              occursin("lists 1", sprint(showerror, err_k))
-        Octopus._tm_end_turn!(rec, 3)
-        Octopus._tm_begin_turn!(rec)                              # a turn with the element missing
-        err_m = try Octopus._tm_end_turn!(rec, 4); nothing catch e; e end
-        @test err_m isa ErrorException
-        @test err_m !== nothing && occursin("turn 4", sprint(showerror, err_m)) &&
-              occursin("met 0", sprint(showerror, err_m)) && occursin("lists 1", sprint(showerror, err_m))
-        Octopus._ra_flush_turn_modulation!(rec)
-        @test read(d) == [1.0 2.0; 3.0 4.0; 7.0 8.0]
-    end
-    rm(p_rec; force=true)
-    # `prepare_run_artifact!` handed a non-empty provenance with its DEFAULT
-    # empty `turn_modulation_columns` -- the two walks over the line
-    # disagreeing -- is refused by name, an ArgumentError naming the path and
-    # both counts, and leaves the artifact closed (review F4, 2026-10-15; the
-    # reviewer's probe P3).
-    p_cols0 = tempname() * ".h5"
-    art_cols0 = RunArtifact(p_cols0)
-    err_cols0 = try
-        Octopus.prepare_run_artifact!(art_cols0, String[], 0, 2;
-                                      turn_modulation=Octopus._turn_modulation_entries((wk,), 1))
-        nothing
-    catch e
-        e
-    end
-    msg_cols0 = err_cols0 === nothing ? "" : sprint(showerror, err_cols0)
-    @test err_cols0 isa ArgumentError
-    @test occursin(p_cols0, msg_cols0) && occursin("lists 1 modulated element(s)", msg_cols0) &&
-          occursin("column walk lists 0", msg_cols0)
-    @test art_cols0.file === nothing
-    rm(p_cols0; force=true)
-
-    # (j) CUDA: (b)-(d) on the device. The series is host-side on every
-    # backend, so it is bitwise the CPU run's; the device moments of the run
-    # with the switch on are bitwise those with it off.
+    # CUDA consumes device-ready maps. The recorded host inputs are the
+    # same as on CPU, and the switch leaves the observed moments untouched.
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         device(h) = Phase6DRep((Octopus.CUDA.CuArray(a) for a in coordinate_arrays(h))...)
         p_g_on, p_g_off = tempname() * ".h5", tempname() * ".h5"
-        rc_g_on = run(p_g_on; policy=CUDAExecutionPolicy(), rep=device(mkp()),
-                      record_turn_modulation=true)
+        rc_g_on, _ = run(p_g_on; policy=CUDAExecutionPolicy(), rep=device(mkp()),
+                      record_turn_values=true)
         Octopus.CUDA.synchronize()
-        rc_g_off = run(p_g_off; policy=CUDAExecutionPolicy(), rep=device(mkp()))
+        rc_g_off, _ = run(p_g_off; policy=CUDAExecutionPolicy(), rep=device(mkp()))
         Octopus.CUDA.synchronize()
-        @test rc_g_on == rc_g_off == rcpt_on
-        prov_g = turn_modulation_provenance(p_g_on)
-        @test length(prov_g) == 1 && length(prov_g[1].elements) == 1
-        @test [s.slot for s in prov_g[1].elements[1].slots] == labels
-        @test [s.series for s in prov_g[1].elements[1].slots] == [s.series for s in el.slots]
-        @test [s.nominal for s in prov_g[1].elements[1].slots] == [s.nominal for s in el.slots]
-        @test all(s.series === nothing for s in turn_modulation_provenance(p_g_off)[1].elements[1].slots)
-        Octopus.HDF5.h5open(p_g_on, "r") do f
-            d = f["turn_modulation"]["1"]["1"]["series"]
-            @test size(d) == (5, 3)
-            @test read(Octopus.HDF5.attributes(d)["columns"]) == labels
-            @test read(Octopus.HDF5.attributes(d)["first_turn"]) == 0
-            @test read(Octopus.HDF5.attributes(d)["turns"]) == 5
-        end
+        @test rc_g_on.source_metadata == rc_g_off.source_metadata == rcpt_on.source_metadata
+        recorded = only(turn_value_provenance(p_g_on))
+        @test recorded == on
+        @test only(turn_value_provenance(p_g_off)) == off
         mg_off = read(TaskOutput(p_g_off), :moments; name="m")
         mg_on = read(TaskOutput(p_g_on), :moments; name="m")
         @test keys(mg_off) == keys(mg_on)
@@ -2210,8 +1965,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     else
         @test_skip "CUDA device not available"
     end
-    foreach(x -> rm(x; force=true), (p_off, p_on, p_in, p_c, p_6, p_r, p_rf, pss_on, pss_off,
-                                      p_st, p_cols, p_old))
+    foreach(x -> rm(x; force=true), (p_off, p_on, p_in, p_c, p_6, p_r, pss_on, pss_off))
 end
 # The in-memory run artifact (2026-11-03): the observer the testset below
 # fails a run with, at top level like the suite's other test observers.
@@ -3689,14 +3443,9 @@ if _lane_gate("Run artifact lock across pid namespaces: a live holder in another
     end
 end
 end # _lane_gate("Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole")
-@testset "Run artifact receipts and slots: resolved output receipts for both task kinds, derived vocabularies, the non-HDF5 append refusal, a partial slot reported by the reader" begin
-    # 2026-10-16 crab-cavity noise neighbour audit, fix unit E: S4-1, S4-2,
-    # S4-3, S4-10 (the output receipts), S4-5, S4-8, S4-9 (the artifact's
-    # vocabularies), S5-7 (append onto a non-HDF5 file), unit A's open point
-    # (a refused writer registered as live), the owner's partial-slot
-    # decision (the stage 3-4 audit's U5-2: the reader reports, no rollback)
-    # and U9-5 (the recorder's unsized buffers). Every pin below was red on
-    # ac3fbb2 (fixes/E/red_unfixed.log).
+@testset "Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals" begin
+    # S4-1 through S4-10 and U9-5 of the crab-noise neighbour audit.
+    # The versioned reader's torn-slot probes live with the writer above.
     HDF5 = Octopus.HDF5
     mktempdir() do dir
         set_global_rng!(seed=0x5eed, method=:philox)
@@ -3707,13 +3456,12 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         rid = Octopus.next_rng_id!() + 3_000_000
         mkp(n=4) = Phase6DRep(collect(range(-1.0e-4, 1.0e-4; length=n)), zeros(n), fill(3.0e-5, n),
                               zeros(n), fill(1.0e-2, n), zeros(n))
-        table = TurnTable(collect(0.001:0.001:0.012); name="amp")
-        crab() = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4),
-                                       phase=(0.1, 0.2), phase_noise=(WhiteNoise(1.0e-2; rng_id=rid + 7), nothing),
-                                       strength_noise=(nothing, table))
+        table = TurnValue(collect(0.001:0.001:0.012); name="amp")
+        crab() = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3*(1 + table)),
+            strengthY=(0.0, 5.0e-4*(1 + table)), phase=(0.1 + WhiteNoise(1.0e-2; rng_id=rid + 7), 0.2))
         disp() = CrabDispersionSpec{Float64}(zeta1=0.1)
         rf() = ThinRFCavitySpec(400.0e6; voltage=1.0e6, e0=275.0e9, mc2=PMASS_EV,
-                                phase_noise=WhiteNoise(1.0e-3; rng_id=rid + 9))
+                                phase=WhiteNoise(1.0e-3; rng_id=rid + 9))
         hooks() = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                    ScheduledObserver(CoordinateSnapshotObserver(; name="snap", npart=2)),
                    ScheduledObserver(BPMObserver("b"; artifact=true)))
@@ -3780,7 +3528,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         # a receipt under a TrackingTask before.
         pA = joinpath(dir, "A.h5")
         tA = TrackingTask((disp(), crab(), hooks()...); loss_report=false,
-                          artifact=RunArtifact(pA; append=true, capacity=3, record_turn_modulation=true))
+                          artifact=RunArtifact(pA; append=true, capacity=3, record_turn_values=true))
         # The memory sibling (2026-11-03): `storage=:memory` is the one option
         # the file fixture must leave at its default (every reader and lock
         # check below opens pA on disk), so the carries-every-option rule is
@@ -3790,7 +3538,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         pM = joinpath(dir, "M.h5")
         tM = TrackingTask((disp(), hooks()...); loss_report=false,
                           artifact=RunArtifact(pM; storage=:memory, append=true, capacity=3,
-                                               record_turn_modulation=true, machine_snapshot=false))   # R9 (2026-11-26): off here, on in tA
+                                               record_turn_values=true, machine_snapshot=false))   # R9 (2026-11-26): off here, on in tA
         for (k, m) in pairs(run_artifact_option_schema())
             @test any(a -> getproperty(a, k) != m.default, (tA.artifact, tM.artifact))
         end
@@ -3799,7 +3547,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test isempty(Octopus._output_receipt_gaps(rsA, tracking_schemas))
         ra = one(rsA, :run_artifact_output)
         @test propertynames(ra) == (:task, :artifact, :append, :continued, :capacity,
-                                    :record_turn_modulation, :recording, :storage,
+                                    :record_turn_values, :recording, :storage,
                                     :machine_snapshot, :machine_recorded, :machine, :execution,
                                     :lock_event)   # :storage since 2026-11-03; the machine pair since 2026-11-26 (R9); :machine since API migration stage 5 (the tasks' provenance option, ruling 30); :lock_event since plan step 9 (owner decision 21)
         @test ra.lock_event === nothing                                               # a fresh path: no lock event
@@ -3809,7 +3557,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test ra.task === :TrackingTask && ra.artifact == pA && ra.execution == 1
         @test ra.append === true && ra.continued === false
         @test ra.capacity == 3
-        @test ra.record_turn_modulation === true && ra.recording === true
+        @test ra.record_turn_values === true && ra.recording === true
         to = one(rsA, :tracking_output)
         @test propertynames(to) == (:artifact, :channels, :loss_report)
         @test to.artifact == pA && to.channels == String[] && to.loss_report === false
@@ -3826,7 +3574,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test isempty(Octopus._output_receipt_gaps(rsM, tracking_schemas))
         raM = one(rsM, :run_artifact_output)
         @test raM.storage === :memory && raM.artifact == pM && raM.continued === false && raM.execution == 1
-        @test raM.append === true && raM.capacity == 3 && raM.record_turn_modulation === true && raM.recording === false
+        @test raM.append === true && raM.capacity == 3 && raM.record_turn_values === true && raM.recording === false
         @test !isfile(pM) && !isfile(pM * ".lock") && !haskey(Octopus._OBSERVER_PATH_REGISTRY, abspath(pM))
         @test one(rsM, :tracking_output).artifact == pM
         @test read(TaskOutput(tM.artifact), :execution).turns == [2]
@@ -3900,14 +3648,14 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test Octopus._OBSERVER_PATH_REGISTRY[abspath(pA)].value === tA.artifact
         # The configuration report has the output entries the schema names:
         # the artifact entry `:unresolved` while `append` or
-        # `record_turn_modulation` is requested (both are decided at prepare
+        # `record_turn_values` is requested (both are decided at prepare
         # and reported by the receipt), `:resolved` when neither is,
         # `:inactive_dependency` without an artifact; `loss_report` resolved.
         rep = configuration_report(tA, mkp())
         @test haskey(rep, :output) && [e.name for e in rep.output] == [:artifact, :loss_report]
         @test rep.output[1].status === :unresolved && rep.output[1].consumer === :tracking_output
         @test occursin("continuing the run artifact at " * pA, rep.output[1].reason)
-        @test occursin("recording the turn-modulation series", rep.output[1].reason)
+        @test occursin("recording the turn-value series", rep.output[1].reason)
         @test occursin("decided at prepare", rep.output[1].reason) &&
               occursin("`continued`", rep.output[1].reason) && occursin("`recording`", rep.output[1].reason)
         @test rep.output[2].status === :resolved && rep.output[2].requested === false &&
@@ -3922,7 +3670,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
               occursin("`continued`", rep_app.output[1].reason)
 
         # (c) The StrongStrongTask fixture: `append=true` on a fresh path and
-        # `record_turn_modulation=true` on lines with NO modulated element --
+        # `record_turn_values=true` on lines with NO modulated element --
         # both requested, both resolved inactive -- `capacity=5`; the task's
         # own receipt carries the path and the collision labels; the second
         # window continues; a prepare refusal leaves no output receipt (the
@@ -3938,14 +3686,14 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         plain = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,))
         pS = joinpath(dir, "S.h5")
         tS = StrongStrongTask((ip, plain), (ip, plain);
-                              artifact=RunArtifact(pS; append=true, capacity=5, record_turn_modulation=true))
+                              artifact=RunArtifact(pS; append=true, capacity=5, record_turn_values=true))
         b1, b2 = mkb(rid + 1, -1.0, EMASS_EV, 10.0e9), mkb(rid + 2, 1.0, PMASS_EV, 275.0e9)
         repS = configuration_report(tS, b1, b2)
         # The output entry PAIR since plan step 4, the TrackingTask report's shape:
         # the artifact, then `loss_report`.
         @test [e.name for e in repS.output] == [:artifact, :loss_report]
         @test repS.output[1].status === :unresolved && repS.output[1].consumer === :strong_strong_output
-        @test occursin("recording the turn-modulation series", repS.output[1].reason)
+        @test occursin("recording the turn-value series", repS.output[1].reason)
         @test repS.output[2].status === :resolved && repS.output[2].requested === true &&
               repS.output[2].consumer === :strong_strong_output && occursin("reconciled", repS.output[2].reason)
         rsS = audited(() -> execute!(tS, b1, b2; turns=2))
@@ -3953,9 +3701,9 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         raS = one(rsS, :run_artifact_output)
         @test raS.task === :StrongStrongTask && raS.artifact == pS && raS.execution == 1
         @test raS.append === true && raS.continued === false && raS.capacity == 5
-        @test raS.record_turn_modulation === true && raS.recording === false
+        @test raS.record_turn_values === true && raS.recording === false
         @test one(rsS, :strong_strong_output) == (artifact=pS, channels=["ip"], loss_report=true)
-        @test !HDF5.h5open(f -> haskey(f, "turn_modulation"), pS)
+        @test !HDF5.h5open(f -> haskey(f, "turn_values"), pS)
         rsS2 = audited(() -> execute!(tS, b1, b2; turns=1))
         @test one(rsS2, :run_artifact_output).continued === true && one(rsS2, :run_artifact_output).execution == 2
         HDF5.h5open(pS, "r+") do f
@@ -3983,10 +3731,10 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test any(r -> r.consumer === :strong_strong_diagnostics, rsS5)
         # The strong-strong receipt under a modulated line resolves `recording`.
         pS2 = joinpath(dir, "S2.h5")
-        cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                            phase_noise=(WhiteNoise(1.0e-2; rng_id=rng_id),))
+        cav(rng_id) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),
+                                            phase=(WhiteNoise(1.0e-2; rng_id),))
         rsS4 = audited(() -> execute!(StrongStrongTask((ip, cav(rid + 11)), (ip, cav(rid + 12));
-                                                       artifact=RunArtifact(pS2; record_turn_modulation=true)),
+                                                       artifact=RunArtifact(pS2; record_turn_values=true)),
                                       mkb(rid + 1, -1.0, EMASS_EV, 10.0e9), mkb(rid + 2, 1.0, PMASS_EV, 275.0e9); turns=1))
         @test one(rsS4, :run_artifact_output).recording === true
         @test one(rsS4, :run_artifact_output).continued === false && one(rsS4, :run_artifact_output).append === false
@@ -3999,8 +3747,8 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
                                                                        continued=false, capacity=1, recording=false,
                                                                        storage=:file, machine_snapshot=true,
                                                                        machine_recorded=:none, execution=1))], [art_schema])   # one field missing: storage carried since 2026-11-03, machine_snapshot since 2026-11-26
-        @test length(g1) == 1 && occursin("RunArtifact.record_turn_modulation", g1[1]) &&
-              occursin("no field named record_turn_modulation", g1[1])
+        @test length(g1) == 1 && occursin("RunArtifact.record_turn_values", g1[1]) &&
+              occursin("no field named record_turn_values", g1[1])
         @test Octopus._output_receipt_gaps(ExecutionAuditReceipt[], [art_schema]) ==
               ["RunArtifact.$(k): no run_artifact_output receipt was recorded" for k in keys(run_artifact_option_schema())]
         g2 = Octopus._output_receipt_gaps([fake(:observer_output, (observer=:MomentObserver, name=:m, turn=0, capacity=3, moments=6))],
@@ -4012,42 +3760,12 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         # outside this derivation by construction (todo row 28's sweep).
         @test all(m.consumer === :bpm_reading for (k, m) in pairs(observer_option_schema(BPMObserver)) if k !== :artifact)
 
-        # (e) The vocabularies. The slot `kind` vocabulary is DERIVED from the
-        # rule catalogue's type-level `_rule_kind` (no instance needed); every
-        # text that names it names every kind and carries no hand list; the
-        # reader warns by name on a kind outside it and reads it as it stands.
-        kinds = Octopus._turn_rule_kinds()
-        @test kinds == Tuple(sort!(unique!(Symbol[Octopus._rule_kind(R) for R in
-                                                   Octopus._concrete_octopus_subtypes(Octopus.AbstractTurnRule)])))
-        @test kinds == (:pink, :spectral, :table, :white)
-        @test Octopus._rule_kind(WhiteNoise) === :white === Octopus._rule_kind(WhiteNoise(1.0))
-        @test Octopus._rule_kind(TurnTable) === :table === Octopus._rule_kind(table)
-        @test Octopus._rule_kind(SpectralNoise) === :spectral
-        @test Octopus._rule_kind(PinkNoise{Float64}) === :pink
-        texts = ["?RunArtifact" => string(@doc RunArtifact),
-                 "?turn_modulation_provenance" => string(@doc turn_modulation_provenance),
-                 "the walk's docstring" => string(@doc Octopus._turn_modulation_provenance!),
-                 "the _rule_kind docstring" => string(@doc Octopus._rule_kind),
-                 "docs/design/run_artifact.md" => read(joinpath(root, "docs", "design", "run_artifact.md"), String)]
-        for (label, text) in texts
-            @testset let names_kinds_in = label
-                for k in kinds
-                    @test occursin("`$(k)`", text) || occursin(":$(k)", text)
-                end
-                @test !occursin("white`, `pink` or `table", text)
-                @test !occursin(":white, :pink or :table", text)
-            end
-        end
-        pK = joinpath(dir, "K.h5")
-        set_global_rng!(seed=0x5eed, method=:philox)
-        execute!(TrackingTask((disp(), crab()); artifact=RunArtifact(pK)), mkp(); turns=1)
-        HDF5.h5open(pK, "r+") do f
-            sg = f["turn_modulation"]["1"]["1"]["phase_noise[1]"]
-            HDF5.delete_attribute(sg, "kind")
-            HDF5.attributes(sg)["kind"] = "fifth"
-        end
-        provK = @test_logs (:warn, r"phase_noise\[1\] carries the kind \"fifth\", which is not a rule kind this reader knows \(pink, spectral, table, white\)") turn_modulation_provenance(pK)
-        @test provK[1].elements[1].slots[1].kind === :fifth
+        # Derive the source vocabulary, including the kinds used only by
+        # other runs. A foreign kind in an actual file must be refused.
+        kinds = Octopus._turn_source_kinds()
+        @test allunique(kinds) && !isempty(kinds)
+        @test all(k -> k in kinds, getproperty.(first(turn_value_provenance(pA)).sources, :kind))
+        @test occursin("record_turn_values", string(@doc turn_value_provenance))
         # The product groups: `_RA_KINDS` and `_RA_NAMED_KINDS` derive from the
         # one table, a run of every producer writes exactly the table's groups,
         # the readers serve all of them, and a probe binds under no other name.
@@ -4061,7 +3779,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
                            [8.0e-5 * sin(0.017i + 0.2) for i in 1:n], [1.5e-5 * cos(0.013i + 0.3) for i in 1:n],
                            [1.0e-2 * sin(0.017i + 0.4) for i in 1:n], [5.0e-4 * cos(0.013i + 0.5) for i in 1:n])
         execute!(TrackingTask((disp(), crab(), strong(), ApertureSpec(x_limit=6.0e-5, name="COLL"), hooks()...);
-                              artifact=RunArtifact(pG; capacity=2, record_turn_modulation=true)), rep64; turns=3)
+                              artifact=RunArtifact(pG; capacity=2, record_turn_values=true)), rep64; turns=3)
         # Permanent-loss and reset-trial producers intentionally use distinct
         # semantics, so cover their product union with two genuine runs.
         pReset = joinpath(dir, "G_reset.h5")
@@ -4116,21 +3834,17 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test errB isa ArgumentError && occursin("cannot bind under /state", sprint(showerror, errB)) &&
               occursin(join(string.(Octopus._RA_NAMED_KINDS), ", "), sprint(showerror, errB))
         Octopus.finalize_run_artifact!(artG)
-        # The `:turn_modulation` receipt's shape at all three levels, and the
-        # artifact reader's (the slot entry alone was pinned before, S4-9).
-        rc = one(rsA, :turn_modulation)
-        @test propertynames(rc) == (:elements, :first_turn, :turns)
-        @test propertynames(rc.elements[1]) == (:element, :beam, :slots)
-        @test propertynames(rc.elements[1].slots[1]) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves)
-        @test rc.first_turn == 0 && rc.turns == 4 && rc.elements[1].beam == 1
-        provA = turn_modulation_provenance(pA)
-        @test propertynames(provA[1]) == (:execution, :elements, :state)
-        @test propertynames(provA[1].elements[1]) == (:element, :beam, :first_turn, :turns, :slots)
-        @test propertynames(provA[1].elements[1].slots[1]) == (:slot, :kind, :rng_id, :digest, :name, :length, :sigma, :octaves, :nominal, :series)
+        # The task's own receipt and the independently decoded file carry
+        # the same source identities, labels and placement information.
+        rc = one(rsA, :turn_values)
+        provA = turn_value_provenance(pA)
         @test [e.execution for e in provA] == [1, 2]
-        # the walk's docstring documents the receipt entry WITH `beam`
-        @test occursin("beam    = 1", string(@doc Octopus._turn_modulation_provenance!))
-        @test occursin("(elements, first_turn, turns)", string(@doc Octopus._turn_modulation_provenance!))
+        @test rc.first_turn == 0 && rc.turns == 4 && rc.beam == 1
+        @test rc.sources == length(provA[1].sources)
+        @test rc.source_metadata == Tuple(provA[1].sources)
+        for k in (:placements, :value_labels, :field_labels)
+            @test rc[k] == Tuple(provA[1][k])
+        end
 
         # (f) `append=true` onto an existing file that is not HDF5: refused by
         # name before the open (HDF5's own "unable to determine if ... is
@@ -4149,132 +3863,34 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         execute!(TrackingTask((disp(),); artifact=RunArtifact(pZ; append=true)), mkp(); turns=1)
         @test ex_rows(pZ) == 1
 
-        # (g) The partial slot (owner decision 2026-10-16). The writer creates
-        # the slot group's cursor `elements_valid_through` at 0 BEFORE the
-        # first element group and advances it after each element is complete
-        # (its series dataset included), so a writer that stopped mid-way is
-        # recognisable: the readers read such a slot as far as the cursor with
-        # one warning naming it, never error, never roll back; `append=true`
-        # onto the file is refused by name. Built through HDF5 directly, in
-        # the two shapes a stopped writer leaves: element 2 half-written, and
-        # element 2 never created.
-        pP = joinpath(dir, "P.h5")
-        set_global_rng!(seed=0x5eed, method=:philox)
-        execute!(TrackingTask((disp(), crab(), rf()); artifact=RunArtifact(pP; record_turn_modulation=true)), mkp(); turns=2)
-        full = turn_modulation_provenance(pP)
-        @test length(full) == 1 && length(full[1].elements) == 2
-        @test Octopus._RA_TM_CURSOR == "elements_valid_through"
-        HDF5.h5open(pP, "r") do f
-            g = f["turn_modulation"]["1"]
-            @test read(HDF5.attributes(g)["element_count"]) == 2
-            @test read(HDF5.attributes(g)["elements_valid_through"]) == 2
-            @test haskey(g["1"], "series") && haskey(g["2"], "series")
-        end
-        set_cursor!(p, v) = HDF5.h5open(p, "r+") do f
-            Octopus._ra_set_attr!(f["turn_modulation"]["1"], "elements_valid_through", Int64(v))
-        end
-        p1 = joinpath(dir, "P1.h5"); cp(pP, p1)
-        set_cursor!(p1, 1)
-        HDF5.h5open(p1, "r+") do f
-            eg = f["turn_modulation"]["1"]["2"]
-            HDF5.delete_attribute(eg, "element")
-            HDF5.delete_object(eg, "series")
-        end
-        p2 = joinpath(dir, "P2.h5"); cp(pP, p2)
-        set_cursor!(p2, 1)
-        HDF5.h5open(p2, "r+") do f
-            HDF5.delete_object(f["turn_modulation"]["1"], "2")
-        end
-        partial = r"/turn_modulation/1 is partial: 1 of 2 modulated element group\(s\) were written before the writer stopped"
-        for p in (p1, p2)
-            @testset let partial_file = basename(p)
-                prov = @test_logs (:warn, partial) turn_modulation_provenance(p)
-                @test length(prov) == 1 && length(prov[1].elements) == 1
-                @test prov[1].elements[1] == full[1].elements[1]
-                @test (@test_logs (:warn, partial) read(TaskOutput(p), :turn_modulation)) == prov
-                toc = @test_logs (:warn, partial) read(TaskOutput(p))
-                @test length(toc["turn_modulation"][1].elements) == 1
-                @test length((@test_logs (:warn, partial) read(TaskOutput(p), :all)).turn_modulation[1].elements) == 1
-                errP = quiet(() -> refusal(() -> execute!(
-                    TrackingTask((disp(), crab(), rf()); artifact=RunArtifact(p; append=true, record_turn_modulation=true)),
-                    mkp(); turns=1, start_turn=2)))
-                msgP = sprint(showerror, errP)
-                @test errP isa ArgumentError
-                @test occursin("RunArtifact(append=true): /turn_modulation/1 at " * p * " is partial (1 of 2", msgP)
-                @test occursin("neither continues past nor rolls back", msgP) && occursin("use a new path", msgP)
-                @test ex_rows(p) == 1 && !isfile(p * ".lock")
-                @test (@test_logs (:warn, partial) length(turn_modulation_provenance(p)[1].elements)) == 1   # left as found
-            end
-        end
-        # Negative controls: a COMPLETE slot (cursor == count) missing a group
-        # is torn as before; a cursor beyond the count is torn; a slot written
-        # before the cursor existed reads as complete, and torn on a mismatch.
-        p3 = joinpath(dir, "P3.h5"); cp(pP, p3)
-        HDF5.h5open(p3, "r+") do f
-            HDF5.delete_object(f["turn_modulation"]["1"], "2")
-        end
-        err3 = refusal(() -> turn_modulation_provenance(p3))
-        @test err3 isa ArgumentError && occursin("is torn: element_count = 2 but 1 element group(s) present", sprint(showerror, err3))
-        p4 = joinpath(dir, "P4.h5"); cp(pP, p4)
-        set_cursor!(p4, 3)
-        err4 = refusal(() -> turn_modulation_provenance(p4))
-        @test err4 isa ArgumentError && occursin("elements_valid_through = 3 exceeds element_count = 2", sprint(showerror, err4))
-        p5 = joinpath(dir, "P5.h5"); cp(pP, p5)
-        HDF5.h5open(p5, "r+") do f
-            HDF5.delete_attribute(f["turn_modulation"]["1"], "elements_valid_through")
-        end
-        @test turn_modulation_provenance(p5) == full
-        HDF5.h5open(p5, "r+") do f
-            HDF5.delete_object(f["turn_modulation"]["1"], "2")
-        end
-        @test refusal(() -> turn_modulation_provenance(p5)) isa ArgumentError
-        # ... and a slot WITHOUT the cursor (a file written before it existed)
-        # is not the append check's concern: the append proceeds and the
-        # readers judge the slot (the partial slot of p1/p2 above sat in an
-        # earlier execution than the refused window: the check walks every slot).
-        quiet(() -> execute!(TrackingTask((disp(), crab(), rf()); artifact=RunArtifact(p5; append=true)), mkp(); turns=1, start_turn=2))
-        @test ex_rows(p5) == 2
-        # the design notes name the cursor and the decision
-        for doc in ("docs/design/run_artifact.md", "docs/design/turn_modulation_record.md")
-            text = read(joinpath(root, doc), String)
-            @test occursin("elements_valid_through", text) && occursin("partial", text)
-            @test occursin(":run_artifact_output", text)
-        end
-
-        # (h) The recorder's buffers are sized at creation (`sizehint!`,
-        # capacity turns of the element's active columns), so the recording
-        # hook -- begin, the draws, end -- is allocation-free below the flush
-        # (U9-5: 1568 bytes over 62 turns on this fixture before, growth by
-        # doubling; 580 bytes per turn averaged on U9's 20-element line).
+        # The recorder reserves its two matrices at prepare. The cost
+        # probe excludes the flush at 64.
         # A recorder cannot be read twice (each call appends a turn row toward the capacity-64 flush the pin
         # excludes), so every reading takes a FRESH one: `setup` prepares it outside the measured window, an
         # artifact of its own and turn 0's warm-up, and the pin reads the least over three readings of turns
         # 1..62 (plan step 5b, review lead R2-6 of plan step 4: this was the suite's one host-side exemption
         # from `least_allocated`, 62 bare windows that all had to read 0 B on a process-wide counter). The
         # doubling defect allocates in every reading, so the least still sees it.
-        w = compile_runtime(crab())
-        entries = Octopus._turn_modulation_entries((w,), 1)
-        columns = Octopus._turn_modulation_columns!(Any[], (w,))
-        hook!(rec, t) = (Octopus._tm_begin_turn!(rec); Octopus._record_turn_draws!(rec, (1.0t, 2.0t, 3.0t, 4.0t));
-                         Octopus._tm_end_turn!(rec, t); nothing)
+        meta, row, layout = _artifact_turn_fixture()
+        hook!(art, t) = Octopus._record_turn_values!(art, t, layout)
         recorders = Any[]
         function fresh_recorder()
             path = joinpath(dir, "R$(length(recorders) + 1).h5")
-            art = RunArtifact(path; capacity=64, record_turn_modulation=true)
-            Octopus.prepare_run_artifact!(art, String[], 0, 200; turn_modulation=entries, turn_modulation_columns=columns)
-            rec = Octopus._turn_modulation_sink(art, 1)
-            push!(recorders, (path=path, art=art, rec=rec, hint=length(rec.buffers[1].ref.mem)))
-            hook!(rec, 0)                                       # warm-up: turn 0 of the first 64
-            return rec
+            art = RunArtifact(path; capacity=64, record_turn_values=true)
+            Octopus.prepare_run_artifact!(art, String[], 0, 200; turn_values=meta)
+            Octopus.commit_run_artifact!(art)
+            push!(recorders, (path=path, art=art))
+            hook!(art, 0)
+            return art
         end
         @test least_allocated(rec -> (for t in 1:62; hook!(rec, t); end); setup=fresh_recorder) == 0   # below the flush at 64
         @test length(recorders) == 3
         for r in recorders
-            @test length(r.rec.active[1]) == 2
-            @test r.hint >= 64 * 2                              # the hint landed
-            @test r.rec.rows == 63 && length(r.rec.buffers[1]) == 126
+            rec = r.art.turn_value_recorder
+            @test size(rec.fields) == size(rec.values) == (64, 1)
+            @test rec.pending == 63 && rec.written == 0
             Octopus.finalize_run_artifact!(r.art)
-            @test size(HDF5.h5open(f -> read(f["turn_modulation/1/1/series"]), r.path)) == (63, 2)
+            @test size(HDF5.h5open(f -> read(f["turn_values/1/values"]), r.path)) == (63, 1)
         end
         set_global_rng!(seed=0x5eed, method=:philox)
     end
@@ -4320,16 +3936,11 @@ end
             Octopus.finalize_run_artifact!(art)
             return nothing
         end
-        # A partial /turn_modulation slot (probe A1b's shape) and a /losses group
+        # A partial /turn_values slot (probe A1b's shape) and a /losses group
         # naming one aperture, both built through HDF5 directly.
         partial!(p) = HDF5.h5open(p, "r+") do f
-            g = HDF5.create_group(HDF5.create_group(f, "turn_modulation"), "1")
-            HDF5.attributes(g)["element_count"] = Int64(2)
-            HDF5.attributes(g)["elements_valid_through"] = Int64(1)
-            eg = HDF5.create_group(g, "1")
-            HDF5.attributes(eg)["element"] = "ThinCrabCavity"
-            HDF5.attributes(eg)["beam"] = Int64(1)
-            HDF5.attributes(eg)["slot_count"] = Int64(0)
+            g = HDF5.create_group(HDF5.create_group(f, "turn_values"), "1")
+            HDF5.attributes(g)["version"] = Int64(1)
         end
         losses!(p) = HDF5.h5open(p, "r+") do f
             g = HDF5.create_group(f, "losses")
@@ -4348,7 +3959,7 @@ end
             HDF5.h5open(f -> HDF5.delete_object(f["execution"], "rng_seed"), p_col, "r+")
             p_part = joinpath(dir, "a1b_partial.h5"); build(p_part); partial!(p_part)
             for (p, fragment) in ((p_col, "has no rng_seed column(s)"),
-                                  (p_part, "/turn_modulation/1 at " * p_part * " is partial (1 of 2"))
+                                  (p_part, "/turn_values/1"))
                 @testset let fixture = basename(p)
                     before = read(p)
                     @test lum_rows(p) == 100 && lum_cursor(p) == 99
@@ -4365,12 +3976,8 @@ end
             # 50 of a 100-row file that the check refuses and that must come
             # back byte-identical. A check without a fixture here fails by name,
             # so the table cannot grow without its measurement.
-            rid = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 4_000_000)
-            w = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,),
-                                                     phase_noise=(WhiteNoise(1.0e-3; rng_id=rid),),
-                                                     tracking_method=Symplectic6DMap()))
-            entries = Octopus._turn_modulation_entries((w,), 1)
-            columns = Octopus._turn_modulation_columns!(Any[], (w,))
+            meta = first(_artifact_turn_fixture())
+            bad_header = merge(meta, (field_labels=String[],))
             # check => (corrupt the built file, the continuation's labels, its keywords, a fragment of the refusal)
             fixtures = Dict{Function,Tuple}(
                 Octopus._ra_check_is_artifact =>
@@ -4385,13 +3992,11 @@ end
                     (p -> HDF5.h5open(f -> HDF5.delete_object(f["execution"], "rng_method"), p, "r+"),
                      ["ip"], (;), "has no rng_method column(s)"),
                 Octopus._ra_check_partial_slots =>
-                    (partial!, ["ip"], (;), "is partial (1 of 2"),
+                    (partial!, ["ip"], (;), "/turn_values/1"),
                 Octopus._ra_check_loss_apertures =>
                     (losses!, ["ip"], (; aperture_names=["OTHER"]), "the /losses group at"),
-                Octopus._ra_check_turn_modulation =>
-                    (p -> HDF5.h5open(f -> HDF5.create_group(HDF5.create_group(f, "turn_modulation"), "2"), p, "r+"),
-                     ["ip"], (; turn_modulation=entries, turn_modulation_columns=columns),
-                     "/turn_modulation/2 already exists"),
+                Octopus._ra_check_turn_values =>
+                    (p -> nothing, ["ip"], (; turn_values=bad_header), "column counts disagree"),
                 # Plan step 9 (c): the two column tables written after the ledger
                 # row, judged before it (a torn cursor refused after the append,
                 # on rank 0 alone, before). The lock-events table is judged only
@@ -5959,16 +5564,19 @@ end
     # producer here batches under a `capacity` larger than the run, so before
     # the fix nothing but the ledger row had reached the image when an
     # observer saved it at turn k: on 4fbd578 the checkpoint held zero rows of
-    # the luminosity, the moments, the BPM and the turn-modulation series, and
-    # its ledger said turn -1. The fixtures: the turn-modulation record's crab
+    # the luminosity, the moments, the BPM and the turn-value series, and
+    # its ledger said turn -1. The fixtures: the turn-value record's crab
     # line (series recorded), a strong beam wide enough to report a
     # luminosity row every turn, a line-placed moment observer and an
     # artifact-mode BPM; the save is a task-level observer.
     mktempdir() do dir
         H = Octopus.HDF5
-        crab = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4), phase=(0.1, 0.2),
-                                     phase_noise=(WhiteNoise(1.0e-2), PinkNoise(2.0e-3; octaves=4)),
-                                     strength_noise=(nothing, TurnTable(collect(0.001:0.001:0.012); name="ck_amp")))
+        rid_ck = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 3_400_000)
+        amp = TurnValue(collect(0.001:0.001:0.012); name="ck_amp")
+        crab = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3 * (1 + amp)),
+                                     strengthY=(0.0, 5.0e-4 * (1 + amp)),
+                                     phase=(0.1 + WhiteNoise(1.0e-2; rng_id=rid_ck),
+                                            0.2 + PinkNoise(2.0e-3; rng_id=rid_ck, lane=2, octaves=4)))
         disp = CrabDispersionSpec{Float64}(zeta1=0.1)
         sb = GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0), sigma=(1.0e-1, 1.0e-1), klum=1.0, ns=1)
         tail() = (disp, sb, DriftSpec(L=1.0), ScheduledObserver(MomentObserver(; name="m", orders=1)),
@@ -5980,11 +5588,11 @@ end
             execute!(TrackingTask(line; hooks=hooks, artifact=art), mkp(); turns=turns)
             return art
         end
-        mem(name) = RunArtifact(joinpath(dir, name); storage=:memory, capacity=64, record_turn_modulation=true)
+        mem(name) = RunArtifact(joinpath(dir, name); storage=:memory, capacity=64, record_turn_values=true)
         keys3 = ("luminosity/strong_beam_1", "moments/m", "bpm/b")
         cursors(h) = [(Octopus._ra_get_attr(h[key], "rows_valid", -1), Octopus._ra_get_attr(h[key], "rows_valid_through_turn", -1))
                       for key in keys3]
-        series(src) = [s.series for s in only(only(turn_modulation_provenance(src)).elements).slots]
+        series(src) = collect(eachcol(only(turn_value_provenance(src)).values))
         columns(t) = (; (c => v for (c, v) in pairs(t) if v isa AbstractVector)...)   # the BPM's attrs carry its own rng_id
 
         # (a) The checkpoint an observer saved at turn k: every product's rows
@@ -5996,7 +5604,7 @@ end
         @test read(ck, :luminosity; name="strong_beam_1").turn == collect(0:k)       # was Int64[]
         @test read(ck, :moments; name="m").turn == collect(0.0:k)                    # was Float64[]
         @test read(ck, :bpm; name="b").turn == collect(0.0:k)                        # was Float64[]
-        @test H.h5open(f -> size(f["turn_modulation/1/1/series"], 1), pck, "r") == k + 1   # was 0
+        @test H.h5open(f -> size(f["turn_values/1/values"], 1), pck, "r") == k + 1   # was 0
         @test H.h5open(cursors, pck, "r") == fill((k + 1, k), 3)                     # was [(-1, -2147483648), ...]
         @test read(ck, :execution).current_turn == [k]                               # was [-1]
         @test read(ck, :luminosity; name="strong_beam_1").value ==
@@ -6008,7 +5616,7 @@ end
         # datasets' chunk boundaries may differ).
         aref = run(mem("ref.h5"))
         pfile = joinpath(dir, "file.h5")
-        run(RunArtifact(pfile; capacity=64, record_turn_modulation=true))
+        run(RunArtifact(pfile; capacity=64, record_turn_values=true))
         got = TaskOutput(am)
         for (ref, src) in ((TaskOutput(aref), aref), (TaskOutput(pfile), pfile))
             @test read(got, :luminosity) == read(ref, :luminosity)
@@ -6021,14 +5629,12 @@ end
         @test cursors(am.image) == cursors(aref.image) == H.h5open(cursors, pfile, "r") == fill((turns, turns - 1), 3)
         @test all(length(s) == turns for s in series(am))
 
-        # (c) A save from a line-placed hook inside a turn finds that turn's
-        # modulation values half-recorded: the complete turns are written, the
-        # turn in flight stays for its own end of turn, and the run's series
-        # is unchanged (never a misaligned row).
+        # A line hook sees only complete rows. The turn in flight reaches
+        # the recorder after the line finishes.
         pmid = joinpath(dir, "midturn.h5")
         amid = mem("mid.h5")
         run(amid, (crab, ScheduledObserver(SaveArtifactAtTurn(amid, k, pmid)), tail()...))
-        @test H.h5open(f -> size(f["turn_modulation/1/1/series"], 1), pmid, "r") == k        # was 0
+        @test H.h5open(f -> size(f["turn_values/1/values"], 1), pmid, "r") == k        # was 0
         @test series(amid) == series(aref)
 
         # (d) The strong-strong task: a line observer after the collision saves

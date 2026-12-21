@@ -1,0 +1,44 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv2/red7.jl:3
+same nominal and different inputs: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv2/red7.jl:6
+  Expression: key(n(1)) != key(n(2))
+   Evaluated: ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),) != ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:6 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+same nominal and different inputs: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv2/red7.jl:7
+  Expression: key(n(1)) != key(2 * n(1))
+   Evaluated: ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),) != ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:7 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+same nominal and different inputs: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv2/red7.jl:8
+  Expression: key(TurnValue([1.0]; name = "table")) != key(TurnValue([2.0]; name = "table"))
+   Evaluated: ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),) != ((TurnModulated, (ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), (Octopus._TurnCell{ThinCrabCavity{1, Symplectic6DMap, Float64}}, ((ThinCrabCavity{1, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 8.404338538026245, (0.0,), (0.0,), (0.0,))), nothing))),)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv2/red7.jl:8 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                     | Fail  Total  Time
+same nominal and different inputs |    3      3  0.3s
+RNG of the outermost testset: Random.Xoshiro(0x88c4983a2c2ed0a4, 0xca613e3dfdb73801, 0x402424deae3db867, 0xd614a1484342c5c1, 0x032d7447635c7af1)

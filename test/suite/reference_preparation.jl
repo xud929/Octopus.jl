@@ -6,10 +6,15 @@
 
 _rp_msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
 # Two compiled elements field by field (`isequal`, so a NaN survey slot equals itself), the tracking method
-# object left out; a turn-modulation wrapper compares its base, its inner element and its rule the same way.
+# object left out. Each independent compile allocates its own host cell.
 _rp_fieldequal(a, b) = typeof(a) === typeof(b) &&
     all(f -> (x = getfield(a, f); y = getfield(b, f); x isa Octopus.AbstractTrackingMethod || isequal(x, y)),
         fieldnames(typeof(a)))
+function _rp_fieldequal(a::TurnModulated,b::TurnModulated)
+    return typeof(a) === typeof(b) && _rp_fieldequal(a.base,b.base) &&
+           _rp_fieldequal(a.inner,b.inner) && _rp_fieldequal(a.dependence.value,b.dependence.value) &&
+           isequal(a.dependence.local_ref,b.dependence.local_ref)
+end
 # The compiled cavities of a task's line in line order, through the frame wrappers and the turn-modulation
 # wrapper (its nominal), read from the task's compile cache (`_runtime_entries` without a representation).
 function _rp_compiled_cavities(task)
@@ -52,7 +57,7 @@ end
     b, g = reference_beta_gamma(275.0e9, P)
     s = rf_strength(; voltage=12.0e6, e0=275.0e9, charge=1, beta0=b)
     ref = ReferenceParticle(:proton; E0=275.0e9)
-    rf_keys = [:frequency, :phase, :L, :phase_noise, :strength_noise, :tracking_method]
+    rf_keys = [:frequency, :phase, :L, :tracking_method]
     # (a) the stored form: the voltage route keeps its four inputs as given and no derived number; the strength
     #     route is what it was
     L = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=P, phase=0.3, L=0.5)
@@ -136,7 +141,7 @@ end
     s = rf_strength(; voltage=12.0e6, e0=ref.E0, charge=ref.charge, beta0=b)
     S = ThinRFCavitySpec(400.8e6; voltage=12.0e6, phase=0.3)
     @test sort(collect(keys(params(S))); by=string) ==
-          sort([:frequency, :voltage, :phase, :L, :phase_noise, :strength_noise, :tracking_method]; by=string)
+          sort([:frequency, :voltage, :phase, :L, :tracking_method]; by=string)
     # (a) no context: refused by name, naming both contexts
     m = _rp_msg(() -> compile_runtime(S))
     @test occursin("physical-input", m) && occursin("compile_runtime(spec; reference = ", m) && occursin("executing beam", m)
@@ -206,8 +211,8 @@ end
     @knob rp6c.E0 = 2.5e9
     ref = ReferenceParticle(:proton; E0=@knob_expr(rp6c.E0))
     two(T) = (DriftSpec{T}(L=100.0),
-              ThinRFCavitySpec{T}(; harmon=1, voltage=2.0e5, reference=ref, phase_noise=WhiteNoise(T(1.0e-5); rng_id=61021)),
-              ThinRFCavitySpec{T}(; harmon=2, voltage=2.0e5, reference=ref, phase_noise=WhiteNoise(T(2.0e-5); rng_id=61022)))
+              ThinRFCavitySpec{T}(; harmon=1, voltage=2.0e5, reference=ref, phase=WhiteNoise(T(1.0e-5); rng_id=61021)),
+              ThinRFCavitySpec{T}(; harmon=2, voltage=2.0e5, reference=ref, phase=WhiteNoise(T(2.0e-5); rng_id=61022)))
     # (a) two knob-built ring cavities (the ramp instrument's `two_noise` shape) compile through a task in both
     #     precisions: the chain reads the compiled gamma0 and the harmon frequencies resolve against the arc
     for T in (Float64, Float32)
@@ -290,7 +295,7 @@ end
     ref = ReferenceParticle(:proton; E0=2.5e9)
     specs = (ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref),
              ThinRFCavitySpec{Float32}(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref),
-             ThinRFCavitySpec{Float32}(400.0e6; voltage=2.0e5, reference=refk, phase_noise=WhiteNoise(1.0f-5; rng_id=61031)),
+             ThinRFCavitySpec{Float32}(400.0e6; voltage=2.0e5, reference=refk, phase=WhiteNoise(1.0f-5; rng_id=61031)),
              ThinAcceleratingCavitySpec{Float32}(1.3e9; voltage=1.0e8, reference=ref),
              ThinRFCavitySpec(400.0e6; voltage=2.0e5, phase=0.1),
              ThinRFCavitySpec(400.0e6; strength=1.0e-3, gamma0=ref.gamma0),
@@ -317,6 +322,18 @@ end
         end
         if hasparam(spec, :e0) || hasparam(spec, :strength)
             @test _rp_fieldequal(compile_runtime(rspec), compile_runtime(spec))
+            if Octopus._has_turn_value(spec)
+                @test params(spec)[:phase] == params(rspec)[:phase]
+                @test params(spec)[:phase] !== params(rspec)[:phase]
+                function refreshed(s,n)
+                    task = TrackingTask((s,))
+                    Octopus._runtime_entries(task)
+                    plan = Octopus._turn_plan(task)
+                    Octopus._refresh_plan!(plan,nothing,n)
+                    return only(plan.bindings).cell.value
+                end
+                @test all(n -> _rp_fieldequal(refreshed(spec,n),refreshed(rspec,n)),0:3)
+            end
         else
             @test _rp_fieldequal(compile_runtime(rspec; reference=ref), compile_runtime(spec; reference=ref))
         end
@@ -816,8 +833,8 @@ end
 # the theory's momentum ratio after the cavity, including the final step.
 function _rp_ring(T, ref; noise=false, phase=asin(0.5))
     M = T[1 0 0 0 0 0; 0 1 0 0 0 0; 0 0 1 0 0 0; 0 0 0 1 0 0; 0 0 0 0 1 -20; 0 0 0 0 0 1]
-    cav = ThinRFCavitySpec{T}(; harmon=1, voltage=2.0e5, phase, reference=ref,
-                              phase_noise=noise ? WhiteNoise(T(1.0e-5); rng_id=61071) : nothing)
+    value = noise ? phase + WhiteNoise(T(1.0e-5); rng_id=61071) : phase
+    cav = ThinRFCavitySpec{T}(; harmon=1, voltage=2.0e5, phase=value, reference=ref)
     return (DriftSpec{T}(L=100.0), Linear6DSpec{T}(matrix=M), QuadrupoleSpec{T}(; L=0.4, k1=1e-3), cav)
 end
 _rp_receipt(audit, consumer) = only(r for r in execution_receipts(audit) if r.consumer === consumer).values
@@ -2135,5 +2152,43 @@ end
         b = _rp_beam(Float64,ref)
         execute!(good,b;turns=2)
         @test b.reference.E0 == 2.7e9 && good.next_turn[] == 2
+    end
+end
+
+struct _RecompileNoise{F} <: Octopus.AbstractBeamAction
+    change::F
+end
+function Octopus.apply_action!(a::_RecompileNoise,ctx::TrackingContext,rep)
+    ctx.turn == 1 && a.change()
+    return nothing
+end
+@testset "A programmed recompile preserves the admitted RNG and recording columns" begin
+    O = Octopus
+    scale = @knob tv2m.scale = 1.
+    energy = @knob tv2m.energy = TurnProgram([2.5e9,2.51e9,2.52e9])
+    ref = ReferenceParticle(:proton;E0=energy)
+    noise(i) = WhiteNoise(.01;rng_id=O._unheld_rng_id(10_060_001-i),lane=i)
+    x = noise(1)
+    for output in (true,false)
+        set_global_rng!(seed=5,method=:philox)
+        set_knob!("tv2m.scale",1.)
+        c = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(scale*x,))
+        hook = _RecompileNoise(() -> (set_global_rng!(seed=6,method=:splitmix);set_knob!("tv2m.scale",2.)))
+        art = output ? RunArtifact(; storage=:memory,record_turn_values=true) : nothing
+        t = TrackingTask((c,);reference_program=ref,policy=_RP_CPU,hooks=(hook,),artifact=art)
+        beam = _rp_beam(Float64,ref)
+        set_global_rng!(seed=5,method=:philox)
+        audit = with_execution_audit(() -> execute!(t,beam;turns=2))
+        r = _rp_receipt(audit,:turn_values)
+        @test r.recompiles == 1 && r.fills == 2
+        @test [(s.seed,s.method) for s in r.source_metadata if s.kind===:white] == [(5,:philox)]
+        if output
+            window = only(turn_value_provenance(art))
+            @test window.fields[:,1] == [2.5e9,2.51e9]
+            @test window.fields[:,2] == [(n+1)*turn_value(x,n;seed=5,method=:philox) for n in 0:1]
+        end
+        change = _RecompileNoise(() -> set_param!(c,:phase,(x+noise(2),)))
+        altered = TrackingTask((c,);reference_program=ref,policy=_RP_CPU,hooks=(change,),artifact=art)
+        @test_throws "provenance" execute!(altered,_rp_beam(Float64,ref);turns=2)
     end
 end

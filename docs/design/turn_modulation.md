@@ -1,5 +1,10 @@
 # Turn-by-turn lattice modulation: the crab cavity noise case
 
+> This note describes the original implementation. Stage 2 of
+> [turn values](turn_values.md#9-staging) supersedes the cavity keywords,
+> slot-based identity and offset record. Use the
+> [current API and migration table](../public_api.md#turn-modulation).
+
 > **Status: stages 1-4 implemented (stages 1 and 2 on 2026-10-12, record
 > `../history/turn_modulation_stage1_2026_10_12.md`; stages 3 and 4 on
 > 2026-10-13, record `../history/turn_modulation_stages3_4_2026_10_13.md`,

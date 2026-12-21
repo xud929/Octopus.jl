@@ -1,0 +1,85 @@
+red.log
+length((knob_dependencies(x + y; transitive = true, turn_sources = true)).sources) = 2
+sources: Test Failed at red.jl:13
+  Expression: parse_machine(doc)
+  No exception thrown
+ledger: Test Failed at red.jl:24
+  Expression: turn_value_provenance(a)
+  No exception thrown
+ledger: Test Failed at red.jl:25
+  Expression: O.prepare_run_artifact!(a, String[], 1, 1)
+  No exception thrown
+ledger: Error During Test at red.jl:33
+  ArgumentError: cannot convert NULL to string
+review repros |    3      1      4  31.7s
+  sources     |    1             1  15.8s
+  ledger      |    2      1      3  15.9s
+red2.log
+overlay and rejected file: Test Failed at red2.jl:9
+  Expression: e.hkick.source === e.vkick.source
+   Evaluated: Octopus._WhiteNoise("x", 0x00000000000f4241, 1, 0.1) === Octopus._WhiteNoise("x", 0x00000000000f4241, 1, 0.1)
+overlay and rejected file: Test Failed at red2.jl:10
+  Expression: O._rng_id_held_by(id, :turn_rule)
+err = ArgumentError("machine snapshot: at lattices: [machine].lattices names \"R\" but there is no [lattices.R] table")
+overlay and rejected file: Test Failed at red2.jl:14
+  Expression: !(Symbol("u1.a") in list_knobs())
+   Evaluated: !(var"u1.a" in [Symbol("u1.a")])
+overlay and rejected file |    1     3      4  0.2s
+red3.log
+ledger: Test Failed at red3.jl:20
+  Expression: length(ex["start_turn"]) == 1
+   Evaluated: 2 == 1
+ledger: Test Failed at red3.jl:21
+  Expression: !(haskey(a.image, "turn_values/2"))
+ledger: Test Failed at red3.jl:20
+  Expression: length(ex["start_turn"]) == 1
+   Evaluated: 2 == 1
+ledger: Test Failed at red3.jl:21
+  Expression: !(haskey(a.image, "turn_values/2"))
+constructor interpolation: Error During Test at red3.jl:25
+  Expression: Core.eval(Main, Meta.parse("let s=.1, id=7137; x=@knob_expr(WhiteNoise(\$s; rng_id=\$id)); x.source.rng_id end")) == 7137
+  syntax: "$" expression outside quote
+nominal: Test Failed at red3.jl:33
+  Expression: O._turn_read(v) == only((O._source_receipt(r, 1)).nominal) == turn_value(d, 0)
+   Evaluated: 1.0 == 2.0 == 2.0
+neighbours                  |    5      1      6  4.6s
+  ledger                    |    4             4  4.4s
+  constructor interpolation |           1      1  0.1s
+  nominal                   |    1             1  0.1s
+red4.log
+plan: Test Failed at red4.jl:8
+  Expression: sort(cols()) == ["sigma[1]", "sigz"]
+   Evaluated: ["sigma[1]", "sigz", "sigz"] == ["sigma[1]", "sigz"]
+plan: Test Failed at red4.jl:10
+  Expression: cols() == ["sigma[1]"]
+   Evaluated: ["sigma[1]", "sigz"] == ["sigma[1]"]
+plan: Test Failed at red4.jl:17
+  Expression: turn_value_provenance(a)
+  No exception thrown
+plan: Test Failed at red4.jl:19
+  Expression: O.prepare_run_artifact!(RunArtifact(; storage = :memory), String[], 0, 1; turn_values = bad)
+  No exception thrown
+plan          |    4      4  5.2s
+red5.log
+binding: Test Failed at red5.jl:15
+  Expression: getproperty.((O._turn_plan(t)).columns, :name) == getproperty.(placement_table(r), :path)
+   Evaluated: ["S/C", "S/C"] == ["R/S/C", "R/S[2]/C"]
+binding: Test Failed at red5.jl:18
+  Expression: (only((O._turn_plan(t)).columns)).index == 2
+   Evaluated: 1 == 2
+binding: Test Failed at red5.jl:25
+  Expression: isempty(t.reported_sharing)
+   Evaluated: isempty(Set(["Turn sources at beam1/#1@1.phase[1] and beam1/2 radiation overlap on rng_id 89643, turn 1, particle ids in 32:64, component 1. Share one source explicitly or choose disjoint lanes or rng_id values."]))
+b.turns = [0, 0, 1, 1]
+binding: Test Failed at red5.jl:33
+  Expression: length(t.reported_sharing) == 1
+   Evaluated: 0 == 1
+binding: Test Failed at red5.jl:40
+  Expression: execute!(t, fresh(4, 1.0, PMASS_EV, 2.5e9); turns = 2)
+  No exception thrown
+binding       |    5      5  2.2s
+red6.log
+admitted seed: Test Failed at red6.jl:22
+  Expression: [(s.seed, s.method) for s = r.source_metadata if s.kind === :white] == [(5, :philox)]
+   Evaluated: Tuple{UInt64, Symbol}[(0x0000000000000006, :splitmix)] == [(5, :philox)]
+admitted seed |    1      1  0.5s

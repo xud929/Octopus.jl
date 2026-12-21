@@ -1,0 +1,15 @@
+Precompiling packages...
+  37845.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+module /tmp/octopus-tv2-more01/before/src/Octopus.jl legacy=true threads=4
+accepted WhiteNoise{Float64}(1.0, 0x0000000000000001)
+accepted PinkNoise{Float64}(1.0, 0x0000000000000002, 16)
+accepted SpectralNoise{typeof(Octopus._spectral_flat)}(0.1, (0.1, 0.5), 0.1, 0.5, "flat", Octopus._spectral_flat, 128, :fixed, nothing, 0x0000000000000003)
+MethodError
+sequence 42 philox da33efad1e1854ede21cf092f412c2df5b2edef4576693b22bddc0aee8ea2a5f
+sequence 43 philox e101bafcdb805ae016784043970b4115f327dbb6b0b91883841558648aba0b09
+sequence 42 splitmix 9be248a0ed47422fcf7bf6bd44beb40ccad21a788697dfef8e953be0cd3fd3ab
+sequence 43 splitmix 77b2467c2c9d52d02926a0107e415feadb37ea35d4bb658b351a4230a7f2dc22
+spectral fixed 97fa0d1896654612b6bf8cd4d2e296174b1c49a78c8c89e12c67ca74504c3e75
+spectral rayleigh 710d5474a03f8b1dc795981208251c4fbfbc537402d9ddf83105dbe4278a68ac
+before exit 0

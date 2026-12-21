@@ -35,17 +35,17 @@ end
 function psr_probe_line(::Type{T}, kind::Symbol; losses::Bool=false) where {T}
     kind in psr_probe_kinds() || throw(ArgumentError("unknown reset probe kind"))
     rule = if kind === :table
-        Octopus.TurnTable(T[0.0, 0.17, 0.24, 0.0, 0.09, -0.13, 0.03, 0.0]; name="reset_oracle")
+        Octopus.TurnValue(T[0.0, 0.17, 0.24, 0.0, 0.09, -0.13, 0.03, 0.0]; name="reset_oracle")
     elseif kind === :white
-        Octopus.WhiteNoise(T(0.08))
+        Octopus.WhiteNoise(T(0.08); rng_id=0x50535201)
     elseif kind === :pink
-        Octopus.PinkNoise(T(0.08); octaves=4)
+        Octopus.PinkNoise(T(0.08); rng_id=0x50535202, octaves=4)
     else
         nothing
     end
     cavity = Octopus.ThinCrabCavitySpec{1,T}(T(394.0e6);
         strengthX=(T(0.08),), strengthY=(T(0.02),),
-        phase=(T(0.015),), phase_noise=(rule,))
+        phase=(rule === nothing ? T(0.015) : T(0.015) + rule,))
     drift = Octopus.DriftSpec{T}(L=T(0.75))
     physical = if kind === :radiation
         (cavity, Octopus.LumpedRadSpec{T}(damping_turns=(T(40), T(50), T(60)),
@@ -68,11 +68,14 @@ end
 
 function psr_probe_noise(path)
     values = Dict{Tuple{Int,String},Float64}()
-    for execution in Octopus.turn_modulation_provenance(path)
-        for element in execution.elements, slot in element.slots
-            slot.series === nothing && error("reset oracle requested noise recording but got no series")
-            for (i, value) in enumerate(slot.series)
-                values[(element.first_turn + i - 1, slot.slot)] = value
+    for execution in Octopus.turn_value_provenance(path)
+        execution.values === nothing && error("reset oracle requested noise recording but got no series")
+        for (j, source) in enumerate(execution.sources)
+            source.outputs == 1 || error("reset oracle needs one output per source")
+            for (i, value) in enumerate(view(execution.values, :, j))
+                key = (execution.first_turn + i - 1, source.name)
+                haskey(values, key) && error("reset oracle found duplicate source and turn $key")
+                values[key] = value
             end
         end
     end
@@ -149,7 +152,7 @@ function psr_probe_verify(policy, directory; T=Float64, kind::Symbol=:table,
     initial = psr_probe_initial(T; n=n)
     line = line_override === nothing ? psr_probe_line(T, kind; losses=losses) : line_override
     make_artifact(path) = Octopus.RunArtifact(path; append=true, capacity=2,
-                                             record_turn_modulation=true)
+                                             record_turn_values=true)
     function make_task(path, reset)
         start = Octopus.ScheduledObserver(Octopus.CoordinateSnapshotObserver(name="starts"))
         elements = reset ? (Octopus.PhaseSpaceResetSpec{T}(), start, line...) : (start, line...)

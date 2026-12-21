@@ -4905,3 +4905,25 @@ Keep the beam at the entrance, compare each following link with the
 previous exit using both input precisions, and check the same cases under
 a program. An empty single-pass window has no exit kick. Check the
 recorded row and the current beam after cleanup on both task types.
+
+## The realiser and the recorder must agree on which input survived
+
+In [turn values stage 2](history/audit_turn_values_stage2_2026_12_21.md)
+one table supplied both a Gaussian beam size and its bunch length. A
+placement override replaced the length. The table was still a live input
+to the size, so checking the expression's identity alone let the recorder
+describe the old length as live. Read the effective spec first. Consult
+the original constructor only for inputs consumed by a derivation that
+the effective spec no longer contains. Test a shared input with one use
+overridden and retain the other use in the same test.
+
+## A turn plan is part of a numerical comparison point
+
+The [stage 2 rounding check](history/turn_values_stage2_2026_12_21.md)
+found that a compiled nominal cavity lost the stream id from its printed
+key when source ownership moved to the plan. Three pairs of different
+calculations then compared equal, including a lane change and an
+amplitude multiplier. Key the measured point on both the nominal line
+and the plan's input registers, source definitions and operations.
+Exclude working storage that changes each turn. Compare two independent
+builds as well as a changed input on an unchanged nominal line.

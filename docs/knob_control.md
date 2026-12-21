@@ -184,6 +184,15 @@ assigning a joint source to a knob. The namespace returns a live reference
 for a program knob. `knob_value` refuses that reference and directs the
 caller to `turn_value`. To replace a program, redeclare it with `@knob`.
 
+Library noise sources also form expressions. For example,
+`jitter = @knob rf.jitter = WhiteNoise(1e-4; rng_id=12, lane=2)` and
+`voltage = V * (1 + jitter)` share one source across every use of that
+knob in the plan. Supply distinct positive ids or disjoint lanes for
+independent channels. Snapshot source ids retain the distinction between
+a shared source and separate equal-valued inputs. A conflicting sharing
+pattern on live knobs is refused. See the
+[noise and recording examples](public_api.md#turn-modulation).
+
 Tracking evaluates dynamic expressions in Float64, including on Float32
 lines. The element converts to its own precision during the rebuild.
 Direct arithmetic and interpolated constants require a literal that

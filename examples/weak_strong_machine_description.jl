@@ -71,8 +71,8 @@ choice alone.
 OUTPUTS. ONE run artifact, result/<seed>/<case_name>.h5
 (docs/design/run_artifact.md): `/luminosity/GSB` (the strong beam's channel,
 labelled by its element name),
-`/moments/weak_beam`, the `/execution` ledger, `/turn_modulation` with the
-recorded series per active slot (`output.record_turn_modulation = true`), and
+`/moments/weak_beam`, the `/execution` ledger, `/turn_values` with the
+recorded series per active slot (`output.record_turn_values = true`), and
 the derived lattice's snapshot under `/machine_snapshots` (`read(out,
 :machine)`, `read_machine(out)`); beside it result/<seed>/<case_name>.machine.toml,
 the same text as a file. Read everything with `out = TaskOutput(path)`.
@@ -125,7 +125,7 @@ config = (
 
     output = (
         capacity = 1024,                 # the artifact's rows-per-flush batching
-        record_turn_modulation = true,   # the per-turn offsets, 8 bytes per active slot per turn
+        record_turn_values = true,   # 8 bytes per source output and physical field per turn
     ),
 )
 
@@ -154,19 +154,22 @@ spec_at(lattice, path) = line_entries(lattice)[only(find_entries(lattice, path))
 const ip_point = machine.data[:ip_optics]
 const beam_definition = machine.data[:weak_beam]
 
-# 3. The crab cavities' noise. A rule per ACTIVE harmonic (a nonzero horizontal
-#    strength in the file), `phase_noise[i]` with the phase rms and
-#    `strength_noise[i]` with the relative strength rms, each slot on its own
-#    stream (`id_base + i`, `id_base + N + i`); a zero rms leaves the slot
-#    inactive (`nothing`), as the file has it. The rule objects go into the
-#    placement's overrides: the file's cavity spec is never mutated.
+# 3. Make turn values for active harmonics only. Reusing the same
+# amplitude source in both planes models a shared voltage driver.
 function noise_rules(cavity, id_base)
     sx = getparam(cavity, :strengthX)
+    sy = getparam(cavity, :strengthY)
+    phi = getparam(cavity, :phase)
     n = length(sx)
-    rule(sigma, id) = sigma > 0 ? WhiteNoise(sigma; rng_id = id) : nothing
-    phase = ntuple(i -> iszero(sx[i]) ? nothing : rule(config.crab_noise.phase_rms, id_base + i), n)
-    strength = ntuple(i -> iszero(sx[i]) ? nothing : rule(config.crab_noise.strength_rel_rms, id_base + n + i), n)
-    return (phase_noise = phase, strength_noise = strength)
+    function source(sigma, lane, label, i)
+        iszero(sigma) || iszero(sx[i]) ? nothing :
+            WhiteNoise(sigma; rng_id=id_base + lane, lane, name="$(getparam(cavity,:name)).$label[$i]")
+    end
+    dp = ntuple(i -> source(config.crab_noise.phase_rms, i, "phase", i), n)
+    ds = ntuple(i -> source(config.crab_noise.strength_rel_rms, n + i, "strength", i), n)
+    scale(base) = map((x, d) -> d === nothing ? x : x * (1 + d), base, ds)
+    phase = map((x, d) -> d === nothing ? x : x + d, phi, dp)
+    return (; phase, strengthX=scale(sx), strengthY=scale(sy))
 end
 
 # 4. The derived lattice: the source's placements copied, the two cavities
@@ -272,7 +275,7 @@ snapshot_path = normpath(joinpath(outdir, config.case_name * ".machine.toml"))
 task = TrackingTask(HSRMachine.lattice; machine = HSRMachine.run_machine,
     policy = policy,
     artifact = RunArtifact(artifact_path; capacity = config.output.capacity,
-                           record_turn_modulation = config.output.record_turn_modulation))
+                           record_turn_values = config.output.record_turn_values))
 audit = with_execution_audit() do
     execute!(task, beam; turns = config.turns)
 end
@@ -303,39 +306,29 @@ println("artifact = ", artifact_path)
 write_machine(snapshot_path, HSRMachine.run_machine)
 println("machine snapshot = ", snapshot_path)
 
-# The receipt: one per `execute!` whose line held a modulated element, naming
-# the elements (line order: TCCB then TCCA) and the slots it realised.
-labels = ("TCCB", "TCCA")
-label(k) = k <= length(labels) ? labels[k] : "element $(k)"
-tm_receipts = filter(r -> r.consumer === :turn_modulation, execution_receipts(audit))
-isempty(tm_receipts) && println("turn_modulation receipt = none recorded (no active slot: both rms are 0.0)")
+# Read the placement and field labels from the actual run.
+tm_receipts = filter(r -> r.consumer === :turn_values, execution_receipts(audit))
+isempty(tm_receipts) && println("turn_values receipt = none recorded (no active source)")
 for r in tm_receipts
-    println("turn_modulation receipt: first_turn = ", r.values.first_turn, ", turns = ", r.values.turns,
-            ", backend = ", r.backend)
-    for (k, e) in enumerate(r.values.elements)
-        println("  [", label(k), "] ", e.element, ": ", join(("$(s.slot) $(s.kind)" for s in e.slots), ", "))
+    println("turn_values receipt: first_turn = ", r.values.first_turn,
+            ", turns = ", r.values.turns, ", backend = ", r.backend)
+    for p in r.values.placements
+        println("  beam ", p.beam, ", index ", p.index, ", ", p.name, ".", p.field)
     end
 end
 
-# The provenance and the recorded series, per element and active slot: the
-# stream id the slot drew from, and the realised rms of the offsets the rule
-# produced against the requested rms (a white rule: 1 within one sigma
-# 1/sqrt(2 turns) of the estimator).
-cn = config.crab_noise
-provenance = turn_modulation_provenance(artifact_path)
 fmt(x) = string(round(x; sigdigits = 6))
-one_sigma = 1 / sqrt(2 * config.turns)
-for entry in provenance
-    println("turn_modulation provenance, /execution row ", entry.execution,
-            " (realised rms / requested rms: 1 +- ", fmt(one_sigma), " at one sigma)")
-    for (k, e) in enumerate(entry.elements), s in e.slots
-        requested = startswith(s.slot, "phase_noise") ? cn.phase_rms : cn.strength_rel_rms
-        series = s.series
-        series === nothing && error("output.record_turn_modulation = true, but $(label(k)) $(s.slot) recorded no series")
-        realised = sqrt(sum(abs2, series) / length(series))
-        println("  ", rpad("$(label(k)) $(s.slot)", 24), rpad(string(s.kind), 7), "rng_id = ", lpad(string(Int(s.rng_id)), 3),
-                "  length = ", length(series), "  realised rms = ", fmt(realised),
-                "  requested = ", fmt(requested), "  ratio = ", fmt(realised / requested))
+for entry in turn_value_provenance(artifact_path)
+    println("turn_values provenance, /execution row ", entry.execution)
+    for (j, s) in enumerate(entry.sources)
+        println("  ", s.name, " rng_id = ", s.rng_id, " lane = ", only(s.lanes),
+                " requested rms = ", fmt(s.sigma))
+        if config.output.record_turn_values
+            series = view(entry.values, :, j)
+            realised = sqrt(sum(abs2, series) / length(series))
+            println("    length = ", length(series), " realised rms = ", fmt(realised),
+                    " ratio = ", fmt(realised / s.sigma), " (one sigma ", fmt(1 / sqrt(2 * length(series))), ")")
+        end
     end
 end
 

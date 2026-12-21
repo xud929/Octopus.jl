@@ -1,0 +1,840 @@
+diff --git a/src/contracts/Contracts.jl b/src/contracts/Contracts.jl
+index b7f541ad..ab1214b9 100644
+--- a/src/contracts/Contracts.jl
++++ b/src/contracts/Contracts.jl
+@@ -1519 +1519 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
+-            for (i, slot) in enumerate(slots)
++            for (i, slot) in pairs(slots)
+diff --git a/src/elements/beam_line.jl b/src/elements/beam_line.jl
+index 9108d467..d2727a47 100644
+--- a/src/elements/beam_line.jl
++++ b/src/elements/beam_line.jl
+@@ -546,2 +546 @@ function compile_runtime(entry::LineEntry, args...)
+-        path = _join_placement_path(_TURN_PLACEMENT[], getfield(entry,:path))
+-        return Base.ScopedValues.with(_TURN_PLACEMENT => path) do
++        return Base.ScopedValues.with(_TURN_PLACEMENT => entry_path(entry)) do
+@@ -695,2 +694,2 @@ _next_ordinal!(counts, label) = (counts[label] = get(counts, label, 0) + 1)
+-# containers are walked. Element parameters, `LineEntry`s and built lines
+-# are never entered, and
++# containers are walked: element parameters (a `phase_noise` tuple holding
++# `nothing` per harmonic), `LineEntry`s and built lines are never entered, and
+diff --git a/src/elements/crab_cavity.jl b/src/elements/crab_cavity.jl
+index 041465aa..fd93ff75 100644
+--- a/src/elements/crab_cavity.jl
++++ b/src/elements/crab_cavity.jl
+@@ -199,6 +199 @@ _crab_spec_count(spec::ElementSpec{:thin_crab_cavity}) =
+-function ThinCrabCavitySpec(; frequency, N=nothing, numeric_type=nothing,
+-                             phase_noise=_NOT_GIVEN, strength_noise=_NOT_GIVEN, kwargs...)
+-    for (key,value) in ((:phase_noise,phase_noise),(:strength_noise,strength_noise))
+-        value === _NOT_GIVEN && continue
+-        throw(ArgumentError(_removed_stored_key_message(:thin_crab_cavity,key;source="ThinCrabCavitySpec",value)))
+-    end
++function ThinCrabCavitySpec(; frequency, N=nothing, numeric_type=nothing, kwargs...)
+diff --git a/src/elements/strong_beam.jl b/src/elements/strong_beam.jl
+index d3d3cb67..c38b2cee 100644
+--- a/src/elements/strong_beam.jl
++++ b/src/elements/strong_beam.jl
+@@ -1027 +1027 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
+-    derivation = _gaussian_derivation((;beta,alpha,sigma,coupling,covariance,sigma_delta))
++    derivation = (; beta, alpha, sigma, coupling, covariance, sigma_delta)
+@@ -3100 +3099,0 @@ end
+-_gaussian_derivation(x) = (;x.beta,x.alpha,x.sigma,x.coupling,x.covariance,x.sigma_delta)
+diff --git a/src/elements/turn_modulated.jl b/src/elements/turn_modulated.jl
+index 12bb80b2..14baac69 100644
+--- a/src/elements/turn_modulated.jl
++++ b/src/elements/turn_modulated.jl
+@@ -31 +31 @@ _required_beam_eltype(w::TurnModulated) = _required_beam_eltype(w.base)
+-_line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.dependence.local_ref))
++_line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.dependence))
+@@ -62 +62,2 @@ _requires_tracking_context(w::TurnModulated) = _requires_tracking_context(w.inne
+-_update(elem, ctx::TrackingContext) = elem
++_update(elem, ctx::TrackingContext) = _update(elem, ctx, nothing)
++_update(elem, ctx::TrackingContext, sink) = elem
+@@ -66,6 +67,6 @@ _update(elem, ctx::TrackingContext) = elem
+-_update(elem::MisalignedElement, ctx::TrackingContext) =
+-    MisalignedElement(_update(elem.inner, ctx), elem.qin, elem.oin, elem.qout, elem.oout)
+-_update(elem::RefTilted, ctx::TrackingContext) =
+-    RefTilted(_update(elem.inner, ctx), elem.c, elem.s)
+-_update(elem::CompositeLine, ctx::TrackingContext) =
+-    CompositeLine(_update_line(elem.ops, ctx))
++_update(elem::MisalignedElement, ctx::TrackingContext, sink) =
++    MisalignedElement(_update(elem.inner, ctx, sink), elem.qin, elem.oin, elem.qout, elem.oout)
++_update(elem::RefTilted, ctx::TrackingContext, sink) =
++    RefTilted(_update(elem.inner, ctx, sink), elem.c, elem.s)
++_update(elem::CompositeLine, ctx::TrackingContext, sink) =
++    CompositeLine(_update_line(elem.ops, ctx, sink))
+@@ -74,2 +75,3 @@ _update(elem::CompositeLine, ctx::TrackingContext) =
+-@inline _update_line(line::Tuple, ctx::TrackingContext) = _update_line_unrolled(line, ctx)
+-# Unrolled with literal indices rather than
++@inline _update_line(line::Tuple, ctx::TrackingContext) = _update_line(line, ctx, nothing)
++@inline _update_line(line::Tuple, ctx::TrackingContext, sink) = _update_line_unrolled(line, ctx, sink)
++# Unrolled with literal indices (the `_slot_values` precedent) rather than
+@@ -83 +85 @@ _update(elem::CompositeLine, ctx::TrackingContext) =
+-Base.@nospecializeinfer function _update_line_host(@nospecialize(line::Tuple), ctx::TrackingContext)
++Base.@nospecializeinfer function _update_line_host(@nospecialize(line::Tuple), ctx::TrackingContext, sink)
+@@ -86 +88 @@ Base.@nospecializeinfer function _update_line_host(@nospecialize(line::Tuple), c
+-        values[i] = _update_entry(getfield(line, i), ctx)
++        values[i] = _update_entry(getfield(line, i), ctx, sink)
+@@ -94 +96,3 @@ Base.@nospecializeinfer _update_line(@nospecialize(line::_LongHostTuple), ctx::T
+-    _update_line_host(line, ctx)
++    _update_line_host(line, ctx, nothing)
++Base.@nospecializeinfer _update_line(@nospecialize(line::_LongHostTuple), ctx::TrackingContext, sink) =
++    _update_line_host(line, ctx, sink)
+@@ -96,3 +100,3 @@ Base.@nospecializeinfer _update_line(@nospecialize(line::_LongHostTuple), ctx::T
+-@inline @generated function _update_line_unrolled(line::Tuple, ctx::TrackingContext)
+-    length(line.parameters) > _HOST_FUSION_LIMIT && return :(_update_line_host(line, ctx))
+-    entries = [:(_update_entry(line[$i], ctx)) for i in 1:length(line.parameters)]
++@inline @generated function _update_line_unrolled(line::Tuple, ctx::TrackingContext, sink)
++    length(line.parameters) > _HOST_FUSION_LIMIT && return :(_update_line_host(line, ctx, sink))
++    entries = [:(_update_entry(line[$i], ctx, sink)) for i in 1:length(line.parameters)]
+@@ -101,2 +105,2 @@ end
+-@inline _update_entry(e::Tuple, ctx::TrackingContext) = _update_line(e, ctx)
+-@inline _update_entry(e, ctx::TrackingContext) = _update(e, ctx)
++@inline _update_entry(e::Tuple, ctx::TrackingContext, sink) = _update_line(e, ctx, sink)
++@inline _update_entry(e, ctx::TrackingContext, sink) = _update(e, ctx, sink)
+@@ -110 +114 @@ once-per-`execute!` traversal of a compiled line takes -- the physics-line
+-extraction, the strong-beam
++extraction, the window check, the provenance and columns walks, the strong-beam
+diff --git a/src/knobs/Knobs.jl b/src/knobs/Knobs.jl
+index 980bf1ad..cf409057 100644
+--- a/src/knobs/Knobs.jl
++++ b/src/knobs/Knobs.jl
+@@ -598,6 +597,0 @@ const _TURN_CONSTRUCTOR_NAMES = Set((:TurnValue, :TurnProgram, :delay, :spectral
+-function _turn_constructor_arg(arg)
+-    arg isa Expr || return arg
+-    arg.head === :$ && return only(arg.args)
+-    arg.head === :quote && return arg
+-    return Expr(arg.head, map(_turn_constructor_arg, arg.args)...)
+-end
+@@ -609 +603,3 @@ function _knob_macro_data(ex)
+-        args = map(_turn_constructor_arg, ex.args[2:end])
++        args = map(ex.args[2:end]) do arg
++            arg isa Expr && arg.head === :$ ? only(arg.args) : arg
++        end
+diff --git a/src/knobs/turn_values.jl b/src/knobs/turn_values.jl
+index 92a47d98..b1a6832d 100644
+--- a/src/knobs/turn_values.jl
++++ b/src/knobs/turn_values.jl
+@@ -9 +9 @@ struct _TurnTable <: _TurnInput
+-    nominal::Tuple{Vararg{Float64}}
++    nominal::Vector{Float64}
+@@ -128 +128 @@ function TurnValue(values::AbstractVecOrMat; name=nothing, nominal=0)
+-    base = map(v -> _turn_scalar(Float64, v, label), defaults)
++    base = Float64[_turn_scalar(Float64, v, label) for v in defaults]
+diff --git a/src/knowledge/Knowledge.jl b/src/knowledge/Knowledge.jl
+index 008c8894..5e3bc89d 100644
+--- a/src/knowledge/Knowledge.jl
++++ b/src/knowledge/Knowledge.jl
+@@ -996,0 +997,2 @@ const ALLOWED_PHYSICS_KEYWORDS = Set{Symbol}([
++    # An element kind that declares turn-by-turn modulation rule parameters;
++    # see src/elements/turn_modulated.jl.
+@@ -2092 +2094,8 @@ function _omit_example_key(schema, key::Symbol, value)
+-    # An empty default and an all-inactive materialised tuple print alike.
++    # A non-empty tuple of `nothing`s against an empty-tuple default is the
++    # per-slot spelling of inactive -- what a per-harmonic constructor stores
++    # when the keyword was omitted (the crab cavity's `phase_noise`:
++    # `_rule_tuple` coerces `()` to `N` times `nothing`). Rendering it beside
++    # the `default=()` the parameter lines print showed two spellings of
++    # inactive for one kind and advertised an unset keyword as a deliberate
++    # value (2026-10-13 neighbour audit, U6-4). Only against the `()` default:
++    # a tuple of `nothing`s against a numeric default is a real choice.
+diff --git a/src/lattice/overlay.jl b/src/lattice/overlay.jl
+index 7868bb89..662b65b1 100644
+--- a/src/lattice/overlay.jl
++++ b/src/lattice/overlay.jl
+@@ -378,6 +377,0 @@ function apply_overlay(machine::Machine, overlay::MachineOverlay)
+-    return _with_snapshot_sources() do
+-        _apply_overlay(machine, overlay)
+-    end
+-end
+-
+-function _apply_overlay(machine::Machine, overlay::MachineOverlay)
+diff --git a/src/lattice/toml.jl b/src/lattice/toml.jl
+index 163c7f6f..b2e071f9 100644
+--- a/src/lattice/toml.jl
++++ b/src/lattice/toml.jl
+@@ -454 +454 @@ _supported_machine_format(value) = value isa Integer && !(value isa Bool) && val
+-function _with_snapshot_sources(f)
++function _parse_machine_document(doc; kwargs...)
+@@ -456 +456,3 @@ function _with_snapshot_sources(f)
+-    result = Base.ScopedValues.with(f, _TURN_SNAPSHOT => snapshot)
++    machine = Base.ScopedValues.with(_TURN_SNAPSHOT => snapshot) do
++        _read_machine_document(doc; kwargs...)
++    end
+@@ -462,21 +464 @@ function _with_snapshot_sources(f)
+-    return result
+-end
+-
+-function _parse_machine_document(doc; kwargs...)
+-    # A later lattice or data error must not publish a program knob without
+-    # its source claim. Existing definitions are compared and never replaced.
+-    # Hold the same lock as declaration so readers see only accepted knobs.
+-    return lock(_KNOB_LOCK) do
+-        original = Set(keys(_KNOB_TABLE))
+-        try
+-            _with_snapshot_sources() do
+-                _read_machine_document(doc; kwargs...)
+-            end
+-        catch
+-            for path in setdiff(keys(_KNOB_TABLE), original)
+-                _remove_reverse_edges_locked!(path, _KNOB_TABLE[path].expression)
+-                delete!(_KNOB_TABLE, path)
+-            end
+-            rethrow()
+-        end
+-    end
++    return machine
+@@ -1020,2 +1002,2 @@ function _toml_live_sources!(raw, node, ctx)
+-    if node isa TurnSource && get(raw, "source", nothing) == "delay"
+-        _toml_live_sources!(get(raw, "input", nothing), TurnSource(_base_turn_source(node.source), node.column), ctx)
++    if node isa TurnSource{<:_DelayedSource} && get(raw, "source", nothing) == "delay"
++        _toml_live_sources!(get(raw, "input", nothing), TurnSource(node.source.source, node.column), ctx)
+@@ -1023,3 +1005 @@ function _toml_live_sources!(raw, node, ctx)
+-        source = _base_turn_source(node.source)
+-        _toml_bind_source(raw["source_id"], source, ctx) === source || _toml_refuse(ctx,
+-            "source_id $(raw["source_id"]) is shared in the file but distinct on existing knobs")
++        _toml_bind_source(raw["source_id"], node.source, ctx)
+@@ -1075 +1055 @@ function _toml_expression_tree(node, ctx)
+-    return _TomlTable("source" => "TurnValue", common..., "nominal" => collect(s.nominal),
++    return _TomlTable("source" => "TurnValue", common..., "nominal" => s.nominal,
+diff --git a/src/math/counter_rng.jl b/src/math/counter_rng.jl
+index 71fab0cd..cfbbb4c2 100644
+--- a/src/math/counter_rng.jl
++++ b/src/math/counter_rng.jl
+@@ -293,6 +293 @@ registry (`_RNG_ID_REGISTRY`) sees both, and the policy (owner decision
+-Turn sources require positive ids at construction. The plan checks
+-their occupied counter cells and reports the overlapping placements.
+-An id in common with a known class alone does not warn for a turn source.
+-Other consumers retain the registry rules above.
+-
+-Each `(id, class)` pair warns at most once; a warning is a shared stream, not a
++Each `(id, class)` pair warns once; a warning is a shared stream, not a
+@@ -301 +296 @@ draw identical normals wherever their key regions coincide (the key layout
+-above `_RULE_COMPONENT_BASE` in `src/knobs/turn_noise.jl` says which
++above `_RULE_COMPONENT_BASE` in `src/elements/turn_modulated.jl` says which
+@@ -344,4 +338,0 @@ function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_cl
+-    # Only the plan knows which cells a turn source will consume. Its
+-    # spectral tables can share bins with radiation and BPM readings.
+-    # Keep the registry check for an unknown automatic holder.
+-    consumer === :turn_rule && auto !== missing && return nothing
+@@ -355 +345,0 @@ function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_cl
+-        class === :turn_rule && continue
+@@ -358,3 +347,0 @@ function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_cl
+-    isempty(holders) && return nothing
+-    remedy = consumer === :turn_rule ? "Use an explicit unheld positive rng_id." :
+-        "Choose an unheld id, or leave rng_id = 0 to assign a fresh stream."
+@@ -364 +351,6 @@ function _rng_id_sharing_message(id::UInt64, consumer::Symbol, auto, explicit_cl
+-           "_RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). " * remedy
++           "_RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). " *
++           "Give the new consumer an id above the registry's counter " *
++           "($(_GLOBAL_RNG_ID_COUNTER[])), or leave rng_id = 0, which assigns a fresh stream " *
++           "at construction. (One class reusing one id is the reproducibility handle and " *
++           "stays silent; placements sharing a stream within one task are warned by the " *
++           "task constructor.)"
+@@ -469 +461 @@ The one refusal of a counter-RNG draw in a floating-point type outside
+-element's excitation, or a direct call), by name, with the
++element's excitation or a noise rule, a direct call), by name, with the
+@@ -499,2 +491,2 @@ building (AGENTS.md; `_numeric_type_parameter` is the same pattern).
+-              "element (radiation excitation) or a direct counter-RNG draw met a beam " *
+-              "or a line in $(T). Track the " *
++              "element (the radiation element's excitation, a white- or pink-noise turn " *
++              "rule) or a direct counter-RNG draw met a beam or a line in $(T). Track the " *
+diff --git a/src/tasks/BPMObserver.jl b/src/tasks/BPMObserver.jl
+index d9993db7..83a3cd34 100644
+--- a/src/tasks/BPMObserver.jl
++++ b/src/tasks/BPMObserver.jl
+@@ -55 +55 @@ Fields, and which reference code each comes from:
+-| `rng_id` | the noise stream, a `UInt64` counter-RNG stream id; `0` (the default) assigns a fresh one at construction, as beam initialization does, and an explicit id is claimed in the process registry, which warns when an auto-assigned consumer or another consumer class already holds it |
++| `rng_id` | the noise stream, a `UInt64` counter-RNG stream id; `0` (the default) assigns a fresh one at construction, as every stochastic consumer does, and an explicit id is claimed in the process registry, which warns when an auto-assigned consumer or another consumer class already holds it |
+@@ -228 +227,0 @@ function bpm_reading(bpm::BPMObserver, xbar::Real, ybar::Real, ctx::TrackingCont
+-        _check_bpm_draw(_SPECTRAL_DRAWS[],bpm,ctx,occ)
+@@ -233 +232 @@ function bpm_reading(bpm::BPMObserver, xbar::Real, ybar::Real, ctx::TrackingCont
+-        # `_RULE_COMPONENT_BASE` (src/knobs/turn_noise.jl, key layout).
++        # `_RULE_COMPONENT_BASE` (src/elements/turn_modulated.jl, key layout).
+diff --git a/src/tasks/RunArtifact.jl b/src/tasks/RunArtifact.jl
+index a5e0a71c..9744092c 100644
+--- a/src/tasks/RunArtifact.jl
++++ b/src/tasks/RunArtifact.jl
+@@ -2800,39 +2799,0 @@ end
+-function _ra_tv_source(s, entry)
+-    if s.kind in (:table, :program, :spectral)
+-        haskey(s,:rows) && s.rows isa Int && s.rows > 0 &&
+-            haskey(s,:sha256) && s.sha256 isa String && occursin(r"^[0-9a-f]{64}$",s.sha256) ||
+-            _ra_tv_invalid(entry,"missing table length or SHA-256")
+-    end
+-    if s.kind in (:table, :program)
+-        haskey(s,:input_type) && s.input_type isa DataType && s.input_type <: Real ||
+-            _ra_tv_invalid(entry,"missing table input precision")
+-    elseif s.kind in (:white,:pink,:correlated,:spectral)
+-        all(k -> haskey(s,k), (:rng_id,:lanes,:method,:seed)) &&
+-            s.rng_id isa UInt64 && s.rng_id > 0 && s.seed isa UInt64 &&
+-            s.method in (:philox,:splitmix) && s.lanes isa Tuple &&
+-            length(s.lanes) == s.outputs && allunique(s.lanes) &&
+-            all(i -> i isa Int && 1 <= i <= _TURN_LANE_MAX, s.lanes) ||
+-            _ra_tv_invalid(entry,"invalid generator identity or lanes")
+-        if s.kind === :correlated
+-            for key in (:covariance,:factor)
+-                a = get(s,key,nothing)
+-                a isa Tuple && length(a) == s.outputs &&
+-                    all(r -> r isa Tuple && length(r) == s.outputs && all(isfinite,r),a) ||
+-                    _ra_tv_invalid(entry,"invalid $key")
+-            end
+-        else
+-            sigma = get(s,:sigma,nothing)
+-            sigma isa Float64 && isfinite(sigma) && sigma >= 0 || _ra_tv_invalid(entry,"invalid sigma")
+-            if s.kind === :pink
+-                n = get(s,:octaves,nothing)
+-                n isa Int && 1 <= n <= _PINK_MAX_OCTAVES || _ra_tv_invalid(entry,"invalid octaves")
+-            elseif s.kind === :spectral
+-                all(k -> haskey(s,k), (:band,:spectrum,:amplitudes,:f_rev)) &&
+-                    s.method === :philox && s.amplitudes in _SPECTRAL_AMPLITUDES ||
+-                    _ra_tv_invalid(entry,"invalid spectral provenance")
+-            end
+-        end
+-    end
+-    return nothing
+-end
+-
+@@ -2864 +2824,0 @@ function _ra_tv_metadata(h, path)
+-        _ra_tv_source(s,entry)
+@@ -2883,3 +2843,4 @@ function _ra_tv_metadata(h, path)
+-        haskey(p,:source_ids) && p.source_ids isa Tuple && !isempty(p.source_ids) &&
+-            all(i -> i isa Int && i in eachindex(sources), p.source_ids) ||
+-            _ra_tv_invalid(entry, "invalid source_ids")
++        if haskey(p, :source_ids)
++            p.source_ids isa Tuple && all(i -> i isa Int && i in eachindex(sources), p.source_ids) ||
++                _ra_tv_invalid(entry, "invalid source_ids")
++        end
+@@ -3120 +3081 @@ function _ra_check_ledger_columns(file, ctx)
+-    isempty(absent) && return _ra_ledger_shape(ex,ctx.path; appending=true)
++    isempty(absent) && return nothing
+@@ -3133,22 +3093,0 @@ end
+-# A marker and the first two columns can survive a torn ledger append.
+-# Check the whole row, including the seed, before reading a versioned
+-# window or extending any column. String datasets expose Cstring in HDF5.
+-function _ra_ledger_shape(ex, path; appending=false)
+-    n = nothing
+-    columns = haskey(ex,"machine_toml") ? (_RA_LEDGER_COLUMNS..., ("machine_toml",String)) : _RA_LEDGER_COLUMNS
+-    for (name,T) in columns
+-        site = "$path /execution/$name"
+-        haskey(ex,name) || _ra_tv_invalid(site,"missing column")
+-        d = ex[name]
+-        d isa HDF5.Dataset && ndims(d) == 1 && eltype(d) === (T === String ? Cstring : T) ||
+-            _ra_tv_invalid(site,"expected a $T vector")
+-        n === nothing && (n = length(d))
+-        length(d) == n || _ra_tv_invalid(site,"expected $n rows, found $(length(d))")
+-        if appending
+-            limit = only(last(HDF5.get_extent_dims(d)))
+-            (limit == -1 || limit > n) || _ra_tv_invalid(site,"column cannot be extended")
+-        end
+-    end
+-    return nothing
+-end
+-
+@@ -5126,2 +5065 @@ function _ra_tv_read_slot(g, ledger, slot, path, data)
+-            g[key] isa HDF5.Group && isempty(keys(g[key])) && isempty(keys(HDF5.attributes(g[key]))) ||
+-                _ra_tv_invalid("$path/state", "reserved group")
++            g[key] isa HDF5.Group && isempty(keys(g[key])) || _ra_tv_invalid("$path/state", "reserved group")
+@@ -5186 +5123,0 @@ function _ra_turn_values(file; data=true)
+-    haskey(file,"execution") && _ra_ledger_shape(file["execution"], "/turn_values")
+diff --git a/src/tasks/Tasks.jl b/src/tasks/Tasks.jl
+index 3b463bf6..170aeff0 100644
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -1255,2 +1255,10 @@ run across multiple `execute!` calls preserves schedules, counter-based random
+-streams and physical inputs. Turn values are addressable by absolute turn.
+-Set `start_turn` to a non-negative
++streams and the turn-dependent updates of the shipped turn-modulation rules.
++The last holds because every shipped rule is a pure function of the
++`TrackingContext`: `_realize` returns the rule itself as its successor, which
++the suite's stateless-rule tripwire pins for every rule of the derived
++catalogue. A rule's SUCCESSOR is kept only within one call on the fast loop
++(a bare task) and within one plan on the general loop (a plan-key flip
++restarts from the compiled elements), so a stateful rule, which design D6
++admits (`docs/design/turn_modulation.md`), would make split calls differ from
++one call until the owner decides to persist successors or forbid state
++(2026-10-13 neighbour audit, U1-1). Set `start_turn` to a non-negative
+@@ -1624,0 +1633 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
++    _turn_plan(task) === nothing || _check_turn_sources!(task.reported_sharing, (_turn_plan(task),), (runtime_elems,), (task.observers..., _line_hook_entries(runtime_entries)...))
+@@ -1665,2 +1673,0 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+-                draws = _check_turn_sources!(task.reported_sharing, (_turn_plan(task),), first_turn,nturns,
+-                    (_read_tracking_runtime(captured_elems),), (rep,))
+@@ -1673 +1680 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+-                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact, _SPECTRAL_DRAWS => draws) do
++                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact) do
+@@ -2059 +2066 @@ function _record_tracking_receipts!(task, runtime_entries, policy, turns::Int, f
+-    # line holds a strong beam, like the turn-value receipt, carrying
++    # line holds a strong beam, like the turn-modulation receipt, carrying
+@@ -2308,3 +2315 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-                live_entries = Base.ScopedValues.with(_RECOMPILE_ROW => tv.row) do
+-                    _runtime_entries(task, rep)
+-                end
++                live_entries = _runtime_entries(task, rep)
+@@ -2318 +2323,5 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-                layout === nothing || (layout = _turn_layout((tv,)))
++                if layout !== nothing
++                    replacement = _turn_layout((tv,))
++                    _same_turn_layout(layout,replacement,turn)
++                    layout = replacement
++                end
+@@ -2516 +2525 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
+-        runtime_elems = _segment_update(runtime_elems, ctx)
++        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
+@@ -2543 +2552 @@ Base.@nospecializeinfer function _execute_large_tracking_turns!(rep, @nospeciali
+-        runtime_elems = _segment_update(runtime_elems, ctx)
++        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
+@@ -2802 +2811,2 @@ _check_beam_eltype(elems::Tuple, ::Type{B}) where {B} =
+-# Refresh preserves the element type, including inside frames.
++# The wrapper's NOMINAL element: `inner` is rebuilt from `base` every turn by
++# `_realize`, with exactly the type of `base`, so the two agree.
+@@ -3812,3 +3821,0 @@ function _append_runtime_line!(out, element, hook_counter)
+-        # Runtime maps bypass _turn_request, but occupy a physical position.
+-        build = _TURN_BUILD[]
+-        build === nothing || element isa AbstractElementSpec || (build.position += 1)
+@@ -3844,2 +3851,9 @@ _has_line_hooks(entries::Tuple) = any(entry -> entry isa Union{LineObserverEntry
+-# A segment stores its typed tuple between turns. Source ownership and
+-# recording are independent of the segment selected by the hook schedule.
++# The segments hold their element tuple in a `Ref` because the per-turn update
++# is PURE (`_update_line`, docs/design/turn_modulation.md section 4.4): the turn
++# loop reads the tuple out, rebuilds it and stores the rebuilt tuple back,
++# which is what carries a stateful rule's successor from turn to turn. A plan
++# built later under another plan key starts from the COMPILED (nominal)
++# elements in `runtime_entries_cache`, not from a sibling plan's stored tuple:
++# exact for stateless rules (the shipped `WhiteNoise` and `TurnTable` are
++# functions of the absolute turn alone), and the reason a stateful rule would
++# have to keep its state in the element rather than in the tuple.
+@@ -4387,0 +4402,6 @@ requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = tru
++# `sink` is the turn-modulation series recorder of the line being tracked
++# (`_turn_modulation_sink`; `nothing` when the run does not record), handed to
++# the recording form of the pure hook in every element-carrying segment; the
++# plan's segments run in line order, so the recorder meets the modulated
++# elements in the order the provenance lists them. Both the weak-strong general
++# loop and the strong-strong loop reach the segments through here.
+@@ -4390,2 +4410,4 @@ requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = tru
+-function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing)
+-    _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream), plan)
++function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing,
++                                      reference=nothing)
++    _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream,
++                                                                 sink=sink, reference=reference), plan)
+@@ -4395,4 +4417,4 @@ end
+-@inline _segment_update(elems::Tuple, ctx) =
+-    _line_needs_refresh(typeof(elems)) ? _update_line(elems,ctx) : elems
+-@inline _segment_update(elem, ctx) =
+-    _line_needs_refresh(typeof(elem)) ? _update(elem,ctx) : elem
++@inline _segment_update(elems::Tuple, ctx, sink, ::Nothing) =
++    _line_needs_refresh(typeof(elems)) ? _update_line(elems,ctx,sink) : elems
++@inline _segment_update(elem, ctx, sink, ::Nothing) =
++    _line_needs_refresh(typeof(elem)) ? _update(elem,ctx,sink) : elem
+@@ -4399,0 +4422,6 @@ end
++# The per-turn update is PURE (design 4.4): read the segment's tuple out of its
++# `Ref`, rebuild it with `_update_line`, store the rebuilt tuple back for the
++# next turn, and track the rebuilt one. The stored tuple is what carries a
++# stateful rule's successor from turn to turn. The rebuild happens on the host
++# BEFORE the tracking call converts anything for a device, so the draws the
++# sink records are the host-side values on every backend.
+@@ -4401 +4429 @@ function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx
+-                                        stream=nothing)
++                                        stream=nothing, sink=nothing, reference=nothing)
+@@ -4405 +4433 @@ function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx
+-            _line_active(line) && _refresh_segment!(line,ctx)
++            _line_active(line) && _refresh_segment!(line,ctx,sink)
+@@ -4410 +4438 @@ function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx
+-    elems = _segment_update(segment.elements[], ctx)
++    elems = _segment_update(segment.elements[], ctx, sink, reference)
+@@ -4417 +4445 @@ function _execute_tracking_segment_turn!(rep, segment::LuminousFusedSegment, pol
+-                                        stream=nothing)
++                                        stream=nothing, sink=nothing, reference=nothing)
+@@ -4419,2 +4447,2 @@ function _execute_tracking_segment_turn!(rep, segment::LuminousFusedSegment, pol
+-        return _execute_long_luminous!(rep,segment.prepared,segment.beams,policy,ctx)
+-    elems = _segment_update(segment.elements[], ctx)
++        return _execute_long_luminous!(rep,segment.prepared,segment.beams,policy,ctx,sink)
++    elems = _segment_update(segment.elements[], ctx, sink, reference)
+@@ -4427,2 +4455,2 @@ function _execute_tracking_segment_turn!(rep, segment::IsolatedSegment, policy,
+-                                        stream=nothing)
+-    elem = _segment_update(segment.element[], ctx)
++                                        stream=nothing, sink=nothing, reference=nothing)
++    elem = _segment_update(segment.element[], ctx, sink, reference)
+@@ -4435 +4463 @@ function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy,
+-                                        stream=nothing)
++                                        stream=nothing, sink=nothing, reference=nothing)
+@@ -4442 +4470 @@ function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ct
+-                                        stream=nothing)
++                                        stream=nothing, sink=nothing, reference=nothing)
+diff --git a/src/tasks/strongstrong/interface.jl b/src/tasks/strongstrong/interface.jl
+index 84572e1d..641d5194 100644
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -4506,2 +4506,2 @@ function _execute_strong_strong_task!(
+-    draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,
+-                                (blocks1.physics,blocks2.physics),(beam1.rep,beam2.rep))
++    _check_turn_sources!(task.reported_sharing, plans,
++                         (_strong_strong_physics_line(blocks1), _strong_strong_physics_line(blocks2)), ())
+@@ -4636,2 +4636 @@ function _execute_strong_strong_task!(
+-                               _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times,
+-                               _SPECTRAL_DRAWS => draws) do
++                               _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times) do
+@@ -4988 +4987 @@ function _execute_strong_strong_turns!(
+-                policy, ctx1, ctx2, streams, j,
++                policy, ctx1, ctx2, streams, j, nothing, nothing,
+@@ -5281 +5280,3 @@ end
+-# single-process run.
++# single-process run. One turn-modulation sink per beam likewise (`nothing`
++# when that beam records nothing); the recording hook runs on the host before
++# either beam's launch is queued, on both streams' paths alike.
+@@ -5335 +5336,2 @@ function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, p
+-                                              policy, ctx1, ctx2, streams, block_index::Integer)
++                                              policy, ctx1, ctx2, streams, block_index::Integer,
++                                              sink1=nothing, sink2=nothing)
+@@ -5338 +5340 @@ function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, p
+-                                        streams[1])
++                                        streams[1], sink1)
+@@ -5340 +5342 @@ function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, p
+-                                        streams[2])
++                                        streams[2], sink2)
+@@ -5345 +5347 @@ function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, p
+-                                        nothing)
++                                        nothing, sink1)
+@@ -5347 +5349 @@ function _execute_strong_strong_segment_pair!(rep1, block1::StrongStrongBlock, p
+-                                        nothing)
++                                        nothing, sink2)
+@@ -5361 +5363 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
+-                                         block_index::Integer, stream=nothing)
++                                         block_index::Integer, stream=nothing, sink=nothing)
+@@ -5371 +5373 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
+-    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream)
++    _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream, sink=sink)
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 78b04a7c..3426d05d 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -3 +3 @@
+-const _TURN_PLACEMENT = Base.ScopedValues.ScopedValue(Tuple{String,Int}[])
++const _TURN_PLACEMENT = Base.ScopedValues.ScopedValue("")
+@@ -139 +139 @@ function _bind_turn_request(spec, request, op)
+-        path = _render_entry_path(_TURN_PLACEMENT[])
++        path = _TURN_PLACEMENT[]
+@@ -163,3 +163 @@ function _finish_turn_plan(build, entries, circumference)
+-    prior = _RECOMPILE_ROW[]
+-    W = _DRAW_SHADOW[] === nothing ? Float64 : BigFloat
+-    row = prior === nothing ? _TurnRow(W) : _TurnRow(W;seed=prior.seed,method=prior.method)
++    row = _TurnRow(_DRAW_SHADOW[] === nothing ? Float64 : BigFloat)
+@@ -201 +199 @@ end
+-@inline _update(w::TurnModulated, ctx::TrackingContext) =
++@inline _update(w::TurnModulated, ctx::TrackingContext, sink) =
+@@ -228,4 +226 @@ function _continue_turn_window!(plan, previous, turn, remaining)
+-    _prepare_turn_window!(plan,turn,remaining,previous.row.live_seed,previous.row.live_method)
+-    # A static move can alter the physical values, but the window has
+-    # one source roster in both the receipt and the artifact.
+-    _same_turn_layout(_turn_layout((previous,)), _turn_layout((plan,)), turn)
++    _prepare_turn_window!(plan,turn,remaining)
+diff --git a/src/tasks/turn_record.jl b/src/tasks/turn_record.jl
+index 1ac2f2bc..e5779381 100644
+--- a/src/tasks/turn_record.jl
++++ b/src/tasks/turn_record.jl
+@@ -3 +3 @@
+-function _turn_columns!(out, request, row, x=request.spec, path="")
++function _turn_columns!(out, request, row)
+@@ -5,16 +5,6 @@ function _turn_columns!(out, request, row, x=request.spec, path="")
+-    _has_turn_value(x) || return
+-    if x isa ElementSpec
+-        for key in sort!(collect(keys(params(x))))
+-            key in _TURN_RECORD_KEYS && continue
+-            _turn_columns!(out, request, row, param(x,key), isempty(path) ? string(key) : "$path.$key")
+-        end
+-        if x isa ElementSpec{:gaussian_strong_beam}
+-            inputs = _gaussian_turn_inputs(x)
+-            if inputs !== nothing
+-                # Only the covariance derivation loses its inputs in
+-                # construction. The other fields above are authoritative
+-                # after placement and spec overrides.
+-                _turn_columns!(out, request, row, _gaussian_derivation(inputs),path)
+-                if inputs.sigma_delta !== nothing && :sigz in getparam(x,:_turn_overrides,())
+-                    _turn_columns!(out, request, row, inputs.sigz,"covariance.sigz")
+-                end
++    function visit(x, path)
++        _has_turn_value(x) || return
++        if x isa ElementSpec
++            for key in sort!(collect(keys(params(x))))
++                key in _TURN_RECORD_KEYS && continue
++                visit(param(x,key), isempty(path) ? string(key) : "$path.$key")
+@@ -21,0 +12,16 @@ function _turn_columns!(out, request, row, x=request.spec, path="")
++            if x isa ElementSpec{:gaussian_strong_beam}
++                inputs = _gaussian_turn_inputs(x)
++                inputs === nothing || visit(inputs, path)
++            end
++        elseif x isa NamedTuple
++            for (key, v) in pairs(x)
++                visit(v, isempty(path) ? string(key) : "$path.$key")
++            end
++        elseif x isa Union{Tuple,AbstractArray}
++            for (j,v) in enumerate(x)
++                visit(v,"$path[$j]")
++            end
++        elseif x isa AbstractKnobExpression && haskey(row.readers,x)
++            slot = _TurnSlot(row.values,row.readers[x])
++            inputs = [v.source for v in knob_dependencies(x; transitive=true, turn_sources=true).sources]
++            push!(out,(;index, name=request.name, kind=k, field=path, slot, inputs))
+@@ -23,12 +28,0 @@ function _turn_columns!(out, request, row, x=request.spec, path="")
+-    elseif x isa NamedTuple
+-        for (key, v) in pairs(x)
+-            _turn_columns!(out, request, row, v, isempty(path) ? string(key) : "$path.$key")
+-        end
+-    elseif x isa Union{Tuple,AbstractArray}
+-        for (j,v) in enumerate(x)
+-            _turn_columns!(out, request, row, v,"$path[$j]")
+-        end
+-    elseif x isa AbstractKnobExpression && haskey(row.readers,x)
+-        slot = _TurnSlot(row.values,row.readers[x])
+-        inputs = [v.source for v in knob_dependencies(x; transitive=true, turn_sources=true).sources]
+-        push!(out,(;index, name=request.name, kind=k, field=path, slot, inputs))
+@@ -35,0 +30 @@ function _turn_columns!(out, request, row, x=request.spec, path="")
++    visit(request.spec, "")
+@@ -43,12 +37,0 @@ _turn_header(layout) = layout.header
+-# Two compiled lines with the same nominal maps may use different
+-# stochastic streams or different expressions. Keep the immutable input
+-# projection with the measured CUDA split point. The RNG is judged by
+-# the caller, the spectral table by its actual resolved digest.
+-function _turn_plan_key(plan)
+-    row = plan.row
+-    return (sources=map(_turn_key,row.sources), offsets=copy(row.offsets),
+-            tables=map(t -> t === nothing ? nothing : t.digest,row.tables),
+-            registers=copy(row.nominal), tape=copy(row.tape),
+-            fields=[(c.index,c.kind,c.field,c.slot.index) for c in plan.columns])
+-end
+-
+@@ -102,2 +85 @@ _counter_draw_type(source::_TurnInput,::Type) =
+-const _RECOMPILE_ROW = Base.ScopedValues.ScopedValue{Any}(nothing)
+-function _prepare_turn_window!(plan, first_turn, turns, seed=global_rng_seed(), method=global_rng_method_code())
++function _prepare_turn_window!(plan, first_turn, turns)
+@@ -106,2 +88,2 @@ function _prepare_turn_window!(plan, first_turn, turns, seed=global_rng_seed(),
+-    row.live_seed = seed
+-    row.live_method = method
++    row.live_seed = global_rng_seed()
++    row.live_method = global_rng_method_code()
+@@ -123,8 +105,5 @@ end
+-# Component and time are separate dimensions. A pink generator k reads
+-# floor(n / 2^k), so every key in its interval occurs at least once.
+-function _turn_overlap(a, b, first_turn, turns)
+-    sa, sb = _base_turn_source(a), _base_turn_source(b)
+-    sa isa _TurnNoise && sb isa _TurnNoise && sa.rng_id == sb.rng_id || return nothing
+-    if sa isa _SpectralNoise && sb isa _SpectralNoise
+-        sa.lane == sb.lane || return nothing
+-        bins = intersect(sa.bins,sb.bins)
++function _turn_overlap(a::_TurnNoise, b::_TurnNoise)
++    a.rng_id == b.rng_id || return nothing
++    if a isa _SpectralNoise && b isa _SpectralNoise
++        a.lane == b.lane || return nothing
++        bins = intersect(a.bins,b.bins)
+@@ -132,14 +111,2 @@ function _turn_overlap(a, b, first_turn, turns)
+-        components = sa.amplitudes === sb.amplitudes === :rayleigh ? (1,3,4) : (1,)
+-        return "rng_id $(sa.rng_id), Philox turn $(sa.lane), bins $bins, components $components"
+-    end
+-    turns == 0 && return nothing
+-    function times(source, i)
+-        lag = _source_delay(source)
+-        k = _base_turn_source(source) isa _PinkNoise ? i-1 : 0
+-        return (max(0,first_turn-lag) >> k):((first_turn+(turns-1)-lag) >> k)
+-    end
+-    ca,cb = _turn_components(sa),_turn_components(sb)
+-    common = Int[]
+-    for (i,c) in pairs(ca)
+-        j = findfirst(==(c),cb)
+-        j === nothing || isempty(intersect(times(a,i),times(b,j))) || push!(common,c)
++        components = a.amplitudes === b.amplitudes === :rayleigh ? (1,3,4) : (1,)
++        return "Philox turn $(a.lane), bins $bins, components $components"
+@@ -146,0 +114 @@ function _turn_overlap(a, b, first_turn, turns)
++    common = intersect(_turn_components(a),_turn_components(b))
+@@ -148 +116 @@ function _turn_overlap(a, b, first_turn, turns)
+-    return "rng_id $(sa.rng_id), particle 0, components $common"
++    return "particle 0, components $common (including coincident octave draws)"
+@@ -159,30 +127,31 @@ end
+-# Read the actual BPM occurrence at the draw. Predicting it at prepare
+-# would have to execute arbitrary schedule predicates a second time.
+-const _SPECTRAL_DRAWS = Base.ScopedValues.ScopedValue{Any}(nothing)
+-_check_bpm_draw(::Nothing, bpm, ctx, occ) = nothing
+-function _check_bpm_draw(draws, bpm, ctx, occ)
+-    for (s,label) in draws.spectral
+-        s.rng_id == bpm.rng_id && s.lane == ctx.turn && occ in s.bins || continue
+-        _warn_turn_overlap!(draws.reported,label,"BPM $(bpm.name)",
+-            "rng_id $(s.rng_id), turn $(s.lane), occurrence $occ, component 1")
+-    end
+-    return nothing
+-end
+-
+-function _check_radiation_draws!(reported, spectral, x, site, particles)
+-    if x isa Tuple
+-        for (j, item) in pairs(x)
+-            _check_radiation_draws!(reported, spectral, item,"$site/$j",particles)
+-        end
+-    elseif x isa Union{MisalignedElement,RefTilted,TurnModulated}
+-        _check_radiation_draws!(reported, spectral, x.inner,site,particles)
+-    elseif x isa CompositeLine
+-        _check_radiation_draws!(reported, spectral, x.ops,site,particles)
+-    elseif x isa LumpedRad && _lumped_rad_draws(x)
+-        for (s,label) in spectral
+-            x.rng_id == s.rng_id || continue
+-            bins = intersect(s.bins,1:particles)
+-            isempty(bins) && continue
+-            components = s.amplitudes === :rayleigh ? (1,3,4) : (1,)
+-            _warn_turn_overlap!(reported,label,"$site radiation",
+-                "rng_id $(s.rng_id), turn $(s.lane), particles $bins, components $components")
++# Compare only the live draws of an excitation map. A spectral phase
++# occupies a positive particle slot (the bin) and component one. A BPM
++# uses that slot only when it is read again within the same turn.
++function _check_other_draws!(reported, spectral, lines, observers)
++    isempty(spectral) && return
++    counts = IdDict{Any,Int}()
++    function check(x, site)
++        if x isa Union{Tuple,AbstractVector}
++            for (j, item) in enumerate(x)
++                check(item,"$site/$j")
++            end
++        elseif x isa Union{MisalignedElement,RefTilted,TurnModulated}
++            check(x.inner,site)
++        elseif x isa CompositeLine
++            check(x.ops,site)
++        elseif x isa Union{ScheduledObserver,LineObserverEntry}
++            check(x.observer,site)
++        elseif x isa LumpedRad && _lumped_rad_draws(x)
++            for (s, label) in spectral
++                x.rng_id == s.rng_id || continue
++                _warn_turn_overlap!(reported,label,"$site radiation",
++                    "rng_id $(s.rng_id), turn $(s.lane), particle ids in $(s.bins), component 1")
++            end
++        elseif x isa BPMObserver && (!iszero(x.x_noise) || !iszero(x.y_noise))
++            occurrence = get(counts,x,0)
++            counts[x] = occurrence+1
++            for (s, label) in spectral
++                x.rng_id == s.rng_id && occurrence in s.bins || continue
++                _warn_turn_overlap!(reported,label,"$site BPM $(x.name)",
++                    "rng_id $(s.rng_id), turn $(s.lane), occurrence $occurrence, component 1")
++            end
+@@ -190,0 +160,4 @@ function _check_radiation_draws!(reported, spectral, x, site, particles)
++    for (beam,line) in pairs(lines)
++        check(line,"beam$beam")
++    end
++    check(observers,"observer")
+@@ -194 +167 @@ end
+-function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
++function _check_turn_sources!(reported, plans, lines, observers)
+@@ -197 +170 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-    seen = Tuple{_TurnInput,String,Any,UInt64}[]
++    seen = Tuple{_TurnInput,String,Any}[]
+@@ -203,0 +177 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
++            site = join((_turn_site(beam,c) for c in plan.columns if any(t -> t === source,c.inputs)),", ")
+@@ -207 +181 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-                    throw(ArgumentError("shared spectral source $(_turn_name(s)) was compiled under two seeds. Rebuild the task."))
++                    throw(ArgumentError("shared spectral source $site was compiled under two seeds. Rebuild the task."))
+@@ -213,2 +186,0 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-            s isa Union{_TurnNoise,_TurnTable} || continue
+-            site = join((_turn_site(beam,c) for c in plan.columns if any(t -> t === source,c.inputs)),", ")
+@@ -218 +190 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-                elseif row.live_method == RNG_PHILOX && 0 <= s.lane - first_turn < turns
++                elseif row.live_method == RNG_PHILOX
+@@ -224,5 +196,3 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-            for (other,label,hash,seed) in seen
+-                b = _base_turn_source(other)
+-                b === s && continue
+-                s isa _SpectralNoise && b isa _SpectralNoise && seed != row.seed && continue
+-                overlap = _turn_overlap(source,other,first_turn,turns)
++            for (other,label,hash) in seen
++                other === s && continue
++                overlap = s isa _TurnNoise && other isa _TurnNoise ? _turn_overlap(s,other) : nothing
+@@ -230,2 +200,2 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-                    _warn_turn_overlap!(reported,label,site,overlap)
+-                elseif digest !== nothing && digest == hash && (s isa _TurnTable || b isa _TurnTable)
++                    _warn_turn_overlap!(reported,label,site,"rng_id $(s.rng_id), $overlap")
++                elseif digest !== nothing && digest == hash
+@@ -235 +205 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-            push!(seen,(source,site,digest,row.seed))
++            push!(seen,(s,site,digest))
+@@ -238,5 +208,2 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+-    isempty(spectral) && return nothing
+-    for (beam,line) in pairs(lines)
+-        _check_radiation_draws!(reported,spectral,line,"beam$beam",last(_mp_current_shard(reps[beam])))
+-    end
+-    return (;reported,spectral)
++    _check_other_draws!(reported,spectral,lines,observers)
++    return nothing
+diff --git a/src/tasks/turn_segments.jl b/src/tasks/turn_segments.jl
+index c09155af..11020c38 100644
+--- a/src/tasks/turn_segments.jl
++++ b/src/tasks/turn_segments.jl
+@@ -17,2 +17,2 @@ _host_batchable(slot::_HostTurnSlot) = _host_batchable(slot.element)
+-@inline function _refresh_host_slot!(slot::_HostTurnSlot,context)
+-    slot.element = _bare_turn(_update(slot.source,context[]))
++@inline function _refresh_host_slot!(slot::_HostTurnSlot,context,sink)
++    slot.element = _bare_turn(_update(slot.source,context[],sink))
+@@ -38 +38 @@ end
+-function _refresh_segment!(line::_LongTurnLine,ctx)
++function _refresh_segment!(line::_LongTurnLine,ctx,sink)
+@@ -42 +42 @@ function _refresh_segment!(line::_LongTurnLine,ctx)
+-        _refresh_host_slot!(slot,line.context)
++        _refresh_host_slot!(slot,line.context,sink)
+@@ -87,2 +87,2 @@ end
+-@generated function _patch_device_line(host::H,ready,ctx) where H<:Tuple
+-    entries = [_refresh_type(t) ? :(_device_entry(_update_entry(host[$i],ctx))) : :(ready.ops[$i])
++@generated function _patch_device_line(host::H,ready,ctx,sink) where H<:Tuple
++    entries = [_refresh_type(t) ? :(_device_entry(_update_entry(host[$i],ctx,sink))) : :(ready.ops[$i])
+@@ -92 +92 @@ end
+-function _refresh_piece!(piece::_DevicePiece{H},ctx) where H
++function _refresh_piece!(piece::_DevicePiece{H},ctx,sink) where H
+@@ -94 +94 @@ function _refresh_piece!(piece::_DevicePiece{H},ctx) where H
+-        piece.ready = _patch_device_line(piece.host,piece.ready,ctx[])
++        piece.ready = _patch_device_line(piece.host,piece.ready,ctx[],sink)
+@@ -98 +98 @@ end
+-function _refresh_segment!(line::_DeviceSegments,ctx)
++function _refresh_segment!(line::_DeviceSegments,ctx,sink)
+@@ -102 +102 @@ function _refresh_segment!(line::_DeviceSegments,ctx)
+-        _refresh_piece!(p,line.context)
++        _refresh_piece!(p,line.context,sink)
+@@ -146 +146 @@ function _execute_prepared_turns!(rep,line,turns,first_turn,policy,base_ctx,reco
+-        _line_active(line) && _refresh_segment!(line,ctx)
++        _line_active(line) && _refresh_segment!(line,ctx,nothing)
+@@ -169,2 +169,2 @@ end
+-function _refresh_segment!(lifted::_DeviceLift,ctx)
+-    lifted.op = _update(lifted.op,ctx)
++function _refresh_segment!(lifted::_DeviceLift,ctx,sink)
++    lifted.op = _update(lifted.op,ctx,sink)
+@@ -204,2 +204,2 @@ end
+-_refresh_run!(segment,context) = _refresh_segment!(segment,context[])
+-function _refresh_segment!(line::_DeviceRuns,ctx)
++_refresh_run!(segment,context,sink) = _refresh_segment!(segment,context[],sink)
++function _refresh_segment!(line::_DeviceRuns,ctx,sink)
+@@ -208 +208 @@ function _refresh_segment!(line::_DeviceRuns,ctx)
+-        _refresh_run!(segment,line.context)
++        _refresh_run!(segment,line.context,sink)
+@@ -239,2 +239,2 @@ end
+-function _execute_long_luminous!(rep, prepared, beams, policy,ctx)
+-    _refresh_segment!(prepared.line,ctx)
++function _execute_long_luminous!(rep, prepared, beams, policy,ctx,sink)
++    _refresh_segment!(prepared.line,ctx,sink)
+diff --git a/src/track/Track.jl b/src/track/Track.jl
+index 25128fdb..49185c91 100644
+--- a/src/track/Track.jl
++++ b/src/track/Track.jl
+@@ -477,7 +477 @@ _cuda_split_bound(::Type) = nothing
+-function _cuda_split_line_key(elements)
+-    elements isa Tuple && all(x -> x isa AbstractTrackOp,elements) && return _line_key(elements)
+-    task = elements isa TrackingTask ? elements : TrackingTask(elements)
+-    key = _line_key(_cuda_split_ops(task))
+-    plan = _turn_plan(task)
+-    return plan === nothing ? key : (key,_turn_plan_key(plan))
+-end
++_cuda_split_line_key(elements) = _line_key(_cuda_split_ops(elements))
+diff --git a/src/track/phase6d_track.jl b/src/track/phase6d_track.jl
+index dc6af7b0..5ddb44e8 100644
+--- a/src/track/phase6d_track.jl
++++ b/src/track/phase6d_track.jl
+@@ -10,2 +10,4 @@ execution policy. A `TurnModulated` element in a bare `track!` line tracks its
+-compiled wrapper (`inner === base`). Only a task refreshes the live
+-elements before each turn. See `docs/design/turn_values.md`.
++compiled wrapper (`inner === base`), the last realised one for a wrapper that
++went through `_update_line` by hand or was read back out of a task's plan: the
++rules are realised only by a task's `execute!`, which calls `_update_line`
++before each turn (design decision D5, `docs/design/turn_modulation.md`).
+@@ -504 +506,2 @@ draw (`_counter_draw_type` outside `_COUNTER_RNG_FLOAT_TYPES`: a BigFloat or
+-Float16 beam through the radiation element's excitation). Called by the bare `track!` routes and by both task
++Float16 beam through the radiation element's excitation or a white- or
++pink-noise turn rule). Called by the bare `track!` routes and by both task

@@ -8,9 +8,8 @@ Turn-modulation spectra (docs/design/turn_modulation.md, section 5.5 and test 9
 of section 8): the shipped stochastic rules `WhiteNoise` and `PinkNoise`
 (Voss-McCartney) have the spectra the note measured, and the pink rule is
 stateless. Both sequences are built through the PUBLIC path a run tracks: a
-`ThinCrabCavitySpec{1}` carrying the rule as `phase_noise` is compiled with
-`compile_runtime` and realised once per absolute turn with `realize`, exactly
-what `update` does inside `execute!`; the realised phase minus the nominal one
+`ThinCrabCavitySpec{1}` carrying a phase source is compiled by a
+TrackingTask and refreshed by its plan. The realised phase minus the nominal
 is the per-turn offset. Spectra come from the periodogram summed per octave
 band and normalised to the top octave, as the note's table.
 
@@ -97,17 +96,21 @@ const UNTRUSTED_LOW_BANDS = 2
 (TURNS >= 1024 && ispow2(TURNS)) || error(
     "OCTOPUS_SPECTRA_TURNS must be a power of two >= 1024 (whole octave bands); got $(TURNS)")
 
-# The sequence a run would track: the realised phase offset of harmonic 1 on
-# every absolute turn 0:nturns-1, through compile_runtime and realize.
+# The same bound cell and absolute-turn refresh the task uses for tracking.
 function compiled_cavity(rule)
-    spec = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(rule,))
-    w = compile_runtime(spec)
-    w isa TurnModulated || error("compile_runtime did not wrap the cavity; got a $(typeof(w))")
-    return w
+    set_global_rng!(seed=SEED, method=:philox)
+    spec = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(rule,))
+    task = TrackingTask((spec,); loss_report=false)
+    Octopus._runtime_entries(task)
+    plan = Octopus._turn_plan(task)
+    Octopus._turn_window!(plan, 0, TURNS)
+    return plan
 end
-realised_offset(w::TurnModulated, turn::Integer) =
-    Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=SEED, rng_method=:philox))[1].phase[1] -
-    w.base.phase[1]
+function realised_offset(plan, turn::Integer)
+    Octopus._refresh_plan!(plan, nothing, turn)
+    binding = only(plan.bindings)
+    return binding.cell.value.phase[1] - binding.base.phase[1]
+end
 function offset_sequence(rule, nturns::Int)
     w = compiled_cavity(rule)
     return [realised_offset(w, t) for t in 0:nturns-1]
@@ -166,7 +169,7 @@ first_trusted = UNTRUSTED_LOW_BANDS + 1
 
 println("turn-modulation spectra: turns = $(TURNS), seed = $(SEED), rng_id = $(RNG_ID), ",
         "rng_method = philox, pink octaves = $(OCTAVES)")
-println("rules through ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), phase_noise=(rule,)), slot 1")
+println("rules through ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(rule,)), slot 1")
 println()
 println("octave band (f_rev units)      bins      white       pink    (power, top octave = 1)")
 for i in 1:nb

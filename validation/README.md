@@ -506,20 +506,40 @@ python3 validation/turn_value_preservation.py check result/tv-new
 `turn_value_fixtures.jl` in fresh Julia processes twice per backend.
 `collect` rebuilds the summary from existing runs. `check` also compares
 repeatable entries with [exact.tsv](reference/turn_values_stage0/exact.tsv).
-The changing-energy `weak_derived` arm reports coordinate changes from the
-second turn onward separately. All energies, both the historical and live
-scales, and all other repeatable digests must still match. The instrument
-checks the logged kick at each window entrance against the live prediction.
+The check reports a changed digest for the changing-energy `weak_derived`
+arm from turn two onward separately (7a). D8 permits changes in Float32
+noise arithmetic and in the RF voltage route. The report lists the actual
+changes in `summary/changes.tsv`. Initial states, scales, energies, all
+repeatable Float64 noise and the crab and strong-strong endpoints must match.
+The fixture driver also checks the new matrices against the plan and fresh
+numeric RF construction. It projects table hashes over all rows to FNV-1a
+only for the historical keys, after verifying the recorded SHA-256 digest.
 Use matching Julia flags for bitwise comparisons. The gate runs the RF
 fixture with bounds checking enabled and checks its internal assertions.
 Its coordinate hashes can differ from the standalone run.
 
 The [API table](reference/turn_values_stage0/api.tsv) includes both endpoint
 hashes and repeat distances even for variable CUDA reductions. Inspect those
-records separately with `api_migration_compare.py` and the original archive
-before judging a migration. The [manifest](reference/turn_values_stage0/SHA256SUMS)
+records with the distance driver, including the original and current
+same-tree controls, before judging a migration. The [manifest](reference/turn_values_stage0/SHA256SUMS)
 authenticates the captured files, including paths and timings that change
 on a fresh run. The collector never updates the committed references.
+
+After checking both archives against their manifests, run
+
+```bash
+python3 -B validation/turn_value_distances.py result/evidence_store/turn_values_stage0_2026_12_20 result/tv-new result/tv-comparison
+```
+
+The driver compares the old and new RF strengths, source draws and final
+coordinates, every changed ramp state, and each API record's inputs, common
+outputs, scales and final coordinates. It applies `api_migration_compare.py`
+to the common physics with exact CPU agreement and the existing factor of
+two on each CUDA control distance. It compares the renamed noise products
+separately, preserving the base and inner cavity fields in the compiled
+projection. It returns 1 when any API comparator fails, even for a same-tree
+control or a measured D8 change. The TSV files identify the arm, case,
+coordinate or series, distance and bound.
 
 ## Turn refresh timing
 
@@ -765,16 +785,11 @@ script's default two-turn run throw at its first `validate` until the
 was not re-walked over the validations that construct cavities -- the second
 time for this script).
 
-The two cavity kinds ride the multi-turn line twice: bare, and with
-turn-by-turn modulation rules -- a `WhiteNoise` on a fixed stream id beside a
-`TurnTable` of exactly the run's turn count, on the crab cavity and on the RF
-cavity -- so the `TurnModulated` wrap, its device conversion and the per-turn
-host `update_line` are on the path of both arms. Until the 2026-10-16
-neighbour audit (S2-1) no case here carried a rule, and the device conversion
-the crab-noise campaign added was verified by the suite's identity testset
-only. A second tripwire, derived from the element schemas (every kind with a
-`phase_noise` parameter), fails the run if a modulatable kind compiles to no
-wrapper, so the cases cannot quietly revert to covering the wrap by name.
+The two thin cavity kinds ride the multi-turn line twice, bare and with
+live inputs (white noise and a turn table). The script requires each
+dynamic spec to compile to a wrapped map, so that both arms include the
+host refresh and device conversion. The suite checks the registry-wide
+field coverage separately.
 Measured 2026-10-16 (N = 10000, 2 turns, CUDA active): CPU/CPU `max_abs_error`
 0 and CPU/GPU 6.3e-16 (`max_component_rel_error` 8.9e-12 against the 1e-10
 tolerance), against 5.3e-16 for the same line before the modulated cases
@@ -865,11 +880,9 @@ julia --project=. validation/tracking_task_turn_update.jl
 `turn_modulation_spectra.jl` is test 9 of `docs/design/turn_modulation.md`
 (section 8): the shipped stochastic turn-modulation rules, `WhiteNoise` and
 the Voss-McCartney `PinkNoise`, have the spectra the note's section 5.5
-measured, and the pink rule is stateless. Both sequences go through the
-public path a run tracks -- a `ThinCrabCavitySpec{1}` carrying the rule as
-`phase_noise`, compiled with `compile_runtime` and realised once per absolute
-turn with `realize`, as `update` does inside `execute!` -- so the sequence is
-exactly the one a tracking run would apply. The power per octave band of the
+measured, and the pink rule is stateless. Both sequences use
+the bound `ThinCrabCavitySpec{1}` phase, read from a TrackingTask plan
+refreshed once per absolute turn. The power per octave band of the
 periodogram (bins `2^i .. 2^(i+1) - 1` of the mean-subtracted sequence),
 normalised to the top octave, is printed as the note's table, each band
 labelled by its bin frequencies `(2^i - 1)/N .. (2^(i+1) - 2)/N` in `f_rev`
@@ -980,8 +993,8 @@ itself (2026-10-16 neighbour audit, U7-3 and U7-4):
    and a half minutes after the load, the three spectral cases included):
    the sequences a run would apply, produced the way
    a run produces them -- a `ThinCrabCavitySpec{3}` with the example's
-   strengths compiled into a `TurnModulated` and realised by the pure
-   `Octopus.update` hook on every absolute turn, seed 123456789, the
+   strengths bound to a `TrackingTask` plan and refreshed on every
+   absolute turn, seed 123456789, the
    example's stream ids 11, 12, 14, 15 (tccb) and 21, 22, 24, 25 (tcca) --
    for 65536 turns by default. Metrics, each printed PASS/FAIL with its
    number: the sample rms against sigma (white and table within
@@ -1011,9 +1024,9 @@ itself (2026-10-16 neighbour audit, U7-3 and U7-4):
    Two items added since. `recorded` (2026-10-15, the recorder of
    `docs/design/turn_modulation_record.md`): per rule a CPU `TrackingTask`
    of the two cavities alone tracks the 65536 turns with the artifact's
-   `record_turn_modulation = true`, and every active slot's recorded
-   `series`, read back through `turn_modulation_provenance(path)`, equals
-   the hook's replay bitwise for white, pink and table (and, for the table
+   `record_turn_values = true`, and every active slot's recorded
+   `values` column, read through `turn_value_provenance(path)`, equals
+   the plan's replay bitwise for white, pink and table (and, for the table
    rule, the record's first 65536 entries as well), the artifacts
    `noise_recorded_<rule>.h5`. `spectral` (2026-10-16; the producer and the
    consumer together, `docs/design/spectral_turn_table.md` section 6 check
@@ -1025,7 +1038,7 @@ itself (2026-10-16 neighbour audit, U7-3 and U7-4):
    recorded series equals the library factory's own table for the global
    seed, the rule's `rng_id` and its slot (phase harmonic i is slot i,
    strength harmonic i slot 3 + i) bitwise, the provenance carrying kind
-   `:table`, the digest, the canonical name and the length; the periodogram
+   `:spectral`, the digest, the synthesis parameters and the length; the periodogram
    of the recorded series over the analytic `c^2 S(f_k)` equals the preset's
    shape within 1e-10 relative on every band bin with fixed amplitudes
    (every out-of-band bin, DC included, below 1e-12 of the band peak and
@@ -1060,7 +1073,7 @@ itself (2026-10-16 neighbour audit, U7-3 and U7-4):
    sweep could not deliver acceptance item 2 for amplitude noise and `report`
    ended PASS on 49 checks instead of 60 (comprehensive audit 2026-10-18,
    F-209/U40-12; fix batch 4, D13). Part `tablefile` writes W1's realised offsets as the harness's
-   `OCTOPUS_TABLE_FILE` for T1 (exact Float64 round-trip, FNV-1a digests
+   `OCTOPUS_TABLE_FILE` for T1 (exact Float64 round-trip, SHA-256 digests
    printed); part `control` is the sharp linear check of C1, the recorded
    centroid against the realisation-aware prediction propagated through the
    linear maps, PASS within 1 % of its rms excursion.

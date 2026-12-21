@@ -168,7 +168,7 @@ _measure_lattices(task::StrongStrongTask) = task.source_lattices
     _measure_throwaway_artifact(art) -> RunArtifact or nothing
 
 The copy's artifact: `nothing` when the task has none, else an in-memory
-artifact with the task's options (`capacity`, `record_turn_modulation`,
+artifact with the task's options (`capacity`, `record_turn_values`,
 `machine_snapshot`) that writes nothing to disk, path-less so it cannot be
 saved to the task's path by default, and `append = false`, so each call of the
 copy discards the previous call's image (a task's `append = true` continues a
@@ -177,7 +177,7 @@ file this copy never reads).
 _measure_throwaway_artifact(::Nothing) = nothing
 _measure_throwaway_artifact(art::RunArtifact) =
     RunArtifact(; storage=:memory, append=false, capacity=art.capacity,
-                record_turn_modulation=art.record_turn_modulation, machine_snapshot=art.machine_snapshot)
+                record_turn_values=art.record_turn_values, machine_snapshot=art.machine_snapshot)
 
 """
     _measure_task_copy(task, policy) -> task copy

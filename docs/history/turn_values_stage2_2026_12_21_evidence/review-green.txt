@@ -1,0 +1,21 @@
+fixed01-.log
+length((knob_dependencies(x + y; transitive = true, turn_sources = true)).sources) = 2
+Test Summary: | Pass  Total  Time
+review repros |    3      3  3.9s
+fixed01-2.log
+err = ArgumentError("machine snapshot: at lattices: [machine].lattices names \"R\" but there is no [lattices.R] table")
+Test Summary:             | Pass  Total  Time
+overlay and rejected file |    4      4  0.2s
+fixed01-3.log
+Test Summary: | Pass  Total  Time
+neighbours    |    6      6  0.9s
+fixed01-4.log
+Test Summary: | Pass  Total  Time
+plan          |    4      4  5.2s
+fixed01-5.log
+b.turns = [0, 0, 1, 1]
+Test Summary: | Pass  Total  Time
+binding       |    5      5  2.5s
+fixed01-6.log
+Test Summary: | Pass  Total  Time
+admitted seed |    1      1  0.7s

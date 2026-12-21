@@ -205,17 +205,11 @@ end
     solo = lum_of((plain,), :fused)
     @test beams2[1].last_luminosity === solo
 
-    # TurnModulated, the wrapper added 2026-10-12 (turn-by-turn modulation): no
-    # strong beam declares a rule from specs today, so the walk is pinned on a
-    # hand-built wrapper -- it must still see through it, or a future modulated
-    # strong beam would lose its channel silently. Both the collector and the
-    # hidden count, since they are two walks. The container is the smallest
-    # real one with both slots inactive (the wrap validates its container's
-    # slots, so a bare `nothing` is no longer a container).
-    let b = beams2[1], inactive = Octopus.RFCavityNoise(nothing, nothing)
-        @test length(Octopus._strong_beams_of((Octopus._noise_wrapper(b, inactive),))) == 1
-        @test only(Octopus._strong_beams_of((Octopus._noise_wrapper(b, inactive),))) === b
-        @test Octopus._hidden_strong_beam_count(Octopus._noise_wrapper(b, inactive)) == 1
+    # Every wrapper walk sees the same beam, including a hand-built turn cell.
+    let b = beams2[1], wrapper = TurnModulated(b,b,Octopus._TurnCell(b,nothing))
+        @test length(Octopus._strong_beams_of((wrapper,))) == 1
+        @test only(Octopus._strong_beams_of((wrapper,))) === b
+        @test Octopus._hidden_strong_beam_count(wrapper) == 1
     end
 end
 @testset "luminosity_tracking selects the route and both give the same number" begin
@@ -4277,7 +4271,7 @@ end
     # a Float32 angle gives a Float64 boost, the typed form a Float32 one, and
     # the inverse keeps its boost's type. The aperture floors (its limits'
     # types decided before). The RF cavity has the typed form fix D said it
-    # lacked, by frequency and by harmon, and refuses a Float64 turn table on
+    # lacked, by frequency and by harmon, and accepts a Float64 turn table on
     # it as the crab twin does. A magnet's typed form keeps its counts as
     # integers and types an integer length; the untyped form still floors
     # Float32 inputs and still widens to a dual (BigFloat standing in). The
@@ -4306,16 +4300,11 @@ end
     harm32 = attempt(() -> ThinRFCavitySpec{Float32}(; harmon=1200, voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV))
     @test !(harm32 isa Exception) && numeric_type(harm32) === Float32 && Octopus.param(harm32, :harmon) == 1200 &&
           !Octopus.hasparam(harm32, :frequency)
-    err_rf_table = try
-        compile_runtime(ThinRFCavitySpec{Float32}(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                                                   phase_noise=TurnTable([0.01, 0.02])))
-        nothing
-    catch e
-        e
+    for T in (Float32,Float64)
+        src = TurnValue(T[0.01,0.02];name="phase")
+        @test compile_runtime(ThinRFCavitySpec{Float32}(400.8e6;voltage=12e6,e0=275e9,mc2=PMASS_EV,
+                                                      phase=src)) isa TurnModulated
     end
-    @test occursin("phase_noise: a Float64 turn table on a Float32 cavity", message(err_rf_table))
-    @test compile_runtime(ThinRFCavitySpec{Float32}(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV,
-                                                     phase_noise=TurnTable([0.01f0, 0.02f0]))) isa TurnModulated
     @test compile_runtime(ThinRFCavitySpec(400.8f6; voltage=12.0f6, e0=275.0f9, mc2=Float32(PMASS_EV))) isa
           Octopus.ThinRFCavity{Symplectic6DMap,Float64}                               # untyped: the floor, unchanged
     q32 = attempt(() -> QuadrupoleSpec{Float32}(L=1, k1=0.3, nst=4))
@@ -4366,7 +4355,7 @@ end
     @test compile_runtime(BeamLine("G64", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)) isa
           Octopus.MisalignedElement{<:Octopus.CompositeLine,Float64}
     wc = compile_runtime(ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,), x_offset=1.0e-4,
-                                                        phase_noise=(WhiteNoise(1.0e-3; rng_id=4120),)))
+                                                        phase=(WhiteNoise(1.0e-3; rng_id=4120),)))
     @test wc isa Octopus.MisalignedElement{<:TurnModulated{<:Octopus.ThinCrabCavity{1,Symplectic6DMap,Float32}},Float32}
     # (a misaligned marker is the bare marker of its type since the simplification batch's second session, unit U5:
     # `_misaligned_identity`; the zero-zeta crab dispersion, an identity of a kind with a field, keeps the wrap)
@@ -10392,7 +10381,7 @@ end
             (0.0, 0.0, 0.0), ntuple(i -> Float64(i == 1 || i == 5 || i == 9), 9),
             (0.0, 0.0, 0.0)))
         @test Octopus._requires_tracking_context(Octopus.RefTilted(ap, 1.0, 0.0))
-        @test Octopus._requires_tracking_context(Octopus._noise_wrapper(ap, Octopus.RFCavityNoise(nothing, nothing)))
+        @test Octopus._requires_tracking_context(TurnModulated(ap,ap,Octopus._TurnCell(ap,nothing)))
     end
 
     track!(beam.rep, line, 5; policy=CPUThreadsExecutionPolicy())
@@ -11202,7 +11191,7 @@ end
     # positions after it, to the bit: a misaligned and a tilted element, a turn-modulated cavity with drift space, a
     # kept-whole (misaligned) line holding every one of them.
     cav = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.4, name="C")
-    noisy = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.4, phase_noise=WhiteNoise(1.0e-3; rng_id=7))
+    noisy = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, L=0.4, phase=WhiteNoise(1.0e-3; rng_id=7))
     parts = (QuadrupoleSpec(L=0.3, k1=0.5, x_offset=1.0e-4), SBendSpec(L=1.1, angle=0.01, ref_tilt=0.1), noisy, cav,
              DriftSpec(L=0.1 + 0.2))
     @test compile_runtime(parts[1]) isa O.MisalignedElement && compile_runtime(parts[2]) isa O.RefTilted &&

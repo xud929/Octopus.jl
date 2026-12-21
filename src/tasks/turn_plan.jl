@@ -1,5 +1,6 @@
 # The spec, the nominal object held by the line, and the row for this turn
 # have different lifetimes. Nothing in this file is captured by a GPU kernel.
+const _TURN_PLACEMENT = Base.ScopedValues.ScopedValue(Tuple{String,Int}[])
 const _TURN_BUILD = Base.ScopedValues.ScopedValue{Any}(nothing)
 _has_turn_value(s::ElementSpec) = any(_has_turn_value, values(params(s)))
 _has_turn_value(r::ReferenceParticle) = _has_turn_value(reference_energy(r))
@@ -74,6 +75,7 @@ struct TurnValuePlan{R,P,B,L}
     row::R
     program::P
     bindings::B
+    columns::Vector{NamedTuple}
     links::L
     fills::Base.RefValue{Int}
     host_ns::Base.RefValue{UInt64}
@@ -116,8 +118,7 @@ function _turn_input_keys(spec)
 end
 function _bind_turn_request(spec, request, op)
     request === nothing && return op
-    raw = op isa TurnModulated ? op.base : op
-    base = request.dynamic ? _turn_base(spec, raw) : raw
+    base = request.dynamic ? _turn_base(spec, op) : op
     build = _TURN_BUILD[]
     origin = build !== nothing && build.moving_gain ? "local reference" : "reference_program"
     fields = isempty(request.fields) ? (request.dynamic ? "constructor inputs" : origin) :
@@ -134,10 +135,14 @@ function _bind_turn_request(spec, request, op)
         base isa ThinAcceleratingCavity && (build.moving_gain = true)
     end
     cell = _turn_strong(base) ? nothing : _TurnCell(base,nothing)
-    build === nothing || push!(build.requests, (spec=spec, base=base, cell=cell, label=label,
-                                              placement=(build.position,kind(spec))))
+    if build !== nothing
+        path = _render_entry_path(_TURN_PLACEMENT[])
+        name = isempty(path) ? string(something(getparam(spec,:name,nothing),"")) : path
+        isempty(name) && (name = "#$(build.position)")
+        push!(build.requests, (;spec,base,cell,label,name,placement=(build.position,kind(spec))))
+    end
     cell === nothing && return base
-    return TurnModulated(base, base, op isa TurnModulated ? op.rule : nothing, cell)
+    return TurnModulated(base, base, cell)
 end
 
 function _finish_turn_plan(build, entries, circumference)
@@ -155,9 +160,17 @@ function _finish_turn_plan(build, entries, circumference)
         end
     end
     isempty(build.requests) && build.reference === nothing && return nothing
-    row = _TurnRow()
+    prior = _RECOMPILE_ROW[]
+    W = _DRAW_SHADOW[] === nothing ? Float64 : BigFloat
+    row = prior === nothing ? _TurnRow(W) : _TurnRow(W;seed=prior.seed,method=prior.method)
+    columns = NamedTuple[]
     program = _checked_reference_program(build.reference)
-    program === nothing || _turn_field!(row,reference_energy(build.reference))
+    if program !== nothing
+        energy = reference_energy(build.reference)
+        slot = _turn_field!(row,energy)
+        push!(columns,(;index=0, name="reference_program", kind=:reference_program,
+                        field=string(build.reference.energy_key), slot, inputs=[program]))
+    end
     bindings = map(build.requests) do req
         base = req.cell === nothing ? req.base : req.cell.value
         ref = req.cell === nothing || req.cell.local_ref === nothing ? _REFERENCE_CONTEXT[] : req.cell.local_ref
@@ -166,11 +179,12 @@ function _finish_turn_plan(build, entries, circumference)
             _turn_realiser(row, req.spec, base, build.reference, circumference)
         end
         _check_turn_readers(req.spec,row.readers,req.label)
+        _turn_columns!(columns,req,row)
         _TurnBinding(f,base,req.cell,req.label,req.placement)
     end
     links = _turn_reference_links(build,bindings)
     empty!(row.readers)
-    return TurnValuePlan(row,program,bindings,links,Ref(0),Ref(UInt64(0)))
+    return TurnValuePlan(row,program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
 end
 
 @inline _refresh_binding!(b::_TurnBinding, ref) = (b.cell.value = b.refresh(b.base,ref); nothing)
@@ -184,15 +198,13 @@ function _restore_plan!(plan::TurnValuePlan)
     return nothing
 end
 
-@inline _turn_base_value(w) = w.base
-@inline _turn_base_value(w::TurnModulated{E,R,<:_TurnCell}) where {E,R} = w.dependence.value
-@inline _update(w::TurnModulated{E,Nothing,D}, ctx::TrackingContext, sink) where {E,D<:_TurnCell} =
-    TurnModulated(w.base, w.dependence.value, nothing, w.dependence)
+@inline _update(w::TurnModulated, ctx::TrackingContext) =
+    TurnModulated(w.base, w.dependence.value, w.dependence)
 
 _turn_plan(task::TrackingTask) = (cache=task.runtime_entries_cache[]; cache === nothing ? nothing : cache[10])
 _turn_window!(::Nothing, first_turn, turns) = nothing
 function _turn_window!(plan, first_turn, turns)
-    _check_turn_window(plan.row, first_turn, turns)
+    _prepare_turn_window!(plan, first_turn, turns)
     plan.links isa _TurnReferenceChain && (plan.links.exit = nothing)
     for binding in plan.bindings
         _turn_begin!(binding.refresh,first_turn)
@@ -213,7 +225,10 @@ function _carry_turn_warnings!(new::_TurnLatticeMagnet, old::_TurnLatticeMagnet)
     new.step_warned = old.step_warned
 end
 function _continue_turn_window!(plan, previous, turn, remaining)
-    _check_turn_window(plan.row, turn, remaining)
+    _prepare_turn_window!(plan,turn,remaining,previous.row.live_seed,previous.row.live_method)
+    # A static move can alter the physical values, but the window has
+    # one source roster in both the receipt and the artifact.
+    _same_turn_layout(_turn_layout((previous,)), _turn_layout((plan,)), turn)
     prior = Dict(b.placement => b.refresh for b in previous.bindings)
     for b in plan.bindings
         _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
@@ -266,16 +281,18 @@ end
 _source_receipt(s::_TurnTable) = (kind=:table, name=s.name, input_type=s.input_type,
     rows=size(s.values,1), nominal=Tuple(s.nominal), sha256=s.digest)
 _source_receipt(s::_TurnProgram) = (kind=:program, name=s.name, input_type=s.input_type,
-    rows=length(s.values), start_turn=s.start_turn, hold=:ends, nominal=first(s.values), sha256=s.digest)
-_source_receipt(s::_TurnFunction) = (kind=:function, name=s.name, nominal=s.nominal)
-_source_receipt(::_TurnCounter) = (kind=:turn, name="TURN", nominal=0.0)
+    rows=length(s.values), start_turn=s.start_turn, hold=:ends, nominal=(first(s.values),), sha256=s.digest)
+_source_receipt(s::_TurnFunction) = (kind=:function, name=s.name, nominal=s.nominal, snapshotable=false)
+_source_receipt(::_TurnCounter) = (kind=:turn, name="TURN", nominal=(0.0,))
 
 function _record_turn_plan!(plan, policy, first_turn, turns; program=nothing, beam=1, recompiles=0)
     (plan === nothing || _ACTIVE_EXECUTION_AUDIT[] === nothing) && return
+    header = _turn_header(_turn_layout((plan,); first_beam=beam))
     _record_execution!(:turn_values, backend_type(policy), (
         first_turn=first_turn, turns=turns, beam=beam, lookahead=0, fills=plan.fills[],
         bytes=sizeof(plan.row.values), sources=length(plan.row.sources),
-        source_metadata=Tuple(_source_receipt(s) for s in plan.row.sources),
+        source_metadata=Tuple(header.sources), placements=Tuple(header.placements),
+        value_labels=Tuple(header.value_labels), field_labels=Tuple(header.field_labels),
         fields=Tuple(b.label for b in plan.bindings),
         realisers=Tuple(nameof(typeof(b.refresh)) for b in plan.bindings),
         reference_program=program, recompiles=recompiles,
@@ -394,5 +411,7 @@ function _check_turn_readers(xs::Union{AbstractArray,NamedTuple,Tuple},readers,l
     end
 end
 function _check_turn_readers(x,readers,label)
-    x in readers || throw(ArgumentError("$label has no realiser reading its turn value"))
+    haskey(readers,x) || throw(ArgumentError("$label has no realiser reading its turn value"))
 end
+
+include("turn_record.jl")

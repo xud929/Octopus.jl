@@ -1,12 +1,12 @@
 # The snapshot codec for the objects a line holds beside its elements (design
 # D6 and D13): in-line hooks (`ScheduledObserver`, `ScheduledAction`), the
 # collision markers with their solvers, the schedules, the solvers' nested
-# option objects, and the turn rules. Included after the tasks, whose types
+# option objects. Included after the tasks, whose types
 # these methods name; the codec's dispatch points and the element rules live
 # in src/lattice/toml.jl.
 #
 # Every type here is registered in `_TOML_OBJECT_TYPES` beside its methods
-# (`_toml_register_object!`); the three function-holding types are refused by name and
+# (`_toml_register_object!`); the function-holding types are refused by name and
 # listed by `_toml_refused_object_types()`, which the suite's tripwire reads.
 # Option values go through `_toml_option_encode` / `_toml_option_decode`,
 # typed by the schemas' `option_type`, so no type marker is written that a
@@ -17,7 +17,7 @@
 
 Register `T` in `_TOML_OBJECT_TYPES` under `string(nameof(T))`, the name its
 snapshot tables carry as `type = "<name>"`; a parametric type registers its
-`UnionAll` (`WhiteNoise`, not `WhiteNoise{Float64}`), which is what
+`UnionAll` (for example `PICPoissonSolver`), which is what
 `nameof(typeof(x))` names for every instance. A second registration of one
 name must be the same type: two types sharing a name could not be told apart
 on reading, so that is refused.
@@ -35,7 +35,7 @@ end
 """
     _toml_option_encode(v, ctx::_TomlContext)
 
-The option-value rules of the hook, marker, solver, schedule and rule tables
+The option-value rules of the hook, marker, solver and schedule tables
 (the format's "Hooks, markers and solvers" rule): the TOML value of one option
 value, whose type the reader knows from the type's option schema, so the
 encoding carries no type marker a schema already states. `nothing` is the
@@ -668,108 +668,6 @@ end
 _toml_register_object!(BPMObserver)
 
 # ---------------------------------------------------------------------------
-# Turn rules: the stochastic rules by their fields, the table by reference to
-# the sidecar, the spectral rule refused.
-# ---------------------------------------------------------------------------
-
-"""
-    _toml_encode_object(x::Union{WhiteNoise,PinkNoise}, ctx)
-    _toml_decode_object(::Type{<:WhiteNoise}, tbl, ctx)
-    _toml_decode_object(::Type{<:PinkNoise}, tbl, ctx)
-
-The stochastic turn rules by their fields: `sigma` as a float, `rng_id` as a
-decimal integer (the claimed stream, so the reloaded rule draws the
-original's noise), `octaves` for the pink rule. Rebuilt through
-`WhiteNoise(sigma; rng_id)` and `PinkNoise(sigma; rng_id, octaves)` with
-`sigma` in the lattice's numeric type (`ctx.numeric_type`), the type the
-line compiles the rule against; a rule whose float type differs from the
-lattice's is refused at write rather than retyped silently.
-"""
-function _toml_encode_object(x::Union{WhiteNoise,PinkNoise}, ctx::_TomlContext)
-    typeof(x.sigma) === ctx.numeric_type || _toml_refuse(ctx,
-        "the $(nameof(typeof(x))) rule's float type $(typeof(x.sigma)) differs from the lattice's " *
-        "$(ctx.numeric_type); the snapshot rebuilds a rule in the lattice's type")
-    tbl = Dict{String,Any}("type" => string(nameof(typeof(x))),
-                           "sigma" => _toml_option_encode(x.sigma, _toml_at(ctx, "sigma")),
-                           "rng_id" => _toml_option_encode(x.rng_id, _toml_at(ctx, "rng_id")))
-    x isa PinkNoise && (tbl["octaves"] = _toml_option_encode(x.octaves, _toml_at(ctx, "octaves")))
-    return tbl
-end
-function _toml_rule_fields(tbl::AbstractDict, name::Symbol, keys_allowed, ctx::_TomlContext)
-    _toml_only_keys(tbl, ("type", keys_allowed...), name, ctx)
-    haskey(tbl, "sigma") || _toml_refuse(ctx, "$(name) needs a `sigma` and has none")
-    sigma = _toml_option_decode(tbl["sigma"], ctx.numeric_type, _toml_at(ctx, "sigma"))
-    rng_id = _toml_option_decode(get(tbl, "rng_id", 0), UInt64, _toml_at(ctx, "rng_id"))
-    return sigma, rng_id
-end
-function _toml_decode_object(::Type{<:WhiteNoise}, tbl::AbstractDict, ctx::_TomlContext)
-    sigma, rng_id = _toml_rule_fields(tbl, :WhiteNoise, ("sigma", "rng_id"), ctx)
-    return _toml_construct(ctx, :WhiteNoise) do
-        WhiteNoise(sigma; rng_id=rng_id)
-    end
-end
-function _toml_decode_object(::Type{<:PinkNoise}, tbl::AbstractDict, ctx::_TomlContext)
-    sigma, rng_id = _toml_rule_fields(tbl, :PinkNoise, ("sigma", "rng_id", "octaves"), ctx)
-    octaves = _toml_option_decode(get(tbl, "octaves", 16), Int, _toml_at(ctx, "octaves"))
-    return _toml_construct(ctx, :PinkNoise) do
-        PinkNoise(sigma; rng_id=rng_id, octaves=octaves)
-    end
-end
-_toml_register_object!(WhiteNoise)
-_toml_register_object!(PinkNoise)
-
-"""
-    _toml_encode_object(x::TurnTable, ctx)
-    _toml_decode_object(::Type{<:TurnTable}, tbl, ctx)
-
-A turn table by reference: its offsets go to the context's tables through
-`_toml_store_table!` (the sidecar, or the run artifact's table group) and
-the text carries `{ type = "TurnTable", name = "...", length = n, sha256 =
-"<hex>" }`. Reading loads the vector under the digest through `_toml_table`
-(which verifies the digest of what it loads and refuses a missing table by
-name), refuses a length other than the stated one, and rebuilds
-`TurnTable(offsets; name)` in the lattice's numeric type, which recomputes
-the FNV-1a provenance digest from the same bytes. A table whose element type
-differs from the lattice's is refused at write (the compile step refuses
-such a table too), and so is a table carrying a `resolved_seed`: that
-provenance belongs to a table the compile step synthesised from a
-`SpectralNoise`, and a snapshot cannot carry it; snapshot the spec's rule,
-or build a plain `TurnTable(table.offsets; name)`.
-"""
-function _toml_encode_object(x::TurnTable, ctx::_TomlContext)
-    eltype(x.offsets) === ctx.numeric_type || _toml_refuse(ctx,
-        "the TurnTable's element type $(eltype(x.offsets)) differs from the lattice's " *
-        "$(ctx.numeric_type); build the table in the lattice's type (the compile step refuses the mismatch too)")
-    x.resolved_seed === nothing || _toml_refuse(ctx,
-        "the TurnTable \"$(x.name)\" carries a resolved_seed ($(x.resolved_seed)), the provenance of a " *
-        "table synthesised at compile from a SpectralNoise; a snapshot holds the spec's rule or a " *
-        "plain TurnTable(table.offsets; name), never the synthesised table")
-    digest = _toml_store_table!(_toml_at(ctx, "sha256"), x.offsets)
-    return Dict{String,Any}("type" => "TurnTable", "name" => String(x.name),
-                            "length" => length(x.offsets), "sha256" => String(digest))
-end
-function _toml_decode_object(::Type{<:TurnTable}, tbl::AbstractDict, ctx::_TomlContext)
-    _toml_only_keys(tbl, ("type", "name", "length", "sha256"), :TurnTable, ctx)
-    for key in ("length", "sha256")
-        haskey(tbl, key) || _toml_refuse(ctx, "TurnTable needs a `$(key)` and has none")
-    end
-    table_name = _toml_option_decode(get(tbl, "name", ""), String, _toml_at(ctx, "name"))
-    n = _toml_option_decode(tbl["length"], Int, _toml_at(ctx, "length"))
-    digest = _toml_option_decode(tbl["sha256"], String, _toml_at(ctx, "sha256"))
-    offsets = _toml_table(_toml_at(ctx, "sha256"), digest)
-    length(offsets) == n || _toml_refuse(_toml_at(ctx, "length"),
-        "the TurnTable \"$(table_name)\" states $(n) turns and its table $(digest) holds $(length(offsets))")
-    return _toml_construct(ctx, :TurnTable) do
-        TurnTable(convert(Vector{ctx.numeric_type}, offsets); name=table_name)
-    end
-end
-_toml_register_object!(TurnTable)
-_toml_encode_object(x::SpectralNoise, ctx::_TomlContext) = _toml_refuse(ctx,
-    "a SpectralNoise holds the spectral shape function `S` and cannot be snapshotted; resolve it to " *
-    "a TurnTable first (spectral_turn_table) and place that, or attach the rule from code when the " *
-    "machine is reloaded")
-
-# ---------------------------------------------------------------------------
 # The documented refusal list.
 # ---------------------------------------------------------------------------
 
@@ -777,12 +675,12 @@ _toml_encode_object(x::SpectralNoise, ctx::_TomlContext) = _toml_refuse(ctx,
     _toml_refused_object_types() -> Tuple{Vararg{Type}}
 
 The object types a snapshot refuses by name because they hold a function:
-`PredicateSchedule` (the predicate), `BeamSwapAction` (the beam provider),
-`SpectralNoise` (the spectral shape `S`). Each has an `_toml_encode_object`
+`PredicateSchedule` (the predicate) and `BeamSwapAction` (the beam provider).
+Turn sources have their own expression codec. Each object has an `_toml_encode_object`
 method naming the field and the remedy. The suite's tripwire derives every
-concrete observer, schedule, action, solver and turn rule the registry knows
+concrete observer, schedule, action, and solver the registry knows
 and every nested option type the solver schemas reference, and checks that
 each is either in `_TOML_OBJECT_TYPES` or here and never in both, so a new
 type cannot fall through unnoticed.
 """
-_toml_refused_object_types() = (PredicateSchedule, BeamSwapAction, SpectralNoise)
+_toml_refused_object_types() = (PredicateSchedule, BeamSwapAction)

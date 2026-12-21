@@ -6,7 +6,7 @@ abstract type _TurnInput end
 struct _TurnTable <: _TurnInput
     name::String
     values::Matrix{Float64}
-    nominal::Vector{Float64}
+    nominal::Tuple{Vararg{Float64}}
     input_type::DataType
     digest::String
 end
@@ -24,6 +24,18 @@ mutable struct _TurnFunction{F,N} <: _TurnInput
     const nominal::NTuple{N,Float64}
 end
 struct _TurnCounter <: _TurnInput end
+struct _DelayedSource{S<:_TurnInput} <: _TurnInput
+    source::S
+    lag::Int
+end
+_base_turn_source(s::_TurnInput) = s
+_base_turn_source(s::_DelayedSource) = s.source
+_source_delay(::_TurnInput) = 0
+_source_delay(s::_DelayedSource) = s.lag
+_turn_count(s::_DelayedSource) = _turn_count(s.source)
+_turn_nominals(s::_DelayedSource) = _turn_nominals(s.source)
+_turn_name(s::_DelayedSource) = "delay($(_turn_name(s.source)), $(s.lag))"
+_turn_key(s::_DelayedSource) = (:delay, _turn_key(s.source), s.lag)
 
 """
     TurnValue(values; name, nominal=0)
@@ -113,7 +125,7 @@ function TurnValue(values::AbstractVecOrMat; name=nothing, nominal=0)
     defaults = nominal isa Tuple ? nominal : ntuple(_ -> nominal, n)
     length(defaults) == n || throw(ArgumentError(
         "turn source $(label) has $(n) columns and $(length(defaults)) nominal values"))
-    base = Float64[_turn_scalar(Float64, v, label) for v in defaults]
+    base = map(v -> _turn_scalar(Float64, v, label), defaults)
     return TurnSource(_TurnTable(label, reshape(data, :, n), base, eltype(values), _turn_digest(data)))
 end
 function TurnValue(f::Function; name=nothing, nominal=nothing)
@@ -148,6 +160,26 @@ function Base.getindex(v::TurnSource, i::Integer)
     !(i isa Bool) && 1 <= i <= _turn_count(s) && (v.column == 0 || _turn_count(s) == 1) ||
         throw(ArgumentError("invalid column $(i) of turn source $(_turn_name(s))"))
     return TurnSource(s, Int(i))
+end
+
+"""
+    delay(v, k)
+
+Read a source `v` (or one of its outputs) `k` turns earlier. The lag
+is a nonnegative integer. Before absolute turn `k` the value is the
+source's nominal. Table bounds apply to the shifted turn. Reusing the
+same lag on the same source shares its evaluation.
+"""
+function delay(v::TurnSource, k)
+    lag = _turn_index(k, "delay")
+    lag == 0 && return v
+    prior = _source_delay(v.source)
+    lag <= typemax(Int) - prior || throw(ArgumentError("delay exceeds the turn index range"))
+    return TurnSource(_DelayedSource(_base_turn_source(v.source), lag + prior), v.column)
+end
+function _knob_expr_string(v::TurnSource{<:_DelayedSource}, ::Int=0)
+    s = v.source
+    return "delay($(TurnSource(s.source, v.column)), $(s.lag))"
 end
 
 # Structural equality for snapshots. The plan shares by identity, never by
@@ -231,15 +263,41 @@ mutable struct _TurnRow{W}
     const tape::Vector{_TurnOp}
     const values::Vector{W}
     const nominal::Vector{W}
-    const readers::Base.IdSet{Any}
+    const readers::IdDict{Any,Int}
+    # Keep the declaration for identity and receipts. Fill from the
+    # unwrapped input or its resolved spectral table at the shifted turn.
+    const shared::Dict{Int,Tuple{Vector{W},Int}}
+    const inputs::Vector{_TurnInput}
+    const delays::Vector{Int}
+    const tables::Vector{Union{Nothing,_TurnTable}}
+    const seed::UInt64
+    const method::UInt8
+    live_seed::UInt64
+    live_method::UInt8
+    const nominal_only::Bool
     const evaluate_nominal::Bool
     # Pass the row across the function-source dispatch barrier. Passing
     # either index as an Int there boxes it beyond the small-integer cache.
     turn::Int
     offset::Int
 end
-_TurnRow(::Type{W}=Float64; evaluate_nominal=true) where {W} =
-    _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], Base.IdSet{Any}(), evaluate_nominal, 0, 0)
+function _turn_seed(who, seed)
+    seed isa Integer && !(seed isa Bool) && 0 <= seed <= typemax(UInt64) ||
+        throw(ArgumentError("$who: seed must be a nonnegative UInt64 integer, got $(repr(seed))"))
+    return UInt64(seed)
+end
+function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false,
+                  seed=global_rng_seed(), method=global_rng_method_code()) where {W}
+    key = _turn_seed("turn_value", seed)
+    method isa Union{UInt8,Symbol,AbstractString} ||
+        throw(ArgumentError("turn_value: unknown RNG method $(repr(method))"))
+    code = rng_method_code(method)
+    rng_method_symbol(code) # reject unknown raw codes even when the row draws no numbers
+    return _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], IdDict{Any,Int}(),
+                    Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Union{Nothing,_TurnTable}[], key, code,
+                    key, code, nominal_only, evaluate_nominal, 0, 0)
+end
+_prepare_turn_source(row, s::_TurnInput) = nothing
 struct _TurnSlot{W}
     values::Vector{W}
     index::Int
@@ -262,8 +320,13 @@ function _lower_turn!(row, node::TurnSource)
     _require_turn_column(node)
     i = findfirst(t -> t === s, row.sources)
     if i === nothing
-        _check_turn_data(s)
+        input = _base_turn_source(s)
+        _check_turn_data(input)
+        table = _prepare_turn_source(row, input)
         push!(row.sources, s)
+        push!(row.inputs, table === nothing ? input : table)
+        push!(row.tables, table)
+        push!(row.delays, _source_delay(s))
         push!(row.offsets, length(row.values) + 1)
         for x in _turn_nominals(s)
             _register_turn!(row, x)
@@ -301,14 +364,15 @@ _turn_field!(row::_TurnRow, x) = x
 function _turn_field!(row::_TurnRow, x::AbstractKnobExpression)
     lock(_KNOB_LOCK) do
         _has_turn_value(x) || return knob_value(x)
-        push!(row.readers, x)
-        return _TurnSlot(row.values, _lower_turn!(row, x))
+        index = _lower_turn!(row, x)
+        row.readers[x] = index
+        return _TurnSlot(row.values, index)
     end
 end
 
 _turn_nominal(x) = x
 _turn_nominal(x::Union{Tuple,NamedTuple,AbstractArray}) = map(_turn_nominal, x)
-_turn_nominal(x::AbstractKnobExpression) = _turn_read(_turn_field!(_TurnRow(), x))
+_turn_nominal(x::AbstractKnobExpression) = _turn_read(_turn_field!(_TurnRow(; nominal_only=true), x))
 function _reset_turn_row!(row::_TurnRow)
     copyto!(row.values, row.nominal)
     return nothing
@@ -316,11 +380,15 @@ end
 function _check_turn_window(row::_TurnRow, first_turn::Int64, nturns::Int)
     _turn_index(first_turn, "first_turn")
     _turn_index(nturns, "nturns")
-    for s in row.sources
+    nturns > 0 && first_turn > typemax(Int) - (nturns - 1) &&
+        throw(ArgumentError("turn window exceeds the turn index range"))
+    for i in eachindex(row.inputs)
+        s = row.inputs[i]
         # A cached plan can outlive an illicit mutation of a backing array.
         _check_turn_data(s)
-        if s isa _TurnTable && nturns > 0 && first_turn > size(s.values, 1) - nturns
-            throw(ArgumentError("turn source $(s.name) covers turns 0 through $(size(s.values,1)-1), " *
+        if s isa _TurnTable && nturns > 0 && first_turn - row.delays[i] > size(s.values, 1) - nturns
+            throw(ArgumentError("turn source $(_turn_name(row.sources[i])) covers $(size(s.values,1)) rows " *
+                                "starting at turn $(row.delays[i]), " *
                                 "insufficient for $(nturns) turns from $(first_turn)"))
         end
     end
@@ -343,11 +411,18 @@ function _fill_turn_source!(row::_TurnRow{W}, s::_TurnFunction{F,N}) where {W,F,
     return nothing
 end
 function _fill_turn_row!(row::_TurnRow{W}, turn::Integer) where {W}
-    n = _turn_index(turn, "turn")
-    row.turn = n
-    for i in eachindex(row.sources)
-        s, k = row.sources[i], row.offsets[i]
-        if s isa _TurnProgram
+    absolute = _turn_index(turn, "turn")
+    for i in eachindex(row.inputs)
+        s, k = row.inputs[i], row.offsets[i]
+        if !isempty(row.shared) && haskey(row.shared, i)
+            values, index = row.shared[i]
+            copyto!(row.values, k, values, index, _turn_count(s))
+            continue
+        end
+        n = absolute - row.delays[i]
+        if n < 0
+            copyto!(row.values, k, row.nominal, k, _turn_count(s))
+        elseif s isa _TurnProgram
             row.values[k] = _program_at(s, n)
         elseif s isa _TurnCounter
             row.values[k] = n
@@ -357,10 +432,12 @@ function _fill_turn_row!(row::_TurnRow{W}, turn::Integer) where {W}
                 row.values[k+j-1] = s.values[n+1,j]
             end
         else
+            row.turn = n
             row.offset = k
             _fill_turn_source!(row, s)
         end
     end
+    row.turn = absolute
     for op in row.tape
         row.values[op.dest] = _turn_apply(op, row.values)
     end
@@ -368,22 +445,24 @@ function _fill_turn_row!(row::_TurnRow{W}, turn::Integer) where {W}
 end
 
 """
-    turn_value(expression, turn)
-    turn_value(path, turn)
+    turn_value(expression, turn; seed=global_rng_seed(), method=global_rng_method())
+    turn_value(path, turn; seed=global_rng_seed(), method=global_rng_method())
 
 Evaluate at a nonnegative absolute turn, where turn zero reads the first
 row of a table. Accepts a source, deferred expression, numeric value or
-knob path. A whole multi-output source yields a tuple. All current sources
-are deterministic, independent of the global random seed.
+knob path. A whole multi-output source yields a tuple. The optional seed and
+method (:philox or :splitmix) select the live Gaussian draws without changing
+global settings. Spectral synthesis always uses Philox and the supplied seed.
+Tables, functions and deterministic programs ignore both settings.
 """
-function turn_value(x, turn::Integer)
+function turn_value(x, turn::Integer; seed=global_rng_seed(), method=global_rng_method_code())
     n = _turn_index(turn, "turn")
     node = x isa Union{Symbol,AbstractString} ? KnobRef(_knob_path(x)) : x
     node isa Union{Real,AbstractKnobExpression} || throw(ArgumentError(
         "turn_value expects a knob path, number, turn value or expression"))
     # Direct evaluation needs no nominal element. In particular an expression
     # like sqrt(TURN - 1) can be read at turn 2 despite its invalid nominal.
-    row = _TurnRow(; evaluate_nominal=false)
+    row = _TurnRow(; evaluate_nominal=false, seed, method)
     if node isa TurnSource && node.column == 0
         slots = ntuple(i -> _turn_field!(row, node[i]), _turn_count(node.source))
         _fill_turn_row!(row, n)

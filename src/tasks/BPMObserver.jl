@@ -52,7 +52,7 @@ Fields, and which reference code each comes from:
 | `x_gain`, `y_gain` | relative calibration error (MAD-X `MSCALX`, AT `Scale - 1`) |
 | `x_readout`, `y_readout` | additive electrical bias (MAD-X `MREX`, AT `Offset`) |
 | `x_noise`, `y_noise` | per-reading resolution, one standard deviation (AT `Reading`) |
-| `rng_id` | the noise stream, a `UInt64` counter-RNG stream id; `0` (the default) assigns a fresh one at construction, as every stochastic consumer does, and an explicit id is claimed in the process registry, which warns when an auto-assigned consumer or another consumer class already holds it |
+| `rng_id` | the noise stream, a `UInt64` counter-RNG stream id; `0` (the default) assigns a fresh one at construction, as beam initialization does, and an explicit id is claimed in the process registry, which warns when an auto-assigned consumer or another consumer class already holds it |
 
 **Why both an offset and a readout bias**, when for a pure translation either
 could absorb the other: they compose differently. The offset sits inside the
@@ -225,11 +225,12 @@ function bpm_reading(bpm::BPMObserver, xbar::Real, ybar::Real, ctx::TrackingCont
     occurrence = nothing
     if bpm.x_noise != 0 || bpm.y_noise != 0
         occ = _bpm_noise_occurrence!(bpm, ctx.turn)
+        _check_bpm_draw(_SPECTRAL_DRAWS[],bpm,ctx,occ)
         # The occurrence rides in the particle slot: a BPM reads the beam, not
         # a particle, so the slot is free -- and occurrence 0 reproduces the
         # stream from before readings were counted. Components 1-2 here; the
         # turn-modulation rules, also on particle slot 0, draw from the band at
-        # `_RULE_COMPONENT_BASE` (src/elements/turn_modulated.jl, key layout).
+        # `_RULE_COMPONENT_BASE` (src/knobs/turn_noise.jl, key layout).
         n1 = octopus_normal(ctx.seed, ctx.rng_method, ctx.turn, bpm.rng_id, occ, 1, Float64)
         n2 = octopus_normal(ctx.seed, ctx.rng_method, ctx.turn, bpm.rng_id, occ, 2, Float64)
         rx += bpm.x_noise * n1

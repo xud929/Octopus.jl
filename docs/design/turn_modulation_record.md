@@ -1,5 +1,10 @@
 # Recording the realised turn modulation in the run artifact
 
+> This note describes the original implementation. Stage 2 of
+> [turn values](turn_values.md#9-staging) supersedes the cavity keywords,
+> slot-based identity and offset record. Use the
+> [current API and migration table](../public_api.md#turn-modulation).
+
 > **Status: designed 2026-10-15 in owner discussion, its four open questions
 > decided by the owner the same day (section 8); stage 0 of section 7 (the
 > relative strength semantics) landed as f7cfe6a, re-validated and gated,

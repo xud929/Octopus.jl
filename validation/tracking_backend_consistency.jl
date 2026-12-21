@@ -50,7 +50,7 @@ The multi-turn line carries each cavity kind twice: bare, and with
 turn-by-turn modulation rules (a white rule and a turn table), so the
 `TurnModulated` wrap, its device conversion and the per-turn host update are on
 the path of both arms; a wrap tripwire after the coverage tripwire fails the run
-if a kind that admits a rule compiles to no wrapper (2026-10-16 neighbour audit,
+if a dynamic input compiles to no wrapper (2026-10-16 neighbour audit,
 S2-1).
 
 THE ROUNDING RULE (the rounding simplification batch, 2026-12-12;
@@ -224,23 +224,14 @@ let covered = Set(Octopus.kind(spec) for spec in (line..., single_pass_line..., 
         "missing from these lines: " * join(uncovered, ", "))
 end
 
-# Rule↔wrap tripwire (2026-10-16 neighbour audit, S2-1): every kind whose
-# parameters admit a turn-modulation rule (a `phase_noise` parameter, derived
-# from the schemas, never listed) must reach the line through a `TurnModulated`
-# wrap at least once, or the wrap, its device conversion and the per-turn
-# update are covered by name only -- the gap this script had until the
-# modulated cases above joined it.
-let wrapped = Set(Octopus.kind(spec) for spec in line
-                  if compile_runtime(spec) isa Octopus.TurnModulated),
-    modulatable = Symbol[meta.kind for T in Octopus.registered_element_specs()
-                         for meta in (Octopus._element_meta_or_nothing(T),)
-                         if meta !== nothing && haskey(Octopus.parameter_schema(T), :phase_noise)]
-    isempty(modulatable) && error("no element kind declares a phase_noise parameter; the wrap tripwire has nothing to check")
-    unwrapped = sort!(setdiff(modulatable, wrapped))
-    isempty(unwrapped) || error(
-        "the backend-consistency line carries no modulated instance of " *
-        join(unwrapped, ", ") * ": the TurnModulated wrap, its device conversion and the " *
-        "per-turn update_line would be covered by name only")
+# Every dynamic input in this mixed line must actually reach a wrapped map.
+# The registry-wide field sweep in the suite covers the other element kinds.
+let dynamic = filter(Octopus._has_turn_value, line)
+    isempty(dynamic) && error("the composed line exercises no turn-dependent input")
+    for spec in dynamic
+        compile_runtime(spec) isa Octopus.TurnModulated ||
+            error("$(Octopus.kind(spec)) lost its turn-dependent map before the backend comparison")
+    end
 end
 
 cpu_cpu = ElementTrackingBackendConsistencyContract(;
