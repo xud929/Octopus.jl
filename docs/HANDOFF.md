@@ -1,6 +1,6 @@
 # Turn values, stage 6
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 Under the [standing instruction](history/turn_value_decisions_2026_12_20.md)
 the owner's “Start the handoff” starts this stage. Verify section 1,
@@ -141,3 +141,18 @@ Preserve the distinction between a prepared row, a tracked prefix
 and a committed task position.
 
 ## 8. Approval
+
+On 2026-12-22 the owner said “Start the hand off.” Under the
+[standing instruction](history/turn_value_decisions_2026_12_20.md)
+this approves stage 6 as written, including independent review,
+isolated worktrees, local CPU, MPI and GPU work, evidence, commits
+and a push to main once the four-thread CUDA-active full gate passes
+on the final batch. Keep the current survey restrictions.
+
+Clean main, origin/main and live main agreed at 0c1ce2a0. The existing
+SSH agent supplied the live check. The clean paper-cpc worktree was
+at 800d7465. No suite, launcher or GPU compute job was running.
+The stage 5 tree and gate log matched the carrying commit. All 1,220
+archive entries verified. [CPU run 542](https://github.com/xud929/Octopus.jl/actions/runs/50990167433)
+passed six shards and the join. The checkout reproduced the digest
+and count of 1,007 units and the join reported minutes for all 30 files.
