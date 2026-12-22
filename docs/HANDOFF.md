@@ -1,6 +1,6 @@
 # Turn values, stage 8
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 The [standing instruction](history/turn_value_decisions_2026_12_20.md)
 makes the owner's “Start the handoff” approval to begin this stage.
@@ -135,3 +135,16 @@ empty. The first rank to refuse cannot leave its peers entering
 a collective.
 
 ## 8. Approval
+
+On 2026-12-22 the owner said “Start the hand off.” The standing
+instruction approves section 3 and the workflow in section 6 without
+changes. The survey and restart questions stay open. The next plan
+step requires the owner's direction.
+
+Both worktrees were clean. HEAD, origin/main and the live main ref
+matched b0d11cf0375604dfdf10978a60cd5f1c5069f7d9. The paper-cpc
+worktree was at 800d7465. No suite, MPI job or GPU client was running.
+The local stage 7 gate receipt, tree, log digest and accounting agreed
+with the carrying commit. All 1,220 archive entries verified.
+[CPU run 544](https://github.com/xud929/Octopus.jl/actions/runs/51157600737)
+still had six shards in progress. Check the join after it finishes.
