@@ -2608,3 +2608,25 @@ end
         close(art.image)
     end
 end
+
+@testset "A programmed boundary checks the ratio in coordinate precision before tracking" begin
+    for values in ([2.5e9,1e60], [1e60,2.5e9])
+        e = Octopus._knob_define!(gensym(:momentum),TurnProgram(values))
+        ref = ReferenceParticle(:proton;p0c=e)
+        for device in (false,true)
+            if device && !CUDA_TESTS_ACTIVE
+                @test_skip "CUDA unavailable for the external boundary ratio"
+                continue
+            end
+            policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=1)
+            # Use bare coordinates so an overflowing construction reference
+            # cannot mask the unrepresentable boundary step.
+            coords = ntuple(i -> Float32[i*1e-5],6)
+            rep = Phase6DRep(map(a -> device ? Octopus.CUDA.CuArray(a) : copy(a),coords)...)
+            task = TrackingTask((DriftSpec{Float32}(L=1.),);reference_program=ref,policy)
+            @test_throws "momentum ratio" execute!(task,rep)
+            @test task.next_turn[] == 0
+            @test map(Array,coordinate_arrays(rep)) == coords
+        end
+    end
+end

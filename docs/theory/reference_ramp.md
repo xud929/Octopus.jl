@@ -1,5 +1,10 @@
 # The Reference Ramp: a Quasi-Static Energy Program for a Ring
 
+> **Stage 6.** The [MPI tracking task](../design/multi_process_policy.md#reference-programs-in-a-tracking-task)
+> admits both profiles. Section 6 describes the old action.
+> An external step requires a finite positive momentum ratio after
+> conversion to the coordinate type.
+>
 > **Stage 5.** For a ring containing an accelerating cavity the
 > [local map and closure rule](programmed_ring.md) replace the external
 > step. The boundary model below applies in its absence.

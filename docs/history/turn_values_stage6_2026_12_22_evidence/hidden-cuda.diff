@@ -1,0 +1,11 @@
+--- /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev-hidden/test/suite/reference_preparation.jl	2026-12-22 08:06:41.594920235 -0500
++++ test/suite/reference_preparation.jl	2026-12-22 08:15:24.778174018 -0500
+@@ -2622,7 +2622,7 @@
+             # Use bare coordinates so an overflowing construction reference
+             # cannot mask the unrepresentable boundary step.
+             coords = ntuple(i -> Float32[i*1e-5],6)
+-            rep = Phase6DRep(map(a -> device ? CUDA.CuArray(a) : copy(a),coords)...)
++            rep = Phase6DRep(map(a -> device ? Octopus.CUDA.CuArray(a) : copy(a),coords)...)
+             task = TrackingTask((DriftSpec{Float32}(L=1.),);reference_program=ref,policy)
+             @test_throws "momentum ratio" execute!(task,rep)
+             @test task.next_turn[] == 0

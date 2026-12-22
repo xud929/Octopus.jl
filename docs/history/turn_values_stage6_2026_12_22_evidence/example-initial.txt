@@ -1,0 +1,5 @@
+ERROR: LoadError: ERROR: LoadError: UndefVarError: `beam` not defined in `Main`UndefVarError: `beam` not defined in `Main`
+The binding may be too new: running in world age 38927, while current world is 38935.
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv6/mpi_cost.jl:70

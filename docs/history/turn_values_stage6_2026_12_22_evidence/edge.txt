@@ -1,0 +1,28 @@
+edge01
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 59.77540302276611, stopped = 0, holders = Int64[], message = "")
+rank=0 weak accepted, next=1 px=-0.0 pz=-1.0
+rank=0 near accepted, next=1 px=-2.26540991588121e-11 pz=NaN
+p0c=100.0
+rank=0 file refused, next=0 ArgumentError: /cfs/ad/dxu/Library/Julia/Octopus/result/tv6/edge01/2:chunk_aligned/tear.h5: /beam_references has no column current_value (it holds beam, completed, construction_charge, construction_key, construction_mc2,
+rank=1 weak accepted, next=1 px=0.0 pz=-1.0
+rank=1 near accepted, next=1 px=8.989247686131782e-11 pz=-0.00014140561117630295
+p0c=100.06787857382433
+rank=1 file accepted, next=1 px=3.8664602705886766e-5 pz=-0.03745254052917688
+edge02
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 59.15493893623352, stopped = 0, holders = Int64[], message = "")
+rank=0 weak refused, next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. ArgumentError: reference_program momentum ratio 2.5e-51 cannot be represented as a finite positive number in Float32
+rank=0 near refused, next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+p0c=100.0
+rank=0 file refused, next=0 ArgumentError: /cfs/ad/dxu/Library/Julia/Octopus/result/tv6/edge02/2:chunk_aligned/tear.h5: /beam_references has no column current_value (it holds beam, completed, construction_charge, construction_key, construction_mc2,
+rank=1 weak refused, next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. ArgumentError: reference_program momentum ratio 2.5e-51 cannot be represented as a finite positive number in Float32
+rank=1 near refused, next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+p0c=100.06787857382433
+rank=1 file refused, next=0 ArgumentError: /cfs/ad/dxu/Library/Julia/Octopus/result/tv6/edge02/2:chunk_aligned/tear.h5: /beam_references has no column current_value (it holds beam, completed, construction_charge, construction_key, construction_mc2,

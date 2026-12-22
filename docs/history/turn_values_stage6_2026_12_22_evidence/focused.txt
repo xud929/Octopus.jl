@@ -1,0 +1,20 @@
+┌ Warning: PMI_SIZE=2: this process is one of 2 launched ranks, but the execution policy in force is a single-process one, so every rank runs the WHOLE job and every rank writes the same output paths. That is correct for farming independent jobs and wrong for one divided job; MultiProcessExecutionPolicy(ranks=2) asks for the divided one.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/beam/Beam.jl:574
+┌ Warning: PMI_SIZE=2: this process is one of 2 launched ranks, but the execution policy in force is a single-process one, so every rank runs the WHOLE job and every rank writes the same output paths. That is correct for farming independent jobs and wrong for one divided job; MultiProcessExecutionPolicy(ranks=2) asks for the divided one.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/beam/Beam.jl:574
+┌ Warning: /turn_values/1 holds 2 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/1 holds 8 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/1 holds 8 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/tasks/RunArtifact.jl:5158
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 130.38080883026123, stopped = 0, holders = Int64[], message = "")
+arg = "1:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 100.64982008934021, stopped = 0, holders = Int64[], message = "")
+MPI-PROGRAM rank=0 nranks=1 refusals=0 OK
+MPI-PROGRAM rank=0 nranks=2 refusals=19 OK
+MPI-PROGRAM rank=1 nranks=2 refusals=19 OK

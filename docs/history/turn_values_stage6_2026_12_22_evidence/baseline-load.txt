@@ -1,0 +1,15 @@
+Tue Dec 22 07:46:26 EST 2026
+1.55 1.08 0.89 2/4255 3956259
+PSR     ELAPSED STAT
+pid, process_name
+Tue Dec 22 08:02:57 EST 2026
+6.11 4.91 3.59 7/4401 3966441
+PSR     ELAPSED STAT
+ 49       00:55 Sl
+ 58       00:48 Rsl
+ 50       00:48 Rsl
+ 42       00:36 Sl
+ 46       00:30 Rsl
+ 44       00:30 Rsl
+ 83       00:14 Rl
+pid, process_name

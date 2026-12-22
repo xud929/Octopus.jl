@@ -438,6 +438,8 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     @printf("MPI-TUNES rank=%d nranks=%d cases=%d schema_checks=%d one_rank_failure=true empty_shards=true OK\n", rank, nranks, checked, schema_checks)
 end
 
+include(joinpath(@__DIR__, "mpi_program_check.jl"))
+
 # --- coherent turn values on sharded beams ---------------------------------
 let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     policy(k) = mp_policy(threads=1, ranks=nranks, turn_value_buffer=k)

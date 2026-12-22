@@ -1,0 +1,20 @@
+station cpu Float32 host % 0.046958770206788715 complete call % -1.1323766376015398
+station cpu Float64 host % 0.02450523038214716 complete call % -3.20549319606529
+station cuda Float32 host % 0.3070622304793042 complete call % -4.494370886478305
+station cuda Float64 host % 0.018441500211671794 complete call % -0.49622570146641287
+rank 0 Float32 boundary K 0 turn us 636.573 1208.975 1908.005 minimum window bytes 305984
+rank 0 Float32 boundary K 7 turn us 256.462 987.156 2107.362 minimum window bytes 290880
+rank 0 Float32 per_cavity K 0 turn us 658.312 1312.931 1902.977 minimum window bytes 511552
+rank 0 Float32 per_cavity K 7 turn us 545.62 1102.751 1768.811 minimum window bytes 496448
+rank 0 Float64 boundary K 0 turn us 287.753 833.7 1402.543 minimum window bytes 342016
+rank 0 Float64 boundary K 7 turn us 513.691 985.044 1510.827 minimum window bytes 326912
+rank 0 Float64 per_cavity K 0 turn us 1177.552 1530.181 2430.428 minimum window bytes 650880
+rank 0 Float64 per_cavity K 7 turn us 644.702 1363.492 1734.509 minimum window bytes 635776
+rank 1 Float32 boundary K 0 turn us 636.828 1209.139 1907.664 minimum window bytes 306016
+rank 1 Float32 boundary K 7 turn us 256.489 987.389 2107.611 minimum window bytes 290912
+rank 1 Float32 per_cavity K 0 turn us 658.288 1312.894 2054.957 minimum window bytes 511584
+rank 1 Float32 per_cavity K 7 turn us 545.588 1102.754 1768.885 minimum window bytes 496480
+rank 1 Float64 boundary K 0 turn us 287.582 833.506 1403.134 minimum window bytes 342048
+rank 1 Float64 boundary K 7 turn us 513.644 985.147 1510.978 minimum window bytes 326944
+rank 1 Float64 per_cavity K 0 turn us 1177.36 1530.157 2430.465 minimum window bytes 650912
+rank 1 Float64 per_cavity K 7 turn us 644.741 1363.598 1734.5 minimum window bytes 635808

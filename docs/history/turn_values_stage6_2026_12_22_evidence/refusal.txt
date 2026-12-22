@@ -1,0 +1,15 @@
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = false, timed_out = false, killed = false, ended = true, seconds = 35.881747007369995, stopped = 0, holders = Int64[], message = "")
+LoadError: ArgumentError: this TrackingTask carries reference_program, which a run divided across the 2 ranks in force refuses by design: each is user code handed one rank's shard, and an action would report its answer as the whole beam's while a schedule predicate gates a collective the ranks must all issue. Run one rank, use CPUThreadsExecutionPolicy, or drop them.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus-tv6/test/mpi_program_check.jl:3
+LoadError: ArgumentError: this TrackingTask carries reference_program, which a run divided across the 2 ranks in force refuses by design: each is user code handed one rank's shard, and an action would report its answer as the whole beam's while a schedule predicate gates a collective the ranks must all issue. Run one rank, use CPUThreadsExecutionPolicy, or drop them.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus-tv6/test/mpi_program_check.jl:3
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "1:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 82.50217485427856, stopped = 0, holders = Int64[], message = "")
+MPI-PROGRAM rank=0 nranks=1 OK

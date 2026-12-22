@@ -1,0 +1,14 @@
+1:chunk_aligned six coordinates, source outputs, fields and window references match 8 series
+2:balanced six coordinates, source outputs, fields and window references match 8 series
+2:chunk_aligned six coordinates, source outputs, fields and window references match 8 series
+3:balanced six coordinates, source outputs, fields and window references match 8 series
+4:chunk_aligned six coordinates, source outputs, fields and window references match 8 series
+MPI-PROGRAM-BEAM-Float32-boundary f8204e388d0f2124826e6f279f075e7ed9e13aa4dc3c556a81ed05f86425ff13
+MPI-PROGRAM-BEAM-Float32-per_cavity 27f76b2b0ec6406cd1ae4e29b624c3592dbb45241ad7adc9a2fecd82e2d207c4
+MPI-PROGRAM-BEAM-Float64-boundary 3f6ee2ac4cd64e1ecb3f3c719c597d54d6edc5e82709befc7987ec93ad946d9f
+MPI-PROGRAM-BEAM-Float64-per_cavity 9af2b18439025c4628c99ba88c429789eabfed46add8efa9e7f3113ced52e1a4
+MPI-PROGRAM-ROWS-Float32-boundary d1f885db716a94234552dd744568af9acc94f62e81ca86548270271149d43491
+MPI-PROGRAM-ROWS-Float32-per_cavity f3767cdec9a00b38d095d58addaec5d77c92e0caa4e4f63db34908e13bad70ee
+MPI-PROGRAM-ROWS-Float64-boundary d1f885db716a94234552dd744568af9acc94f62e81ca86548270271149d43491
+MPI-PROGRAM-ROWS-Float64-per_cavity f3767cdec9a00b38d095d58addaec5d77c92e0caa4e4f63db34908e13bad70ee
+MPI-CHECK FAIL the chunk_aligned shard rule refused 3 rank(s): ArgumentError: 3 ranks cannot divide the 64 fixed reduction chunks evenly, so no shard of the beam is chunk-aligned and a cross-rank fold could not reproduce the single-process sum bit for bit. Use a rank count that divides 64: 1, 2, 4, 8, 16, 32, 64; or construct the policy with `shard = :balanced` to accept any rank count at the cost of cross-rank bit identity (results repeatable at a fixed rank count, within the CPU/CUDA parity tolerance of a single process).

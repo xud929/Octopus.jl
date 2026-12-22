@@ -5015,3 +5015,23 @@ a product that also enters the longitudinal conversion. Comparing
 the momentum variable directly with the negative reciprocal of the
 reference speed restored every key. Measure both the refusal and the
 unchanged non-triggering cases on the device.
+
+## A filled row can end before its last physical input
+
+In [stage 6](history/audit_turn_values_stage6_2026_12_22.md) turn 8
+read entrance 9 to rescale momenta. A nine-row buffer ended at turn 8.
+Check the next entrance with the turn that uses it. At a station,
+changing the sign of the static phase preserved the design gain but
+changed the kick for a delayed particle. Near rest two equal rounded
+energies even hid different reference momenta. Check the local
+momenta and the actual maps alongside the input rows. Keep the
+comparison in the validation vote so a failed turn moves no shard.
+
+## The writer's last operation precedes every rank's commit
+
+The [same review](history/audit_turn_values_stage6_2026_12_22.md)
+removed a reference column before the final write. The writer refused
+while the other rank advanced one turn. Sharing the prepare outcome
+had covered only the start of the window. Agree before any gather that
+a local check could skip, then share the final write outcome before
+committing the task position, generator state and beam reference.

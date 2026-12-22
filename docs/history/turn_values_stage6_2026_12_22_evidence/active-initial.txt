@@ -1,0 +1,14 @@
+=== extracted: A programmed boundary checks the ratio in coordinate precision before tracking (reference_preparation.jl) ===
+A programmed boundary checks the ratio in coordinate precision before tracking: Error During Test at reference_preparation.jl[A programmed boundary checks the ratio in coordinate precision before tracking]:1
+  Got exception outside of a @test
+  UndefVarError: `CUDA` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Hint: CUDA is loaded but not imported in the active module Main.
+  Stacktrace:
+    [1] (::var"#383#384"{Bool})(a::Vector{Float32})
+      @ Main ./reference_preparation.jl[A programmed boundary checks the ratio in coordinate precision before tracking]:14
+    [2] map(f::var"#383#384"{Bool}, t::NTuple{6, Vector{Float32}})
+      @ Base ./tuple.jl:361
+    [3] top-level scope
+      @ reference_preparation.jl[A programmed boundary checks the ratio in coordinate precision before tracking]:2
+    [4] macro expansion

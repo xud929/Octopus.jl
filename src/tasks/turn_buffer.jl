@@ -201,11 +201,25 @@ end
 
 # Equal-length collective on every rank, including a rank with no plan
 # or a locally refused owner. No rank starts recording before this vote.
-function _agree_turn_window!(plans, request, first_turn, turns, width, err)
+function _agree_turn_window!(task, plans, request, first_turn, turns, width, err)
     _mp_nranks() > 1 || return
     lo = Int64[err === nothing, first_turn, turns, request === :auto ? -1 : request, width]
     for p in plans
         push!(lo, p === nothing ? -1 : length(p.row.values))
+    end
+    if task isa TrackingTask
+        # The first fill can precede the file prepare. Every rank must
+        # take the same route, including at zero turns and with no plan.
+        push!(lo,task.artifact !== nothing)
+        ref = task.reference_program
+        if ref === nothing || err !== nothing
+            append!(lo,(0,0,0,0,0))
+        else
+            plan = only(plans)
+            append!(lo,(plan.links isa _ProgrammedRing ? 2 : 1, ref.energy_index,
+                        reinterpret(Int64,ref.charge), reinterpret(Int64,ref.mc2),
+                        reinterpret(Int64,_program_at(plan.program,first_turn))))
+        end
     end
     hi = copy(lo)
     _mp_allmin!(lo)
@@ -239,10 +253,10 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
                                          task.turn_streams.pending)
         end
     catch err
-        _agree_turn_window!(plans,request,first_turn,turns,width,err)
+        _agree_turn_window!(task,plans,request,first_turn,turns,width,err)
         rethrow()
     end
-    _agree_turn_window!(plans,request,first_turn,turns,width,nothing)
+    _agree_turn_window!(task,plans,request,first_turn,turns,width,nothing)
     return draws
 end
 

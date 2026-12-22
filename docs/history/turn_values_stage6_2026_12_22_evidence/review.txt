@@ -1,0 +1,36 @@
+review01
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 45.05672597885132, stopped = 0, holders = Int64[], message = "")
+rank=0 phase accepted next=3
+rank=0 frequency accepted next=3
+rank=0 split refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. Check that every function and generator is deterministic.
+rank=0 recompile accepted next=3
+rank=0 window=(9223372036854775807, 0, 9223372036854775807)
+rank=0 oversized timing ArgumentError
+rank=1 phase accepted next=3
+rank=1 frequency accepted next=3
+rank=1 split refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. Check that every function and generator is deterministic.
+rank=1 recompile accepted next=3
+rank=1 window=(9223372036854775807, 0, 9223372036854775807)
+rank=1 oversized timing ArgumentError
+review02
+VERSION = v"1.12.4"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus-tv6-dev/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 41.10285806655884, stopped = 0, holders = Int64[], message = "")
+rank=0 phase refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=0 frequency refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=0 split refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=0 recompile refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 1. Check the program, functions and generators on every rank.
+rank=0 window=(9223372036854775807, 0, 9223372036854775807)
+rank=0 oversized timing ArgumentError
+rank=1 phase refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=1 frequency refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=1 split refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 0. reference_program boundary or station maps differ
+rank=1 recompile refused next=0 ArgumentError: turn values disagree across ranks or a rank refused turn 1. ArgumentError: change knobs or specs between MPI reference_program windows
+rank=1 window=(9223372036854775807, 0, 9223372036854775807)
+rank=1 oversized timing ArgumentError

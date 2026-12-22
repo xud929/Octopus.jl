@@ -1,0 +1,187 @@
+diff --git a/src/tasks/Tasks.jl b/src/tasks/Tasks.jl
+index b833228a..a7a698a7 100644
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -1618,22 +1618,24 @@ end
+ # Nominal construction also validates frame inputs. A local refusal
+ # must reach every rank before the next shard or row collective. Run
+ # only the local compile inside this guard, never a collective of its own.
+-function _agree_line_compile(f)
++function _agree_line_compile(f, reason="a rank refused line compilation")
+     _mp_nranks() == 1 && return f()
+     result = try
+         f()
+     catch err
+         _mp_global_count(1)
+-        throw(ArgumentError("a rank refused line compilation: $(sprint(showerror,err))"))
++        throw(ArgumentError("$reason: $(sprint(showerror,err))"))
+     end
+-    _mp_global_count(0) == 0 || throw(ArgumentError("a rank refused line compilation"))
++    _mp_global_count(0) == 0 || throw(ArgumentError(reason))
+     return result
+ end
+
+-function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
++# Window conversion, the beam and design checks and nominal compilation
++# can all fail locally. None of them may skip a peer's first collective.
++function _tracking_inputs(task, rep, turns, start_turn, single_pass)
+     nturns, first_turn, next_turn =
+         _task_execution_window(task.next_turn[], turns, start_turn)
+-    if (nturns > 1 || first_turn != 0) && task.has_accelerating_cavity && task.reference_program === nothing
++    if (nturns > 1 || first_turn != 0) && single_pass
+         throw(ArgumentError(
+             "this line contains an accelerating cavity and the requested " *
+             "window (turns = $(nturns), starting at turn $(first_turn)) " *
+@@ -1644,15 +1646,24 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+             "docs/design/survey_and_reference_channel.md."))
+     end
+     _check_program_entrance(task,first_turn)
++    entries = _runtime_entries(task,rep)
++    _reject_unsharded_tracking_features(task,entries)
++    return nturns, first_turn, next_turn, entries
++end
++
++function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
+     distributed = task.policy isa MultiProcessExecutionPolicy
+     early_policy = distributed ? _resolve_execution_policy(task.policy,rep) : nothing
+     communicator = distributed ? _activate_resolved_policy!(early_policy) : nothing
+-    runtime_entries = if distributed
++    single_pass = task.has_accelerating_cavity && task.reference_program === nothing
++    nturns, first_turn, next_turn, runtime_entries = if distributed
+         _with_resolved_policy(communicator) do
+-            _agree_line_compile(() -> _runtime_entries(task,rep))
++            _agree_line_compile("turn values disagree across ranks or a rank refused line compilation or window admission") do
++                _tracking_inputs(task,rep,turns,start_turn,single_pass)
++            end
+         end
+     else
+-        _runtime_entries(task,rep)
++        _tracking_inputs(task,rep,turns,start_turn,single_pass)
+     end
+     runtime_elems = _physics_line(runtime_entries)
+     # Under MPI even an absent plan has to participate in admission.
+@@ -1686,13 +1697,6 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+     captured_entries = _capture_tracking_entries(runtime_entries, captured_elems)
+     result = try
+         _with_resolved_policy(active) do
+-            # The divided-run refusal FIRST, before either receipt: it reads
+-            # only the rank count in force and the task's hooks, so a run
+-            # refused here leaves no receipt claiming it ran (it sat after both
+-            # receipts, inside `_execute_tracking_task!`, before; 2026-10-13
+-            # neighbour audit, U1-5). Every rank reads the same data and throws
+-            # alike, ahead of the shard collective below.
+-            _reject_unsharded_tracking_features(task, _read_tracking_runtime(captured_entries))
+             # Once per call, inside the policy scope: deriving the shard is a
+             # collective, and every fold inside the run reads it from here
+             # instead of paying for its own.
+@@ -2016,7 +2020,6 @@ refused alongside the actions (step 4b) and is in the `blocked` list below.
+ function _reject_unsharded_tracking_features(task, runtime_entries)
+     _mp_nranks() > 1 || return nothing
+     blocked = String[]
+-    task.reference_program === nothing || push!(blocked,"reference_program")
+     isempty(task.actions) ||
+         push!(blocked, "task actions")
+     _has_line_actions(runtime_entries) &&
+diff --git a/src/tasks/turn_buffer.jl b/src/tasks/turn_buffer.jl
+index 836a5024..93974f7b 100644
+--- a/src/tasks/turn_buffer.jl
++++ b/src/tasks/turn_buffer.jl
+@@ -201,12 +201,26 @@ end
+
+ # Equal-length collective on every rank, including a rank with no plan
+ # or a locally refused owner. No rank starts recording before this vote.
+-function _agree_turn_window!(plans, request, first_turn, turns, width, err)
++function _agree_turn_window!(task, plans, request, first_turn, turns, width, err)
+     _mp_nranks() > 1 || return
+     lo = Int64[err === nothing, first_turn, turns, request === :auto ? -1 : request, width]
+     for p in plans
+         push!(lo, p === nothing ? -1 : length(p.row.values))
+     end
++    if task isa TrackingTask
++        # The first fill can precede the file prepare. Every rank must
++        # take the same route, including at zero turns and with no plan.
++        push!(lo,task.artifact !== nothing)
++        ref = task.reference_program
++        if ref === nothing || err !== nothing
++            append!(lo,(0,0,0,0,0))
++        else
++            plan = only(plans)
++            append!(lo,(plan.links isa _ProgrammedRing ? 2 : 1, ref.energy_index,
++                        reinterpret(Int64,ref.charge), reinterpret(Int64,ref.mc2),
++                        reinterpret(Int64,_program_at(plan.program,first_turn))))
++        end
++    end
+     hi = copy(lo)
+     _mp_allmin!(lo)
+     _mp_allmax!(hi)
+@@ -239,10 +253,10 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
+                                          task.turn_streams.pending)
+         end
+     catch err
+-        _agree_turn_window!(plans,request,first_turn,turns,width,err)
++        _agree_turn_window!(task,plans,request,first_turn,turns,width,err)
+         rethrow()
+     end
+-    _agree_turn_window!(plans,request,first_turn,turns,width,nothing)
++    _agree_turn_window!(task,plans,request,first_turn,turns,width,nothing)
+     return draws
+ end
+
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 75deed92..d02c6844 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -296,10 +296,27 @@ function _turn_digest(data, n)
+     bytes = reinterpret(UInt8,view(data,1:n))
+     return first(reinterpret(UInt64,sha256(bytes)))
+ end
+-function _turn_vote(ok, digest, turn)
++function _turn_vote(plan, ok, digest, turn)
+     vote = UInt64[ok,digest,~digest]
++    if plan.program !== nothing
++        # The next entrance is read outside the input row, even at
++        # the end of a partial fill. Compare it on the turn using it.
++        # Equal net gains do not imply equal intermediate momenta.
++        target = ok ? reinterpret(UInt64,_program_at(plan.program,turn+1)) : UInt64(0)
++        local_digest = UInt64(0)
++        if ok && plan.links isa _ProgrammedRing
++            ring = plan.links
++            energies = [r.E0 for r in ring.refs]
++            push!(energies,ring.ct)
++            local_digest = _turn_digest(energies,length(energies))
++        end
++        append!(vote,(target,~target,local_digest,~local_digest))
++    end
+     _mp_allmin!(vote)
+     vote[1] == 1 || _turn_disagreement(turn)
++    if plan.program !== nothing
++        vote[4] == ~vote[5] && vote[6] == ~vote[7] || _turn_disagreement(turn)
++    end
+     return vote[2] == ~vote[3]
+ end
+ _turn_disagreement(turn) = throw(ArgumentError(
+@@ -312,17 +329,21 @@ function _agree_turn!(plan, ok, turn)
+             # Replayed registers are only defined at consumption. Never
+             # hash uninitialised storage or a not-yet-evaluated tape.
+             digest = b.replay ? UInt64(0) : _turn_digest(b.data,b.count*size(b.data,1))
+-            b.agreed = _turn_vote(ok,digest,turn) && !b.replay
++            b.agreed = _turn_vote(plan,ok,digest,turn) && !b.replay
+             # All ranks must take the same fallback, even if only one
+             # rank failed to evaluate an expression in advance.
+             b.agreed && digest != 0 && return nothing
+             b.agreed = false
+         elseif b.agreed
+-            _mp_global_count(!ok) == 0 || _turn_disagreement(turn)
++            if plan.program === nothing
++                _mp_global_count(!ok) == 0 || _turn_disagreement(turn)
++            else
++                _turn_vote(plan,ok,UInt64(0),turn)
++            end
+             return nothing
+         end
+     end
+-    _turn_vote(ok,_turn_digest(values,length(values)),turn) || _turn_disagreement(turn)
++    _turn_vote(plan,ok,_turn_digest(values,length(values)),turn) || _turn_disagreement(turn)
+     return nothing
+ end
+ @inline _refresh_plan!(::Nothing, reference, turn, other=nothing) = nothing

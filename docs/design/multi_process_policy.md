@@ -247,6 +247,48 @@ the rep this rank holds, and Octopus cannot know whether it means to see a
 shard. Line observers are Octopus's own and divide, so the refusal
 distinguishes a line carrying an observer from one carrying an action.
 
+## Reference programs in a tracking task
+
+Each rank runs the same program on its own CPU shard. The inputs are
+the global turn, seed, explicit stream identifiers and replicated
+program and generator state. The regular particle index offset still
+applies to particle draws. No reference update depends on shard size
+or the live count. Use identical beam and task definitions on every
+rank, including schedules and static settings. The votes below cannot
+verify arbitrary Julia code or establish that a function is pure.
+
+1. Activate the communicator before checking the window, entrance
+   reference, saved design or nominal line. Agree on local refusal
+   before resolving shards. Every rank then participates in window
+   admission, even without a program or with zero turns. Compare the
+   window, buffer, plan width, artifact presence, profile, charge, mass,
+   energy key and first program value.
+2. The first populated row of a fill carries its digest in the turn's
+   validation vote. Compare the populated registers only. A difference
+   sends all ranks to individual row comparisons so an earlier valid
+   row can still track. Never ask an iterator for a second copy.
+3. Each vote for a programmed turn also checks the next entrance. For
+   the [external step](../theory/reference_ramp.md#2-the-boundary-map-on-a-live-beam)
+   the host prepares the momentum ratio before tracking. For a
+   [programmed ring](../theory/programmed_ring.md), include the station
+   energies and momenta, design flight length and refreshed accelerating
+   maps. Equal gains can hide opposite phases. The minimum over each
+   unsigned word and its complement gives both extrema. A digest uses
+   the first 64 bits of SHA-256. This check can miss a hash collision.
+4. With output enabled, validate the first turn before opening the file.
+   A rejected later turn can leave an incomplete window with a tracked
+   prefix. Rank zero shares the final write outcome before any task
+   commits its generators and position. A failed window leaves the beam
+   reference at entry. Restore entrance coordinates before retrying.
+
+Actions and predicate schedules retain their existing restrictions.
+Edit knobs and specs between calls. An observer that invalidates a
+prepared line can otherwise change one rank's interpretation of a
+buffered row. The next refresh checks for that invalidation. This
+protocol assumes live ranks and working MPI and storage. It does not
+recover from a lost process, arbitrary callback failures or a failed
+filesystem.
+
 ## Step 4a: the soft-Gaussian collide
 
 Strong-strong is a different shape: both beams are sliced, every slice pair

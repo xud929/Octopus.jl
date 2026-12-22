@@ -1485,7 +1485,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
     @test any(l -> startswith(l, "mp_policy(; kw...) = MultiProcessExecutionPolicy(; shard=_CHECK_SHARD"),
               child_source)
     @test count(l -> occursin("_mp_shard_range(", l), child_source) >= 4
-    for file in ("mpi_seam_check.jl", "mpi_seam_check_fixture.jl",
+    for file in ("mpi_seam_check.jl", "mpi_seam_check_fixture.jl", "mpi_program_check.jl",
                  "particle_tunes_probe.jl", "phase_space_reset_probe.jl")
         source = readlines(joinpath(root, "test", file))
         file == "mpi_seam_check.jl" ||
@@ -1611,6 +1611,8 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 end
             end
             for (output, ranks) in ((out1, 1), (out2, 2), (out4, 4), (out2b, 2), (out3b, 3))
+                @test sort(filter(startswith("MPI-PROGRAM "),split(output,'\n'))) ==
+                    ["MPI-PROGRAM rank=$r nranks=$ranks refusals=$(ranks > 1 ? 19 : 0) OK" for r in 0:ranks-1]
                 tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
                 @test length(tv_receipts) == ranks
                 for rank in 0:(ranks-1)
@@ -1688,6 +1690,22 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                     @test sort(collect(keys(shards(out, tag)))) == collect(0:ranks-1)
                     @test joined(out, tag) == expected
                     @test turn_rows(out) == rows
+                end
+            end
+
+            # The named function, noise and generator drive a corrector
+            # between stations, or upstream of an external boundary step.
+            for T in (Float32,Float64), profile in (:boundary,:per_cavity)
+                tag = "MPI-PROGRAM-BEAM-$T-$profile"
+                prefix = "MPI-PROGRAM-ROWS-$T-$profile "
+                expected = joined(out1,tag)
+                records = filter(startswith(prefix),split(out1,'\n'))
+                @test length(split(expected,'|')) == 6 && length(records) == 1
+                @test all(c -> length(split(c)) == 129,split(expected,'|'))
+                for (out,ranks) in ((out2,2),(out4,4),(out2b,2),(out3b,3))
+                    @test sort(collect(keys(shards(out,tag)))) == collect(0:ranks-1)
+                    @test joined(out,tag) == expected
+                    @test filter(startswith(prefix),split(out,'\n')) == records
                 end
             end
 

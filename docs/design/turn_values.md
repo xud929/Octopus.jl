@@ -16,7 +16,8 @@
 > [public API](../public_api.md#turn-values-and-reference-programs).
 > Stage 5 implements the [local reference profile](../theory/programmed_ring.md)
 > in D7. The boundary step in section 4.3 applies only without an accelerating
-> station. Stages 6 through 8 remain planned.
+> station. [Stage 6](multi_process_policy.md#reference-programs-in-a-tracking-task)
+> extends both profiles to divided tracking tasks. Stages 7 and 8 remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),
@@ -419,7 +420,10 @@ recompiling the line at the next `execute!`). A line with a reference program
 (D7) keeps the per-turn knob epoch check today's ramp loop runs, so a static
 knob moved by a user hook inside the window recompiles within it, as the
 prepared route does today (the R6-1 pin); a line without one sees such a move
-at the next `execute!`. No behaviour the suite pins moves.
+at the next `execute!`. On several MPI ranks actions are refused and
+observers must be read-only. Change knobs and specs between divided
+windows. A local epoch change detected at refresh refuses the turn on
+all ranks.
 
 Each turn value has a **nominal value** (a table's `nominal` keyword, default
 `0`; a program's first value; a noise source's `0`; a function's or a
@@ -826,15 +830,13 @@ claims zero bytes); the fast loop's docstring is corrected. Under MPI every
 rank builds the same plan and fills the same rows (explicit ids, pure
 functions, generators keyed on the counter RNG); a function or generator
 that is not deterministic would break this silently, so under several ranks
-the plan compares a digest of each fill across ranks (one small collective
-per fill) and refuses a mismatch by name; rank 0 writes. The reference
-program, no longer a line action, is outside
-`_reject_unsharded_tracking_features`, once a two-rank against one-rank
-parity test pins it (decision 12). In a strong-strong task each beam's
-reference follows its own program, and the solvers' kick scales (`kbb1`,
-`kbb2`), which are task data rather than line elements, are refreshed the way
-D5 refreshes a strong beam: the plan holds a handle to the solver's scale
-fields and writes them per turn with the formula the task applies at compile.
+the plan compares a digest per fill and local validation on each turn.
+The first differing turn stops all ranks. Rank zero writes. A divided
+tracking task also checks the reference at the next entrance and any
+local accelerating stations on that turn (decision 12, T5). Stage 7
+will give each beam in a strong-strong task its own program. The
+plan will hold handles to the solver's kick scales (`kbb1`, `kbb2`)
+and update them per turn with the same formula used at compile time.
 
 ## 4. Architecture
 

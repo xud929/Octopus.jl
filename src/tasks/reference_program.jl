@@ -230,10 +230,18 @@ function _checked_reference_program(ref)
 end
 
 @inline _reference_at(ref, p, turn) = _program_reference(ref, _program_at(p, turn))
-@inline function _step_reference!(rep, ref, p, turn)
-    a, b = _program_at(p, turn), _program_at(p, turn + 1)
-    a == b || _ramp_rescale!(rep, _program_reference(ref, a).p0c / _program_reference(ref, b).p0c)
-    return nothing
+# Prepare the exact scale before tracking, including its conversion to
+# the coordinate type. A positive Float64 ratio can round to zero in
+# Float32. Keep the old identity branch when the input did not move.
+function _boundary_ratio(ref, program, turn, entrance, rep)
+    a, b = _program_at(program,turn), _program_at(program,turn+1)
+    a == b && return nothing
+    rho = entrance.p0c / _program_reference(ref,b).p0c
+    T = rep === nothing ? Float64 : _coordinate_eltype(rep)
+    r = T(rho)
+    isfinite(r) && real(r) > 0 || throw(ArgumentError(
+        "reference_program momentum ratio $rho cannot be represented as a finite positive number in $T"))
+    return rho
 end
 
 function _check_program_line(task, entries)

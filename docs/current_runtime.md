@@ -407,6 +407,10 @@ Diagnostics that reduce the beam to scalars -- moment observers, beam position
 monitors, loss counts -- reduce across the ranks, and rank 0 writes the one
 output file. Per-particle output -- aperture loss rows, coordinate snapshots -- carries the
 global particle id and is gathered onto rank 0, which writes the one file.
+A divided `TrackingTask` can use a [reference program](public_api.md#turn-values-and-reference-programs).
+Both the external boundary and the per-cavity profile use the ordinary
+shards. Each rank prepares its own inputs. The [agreement protocol](design/multi_process_policy.md#reference-programs-in-a-tracking-task)
+checks station settings and the next entrance before the turn moves.
 Still refused at more than one rank: task and line ACTIONS, which are
 callbacks Octopus cannot reason about; observers on a `PredicateSchedule`,
 whose predicate is user code and whose answer gates a collective every rank

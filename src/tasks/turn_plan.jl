@@ -296,45 +296,86 @@ function _turn_digest(data, n)
     bytes = reinterpret(UInt8,view(data,1:n))
     return first(reinterpret(UInt64,sha256(bytes)))
 end
-function _turn_vote(ok, digest, turn)
-    vote = UInt64[ok,digest,~digest]
-    _mp_allmin!(vote)
-    vote[1] == 1 || _turn_disagreement(turn)
-    return vote[2] == ~vote[3]
+# The fill covers the input registers. The last boundary and the
+# station maps also use data outside them. In particular, opposite
+# static phases give the same design gain but kick delayed particles
+# differently. Read the actual refreshed maps, including their slip.
+function _program_signature(plan,turn)
+    target = _program_at(plan.program,turn+1)
+    ring = plan.links
+    ring isa _ProgrammedRing || return reinterpret(UInt64,target)
+    data = Float64[target,ring.ct]
+    for r in ring.refs
+        push!(data,r.E0,r.p0c)
+    end
+    for b in plan.bindings
+        b.base isa ThinAcceleratingCavity || continue
+        a = b.cell.value
+        push!(data,a.strength,a.k,a.phase,a.L,a.ds_turn,a.rho)
+    end
+    return _turn_digest(data,length(data))
 end
-_turn_disagreement(turn) = throw(ArgumentError(
-    "turn values disagree across ranks or a rank refused turn $turn. " *
-    "Check that every function and generator is deterministic."))
-function _agree_turn!(plan, ok, turn)
+
+function _turn_vote(ok, digest, turn, signature, detail)
+    vote = UInt64[ok]
+    signature === nothing || push!(vote,signature,~signature)
+    digest === nothing || push!(vote,digest,~digest)
+    _mp_allmin!(vote)
+    vote[1] == 1 || _turn_disagreement(turn,detail)
+    # A station or next-entrance difference already affects this turn.
+    # Only a difference in the buffered rows can wait for a later turn.
+    signature === nothing || vote[2] == ~vote[3] ||
+        _turn_disagreement(turn,"reference_program boundary or station maps differ")
+    return digest === nothing || vote[end-1] == ~vote[end]
+end
+function _turn_disagreement(turn,detail="")
+    reason = detail isa AbstractString ? detail : sprint(showerror,detail)
+    isempty(reason) && (reason = "Check the program, functions and generators on every rank.")
+    throw(ArgumentError("turn values disagree across ranks or a rank refused turn $turn. $reason"))
+end
+function _agree_turn!(plan,ok,turn,signature,detail="")
     b, values = plan.buffer, plan.row.values
     if b.width > 1
         if turn == b.first
             # Replayed registers are only defined at consumption. Never
             # hash uninitialised storage or a not-yet-evaluated tape.
-            digest = b.replay ? UInt64(0) : _turn_digest(b.data,b.count*size(b.data,1))
-            b.agreed = _turn_vote(ok,digest,turn) && !b.replay
-            # All ranks must take the same fallback, even if only one
-            # rank failed to evaluate an expression in advance.
-            b.agreed && digest != 0 && return nothing
-            b.agreed = false
+            digest = !ok || b.replay ? UInt64(0) : _turn_digest(b.data,b.count*size(b.data,1))
+            b.agreed = _turn_vote(ok,digest,turn,signature,detail) && digest != 0
+            b.agreed && return nothing
         elseif b.agreed
-            _mp_global_count(!ok) == 0 || _turn_disagreement(turn)
+            if signature === nothing
+                _mp_global_count(!ok) == 0 || _turn_disagreement(turn,detail)
+            else
+                _turn_vote(ok,nothing,turn,signature,detail)
+            end
             return nothing
         end
     end
-    _turn_vote(ok,_turn_digest(values,length(values)),turn) || _turn_disagreement(turn)
+    digest = ok ? _turn_digest(values,length(values)) : UInt64(0)
+    _turn_vote(ok,digest,turn,signature,detail) || _turn_disagreement(turn)
     return nothing
 end
+
 @inline _refresh_plan!(::Nothing, reference, turn, other=nothing) = nothing
-function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
+@inline function _refresh_tracking_row!(task,plan,rep,turn)
+    ref = task.reference_program
+    ref === nothing && return _refresh_plan!(plan,nothing,turn)
+    return _refresh_plan!(plan,ref,turn,nothing,task,rep)
+end
+function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing, task=nothing, rep=nothing)
     start = time_ns()
-    ref = reference === nothing ? nothing : _reference_at(reference,p.program,turn)
+    divided = _mp_nranks() > 1
+    signature = nothing
+    step = nothing
     current = 0
     try
         _load_turn!(p,turn,other)
+        ref = reference === nothing ? nothing : _reference_at(reference,p.program,turn)
         state = _begin_turn_chain(p.links,ref)
         if state isa _ProgrammedRing
             _prepare_ring!(state,ref,_reference_at(reference,p.program,turn+1))
+        elseif reference !== nothing
+            step = _boundary_ratio(reference,p.program,turn,ref,rep)
         end
         for i in eachindex(p.bindings)
             current = i
@@ -342,15 +383,26 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
         end
         current = 0
         _end_turn_chain(p.links)
+        if divided && reference !== nothing
+            # Divided runs admit no actions. Observers are read-only.
+            # Recompiling on a local epoch could bypass a peer's vote
+            # or replay a tape after the chunk was already agreed.
+            _runtime_entries_stale(task) && throw(ArgumentError(
+                "change knobs or specs between MPI reference_program windows"))
+            signature = _program_signature(p,turn)
+        end
     catch err
-        _mp_nranks() > 1 && _agree_turn!(p,false,turn)
+        if divided
+            missing_signature = reference === nothing ? nothing : UInt64(0)
+            _agree_turn!(p,false,turn,missing_signature,err)
+        end
         err isa InterruptException && rethrow()
         site = current == 0 ? "turn source for " * join((b.label for b in p.bindings), ", ") : p.bindings[current].label
         throw(ArgumentError("$site refused turn $turn: $(sprint(showerror,err))"))
     end
-    _mp_nranks() > 1 && _agree_turn!(p,true,turn)
+    divided && _agree_turn!(p,true,turn,signature)
     p.host_ns[] += time_ns() - start
-    return nothing
+    return step
 end
 
 _source_receipt(s::_TurnTable) = (kind=:table, name=s.name, input_type=s.input_type,

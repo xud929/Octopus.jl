@@ -247,6 +247,10 @@ dynamic placement before tracking. Thin accelerating cavities rescale
 momenta locally. Their design gains must reach the next programmed energy.
 Without these cavities the step follows the last element and precedes
 task observers. Program steps never assign global knobs.
+On multiple MPI ranks, use the same program, beam species, line, window
+and recording settings on every rank. Ranks check the filled inputs and
+each station and boundary before tracking. Keep knobs and specs fixed
+during a divided window. Rank zero writes the artifact.
 Static lines skip refresh. The task owns each generator's state and
 delayed outputs across calls, even if the line recompiles or a different
 segment runs. The execution policy controls `turn_value_buffer`.
@@ -1618,22 +1622,25 @@ end
 # Nominal construction also validates frame inputs. A local refusal
 # must reach every rank before the next shard or row collective. Run
 # only the local compile inside this guard, never a collective of its own.
-function _agree_line_compile(f)
+_agree_line_compile(f) = _agree_local(f,"a rank refused line compilation")
+function _agree_local(f,reason)
     _mp_nranks() == 1 && return f()
     result = try
         f()
     catch err
         _mp_global_count(1)
-        throw(ArgumentError("a rank refused line compilation: $(sprint(showerror,err))"))
+        throw(ArgumentError("$reason: $(sprint(showerror,err))"))
     end
-    _mp_global_count(0) == 0 || throw(ArgumentError("a rank refused line compilation"))
+    _mp_global_count(0) == 0 || throw(ArgumentError(reason))
     return result
 end
 
-function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
+# Window conversion, the beam and design checks and nominal compilation
+# can all fail locally. None of them may skip a peer's first collective.
+function _tracking_inputs(task, rep, turns, start_turn, single_pass)
     nturns, first_turn, next_turn =
         _task_execution_window(task.next_turn[], turns, start_turn)
-    if (nturns > 1 || first_turn != 0) && task.has_accelerating_cavity && task.reference_program === nothing
+    if (nturns > 1 || first_turn != 0) && single_pass
         throw(ArgumentError(
             "this line contains an accelerating cavity and the requested " *
             "window (turns = $(nturns), starting at turn $(first_turn)) " *
@@ -1644,15 +1651,30 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             "docs/design/survey_and_reference_channel.md."))
     end
     _check_program_entrance(task,first_turn)
+    entries = _runtime_entries(task,rep)
+    if task.policy isa MultiProcessExecutionPolicy
+        _reject_unsharded_tracking_features(task,entries)
+    end
+    # Reserve timing storage under the same refusal guard. Even a valid
+    # Int turn count can exceed the size limit of a Float64 vector.
+    task.record_turn_times && sizehint!(task.turn_times,nturns)
+    return nturns, first_turn, next_turn, entries
+end
+
+function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     distributed = task.policy isa MultiProcessExecutionPolicy
     early_policy = distributed ? _resolve_execution_policy(task.policy,rep) : nothing
     communicator = distributed ? _activate_resolved_policy!(early_policy) : nothing
-    runtime_entries = if distributed
+    single_pass = task.has_accelerating_cavity && task.reference_program === nothing
+    nturns, first_turn, next_turn, runtime_entries = if distributed
         _with_resolved_policy(communicator) do
-            _agree_line_compile(() -> _runtime_entries(task,rep))
+            reason = "turn values disagree across ranks or a rank refused line compilation or window admission"
+            _agree_local(reason) do
+                _tracking_inputs(task,rep,turns,start_turn,single_pass)
+            end
         end
     else
-        _runtime_entries(task,rep)
+        _tracking_inputs(task,rep,turns,start_turn,single_pass)
     end
     runtime_elems = _physics_line(runtime_entries)
     # Under MPI even an absent plan has to participate in admission.
@@ -1677,7 +1699,6 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     # Matches the strong-strong facility, which empties at the same point.
     if task.record_turn_times
         empty!(task.turn_times)
-        sizehint!(task.turn_times, nturns)
     end
     # Capturing a whole machine tuple in the policy/shard closures makes their
     # types machine-sized and defeats the tracking kernel's own host barrier.
@@ -1686,13 +1707,6 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     captured_entries = _capture_tracking_entries(runtime_entries, captured_elems)
     result = try
         _with_resolved_policy(active) do
-            # The divided-run refusal FIRST, before either receipt: it reads
-            # only the rank count in force and the task's hooks, so a run
-            # refused here leaves no receipt claiming it ran (it sat after both
-            # receipts, inside `_execute_tracking_task!`, before; 2026-10-13
-            # neighbour audit, U1-5). Every rank reads the same data and throws
-            # alike, ahead of the shard collective below.
-            _reject_unsharded_tracking_features(task, _read_tracking_runtime(captured_entries))
             # Once per call, inside the policy scope: deriving the shard is a
             # collective, and every fold inside the run reads it from here
             # instead of paying for its own.
@@ -1814,26 +1828,30 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 # accounting goes into its /losses group (written just
                 # below), so the summary is "on file".
                 _report_losses(task, rep, summary, task.artifact !== nothing)
-                # The window's exit reference (ruling 38): what `execute!(task, beam)` moves the beam to
-                # once this returns, written as the `/beam_references` row's `current` and, when the
-                # reference can move (a ramp or an accelerating line), recorded as the `:beam_references`
-                # receipt; nothing is recorded for a fixed reference, so those records are unchanged.
-                if task.artifact !== nothing
-                    # Success path: /losses is written under the replay rule
-                    # from the cumulative record (`_ra_write_losses!`: a
-                    # continued file's earlier rows kept below this window,
-                    # this record's appended; 2026-10-19, F-57), then the
-                    # artifact closes.
-                    if !_has_phase_space_reset(runtime_entries)
-                        _ra_write_losses!(task.artifact, task.loss_record[],
-                                          _aperture_s_positions(task.elements), summary,
+                art = task.artifact
+                share = art !== nothing && task.reference_program !== nothing && _mp_nranks() > 1
+                # The position walk can reject an edit. Agree before the
+                # gather, then share the writer's result before committing
+                # the generator positions, task cursor and beam reference.
+                write_losses = art !== nothing && !_has_phase_space_reset(runtime_entries)
+                positions = if write_losses
+                    share ? _agree_local(() -> _aperture_s_positions(task.elements),
+                                         "a rank refused the loss positions") :
+                            _aperture_s_positions(task.elements)
+                end
+                try
+                    if write_losses
+                        _ra_write_losses!(art, task.loss_record[], positions, summary,
                                           first(_mp_current_shard(rep)); folded=true)
                     end
+                    # The reference is complete only after the loss writer succeeds.
+                    _record_beam_reference_outcome!(task, runtime_entries, policy, next_turn)
+                    art === nothing || finalize_run_artifact!(art)
+                catch err
+                    share && _ra_share_prepare_outcome(err)
+                    rethrow()
                 end
-                # Mark the reference complete only after the loss writer
-                # succeeds. Its position walk can still reject an edit.
-                _record_beam_reference_outcome!(task, runtime_entries, policy, next_turn)
-                task.artifact === nothing || finalize_run_artifact!(task.artifact)
+                share && _ra_share_prepare_outcome(nothing)
             end
         end
     catch
@@ -2016,7 +2034,6 @@ refused alongside the actions (step 4b) and is in the `blocked` list below.
 function _reject_unsharded_tracking_features(task, runtime_entries)
     _mp_nranks() > 1 || return nothing
     blocked = String[]
-    task.reference_program === nothing || push!(blocked,"reference_program")
     isempty(task.actions) ||
         push!(blocked, "task actions")
     _has_line_actions(runtime_entries) &&
@@ -2168,8 +2185,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # Program actions may change a static operand of the current row.
     # In that case validate only after the action and any recompile.
     program_actions = ramp !== nothing && !isempty(task.actions)
-    if art !== nothing && turns > 0 && !program_actions
-        _refresh_plan!(_turn_plan(task),ramp,first_turn)
+    first_step = if art !== nothing && turns > 0 && !program_actions
+        _refresh_tracking_row!(task,_turn_plan(task),rep,first_turn)
     end
     if art !== nothing
         # The artifact opens BEFORE the observers prepare, because named probes
@@ -2236,6 +2253,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             "CPU policy, or pass luminosity_tracking = :isolated."))
     end
     tv = _turn_plan(task)
+    divided_program = ramp !== nothing && _mp_nranks() > 1
     receipt = ramp === nothing ? nothing : _program_receipt(task, tv.program, first_turn, turns)
     tune_state = task.particle_tunes[]
     # A first CUDA plan can still refuse a launch. Let the ordinary loop
@@ -2248,7 +2266,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     try
         # Same global keying as the fused path: an element that draws per
         # particle must draw the same numbers whether the beam is divided or
-        # not. (Reachable at one rank today; step 3b opens this path to more.)
+        # not.
         base_ctx = with_index_offset(TrackingContext(),
                                      first(_mp_current_shard(rep)))
         # The other of the two turn loops; see `_execute_fast_tracking_turns!`
@@ -2281,7 +2299,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 ready = true
             end
             run_actions!(task.actions, ctx, rep)
-            if ramp !== nothing && _runtime_entries_stale(task)
+            if ramp !== nothing && !divided_program && _runtime_entries_stale(task)
                 # A user hook moved a static knob or changed a spec. Program
                 # advances themselves never move the knob epoch.
                 _turn_program(reference_energy(ramp)) === tv.program || throw(ArgumentError(
@@ -2308,7 +2326,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # fires DURING this turn and must persist THIS turn. Assigned
             # after the observers until the 2026-10-16 neighbour audit (U5-1),
             # when nothing but the luminosity flush persisted it anyway.
-            ready || _refresh_plan!(tv, ramp, turn)
+            step = ready ? first_step : _refresh_tracking_row!(task,tv,rep,turn)
             if offset == 0 && commit_in_loop
                 _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
                              reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
@@ -2317,9 +2335,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             _execute_tracking_plan_turn!(rep, plan, policy, ctx)
             # Each accelerating station already applied its own momentum
             # ratio. The validated product closes onto the next entrance.
-            if ramp !== nothing && !(tv.links isa _ProgrammedRing)
-                _step_reference!(rep, ramp, tv.program, turn)
-            end
+            step === nothing || _ramp_rescale!(rep,step)
             art === nothing || _record_turn_values!(art,turn,layout)
             # The turn's luminosity rows BEFORE the task-level observers (plan
             # step 9, owner decision 17 (i)): the values were stored while the

@@ -988,7 +988,29 @@ turn. Harmonic RF uses the design revolution period with each interval
 at its local speed. See the [derivation](theory/programmed_ring.md).
 
 Keep geometry fixed within a window. Use a new window for a change of
-length. MPI and StrongStrongTask still refuse reference programs.
+length. The external step requires a finite, positive momentum ratio
+in the coordinate precision. The host checks it before tracking that turn.
+`StrongStrongTask` still refuses reference programs.
+
+For a divided `TrackingTask`, load Octopus and MPI as packages. Under
+a two-rank launcher, use the same policy for the beam and the task.
+For example, with the ring and reference above, each process runs
+
+```julia
+using MPI
+policy = MultiProcessExecutionPolicy(ranks=2, turn_value_buffer=7)
+beam = Beam(129, policy, Float64; reference=ref, npart=1e10,
+            emit=(1e-8, 1e-8, 1e-4), rng_id=13)
+task = TrackingTask(ring; policy, reference_program=ref)
+execute!(task, beam; turns=2)
+@assert beam.reference.E0 == 2.5002e9
+```
+
+The 129 slots are global. Use identical line and observer definitions,
+species, precision, turn window, program, seed and output settings on
+every rank. Keep knobs and specs fixed during the call. Task and line
+actions and observers with a `PredicateSchedule` remain unavailable at
+more than one rank. Only rank zero writes the artifact.
 
 The host shares sources by identity and evaluates each row in Float64
 before conversion to the tracking precision. A matrix table has one output
@@ -1127,7 +1149,10 @@ Artifact `capacity` still controls when completed rows are written.
 On multiple MPI ranks each ordinary fill compares a digest. When a
 chunk differs, the ranks compare individual rows and stop at the first
 disagreement. Every turn still checks for a local validation failure.
-The host validates the physical inputs on each turn before tracking.
+For a reference program, the same vote checks the next entrance,
+including the last one, and the local accelerating maps. A difference
+in entrance 9 can therefore stop turn 8 even when the input rows
+through turn 8 agree. The host validates each turn before tracking.
 If a window fails, the task cursor and generator state stay at the
 window entrance. The artifact can contain a completed prefix. The beam
 can already have moved, so retry with the entrance coordinates.

@@ -1,0 +1,45 @@
+Precompiling packages...
+ 342099.6 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 342 seconds
+Precompiling packages...
+   4025.1 ms  ✓ SymbolicsStaticArraysExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    530.4 ms  ✓ ArrayInterfaceGPUArraysCoreExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   1025.1 ms  ✓ SymbolicIndexingInterfacePrettyTablesExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5430.9 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+   4685.9 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+    798.9 ms  ✓ ArrayInterfaceForwardDiffExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5430.8 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Strong-strong Gaussian backend consistency
+  status = passed
+  message = Strong-strong Gaussian CPU and CUDA results agree within tolerance.
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  coordinate_passed_tolerance = true
+  cpu_luminosity = 1.0231846182552578e30
+  cpu_threads = 4
+  global_rel_error = 1.8551253123776523e-17
+  gpu_luminosity = 1.0231846182552578e30
+  luminosity_passed_tolerance = true
+  luminosity_records_compared = 2
+  luminosity_rel_error = 6.909912685209856e-16
+  luminosity_rtol = 1.0e-10
+  max_abs_error = 4.336808689942018e-19
+  max_allowed_ratio = 4.33438196579331e-9
+  max_component_rel_error = 3.4380117514990407e-12
+  max_component_rel_scale = 4.927458126837277e-10
+  n_particles = 1000
+  nslices = 3
+  turns = 2
