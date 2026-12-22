@@ -1,168 +1,143 @@
-# Turn values, stage 5
+# Turn values, stage 6
 
-**Status: approved.**
+**Status: awaiting approval.**
 
-The owner's [standing start instruction](history/turn_value_decisions_2026_12_20.md)
-is “Start the handoff.” Verify section 1, present the differences and
-plan, and record the owner's instruction and any changes in section 8
-before editing. Keep the survey refusal unless the owner directs
-otherwise. Reading or reviewing this file alone stays read-only.
+Under the [standing instruction](history/turn_value_decisions_2026_12_20.md)
+the owner's “Start the handoff” starts this stage. Verify section 1,
+report differences and the plan, then record the instruction and any
+changes in section 8 before editing. A request for a count or a review
+alone is read-only. Three stages remain including this one.
 
 ## 1. State and verification
 
-Expect clean `main` at the commit carrying this handoff and the owner's
-`paper-cpc` worktree. Preserve both and any subsequent user work.
+Expect clean main at the commit carrying this handoff, with the
+owner's paper-cpc worktree. Preserve both and any subsequent work.
+Use the owner's existing SSH agent for the live ref if needed.
 
 ```bash
 git status -sb
 git worktree list
-git log --oneline c0dd6344..HEAD
+git log --oneline 37ebe39f..HEAD
 git log -2 --format=%B
 git rev-parse HEAD HEAD^{tree} origin/main
 git ls-remote origin refs/heads/main
 pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
-sha256sum result/tv4/full01.log
-tail -n 42 result/tv4/full01.log
-(cd result/evidence_store/turn_values_stage4_2026_12_21 && sha256sum -c --quiet ../../../docs/history/turn_values_stage4_2026_12_21_evidence/SHA256SUMS)
+sha256sum result/tv5/full01.log
+tail -n 44 result/tv5/full01.log
+(cd result/evidence_store/turn_values_stage5_2026_12_22 && sha256sum -c --quiet ../../../docs/history/turn_values_stage5_2026_12_22_evidence/SHA256SUMS)
 ```
 
-Use the owner's existing SSH agent when needed. Verify the actual gate
-filename, log digest and tree against the carrying commit. A missing or
-failed gate is owed before a push. Check the GitHub Actions push run
-by the full main SHA. Verify all six CPU shards, the join, its suite
-digest and per-file minutes. Record those CPU results separately.
-The authorisation covers a push after the local gate. CI follows it.
-No stage 4 measurement, gate or MPI job should still be running.
+Check the actual tree, gate path, digest and result against the carrying
+commit. A missing or failed gate is owed before a push. Verify the
+GitHub Actions push by full SHA on main, all six CPU shards, the join,
+its suite digest and minutes per file. Record that CPU result separately.
+There should be no stage 5 job still running.
 
 ## 2. Completed work and evidence
 
-Approval `4383edad` and implementation `9e7848c2` cover stage 4.
-The [stage record](history/turn_values_stage4_2026_12_21.md) gives
-the moving-placement behaviour, survey measurement, CUDA comparisons,
-costs and exclusions. See the [wider audit](history/audit_turn_values_stage4_2026_12_21.md)
-for admission, frame precision, scheduled execution, distributed
-checks and failure cleanup. The carrying commit gives the four-thread
-CUDA gate receipt.
+Approval `0ed87248` and implementation `f974eac6` cover stage 5.
+See the [record](history/turn_values_stage5_2026_12_22.md),
+[neighbour audit](history/audit_turn_values_stage5_2026_12_22.md)
+and [ring model](theory/programmed_ring.md). The four-thread
+CUDA-active full gate receipt is in the carrying commit. CPU
+[run 541](https://github.com/xud929/Octopus.jl/actions/runs/50965214114)
+is for the **previous** stage.
 
-The 865 repeatable keys matched stage 3. The separate diagnostic
-comparisons returned 1 for the reasons in the record. Every stage 3
-to 4 endpoint met its own criterion. Retain both the verified stage 4
-control and the historical projection. Hold launch settings, actual
-beam and solver precision, initial coordinates, source definitions
-and draws fixed before comparing endpoints. The measured spread rule
-and the unresolved differences in mesh diagnostics and CUDA moments
-remain in force. A variable endpoint is never a bitwise pass.
+All 865 repeatable keys matched stage 4. All stage 4 to 5 coordinate
+endpoints met their criteria. Both separate diagnostic comparisons
+returned 1. Keep the original mesh and moment bounds, the same-source
+controls and the historical projection. Compare repeatable keys
+directly, variable endpoints against their own measured spreads.
+Use the final archive above. The archive suffixed _first records an
+intermediate numerical regression and must not serve as the reference.
 
 ## 3. Next task
 
-Implement only [step 10](todo.md), [stage 5](design/turn_values.md#9-staging),
-the owner's 7b reference model. Begin with the theory note and a
-preservation control on the stage 4 source. Derive how the entrance
-reference, local momentum, phase, time of flight, gain, exit reference
-and coordinate scaling compose for each accelerating cavity and how
-the ring closes over a turn. Make the sign and units explicit. Test a
-downstream element whose map can distinguish a local energy change
-from a single turn-end scaling. Include the same physical element
-placed at different energies.
+Implement only [step 10](todo.md), [stage 6](design/turn_values.md#9-staging),
+reference programs under MPI. Start with the T5 parity case against a
+single rank and demonstrate the current refusal. Cover an external
+boundary step and local accelerating stations. Use an actual two-rank
+run with a programmed line, noise, a named function and a generator.
+Join global particle slots and compare coordinates, physical inputs,
+local energies, reference and artifact with the single-rank case.
 
-Implement the reference at each position and move the boundary map
-where the energy changes. Preserve the established single-pass and
-static cases wherever the theory calls for agreement. Quantify each
-intentional change. Check the adjacent reference links and species,
-the live weak-strong factors, harmonic and finite-length cavities,
-loss and observation positions, window boundaries, interrupted turns,
-static recompile, recorded inputs and reconstruction. Run the Xsuite
-comparison in T12 with the external version and conventions recorded.
-A missing external tool leaves that check open. Do not infer a pass.
+Verify agreement on every fill, including the first, the partial last
+chunk and the next boundary reference. Test a deliberately different
+function, a local invalid station or species, a mismatched window and
+a continued execution. Check the valid tracked prefix after a failure.
+Agree before any rank moves particles, mutates the artifact or enters
+a collective its peer could miss. Reuse the existing row check and
+collective machinery where possible. Lift the specific program
+refusal only with those controls in place. Keep the existing restrictions
+on actions and predicate schedules. Rank zero owns the file.
 
-Run both tracking precisions on CPU and CUDA, the supported MPI
-neighbours, T1–T4 as applicable, T7–T11, T14–T17 as applicable, the
-affected contracts, examples, backend scripts and cost measurements.
-Finish with a targeted neighbour audit, independent review, evidence,
-index, ledger updates, a successor handoff, affected suite files with
-CUDA hidden and the CUDA-active full gate on the final tree.
+Check both precisions, threaded and CUDA neighbours, the supported
+rank counts and layouts, T1–5, T7–12 and T14–17 where applicable.
+Reproduce the stage 5 controls and retain the separate historical
+comparison. Run the relevant contracts, examples, backend scripts and
+cost measurements. Finish with a targeted neighbour audit and independent
+review, evidence, index and ledger, a successor handoff, the affected
+CPU-only files and the full four-thread CUDA-active gate on the final tree.
 
 ```bash
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
 ```
 
-Apply the `AGENTS.md` rows for multi-session work, elements, contracts,
-CUDA and concurrency, scientific validation, examples, performance,
-documentation, audit and committing. Apply the public options row for
-configuration changes. Reference programs under MPI and strong-strong,
-spectral caching, saved-generator restart and the Perlmutter study
-retain their own scope. Keep the existing refusals where applicable.
+Apply the AGENTS.md rows for multi-session work, configuration and
+contracts, concurrency and CUDA, scientific validation, examples,
+performance, documentation, audit and committing. Apply the element
+row if touching a map. Leave strong-strong programs for stage 7 and
+the spectral cache and closing wider audit for stage 8.
 
 ## 4. Recommended setup
 
-Plan for at least a working day on the RTX 4500 Ada host. Use the
-highest available effort for integration and physics decisions and
-high effort for implementation and independent review. Verify Xsuite
-availability early. Agree the local reference, comparison and record
-interfaces before splitting disjoint work across isolated worktrees
-and private first Julia depots. Measure on a quiet machine. Keep one
-suite at a time and avoid any competing compilation during the gate.
+Use the GPU host with Julia 1.12, MPI.jl and MPICH in package mode.
+Budget a working day. Use isolated worktrees, a separate first depot
+per development run and independent source review. Keep one suite at
+a time. Measure on a quiet machine and keep the final gate free from
+other compilation. Match the actual launch flags in every comparison.
 
 ## 5. Reading order
 
-Read `AGENTS.md`, the [session guide](guides/session_handoff.md), this
-handoff, the related [ledger entries](todo.md) and [experiences](experiences.md)
-in full before the first edit. Read the approval record above and
-the design's sections 11, 9, 3–6 and 8, the stage 4 record and audit,
-and the applicable guides. Start with the [reference ramp](theory/reference_ramp.md),
-[arc and velocity slip](theory/arc_survey_and_velocity_slip.md),
-the [reference channel](design/survey_and_reference_channel.md)
-and the [public API](public_api.md#turn-values-and-reference-programs).
-Trace `src/tasks/reference_program.jl`, the turn plan, buffer, record,
-placement and segments, the reference chain and both tracking loops
-in `Tasks.jl`, the thin and thick cavity consumers, the strong-beam
-scales and the beam and artifact reference writers. Inspect Xsuite's
-actual conventions and verify them with a small numerical control.
+Read AGENTS.md, the [session guide](guides/session_handoff.md), this
+handoff, the relevant [ledger entries](todo.md) and [experiences](experiences.md)
+in full before edits. Read the approval record, the design's sections
+11, 9, 3–6 and 8, the stage 5 record and audit, and applicable guides.
+Read [MPI execution](design/multi_process_policy.md), the ring note,
+the [reference ramp](theory/reference_ramp.md) and the [public API](public_api.md#turn-values-and-reference-programs).
+
+Start at the launcher fixtures in test/mpi_seam_check.jl and the
+parent in test/suite/mpi.jl. Trace the admission and both loops in
+src/tasks/Tasks.jl, the program, plan, buffer, recorder and segment
+files, the reference writers in RunArtifact.jl and the MPI extension
+in ext/OctopusMPIExt.jl. Compare with the paired task without
+changing its reference scope.
 
 ## 6. Decisions and open questions
 
-The approved workflow covers local CPU and GPU work, isolated worktrees,
-independent review, evidence, commits and an automatic push to main
-after the applicable gate passes. Never push a failing tree, overwrite
-user work, rewrite history or change frozen records. The owner chose
-the per-cavity model and Xsuite for 7b.
+The approved workflow covers local CPU, MPI and GPU work, isolated
+worktrees, review, evidence, commits and an automatic push to main
+after the local gate passes. CI follows. Never push a failing tree,
+overwrite the owner's work, rewrite history or change a frozen record.
 
-The separate [survey cost decision](history/turn_values_stage4_2026_12_21.md#what-the-existing-rebind-costs)
-remains open. The 300-entry full bind cost 545–717 μs with a further
-278–315 μs for the separate position probe. Should survey inputs
-stay fixed, should a later batch measure a typed incremental rebind
-with versioned position series, or should fixed-length floor-plan
-changes be investigated separately first? The default on the start
-instruction is to retain the named refusals and proceed with 7b.
-The 1% target applies only to production CUDA host refresh.
+The [survey cost decision](history/turn_values_stage4_2026_12_21.md#what-the-existing-rebind-costs)
+is still open. Keep survey changes refused unless the owner directs
+otherwise. The 1% target applies only to host refresh on production
+CUDA turns. The Perlmutter study and saved-state restart remain separate.
 
 ## 7. Risks
 
-A second use of one cavity spec can have a different incoming energy.
-A gain followed by another gain can hide a misplaced boundary at the
-exit. Check intermediate reference and particle coordinates. A rest
-or invalid exit must be rejected before the affected map runs. Do not
-advance a generator for the sake of a second reference calculation.
-Preserve the current beam reference across failed admission and
-distinguish a prepared row from a tracked one. A static operand may
-change inside a hook. Preflight the actual kernel types, including
-live masks. Keep compiler flags and devices fixed for digest claims.
-Time complete calls as well as host refresh. Stage 4 found a material
-short-call cost even when host refresh was small.
+The current program entrance check can throw before communication is
+active. The next entrance is read outside the filled input row. A
+rank that disagrees on the last value can therefore pass a check on
+the current row alone. A generator advances only through the shared
+fill. Compare per-rank files, not interleaved launcher output. Require
+an explicit rank count and read it back from the run. Exercise an
+empty shard, a changed live mask and the zero-turn case. A nominal
+recompile reads the nominal local energy. A tracked row must use the
+actual one. The ring already closes its momentum at each station.
+Preserve the distinction between a prepared row, a tracked prefix
+and a committed task position.
 
 ## 8. Approval
-
-On 2026-12-21 the owner said “Start the hand off. Tell me how many
-stages are left.” This starts stage 5 under the standing instruction
-and the workflow in section 6. Four stages remain including this one.
-Retain the existing survey restrictions.
-
-Clean local, tracking and live main agreed at `37ebe39f`. The separate
-paper worktree was clean at `800d7465`. The stage 4 tree and full log
-digest matched the carrying commit. All 1,220 archived members verified.
-No local suite, MPI launcher or GPU compute job was active. All six
-shards of [CPU run 541](https://github.com/xud929/Octopus.jl/actions/runs/50965214114)
-were still running at entry. The join and per-file timings were pending.
-The separate mesh and moment comparisons remain open at their original
-bounds.
