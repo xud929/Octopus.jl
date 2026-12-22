@@ -1,0 +1,17 @@
+Precompiling packages...
+  38760.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+   9215.4 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+E0 (0.0, 0.0009152838556319116, 0.0, 0.0, 0.0, 0.0)
+p0c (0.0, 0.0009152838556319116, 0.0, 0.0, 0.0, 0.0)
+gamma0 (0.0, 0.0009152838556319116, 0.0, 0.0, 0.0, 0.0)
+brho (0.0, 0.0009152838556319116, 0.0, 0.0, 0.0, 0.0)
+Test Summary: | Pass  Total   Time
+program keys  |    8      8  12.5s
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+=== extracted run finished; failed blocks: 0 ===

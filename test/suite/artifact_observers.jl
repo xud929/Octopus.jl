@@ -6360,3 +6360,20 @@ end
     end
     rm(script; force=true)
 end
+
+@testset "Programmed ring output failure leaves the reference at entry" begin
+    e = @knob tv5tail.energy = TurnProgram([2.5e9,2.6e9])
+    r = ReferenceParticle(:proton;E0=e)
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    b = Beam(8,cpu,Float64;reference=r,npart=1e10,emit=(1e-8,1e-8,1e-4))
+    d = DriftSpec(L=1.)
+    mktempdir() do dir
+        path = joinpath(dir,"tail.h5")
+        t = TrackingTask((d,ThinAcceleratingCavitySpec(1e9;voltage=1e8));reference_program=r,
+                         policy=cpu,hooks=(SpoilLengthAtTurn(d,0),),artifact=path)
+        @test_throws MethodError execute!(t,b)
+        row = read(TaskOutput(path),:beam_references)
+        @test row.completed == [0] && row.current_value == [b.reference.E0] == [2.5e9]
+        @test t.next_turn[] == 0
+    end
+end

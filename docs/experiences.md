@@ -4995,3 +4995,23 @@ call boxed each result. Dispatching the whole binding brought 100 warm
 nested refreshes from 184,000 bytes in Float32 and 321,600 in Float64
 to zero. Include a heterogeneous assembly in the allocation test and
 check the numeric map before and after the representation change.
+
+## An energy match near rest can hide a momentum mismatch
+
+The [stage 5 control](history/audit_turn_values_stage5_2026_12_22.md) decelerated and
+reaccelerated a Float32 beam. Matching the adjacent Lorentz factors
+left a product of momentum ratios of 0.96543646 instead of one.
+Computing the exit beta from a rounded gamma had lost most of the
+precision of gamma minus one. Share the physical station reference,
+round each ratio once and verify closure in momentum as well as energy.
+A corrector between the gains reveals a misplaced scaling even when
+the total reference gain is exact.
+
+## A sign guard can change rounding on valid particles
+
+A negative-energy check in the [same stage](history/turn_values_stage5_2026_12_22.md#preservation)
+changed 127 repeatable CUDA keys on valid inputs. The guard reused
+a product that also enters the longitudinal conversion. Comparing
+the momentum variable directly with the negative reciprocal of the
+reference speed restored every key. Measure both the refusal and the
+unchanged non-triggering cases on the device.

@@ -243,8 +243,10 @@ Inactive scheduled line hooks do not break fusion. Plans are cached by
 active hook pattern. Use `reference_program=ref` with a ReferenceParticle
 whose energy is a TurnProgram knob. A numeric beam entering a window must
 match that window's first reference. The host validates and refreshes every
-dynamic placement before tracking, then rescales momenta after the last
-element and before task observers. Program steps never assign global knobs.
+dynamic placement before tracking. Thin accelerating cavities rescale
+momenta locally. Their design gains must reach the next programmed energy.
+Without these cavities the step follows the last element and precedes
+task observers. Program steps never assign global knobs.
 Static lines skip refresh. The task owns each generator's state and
 delayed outputs across calls, even if the line recompiles or a different
 segment runs. The execution policy controls `turn_value_buffer`.
@@ -509,8 +511,9 @@ tracking_task_option_schema() = (
         ":run_artifact_output receipt carries the recorded machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
     reference_program=ConfigurationOptionMeta(Union{Nothing,ReferenceParticle}, nothing,
-        "A reference with an energy knob driven by TurnProgram. The line tracks at this energy " *
-        "and the boundary map normalizes momenta for the next turn before task observers. " *
+        "A reference with an energy knob driven by TurnProgram. Accelerating cavities change " *
+        "the reference locally and must reach the next turn's energy. Without them the boundary " *
+        "map normalizes momenta for the next turn before task observers. " *
         "Absent on fixed-energy lines. A numeric reference or static knob is refused.";
         consumer=:turn_values),
 )
@@ -816,14 +819,17 @@ _collect_placed_hook_s!(out, hook, path, s, K::Val) = _collect_spec_s!(out, hook
 # runtime object with no length is collected, the innermost one, at its entry.
 _collect_spec_s!(out, element::AbstractTrackOp, s, K::Val) = (_runtime_arc_walk!(out, element, s, K); out)
 function _runtime_arc_walk!(out, op, s, ::Val{K}) where {K}
-    if op isa Union{ThinStrongBeam,GaussianStrongBeam}
+    if op isa Union{RFCavity,CrabCavity} && _kind_matches(:__program_check__, K)
+        throw(ArgumentError("reference_program needs the finite cavity spec to prepare its local energy, not a compiled $(nameof(typeof(op)))"))
+    elseif op isa Union{ThinStrongBeam,GaussianStrongBeam}
         _kind_matches(:gaussian_strong_beam, K) && push!(out, (s[], _runtime_arc_step(op), op))
         s[] += _runtime_arc_step(op)
         return out
     elseif op isa Union{MisalignedElement,RefTilted,TurnModulated}
         # A wrapper sits where its element does and is as long; a strong beam
         # inside is collected through `inner` (`_descend_strong_beams!`'s field).
-        if _kind_matches(:gaussian_strong_beam, K) || _kind_matches(:__unknown_arc__, K)
+        if _kind_matches(:gaussian_strong_beam, K) || _kind_matches(:__unknown_arc__, K) ||
+           _kind_matches(:__program_check__, K)
             _runtime_arc_walk!(out, op.inner, Ref(s[]), Val(K))
         end
         s[] += _runtime_arc_step(op)
@@ -1627,7 +1633,7 @@ end
 function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     nturns, first_turn, next_turn =
         _task_execution_window(task.next_turn[], turns, start_turn)
-    if (nturns > 1 || first_turn != 0) && task.has_accelerating_cavity
+    if (nturns > 1 || first_turn != 0) && task.has_accelerating_cavity && task.reference_program === nothing
         throw(ArgumentError(
             "this line contains an accelerating cavity and the requested " *
             "window (turns = $(nturns), starting at turn $(first_turn)) " *
@@ -1812,7 +1818,6 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 # once this returns, written as the `/beam_references` row's `current` and, when the
                 # reference can move (a ramp or an accelerating line), recorded as the `:beam_references`
                 # receipt; nothing is recorded for a fixed reference, so those records are unchanged.
-                _record_beam_reference_outcome!(task, runtime_entries, policy, next_turn)
                 if task.artifact !== nothing
                     # Success path: /losses is written under the replay rule
                     # from the cumulative record (`_ra_write_losses!`: a
@@ -1824,8 +1829,11 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                                           _aperture_s_positions(task.elements), summary,
                                           first(_mp_current_shard(rep)); folded=true)
                     end
-                    finalize_run_artifact!(task.artifact)
                 end
+                # Mark the reference complete only after the loss writer
+                # succeeds. Its position walk can still reject an edit.
+                _record_beam_reference_outcome!(task, runtime_entries, policy, next_turn)
+                task.artifact === nothing || finalize_run_artifact!(task.artifact)
             end
         end
     catch
@@ -2232,8 +2240,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     tune_state = task.particle_tunes[]
     # A first CUDA plan can still refuse a launch. Let the ordinary loop
     # build it once, so a schedule predicate runs exactly as before.
-    commit_in_loop = art !== nothing && turns > 0 &&
-                     (program_actions || policy isa ResolvedCUDAExecutionPolicy)
+    commit_in_loop = turns > 0 && (ramp !== nothing ||
+                     (art !== nothing && policy isa ResolvedCUDAExecutionPolicy))
     commit_in_loop || _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
                              reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
     tracking_completed = false
@@ -2307,7 +2315,11 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             end
             art === nothing || (art.current_turn = Int64(turn))
             _execute_tracking_plan_turn!(rep, plan, policy, ctx)
-            ramp === nothing || _step_reference!(rep, ramp, tv.program, turn)
+            # Each accelerating station already applied its own momentum
+            # ratio. The validated product closes onto the next entrance.
+            if ramp !== nothing && !(tv.links isa _ProgrammedRing)
+                _step_reference!(rep, ramp, tv.program, turn)
+            end
             art === nothing || _record_turn_values!(art,turn,layout)
             # The turn's luminosity rows BEFORE the task-level observers (plan
             # step 9, owner decision 17 (i)): the values were stored while the
@@ -2638,10 +2650,13 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # resolved; the vector travels with the compiled entries for the per-run
     # `:strong_beam_scale` receipt.
     scales = Any[]
-    build = _TurnBuild(task.reference_program,record)
     # Compile the base at the nominal energy, even for a continued window.
     # The entrance check compares the actual beam with this window's first row.
     nominal = task.reference_program === nothing ? reference : _turn_nominal(task.reference_program)
+    build = _TurnBuild(task.reference_program,record)
+    if task.reference_program !== nothing && task.has_accelerating_cavity
+        build.ring = _ProgrammedRing(nominal)
+    end
     entries, binding, preparation = Base.ScopedValues.with(
         _TURN_BUILD => build, _STRONG_BEAM_SCALE_LOG => scales, _REFERENCE_CONTEXT => nominal) do
         raw = _runtime_line_entries(task.elements)
@@ -3065,7 +3080,12 @@ silently left at the s = 0 boundary.
 function _bind_survey(entries::Tuple, elements)
     pairs = Tuple{Float64,Float64,Any}[]
     acc = Ref(0.0)
-    _collect_spec_s!(pairs, elements, acc, Val(:thin_rf_cavity))
+    ring = _programmed_ring()
+    if ring === nothing
+        _collect_spec_s!(pairs, elements, acc, Val(:thin_rf_cavity))
+    else
+        _collect_spec_s!(pairs, elements, acc, Val((:thin_rf_cavity,:thin_accelerating_cavity)))
+    end
     total = acc[]
     kicks = [p[1] + p[2] / 2 for p in pairs]
     n = length(kicks)
@@ -3090,17 +3110,30 @@ function _bind_survey(entries::Tuple, elements)
         i === nothing || _refuse_unknown_arc(elements,
             "its `ds_turn` (the arc from the previous cavity's kick, wrapping the turn, which its " *
             "slip-corrected kick reads) and the circumference a harmon cavity resolves against",
-            "the ThinRFCavitySpec " * _survey_cavity_label(ents[i], i))
+            "the $(_cavity_constructor_name(kind(_event_spec(ents[i])))) " * _survey_cavity_label(ents[i], i))
     end
     accs = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(accs, elements, Ref(0.0), Val(:thin_accelerating_cavity))
+    # Only a programmed accelerating ring has two families of timing
+    # stations. Partition their shared survey without sorting coincident
+    # centres. The runtime walker has a separate counter for each family.
+    rf_kicks, rf_ents, shares = if ring === nothing
+        (kicks, ents, ds)
+    else
+        accel = map(e -> kind(_event_spec(e[3])) === :thin_accelerating_cavity, pairs)
+        ring.centres = kicks[accel]
+        ring.circumference = total
+        ct = _flight_length(ring)
+        rf = .!accel
+        (kicks[rf], ents[rf], (; rf=ds[rf], accelerating=ds[accel], ct))
+    end
+    nrf = length(rf_kicks)
     id = Ref(0)
     acc_id = Ref(0)
-    bound = _map_tuple_bounded(entry -> _bind_survey_entry(entry, kicks, ds, ents, total, id,
-                                            acc_id),
-                entries)
-    id[] == n || error(
-        "the survey walk found $(n) thin_rf_cavity spec(s) but the compiled " *
+    bound = _map_tuple_bounded(entry -> _bind_survey_entry(entry, rf_kicks, shares, rf_ents,
+                                                          total, id, acc_id), entries)
+    id[] == nrf || error(
+        "the survey walk found $(nrf) thin_rf_cavity spec(s) but the compiled " *
         "line contains $(id[]); a cavity reached the compiled line without its " *
         "spec being walked -- a runtime cavity or container handed to the task " *
         "directly instead of its spec, or a container type the spec walk does " *
@@ -3118,7 +3151,7 @@ function _bind_survey(entries::Tuple, elements)
         "its spec, or a container type the spec walk does not descend -- where " *
         "the reference-chain validation and the single-pass refusal cannot see " *
         "it. Hand the task specs, or teach both walks the container.")
-    return bound, (rf_cavities=n, accelerating_cavities=length(accs), circumference=total)
+    return bound, (rf_cavities=nrf, accelerating_cavities=length(accs), circumference=total)
 end
 
 # A surveyed cavity as a refusal names it: its spec's `name`, else its ordinal
@@ -3134,8 +3167,11 @@ _bind_survey_entry(entry::PhysicsEntry, kicks, ds, ents, total, id, acc_id) =
 _bind_survey_entry(entry, kicks, ds, ents, total, id, acc_id) = entry
 
 _survey_rebind(op, kicks, ds, ents, total, id, acc_id) = op
-_survey_rebind(op::ThinAcceleratingCavity, kicks, ds, ents, total, id, acc_id) =
-    (acc_id[] += 1; op)
+function _survey_rebind(op::ThinAcceleratingCavity, kicks, ds, ents, total, id, acc_id)
+    i = (acc_id[] += 1)
+    (ds isa AbstractVector || i > length(ds.accelerating)) && return op
+    return _attach_survey(op,ds.accelerating[i])
+end
 function _survey_rebind(op::ThinRFCavity, kicks, ds, ents, total, id, acc_id)
     i = (id[] += 1)
     # Out of range: more compiled cavities than surveyed specs. Return the op
@@ -3153,9 +3189,9 @@ function _survey_rebind(op::ThinRFCavity, kicks, ds, ents, total, id, acc_id)
         total > 0 || throw(ArgumentError(
             "ThinRFCavitySpec(harmon=$(h)) needs a line with nonzero arc " *
             "length to resolve its frequency; this line's total is $(total)"))
-        k = 2 * pi * h * op.beta0 / total
+        k = _harmonic_k(h,op.beta0,total,ds isa AbstractVector ? nothing : ds.ct)
     end
-    return _attach_survey(op, ds[i], k)
+    return _attach_survey(op, ds isa AbstractVector ? ds[i] : ds.rf[i], k)
 end
 _survey_rebind(op::CompositeLine, kicks, ds, ents, total, id, acc_id) =
     CompositeLine(_map_tuple_bounded(o -> _survey_rebind(o, kicks, ds, ents, total, id, acc_id),
@@ -3201,6 +3237,9 @@ strength-built cavities declare their own reference and are validated, never
 rewritten. Both task kinds compile through here (`_bind_line_entries`).
 """
 function _bind_accelerating_chain(entries::Tuple, elements, circumference)
+    # The programmed ring already compiled each nominal map against
+    # its own entrance, including the finite-length cavities.
+    _programmed_ring() === nothing || return entries
     events = Tuple{Float64,Float64,Any}[]
     _collect_spec_s!(events, elements, Ref(0.0), Val((:thin_rf_cavity, :thin_accelerating_cavity)))
     any(e -> kind(_event_spec(e[3])) === :thin_accelerating_cavity, events) || return entries
@@ -3405,6 +3444,8 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     build = _TURN_BUILD[]
     position = 0
     local_ref = beam.reference
+    ring = _programmed_ring()
+    station = 1
     moving_gain = false
     for (i, (s, L, ent)) in enumerate(events)
         spec = _event_spec(ent)
@@ -3418,7 +3459,7 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             # A PTC finite-length cavity, a ring cavity of the chain (it does not change the reference).
             op = nothing
             ckind = :ring
-            g0, op_eps = _ptc_chain_gamma(spec)
+            g0, op_eps = _ptc_chain_gamma(spec, local_ref)
             op_eps = max(op_eps, _declared_reference_eps(spec))
             ptc = _ptc_cavity_constructor(kind(spec))
         end
@@ -3456,9 +3497,11 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             # The exit in Float64 from the compiled entry values, the arithmetic
             # the spec walk applied to the stored ones (the compiled `gamma1`
             # is the same formula in the element's own type).
-            _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0), g0)
+            g1 = ring === nothing ? _turn_exit_gamma(op) : Float64(op.gamma1)
             running = g1
-            if local_ref !== nothing
+            if ring !== nothing
+                local_ref = ring.refs[(station += 1)]
+            elseif local_ref !== nothing
                 local_ref = ReferenceParticle(; charge=local_ref.charge, mc2=local_ref.mc2,
                                                E0=g1*local_ref.mc2)
             end
@@ -3509,11 +3552,10 @@ end
 # A PTC finite-length cavity's reference for the chain, in Float64, and its type's rounding: the declared `gamma0`
 # (a knob expression resolved without a receipt, as the compile resolves it) or, for the physical-input form, the
 # reference in scope it compiled against (`_REFERENCE_CONTEXT`; the compile refused it by name when none was).
-function _ptc_chain_gamma(spec)
+function _ptc_chain_gamma(spec, context)
     T = numeric_type(spec)
     op_eps = T <: AbstractFloat ? Float64(eps(T)) : eps(Float64)
     if _takes_reference_context(spec)
-        context = _REFERENCE_CONTEXT[]
         context isa ReferenceParticle || error(
             "the reference-chain walk met a physical-input $(_ptc_cavity_constructor(kind(spec))) with no reference " *
             "in scope; its compile should have refused it by name")
@@ -3714,12 +3756,8 @@ _collect_compiled_cavities!(out, op::CompositeLine) =
     (_foreach_unrolled(o -> _collect_compiled_cavities!(out, o), op.ops); out)
 
 """
-A closed ring cannot contain an accelerating cavity: re-traversing one
-re-applies a reference-energy step whose exit reference the lattice's
-declarations do not carry, so the second pass is tracked against a wrong
-reference with no error anywhere downstream. Refused loudly at `execute!`
-whenever more than a single first pass is requested; multipass recirculation
-is the knob-per-pass unrolling of the design note, not repetition.
+A line with an accelerating cavity needs a checked reference program
+for repeated traversal. An ordinary transfer line remains single pass.
 """
 function _has_accelerating_cavity(elements)
     acc = Tuple{Float64,Float64,Any}[]

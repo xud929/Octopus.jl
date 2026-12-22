@@ -502,6 +502,12 @@ function _strong_beam_scales(spec::ElementSpec, ::Type{T}, owner::ElementSpec) w
         (_strong_beam_present(spec, :charge) && _strong_beam_present(spec, :npart)) || throw(ArgumentError(
             "$(who): the physics form takes both charge and npart of the strong bunch; the spec stores " *
             (_strong_beam_present(spec, :charge) ? "charge without npart" : "npart without charge")))
+        # The nominal kick and its compile receipt must describe this
+        # occurrence, even when a single spec straddles an energy change.
+        ring = isdefined(@__MODULE__, :_TURN_BUILD) ? _programmed_ring() : nothing
+        if ring !== nothing && factors !== nothing
+            factors = merge(factors,(; E0_current=Float64(T(last(ring.refs).E0))))
+        end
         kbb, klum = _derived_strong_beam_scales(spec, T, who, factors)
     elseif form === :both
         throw(ArgumentError(

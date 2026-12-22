@@ -270,7 +270,9 @@ it is *better* than the literal form even in exact arithmetic on the stored
     # repository has paid for before -- `_curv_sin`, `_curv_vers`,
     # `_atan_over`, `_sol_log_over_h` and `abs(hL) < pi/2` each needed the same
     # treatment. Caught here by the sweep's own floor dropping 25 -> 21.
-    return real(rad) < 0 ? oftype(rad, NaN) : u / (1 + sqrt(rad))
+    # Squaring E also admits the negative branch below -mc². Test the
+    # sign of E/E0 before accepting a real root (even for a large kick).
+    return real(rad) < 0 || real(pt) <= -inv(real(beta0)) ? oftype(rad, NaN) : u / (1 + sqrt(rad))
 end
 
 """

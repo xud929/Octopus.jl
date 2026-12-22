@@ -1,0 +1,7 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/strong.jl:12
+(k[2]).kbb / (k[1]).kbb = 1.0
+(ops[3]).thin.kbb / (ops[1]).thin.kbb = 1.0
+Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/strong.jl:12
+  Expression: ≈((k[2]).kbb / (k[1]).kbb, 2 / 3, rtol = 1.0e-14)
+   Evaluated: 1.0 ≈ 0.6666666666666666 (rtol=1.0e-14)

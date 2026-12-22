@@ -1,0 +1,12 @@
+cpu fixtures 173 keys identical
+cpu ramp 180 keys identical
+cpu 40 API records, 0 with measured repeat variation
+cuda fixtures 152 keys identical
+cuda ramp 180 keys identical
+cuda 40 API records, 24 with measured repeat variation
+Traceback (most recent call last):
+  File "/cfs/ad/dxu/Library/Julia/Octopus/validation/turn_value_preservation.py", line 404, in <module>
+    collect(root, args.action == "check")
+  File "/cfs/ad/dxu/Library/Julia/Octopus/validation/turn_value_preservation.py", line 382, in collect
+    raise ValueError(f"unapproved reference change in {key}: {old} vs {new}")
+ValueError: unapproved reference change in cuda.api.GaussianPoissonSolver_Float64_artifact_rank0.toml.final: 5829156a08caa0d02dafa19ad8aa58ed694611b99d58fefdd4addbcd34d67b76,56870f661970cdacad40971fa1ae3347c462af0fc6f29c2df0fa9d20f8fa9d92 vs 4fe0309b791b9e111ae1849e92b6550055315105d73141f0a6a82ee9079da7fb,3626c4cc124e41456b33031f200a74dec0a2ec18ff393ae2d7cac0c726ca84b4

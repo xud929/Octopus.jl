@@ -1,0 +1,24 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/empty.jl:7
+device = false
+w.turn = [0]
+w.value = [159154.94309189534]
+device = true
+w.turn = [0, 1]
+w.value = [159154.94309189534, 159154.94309189534]
+empty beam after a nonempty run: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/empty.jl:18
+  Expression: w.turn == [0]
+   Evaluated: [0, 1] == [0]
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/empty.jl:8
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/empty.jl:18 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                   | Pass  Fail  Total     Time
+empty beam after a nonempty run |    1     1      2  1m08.0s
+RNG of the outermost testset: Random.Xoshiro(0x32be16d27424d0a0, 0x6701f769ba03d39f, 0x94ac02f13e814a64, 0xa17cc29ccb7dae12, 0xb9895e0f6b2681ef)

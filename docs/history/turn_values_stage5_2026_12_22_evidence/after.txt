@@ -1,0 +1,19 @@
+check precision
+a.beta1 = 0.0014142125f0
+b.beta0 = 0.0014142125f0
+a.rho * b.rho = 0.99999994f0
+r[1] = (0.0f0, 9.999999f-7, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+check witness
+r[1] = (0.0, 0.0019239361518827542, 0.0, 0.0, 0.0, 0.0)
+check neighbors
+Test Summary: | Pass  Total   Time
+admission     |    7      7  29.8s
+check clock
+Test Summary: | Pass  Total  Time
+clock checks  |    2      2  5.9s
+check strong
+Precompiling packages...
+  40591.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 43 seconds. 156 already precompiled.
+(k[2]).kbb / (k[1]).kbb = 0.6666666666666666
+(ops[3]).thin.kbb / (ops[1]).thin.kbb = 0.6666666666666666

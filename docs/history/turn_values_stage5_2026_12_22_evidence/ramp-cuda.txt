@@ -1,0 +1,161 @@
+API-RAMP case=boundary type=Float32 flat=true split_exact=true digest=049f7552d0a9ce6a0e31399cd166c97c0609060f9fa5e5c0636460b31bd38ec7
+API-RAMP case=boundary type=Float32 flat=false split_exact=true digest=885c23f1e8b107352ddc2e8910db5854c2b8e3d09c8254bc4f393d885180edf3
+API-RAMP case=ring type=Float32 flat=true split_exact=true digest=ee05c208cbfb04b68229ffda1148933f7654829ffef4e8acded79a181d435d0c
+API-RAMP case=ring type=Float32 flat=false split_exact=true digest=67fbc103722725572de8209dfe3daa6c3798f30b9cf9d175ed21173023c1c1d7
+API-RAMP case=weak_derived type=Float32 flat=true split_exact=true digest=724ea3fd862f1d69da9294c52765125b12acdb5350e47899e70d5817b40a666b
+API-RAMP case=weak_derived type=Float32 flat=false split_exact=true digest=dc31a2da6e6e7cd85549cc1b3f1cfa61355484fd6420590506a345590bef10a8
+API-RAMP case=two_noise type=Float32 flat=true split_exact=true digest=0a09385ea7b810af7fdd2f38551be244789aa8c663fa81fdf705b495191c09c8
+API-RAMP case=two_noise type=Float32 flat=false split_exact=true digest=eda538cd12dfafa5a3613f022a21a130f89342985ffe18a02576c9c09c90aaa8
+API-RAMP case=large type=Float32 flat=true split_exact=true digest=139403084e221ee856bea70abc9a80ac2d15e8f7e676f8614927882a2e5a41eb
+API-RAMP case=large type=Float32 flat=false split_exact=true digest=82529076b1f0b14d170688b279b6e557097da0c09e95962f49baf00b664cef37
+API-RAMP case=boundary type=Float64 flat=true split_exact=true digest=5ea0074008b0d21dc0a008e1807c4b8aa93dbc08b4272a2704d88933695bec9f
+API-RAMP case=boundary type=Float64 flat=false split_exact=true digest=572e775b77827d4527dec2eb289c654b3480222677802cec5dc7478df082254d
+API-RAMP case=ring type=Float64 flat=true split_exact=true digest=7a5d6c707be9698c4c8db1193daabd4a339f0f7d5193d4643dd91b51e9f77ce1
+API-RAMP case=ring type=Float64 flat=false split_exact=true digest=8dff53f79cb8c8dabdebe8416d4e1b5a9f25a958f35aa8bf9fc47907642c081e
+API-RAMP case=weak_derived type=Float64 flat=true split_exact=true digest=0527ea81899983510138663affd51c611dfbdb3dafd9ef874d1c62f66d7d7dc4
+API-RAMP case=weak_derived type=Float64 flat=false split_exact=true digest=d26043f222bddd854a5f0d8d253b193e8fb51e07a2d3115eff4ddf74bfd9d110
+API-RAMP case=two_noise type=Float64 flat=true split_exact=true digest=81e7edd44f1819e02446150b37721377909e18cce0a8ed3d0c5c034d3682ffc4
+API-RAMP case=two_noise type=Float64 flat=false split_exact=true digest=611ca6ea05e457209feb24893cca463165a10e1c8cefe2d0f2a564ddf5b4f95a
+API-RAMP case=large type=Float64 flat=true split_exact=true digest=8dfb309b0aae43d0e16f9ec6c72a2ac8b8f1689775005ae2bb3bedf8928013e5
+API-RAMP case=large type=Float64 flat=false split_exact=true digest=39ddf1c1104590893b5e7c62c4b759d447edff479f1c296c6c068cce72d1ebb7
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 1 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 2 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 3 to 3 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 4 to 4 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+┌ Warning: reference_program "preservation" steps nothing in this window: turns 5 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/control/src/tasks/reference_program.jl:303
+API-RAMP-PRESERVATION COMPLETE

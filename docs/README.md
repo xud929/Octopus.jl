@@ -214,8 +214,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   sources, precision, recording, migration and checks for stages 0 through 8.
   Stages 1a and 1b cover deterministic programs and element inputs.
   Stage 2 covers noise, delay, source sharing and versioned recording.
-  Stage 3 adds in-order generators and host buffering. Stages 4 through 8
-  remain planned.
+  Stage 3 adds in-order generators and host buffering. Stage 4 adds moving
+  placements. Stage 5 adds per-cavity reference changes in programmed rings.
 
 ## Development guides (`guides/`)
 
@@ -690,6 +690,7 @@ reference material, not API docs; the implementing code links back to them.
   does, the symplectic z-shift form of the cavity's slip correction with the
   exact cancellation-free `g(δ)`, and the two measured wrong forms kept as
   negative results. Physics behind the survey channel and the F16 closure.
+- [Programmed rings](theory/programmed_ring.md) derive the reference at each accelerating cavity, the revolution period and turn closure.
 - [`reference_ramp.md`](theory/reference_ramp.md) — the ramping ring as a
   quasi-static energy program (batch C of the machine-description
   follow-ups, R7): the boundary map on a live beam derived in convention #3
@@ -1026,6 +1027,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 5](history/turn_values_stage5_2026_12_22.md) covers local reference
+  changes, the Xtrack comparison and host and complete-turn costs.
+  See the [neighbour audit](history/audit_turn_values_stage5_2026_12_22.md) and
+  [evidence guide](history/turn_values_stage5_2026_12_22_evidence/README.md).
+<!-- indexed-wholesale: history/turn_values_stage5_2026_12_22_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage5_2026_12_22_unit_reports -->
 - [Turn values, stage 4](history/turn_values_stage4_2026_12_21.md) covers
   moving placements and nested design rolls, the survey decision and
   performance. The [wider neighbour audit](history/audit_turn_values_stage4_2026_12_21.md)

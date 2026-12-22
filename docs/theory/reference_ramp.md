@@ -1,5 +1,9 @@
 # The Reference Ramp: a Quasi-Static Energy Program for a Ring
 
+> **Stage 5.** For a ring containing an accelerating cavity the
+> [local map and closure rule](programmed_ring.md) replace the external
+> step. The boundary model below applies in its absence.
+>
 > **Stage 1a update.** The map in section 2 and the physics targets remain
 > current. The action and recompile implementation described below is
 > historical. [Turn values](../design/turn_values.md) put the flat energy

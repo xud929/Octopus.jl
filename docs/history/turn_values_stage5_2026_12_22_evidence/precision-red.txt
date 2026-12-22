@@ -1,0 +1,11 @@
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 0 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:301
+ERROR: LoadError: There was an error during testing
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/precision.jl:10
+a.beta1 = 0.0014648426f0
+b.beta0 = 0.0014142125f0
+a.rho * b.rho = 0.96543646f0
+r[1] = (0.0f0, 9.654365f-7, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/precision.jl:10
+  Expression: a.beta1 == b.beta0
+   Evaluated: 0.0014648426f0 == 0.0014142125f0

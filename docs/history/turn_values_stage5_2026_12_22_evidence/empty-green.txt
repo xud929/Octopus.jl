@@ -1,0 +1,19 @@
+Precompiling packages...
+  37711.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+T = Float32
+u = (0.0f0, 0.0f0, 0.0f0, 0.0f0, NaN32, NaN32)
+w = (0.0f0, 0.0f0, 0.0f0, 0.0f0, NaN32, NaN32)
+T = Float64
+u = (0.0, 0.0, 0.0, 0.0, NaN, NaN)
+w = (0.0, 0.0, 0.0, 0.0, NaN, NaN)
+Test Summary:   | Pass  Total  Time
+physical energy |    4      4  3.2s
+device = false
+w.turn = [0]
+w.value = [159154.94309189534]
+device = true
+w.turn = [0]
+w.value = [159154.94309189534]
+Test Summary:                   | Pass  Total   Time
+empty beam after a nonempty run |    2      2  55.4s

@@ -172,7 +172,7 @@ function registry_snapshot_markdown(reg::OctopusRegistry=build_registry())
     println(io, "  - Runtime consumer: `compile_runtime` via `resolve_knobs`; verified by")
     println(io, "    `KnobEffectivenessContract`")
     println(io, "- `TurnValue`, `TurnProgram`, `TURN` and `turn_value` support live parameters.")
-    println(io, "  `TrackingTask` accepts a flat `reference_program` over an energy program knob.")
+    println(io, "  `TrackingTask` takes a `reference_program` with local accelerating stations or a boundary step.")
     println(io, "  See `docs/public_api.md` and the `:turn_values` execution receipt.")
     println(io)
 

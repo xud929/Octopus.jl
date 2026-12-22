@@ -568,6 +568,22 @@ runs. The script labels each miss. Use `host` or `device` for one backend,
 The [stage 1b record](../docs/history/turn_values_stage1b_2026_12_21.md)
 includes the worker placement and raw repeats.
 
+## Programmed accelerating ring
+
+The test “Programmed ring stations agree with Xtrack through acceleration
+and deceleration” in `test/suite/reference_preparation.jl` compares all six
+coordinates at both stations against [36 reference rows](reference/programmed_ring.tsv).
+The [model](../docs/theory/programmed_ring.md) specifies the conversion.
+The absolute tolerance is the larger of 32 eps(Float64) and
+128 eps(T) × 0.01 for these inputs. With Xtrack 0.112.0, Xpart 0.23.18,
+Xobjects 0.6.10 and NumPy 2.4.6, regenerate into a new path and compare.
+
+```bash
+XSUITE_ALLOW_KERNEL_COMPILATION=1 python validation/generate_programmed_ring.py result/ring.tsv
+cmp validation/reference/programmed_ring.tsv result/ring.tsv
+julia --project=. --threads=4 test/run_extracted_testsets.jl "Programmed ring stations agree with Xtrack through acceleration and deceleration"
+```
+
 ## Reference Ramp
 
 `reference_ramp.jl` measures targets 2 and 3b of

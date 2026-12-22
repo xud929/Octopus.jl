@@ -1,0 +1,36 @@
+diff --git a/src/track/longitudinal.jl b/src/track/longitudinal.jl
+index 16d25d28..d2d35398 100644
+--- a/src/track/longitudinal.jl
++++ b/src/track/longitudinal.jl
+@@ -275 +275 @@ it is *better* than the literal form even in exact arithmetic on the stored
+-    return real(rad) < 0 || real(pt) <= -inv(real(beta0)) ? oftype(rad, NaN) : u / (1 + sqrt(rad))
++    return real(rad) < 0 || real(beta0 * pt) <= -1 ? oftype(rad, NaN) : u / (1 + sqrt(rad))
+diff --git a/src/track/strong_beam_track.jl b/src/track/strong_beam_track.jl
+index 26a14115..73472458 100644
+--- a/src/track/strong_beam_track.jl
++++ b/src/track/strong_beam_track.jl
+@@ -621,7 +620,0 @@ end
+-# Zero particles contribute zero luminosity on a tracked turn. A call
+-# with zero turns must retain the previous measurement, as on the CPU.
+-function _empty_strong_beam!(elem, turns)
+-    turns > 0 && (elem.last_luminosity = zero(elem.last_luminosity))
+-    return nothing
+-end
+-
+@@ -630 +622,0 @@ function track!(rep, elem::ThinStrongBeam, turns, policy::ResolvedCUDAExecutionP
+-	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
+@@ -631,0 +624 @@ function track!(rep, elem::ThinStrongBeam, turns, policy::ResolvedCUDAExecutionP
++	blocks == 0 && return nothing
+@@ -666 +658,0 @@ function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecut
+-	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
+@@ -667,0 +660 @@ function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecut
++	blocks == 0 && return nothing
+@@ -726,6 +718,0 @@ function _track_cuda_wrapped_strong_beam!(rep, w, policy::ResolvedCUDAExecutionP
+-	if N == 0
+-		for beam in _collect_strong_beams!(Any[], w)
+-			_empty_strong_beam!(beam, 1)
+-		end
+-		return nothing
+-	end
+@@ -732,0 +720 @@ function _track_cuda_wrapped_strong_beam!(rep, w, policy::ResolvedCUDAExecutionP
++	blocks == 0 && return nothing

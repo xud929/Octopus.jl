@@ -1,0 +1,10 @@
+Mon Dec 21 23:47:59 2026 tracking julia --startup-file=no --project=. --threads=4 validation/tracking_backend_consistency.jl
+Mon Dec 21 23:47:59 2026 strong_strong_gaussian julia --startup-file=no --project=. --threads=4 validation/strong_strong_gaussian_backend_consistency.jl
+Mon Dec 21 23:47:59 2026 strong_strong_pic_cache julia --startup-file=no --project=. --threads=4 validation/strong_strong_pic_cache_backend_consistency.jl
+Mon Dec 21 23:47:59 2026 moment_observer julia --startup-file=no --project=. --threads=4 validation/moment_observer_backend_consistency.jl
+Mon Dec 21 23:47:59 2026 targeted julia --startup-file=no --project=. --threads=4 docs/history/turn_values_stage4_2026_12_21_evidence/targeted.jl
+Mon Dec 21 23:49:48 2026 moment_observer 0
+Mon Dec 21 23:51:20 2026 strong_strong_pic_cache 0
+Mon Dec 21 23:51:22 2026 strong_strong_gaussian 0
+Mon Dec 21 23:57:25 2026 targeted 0
+Tue Dec 22 00:07:04 2026 tracking 0

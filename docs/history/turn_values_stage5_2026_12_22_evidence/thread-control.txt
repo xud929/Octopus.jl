@@ -1,0 +1,22 @@
+ERROR: LoadError: AssertionError: length(stochastic) == 2 && all((s->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/thread.jl:28 =#
+                s.method == method && s.seed == 81
+            end), stochastic)
+Stacktrace:
+ [1] run_case(T::Type, k::Int64, method::Symbol)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/thread.jl:28
+ [2] #12
+   @ ./none:-1 [inlined]
+ [3] iterate
+   @ ./generator.jl:48 [inlined]
+ [4] collect(itr::Base.Generator{Tuple{Int64, Int64, Int64, Symbol}, var"#12#13"{Symbol, Type{Float32}}})
+   @ Base ./array.jl:790
+ [5] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/thread.jl:41
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/thread.jl:40

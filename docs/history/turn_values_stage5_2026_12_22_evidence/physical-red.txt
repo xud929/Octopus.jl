@@ -1,0 +1,59 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 4 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:2
+T = Float32
+u = (0.0f0, 0.0f0, 0.0f0, 0.0f0, -1.2981395f0, -0.7072301f0)
+physical energy: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:7
+  Expression: !(all(isfinite, u))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:7 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+w = (0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, -2.384186f-7)
+physical energy: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:11
+  Expression: !(all(isfinite, w))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:11 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+T = Float64
+u = (0.0, 0.0, 0.0, 0.0, -1.298139422454898, -0.7072299781154399)
+physical energy: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:7
+  Expression: !(all(isfinite, u))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:7 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+w = (0.0, 0.0, 0.0, 0.0, 0.0, 4.440892098500625e-16)
+physical energy: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:11
+  Expression: !(all(isfinite, w))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/physical.jl:11 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:   | Fail  Total  Time
+physical energy |    4      4  4.5s
+RNG of the outermost testset: Random.Xoshiro(0x937be0808dcf8022, 0xbabc28823a8c1878, 0x27d626743a500c12, 0x66d70c98adc6f2a6, 0x5ac072792174a86e)

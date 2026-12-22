@@ -395,7 +395,7 @@ entry's script with `example_script_path`.
   - Runtime consumer: `compile_runtime` via `resolve_knobs`; verified by
     `KnobEffectivenessContract`
 - `TurnValue`, `TurnProgram`, `TURN` and `turn_value` support live parameters.
-  `TrackingTask` accepts a flat `reference_program` over an energy program knob.
+  `TrackingTask` takes a `reference_program` with local accelerating stations or a boundary step.
   See `docs/public_api.md` and the `:turn_values` execution receipt.
 
 ## Runtime Objects

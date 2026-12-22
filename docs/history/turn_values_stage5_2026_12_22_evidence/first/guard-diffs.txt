@@ -1,0 +1,136 @@
+different keys 127 of 865 Counter({'cuda.ramp': 109, 'cuda.api': 16, 'cuda.fixtures': 2})
+api/GaussianPoissonSolver_Float32_artifact_rank0_final_1.bin 8 1.8626451e-09
+api/GaussianPoissonSolver_Float32_artifact_rank0_final_2.bin 0 0.0
+api/GaussianPoissonSolver_Float32_bare_rank0_final_1.bin 8 1.8626451e-09
+api/GaussianPoissonSolver_Float32_bare_rank0_final_2.bin 0 0.0
+api/GaussianPoissonSolver_Float64_artifact_rank0_final_1.bin 5 1.734723475976807e-18
+api/GaussianPoissonSolver_Float64_artifact_rank0_final_2.bin 4 8.673617379884035e-19
+api/GaussianPoissonSolver_Float64_bare_rank0_final_1.bin 5 1.734723475976807e-18
+api/GaussianPoissonSolver_Float64_bare_rank0_final_2.bin 4 8.673617379884035e-19
+api/GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_1.bin 8 1.8626451e-09
+api/GaussianPoissonSolver_explicit_Float32_artifact_rank0_final_2.bin 0 0.0
+api/GaussianPoissonSolver_explicit_Float32_bare_rank0_final_1.bin 8 1.8626451e-09
+api/GaussianPoissonSolver_explicit_Float32_bare_rank0_final_2.bin 0 0.0
+api/GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_1.bin 15 3.469446951953614e-18
+api/GaussianPoissonSolver_explicit_Float64_artifact_rank0_final_2.bin 1 8.673617379884035e-19
+api/GaussianPoissonSolver_explicit_Float64_bare_rank0_final_1.bin 15 3.469446951953614e-18
+api/GaussianPoissonSolver_explicit_Float64_bare_rank0_final_2.bin 1 8.673617379884035e-19
+api/ws_derived_Float32_artifact_rank0_final_1.bin 6 1.8626451e-09
+api/ws_derived_Float32_bare_rank0_final_1.bin 6 1.8626451e-09
+api/ws_derived_Float64_artifact_rank0_final_1.bin 11 3.469446951953614e-18
+api/ws_derived_Float64_bare_rank0_final_1.bin 11 3.469446951953614e-18
+api/ws_explicit_Float32_artifact_rank0_final_1.bin 15 1.8626451e-09
+api/ws_explicit_Float32_bare_rank0_final_1.bin 15 1.8626451e-09
+api/ws_explicit_Float64_artifact_rank0_final_1.bin 8 1.734723475976807e-18
+api/ws_explicit_Float64_bare_rank0_final_1.bin 8 1.734723475976807e-18
+fixtures/rf.Float32.bin 9 2.3283064e-10
+fixtures/rf.Float64.bin 7 4.336808689942018e-19
+cuda.ramp.large_Float32_flatfalse_splitfalse.6 2.384185791015625e-07
+cuda.ramp.large_Float32_flatfalse_splittrue.1 2.9802322387695312e-08
+cuda.ramp.large_Float32_flatfalse_splittrue.2 5.960464477539063e-08
+cuda.ramp.large_Float32_flatfalse_splittrue.3 5.960464477539063e-08
+cuda.ramp.large_Float32_flatfalse_splittrue.4 1.1920928955078125e-07
+cuda.ramp.large_Float32_flatfalse_splittrue.5 1.1920928955078125e-07
+cuda.ramp.large_Float32_flatfalse_splittrue.6 2.384185791015625e-07
+cuda.ramp.large_Float32_flattrue_splitfalse.6 3.5762786865234375e-07
+cuda.ramp.large_Float32_flattrue_splittrue.1 2.9802322387695312e-08
+cuda.ramp.large_Float32_flattrue_splittrue.2 5.960464477539063e-08
+cuda.ramp.large_Float32_flattrue_splittrue.3 5.960464477539063e-08
+cuda.ramp.large_Float32_flattrue_splittrue.4 2.9802322387695312e-08
+cuda.ramp.large_Float32_flattrue_splittrue.5 2.384185791015625e-07
+cuda.ramp.large_Float32_flattrue_splittrue.6 3.5762786865234375e-07
+cuda.ramp.large_Float64_flatfalse_splitfalse.6 2.220446049250313e-16
+cuda.ramp.large_Float64_flatfalse_splittrue.1 2.7755575615628914e-17
+cuda.ramp.large_Float64_flatfalse_splittrue.2 1.6653345369377348e-16
+cuda.ramp.large_Float64_flatfalse_splittrue.3 1.1102230246251565e-16
+cuda.ramp.large_Float64_flatfalse_splittrue.4 2.220446049250313e-16
+cuda.ramp.large_Float64_flatfalse_splittrue.5 2.220446049250313e-16
+cuda.ramp.large_Float64_flatfalse_splittrue.6 2.220446049250313e-16
+cuda.ramp.large_Float64_flattrue_splitfalse.6 4.440892098500626e-16
+cuda.ramp.large_Float64_flattrue_splittrue.1 6.938893903907228e-18
+cuda.ramp.large_Float64_flattrue_splittrue.2 6.938893903907228e-18
+cuda.ramp.large_Float64_flattrue_splittrue.3 2.220446049250313e-16
+cuda.ramp.large_Float64_flattrue_splittrue.4 2.220446049250313e-16
+cuda.ramp.large_Float64_flattrue_splittrue.5 1.1102230246251565e-16
+cuda.ramp.large_Float64_flattrue_splittrue.6 4.440892098500626e-16
+cuda.ramp.ring_Float32_flatfalse_splitfalse.6 5.960464477539063e-08
+cuda.ramp.ring_Float32_flatfalse_splittrue.1 1.4901161193847656e-08
+cuda.ramp.ring_Float32_flatfalse_splittrue.2 3.725290298461914e-09
+cuda.ramp.ring_Float32_flatfalse_splittrue.6 5.960464477539063e-08
+cuda.ramp.ring_Float32_flattrue_splitfalse.6 1.7881393432617188e-07
+cuda.ramp.ring_Float32_flattrue_splittrue.1 1.4901161193847656e-08
+cuda.ramp.ring_Float32_flattrue_splittrue.2 2.9802322387695312e-08
+cuda.ramp.ring_Float32_flattrue_splittrue.3 5.960464477539063e-08
+cuda.ramp.ring_Float32_flattrue_splittrue.4 1.4901161193847656e-07
+cuda.ramp.ring_Float32_flattrue_splittrue.5 1.7881393432617188e-07
+cuda.ramp.ring_Float32_flattrue_splittrue.6 1.7881393432617188e-07
+cuda.ramp.ring_Float64_flatfalse_splitfalse.6 5.551115123125783e-17
+cuda.ramp.ring_Float64_flatfalse_splittrue.1 1.3877787807814457e-17
+cuda.ramp.ring_Float64_flatfalse_splittrue.2 5.551115123125783e-17
+cuda.ramp.ring_Float64_flatfalse_splittrue.3 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flatfalse_splittrue.4 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flatfalse_splittrue.5 2.7755575615628914e-17
+cuda.ramp.ring_Float64_flatfalse_splittrue.6 5.551115123125783e-17
+cuda.ramp.ring_Float64_flattrue_splitfalse.6 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flattrue_splittrue.1 2.7755575615628914e-17
+cuda.ramp.ring_Float64_flattrue_splittrue.2 2.7755575615628914e-17
+cuda.ramp.ring_Float64_flattrue_splittrue.3 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flattrue_splittrue.4 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flattrue_splittrue.5 1.1102230246251565e-16
+cuda.ramp.ring_Float64_flattrue_splittrue.6 1.1102230246251565e-16
+cuda.ramp.two_noise_Float32_flatfalse_splitfalse.6 5.960464477539063e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.1 1.4901161193847656e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.2 1.4901161193847656e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.3 2.9802322387695312e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.4 2.9802322387695312e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.5 5.960464477539063e-08
+cuda.ramp.two_noise_Float32_flatfalse_splittrue.6 5.960464477539063e-08
+cuda.ramp.two_noise_Float32_flattrue_splitfalse.6 1.1920928955078125e-07
+cuda.ramp.two_noise_Float32_flattrue_splittrue.1 1.4901161193847656e-08
+cuda.ramp.two_noise_Float32_flattrue_splittrue.2 2.9802322387695312e-08
+cuda.ramp.two_noise_Float32_flattrue_splittrue.3 4.470348358154297e-08
+cuda.ramp.two_noise_Float32_flattrue_splittrue.4 8.940696716308594e-08
+cuda.ramp.two_noise_Float32_flattrue_splittrue.5 1.1920928955078125e-07
+cuda.ramp.two_noise_Float32_flattrue_splittrue.6 1.1920928955078125e-07
+cuda.ramp.two_noise_Float64_flatfalse_splitfalse.6 2.220446049250313e-16
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.1 1.3877787807814457e-17
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.2 2.7755575615628914e-17
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.3 2.7755575615628914e-17
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.4 5.551115123125783e-17
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.5 1.1102230246251565e-16
+cuda.ramp.two_noise_Float64_flatfalse_splittrue.6 2.220446049250313e-16
+cuda.ramp.two_noise_Float64_flattrue_splitfalse.6 1.1102230246251565e-16
+cuda.ramp.two_noise_Float64_flattrue_splittrue.1 3.469446951953614e-18
+cuda.ramp.two_noise_Float64_flattrue_splittrue.2 2.7755575615628914e-17
+cuda.ramp.two_noise_Float64_flattrue_splittrue.3 5.551115123125783e-17
+cuda.ramp.two_noise_Float64_flattrue_splittrue.4 5.551115123125783e-17
+cuda.ramp.two_noise_Float64_flattrue_splittrue.5 1.1102230246251565e-16
+cuda.ramp.two_noise_Float64_flattrue_splittrue.6 1.1102230246251565e-16
+cuda.ramp.weak_derived_Float32_flatfalse_splitfalse.6 5.960464477539063e-08
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.1 1.4901161193847656e-08
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.2 3.725290298461914e-09
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.3 1.1175870895385742e-08
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.4 7.450580596923828e-09
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.5 7.450580596923828e-09
+cuda.ramp.weak_derived_Float32_flatfalse_splittrue.6 5.960464477539063e-08
+cuda.ramp.weak_derived_Float32_flattrue_splitfalse.6 1.7881393432617188e-07
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.1 1.4901161193847656e-08
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.2 2.9802322387695312e-08
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.3 5.960464477539063e-08
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.4 1.4901161193847656e-07
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.5 1.7881393432617188e-07
+cuda.ramp.weak_derived_Float32_flattrue_splittrue.6 1.7881393432617188e-07
+cuda.ramp.weak_derived_Float64_flatfalse_splitfalse.6 3.3306690738754696e-16
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.1 2.7755575615628914e-17
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.2 1.1102230246251565e-16
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.3 1.1102230246251565e-16
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.4 1.1102230246251565e-16
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.5 2.220446049250313e-16
+cuda.ramp.weak_derived_Float64_flatfalse_splittrue.6 3.3306690738754696e-16
+cuda.ramp.weak_derived_Float64_flattrue_splitfalse.6 2.220446049250313e-16
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.1 2.7755575615628914e-17
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.2 2.7755575615628914e-17
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.3 5.551115123125783e-17
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.4 1.6653345369377348e-16
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.5 2.220446049250313e-16
+cuda.ramp.weak_derived_Float64_flattrue_splittrue.6 2.220446049250313e-16

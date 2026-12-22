@@ -1,0 +1,43 @@
+[ Info: new Core.Box: _bind_survey @ Tasks.jl:3080
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:504
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+No method grows a Core.Box outside the argued allowlist: Test Failed at core.jl[No method grows a Core.Box outside the argued allowlist]:103
+  Expression: isempty(offenders)
+   Evaluated: isempty(["_bind_survey @ Tasks.jl:3080"])
+
+Stacktrace:
+ [1] top-level scope
+   @ core.jl[No method grows a Core.Box outside the argued allowlist]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ core.jl[No method grows a Core.Box outside the argued allowlist]:103 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                           | Pass  Fail  Total  Time
+No method grows a Core.Box outside the argued allowlist |    4     1      5  4.6s
+RNG of the outermost testset: Xoshiro(0xc95b5ef59ab2d04c, 0xe514e72138bcbb56, 0x76c8f38d7918a549, 0x9579279575b8800e, 0xe0d6eb32da6fbd1d)
+!!! block failed: No method grows a Core.Box outside the argued allowlist -- Some tests did not pass: 4 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m47.2s
+=== extracted: Programmed ring observation positions and aperture losses use the surveyed arc (reference_preparation.jl) ===
+Test Summary:                                                                  | Pass  Broken  Total   Time
+Programmed ring observation positions and aperture losses use the surveyed arc |    8       2     10  35.2s
+=== extracted: Programmed ring RF losses reject the negative energy branch (reference_preparation.jl) ===
+Test Summary:                                               | Pass  Broken  Total  Time
+Programmed ring RF losses reject the negative energy branch |    8       2     10  9.3s
+=== extracted: Programmed ring output failure leaves the reference at entry (artifact_observers.jl) ===
+Test Summary:                                                | Pass  Total  Time
+Programmed ring output failure leaves the reference at entry |    3      3  3.3s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: No method grows a Core.Box outside the argued allowlist

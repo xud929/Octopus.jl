@@ -804,7 +804,8 @@ by name when none is in scope (a bare compile, or a beam built without one).
 alone; the PTC finite-length cavities' omitted `gamma0`, plan step 5b).
 """
 function _reference_context(source::AbstractString; form::AbstractString="`voltage` alone")
-    ref = _REFERENCE_CONTEXT[]
+    ring = isdefined(@__MODULE__, :_TURN_BUILD) ? _programmed_ring() : nothing
+    ref = ring === nothing ? _REFERENCE_CONTEXT[] : last(ring.refs)
     ref === nothing && throw(ArgumentError(
         "$(source): this cavity is the physical-input form ($(form)) and compiles against a \
          reference it does not declare, but no reference is in scope (a bare compile, or an executing \
@@ -1082,7 +1083,9 @@ trip.
 `harmon` is the alternative to `frequency`: the harmonic number `h`, with
 `f = h·β₀c/C` resolved against the line's circumference **when a task
 compiles the line** (the survey channel already walks the total arc — the
-theory note's "the line knows C"). A harmon cavity compiled bare has no
+theory note's "the line knows C"). With programmed accelerating stations
+the frequency is `h/T` using the turn's piecewise design time of flight.
+A harmon cavity compiled bare has no
 circumference to resolve against and throws at its first kick rather than
 guessing (§9 item 3's answer). Exactly one of `frequency`/`harmon` may be
 given.
@@ -1227,7 +1230,7 @@ _has_survey(elem::ThinRFCavity) = !isnan(elem.ds_turn)
     analyses = [TwissDispersionAnalysis]
     parameters = (
         frequency=ParamMeta(type=Union{Nothing,Real}, default=nothing, unit="Hz", meaning="RF frequency, in Hz as ThinCrabCavity takes it and not MAD-X's MHz. Give frequency OR harmon; a harmon spec stores no frequency at all"),
-        harmon=ParamMeta(type=Union{Nothing,Integer}, default=nothing, meaning="harmonic number h, the alternative to frequency: f = h*beta0*c/C is resolved against the line's total arc length when a task compiles the line (the survey channel). A harmon cavity compiled bare throws at its first kick rather than guess a circumference"),
+        harmon=ParamMeta(type=Union{Nothing,Integer}, default=nothing, meaning="harmonic number h, the alternative to frequency: f = h*beta0*c/C is resolved against the line's total arc length when a task compiles the line (the survey channel). A programmed accelerating ring uses h divided by its design time of flight. A harmon cavity compiled bare throws at its first kick rather than guess a circumference"),
         strength=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="dimensionless kick qV/(P0 c): the change in p_t per unit sin. The STRENGTH route stores it with gamma0 (a fixed input, kept as given); the VOLTAGE route stores voltage, e0, mc2 and charge instead and derives it at compile (API migration stage 6), so no absolute energy is stored on the element as a second copy of the reference energy (the beam's reference.E0)"),
         phase=ParamMeta(type=Real, default=0, unit="rad", meaning="RF phase in radians, entering as the additive `k*z1 + phase` with z1 the TIME_ENERGY coordinate (z/beta in the tracked convention; coincides with ThinCrabCavity's k*z only at beta = 1). phase = 0 gives no net acceleration, which is a ring's natural zero; an accelerating cavity is a different element with a different zero"),
         gamma0=ParamMeta(type=Union{Nothing,Real}, default=nothing, meaning="reference Lorentz factor E0/mc2, dimensionless: the strength route's ONE reference input (owner decision 4, 2026-12-05), stored as given and at least 1 (refused by name below 1, at construction for a number and at compile for a knob expression); absent on the voltage route, which derives it at compile from e0/mc2. The reference velocity beta0 = sqrt((gamma0 - 1)(gamma0 + 1))/gamma0 is DERIVED from it at compile and kept on the compiled cavity beside it: the pair fixes the exact conversion between longitudinal conventions and the energy-to-momentum factor. beta0 is no parameter: a beta0 keyword, assignment, placement override or snapshot key is refused by name with this replacement (removed in the API cleanup, owner decision 6). " * _REFERENCE_KEY_NOTHING_RULE),
@@ -1240,7 +1243,7 @@ _has_survey(elem::ThinRFCavity) = !isnan(elem.ds_turn)
         _PLACEMENT_PARAMS...,
     )
     example = ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV)
-    construction_help = "Friendly constructor: ThinRFCavitySpec(frequency; voltage, e0, mc2, charge=1, phase=0, L=0) or ThinRFCavitySpec(frequency; strength, gamma0, phase=0, L=0, tracking_method=Symplectic6DMap()), or either with reference = ReferenceParticle(; charge, mc2, E0 | p0c) in place of the flat reference keywords (design D12: gamma0 beside strength, e0/mc2/charge beside voltage). ONE reference input (owner decision 4, 2026-12-05): gamma0, or the energy, never beta0, which the compile derives as sqrt((gamma0 - 1)(gamma0 + 1))/gamma0 and the compiled cavity keeps beside gamma0; the beta0 plus gamma0 spelling and beta0 alone are refused by name with the replacement (removed in the API cleanup, owner decision 6), on the constructor, the flexible form, an assignment or placement override and the snapshot reader alike, and the one value check on the reference is that it moves: gamma0 finite and above 1 (a reference at rest or a non-finite one refused by name, as ReferenceParticle refuses it; a knob-given energy or gamma0 checked when it resolves, at compile). The voltage route stores voltage, e0, mc2 and charge as given (the reference's E0, mc2 and charge with reference = ...) and the compile derives strength, beta0 and gamma0 from them by the construction fold's arithmetic, bit for bit the strength-built element's (API migration stage 6; an untyped all-Float32 flat call derives in Float32 and compiles in Float64), the strength route stores strength and gamma0, and with reference = ... also the reference's particle, mc2 and charge, beside gamma0 (the stored form, which a snapshot or the class form reads back, documented as the stored form only; the owner's answers 11 and 9 of 2026-12-08), read by no number of the map and by the beam check, which holds a cavity declaring a particle to the executing beam's species, a bare gamma0 to its Lorentz factor only; the reference object itself is not stored; a flat reference keyword given beside reference is refused by name, as is a reference that is not a ReferenceParticle; e0 is read on the voltage route only, and one given without voltage is refused by name rather than ignored, as are mc2 or charge without gamma0 and charge without mc2; voltage ALONE (no e0, mc2, charge, gamma0, reference) is the PHYSICAL-INPUT form, whose reference is the executing beam's current reference under execute!(task, beam) or the compile context compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without either, a cavity declaring its own reference refusing that keyword and charge beside the bare voltage refused by name; keyword-only alternative ThinRFCavitySpec(harmon=h; ...) stores the harmonic number instead of a frequency -- f = h*beta0*c/C resolves against the line's total arc length when a task compiles the line, and a harmon cavity compiled bare throws at its first kick rather than guess a circumference (give exactly one of frequency/harmon). TurnValue may drive frequency, phase, voltage or strength. The length and harmonic number stay fixed. A reference_program supplies the live energy for the physical-input form. Use WhiteNoise(sigma; rng_id=11, lane=1) in phase=phi+r. For a relative error d on lane 2, pass voltage=V*(1+d) or strength=S*(1+d). Numeric type: the compiled cavity is numeric_type(spec), the promotion of the parameters over a Float64 floor for the untyped form, so Float32 inputs compile to a Float64 cavity and nothing is narrowed; ThinRFCavitySpec{Float32}(frequency; ...) is the typed form (numeric_type = Float32 stored), the Float32 cavity. A THIN RF cavity WITHOUT acceleration -- Bmad's rfcavity, not its lcavity -- so the reference energy is constant through it and phase = 0 is no net acceleration. Thin means ONE localised kick: L buys drift space so the cavity occupies its proper arc length, but there is no transit-time factor and no RF focusing, the same standing as ThinCrabCavity and ThinMultipole. THIRD model boundary, CONDITIONAL since the F16 closure (2026-08-14): a cavity compiled BARE -- outside a task line -- has no velocity-slip term, so a ring it closes has slip factor alpha_c alone, missing -1/gamma0^2 (the recorded 1.84x synchrotron-tune error at a 2.5 GeV proton with alpha_c = 0.2, and the wrong side of transition whenever alpha_c < 1/gamma0^2). A cavity compiled THROUGH A TASK LINE is bound to the geometric survey and applies the exact velocity slip as a symplectic z-shift ds_turn*(beta/beta0 - 1) before its kick, closing the ring with the full eta = alpha_c - 1/gamma0^2 on every path and backend -- whatever the voltage, so a survey-bound cavity at zero voltage is its slip share alone and only a BARE cavity at zero voltage is exactly the identity (F-91, 2026-10-19); a cavity inside a kept-whole own-state sub-line is surveyed through the line and bound like one at task level (since 2026-10-18; before that it was refused loudly at compile). Physics: docs/theory/arc_survey_and_velocity_slip.md. Frequency in Hz and phase in radians, matching ThinCrabCavity so that `phase` means one thing across every RF element. The voltage route stores the energy it was given and the compile reduces it to a dimensionless strength, so the compiled element carries ratios only and nothing on it can disagree with the reference energy (the beam's reference.E0; a design reference is the machine's saved data). The body is written in the TIME_ENERGY convention and conjugated back by convert_longitudinal, which is why there is no beta factor in it. Design: docs/theory/rf_cavity_and_reference_energy.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinRFCavitySpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor: ThinRFCavitySpec(frequency; voltage, e0, mc2, charge=1, phase=0, L=0) or ThinRFCavitySpec(frequency; strength, gamma0, phase=0, L=0, tracking_method=Symplectic6DMap()), or either with reference = ReferenceParticle(; charge, mc2, E0 | p0c) in place of the flat reference keywords (design D12: gamma0 beside strength, e0/mc2/charge beside voltage). ONE reference input (owner decision 4, 2026-12-05): gamma0, or the energy, never beta0, which the compile derives as sqrt((gamma0 - 1)(gamma0 + 1))/gamma0 and the compiled cavity keeps beside gamma0; the beta0 plus gamma0 spelling and beta0 alone are refused by name with the replacement (removed in the API cleanup, owner decision 6), on the constructor, the flexible form, an assignment or placement override and the snapshot reader alike, and the one value check on the reference is that it moves: gamma0 finite and above 1 (a reference at rest or a non-finite one refused by name, as ReferenceParticle refuses it; a knob-given energy or gamma0 checked when it resolves, at compile). The voltage route stores voltage, e0, mc2 and charge as given (the reference's E0, mc2 and charge with reference = ...) and the compile derives strength, beta0 and gamma0 from them by the construction fold's arithmetic, bit for bit the strength-built element's (API migration stage 6; an untyped all-Float32 flat call derives in Float32 and compiles in Float64), the strength route stores strength and gamma0, and with reference = ... also the reference's particle, mc2 and charge, beside gamma0 (the stored form, which a snapshot or the class form reads back, documented as the stored form only; the owner's answers 11 and 9 of 2026-12-08), read by no number of the map and by the beam check, which holds a cavity declaring a particle to the executing beam's species, a bare gamma0 to its Lorentz factor only; the reference object itself is not stored; a flat reference keyword given beside reference is refused by name, as is a reference that is not a ReferenceParticle; e0 is read on the voltage route only, and one given without voltage is refused by name rather than ignored, as are mc2 or charge without gamma0 and charge without mc2; voltage ALONE (no e0, mc2, charge, gamma0, reference) is the PHYSICAL-INPUT form, whose reference is the executing beam's current reference under execute!(task, beam) or the compile context compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without either, a cavity declaring its own reference refusing that keyword and charge beside the bare voltage refused by name; keyword-only alternative ThinRFCavitySpec(harmon=h; ...) stores the harmonic number instead of a frequency -- f = h*beta0*c/C at constant energy, or h divided by the design period for a programmed accelerating ring, and a harmon cavity compiled bare throws at its first kick rather than guess a circumference (give exactly one of frequency/harmon). TurnValue may drive frequency, phase, voltage or strength. The length and harmonic number stay fixed. A reference_program supplies the live energy for the physical-input form. Use WhiteNoise(sigma; rng_id=11, lane=1) in phase=phi+r. For a relative error d on lane 2, pass voltage=V*(1+d) or strength=S*(1+d). Numeric type: the compiled cavity is numeric_type(spec), the promotion of the parameters over a Float64 floor for the untyped form, so Float32 inputs compile to a Float64 cavity and nothing is narrowed; ThinRFCavitySpec{Float32}(frequency; ...) is the typed form (numeric_type = Float32 stored), the Float32 cavity. A THIN RF cavity WITHOUT acceleration -- Bmad's rfcavity, not its lcavity -- so the reference energy is constant through it and phase = 0 is no net acceleration. Thin means ONE localised kick: L buys drift space so the cavity occupies its proper arc length, but there is no transit-time factor and no RF focusing, the same standing as ThinCrabCavity and ThinMultipole. THIRD model boundary, CONDITIONAL since the F16 closure (2026-08-14): a cavity compiled BARE -- outside a task line -- has no velocity-slip term, so a ring it closes has slip factor alpha_c alone, missing -1/gamma0^2 (the recorded 1.84x synchrotron-tune error at a 2.5 GeV proton with alpha_c = 0.2, and the wrong side of transition whenever alpha_c < 1/gamma0^2). A cavity compiled THROUGH A TASK LINE is bound to the geometric survey and applies the exact velocity slip as a symplectic z-shift ds_turn*(beta/beta0 - 1) before its kick, closing the ring with the full eta = alpha_c - 1/gamma0^2 on every path and backend -- whatever the voltage, so a survey-bound cavity at zero voltage is its slip share alone and only a BARE cavity at zero voltage is exactly the identity (F-91, 2026-10-19); a cavity inside a kept-whole own-state sub-line is surveyed through the line and bound like one at task level (since 2026-10-18; before that it was refused loudly at compile). Physics: docs/theory/arc_survey_and_velocity_slip.md. Frequency in Hz and phase in radians, matching ThinCrabCavity so that `phase` means one thing across every RF element. The voltage route stores the energy it was given and the compile reduces it to a dimensionless strength, so the compiled element carries ratios only and nothing on it can disagree with the reference energy (the beam's reference.E0; a design reference is the machine's saved data). The body is written in the TIME_ENERGY convention and conjugated back by convert_longitudinal, which is why there is no beta factor in it. Design: docs/theory/rf_cavity_and_reference_energy.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinRFCavitySpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 # ---------------------------------------------------------------------------
@@ -1312,15 +1315,24 @@ function _turn_cavity_pair(d, live, ::Type{T}, source, voltage) where {T}
     return (; beta0, gamma0, e0, charge, voltage_route=voltage)
 end
 
+_turn_flight_length(ref) = nothing
+function _harmonic_k(h,b,c,ct)
+    ct === nothing && return 2 * pi * h * b / c
+    ct > 0 || throw(ArgumentError("harmon needs a positive design time of flight"))
+    k = 2 * pi * h / ct
+    isfinite(typeof(b)(k)) || throw(ArgumentError("nonfinite programmed harmonic wave number"))
+    return k
+end
+
 # Preserve the prepared RF order. In particular, the strength sees beta0
 # before conversion to T, but the survey resolves a harmonic against T(beta0).
 @inline function _bound_rf(base::ThinRFCavity{M,T}, pair, amplitude, frequency, phase,
-                           harmon, circumference) where {M,T}
+                           harmon, circumference, ct=nothing) where {M,T}
     b, g = T(pair.beta0), T(pair.gamma0)
     f = frequency === nothing ? nothing : T(frequency)
     _check_cavity_at_compile("ThinRFCavitySpec", f, g)
     s = pair.voltage_route ? _rf_strength_fold(amplitude, pair.e0, pair.charge, pair.beta0) : amplitude
-    k = f === nothing ? T(2 * pi * harmon * b / circumference) : _rf_wave_number(T, f)
+    k = f === nothing ? T(_harmonic_k(harmon,b,circumference,ct)) : _rf_wave_number(T, f)
     return ThinRFCavity{M,T}(base.method, _finite_turn_cavity_value(T(s), :strength),
                              k, _finite_turn_cavity_value(T(phase), :phase), base.L, b, g, base.ds_turn)
 end
@@ -1358,7 +1370,7 @@ end
 @inline function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinRFCavity{M,T}, ref) where {R,A,F,P,H,V,M,T}
     pair = _turn_cavity_pair(f.reference, ref, T, "ThinRFCavitySpec", V)
     return _bound_rf(base, pair, _turn_read(f.amplitude), _turn_read(f.frequency),
-                     _turn_read(f.phase), f.harmon, f.circumference)
+                     _turn_read(f.phase), f.harmon, f.circumference, _turn_flight_length(ref))
 end
 
 # ---------------------------------------------------------------------------
@@ -1385,15 +1397,9 @@ end
 #     factor, no RF focusing, no field map;
 #   * relative time (§7): the phase is measured against the design arrival,
 #     z1 = -c dt with the design particle at 0; no autoscale pass;
-#   * no velocity-slip term: unlike the surveyed ring cavity above, this
-#     kind does not bind ds_turn. Single-pass lines at accelerating
-#     energies put that term at ~L_line * delta / gamma0^2, far below the
-#     model's other boundaries; a low-energy front end that cares inherits
-#     the F16 machinery (closed; record in docs/history/todo_ledger_archive.md);
-#   * single-pass: a closed ring containing one is physically inconsistent
-#     (the second turn's entry reference is no longer beta0), and the chain
-#     validation cannot see ring closure -- multipass recirculation is the
-#     knob-as-lord unrolling of the design note, not repetition.
+#   * single-pass transfer lines omit velocity slip. Programmed rings
+#     share it with the thin RF stations and check the next entrance
+#     before tracking (docs/theory/programmed_ring.md).
 # ---------------------------------------------------------------------------
 
 """
@@ -1437,6 +1443,12 @@ strength route `reference` stores its particle, `mc2` and `charge`, beside
 check holds the cavity to the executing beam's species, as on
 `ThinRFCavitySpec` (the owner's answer 11 of 2026-12-08); a bare `gamma0` is
 held to the beam's Lorentz factor only.
+
+With a `reference_program` on a TrackingTask, each placement uses the local
+energy. Its design gain is `q V cos(phase)`. All gains together must reach
+the next programmed entrance. The survey supplies the velocity slip from
+the preceding thin kick, including at zero voltage. Without a program the
+line remains single pass. See `docs/theory/programmed_ring.md`.
 
 A line's declared references must compose: cavity `i+1`'s entry pair must be
 cavity `i`'s exit pair, validated loudly when a task compiles the line.
@@ -1582,7 +1594,24 @@ struct ThinAcceleratingCavity{M<:AbstractTrackingMethod,T<:Number} <: AbstractTr
     beta1::T         # exit reference pair, derived at compile
     gamma1::T
     rho::T           # P0_in/P0_out = (beta0*gamma0)/(beta1*gamma1)
+    ds_turn::T       # distance since previous thin kick, zero outside a programmed ring
 end
+
+# Carry the same physical boundary on both sides. In Float32 near
+# rest, computing the exit speed from a rounded gamma before the next
+# cavity computes it from the physical energy can lose percent-level
+# momentum. Round the ratio and the exit pair once, from the host.
+function _station_map(a::ThinAcceleratingCavity{M,T}, entrance, exit) where {M,T}
+    b, g, rho = T(exit.beta0), T(exit.gamma0), T(entrance.p0c/exit.p0c)
+    isfinite(g) && real(g) > 1 && isfinite(b) && real(b) > 0 && isfinite(rho) && real(rho) > 0 ||
+        throw(ArgumentError("accelerating cavity exit reference cannot be represented above rest in $T"))
+    return ThinAcceleratingCavity{M,T}(a.method,a.strength,a.k,a.phase,a.L,
+        a.beta0,a.gamma0,b,g,rho,a.ds_turn)
+end
+
+_attach_survey(a::ThinAcceleratingCavity{M,T}, ds::Real) where {M,T} =
+    ThinAcceleratingCavity{M,T}(a.method,a.strength,a.k,a.phase,a.L,
+        a.beta0,a.gamma0,a.beta1,a.gamma1,a.rho,T(ds))
 
 function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
                   method::AbstractTrackingMethod=tracking_method(spec))
@@ -1600,7 +1629,7 @@ function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
     return _accelerating_map(method, f, strength, phase, T(getparam(spec, :L, 0)), beta0, gamma0)
 end
 
-function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0) where T
+function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0, ds=zero(T)) where T
     # The construction path's checks, on the values the compile reads (a knob
     # strength resolves only here, the flexible form is checked only here):
     # the entry gamma0, then the exit pair, which must exist as a particle
@@ -1616,7 +1645,7 @@ function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0) wher
     return ThinAcceleratingCavity{typeof(method),T}(
         method, strength, _rf_wave_number(T, f), phase, L,
         beta0, gamma0, beta1, gamma1,
-        (beta0 * gamma0) / (beta1 * gamma1))
+        (beta0 * gamma0) / (beta1 * gamma1), ds)
 end
 
 function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinAcceleratingCavity{M,T}, ref) where {R,A,F,P,H,V,M,T}
@@ -1625,7 +1654,7 @@ function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinAcceleratingCavity{M,T}, ref) w
     s = V ? _rf_strength_fold(amplitude, pair.e0, pair.charge, pair.beta0) : amplitude
     op = _accelerating_map(base.method, T(_turn_read(f.frequency)),
         _finite_turn_cavity_value(T(s), :strength), _turn_number(T,f.phase,:phase),
-        base.L, T(pair.beta0), T(pair.gamma0))
+        base.L, T(pair.beta0), T(pair.gamma0), base.ds_turn)
     all(isfinite,(op.k,op.beta1,op.gamma1,op.rho)) ||
         throw(ArgumentError("nonfinite accelerating cavity wave number or exit reference"))
     return op
@@ -1647,7 +1676,13 @@ because the design particle defines the clock on both sides. The design
 particle `(z₁, p_t) = (0, 0)` maps to `(0, 0)` exactly.
 """
 @inline function _acc_kick(elem::ThinAcceleratingCavity, x, px, y, py, z, pz)
-    # A cavity with no voltage is exactly nothing: rho == 1 by construction,
+    # The ring survey partitions the path over both thin kick kinds.
+    # A switched-off station keeps its share, just as in _rf_kick.
+    if !iszero(elem.ds_turn)
+        pt0 = _pt_from_delta(pz, elem.beta0, elem.gamma0)
+        z += elem.ds_turn * _velocity_slip_g(pz, pt0, elem.beta0, elem.gamma0)
+    end
+    # A cavity with no voltage is exactly nothing beyond that shift:
     # but the conversion round trip costs ~4e-16, so return untouched input
     # exactly as the ring cavity does.
     iszero(elem.strength) && return (x, px, y, py, z, pz)
@@ -1713,5 +1748,5 @@ end
     # survey's fixed point; values and sources in that batch's record): the typical beam's reference (a 1 GeV electron
     # until then, which tracked a 275 GeV proton beam silently before the beam-versus-cavity check).
     example = ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=275.0e9, mc2=PMASS_EV)
-    construction_help = "Friendly constructor: ThinAcceleratingCavitySpec(frequency; voltage, e0, mc2, charge=1, phase=0, L=0) or ThinAcceleratingCavitySpec(frequency; strength, gamma0, phase=0, L=0, tracking_method=NonSymplectic6DMap()), or either with reference = ReferenceParticle(; charge, mc2, E0 | p0c) as the ENTRY reference in place of the flat reference keywords (design D12, as on ThinRFCavitySpec: gamma0 beside strength, e0/mc2/charge beside voltage; ONE reference input, owner decision 4 of 2026-12-05: gamma0 or the energy, never beta0, which the compile derives from gamma0 and the compiled cavity keeps, the beta0 plus gamma0 spelling and beta0 alone refused by name with the replacement on every route (removed in the API cleanup, owner decision 6), a moving reference the one value check on it, gamma0 finite and above 1; the voltage route stores voltage, e0, mc2 and charge as given (the reference's with reference = ...) and the compile derives the entry-normalized strength and the entry pair from them, bit for bit the strength-built element's (API migration stage 6), the strength route stores strength and gamma0, and with reference = ... also the reference's particle, mc2 and charge, beside gamma0 (the stored form, which a snapshot or the class form reads back, documented as the stored form only; the owner's answers 11 and 9 of 2026-12-08), which the beam check holds to the executing beam's species, a bare gamma0 being held to its Lorentz factor only, the reference object itself is not stored, a flat reference keyword given beside reference is refused by name, as is a reference that is not a ReferenceParticle); e0 is read on the voltage route only, and one given without voltage is refused by name rather than ignored, as are mc2 or charge without gamma0 and charge without mc2; voltage ALONE is the PHYSICAL-INPUT form, its ENTRY reference the executing beam's current reference under execute!(task, beam) or the compile context compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without either. A THIN ACCELERATING cavity -- Bmad's lcavity, where ThinRFCavitySpec is its rfcavity -- so the reference energy CHANGES across the element and phase = 0 is ON CREST (body cos(k*z1 + phase)), the different zero the ring cavity's help promises. e0/mc2 are the ENTRY reference; the exit pair and the damping ratio rho = P0_in/P0_out are DERIVED at compile (from the stored entry energy on the voltage route, from strength and gamma0 on the strength route), so the compiled element carries ratios only and nothing on it can disagree with the reference energy (the beam's reference.E0; theory note Sec. 6a: elements carry ratios). The exit map subtracts the design gain, rescales px, py and the longitudinal momentum by rho -- adiabatic damping, det J = rho^3 exactly -- and converts the longitudinal pair at the exit reference; the design particle maps to itself exactly. A task-compiled line VALIDATES the declared chain: each accelerating cavity's entry pair must match the previous one's derived exit pair, refused loudly otherwise. Model boundaries: thin (one kick, L buys drift space, no transit-time factor, no RF focusing), relative time with no autoscale pass, no velocity-slip term (single-pass lines at accelerating energies put it far below the model's other boundaries; tracked in todo.md), and SINGLE-PASS -- a closed ring containing one is physically inconsistent, and multipass recirculation is the knob-per-pass unrolling of docs/design/survey_and_reference_channel.md, not repetition. Physics: docs/theory/rf_cavity_and_reference_energy.md (Scope B). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinAcceleratingCavitySpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor: ThinAcceleratingCavitySpec(frequency; voltage, e0, mc2, charge=1, phase=0, L=0) or ThinAcceleratingCavitySpec(frequency; strength, gamma0, phase=0, L=0, tracking_method=NonSymplectic6DMap()), or either with reference = ReferenceParticle(; charge, mc2, E0 | p0c) as the ENTRY reference in place of the flat reference keywords (design D12, as on ThinRFCavitySpec: gamma0 beside strength, e0/mc2/charge beside voltage; ONE reference input, owner decision 4 of 2026-12-05: gamma0 or the energy, never beta0, which the compile derives from gamma0 and the compiled cavity keeps, the beta0 plus gamma0 spelling and beta0 alone refused by name with the replacement on every route (removed in the API cleanup, owner decision 6), a moving reference the one value check on it, gamma0 finite and above 1; the voltage route stores voltage, e0, mc2 and charge as given (the reference's with reference = ...) and the compile derives the entry-normalized strength and the entry pair from them, bit for bit the strength-built element's (API migration stage 6), the strength route stores strength and gamma0, and with reference = ... also the reference's particle, mc2 and charge, beside gamma0 (the stored form, which a snapshot or the class form reads back, documented as the stored form only; the owner's answers 11 and 9 of 2026-12-08), which the beam check holds to the executing beam's species, a bare gamma0 being held to its Lorentz factor only, the reference object itself is not stored, a flat reference keyword given beside reference is refused by name, as is a reference that is not a ReferenceParticle); e0 is read on the voltage route only, and one given without voltage is refused by name rather than ignored, as are mc2 or charge without gamma0 and charge without mc2; voltage ALONE is the PHYSICAL-INPUT form, its ENTRY reference the executing beam's current reference under execute!(task, beam) or the compile context compile_runtime(spec; reference = ReferenceParticle(...)), refused by name without either. A THIN ACCELERATING cavity -- Bmad's lcavity, where ThinRFCavitySpec is its rfcavity -- so the reference energy CHANGES across the element and phase = 0 is ON CREST (body cos(k*z1 + phase)), the different zero the ring cavity's help promises. e0/mc2 are the ENTRY reference; the exit pair and the damping ratio rho = P0_in/P0_out are DERIVED at compile (from the stored entry energy on the voltage route, from strength and gamma0 on the strength route), so the compiled element carries ratios only and nothing on it can disagree with the reference energy (the beam's reference.E0; theory note Sec. 6a: elements carry ratios). The exit map subtracts the design gain, rescales px, py and the longitudinal momentum by rho -- adiabatic damping, det J = rho^3 exactly -- and converts the longitudinal pair at the exit reference; the design particle maps to itself exactly. A task-compiled line VALIDATES the declared chain: each accelerating cavity's entry pair must match the previous one's derived exit pair, refused loudly otherwise. Model boundaries: thin (one kick, L buys drift space, no transit-time factor, no RF focusing), relative time with no autoscale pass. SINGLE-PASS without a reference program, omitting velocity slip. With a TrackingTask reference_program each accelerating station changes the local reference, shares velocity slip with thin RF stations and contributes to the next entrance energy. See docs/theory/programmed_ring.md. Physics: docs/theory/rf_cavity_and_reference_energy.md (Scope B). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form ThinAcceleratingCavitySpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end

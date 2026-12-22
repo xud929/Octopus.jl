@@ -1,0 +1,2 @@
+beam.reference.E0 = 2.5002e9
+task.next_turn[] = 2

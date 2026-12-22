@@ -618,10 +618,17 @@ function _track_strong_beam_cuda!(rep, elem::ThinStrongBeam, turns; threads=256,
 	return nothing
 end
 
+# Zero particles contribute zero luminosity on a tracked turn. A call
+# with zero turns must retain the previous measurement, as on the CPU.
+function _empty_strong_beam!(elem, turns)
+    turns > 0 && (elem.last_luminosity = zero(elem.last_luminosity))
+    return nothing
+end
+
 function track!(rep, elem::ThinStrongBeam, turns, policy::ResolvedCUDAExecutionPolicy;
 				stream=nothing)
+	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
 	blocks = _cuda_resolve_coverage_blocks(policy, length(rep))
-	blocks == 0 && return nothing
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
 		 resolved_by=_cuda_blocks_resolved_by(policy),
@@ -656,8 +663,8 @@ end
 
 function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecutionPolicy;
 				stream=nothing)
+	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
 	blocks = _cuda_resolve_coverage_blocks(policy, length(rep))
-	blocks == 0 && return nothing
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,
 		 resolved_by=_cuda_blocks_resolved_by(policy),
@@ -716,8 +723,13 @@ function _track_cuda_wrapped_strong_beam!(rep, w, policy::ResolvedCUDAExecutionP
 	_HAS_CUDA || error("CUDABackend requires CUDA.jl to be available.")
 	N = length(rep)
 	T = eltype(rep.x)
+	if N == 0
+		for beam in _collect_strong_beams!(Any[], w)
+			_empty_strong_beam!(beam, 1)
+		end
+		return nothing
+	end
 	blocks = _cuda_resolve_coverage_blocks(policy, N)
-	blocks == 0 && return nothing
 	kernel, beams, lums, view, mask = _cuda_wrapped_strong_beam_kernel(rep, w, ctx)
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,
 		(threads=policy.threads, blocks=blocks, requested_blocks=policy.blocks,

@@ -1,0 +1,34 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:6
+clock checks: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:11
+  Expression: Octopus._runtime_entries(t)
+    Expected: time of flight
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:11 [inlined]
+clock checks: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:17
+  Expression: execute!(t, Phase6DRep(ntuple((i->begin
+                    #= /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:17 =#
+                    zeros(1)
+                end), 6)...))
+    Expected: survey
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv5/clock.jl:17 [inlined]
+((t.runtime_entries_cache[])[6]).circumference = 2.0
+(read(TaskOutput(a), :moments; name = "mid")).s = 1.0
+Test Summary: | Fail  Total   Time
+clock checks  |    2      2  51.1s
+RNG of the outermost testset: Random.Xoshiro(0xcb797cdd2608fc2e, 0xffca45c1576ca5d8, 0xff1b55225d20c881, 0x76ce9195d5f2b362, 0x0606f2e5d795bfe9)

@@ -1,0 +1,2 @@
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 6.25 9.29 13.37 7/4482 3775621
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation

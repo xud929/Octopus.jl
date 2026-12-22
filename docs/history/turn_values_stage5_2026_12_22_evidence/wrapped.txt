@@ -1,0 +1,2 @@
+Test Summary:                 | Pass  Total  Time
+zero turns and zero particles |   24     24  8.9s

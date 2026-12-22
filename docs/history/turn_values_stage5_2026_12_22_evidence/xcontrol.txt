@@ -1,0 +1,7 @@
+0.112.0 0.6.10 0.23.18
+Compiling ContextCpu kernels...
+Done compiling ContextCpu kernels.
+gain errors (eV) [5.51342964e-07 2.53319740e-07 4.91738319e-07]
+Compiling ContextCpu kernels...
+Done compiling ContextCpu kernels.
+tau error (m) [ 0.00000000e+00  4.33680869e-19 -1.73472348e-18] px error [0. 0. 0.]

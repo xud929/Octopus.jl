@@ -1,0 +1,23 @@
+backend	record	quantity	exact	max_abs	changed_count	x	px	y	py	z	pz
+cpu	crab.pink	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	crab.spectral	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	crab.table	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	crab.white	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	rf.Float32	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	rf.Float32	strength	True	0.0	0						NA
+cpu	rf.Float32	draw	True	0.0	0						NA
+cpu	rf.Float64	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	rf.Float64	strength	True	0.0	0						NA
+cpu	rf.Float64	draw	True	0.0	0						NA
+cpu	strong.beam1	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cpu	strong.beam2	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	crab.pink	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	crab.spectral	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	crab.table	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	crab.white	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	rf.Float32	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	rf.Float32	strength	True	0.0	0						NA
+cuda	rf.Float32	draw	True	0.0	0						NA
+cuda	rf.Float64	coordinates	True	0.0		0.0	0.0	0.0	0.0	0.0	0.0
+cuda	rf.Float64	strength	True	0.0	0						NA
+cuda	rf.Float64	draw	True	0.0	0						NA

@@ -1,5 +1,6 @@
-# A program supplies one numeric reference everywhere on a turn. Only the
-# boundary map changes the coordinates' normalization (reference_ramp.md §2).
+# A program supplies the entrance reference. A ring with accelerating
+# stations closes there through its local maps (theory/programmed_ring.md).
+# Otherwise the prescribed external step is at the boundary.
 export synchronous_phase_program, action_option_schema
 
 """The removed ramp action. Use a program knob and TrackingTask's reference_program."""
@@ -68,8 +69,7 @@ end
 
 # The input is in the reference's own energy key, as it is for a static knob.
 # Keep the operations and their order identical to _reference_derive.
-@inline function _program_reference(r::ReferenceParticle, v::Float64)
-    key = r.energy_key
+@inline function _program_reference(r::ReferenceParticle, v::Float64, key=r.energy_key)
     # The outer constructor's numeric path, `_reference_derive`'s formulas
     # written out on numbers (the prepared route calls this once per turn, and
     # `_knob_arith`'s operator table is a dynamic call per operation): the same
@@ -203,7 +203,7 @@ function _ramp_required_keys(spec)
         # plan step 8), zero included, as the thin ring cavity's `strength` is
         return (energy..., (key for key in _ptc_strength_keys(k) if getparam(spec, key, nothing) !== nothing)...)
     end
-    k === :thin_rf_cavity || return ()
+    _is_thin_reference_cavity(k) || return ()
     getparam(spec, :voltage, nothing) === nothing && return (:gamma0, :strength)
     return getparam(spec, :e0, nothing) === nothing ? () : (:e0,)
 end
@@ -239,14 +239,11 @@ end
 function _check_program_line(task, entries)
     ref = task.reference_program
     ref === nothing && return
-    task.has_accelerating_cavity && throw(ArgumentError(
-        "reference_program cannot share a line with an accelerating cavity (ThinAcceleratingCavitySpec): " *
-        "the boundary map would rescale the reference twice"))
     _has_phase_space_reset(entries) && throw(ArgumentError("reference_program cannot share a line with a PhaseSpaceReset"))
     _has_particle_tunes(entries) && throw(ArgumentError("reference_program cannot share a line with particle tunes (ParticleLinear6D)"))
     path = reference_energy(ref).path
     events = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(events, task.elements, Ref(0.0), Val((:thin_rf_cavity, _PTC_REFERENCE_KINDS...)))
+    _collect_spec_s!(events, task.elements, Ref(0.0), Val((_REFERENCE_CHAIN_KINDS...,:__program_check__)))
     for (s, _, ent) in events
         spec = _event_spec(ent)
         for key in _ramp_required_keys(spec)
@@ -300,8 +297,103 @@ function _program_receipt(task, p, first_turn, turns)
     end
     last = first_turn + turns
     steps = count(n -> _program_at(p,n) != _program_at(p,n+1), first_turn:last-1)
-    steps == 0 && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
+    steps == 0 && !task.has_accelerating_cavity && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
     return (name=p.name, knob=reference_energy(ref).path, energy_key=ref.energy_key,
             start_turn=p.start_turn, length=length(p.values), sha256=p.digest,
+            profile=task.has_accelerating_cavity ? :per_cavity : :boundary,
             E0_first=_reference_at(ref,p,first_turn).E0, E0_last=_reference_at(ref,p,last).E0, steps=steps)
+end
+
+# The design clock must be known even at a harmonic cavity upstream of
+# the first gain. Read the already filled registers, never the sources,
+# in a short pass over just the accelerating stations. There is one more
+# reference than station, including the exit of the last half drift.
+struct _RingGain
+    voltage::Bool
+    amplitude::Union{Float64,_TurnSlot{Float64}}
+    phase::Union{Float64,_TurnSlot{Float64}}
+    precision::Float64
+end
+mutable struct _ProgrammedRing
+    refs::Vector{ReferenceParticle{Float64}}
+    centres::Vector{Float64}
+    lengths::Vector{Float64}
+    gains::Vector{_RingGain}
+    circumference::Float64
+    ct::Float64
+    station::Int
+    gamma::Float64
+    precision::Float64
+end
+_ProgrammedRing(ref) = _ProgrammedRing([ref],Float64[],Float64[],_RingGain[],0.,0.,1,ref.gamma0,eps(Float64))
+
+# As in _program_reference, keep the common numeric path independent
+# of the reference's input key and of the symbolic operator table.
+function _station_exit(r, voltage, amplitude, phase)
+    gain = (voltage ? r.charge : r.p0c) * Float64(amplitude) * cos(Float64(phase))
+    E = r.E0 + gain
+    isfinite(E) && E > r.mc2 || throw(ArgumentError(
+        "ThinAcceleratingCavitySpec: exit energy $E eV must be finite and above rest energy $(r.mc2) eV"))
+    iszero(gain) && return r
+    next = _program_reference(r,E,:E0)
+    isfinite(next.p0c) && next.p0c > 0 && isfinite(next.gamma0) && next.gamma0 > 1 &&
+        isfinite(next.beta0) && next.beta0 > 0 || throw(ArgumentError(
+            "ThinAcceleratingCavitySpec: invalid exit reference at $E eV"))
+    return next
+end
+
+function _flight_length(ring)
+    length(ring.refs) == length(ring.centres)+1 ||
+        throw(ArgumentError("the programmed ring needs a spec for every accelerating cavity"))
+    s, ct = 0., 0.
+    for (i, centre) in pairs(ring.centres)
+        ct += (centre-s)/ring.refs[i].beta0
+        s = centre
+    end
+    ct += (ring.circumference-s)/last(ring.refs).beta0
+    isfinite(ct) || throw(ArgumentError("nonfinite design time of flight in programmed ring"))
+    return ct
+end
+
+_ring_operand(x) = Float64(x)
+_ring_operand(x::_TurnSlot) = x
+function _bind_ring!(ring, bindings)
+    for b in bindings
+        b.base isa ThinAcceleratingCavity || continue
+        f = b.refresh
+        push!(ring.gains,_RingGain(f.voltage isa Val{true},_ring_operand(f.amplitude),
+                                  _ring_operand(f.phase),f.reference.precision))
+    end
+    length(ring.gains) == length(ring.centres) > 0 ||
+        error("the turn plan and the survey disagree on the accelerating cavities")
+    return ring
+end
+
+function _prepare_ring!(ring, entrance, target)
+    ring.station = 1
+    ring.refs[1] = entrance
+    ring.gamma = entrance.gamma0
+    ring.precision = eps(Float64)
+    precision = eps(Float64)
+    for (i,g) in pairs(ring.gains)
+        ring.refs[i+1] = _station_exit(ring.refs[i],g.voltage,_turn_read(g.amplitude),_turn_read(g.phase))
+        precision = max(precision,g.precision)
+    end
+    exit = last(ring.refs)
+    # Close in momentum units too. Near rest, agreement of total
+    # energies alone can hide a large change of normalisation.
+    tolerance = _cavity_reference_rtol(precision,eps(Float64))
+    max(abs(exit.E0-target.E0)/target.E0,abs(exit.p0c-target.p0c)/target.p0c) <= tolerance ||
+        throw(ArgumentError("accelerating cavity gains do not close the reference_program: " *
+            "exit $(exit.E0) eV, next entrance $(target.E0) eV"))
+    ring.ct = _flight_length(ring)
+    return nothing
+end
+
+_begin_turn_chain(ring::_ProgrammedRing,ref) = ring
+_turn_flight_length(ring::_ProgrammedRing) = ring.ct
+_turn_reference_input(d,ring::_ProgrammedRing) = (ring.refs[ring.station],true)
+function _end_turn_chain(ring::_ProgrammedRing)
+    ring.station == length(ring.refs) || error("incomplete programmed reference chain")
+    return nothing
 end

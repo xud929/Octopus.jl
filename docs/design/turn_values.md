@@ -14,7 +14,9 @@
 > curvature, bend angle and spatial patch changes remain refused
 > pending the owner's cost decision. For current syntax see the
 > [public API](../public_api.md#turn-values-and-reference-programs).
-> Items in later stages remain planned.
+> Stage 5 implements the [local reference profile](../theory/programmed_ring.md)
+> in D7. The boundary step in section 4.3 applies only without an accelerating
+> station. Stages 6 through 8 remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),

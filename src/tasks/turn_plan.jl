@@ -92,8 +92,10 @@ mutable struct _TurnBuild
     record::Any
     moving_gain::Bool
     position::Int
+    ring::Union{Nothing,_ProgrammedRing}
 end
-_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0)
+_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0, nothing)
+_programmed_ring() = (b = _TURN_BUILD[]; b === nothing ? nothing : b.ring)
 
 _turn_base(spec, base) = base
 _turn_strong(base) = base isa Union{GaussianStrongBeam,ThinStrongBeam}
@@ -104,7 +106,10 @@ _has_turn_body(spec) = any(k -> !(k in _PLACEMENT_PARAM_KEYS) && _has_turn_value
                            keys(params(spec)))
 function _turn_request(spec::ElementSpec)
     build = _TURN_BUILD[]
-    build === nothing || (build.position += 1)
+    if build !== nothing
+        build.position += 1
+        build.ring === nothing || push!(build.ring.lengths, _placement_length(spec))
+    end
     active = build !== nothing && ((build.reference !== nothing && _turn_role(spec)) ||
                                    _follows_turn_gain(build.moving_gain, spec))
     dyn = _has_knob_parameters(spec) && _has_turn_value(spec)
@@ -140,7 +145,21 @@ function _bind_turn_request(spec, request, op)
         if base isa Aperture && build.record !== nothing
             base = _attach_loss_record(base, build.record, 0)
         end
-        base isa ThinAcceleratingCavity && (build.moving_gain = true)
+        if base isa ThinAcceleratingCavity
+            build.moving_gain = true
+            # Compile in traversal order. A later deceleration may be
+            # physical only after this gain. Never try it at turn entry.
+            if build.ring !== nothing
+                ring = build.ring
+                voltage = hasparam(spec,:voltage)
+                a = _turn_nominal(param(spec,voltage ? :voltage : :strength))
+                phi = _turn_nominal(_declared_param(spec,:phase))
+                entrance = last(ring.refs)
+                exit = _station_exit(entrance,voltage,a,phi)
+                base = _station_map(base,entrance,exit)
+                push!(ring.refs,exit)
+            end
+        end
     end
     cell = _turn_strong(base) ? nothing : _TurnCell(base,nothing)
     if build !== nothing
@@ -198,7 +217,8 @@ function _finish_turn_plan(build, entries, circumference)
     # around a dynamic call, boxing the frame. Dispatch the entire binding
     # for mixed plans. Homogeneous plans retain the concrete vector.
     bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)
-    links = _turn_reference_links(build,bindings)
+    links = build.ring === nothing ? _turn_reference_links(build,bindings) :
+            _bind_ring!(build.ring, bindings)
     empty!(row.readers)
     return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
 end
@@ -245,6 +265,10 @@ function _carry_turn_warnings!(new::_TurnLatticeMagnet, old::_TurnLatticeMagnet)
     new.step_warned = old.step_warned
 end
 function _continue_turn_window!(plan, previous, turn, remaining)
+    if previous.links isa _ProgrammedRing
+        previous.links.lengths == plan.links.lengths ||
+            throw(ArgumentError("the programmed ring survey changed before turn $turn. Start a new window for a different geometry."))
+    end
     _prepare_turn_window!(plan,turn,remaining,previous.row.live_seed,previous.row.live_method)
     # A static move can alter the physical values, but the window has
     # one source roster in both the receipt and the artifact.
@@ -309,6 +333,9 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
     try
         _load_turn!(p,turn,other)
         state = _begin_turn_chain(p.links,ref)
+        if state isa _ProgrammedRing
+            _prepare_ring!(state,ref,_reference_at(reference,p.program,turn+1))
+        end
         for i in eachindex(p.bindings)
             current = i
             _refresh_at!(p.bindings[i], state)
@@ -441,12 +468,14 @@ end
 function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision) where {R,F,P,A,V,T}
     # The realiser already validated species. The chain owns the energy
     # comparison, including for a physical cavity following a declaration.
-    d = merge(f.reference,(dynamic=false,))
     return function (program)
-        pair = _turn_cavity_pair(d,program,T,"reference chain",V)
-        g = Float64(pair.gamma0)
+        g = _ptc_link_gamma(f,program,T)
         return (g,g,precision)
     end
+end
+function _ptc_link_gamma(f::_TurnPTCCavity{R,F,P,A,V},ref,::Type{T}) where {R,F,P,A,V,T}
+    d = merge(f.reference,(dynamic=false,))
+    return Float64(_turn_cavity_pair(d,ref,T,"reference chain",V).gamma0)
 end
 _check_turn_links(::Tuple{}) = nothing
 @inline function _check_turn_links(links)
@@ -480,3 +509,36 @@ function _check_turn_readers(x,readers,label)
 end
 
 include("turn_record.jl")
+
+# The same nominal spec can occupy several different local energies.
+# A frame binding is not another occurrence of the cavity it encloses.
+function _refresh_at!(b, ring::_ProgrammedRing)
+    a = b.base
+    if !(a isa Union{ThinRFCavity,ThinAcceleratingCavity,RFCavity,CrabCavity})
+        _refresh_binding!(b,ring.refs[ring.station])
+        return nothing
+    end
+    _refresh_binding!(b,ring)
+    op = b.cell.value
+    f = b.refresh
+    precision = f.reference.precision
+    gamma = if op isa Union{ThinRFCavity,ThinAcceleratingCavity}
+        Float64(op.gamma0)
+    else
+        # A PTC map stores beta alone. Re-read its already lowered
+        # declaration. Inverting the stored beta is ill-conditioned.
+        _ptc_link_gamma(f,ring,typeof(op.beta0))
+    end
+    abs(gamma-ring.gamma)/ring.gamma <= _cavity_reference_rtol(precision,ring.precision) ||
+        throw(ArgumentError("cavity reference chain broken: gamma0 = $gamma follows $(ring.gamma)"))
+    if op isa ThinAcceleratingCavity
+        entrance = ring.refs[ring.station]
+        ring.station += 1
+        b.cell.value = _station_map(op,entrance,ring.refs[ring.station])
+        ring.gamma = Float64(b.cell.value.gamma1)
+    else
+        ring.gamma = gamma
+    end
+    ring.precision = precision
+    return nothing
+end

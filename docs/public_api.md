@@ -94,11 +94,13 @@ through an accelerating line (the chain's exit reference, the normalization
 the exit map left the coordinates in); `beam.construction_reference`, a
 constant field equal to `reference` at construction, is the reference the
 beam was built on. A derived Gaussian kick reads the weak beam's current
-energy. Under a reference program it follows the energy on every turn.
+energy. With a reference program it follows the energy at its own
+position on every turn. The element entries in the compile receipt
+are the nominal scales. The turn record gives the inputs to replay.
 The `:strong_beam_scale` receipt keeps the window entrance energy in
 `weak.E0_current` and the construction value in `weak.E0`. Strong-strong
 collision scales still use the construction energy. A strong-strong line holding an
-accelerating cavity is single-pass like the tracking task's (a window of more
+accelerating cavity is single-pass (a window of more
 than one turn, or one not starting at turn 0, is refused by name before
 anything moves).
 `Beam(rep, backend; reference, npart)` adopts an existing `Phase6DRep` as a
@@ -387,7 +389,7 @@ follow the same rule with `gamma0` their one reference input: given, or
 `gamma0` is the executing beam's current reference's at compile (or
 `compile_runtime(spec; reference = ref)`'s), refused by name with none in
 scope and downstream of a
-`ThinAcceleratingCavitySpec`. A declared PTC `gamma0` is a link of the
+`ThinAcceleratingCavitySpec` without a reference program. A declared PTC `gamma0` is a link of the
 line's reference chain as a thin ring cavity's is (plan step 6, the owner's
 answer 7 of 2026-12-07; until then neither check saw these kinds): downstream
 of an accelerating cavity, or beside another cavity declaring another
@@ -432,10 +434,9 @@ documented gap of that spelling; give `reference = ref` to have the species
 checked. Under a `reference_program` the ramp's own checks speak
 first (the beam against the program's first-turn reference, each cavity's
 reference key reading the ramp's knob, the knob against the program); then,
-at the window's first turn, every cavity's species and declared energy are
-held to the beam's by the same rule, so a key that reads the knob at another
-energy (`e0` the knob plus an offset, a momentum spelled as `e0`) is refused
-by name. The rounding allowed is that of the narrower of the precisions the
+every turn, each declaration must match the beam species and the preceding
+exit energy. The first cavity must match the entrance energy. Each later
+one must account for all upstream accelerating stations. The rounding allowed is that of the narrower of the precisions the
 two references were given in (a cavity's `Float32` inputs: 4 `eps(Float32)`).
 A bare representation or a
 coordinate-only beam has no reference and no such check.
@@ -952,12 +953,42 @@ only(r.values for r in execution_receipts(audit) if r.consumer === :turn_values)
 
 `reference_program` replaces the `ReferenceRamp` action. Use program knobs
 for companion fields, including the output of `synchronous_phase_program`.
-A beam constructed on a program starts at the nominal energy. After the
-last element on turn n the task rescales the transverse momenta and
-`1 + pz` by `p0c(n)/p0c(n+1)`, before task observers. The beam's reference
-moves at the end of the window. Under a flat profile, a derived Gaussian
-kick reads the current energy throughout the turn. Reference programs
-cannot yet be used with MPI, StrongStrongTask or an accelerating cavity.
+A beam constructed on a program starts at the nominal energy. Its
+reference advances at successful window completion. The program specifies
+the **entrance** energy of each turn. Without an accelerating station,
+momentum normalisation changes after the last element before task observers.
+The `:turn_values` receipt reports `reference_program.profile == :boundary`.
+
+With a `ThinAcceleratingCavitySpec`, the profile is `:per_cavity`. Here
+the same 50 kV station is visited twice. The corrector acts at the
+intermediate momentum.
+
+```julia
+e = @knob cycle.energy = TurnProgram([2.5e9, 2.5001e9, 2.5002e9])
+ref = ReferenceParticle(:proton; E0=e)
+station = ThinAcceleratingCavitySpec(1.3e9; voltage=5e4)
+ring = (station, CorrectorSpec(hkick=1e-5), DriftSpec(L=2.), station)
+task = TrackingTask(ring; reference_program=ref)
+beam = Beam(128, CPUThreadsExecutionPolicy(), Float64; reference=ref,
+            npart=1e10, emit=(1e-8, 1e-8, 1e-4))
+execute!(task, beam; turns=2)
+@assert beam.reference.E0 == 2.5002e9
+```
+
+Use the physical voltage alone to take the local reference automatically,
+including on downstream finite RF and crab cavities. A declared energy
+must read the program knob and match the local energy. The design gain is
+`charge * voltage * cos(phase)` in eV. Phase zero is on crest. The helper
+`synchronous_phase_program` uses the sine convention of a thin ring RF
+cavity. For an accelerating cavity subtract those phases from π/2.
+Each accelerating kick rescales the momenta in place. The gains must
+reach the next programmed entrance, including the last turn of a window
+and any held flat top. The host rejects a mismatch before tracking that
+turn. Harmonic RF uses the design revolution period with each interval
+at its local speed. See the [derivation](theory/programmed_ring.md).
+
+Keep geometry fixed within a window. Use a new window for a change of
+length. MPI and StrongStrongTask still refuse reference programs.
 
 The host shares sources by identity and evaluates each row in Float64
 before conversion to the tracking precision. A matrix table has one output
@@ -1023,8 +1054,8 @@ Counts, integration choices, methods, flags, names, array shapes,
 `misalign_convention`, lengths, curvature and spatial patch inputs
 stay fixed. A marker ignores body alignment errors exactly. A phase-space
 reset and the persistent `particle_tunes` variant of Linear6D require
-the default frame. The latter requires static optics. A thin accelerating cavity can read a turn value on
-its single pass at turn zero. Its realised gain determines the energy for
+the default frame. The latter requires static optics. Without a reference program a thin accelerating
+cavity can read a turn value on its single pass at turn zero. Its realised gain determines the energy for
 following physical-input thin cavities and the beam's exit reference.
 A zero-turn call leaves that reference unchanged.
 
@@ -1586,9 +1617,9 @@ design-reference check and warns once per process; keep the data with the
 selection as the task's provenance, `TrackingTask(machine[:NAME]; machine =
 machine)`, and the check compares the reference saved for the lattice the task
 tracks. A program uses the current beam reference at the start of each window
-and must match its species and energy. Each turn uses a single reference.
-The task refuses a cavity whose declared reference depends on another knob
-and refuses a ramp beside an accelerating cavity at placement.
+and must match its species and energy. An accelerating station changes
+the reference downstream in that turn. A declared cavity reference must
+depend on the program knob and match the energy at that placement.
 
 ```julia
 esr = Lattice(ESR; knob_root = (:esr, :ip))   # ESR = BeamLine("ESR", ...)

@@ -887,7 +887,7 @@ _rp_receipt(audit, consumer) = only(r for r in execution_receipts(audit) if r.co
     end
 end
 
-@testset "Reference preparation: the ramp's entrance check compares the beam's current reference with the program's record for the window's first turn, a continued window passes, a cavity on another knob is refused by name, and a ramp beside an accelerating cavity is refused at placement" begin
+@testset "Reference preparation: the ramp's entrance check compares the beam's current reference with the program's record for the window's first turn, a continued window passes, a cavity on another knob is refused by name, and a frozen accelerating reference is refused" begin
     @knob rp6k.E0 = 2.5e9
     @knob rp6k_o.E0 = 2.5e9
     ref = ReferenceParticle(:proton; E0=@knob_expr(rp6k.E0))
@@ -948,12 +948,12 @@ end
                                 _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9)); turns=1))
     @test occursin("rp6k_o.E0", m3) && occursin("does not depend on the reference_program's knob rp6k.E0", m3) &&
           occursin("reference = ref", m3)
-    # (e) a ramp beside an accelerating cavity is refused at placement, by name (ruling 39)
+    # (e) a fixed numeric declaration still cannot follow a ramp
     acc = ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=ReferenceParticle(:proton; E0=2.5e9))
 
     m4 = _rp_msg(() -> execute!(TrackingTask((acc, DriftSpec(L=1.0)); reference_program=ref, policy=_RP_CPU, loss_report=false),
                                 _rp_beam(Float64, ReferenceParticle(:proton; E0=2.5e9)); turns=1))
-    @test occursin("accelerating cavity", m4) && occursin("reference_program", m4) && occursin("twice", m4)
+    @test occursin("ThinAcceleratingCavitySpec", m4) && occursin("reference_program", m4) && occursin("plain number", m4)
 
 end
 
@@ -2272,4 +2272,339 @@ end
     @test t.next_turn[] == 0
     @test read(TaskOutput(art),:luminosity;name="strong_beam_1").turn == [0]
     close(art.image)
+end
+
+# The external comparison samples both sides of the inter-station drift.
+# Reading only the final energy cannot distinguish a misplaced scaling.
+struct _RingSample <: Octopus.AbstractBeamObserver
+    rows::Vector{Matrix{Float64}}
+end
+function Octopus.observe!(o::_RingSample,ctx,rep)
+    push!(o.rows,hcat(map(Array,coordinate_arrays(rep))...))
+    return nothing
+end
+function _ring_rep(T,device)
+    initial = ([0,.0011,-.0021],[0,.002,-.001],[0,-.0002,.0004],
+               [0,.0003,-.0005],[0,.003,-.009],[0,.005,-.007])
+    Phase6DRep(map(a->device ? Octopus.CUDA.CuArray(T.(a)) : T.(a),initial)...)
+end
+@testset "Programmed ring stations agree with Xtrack through acceleration and deceleration" begin
+    path = joinpath(pkgdir(Octopus),"validation","reference","programmed_ring.tsv")
+    rows = [parse.(Float64,split(line)) for line in readlines(path)[2:end]]
+    @test [Tuple(r[1:4]) for r in rows] ==
+        [(q,n,s,i) for q in (1,-1) for n in 0:2 for s in 1:2 for i in 0:2]
+    for q in (1,-1), device in (false,true), T in (Float32,Float64)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for Xtrack station comparison"
+            continue
+        end
+        selected = filter(r->r[1]==q,rows)
+        energies = [2.5e9; [r[5] for r in selected if r[3]==2 && r[4]==0]]
+        e = @knob tv5xs.energy = TurnProgram(energies)
+        ref = ReferenceParticle(;mc2=PMASS_EV,charge=q,E0=e)
+        first = ThinAcceleratingCavitySpec{T}(1.3e9;voltage=7e7,phase=.25)
+        second = ThinAcceleratingCavitySpec{T}(4e8;voltage=4e7,phase=-.375)
+        mid, last = _RingSample(Matrix{Float64}[]), _RingSample(Matrix{Float64}[])
+        line = (first,ScheduledObserver(mid),DriftSpec{T}(L=1.25),second)
+        rep = _ring_rep(T,device)
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        task = TrackingTask(line;reference_program=ref,policy,hooks=(last,),loss_report=false)
+        audit = with_execution_audit(()->execute!(task,rep;turns=3))
+        r = _rp_receipt(audit,:turn_values)
+        @test r.reference_program.profile === :per_cavity && r.fills == 3
+        @test r.reference_program.E0_last == energies[end]
+        @test length(mid.rows) == length(last.rows) == 3
+        errors = zeros(6)
+        for row in selected
+            _, n, station, index = Int.(row[1:4])
+            got = (station == 1 ? mid : last).rows[n+1][index+1,:]
+            errors = max.(errors,abs.(got .- row[6:11]))
+        end
+        # Xtrack reconstructs delta by subtracting momenta of order P0.
+        # Allow 32 roundings on that unit scale in Float64. Float32
+        # uses a 0.01 m or dimensionless signal scale over six kicks.
+        tol = max(32eps(Float64),128eps(T)*.01)
+        println("T12 q=$q device=$device T=$T max_abs=$errors tolerance=$tol")
+        @test maximum(errors) <= tol
+    end
+end
+
+@testset "Programmed rings scale a corrector between stations and close at the next entrance" begin
+    e = @knob tv5_witness.E = TurnProgram([2.5e9,2.6e9,2.7e9])
+    ref = ReferenceParticle(:proton;E0=e)
+    p(E) = sqrt((E-PMASS_EV)*(E+PMASS_EV))
+    for T in (Float32,Float64), device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for station damping and windows"
+            continue
+        end
+        a = ThinAcceleratingCavitySpec{T}(1e9;voltage=6e7)
+        b = ThinAcceleratingCavitySpec{T}(1e9;voltage=4e7)
+        line = (a,CorrectorSpec{T}(hkick=.001),b)
+        control = nothing
+        for k in (0,1,7,:auto), split in (false,true)
+            policy = device ? CUDAExecutionPolicy(turn_value_buffer=k) :
+                              CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=k)
+            beam = Beam(17,policy,T;reference=ref,npart=1e10,emit=(1e-8,1e-8,1e-4),rng_id=61140)
+            foreach(a->fill!(a,zero(T)),coordinate_arrays(beam))
+            t = TrackingTask(line;reference_program=ref,policy,loss_report=false)
+            for n in (split ? (1,1) : (2,))
+                audit = with_execution_audit(()->execute!(t,beam;turns=n))
+                r = _rp_receipt(audit,:turn_values)
+                @test r.fills == (k in (0,1) ? n : 1) && r.recompiles == 0
+                @test beam.reference.E0 == 2.5e9 + 1e8*t.next_turn[]
+            end
+            coords = _rp_arrays(beam)
+            control === nothing && (control = coords)
+            @test isequal(coords,control)
+            want = .001*(p(2.56e9)+p(2.66e9))/p(2.7e9)
+            @test all(v->isapprox(v,want;rtol=8eps(T)),coords[2])
+            @test all(iszero,coords[6])
+        end
+    end
+end
+
+@testset "Programmed ring replay follows each station, finite cavity, harmonic and Gaussian" begin
+    O = Octopus
+    energies = [2.5e9,2.6e9,2.7e9]
+    e = @knob tv5local.energy = TurnProgram(energies)
+    ref = ReferenceParticle(:proton;E0=e)
+    # Keep the same spec on both sides of a changing gain. Host replay
+    # compares each occurrence against a fresh numeric build.
+    for T in (Float32, Float64), device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for local reference replay"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                          CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        beam = Beam(31,policy,T;reference=ref,npart=1e10,emit=(1e-8,1e-8,1e-4),rng_id=61141)
+        g = GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.,1.),
+                                      sigma=(1e-3,1e-3),ns=1,sigz=.01)
+        h = ThinRFCavitySpec{T}(;harmon=7,voltage=0.)
+        a = ThinAcceleratingCavitySpec{T}(1e9;voltage=6e7+1e7*TURN,L=.5)
+        b = ThinAcceleratingCavitySpec{T}(1e9;voltage=4e7-1e7*TURN)
+        rf = RFCavitySpec{T}(;L=.5,frequency=4e8,voltage=1e5,nst=2)
+        crab = CrabCavitySpec{T}(;L=.5,frequency=4e8,voltageX=2e4,nst=2)
+        line = (g,h,rf,BeamLine("station",a,h,crab; x_offset=1e-6),g,b,rf)
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        task = TrackingTask(line;policy,reference_program=ref,artifact=art,loss_report=false)
+        audit = with_execution_audit(()->execute!(task,beam;turns=2))
+        @test _rp_receipt(audit,:turn_values).reference_program.profile == :per_cavity
+        @test beam.reference.E0 == energies[end]
+        @test all(c->all(isfinite,c),_rp_arrays(beam))
+        record = only(turn_value_provenance(art))
+        @test record.rows == 2 && record.fields == [2.5e9 6e7 4e7; 2.6e9 7e7 3e7]
+        @test length(unique(record.field_labels)) == 3
+        plan = O._turn_plan(task)
+        bindings = plan.bindings
+        scales = _rp_receipt(audit,:strong_beam_scale).elements
+        @test length(scales) == 2
+        @test scales[2].kbb/scales[1].kbb ≈ 2.5/2.56 rtol=4eps(T)
+        @test bindings[7].base.thin.kbb == scales[2].kbb
+        # A post-window replay through the already lowered cells reads
+        # no new random inputs. All three flight intervals are nonzero.
+        O._turn_window!(plan,0,2)
+        try
+            for n in 0:1
+                O._refresh_plan!(plan,ref,n)
+                energy, v1, v2 = record.fields[n+1,:]
+                refs = map(x->ReferenceParticle(:proton;E0=x),(energy,energy+v1,energy+v1+v2))
+                @test Tuple(plan.links.refs) == refs
+                t = .75/refs[1].beta0 + .75/refs[2].beta0 + .5/refs[3].beta0
+                @test plan.links.ct == t
+                @test bindings[2].cell.value.k == bindings[5].cell.value.k == T(2pi*7/t)
+                @test bindings[2].cell.value.k != T(2pi*7*refs[1].beta0/2)
+                @test map(i->bindings[i].cell.value.ds_turn,(2,4,5,8)) == T.((.5,.75,.25,.5))
+                for (i,c,j) in ((3,rf,1),(6,crab,2),(9,rf,3))
+                    @test _rp_fieldequal(bindings[i].cell.value,compile_runtime(c;reference=refs[j]))
+                end
+                for (i,j) in ((1,1),(7,2))
+                    factors = merge(O._strong_beam_factors(beam),(;E0_current=Float64(T(refs[j].E0))))
+                    numeric = Base.ScopedValues.with(O._STRONG_BEAM_FACTORS=>factors) do
+                        compile_runtime(g)
+                    end
+                    @test bindings[i].base.thin.kbb === numeric.thin.kbb
+                    @test bindings[i].base.thin.klum === numeric.thin.klum
+                end
+            end
+        finally
+            O._restore_plan!(plan)
+            close(art.image)
+        end
+        @test bindings[7].base.thin.kbb == scales[2].kbb
+    end
+end
+
+@testset "Programmed ring shared draws, retuning, interruption and adjacent declarations" begin
+    e = @knob tv5run.energy = TurnProgram([2.5e9,2.6e9,2.7e9,2.8e9])
+    scale = @knob tv5run.scale = 1.
+    ref = ReferenceParticle(:proton;E0=e)
+    acc(v) = ThinAcceleratingCavitySpec(1e9;voltage=v)
+    for k in (0,1,7,:auto)
+        set_knob!("tv5run.scale",1.)
+        calls = Int[]
+        draw = TurnValue((begin push!(calls,n); 1e6*n end for n in 0:2);
+                         name="split",nominal=0.)
+        hook = _RecompileNoise(()->set_knob!("tv5run.scale",2.))
+        line = (acc(6e7+scale*draw),acc(4e7-scale*draw))
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        task = TrackingTask(line;reference_program=ref,hooks=(hook,),artifact=art,
+                            policy=CPUThreadsExecutionPolicy(turn_value_buffer=k))
+        beam = _rp_beam(Float64,ref)
+        audit = with_execution_audit(()->execute!(task,beam;turns=3))
+        @test calls == [0,1,2] && _rp_receipt(audit,:turn_values).recompiles == 1
+        @test only(turn_value_provenance(art)).fields == [2.5e9 6e7 4e7; 2.6e9 6.2e7 3.8e7; 2.7e9 6.4e7 3.6e7]
+        close(art.image)
+    end
+    for (v,reason) in ((1e7,"do not close"),(-2.5e9,"rest energy"))
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        a = acc(TurnValue([1e8,v,1e8];nominal=1e8,name="gain"))
+        t = TrackingTask((a,);reference_program=ref,artifact=art,policy=CPUThreadsExecutionPolicy(turn_value_buffer=7))
+        b = _rp_beam(Float64,ref)
+        control = deepcopy(b)
+        execute!(TrackingTask((acc(1e8),);reference_program=ref,policy=_RP_CPU),control)
+        msg = _rp_msg(()->execute!(t,b;turns=3))
+        @test occursin(reason,msg) && occursin("turn 1",msg)
+        @test _rp_arrays(b) == _rp_arrays(control)
+        @test t.next_turn[] == 0 && b.reference.E0 == 2.5e9
+        @test only(turn_value_provenance(art)).fields == [2.5e9 1e8]
+        @test read(TaskOutput(art),:beam_references).completed == [0]
+        close(art.image)
+    end
+    for ctor in (ThinRFCavitySpec,RFCavitySpec)
+        good = ctor(;frequency=1e9,voltage=1e5,e0=e+1e8,mc2=PMASS_EV)
+        wrong = ctor(;frequency=1e9,voltage=1e5,e0=e+1e8+1e6*TURN,mc2=PMASS_EV)
+        species = ctor(;frequency=1e9,voltage=1e5,e0=e+1e8,mc2=PMASS_EV,charge=1-2TURN)
+        run(c) = execute!(TrackingTask((acc(1e8),c);reference_program=ref,policy=_RP_CPU),_rp_beam(Float64,ref);turns=2)
+        @test _rp_msg(()->run(good)) == "ACCEPTED"
+        @test_throws "reference chain" run(wrong)
+        @test_throws "charge" run(species)
+    end
+end
+
+@testset "Programmed ring admission refuses inconsistent closures before tracking" begin
+    O=Octopus
+    e = @knob tv5reject.energy = TurnProgram([2.5e9,2.6e9])
+    ref = ReferenceParticle(:proton; E0=e)
+    acc(v) = ThinAcceleratingCavitySpec(1e9;voltage=v)
+    task(line;opts...) = TrackingTask(line;reference_program=ref,policy=_RP_CPU,opts...)
+    b = _rp_beam(Float64,ref)
+    start = _rp_arrays(b)
+    t = task((DriftSpec(L=1.),acc(1e7)))
+    audit = with_execution_audit() do
+        @test_throws "do not close" execute!(t,b)
+    end
+    @test !any(r->r.consumer in (:tracking_output,:tracking_line_binding,:tracking_turn_timing),
+               execution_receipts(audit))
+    @test b.reference.E0 == 2.5e9 && t.next_turn[] == 0 && _rp_arrays(b) == start
+    for c in (RFCavitySpec(;frequency=1e8,voltage=1e6,L=.3),CrabCavitySpec(;frequency=1e8,voltageX=1e6,L=.3))
+        raw = compile_runtime(c;reference=b.reference)
+        @test_throws "spec" execute!(task((acc(1e8),raw)),b)
+        @test _rp_arrays(b) == start
+    end
+    d = DriftSpec(L=1.)
+    retune = _RecompileNoise(()->set_param!(d,:L,2.))
+    two = @knob tv5reject.two = TurnProgram([2.5e9,2.6e9,2.7e9])
+    r = ReferenceParticle(:proton;E0=two)
+    moving = TrackingTask((d,acc(1e8));reference_program=r,hooks=(retune,),policy=_RP_CPU)
+    @test_throws "survey" execute!(moving,b;turns=2)
+    @test b.reference.E0 == 2.5e9 && moving.next_turn[] == 0
+    E = @knob tv5reject.clock = TurnProgram([3.75e9,5e9])
+    clock = ReferenceParticle(;charge=1,mc2=3e9,E0=E)
+    bad = TrackingTask((DriftSpec(L=-3.),acc(1.25e9),DriftSpec(L=4.),
+                         ThinRFCavitySpec(;harmon=1,voltage=1e6));reference_program=clock)
+    @test_throws "time of flight" O._runtime_entries(bad)
+end
+
+@testset "Programmed ring matching uses momentum near rest" begin
+    e = @knob tv5precision.E = TurnProgram([2e9,2e9])
+    ref = ReferenceParticle(;mc2=1e9,charge=1,E0=e)
+    down,up = map(v->ThinAcceleratingCavitySpec{Float32}(1e8;voltage=v),(-999999000.,999999000.))
+    r = Phase6DRep([0f0],[1f-6],[0f0],[0f0],[0f0],[0f0])
+    t = TrackingTask((down,up);reference_program=ref,policy=_RP_CPU)
+    execute!(t,r)
+    a,b = map(b->b.base,Octopus._turn_plan(t).bindings)
+    @test a.beta1 == b.beta0
+    @test isapprox(r[1][2],1f-6;rtol=4eps(Float32))
+    @test a.rho*b.rho ≈ 1 rtol=2eps(Float32)
+end
+
+@testset "Programmed ring observation positions and aperture losses use the surveyed arc" begin
+    e = @knob tv5loss.energy = TurnProgram([2.5e9,2.6e9])
+    ref = ReferenceParticle(:proton;E0=e)
+    for T in (Float32,Float64), device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for accelerating ring loss masks"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        mktempdir() do dir
+            path = joinpath(dir,"ring.h5")
+            acc = ThinAcceleratingCavitySpec{T}(1e9;voltage=1e8,L=.5)
+            probe = ScheduledObserver(MomentObserver(name="after",orders=1))
+            ap = ApertureSpec{T}(x_limit=.001,name="limit")
+            t = TrackingTask((DriftSpec{T}(L=1.),acc,probe,ap);reference_program=ref,policy,
+                             artifact=RunArtifact(path))
+            b = Beam(17,policy,T;reference=ref,npart=1e10,emit=(1e-8,1e-8,1e-4),rng_id=61142)
+            foreach(a->fill!(a,zero(T)),coordinate_arrays(b))
+            copyto!(first(coordinate_arrays(b)),T[.002;zeros(16)])
+            execute!(t,b)
+            out = TaskOutput(path)
+            @test read(out,:moments;name="after").s == 1.5
+            @test Octopus.HDF5.h5open(f->read(f["losses/aperture_s"]),path,"r") == [1.5]
+            @test read(out,:losses).summary.dead == 1
+            saved = read(out,:beam_references)
+            @test saved.completed == [1] && saved.current_value == [b.reference.E0] == [2.6e9]
+        end
+    end
+end
+
+@testset "Programmed ring RF losses reject the negative energy branch" begin
+    # At opposite phase the particle's final energy is -2 GeV, whose
+    # square gives a positive radicand. The design exits at +6 GeV.
+    for T in (Float32,Float64), device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for negative-energy RF losses"
+            continue
+        end
+        e = @knob tv5loss.branch = TurnProgram([2e9,6e9])
+        r = ReferenceParticle(;charge=1.,mc2=1e9,E0=e)
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        acc = ThinAcceleratingCavitySpec{T}(1e8;voltage=4e9)
+        rf = ThinRFCavitySpec{T}(1e8;voltage=4e9,phase=-pi/2)
+        for (spec,ref,z) in ((acc,r,sqrt(.75)*299792458/2e8),(rf,nothing,0.))
+            b = Beam(2,policy,T;reference=r,npart=1e10,emit=(1e-8,1e-8,1e-4),rng_id=61143)
+            foreach(a->fill!(a,zero(T)),coordinate_arrays(b))
+            copyto!(coordinate_arrays(b)[5],T[z,sqrt(.75)*299792458/2e8-z])
+            t = TrackingTask((spec,);policy,reference_program=ref,loss_report=false)
+            execute!(t,b)
+            data = _rp_arrays(b)
+            @test isnan(data[6][1])
+            @test all(a->isfinite(a[2]),data)
+        end
+    end
+end
+
+@testset "Programmed ring luminosity cannot reuse a previous beam on an empty turn" begin
+    e = @knob tv5empty.e = TurnProgram([2.5e9,2.6e9,2.7e9])
+    ref = ReferenceParticle(:proton;E0=e)
+    g = GaussianStrongBeamSpec(kbb=1e-9,klum=1.,beta=(1.,1.),sigma=(1e-3,1e-3),ns=1)
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for the empty-turn luminosity check"
+            continue
+        end
+        rep(n) = Phase6DRep(ntuple(i->device ? Octopus.CUDA.zeros(Float64,n) : zeros(n),6)...)
+        art = RunArtifact(;storage=:memory,append=true)
+        policy = device ? CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=32)) : _RP_CPU
+        task = TrackingTask((ThinAcceleratingCavitySpec(1e9;voltage=1e8),g);
+                            reference_program=ref,artifact=art,policy,loss_report=false)
+        execute!(task,rep(1))
+        execute!(task,rep(0))
+        w = read(TaskOutput(art),:luminosity;name="strong_beam_1")
+        @test w.turn == [0] && only(w.value) > 0
+        @test task.next_turn[] == 2
+        close(art.image)
+    end
 end
