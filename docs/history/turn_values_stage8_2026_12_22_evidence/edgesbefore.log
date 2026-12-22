@@ -1,0 +1,31 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:2
+Frequency and measured spread: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:3
+  Expression: Octopus._spectral_bin_frequency(2, 8, 1.0e308) == 2.5e307
+   Evaluated: Inf == 2.5e307
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:3 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Frequency and measured spread: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:7
+  Expression: occursin("larger", m.match_rule)
+   Evaluated: occursin("larger", "bitwise, or within 4x the reference's own spread when it does not repeat bitwise")
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/docs/history/turn_values_stage8_2026_12_22_evidence/edges.jl:7 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                 | Fail  Total   Time
+Frequency and measured spread |    2      2  25.7s
+RNG of the outermost testset: Random.Xoshiro(0xa6df65ec6de4d6c6, 0x9994922ea6c969ee, 0x0913089dfaf8c125, 0x2b6d28f4d894b0b7, 0xd0f86640352daf4a)

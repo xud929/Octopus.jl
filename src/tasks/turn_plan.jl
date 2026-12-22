@@ -174,7 +174,7 @@ end
 
 include("turn_placement.jl")
 
-function _finish_turn_plan(build, entries, circumference)
+function _finish_turn_plan(build, entries, circumference, spectra=nothing)
     # A bare compile is intentionally nominal. Reusing its host cell in
     # a task would have no source and could silently track a frozen value.
     owned = Base.IdSet{Any}()
@@ -191,7 +191,7 @@ function _finish_turn_plan(build, entries, circumference)
     isempty(build.requests) && build.reference === nothing && return nothing
     prior = _RECOMPILE_ROW[]
     W = _DRAW_SHADOW[] === nothing ? Float64 : BigFloat
-    row = prior === nothing ? _TurnRow(W) : _TurnRow(W;seed=prior.seed,method=prior.method)
+    row = prior === nothing ? _TurnRow(W;spectra) : _TurnRow(W;spectra,seed=prior.seed,method=prior.method)
     columns = NamedTuple[]
     program = _checked_reference_program(build.reference)
     if program !== nothing
@@ -220,6 +220,7 @@ function _finish_turn_plan(build, entries, circumference)
     links = build.ring === nothing ? _turn_reference_links(build,bindings) :
             _bind_ring!(build.ring, bindings)
     empty!(row.readers)
+    row.spectra = nothing  # the plan keeps only the resolved input tables
     return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
 end
 
@@ -405,8 +406,11 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing, task=n
     return step
 end
 
-_source_receipt(s::_TurnTable) = (kind=:table, name=s.name, input_type=s.input_type,
-    rows=size(s.values,1), nominal=Tuple(s.nominal), sha256=s.digest)
+function _source_receipt(s::_TurnTable)
+    receipt = (kind=:table, name=s.name, input_type=s.input_type,
+               rows=size(s.values,1), nominal=Tuple(s.nominal), sha256=s.digest)
+    return s.dc === nothing ? receipt : merge(receipt,(dc=s.dc,))
+end
 _source_receipt(s::_TurnProgram) = (kind=:program, name=s.name, input_type=s.input_type,
     rows=length(s.values), start_turn=s.start_turn, hold=:ends, nominal=(first(s.values),), sha256=s.digest)
 _source_receipt(s::_TurnFunction) = (kind=:function, name=s.name, nominal=s.nominal, snapshotable=false)

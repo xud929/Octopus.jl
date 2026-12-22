@@ -1,0 +1,132 @@
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: spectral_turn_table: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: SpectralNoise: only 1 bin(s) lie in the band 0.0..0.001 cycles per turn at 256 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 1
+│   band = (0.0, 0.001)
+│   turns = 256
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:406
+┌ Warning: Assignment to `series` in soft scope is ambiguous because a global variable by the same name exists: `series` will be treated as a new local. Disambiguate by using `local series` to suppress this warning or `global series` to assign to the existing global variable.
+└ @ /cfs/ad/dxu/Library/Julia/Octopus/test/examples/crab_cavity_noise.jl:1291
+execution policy = CPUThreadsExecutionPolicy
+crab_noise: rule = spectral, effective phase_rms = 1.0e-5 rad, effective strength_rel_rms = 0.0001 (scale 1.0), spectrum = flat, band = 0.0,0.001 cycles/turn, amplitudes = fixed, table_turns = 256 (the bin phases keyed on the run's seed 123456789 and the slots' rng_ids, as the white and pink rules are)
+table slot tccb_phase_noise_1: sample rms over the run's 256 turns = 1.0000000000000004e-5
+table slot tccb_phase_noise_2: sample rms over the run's 256 turns = 1.0000000000000004e-5
+table slot tccb_strength_noise_1: sample rms over the run's 256 turns = 9.999999999999999e-5
+table slot tccb_strength_noise_2: sample rms over the run's 256 turns = 9.999999999999999e-5
+table slot tcca_phase_noise_1: sample rms over the run's 256 turns = 1.0000000000000004e-5
+table slot tcca_phase_noise_2: sample rms over the run's 256 turns = 1.0000000000000004e-5
+table slot tcca_strength_noise_1: sample rms over the run's 256 turns = 9.999999999999999e-5
+table slot tcca_strength_noise_2: sample rms over the run's 256 turns = 9.999999999999999e-5
+chromaticity = (2.0, 2.0)
+kbb_scale = 1.0
+radiation = 1
+turns = 256
+n_macro = 64
+artifact = /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/harness-fixed/123456789/crab_noise_spectral_x1.h5
+  /luminosity/strong_beam_1, /moments/weak_beam, /execution, /turn_values
+turn_values receipt: first_turn = 0, turns = 256, backend = CPUThreadsBackend
+  beam 1, index 2, tccb.phase[1]
+  beam 1, index 2, tccb.phase[2]
+  beam 1, index 2, tccb.strengthX[1]
+  beam 1, index 2, tccb.strengthX[2]
+  beam 1, index 2, tccb.strengthY[1]
+  beam 1, index 2, tccb.strengthY[2]
+  beam 1, index 8, tcca.phase[1]
+  beam 1, index 8, tcca.phase[2]
+  beam 1, index 8, tcca.strengthX[1]
+  beam 1, index 8, tcca.strengthX[2]
+  beam 1, index 8, tcca.strengthY[1]
+  beam 1, index 8, tcca.strengthY[2]
+turn_values provenance, /execution row 1
+  tccb_strength_noise_1 spectral rng_id = 14, lane = 4
+  tccb_strength_noise_2 spectral rng_id = 15, lane = 5
+  tccb_phase_noise_1 spectral rng_id = 11, lane = 1
+  tccb_phase_noise_2 spectral rng_id = 12, lane = 2
+  tcca_strength_noise_1 spectral rng_id = 24, lane = 4
+  tcca_strength_noise_2 spectral rng_id = 25, lane = 5
+  tcca_phase_noise_1 spectral rng_id = 21, lane = 1
+  tcca_phase_noise_2 spectral rng_id = 22, lane = 2
+series tccb_strength_noise_1: spectral table, 256 entries == the table bitwise, rms = 9.999999999999999e-5, sigma = 0.0001, ratio = 0.9999999999999999 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tccb_strength_noise_2: spectral table, 256 entries == the table bitwise, rms = 9.999999999999999e-5, sigma = 0.0001, ratio = 0.9999999999999999 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tccb_phase_noise_1: spectral table, 256 entries == the table bitwise, rms = 1.0000000000000004e-5, sigma = 1.0e-5, ratio = 1.0000000000000004 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tccb_phase_noise_2: spectral table, 256 entries == the table bitwise, rms = 1.0000000000000004e-5, sigma = 1.0e-5, ratio = 1.0000000000000004 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tcca_strength_noise_1: spectral table, 256 entries == the table bitwise, rms = 9.999999999999999e-5, sigma = 0.0001, ratio = 0.9999999999999999 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tcca_strength_noise_2: spectral table, 256 entries == the table bitwise, rms = 9.999999999999999e-5, sigma = 0.0001, ratio = 0.9999999999999999 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tcca_phase_noise_1: spectral table, 256 entries == the table bitwise, rms = 1.0000000000000004e-5, sigma = 1.0e-5, ratio = 1.0000000000000004 (within 1 +- 1e-9: analytic normalisation over the whole period)
+series tcca_phase_noise_2: spectral table, 256 entries == the table bitwise, rms = 1.0000000000000004e-5, sigma = 1.0e-5, ratio = 1.0000000000000004 (within 1 +- 1e-9: analytic normalisation over the whole period)
+readbacks: seed = 123456789 (ledger rng_seed), chrom = (2.0, 2.0), kbb_scale = 1.0, radiation = 1 (compiled line of 12 elements), device = NA (CPU)
+emittance estimator = sqrt(<x^2><px^2> - <x px>^2) from the central second moments; 256 moment rows, first at turn 0, last at turn 255; design eps_x = 1.128125e-8, eps_y = 1.0034722222222222e-9
+CRAB-NOISE rule=spectral scale=1.0 phase_rms=1.0e-5 strength_rel_rms=0.0001 chrom=2.0,2.0 table_file=none turns=256 n_macro=64 kbb_scale=1.0 radiation=1 seed=123456789 artifact=/home/cfsd/dxu/Library/Julia/Octopus/result/tv8/harness-fixed/123456789/crab_noise_spectral_x1.h5 eps_x_first=1.1248053835679838e-8 eps_x_last=1.1157110720385295e-8 eps_y_first=1.0067299937634876e-9 eps_y_last=9.808762450880089e-10 lumi_mean=1.09093794504968e30 wall_s=47.656288146972656 ms_per_turn=186.15737557411194 ranks=1 threads=4 steady_ms_per_turn=NA record=true rms_tccb_strength_noise_1=9.999999999999999e-5 rms_tccb_strength_noise_2=9.999999999999999e-5 rms_tccb_phase_noise_1=1.0000000000000004e-5 rms_tccb_phase_noise_2=1.0000000000000004e-5 rms_tcca_strength_noise_1=9.999999999999999e-5 rms_tcca_strength_noise_2=9.999999999999999e-5 rms_tcca_phase_noise_1=1.0000000000000004e-5 rms_tcca_phase_noise_2=1.0000000000000004e-5 spectrum=flat band=0.0,0.001 amplitudes=fixed device=NA

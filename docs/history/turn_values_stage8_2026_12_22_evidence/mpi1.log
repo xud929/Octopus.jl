@@ -1,0 +1,22 @@
+PrecompilingPrecompiling  packages...packages...
+
+    Octopus Being precompiled by another process (pid: 125027, pidfile: /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/fmpi-depot/compiled/v1.12/Octopus/EFkxE_puSNG.ji.pidfile)
+  38494.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+  46029.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 47 seconds. 156 already precompiled.
+   6811.3 ms  ✓ Octopus → OctopusMPIExt
+  1 dependency successfully precompiled in 8 seconds. 162 already precompiled.
+Precompiling packages...
+  38086.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+   5585.6 ms  ✓ MPI → CUDAExt
+   6341.6 ms  ✓ Octopus → OctopusMPIExt
+  2 dependencies successfully precompiled in 8 seconds. 161 already precompiled.
+VERSION = v"1.12.4"
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 114.86023998260498, stopped = 0, holders = Int64[], message = "")

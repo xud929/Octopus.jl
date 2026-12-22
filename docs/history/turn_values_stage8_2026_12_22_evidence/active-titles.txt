@@ -1,0 +1,21 @@
+A generator rebind cannot manufacture missing delay history
+Spectral admission checks the result before warning and keeps valid provenance
+Spectral DC uses one real coefficient and one weight
+Joint spectral noise follows complex coherence in each frequency band
+Spectral inputs reject impossible densities without warning or stream claims
+A task reuses spectra across retunes and validates the sampled shape
+Joint spectral sources reach both task kinds, both beams and the writer
+Spectral cache and admission distinguish shape and storage
+Spectral overlaps include the second lane and actual DC draws
+Execution measurement keeps spectral tables and generator positions private
+Paired rebind failure releases the replacement spectral plan
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position
+Spectral turn table: exact spectrum, rms, phases and refusals
+Spectral counter intersections use actual particle ids, turns and BPM occurrences
+Turn noise identities, counter cells, schemas and nominal delay
+Phase-space reset: refused window preserves resolved spectral noise
+Paired programs carry shared generator rows through a retune, split and retry
+No method grows a Core.Box outside the argued allowlist
+No docstring is detached by comment lines
+Every export is documented
+Spectral keys include matrix powers before square-root rounding

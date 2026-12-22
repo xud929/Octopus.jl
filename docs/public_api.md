@@ -894,9 +894,9 @@ setup included); its least host allocation; its own run-to-run spread
 its final coordinates compare with the first variant's (`bitwise`, `max_ulps`
 of the coordinate's scale, the fraction of particles differing, finiteness
 mismatches). `matches` and the rule that decided it (`judged_by`): a given
-`match_rule` (a function of one comparison row); else bitwise when the
-reference repeats bitwise, and within four times the reference's own spread
-per coordinate when it does not (a CUDA strong-strong PIC or spectral task);
+`match_rule` (a function of one comparison row); else bitwise when both runs
+repeat bitwise, and within four times the larger of their two spreads
+per coordinate when either does not (a CUDA strong-strong PIC or spectral task);
 a CUDA segment variant by the split class. `best` excludes a variant that does
 not match, naming its reason, and ranks the rest by compile time plus
 `planned_turns` times the median time per turn. A variant on another backend
@@ -1248,15 +1248,41 @@ lag elapses. Use `turn_value(v,n; seed=42,method=:philox)` to inspect a
 source without changing global RNG settings.
 
 Use `SpectralNoise(1e-5, (1/128, 0.25), :pink; rng_id=14, turns=1024)`
-for a band in cycles per turn. With `f_rev` supplied, give band edges in
-Hz. The spectral shape is a power density. The lower edge must be positive.
-`amplitudes=:fixed` sets the bin magnitudes and `:rayleigh` randomises them.
-Compilation of the plan synthesises the table using Philox. A cached table
-keeps its seed and a later window warns when it differs from the current
-seed. A live spectral shape or a Julia function cannot be saved in a
-machine. For a portable spectral table use
-`spectral_turn_table(:pink, 1e-5, (1/128, 0.25); seed=42, rng_id=14, lane=1, turns=1024)`.
-Its offline lane defaults to 0. Supply the live lane to match that source.
+for a band in cycles per turn. With `f_rev` supplied, give the edges in
+Hz. The shape is a power density. A zero lower edge includes DC for
+finite density and skips it for positive infinity, including `:pink`.
+The recorded `dc` is `:included`, `:skipped` or `:excluded`. The rms
+includes the constant offset. Fixed magnitudes give the prescribed
+scalar rms over the full period. With `amplitudes=:rayleigh` the
+expected mean square equals the squared target rms.
+
+Use a matrix to vary the correlation with frequency. In this example
+the two kickers have common motion up to 0.1 cycles per turn and
+independent motion above that frequency.
+
+```julia
+S(f) = f <= 0.1 ? [1. 1.; 1. 1.] : [1. 0.; 0. 1.]
+v = SpectralNoise((1e-6, 2e-6), (0., 0.5), "steering" => S;
+                  rng_id=15, lanes=(3, 7), turns=1024, amplitudes=:rayleigh)
+line = (HKickerSpec(hkick=v[1]), VKickerSpec(vkick=v[2]))
+```
+
+Give one rms and a distinct lane per channel. Each matrix must be
+Hermitian positive semidefinite and real at DC and Nyquist. Return
+`Inf` at zero to omit the entire DC bin. The joint output powers and
+complex coherence are ensemble targets, including with fixed input
+magnitudes. See the [normalization and key convention](design/spectral_turn_table.md#current-convention).
+
+A task shares the synthesized table across both beams, static knob
+retunes and loss-record changes. A later window warns if the current
+seed differs from a retained table's seed. The next compile uses the
+new seed. Each custom shape must be pure. Construct a new source to
+change the shape. Execution measurements use private caches.
+
+Machine snapshots accept offline tables. For example,
+`spectral_turn_table(:pink, 1e-5, (0., 0.25); seed=42, rng_id=14, lane=1, turns=1024)`
+keeps its DC status even with a custom name. The offline lane defaults
+to zero. Supply the live lane or lanes to match that source.
 
 **Migration from the earlier cavity rules**
 

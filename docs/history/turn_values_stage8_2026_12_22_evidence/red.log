@@ -1,0 +1,262 @@
+Precompiling packages...
+  45068.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 48 seconds. 156 already precompiled.
+Precompiling packages...
+   7827.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  14511.6 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 15 seconds
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:321
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:321
+=== extracted: A generator rebind cannot manufacture missing delay history (turn_modulation.jl) ===
+A generator rebind cannot manufacture missing delay history: Test Failed at turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:9
+  Expression: execute!(t, r)
+    Expected: insufficient history
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:9 [inlined]
+A generator rebind cannot manufacture missing delay history: Test Failed at turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:10
+  Expression: t.next_turn[] == 3
+   Evaluated: 4 == 3
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A generator rebind cannot manufacture missing delay history]:10 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                               | Pass  Fail  Total   Time
+A generator rebind cannot manufacture missing delay history |    2     2      4  25.4s
+RNG of the outermost testset: Xoshiro(0xfeed7146931331e0, 0x67ca7b71952b408b, 0x0c2c87cbde59a333, 0x0a284d1cf84ac797, 0xba45a661746098a1)
+!!! block failed: A generator rebind cannot manufacture missing delay history -- Some tests did not pass: 2 passed, 2 failed, 0 errored, 0 broken.
+=== extracted: Spectral admission checks the result before warning and keeps valid provenance (turn_modulation.jl) ===
+Spectral admission checks the result before warning and keeps valid provenance: Log Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+  Expression: #= turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2 =# @test_throws ArgumentError spectral_turn_table(:flat, 1.0e50, (0.1, 0.11); turns = 1024, seed = 1, rng_id = 1, T = Float32)
+  Log Pattern:
+  Captured Logs:
+    LogRecord(Warn, "spectral_turn_table: only 10 bin(s) lie in the band 0.1..0.11 cycles per turn at 1024 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.", Octopus, :turn_noise, :Octopus_e49d3900, "/cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl", 321, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{bins::Int64, band::Tuple{Float64, Float64}, turns::Int64}}(:bins => 10, :band => (0.1, 0.11), :turns => 1024))
+
+Stacktrace:
+ [1] record(ts::Test.DefaultTestSet, t::Test.LogTestFailure)
+   @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/logging.jl:166
+ [2] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:4
+  Expression: spectral_turn_table("huge" => (f->begin
+                1.0e280
+            end), 1.0e-300, (1 / 64, 0.02); turns = 64, seed = 1, rng_id = 1)
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:779 [inlined]
+ [2] (::var"#239#240")()
+   @ Main ./none:0
+Spectral admission checks the result before warning and keeps valid provenance: Log Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:4
+  Expression: #= turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:4 =# @test_throws ArgumentError spectral_turn_table("huge" => (f->begin
+                    1.0e280
+                end), 1.0e-300, (1 / 64, 0.02); turns = 64, seed = 1, rng_id = 1)
+  Log Pattern:
+  Captured Logs:
+    LogRecord(Warn, "spectral_turn_table: only 1 bin(s) lie in the band 0.015625..0.02 cycles per turn at 64 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.", Octopus, :turn_noise, :Octopus_e49d3900, "/cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl", 321, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{bins::Int64, band::Tuple{Float64, Float64}, turns::Int64}}(:bins => 1, :band => (0.015625, 0.02), :turns => 64))
+
+Stacktrace:
+ [1] record(ts::Test.DefaultTestSet, t::Test.LogTestFailure)
+   @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/logging.jl:166
+ [2] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:4 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12
+  Expression: Octopus._ra_tv_source(merge(s, bad), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12
+  Expression: Octopus._ra_tv_source(merge(s, bad), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12
+  Expression: Octopus._ra_tv_source(merge(s, bad), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12
+  Expression: Octopus._ra_tv_source(merge(s, bad), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12
+  Expression: Octopus._ra_tv_source(merge(s, bad), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:12 [inlined]
+Spectral admission checks the result before warning and keeps valid provenance: Test Failed at turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:22
+  Expression: Octopus._check_turn_sources!(Set{String}(), p, 0, 1, (), ())
+    Expected: two seeds
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral admission checks the result before warning and keeps valid provenance]:22 [inlined]
+Test Summary:                                                                  | Pass  Fail  Total  Time
+Spectral admission checks the result before warning and keeps valid provenance |    4     9     13  4.3s
+RNG of the outermost testset: Xoshiro(0xfeed7146931331e0, 0x67ca7b71952b408b, 0x0c2c87cbde59a333, 0x0a284d1cf84ac797, 0xba45a661746098a1)
+!!! block failed: Spectral admission checks the result before warning and keeps valid provenance -- Some tests did not pass: 4 passed, 9 failed, 0 errored, 0 broken.
+=== extracted: Spectral DC uses one real coefficient and one weight (turn_modulation.jl) ===
+Spectral DC uses one real coefficient and one weight: Error During Test at turn_modulation.jl[Spectral DC uses one real coefficient and one weight]:1
+  Got exception outside of a @test
+  ArgumentError: spectral_turn_table: the band's lower edge must be positive (the DC bin is never in the band); got lb = 0.0 cycles per turn
+  Stacktrace:
+    [1] _spectral_band(who::String, band::Tuple{Float64, Float64}, f_rev::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:251
+    [2] _spectral_plan(who::String, spectrum::Symbol, sigma::Float64, band::Tuple{Float64, Float64}, turns::Int64, f_rev::Nothing, amplitudes::Symbol, warn::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:286
+    [3] spectral_turn_table(spectrum::Symbol, sigma::Float64, band::Tuple{Float64, Float64}; turns::Int64, seed::UInt64, rng_id::UInt64, lane::Int64, f_rev::Nothing, amplitudes::Symbol, T::Type, name::Nothing, slot::Octopus._NotGiven)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:397
+    [4] top-level scope
+      @ turn_modulation.jl[Spectral DC uses one real coefficient and one weight]:2
+    [5] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [6] macro expansion
+      @ turn_modulation.jl[Spectral DC uses one real coefficient and one weight]:6 [inlined]
+    [7] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [8] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:125
+    [9] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [10] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [11] _start()
+      @ Base ./client.jl:550
+Test Summary:                                        | Error  Total  Time
+Spectral DC uses one real coefficient and one weight |     1      1  0.7s
+RNG of the outermost testset: Xoshiro(0xfeed7146931331e0, 0x67ca7b71952b408b, 0x0c2c87cbde59a333, 0x0a284d1cf84ac797, 0xba45a661746098a1)
+!!! block failed: Spectral DC uses one real coefficient and one weight -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Joint spectral noise follows complex coherence in each frequency band (turn_modulation.jl) ===
+Joint spectral noise follows complex coherence in each frequency band: Error During Test at turn_modulation.jl[Joint spectral noise follows complex coherence in each frequency band]:1
+  Got exception outside of a @test
+  MethodError: no method matching SpectralNoise(::Tuple{Float64, Float64}, ::Tuple{Float64, Float64}, ::Pair{String, var"#S#S##0"{var"#rho#rho##0"}}; turns::Int64, rng_id::Int64, lanes::Tuple{Int64, Int64}, amplitudes::Symbol)
+  This method does not support all of the given keyword arguments (and may not support any).
+
+  Closest candidates are:
+    SpectralNoise(::Any, ::Any, ::Any; rng_id, turns, lane, amplitudes, f_rev, name) got unsupported keyword argument "lanes"
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:419
+
+  Stacktrace:
+   [1] kwerr(::@NamedTuple{turns::Int64, rng_id::Int64, lanes::Tuple{Int64, Int64}, amplitudes::Symbol}, ::Function, ::Tuple{Float64, Float64}, ::Tuple{Float64, Float64}, ::Pair{String, var"#S#S##0"{var"#rho#rho##0"}})
+     @ Base ./error.jl:175
+   [2] top-level scope
+     @ turn_modulation.jl[Joint spectral noise follows complex coherence in each frequency band]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ turn_modulation.jl[Joint spectral noise follows complex coherence in each frequency band]:10 [inlined]
+   [5] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [6] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:125
+   [7] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                         | Error  Total  Time
+Joint spectral noise follows complex coherence in each frequency band |     1      1  0.4s
+RNG of the outermost testset: Xoshiro(0xfeed7146931331e0, 0x67ca7b71952b408b, 0x0c2c87cbde59a333, 0x0a284d1cf84ac797, 0xba45a661746098a1)
+!!! block failed: Joint spectral noise follows complex coherence in each frequency band -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position (task_selection.jl) ===
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position: Test Failed at task_selection.jl[Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position]:19
+  Expression: t2.digest == t1.digest && t2 === t1
+     Context: line = TS_SWAP_AP
+
+Stacktrace:
+ [1] top-level scope
+   @ task_selection.jl[Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ task_selection.jl[Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position]:17 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ task_selection.jl[Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position]:19 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                                 | Pass  Fail  Total   Time
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position |    5     1      6  13.6s
+RNG of the outermost testset: Xoshiro(0xfeed7146931331e0, 0x67ca7b71952b408b, 0x0c2c87cbde59a333, 0x0a284d1cf84ac797, 0xba45a661746098a1)
+!!! block failed: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position -- Some tests did not pass: 5 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 5 ===
+  FAILED: A generator rebind cannot manufacture missing delay history
+  FAILED: Spectral admission checks the result before warning and keeps valid provenance
+  FAILED: Spectral DC uses one real coefficient and one weight
+  FAILED: Joint spectral noise follows complex coherence in each frequency band
+  FAILED: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position

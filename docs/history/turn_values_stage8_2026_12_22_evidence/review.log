@@ -1,0 +1,159 @@
+ERROR: Some tests did not pass: 3 passed, 10 failed, 1 errored, 0 broken.
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:10
+  Expression: c.syntheses == 2 && r.tables[1] !== r.tables[2]
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:10 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:12
+  Expression: (r.tables[2]).values[1] == turn_value(b, 0; seed = 7)
+   Evaluated: 7.201323911934409e-6 == 1.6750129351671922e-5
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:12 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:14
+  Expression: SpectralNoise((1.0, 1.0), (0.01, 0.5), "bad" => (f->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:14 =#
+                [1.0 1.0e-8; 1.0e-8 y]
+            end); turns = 128, rng_id = id, lanes = (1, 2))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:14 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:14
+  Expression: SpectralNoise((1.0, 1.0), (0.01, 0.5), "bad" => (f->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:14 =#
+                [1.0 1.0e-8; 1.0e-8 y]
+            end); turns = 128, rng_id = id, lanes = (1, 2))
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:14 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:17
+  Expression: spectral_turn_table("huge" => (f->begin
+                1.0e280
+            end), 6.0e-186, (1 / 64, 0.02); turns = 64, seed = 1, rng_id = id)
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:779 [inlined]
+ [2] (::var"#7#8"{UInt64})()
+   @ Main ./none:0
+Spectral cache and admission distinguish shape and storage: Log Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:17
+  Expression: #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:17 =# @test_throws ArgumentError spectral_turn_table("huge" => (f->begin
+                    1.0e280
+                end), 6.0e-186, (1 / 64, 0.02); turns = 64, seed = 1, rng_id = id)
+  Log Pattern:
+  Captured Logs:
+    LogRecord(Warn, "spectral_turn_table: only 1 bin(s) lie in the band 0.015625..0.02 cycles per turn at 64 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.", Octopus, :turn_noise, :Octopus_cab6dccb, "/cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl", 392, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{bins::Int64, band::Tuple{Float64, Float64}, turns::Int64}}(:bins => 1, :band => (0.015625, 0.02), :turns => 64))
+
+Stacktrace:
+ [1] record(ts::Test.DefaultTestSet, t::Test.LogTestFailure)
+   @ Test /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/logging.jl:166
+ [2] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:17 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:29
+  Expression: only(values(cache.lines[1])) === old
+   Evaluated: Octopus._TurnTable("spectral(custom; sigma=1.0e-5, band=0.015625..0.5, turns=64, seed=2002, rng_id=1000001, lane=1, amplitudes=fixed)", [-1.395113319183669e-6; -6.210602497693842e-6; … ; -3.0171724102564106e-6; 3.4556334293025716e-6;;], (0.0,), Float64, "96d21d831d087c35ae02746339eed2845eeeff4ca9dccd2c5c674a061bd7adc4", :excluded) === Octopus._TurnTable("spectral(custom; sigma=1.0e-5, band=0.015625..0.5, turns=64, seed=1001, rng_id=1000001, lane=1, amplitudes=fixed)", [6.958679707531897e-6; -8.72665462382095e-6; … ; 5.296194438374227e-6; -1.84099719914676e-5;;], (0.0,), Float64, "163e71f0757b6524a3a9dfa4e4e76361307fe0e83cbf695e5eaceda770d75322", :excluded)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:29 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:34
+  Expression: cache.syntheses == n && only((O._turn_plan(t)).row.tables) === old
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:36
+  Expression: O._ra_tv_source(merge(s, (outputs = 1, delay = -1)), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:36 [inlined]
+Spectral cache and admission distinguish shape and storage: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/findings.jl:37
+  Expression: O._ra_tv_source(merge(s, (outputs = 2, spectrum = "flat", sigma = (1.0, 1.0), lanes = (1, 2), shape_sha256 = s.sha256)), "probe")
+    Expected: ArgumentError
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/findings.jl:37 [inlined]
+review: Error During Test at none:1
+  Got exception outside of a @test
+  MethodError: no method matching setindex!(::Octopus._TomlTable, ::String, ::String)
+  The function `setindex!` exists, but no method is defined for this combination of argument types.
+  Stacktrace:
+   [1] _toml_expression_tree(node::Octopus.TurnSource{Octopus._TurnTable}, ctx::Octopus._TomlContext)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/lattice/toml.jl:1079
+   [2] top-level scope
+     @ none:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ none:4 [inlined]
+   [5] macro expansion
+     @ show.jl:1270 [inlined]
+   [6] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [7] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:283
+   [8] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                | Pass  Fail  Error  Total   Time
+review                                                       |    3    10      1     14  31.7s
+  Spectral cache and admission distinguish shape and storage |    3    10            13  30.1s
+RNG of the outermost testset: Random.Xoshiro(0x488f8252216aa5cb, 0x0bbb63ec313330c6, 0x41f781657e2d718d, 0xba70620fac7cf5d0, 0xcea9e37fe352288e)

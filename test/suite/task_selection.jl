@@ -462,7 +462,7 @@ end
         t2 = table(task)
         @testset let line = lat.name
             @test (task.runtime_entries_cache[] !== cache) == recompiles
-            @test t2.digest == t1.digest && (t2 === t1) == !recompiles
+            @test t2.digest == t1.digest && t2 === t1
             # An 8-turn table cannot serve turns 4 to 9: the new beam is refused as the old one would be.
             lat.beam = _ts_beam(16, 3.0)
             before = (task.next_turn[], _ts_bytes(lat.beam))
@@ -1068,7 +1068,7 @@ end
     # The report's shape.
     @test report isa ExecutionMeasurement && report.task === :TrackingTask && report.turns == 3 &&
           report.repeats == 2 && report.start_turn == 2 && report.particles == [256] && report.eltype === Float64 &&
-          startswith(report.match_rule, "bitwise, or within 4x the reference")
+          startswith(report.match_rule, "bitwise, or within 4x the larger of the two runs")
     @test [v.label for v in report.variants] == ["t1", "t2", "t4"]
     for (v, t) in zip(report.variants, (1, 2, 4))
         @testset let variant = v.label

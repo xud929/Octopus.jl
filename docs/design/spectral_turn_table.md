@@ -3,7 +3,7 @@
 > This note describes the original implementation. Stage 2 of
 > [turn values](turn_values.md#9-staging) supersedes the cavity keywords,
 > slot-based identity and offset record. Use the
-> [current API and migration table](../public_api.md#turn-modulation).
+> [current API and migration table](../public_api.md#turn-values-and-reference-programs).
 
 > **Status: designed 2026-10-15 in owner discussion; the open questions of
 > section 9 decided by the owner 2026-10-16 (the dated line under each
@@ -19,6 +19,73 @@
 > its section 6, the producer sketch this note promotes into the library);
 > the recorder of `turn_modulation_record.md` is what makes the verification
 > of section 6 a one-liner.
+
+## Current convention
+
+[Turn values](turn_values.md#9-staging) stages 2 and 8 supersede the
+original D3–D7 and D11 below. Use `lane` for a scalar or `lanes` for
+a joint source and a positive explicit `rng_id`. For the offline
+factory a scalar lane defaults to zero. For a live source it defaults
+to one. Both constructors use the same synthesis in
+[src/knobs/turn_noise.jl](../../src/knobs/turn_noise.jl).
+
+For the closed interval `0 ≤ lb < ub ≤ 1/2` the bin frequency in cycles
+per turn is `k/N`. With `f_rev`, supply the band and evaluate the shape in
+Hz. Positive lower edges exclude DC. If the lower edge is zero, evaluate
+the density there. Positive infinity skips the bin. A joint callback
+can return the scalar `Inf` at zero to skip DC for every output.
+Otherwise DC and even-length Nyquist must be real. A missing usable
+bin is an error. An accepted band with fewer than 32 bins warns once
+at construction. A rejected table emits no such warning.
+
+The counter key for bin `k` is `(seed, RNG_PHILOX, lane, rng_id, k)`
+with the **lane in the turn field**. The phase uses uniform component
+1 and the Rayleigh modulus uses normal pair 2 (uniforms 3 and 4).
+For fixed real bins take the sign of the phase cosine. For Gaussian
+DC take normal component 1 (uniforms 1 and 2) at bin zero. The scalar
+positive-band convention includes the historical signed Rayleigh
+Nyquist coefficient. The overlap check includes the BPM's occurrence
+zero, and checks positive particle indices for radiation. Reuse a
+single source object for deliberate sharing.
+
+Write `w[k]=1` at DC and even Nyquist and `2` at interior bins. With the
+inverse transform divided by N, Parseval gives mean square
+`sum(w[k]*abs2(X[k]))/N^2`. For a scalar shape the coefficient scale
+is `sigma*N/sqrt(sum(w[k]*S[k]))`. DC counts toward rms and disappears
+from centered variance. Fixed magnitudes attain the target over one
+period. Rayleigh input powers have the prescribed expectation.
+
+For a joint shape use the convention `S[i,j] = E[X[i]*conj(X[j])]`
+before channel scaling. Factor the positive semidefinite matrix at each
+bin. Let D be the diagonal of square roots of the powers. Require a
+zero row and column at zero power. On positive channels form the
+correlation matrix R by dividing both axes by D. This prevents a large
+channel from hiding a small channel's invalid correlation. The test for
+negative eigenvalues permits rounding up to
+`16*n*eps(Float64)*maximum(abs,eigenvalues)` for n channels in R.
+Clamp only those tiny negative eigenvalues to zero. With the Hermitian
+square root H of R, `F = D*H` satisfies `F*F' = S`. Mix independent
+unit-power inputs z as `X[i] = c[i]*(F*z)[i]`. Set each c from that
+channel's own diagonal power with the same weights as the scalar case.
+The resulting expected cross-power is `c[i]*c[j]*S[i,j]`. Coherence
+is unchanged for nonzero powers. With fixed inputs the mixture can
+still fluctuate. A rank-one band permits exactly common motion.
+
+Each task holds at most one set of table keys per beam, replaced on
+compilation. The key covers seed, id, all lanes and rms values, band,
+frequency scale, length, amplitude law, DC status, label and the
+digest of the sampled scalar amplitudes or input matrices. Check the
+matrices before taking square roots, since the original diagonal
+powers also enter normalization. Recheck custom samples when
+rebuilding. A changed callback on the same declaration is refused.
+The compiled plan keeps the resolved table and uses its starting seed
+through an in-window retune. A new measurement task starts with no
+cached tables. The artifact keeps channel order and table digest.
+Offline tables preserve DC status through the machine codec.
+
+## Original design
+
+The following sections describe the 2026-10-16 interface and measurements.
 
 ## 1. The problem
 
@@ -194,7 +261,8 @@ choice.)
 
 (2026-10-16, after landing: the Rayleigh moduli are `rho_k = |z_k|`, `z_k =
 (n_1 + i n_2) / sqrt(2)` with `(n_1, n_2) = octopus_normal_pair(seed,
-RNG_PHILOX, slot, rng_id, k, 2)` (2026-10-22: `slot`, as review F1 and the
+RNG_PHILOX, lane, rng_id, k, 2)` (the current `lane` was called
+`slot` on 2026-10-22: `slot`, as review F1 and the
 factory's keyword say; `0` was the pre-F1 keying), the Box-Muller pair 2 of
 the phase's cell,
 components 3-4 and NOT 2-3: component 2 is the second output of the pair

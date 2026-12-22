@@ -10,8 +10,9 @@ mutable struct _TurnStreams
     pending::IdDict{Any,Any}
     reserved::Int
     plans::Tuple
+    const spectra::_SpectralCache
 end
-_TurnStreams() = _TurnStreams(Ref(nothing), false, IdDict(), IdDict(), 0, ())
+_TurnStreams() = _TurnStreams(Ref(nothing), false, IdDict(), IdDict(), 0, (), _SpectralCache())
 
 # One ring per generator, including when a delayed view on the other
 # beam is the first reader. Do not allocate a long delay before it fills.
@@ -80,7 +81,11 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
     # The old ring holds the last limit samples, even after wrapping.
     # A new lag can use all of them if we make room for the current row.
     if lag >= h.limit
-        length(h.history) >= min(lag,h.next) || throw(ArgumentError(
+        # Earlier bindings in this same build can have grown the pending
+        # ring. Only the committed samples are valid delay history.
+        saved = get(streams.committed,key,nothing)
+        available = saved === nothing ? 0 : length(saved.history)
+        available >= min(lag,h.next) || throw(ArgumentError(
             "generator $(_turn_name(s)) has insufficient history for delay $lag at turn $first_turn"))
         limit = lag == typemax(Int) ? lag : lag+1
         if h.next > h.limit
@@ -179,6 +184,7 @@ end
 function _configure_turn_buffer!(streams, plan, first_turn, turns, width)
     row, b = plan.row, plan.buffer
     b.width = width
+    b.first = first_turn
     b.stop = first_turn + turns
     b.count = 0
     b.failure = nothing

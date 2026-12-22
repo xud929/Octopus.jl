@@ -1598,6 +1598,7 @@ function _execute_tracking_with_cleanup!(task, rep; turns::Integer=1, start_turn
         "a particle-tune task cannot execute concurrently or recursively"))
     previous_record, previous_owner = task.loss_record[], task.loss_owner[]
     previous_runtime_entries = task.runtime_entries_cache[]
+    previous_spectra = task.turn_streams.spectra.lines[1]
     previous_admission = existing_reset_state === nothing ? 0 : existing_reset_state.admission
     previous_tune_admission = existing_tune_state === nothing ? 0 : existing_tune_state.admission
     try
@@ -1616,6 +1617,7 @@ function _execute_tracking_with_cleanup!(task, rep; turns::Integer=1, start_turn
             # changed meanwhile. Their cache key still detects real spec or
             # knob changes; rejected windows must not resynthesise them.
             task.runtime_entries_cache[] = previous_runtime_entries
+            task.turn_streams.spectra.lines[1] = previous_spectra
             empty!(task.plan_cache)
         end
         rethrow()
@@ -2673,6 +2675,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # The entrance check compares the actual beam with this window's first row.
     nominal = task.reference_program === nothing ? reference : _turn_nominal(task.reference_program)
     build = _TurnBuild(task.reference_program,record)
+    spectra = _SpectralBuild(task.turn_streams.spectra)
     if task.reference_program !== nothing && task.has_accelerating_cavity
         build.ring = _ProgrammedRing(nominal)
     end
@@ -2681,7 +2684,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
         raw = _runtime_line_entries(task.elements)
         _check_program_line(task.reference_program, task.elements, raw)
         bound, info = _bind_line_entries(raw, task.elements, record)
-        (bound, info, _finish_turn_plan(build, bound, info.circumference))
+        (bound, info, _finish_turn_plan(build, bound, info.circumference, spectra))
     end
     # Once per compilation, before any bind: one observer object placed twice
     # in the line is refused by its cause (F-89; the count moved here from the
@@ -2690,6 +2693,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     _refuse_repeated_line_observers(entries)
     # The binding travels with the compiled entries, so the per-run receipt
     # (`:tracking_line_binding`, R2) reads what this compile bound.
+    spectra.cache.lines[1] = spectra.pending
     task.runtime_entries_cache[] =
         (entries, task.reference_program !== nothing || _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales),
          reference, preparation)

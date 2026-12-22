@@ -147,11 +147,18 @@ function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
     sa, sb = _base_turn_source(a), _base_turn_source(b)
     sa isa _TurnNoise && sb isa _TurnNoise && sa.rng_id == sb.rng_id || return nothing
     if sa isa _SpectralNoise && sb isa _SpectralNoise
-        sa.lane == sb.lane || return nothing
+        lanes = intersect(_turn_lanes(sa),_turn_lanes(sb))
+        isempty(lanes) && return nothing
         bins = intersect(sa.bins,sb.bins)
         isempty(bins) && return nothing
-        components = sa.amplitudes === sb.amplitudes === :rayleigh ? (1,3,4) : (1,)
-        return "rng_id $(sa.rng_id), Philox turn $(sa.lane), bins $bins, components $components"
+        both = sa.amplitudes === sb.amplitudes === :rayleigh
+        components = both ? (1,3,4) : (1,)
+        cells = if first(bins) == 0 && both
+            "DC components (1, 2)" * (last(bins) == 0 ? "" : ", bins 1:$(last(bins)), components $components")
+        else
+            "bins $bins, components $components"
+        end
+        return "rng_id $(sa.rng_id), Philox turn $(join(lanes,",")), $cells"
     end
     turns == 0 && return nothing
     function times(source, i)
@@ -189,10 +196,11 @@ end
 const _SPECTRAL_DRAWS = Base.ScopedValues.ScopedValue{Any}(nothing)
 _check_bpm_draw(::Nothing, bpm, ctx, occ) = nothing
 function _check_bpm_draw(draws, bpm, ctx, occ)
-    for (s,label) in draws.spectral
-        s.rng_id == bpm.rng_id && s.lane == ctx.turn && occ in s.bins || continue
+    for (s,label,lane) in draws.spectral
+        s.rng_id == bpm.rng_id && lane == ctx.turn && occ in s.bins || continue
+        detail = occ == 0 && s.amplitudes === :rayleigh ? "components (1, 2)" : "component 1"
         _warn_turn_overlap!(draws.reported,label,"BPM $(bpm.name)",
-            "rng_id $(s.rng_id), turn $(s.lane), occurrence $occ, component 1")
+            "rng_id $(s.rng_id), turn $lane, occurrence $occ, $detail")
     end
     return nothing
 end
@@ -207,13 +215,13 @@ function _check_radiation_draws!(reported, spectral, x, site, particles)
     elseif x isa CompositeLine
         _check_radiation_draws!(reported, spectral, x.ops,site,particles)
     elseif x isa LumpedRad && _lumped_rad_draws(x)
-        for (s,label) in spectral
+        for (s,label,lane) in spectral
             x.rng_id == s.rng_id || continue
             bins = intersect(s.bins,1:particles)
             isempty(bins) && continue
             components = s.amplitudes === :rayleigh ? (1,3,4) : (1,)
             _warn_turn_overlap!(reported,label,"$site radiation",
-                "rng_id $(s.rng_id), turn $(s.lane), particles $bins, components $components")
+                "rng_id $(s.rng_id), turn $lane, particles $bins, components $components")
         end
     end
     return nothing
@@ -223,7 +231,19 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, s
     all(isnothing,plans) && return nothing
     owners = IdDict{Any,Tuple{Any,Int}}()
     seen = Tuple{_TurnInput,String,Any,UInt64}[]
-    spectral = Tuple{_SpectralNoise,String}[]
+    spectral = Tuple{_SpectralNoise,String,Int}[]
+    # A delay changes the table index, never its synthesis seed. Check
+    # even differently delayed uses before emitting a seed-drift warning.
+    seeds = IdDict{Any,UInt64}()
+    for plan in plans
+        plan === nothing && continue
+        for source in plan.row.sources
+            s = _base_turn_source(source)
+            s isa _SpectralNoise || continue
+            get!(seeds,s,plan.row.seed) == plan.row.seed || throw(ArgumentError(
+                "shared spectral source $(_turn_name(s)) was compiled under two seeds. Rebuild the task."))
+        end
+    end
     for (beam,plan) in pairs(plans)
         plan === nothing && continue
         row = plan.row
@@ -231,9 +251,6 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, s
             s = _base_turn_source(source)
             if haskey(owners,source)
                 other,j = owners[source]
-                if s isa _SpectralNoise && other.seed != row.seed
-                    throw(ArgumentError("shared spectral source $(_turn_name(s)) was compiled under two seeds. Rebuild the task."))
-                end
                 row.shared[i] = (other.values,other.offsets[j])
                 continue
             end
@@ -243,8 +260,10 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, s
             if s isa _SpectralNoise
                 if row.seed != row.live_seed
                     @warn "SpectralNoise at $site was synthesised under seed $(row.seed), current seed $(row.live_seed). Rebuild the task to change its table."
-                elseif row.live_method == RNG_PHILOX && 0 <= s.lane - first_turn < turns
-                    push!(spectral,(s,site))
+                elseif row.live_method == RNG_PHILOX
+                    for lane in _turn_lanes(s)
+                        0 <= lane - first_turn < turns && push!(spectral,(s,site,lane))
+                    end
                 end
             end
             table = row.inputs[i]

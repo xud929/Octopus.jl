@@ -1,0 +1,14 @@
+stage7 cpu 80 endpoint misses 0 records 0
+exceptions 23 records 7 Counter({'pic_mesh_cells': 23})
+largest absolute {'arm': 'baseline', 'backend': 'cpu', 'record': 'GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml', 'output': '/pic_mesh_cells/ratio_x_mean', 'max_abs': '4.440892098500626e-16', 'first_floor': '0.0', 'second_floor': '4.440892098500626e-16', 'bound': '0.0'}
+stage7 cuda 80 endpoint misses 0 records 0
+exceptions 4 records 4 Counter({'moments': 4})
+largest absolute {'arm': 'repeat', 'backend': 'cuda', 'record': 'PICPoissonSolver_explicit_Float32_artifact_rank0.toml', 'output': '/moments/beam2/m011000', 'max_abs': '5.2538835873525254e-15', 'first_floor': '2.363819952915678e-15', 'second_floor': '1.922425866246158e-15', 'bound': '4.727639905831356e-15'}
+SpectralPoissonSolver_Float32_artifact_rank0.toml /moments/beam1/m011000 ratio 1.0451631844695681
+PICPoissonSolver_explicit_Float32_artifact_rank0.toml /moments/beam2/m011000 ratio 1.1113121329042148
+PICPoissonSolver_explicit_Float64_artifact_rank0.toml /moments/beam2/m000001 ratio 1.1363636363636365
+SpectralPoissonSolver_explicit_Float64_artifact_rank0.toml /moments/beam2/m100000 ratio 1.7727272727272727
+stage0 cpu 80 endpoint misses 40 records 20
+exceptions 568 records 26 Counter({'moments': 432, 'losses': 40, 'pic_mesh_cells': 24})
+stage0 cuda 80 endpoint misses 16 records 8
+exceptions 207 records 18 Counter({'moments': 159})

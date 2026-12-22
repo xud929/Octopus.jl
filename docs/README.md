@@ -188,24 +188,11 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   the primary datum and the realised values the derived one; no empty beam,
   no switch on the audit, no new reader name, no asynchronous writer; the
   one-particle probe with three comparisons is the verification.
-- [`spectral_turn_table.md`](design/spectral_turn_table.md) — a spectral
-  producer for `TurnTable` (designed 2026-10-15 in owner discussion; stage 1
-  landed as c3c6c2c, gated and pushed 2026-10-16, record
-  `history/spectral_turn_table_2026_10_16.md`): one function that
-  synthesises a per-turn table from a
-  target power spectral density shape (presets `:flat` and `:pink`, or a
-  labelled function), a band in modulation tunes, an rms normalised
-  analytically (exact with fixed bin amplitudes, expected with Rayleigh
-  ones), Philox phases keyed on the rule's `rng_id` (the factory's `seed`
-  and `rng_id`; D11 retired the `stream` keyword), and a canonical
-  provenance name; promotes `turn_modulation.md` section 6's
-  sketch to the library on the producer's side of D7; six open questions,
-  decided by the owner 2026-10-16 (the dated lines under its section 9; Q3
-  adds the keyword `amplitudes = :fixed | :rayleigh`, `:fixed` the
-  default); D11 (owner decision 2026-10-16) makes the entry point in a line
-  a spec-level rule, `SpectralNoise`, with the interface of `WhiteNoise`
-  and `PinkNoise`, resolved into a `TurnTable` when the line compiles
-  through the function, which stays for offline tables.
+- [`spectral_turn_table.md`](design/spectral_turn_table.md) covers spectral
+  turn values. The current convention gives the Philox keys, DC and Nyquist
+  weights, joint synthesis, normalization and table lifetime. The original
+  proposal and [2026-10-16 record](history/spectral_turn_table_2026_10_16.md)
+  document the former cavity rules.
 - [`turn_values.md`](design/turn_values.md) — approved design for plan step
   (10), 2026-12-20. Section 11 records the owner's decisions. Knob references
   and turn values compose through deferred arithmetic. Physical fields can
@@ -216,6 +203,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   Stage 2 covers noise, delay, source sharing and versioned recording.
   Stage 3 adds in-order generators and host buffering. Stage 4 adds moving
   placements. Stage 5 adds per-cavity reference changes in programmed rings.
+  Stages 6 and 7 cover MPI and paired reference programs. Stage 8 adds
+  the spectral cache, zero-frequency convention and joint noise.
 
 ## Development guides (`guides/`)
 
@@ -1027,6 +1016,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 8](history/turn_values_stage8_2026_12_22.md) covers
+  spectrum synthesis and reuse across beam replacements, DC, complex
+  coherence, measurements and plan step 10 closure. See the
+  [closing review](history/audit_turn_values_stage8_2026_12_22.md) and
+  [reproduction guide](history/turn_values_stage8_2026_12_22_evidence/README.md).
+<!-- indexed-wholesale: history/turn_values_stage8_2026_12_22_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage8_2026_12_22_unit_reports -->
 - [Turn values, stage 7](history/turn_values_stage7_2026_12_22.md) covers
   two live reference programs, local collision energies, MPI and the
   downstream kick correction. See the [neighbour audit](history/audit_turn_values_stage7_2026_12_22.md)

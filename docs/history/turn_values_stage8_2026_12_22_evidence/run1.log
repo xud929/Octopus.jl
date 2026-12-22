@@ -1,0 +1,77 @@
+Precompiling packages...
+  45329.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 49 seconds. 156 already precompiled.
+Precompiling packages...
+   9987.3 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+Precompiling packages...
+  13412.6 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:392
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:392
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and beam1/2 radiation overlap on rng_id 1000006, turn 1, particles 32:64, components (1, 3, 4). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and BPM b overlap on rng_id 1000007, turn 1, occurrence 1, component 1. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+=== extracted: A generator rebind cannot manufacture missing delay history (turn_modulation.jl) ===
+Test Summary:                                               | Pass  Total   Time
+A generator rebind cannot manufacture missing delay history |    4      4  24.3s
+=== extracted: Spectral admission checks the result before warning and keeps valid provenance (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+Spectral admission checks the result before warning and keeps valid provenance |   14     14  2.0s
+=== extracted: Spectral DC uses one real coefficient and one weight (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Spectral DC uses one real coefficient and one weight |   36     36  0.6s
+=== extracted: Joint spectral noise follows complex coherence in each frequency band (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Joint spectral noise follows complex coherence in each frequency band |   26     26  3.1s
+=== extracted: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position (task_selection.jl) ===
+Test Summary:                                                                                                                                                                 | Pass  Total   Time
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position |    6      6  13.8s
+=== extracted: Spectral turn table: exact spectrum, rms, phases and refusals (turn_modulation.jl) ===
+Spectral turn table: exact spectrum, rms, phases and refusals: Test Failed at turn_modulation.jl[Spectral turn table: exact spectrum, rms, phases and refusals]:65
+  Expression: occursin("brown", d) && occursin("sqrt", d)
+     Context: documented = SpectralNoise
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Spectral turn table: exact spectrum, rms, phases and refusals]:31
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Spectral turn table: exact spectrum, rms, phases and refusals]:62 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ turn_modulation.jl[Spectral turn table: exact spectrum, rms, phases and refusals]:65 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+spectral kurtosis: rayleigh flat wide 0.030004416273990753  fixed flat wide 0.02160493891230919  rayleigh pink wide (printed, not pinned) 0.012515378797627097  fixed two bins -0.7500000000000004
+Test Summary:                                                 | Pass  Fail  Total   Time
+Spectral turn table: exact spectrum, rms, phases and refusals |  408     1    409  11.1s
+RNG of the outermost testset: Xoshiro(0xfe8d0adee8fb39fb, 0x95d5157d8d2a3006, 0xc07098d75c9837cb, 0xc333892d0679b192, 0xd8a807c78cc6bc02)
+!!! block failed: Spectral turn table: exact spectrum, rms, phases and refusals -- Some tests did not pass: 408 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Spectral counter intersections use actual particle ids, turns and BPM occurrences (turn_modulation.jl) ===
+Test Summary:                                                                     | Pass  Total   Time
+Spectral counter intersections use actual particle ids, turns and BPM occurrences |    8      8  25.5s
+=== extracted: Turn noise identities, counter cells, schemas and nominal delay (turn_modulation.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Turn noise identities, counter cells, schemas and nominal delay |  324    324  10.2s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Spectral turn table: exact spectrum, rms, phases and refusals

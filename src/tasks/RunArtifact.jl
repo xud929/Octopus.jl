@@ -2821,6 +2821,9 @@ function _ra_tv_source(s, entry)
     if s.kind in (:table, :program)
         haskey(s,:input_type) && s.input_type isa DataType && s.input_type <: Real ||
             _ra_tv_invalid(entry,"missing table input precision")
+        if haskey(s,:dc)
+            s.kind === :table && s.dc in _SPECTRAL_DC || _ra_tv_invalid(entry,"invalid table DC status")
+        end
     elseif s.kind in _TURN_NOISE_KINDS
         all(k -> haskey(s,k), (:rng_id,:lanes,:method,:seed)) &&
             s.rng_id isa UInt64 && s.rng_id > 0 && s.seed isa UInt64 &&
@@ -2835,20 +2838,58 @@ function _ra_tv_source(s, entry)
                     all(r -> r isa Tuple && length(r) == s.outputs && all(isfinite,r),a) ||
                     _ra_tv_invalid(entry,"invalid $key")
             end
+        elseif s.kind === :spectral
+            _ra_tv_spectrum(s,entry)
         else
             sigma = get(s,:sigma,nothing)
             sigma isa Float64 && isfinite(sigma) && sigma >= 0 || _ra_tv_invalid(entry,"invalid sigma")
             if s.kind === :pink
                 n = get(s,:octaves,nothing)
                 n isa Int && 1 <= n <= _PINK_MAX_OCTAVES || _ra_tv_invalid(entry,"invalid octaves")
-            elseif s.kind === :spectral
-                all(k -> haskey(s,k), (:band,:spectrum,:amplitudes,:f_rev)) &&
-                    s.method === :philox && s.amplitudes in _SPECTRAL_AMPLITUDES ||
-                    _ra_tv_invalid(entry,"invalid spectral provenance")
             end
         end
     end
     return nothing
+end
+
+function _ra_tv_spectrum(s,entry)
+    if haskey(s,:delay)
+        s.delay isa Int && s.delay > 0 || _ra_tv_invalid(entry,"invalid spectral delay")
+    end
+    all(k -> haskey(s,k), (:band,:spectrum,:amplitudes,:f_rev,:sigma)) &&
+        s.method === :philox && s.amplitudes in _SPECTRAL_AMPLITUDES &&
+        s.rows >= 2 && s.spectrum isa String && !isempty(strip(s.spectrum)) &&
+        s.band isa Tuple{Float64,Float64} && s.f_rev isa Union{Nothing,Float64} ||
+        _ra_tv_invalid(entry,"invalid spectral provenance")
+    lo = try
+        first(_spectral_band("spectral provenance",s.band,s.f_rev))
+    catch err
+        err isa ArgumentError || rethrow()
+        _ra_tv_invalid(entry,err.msg)
+    end
+    valid(x) = x isa Float64 && isfinite(x) && x >= 0
+    if s.outputs == 1
+        valid(s.sigma) || _ra_tv_invalid(entry,"invalid sigma")
+    else
+        haskey(_SPECTRAL_PRESETS,Symbol(lowercase(strip(s.spectrum)))) &&
+            _ra_tv_invalid(entry,"a scalar spectral preset cannot have several outputs")
+        s.sigma isa Tuple && length(s.sigma) == s.outputs && all(valid,s.sigma) ||
+            _ra_tv_invalid(entry,"invalid channel rms values")
+    end
+    # Earlier version-one records have only scalar positive bands.
+    dc = get(s,:dc,nothing)
+    if lo == 0
+        dc in (:included,:skipped) && (s.spectrum != "pink" || dc === :skipped) &&
+            (s.spectrum != "flat" || dc === :included) || _ra_tv_invalid(entry,"invalid DC status")
+    else
+        dc === :excluded || (s.outputs == 1 && !haskey(s,:dc) && !haskey(s,:shape_sha256)) ||
+            _ra_tv_invalid(entry,"positive band cannot include DC")
+    end
+    digest = get(s,:shape_sha256,nothing)
+    if digest !== nothing || s.outputs > 1
+        digest isa String && occursin(r"^[0-9a-f]{64}$",digest) ||
+            _ra_tv_invalid(entry,"invalid spectral shape digest")
+    end
 end
 
 function _ra_tv_metadata(h, path)

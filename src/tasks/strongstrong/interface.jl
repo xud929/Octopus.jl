@@ -5152,6 +5152,10 @@ function _rebind_collision_lines!(task,old,beams,turn,remaining)
         end
         fresh === old[i] && return fresh
         _check_strong_strong_beam_eltype(fresh.physics,i,beams[i].rep)
+        # The replacement can acquire the old buffer and generator
+        # handles before its companion is admitted. On any later error
+        # the outer cleanup must release the newly cached plan.
+        task.turn_streams.plans = Base.setindex(task.turn_streams.plans,fresh.turn_plan,i)
         _continue_turn_window!(fresh.turn_plan,prev,turn,remaining)
         return fresh
     end
@@ -5159,7 +5163,6 @@ function _rebind_collision_lines!(task,old,beams,turn,remaining)
     _same_turn_layout(_turn_layout(plans),_turn_layout(current),turn)
     _check_turn_sources!(task.reported_sharing,current,turn,remaining,
                          map(b -> b.physics,blocks),map(b -> b.rep,beams),task.turn_streams.pending)
-    task.turn_streams.plans = current
     return blocks
 end
 
@@ -5709,10 +5712,12 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
     sepoch = _spec_epoch()
     ref = task.reference_programs[which]
     nominal = ref === nothing ? _REFERENCE_CONTEXT[] : _turn_nominal(ref)
+    spectra = reporting ? nothing : _SpectralBuild(task.turn_streams.spectra)
     blocks = Base.ScopedValues.with(_REFERENCE_CONTEXT => nominal) do
-        _split_strong_strong_line(line, record, ref)
+        _split_strong_strong_line(line, record, ref, spectra)
     end
     reporting && return blocks
+    spectra.cache.lines[which] = spectra.pending
     # The entry's sixth and seventh fields key a line holding a reference-declaring cavity on the reference it
     # compiled against (API migration stage 6; every such cavity since plan step 8, checked against the beam's
     # reference at compile, `_chain_beam_link`), as `_runtime_entries` keys the single-beam line.
@@ -5723,7 +5728,7 @@ function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, r
 end
 
 """
-    _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing) -> StrongStrongBlocks
+    _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing, spectra=nothing) -> StrongStrongBlocks
 
 Compile one beam's line into its blocks: the entries between collision
 markers, each block closed by its marker (`nothing` for the trailing one).
@@ -5748,7 +5753,7 @@ has two lines and two circumferences, one per beam, and a
 it at zero length. The hook counter runs over the whole line, so hook indices
 stay line-global as before.
 """
-function _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing)
+function _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing, spectra=nothing)
     entries = Any[]
     cuts = Int[]           # entries[1:cuts[k]] end at the k-th collision marker
     collisions = Any[]
@@ -5786,7 +5791,7 @@ function _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing)
     # compilation, from the same blocks (fix J, 2026-10-17).
     physics, observers = _build_strong_strong_line_tuples(blocks)
     plan = Base.ScopedValues.with(_TURN_BUILD => build) do
-        _finish_turn_plan(build, bound, binding.circumference)
+        _finish_turn_plan(build, bound, binding.circumference, spectra)
     end
     stations = _collision_stations(blocks,build,binding)
     return StrongStrongBlocks(blocks, physics, observers, binding, plan, stations)

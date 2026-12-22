@@ -176,9 +176,9 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               1/2^16,0.5: the pink rule's 16 octaves, so the
                               two rules compare at equal rms and band). Parsed
                               here, judged by the factory: it refuses a band
-                              outside 0 < lb < ub <= 1/2 or one holding no bin
+                              outside 0 <= lb < ub <= 1/2 or one holding no bin
                               at the table length max(OCTOPUS_TURNS, 256) (the
-                              first bin is 1/length, so a narrow band needs a
+                              first positive bin is 1/length, so a narrow band needs a
                               long run: 3e-3,4e-3 holds its first bin from 250
                               turns, within the floor, and 32 bins from 32000)
                               and warns below 32 bins. Refused
@@ -189,11 +189,10 @@ config-that-was-never-read defect class, AGENTS.md Invariants):
                               every bin at its target amplitude, so the rms
                               over the table's period and the periodogram per
                               bin are exact up to rounding; rayleigh draws
-                              Rayleigh-distributed amplitudes about the
-                              target, the stationary Gaussian process whose
-                              EXPECTED rms is sigma and whose bin powers
-                              scatter exponentially about the target spectrum
-                              (Q3 of the design note, decided 2026-10-16).
+                              Gaussian DC and Rayleigh magnitudes at positive
+                              frequencies. The expected mean square is sigma².
+                              At zero lower edge flat includes DC and pink
+                              skips it.
                               Refused under any other rule, where it would go
                               unread
     OCTOPUS_KBB_SCALE         multiplies the beam-beam strength kbb (1.0);
@@ -580,7 +579,7 @@ spectral_amplitudes = Symbol(amplitudes_text)
 # OCTOPUS_BAND, <lb>,<ub> in cycles per turn; the example's default band when
 # unset (the :pink rule's 16 octaves, f_rev/2^16 to f_rev/2). Parsed here,
 # judged by the factory, whose refusals name the band, the turns and the
-# first bin: a band outside 0 < lb < ub <= 1/2, or one with no bin at
+# first bin: a band outside 0 <= lb < ub <= 1/2, or one with no bin at
 # OCTOPUS_TURNS; fewer than 32 bins is a warning, not a refusal.
 band = if haskey(ENV, "OCTOPUS_BAND")
     band_env = ENV["OCTOPUS_BAND"]
@@ -1324,21 +1323,20 @@ else
                             error("$label spectral provenance differs from the request")
                     end
                     if cn.rule === :spectral && cn.amplitudes === :rayleigh
-                        # Rayleigh amplitudes: sigma is the EXPECTED rms of the
-                        # stationary Gaussian process, and one realisation's
-                        # rms^2/sigma^2 is a weighted mean of K exponential
-                        # variables (one per band bin, mean 1, variance 1), so
-                        # for a FLAT band its one-sigma is 1/sqrt(K) and the rms's
-                        # 1/(2 sqrt(K)); a sloped band (the pink preset) puts its
-                        # weight in fewer bins and wanders more. Printed with
-                        # that band and no pin; the statistics are the
-                        # validation's item `spectral`.
+                        # For a flat spectrum count each real endpoint once.
+                        # DC power has variance 2, the positive powers 1
+                        # (the Nyquist draw retains its Rayleigh magnitude).
                         ratio = rms / sigma
-                        K = count(k -> cn.band[1] <= k / cn.table_turns <= cn.band[2], 1:(cn.table_turns ÷ 2))
-                        println("series ", label, ": spectral table (rayleigh amplitudes), ", n,
-                                " entries == the table bitwise, rms = ", rms, ", sigma = ", sigma,
-                                ", ratio = ", ratio, " (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = ",
-                                K == 0 ? "n/a" : string(1 / (2 * sqrt(K))), " for a flat band of K = ", K, " bins)")
+                        N = cn.table_turns
+                        dc = Int(s.dc === :included)
+                        ny = Int(iseven(N) && cn.band[2] == 0.5)
+                        positive = count(k -> cn.band[1] <= k/N <= cn.band[2],1:N÷2)
+                        interior = positive-ny
+                        spread = sqrt(2dc + 4interior + ny)/(dc + 2interior + ny)
+                        println("series ",label,": spectral table (rayleigh amplitudes), ",n,
+                                " entries == the table bitwise, rms = ",rms,", sigma = ",sigma,
+                                ", ratio = ",ratio,", DC ",s.dc,", bins ",positive+dc,
+                                ", full-period flat rms²/sigma² standard deviation ",spread)
                     elseif cn.rule === :spectral
                         # Fixed amplitudes: the spectral table's rms is ANALYTIC
                         # over its whole period (D5 of

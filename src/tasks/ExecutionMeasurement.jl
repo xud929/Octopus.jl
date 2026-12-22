@@ -215,7 +215,7 @@ function _measure_task_copy(task::T, policy::AbstractExecutionPolicy) where {T<:
                       rule === :share ? v :
                       rule === :deepcopy ? Base.deepcopy_internal(v, seen) :
                       rule === :position ? Ref{Int64}(v[]) :
-                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict(),0,()) :
+                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict(),0,(),_SpectralCache()) :
                       rule === :fresh ? _measure_fresh(v) :
                       _measure_fresh_owner(v))
     end
@@ -884,8 +884,8 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
                    load_average_after=Sys.loadavg(), cuda_device=device)
     return ExecutionMeasurement(nameof(typeof(task)), turns, repeats, start,
         [length(_measure_rep(b)) for b in beams], eltype(rep1.x),
-        match_rule === nothing ? "bitwise, or within $(_MEASURE_SPREAD_FACTOR)x the reference's own spread when it " *
-                                 "does not repeat bitwise" : repr(match_rule), rows, environment)
+        match_rule === nothing ? "bitwise, or within $(_MEASURE_SPREAD_FACTOR)x the larger of the two runs' spreads " *
+                                 "when either run does not repeat bitwise" : repr(match_rule), rows, environment)
 end
 
 """

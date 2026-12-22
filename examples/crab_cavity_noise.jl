@@ -62,10 +62,10 @@ source, seeded in phase then amplitude order. Replace the Gaussian samples
 with a measured series to play that series back.
 
 For `:spectral` choose a preset or a `"label" => S` pair. S(f) is the
-nonnegative, one-sided power spectral density shape over 0 < lb < ub <= 1/2.
+nonnegative, one-sided power spectral density shape over 0 <= lb < ub <= 1/2.
 The seed, stream id, lane and bin key each random phase. Fixed amplitudes
 give the requested rms over one whole period. Rayleigh amplitudes give
-the expected rms. Both tabulated cases require at least one row per turn.
+the requested mean square in expectation. Both tabulated cases require at least one row per turn.
 `:none` leaves both cavities static.
 `case_name` derives from the rule and the scale (`crab_noise_white_x1`; a
 spectral case adds its spectrum's label, `crab_noise_spectral_pink_x1`), so
@@ -198,7 +198,8 @@ input = (
         # square root is the bin amplitude, so `f -> 1/f` handed as an
         # amplitude would be a 1/f^2 brown spectrum, not pink; only the shape
         # matters, so the unit of f inside S is irrelevant. `band = (lb, ub)`
-        # is in cycles per turn, 0 < lb < ub <= 1/2, the DC bin never in it.
+        # is in cycles per turn, 0 <= lb < ub <= 1/2, with DC at lb=0
+        # when S(0) is finite. The pink preset skips DC.
         # The default is the pink preset over the 16-octave band the :pink
         # rule covers (f_rev/2^16 to f_rev/2), so the two rules compare at
         # equal rms and equal band: this one with the exact 1/f spectrum, the
@@ -207,10 +208,8 @@ input = (
         # the bin amplitudes: :fixed reproduces the target spectrum exactly
         # (every bin at its target amplitude; the rms over the table's period
         # and the periodogram per bin exact up to rounding) and is the owner's
-        # construction; :rayleigh draws Rayleigh-distributed amplitudes, the
-        # stationary Gaussian process whose EXPECTED rms is sigma and whose
-        # bin powers scatter exponentially about the target (Q3 of the design
-        # note, decided 2026-10-16).
+        # construction. With :rayleigh the expected mean square is sigma^2.
+        # DC is Gaussian. Positive bins have exponential power.
         spectrum = :pink,
         band = (1.0 / 2^16, 0.5),
         amplitudes = :fixed,
@@ -641,7 +640,7 @@ else
     # a run of `table_turns` turns expects a ratio of 1 to about 1e-12; over
     # a partial period (this file's default, 2 turns of a 2^20 table) the
     # window's rms is not the period's, and the ratio is printed without a
-    # pin -- as it is for Rayleigh amplitudes, where sigma is the EXPECTED rms
+    # pin -- as it is for Rayleigh amplitudes, where the expected mean square is sigma^2
     # and one realisation's rms scatters about it. The verdict on the
     # spectrum itself (the periodogram of the recorded series against the
     # target) is the validation's item `spectral`.
@@ -650,14 +649,14 @@ else
         fmt(x) = string(round(x; sigdigits = 6))
         band_text(kind, n) = kind === :pink ? "no pin (band-limited sum)" :
             cn.rule === :spectral ?
-                (cn.amplitudes !== :fixed ? "no pin (Rayleigh amplitudes: sigma is the expected rms)" :
+                (cn.amplitudes !== :fixed ? "no pin (Rayleigh amplitudes: expected mean square is sigma^2)" :
                  n == cn.table_turns ? "1 exactly up to rounding (analytic normalisation over the whole period)" :
                                        "no pin (partial period: $(n) of $(cn.table_turns) table turns)") :
                 "1 +- $(fmt(one_sigma)) (1 sigma)"
         println("turn_values series: recorded offsets read from the artifact, realised rms against the requested rms")
         if cn.rule === :spectral && cn.amplitudes !== :fixed
-            println("  spectral table rows (", cn.amplitudes, " amplitudes): no pin; sigma is the EXPECTED rms of the ",
-                    "stationary Gaussian process and one realisation's rms scatters about it")
+            println("  spectral table rows (", cn.amplitudes, " amplitudes): no pin; sigma^2 is the expected ",
+                    "mean square and a single realisation can differ")
         elseif cn.rule === :spectral
             println("  spectral table rows (fixed amplitudes): ratio = 1 exactly up to rounding when the run covers the table's whole period ",
                     "(turns == table_turns; here ", turns, " of ", cn.table_turns, " turns), ",

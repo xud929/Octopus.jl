@@ -1,0 +1,31 @@
+Precompiling packages...
+ 292211.9 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 292 seconds
+Precompiling packages...
+   4013.2 ms  ✓ SymbolicsStaticArraysExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    599.3 ms  ✓ ArrayInterfaceGPUArraysCoreExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   1012.2 ms  ✓ SymbolicIndexingInterfacePrettyTablesExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5221.0 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+   4474.7 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    743.3 ms  ✓ ArrayInterfaceForwardDiffExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5254.1 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+MomentObserver CPU/CUDA reduction consistency
+particles = 100000
+columns = 28
+max_abs_error = 1.9949319973733282e-17
+max_rel_error = 1.6666442759633289e-13
+rtol = 5.0e-12
+passed = true

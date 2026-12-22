@@ -5067,3 +5067,36 @@ got the same data identifier for all twelve empty host arrays. Check
 the empty root by identity. Keep the allocation check on a nonempty
 root, including for views. Test a rank that owns neither beam as well
 as one that owns just one of them.
+
+## Validate cross-power in each channel's units
+
+The [stage 8 review](history/audit_turn_values_stage8_2026_12_22.md)
+tried a spectral matrix with unit power in one channel, zero in the
+other and a cross term of 1e−8. A tolerance relative to the largest
+eigenvalue let the matrix through. Clipping its small negative
+eigenvalue introduced power near 1e−16. Scaling the second channel
+to its requested rms then produced full-strength motion. Check zero
+rows explicitly and scale both axes to unit power before testing
+positive semidefiniteness. Include a perfectly correlated band and
+a complex phase in the positive controls.
+
+## A replacement can acquire state before its companion is admitted
+
+In the [paired retry](history/audit_turn_values_stage8_2026_12_22.md)
+beam 1 acquired its old turn buffer before beam 2 rejected a program
+change. The cleanup list still held both original plans. Retrying
+from turn zero encountered a buffer starting at turn one. Register
+each replacement for cleanup as soon as it can take state. When
+restoring an earlier line after failed ownership checks, restore its
+table cache too. Count synthesis calls to distinguish a cache hit
+from a deterministic rebuild.
+
+## A table key must include every input to normalization
+
+In the [closing review](history/audit_turn_values_stage8_2026_12_22.md#further-check-after-independent-review)
+two matrices had adjacent Float64 diagonal powers starting at 1.04.
+Their square roots rounded to the same number. Hashing the factors
+therefore gave one cache key, even though the normalization sums
+used the original diagonals and gave two different tables. Compare
+a cached result to a separate build of each input. A test using
+only an unchanged key cannot reveal a missing dependency.

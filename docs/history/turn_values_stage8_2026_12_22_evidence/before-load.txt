@@ -1,0 +1,8 @@
+Tue Dec 22 15:35:26 EST 2026
+5.44 3.49 4.19 6/4310 119553
+PSR     ELAPSED STAT
+  5       03:04 Rl
+ 44       00:08 Sl
+ 47       00:04 Rl
+pid, process_name
+117080, julia

@@ -1,0 +1,5 @@
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 9.82 19.83 22.71 8/4590 174705
+Precompiling packages...
+  45949.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 47 seconds. 156 already precompiled.
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation

@@ -1,0 +1,159 @@
+Precompiling packages...
+  37841.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+   7936.3 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  13303.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+=== extracted: Paired rebind failure releases the replacement spectral plan (reference_preparation.jl) ===
+Paired rebind failure releases the replacement spectral plan: Test Failed at reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:14
+  Expression: isempty(a.buffer.data) && isempty(a.row.generators)
+
+Stacktrace:
+ [1] top-level scope
+   @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:14 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Paired rebind failure releases the replacement spectral plan: Error During Test at reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:1
+  Got exception outside of a @test
+  ArgumentError: turn source for corrector  (hkick) refused turn 0: turn 0 outside the prepared window
+  Stacktrace:
+    [1] _refresh_plan!(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, reference::ReferenceParticle{AbstractKnobExpression}, turn::Int64, other::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, rep::Phase6DRep{Vector{Float64}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/turn_plan.jl:402
+    [2] _refresh_collision_turn!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, a::Octopus.StrongStrongBlocks, b::Octopus.StrongStrongBlocks, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, h::Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, turn::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:5119
+    [3] _execute_strong_strong_turns!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, blocks1::Octopus.StrongStrongBlocks, blocks2::Octopus.StrongStrongBlocks, solvers::Vector{Any}, policy::Octopus.ResolvedCPUExecutionPolicy, ctx::TrackingContext, turns::Int64, first_turn::Int64, art::Nothing, layout::Nothing, kicks::Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, first_steps::Tuple{Nothing, Nothing})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:5224
+    [4] (::Octopus.var"#_execute_strong_strong_task!##20#_execute_strong_strong_task!##21"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Int64, Int64, Octopus.ResolvedCPUExecutionPolicy, Tuple{Nothing, Nothing}, Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, Nothing, Vector{Any}, Octopus.StrongStrongBlocks, Octopus.StrongStrongBlocks, TrackingContext})()
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4725
+    [5] with(::Octopus.var"#_execute_strong_strong_task!##20#_execute_strong_strong_task!##21"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Int64, Int64, Octopus.ResolvedCPUExecutionPolicy, Tuple{Nothing, Nothing}, Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, Nothing, Vector{Any}, Octopus.StrongStrongBlocks, Octopus.StrongStrongBlocks, TrackingContext}, ::Pair{Base.ScopedValues.ScopedValue{StrongStrongDiagnostics}, StrongStrongDiagnostics}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Vector{Any}}, ::Vararg{Pair{<:Base.ScopedValues.ScopedValue}})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+    [6] _execute_strong_strong_task!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, turns::Int64, first_turn::Int64, policy::Octopus.ResolvedCPUExecutionPolicy)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4721
+    [7] #_run_strong_strong_window!##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4231 [inlined]
+    [8] with(::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Tuple{Octopus._ShardEntry, Octopus._ShardEntry}})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+    [9] _with_shards(f::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, entries::Tuple{Octopus._ShardEntry, Octopus._ShardEntry})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:1209
+   [10] _with_beam_shards(::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, ::Phase6DRep{Vector{Float64}}, ::Vararg{Phase6DRep{Vector{Float64}}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:1232
+   [11] _run_strong_strong_window!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, policy::Octopus.ResolvedCPUExecutionPolicy, nturns::Int64, first_turn::Int64, next_turn::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4230
+   [12] #_admit_strong_strong_window!##2
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4184 [inlined]
+   [13] #_with_resolved_policy##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:203 [inlined]
+   [14] with(::Octopus.var"#_with_resolved_policy##0#_with_resolved_policy##1"{Octopus.var"#_admit_strong_strong_window!##2#_admit_strong_strong_window!##3"{Octopus.ResolvedCPUExecutionPolicy, StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Tuple{Int64, Int64, Int64}}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Octopus.ResolvedCPUExecutionPolicy})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [15] _with_resolved_policy
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:202 [inlined]
+   [16] _with_execution_policy
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/beam/Beam.jl:653 [inlined]
+   [17] #_admit_strong_strong_window!##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4183 [inlined]
+   [18] with(f::Octopus.var"#_admit_strong_strong_window!##0#_admit_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Nothing, Tuple{Int64, Int64, Int64}}, pair::Pair{Base.ScopedValues.ScopedValue{Any}, Tuple{Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}}}, rest::Pair{Base.ScopedValues.ScopedValue{Any}, Nothing})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [19] _admit_strong_strong_window!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, sources::Tuple{Nothing, Nothing}, turns::Int64, start_turn::Nothing, active::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4179
+   [20] _execute_strong_strong!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, sources::Tuple{Nothing, Nothing}; turns::Int64, start_turn::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4155
+   [21] _execute_strong_strong!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4139 [inlined]
+   [22] #execute!#2989
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:3952 [inlined]
+   [23] top-level scope
+      @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:2
+   [24] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [25] macro expansion
+      @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:16 [inlined]
+   [26] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [27] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/test/run_extracted_testsets.jl:125
+   [28] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [29] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [30] _start()
+      @ Base ./client.jl:550
+
+  caused by: turn 0 outside the prepared window
+  Stacktrace:
+    [1] error(s::String)
+      @ Base ./error.jl:44
+    [2] _load_turn!(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, turn::Int64, other::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/turn_buffer.jl:350
+    [3] _refresh_plan!(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, reference::ReferenceParticle{AbstractKnobExpression}, turn::Int64, other::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, rep::Phase6DRep{Vector{Float64}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/turn_plan.jl:373
+    [4] _refresh_collision_turn!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, a::Octopus.StrongStrongBlocks, b::Octopus.StrongStrongBlocks, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, h::Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, turn::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:5119
+    [5] _execute_strong_strong_turns!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, blocks1::Octopus.StrongStrongBlocks, blocks2::Octopus.StrongStrongBlocks, solvers::Vector{Any}, policy::Octopus.ResolvedCPUExecutionPolicy, ctx::TrackingContext, turns::Int64, first_turn::Int64, art::Nothing, layout::Nothing, kicks::Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, first_steps::Tuple{Nothing, Nothing})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:5224
+    [6] (::Octopus.var"#_execute_strong_strong_task!##20#_execute_strong_strong_task!##21"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Int64, Int64, Octopus.ResolvedCPUExecutionPolicy, Tuple{Nothing, Nothing}, Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, Nothing, Vector{Any}, Octopus.StrongStrongBlocks, Octopus.StrongStrongBlocks, TrackingContext})()
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4725
+    [7] with(::Octopus.var"#_execute_strong_strong_task!##20#_execute_strong_strong_task!##21"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Int64, Int64, Octopus.ResolvedCPUExecutionPolicy, Tuple{Nothing, Nothing}, Octopus._PairedTurn{Tuple{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}, Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnCorrector{Tuple{Octopus._TurnSlot{Float64}, Int64}}, Corrector{Symplectic6DMap, Float64}, Octopus._TurnCell{Corrector{Symplectic6DMap, Float64}}}}, Tuple{}, Octopus._TurnBuffer{Float64}}}, Tuple{ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Float64}, Nothing, Vector{Any}, Octopus.StrongStrongBlocks, Octopus.StrongStrongBlocks, TrackingContext}, ::Pair{Base.ScopedValues.ScopedValue{StrongStrongDiagnostics}, StrongStrongDiagnostics}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Vector{Any}}, ::Vararg{Pair{<:Base.ScopedValues.ScopedValue}})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+    [8] _execute_strong_strong_task!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, turns::Int64, first_turn::Int64, policy::Octopus.ResolvedCPUExecutionPolicy)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4721
+    [9] #_run_strong_strong_window!##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4231 [inlined]
+   [10] with(::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Tuple{Octopus._ShardEntry, Octopus._ShardEntry}})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [11] _with_shards(f::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, entries::Tuple{Octopus._ShardEntry, Octopus._ShardEntry})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:1209
+   [12] _with_beam_shards(::Octopus.var"#_run_strong_strong_window!##0#_run_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Octopus.ResolvedCPUExecutionPolicy, Int64, Int64}, ::Phase6DRep{Vector{Float64}}, ::Vararg{Phase6DRep{Vector{Float64}}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:1232
+   [13] _run_strong_strong_window!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, policy::Octopus.ResolvedCPUExecutionPolicy, nturns::Int64, first_turn::Int64, next_turn::Int64)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4230
+   [14] #_admit_strong_strong_window!##2
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4184 [inlined]
+   [15] #_with_resolved_policy##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:203 [inlined]
+   [16] with(::Octopus.var"#_with_resolved_policy##0#_with_resolved_policy##1"{Octopus.var"#_admit_strong_strong_window!##2#_admit_strong_strong_window!##3"{Octopus.ResolvedCPUExecutionPolicy, StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Tuple{Int64, Int64, Int64}}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, Octopus.ResolvedCPUExecutionPolicy})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [17] _with_resolved_policy
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/policies/Policies.jl:202 [inlined]
+   [18] _with_execution_policy
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/beam/Beam.jl:653 [inlined]
+   [19] #_admit_strong_strong_window!##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4183 [inlined]
+   [20] with(f::Octopus.var"#_admit_strong_strong_window!##0#_admit_strong_strong_window!##1"{StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Nothing, Tuple{Int64, Int64, Int64}}, pair::Pair{Base.ScopedValues.ScopedValue{Any}, Tuple{Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}}}, rest::Pair{Base.ScopedValues.ScopedValue{Any}, Nothing})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [21] _admit_strong_strong_window!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, sources::Tuple{Nothing, Nothing}, turns::Int64, start_turn::Nothing, active::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4179
+   [22] _execute_strong_strong!(task::StrongStrongTask{Tuple{ElementSpec{:corrector}, _RecompileNoise{var"#233#234"}}, Tuple{ElementSpec{:corrector}}, GaussianPoissonSolver{Float64, HirataParaxialDrift, false, true}}, beam1::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, beam2::Beam{CPUThreadsBackend, Phase6DRep{Vector{Float64}}}, sources::Tuple{Nothing, Nothing}; turns::Int64, start_turn::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4155
+   [23] _execute_strong_strong!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:4139 [inlined]
+   [24] #execute!#2989
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/src/tasks/strongstrong/interface.jl:3952 [inlined]
+   [25] top-level scope
+      @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:2
+   [26] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [27] macro expansion
+      @ reference_preparation.jl[Paired rebind failure releases the replacement spectral plan]:16 [inlined]
+   [28] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [29] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv8/repro/test/run_extracted_testsets.jl:125
+   [30] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [31] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [32] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                | Pass  Fail  Error  Total   Time
+Paired rebind failure releases the replacement spectral plan |    2     1      1      4  39.2s
+RNG of the outermost testset: Xoshiro(0xf2791843ea1da2d4, 0xf0cd2a205ad21c87, 0xd0a257b354d4aae8, 0x784a9dda3da2e15e, 0x22169e1d522f7883)
+!!! block failed: Paired rebind failure releases the replacement spectral plan -- Some tests did not pass: 2 passed, 1 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Paired rebind failure releases the replacement spectral plan

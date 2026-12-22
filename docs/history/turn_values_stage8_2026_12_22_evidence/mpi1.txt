@@ -1,0 +1,2 @@
+MPI-SPECTRA rank=0 nranks=2 trials=4 refusals=2 OK
+MPI-SPECTRA rank=1 nranks=2 trials=4 refusals=2 OK

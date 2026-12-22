@@ -9,7 +9,27 @@ struct _TurnTable <: _TurnInput
     nominal::Tuple{Vararg{Float64}}
     input_type::DataType
     digest::String
+    dc::Union{Nothing,Symbol}
 end
+function _spectral_table(v,dc)
+    s = v.source
+    return TurnSource(_TurnTable(s.name,s.values,s.nominal,s.input_type,s.digest,dc))
+end
+
+# Keep just the last successful compile of each beam. During a build,
+# both prior sets are readable, but only this line's set is replaced.
+const _SpectrumTables = Dict{Tuple,_TurnTable}
+mutable struct _SpectralCache
+    const lines::Vector{_SpectrumTables}
+    syntheses::Int
+end
+_SpectralCache() = _SpectralCache([_SpectrumTables(),_SpectrumTables()],0)
+struct _SpectralBuild
+    cache::_SpectralCache
+    pending::_SpectrumTables
+end
+_SpectralBuild(cache) = _SpectralBuild(cache,_SpectrumTables())
+
 struct _TurnProgram <: _TurnInput
     name::String
     values::Vector{Float64}
@@ -149,7 +169,7 @@ function TurnValue(values::AbstractVecOrMat; name=nothing, nominal=0)
     length(defaults) == n || throw(ArgumentError(
         "turn source $(label) has $(n) columns and $(length(defaults)) nominal values"))
     base = map(v -> _turn_scalar(Float64, v, label), defaults)
-    return TurnSource(_TurnTable(label, reshape(data, :, n), base, eltype(values), _turn_digest(data)))
+    return TurnSource(_TurnTable(label, reshape(data, :, n), base, eltype(values), _turn_digest(data), nothing))
 end
 function _turn_defaults(kind, label, nominal)
     nominal === nothing && throw(ArgumentError("TurnValue $kind $label needs a nominal value"))
@@ -211,7 +231,7 @@ end
 
 # Structural equality for snapshots. The plan shares by identity, never by
 # this equality, so separately constructed sources remain distinct.
-_turn_key(s::_TurnTable) = (s.name, s.input_type, s.digest, size(s.values), s.nominal)
+_turn_key(s::_TurnTable) = (s.name, s.input_type, s.digest, size(s.values), s.nominal, s.dc)
 _turn_key(s::_TurnProgram) = (s.name, s.input_type, s.digest, s.start_turn)
 _turn_key(s::_TurnInput) = s
 Base.:(==)(a::TurnSource, b::TurnSource) =
@@ -300,6 +320,7 @@ mutable struct _TurnRow{W}
     const delays::Vector{Int}
     const generators::Vector{Any}
     const tables::Vector{Union{Nothing,_TurnTable}}
+    spectra::Union{Nothing,_SpectralBuild}
     const seed::UInt64
     const method::UInt8
     live_seed::UInt64
@@ -316,7 +337,7 @@ function _turn_seed(who, seed)
         throw(ArgumentError("$who: seed must be a nonnegative UInt64 integer, got $(repr(seed))"))
     return UInt64(seed)
 end
-function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false,
+function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false, spectra=nothing,
                   seed=global_rng_seed(), method=global_rng_method_code()) where {W}
     key = _turn_seed("turn_value", seed)
     method isa Union{UInt8,Symbol,AbstractString} ||
@@ -324,7 +345,7 @@ function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false,
     code = rng_method_code(method)
     rng_method_symbol(code) # reject unknown raw codes even when the row draws no numbers
     return _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], IdDict{Any,Int}(),
-                    Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Any[], Union{Nothing,_TurnTable}[], key, code,
+                    Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Any[], Union{Nothing,_TurnTable}[], spectra, key, code,
                     key, code, nominal_only, evaluate_nominal, 0, 0)
 end
 _prepare_turn_source(row, s::_TurnInput) = nothing

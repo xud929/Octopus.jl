@@ -1,0 +1,122 @@
+Precompiling packages...
+  50665.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 52 seconds. 156 already precompiled.
+Precompiling packages...
+   7567.2 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  14126.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 14 seconds
+┌ Warning: Turn sources at beam1/#1@1.hkick and beam1/#1@1.hkick overlap on rng_id 1000003, Philox turn 1, DC components (1, 2), bins 1:64, components (1, 3, 4). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: Turn sources at beam1/#1@1.hkick and beam1/#1@1.hkick overlap on rng_id 1000003, Philox turn 1, bins 1:64, components (1, 3, 4). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: Turn sources at beam1/#1@1.hkick and BPM DC overlap on rng_id 1000003, turn 1, occurrence 0, components (1, 2). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:411
+┌ Warning: SpectralNoise: only 2 bin(s) lie in the band 0.015625..0.25 cycles per turn at 8 turns. Fewer than 32 sinusoids give a deterministic waveform. Widen the band or lengthen the table.
+│   bins = 2
+│   band = (0.015625, 0.25)
+│   turns = 8
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_noise.jl:411
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and beam1/2 radiation overlap on rng_id 1000009, turn 1, particles 32:64, components (1, 3, 4). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: Turn sources at beam1/#1@1.phase[1] and BPM b overlap on rng_id 1000010, turn 1, occurrence 1, component 1. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:191
+┌ Warning: SpectralNoise at beam1/#2@2.phase[1] was synthesised under seed 1001, current seed 2002. Rebuild the task to change its table.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:262
+┌ Warning: SpectralNoise at beam1/#2@2.phase[1] was synthesised under seed 1001, current seed 2002. Rebuild the task to change its table.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:262
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5200
+=== extracted: A generator rebind cannot manufacture missing delay history (turn_modulation.jl) ===
+Test Summary:                                               | Pass  Total   Time
+A generator rebind cannot manufacture missing delay history |    4      4  28.3s
+=== extracted: Spectral admission checks the result before warning and keeps valid provenance (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+Spectral admission checks the result before warning and keeps valid provenance |   14     14  2.5s
+=== extracted: Spectral DC uses one real coefficient and one weight (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Spectral DC uses one real coefficient and one weight |   36     36  0.7s
+=== extracted: Joint spectral noise follows complex coherence in each frequency band (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Joint spectral noise follows complex coherence in each frequency band |   26     26  3.7s
+=== extracted: Spectral inputs reject impossible densities without warning or stream claims (turn_modulation.jl) ===
+Test Summary:                                                                | Pass  Total   Time
+Spectral inputs reject impossible densities without warning or stream claims |   60     60  33.5s
+=== extracted: A task reuses spectra across retunes and validates the sampled shape (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+A task reuses spectra across retunes and validates the sampled shape |   11     11  3.5s
+=== extracted: Joint spectral sources reach both task kinds, both beams and the writer (turn_modulation.jl) ===
+Test Summary:                                                           | Pass  Broken  Total   Time
+Joint spectral sources reach both task kinds, both beams and the writer |   74       1     75  45.4s
+=== extracted: Spectral cache and admission distinguish shape and storage (turn_modulation.jl) ===
+Test Summary:                                              | Pass  Total  Time
+Spectral cache and admission distinguish shape and storage |   13     13  6.7s
+=== extracted: Spectral overlaps include the second lane and actual DC draws (turn_modulation.jl) ===
+Test Summary:                                                 | Pass  Total  Time
+Spectral overlaps include the second lane and actual DC draws |    6      6  6.9s
+=== extracted: Execution measurement keeps spectral tables and generator positions private (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Execution measurement keeps spectral tables and generator positions private |   12     12  7.5s
+=== extracted: Paired rebind failure releases the replacement spectral plan (reference_preparation.jl) ===
+Test Summary:                                                | Pass  Total   Time
+Paired rebind failure releases the replacement spectral plan |    4      4  11.4s
+=== extracted: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position (task_selection.jl) ===
+Test Summary:                                                                                                                                                                 | Pass  Total   Time
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position |    6      6  10.0s
+=== extracted: Spectral turn table: exact spectrum, rms, phases and refusals (turn_modulation.jl) ===
+spectral kurtosis: rayleigh flat wide 0.030004416273990753  fixed flat wide 0.02160493891230919  rayleigh pink wide (printed, not pinned) 0.012515378797627097  fixed two bins -0.7500000000000004
+Test Summary:                                                 | Pass  Total   Time
+Spectral turn table: exact spectrum, rms, phases and refusals |  457    457  10.8s
+=== extracted: Spectral counter intersections use actual particle ids, turns and BPM occurrences (turn_modulation.jl) ===
+Test Summary:                                                                     | Pass  Total   Time
+Spectral counter intersections use actual particle ids, turns and BPM occurrences |    8      8  17.7s
+=== extracted: Turn noise identities, counter cells, schemas and nominal delay (turn_modulation.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Turn noise identities, counter cells, schemas and nominal delay |  324    324  10.3s
+=== extracted: Phase-space reset: refused window preserves resolved spectral noise (strong_strong.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+Phase-space reset: refused window preserves resolved spectral noise |   16     16  5.3s
+=== extracted: Paired programs carry shared generator rows through a retune, split and retry (reference_preparation.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Paired programs carry shared generator rows through a retune, split and retry |   76     76  32.1s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.9s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+=== extracted: Spectral keys include matrix powers before square-root rounding (turn_modulation.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+Spectral keys include matrix powers before square-root rounding |    5      5  0.6s
+=== extracted run finished; failed blocks: 0 ===

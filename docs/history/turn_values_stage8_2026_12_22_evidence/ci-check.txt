@@ -1,0 +1,4 @@
+sha = "b0d11cf0375604dfdf10978a60cd5f1c5069f7d9"
+digest = "5ccd615bcf01542ba531584f8c31de9b3d7caa15c41f3476da6daab5c5d98c9c"
+n = 1014
+length(minutes) = 30

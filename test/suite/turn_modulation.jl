@@ -1063,7 +1063,6 @@ end
         ("turns < 2", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.2); turns=1, seed=1, rng_id=1), ["turns", "got 1"]),
         ("turns not an integer", () -> spectral_turn_table(:flat, sp_sigma, (0.1, 0.5); turns=64.0, seed=1, rng_id=1), ["turns", "64.0"]),
         ("no bin", () -> spectral_turn_table(:flat, sp_sigma, (1.0e-3, 2.0e-3); turns=64, seed=1, rng_id=1), ["0.001", "0.002", "64", "0.015625"]),
-        ("lb = 0", () -> spectral_turn_table(:flat, sp_sigma, (0.0, 0.2); turns=64, seed=1, rng_id=1), ["lower edge", "lb = 0.0"]),
         ("lb < 0", () -> spectral_turn_table(:flat, sp_sigma, (-0.1, 0.2); turns=64, seed=1, rng_id=1), ["lower edge", "-0.1"]),
         ("lb = ub", () -> spectral_turn_table(:flat, sp_sigma, (0.2, 0.2); turns=64, seed=1, rng_id=1), ["lb = 0.2", "ub = 0.2"]),
         ("lb > ub", () -> spectral_turn_table(:flat, sp_sigma, (0.3, 0.2); turns=64, seed=1, rng_id=1), ["lb = 0.3", "ub = 0.2"]),
@@ -1099,7 +1098,8 @@ end
         ("S of two arguments", () -> spectral_turn_table("pair" => (f, g) -> 1.0, sp_sigma, (0.1, 0.5); turns=64, seed=1, rng_id=1), ["callable"]),
     ]
     for (label, f, needles) in refusals
-        err = Test.collect_test_logs(() -> sp_err(f))[2]
+        logs, err = Test.collect_test_logs(() -> sp_err(f))
+        @test isempty(logs)
         msg = sp_msg(err)
         @testset let refusal = label, message = msg
             @test err isa ArgumentError
@@ -1158,7 +1158,6 @@ end
     rule_refusals = [
         ("turns < 2", () -> SpectralNoise(sp_sigma, (0.1, 0.5), :flat; rng_id=1, turns=1), ["turns", "got 1"]),
         ("no bin", () -> SpectralNoise(sp_sigma, (1.0e-3, 2.0e-3), :flat; rng_id=sp_refused_id, turns=64), ["0.001", "0.002", "64", "0.015625"]),
-        ("lb = 0", () -> SpectralNoise(sp_sigma, (0.0, 0.2), :flat; rng_id=sp_refused_id, turns=64), ["lower edge", "lb = 0.0"]),
         ("lb > ub", () -> SpectralNoise(sp_sigma, (0.3, 0.2), :flat; rng_id=sp_refused_id, turns=64), ["lb = 0.3", "ub = 0.2"]),
         ("ub > 1/2", () -> SpectralNoise(sp_sigma, (0.1, 0.6), :flat; rng_id=sp_refused_id, turns=64), ["Nyquist", "ub = 0.6"]),
         ("S < 0", () -> SpectralNoise(sp_sigma, (0.1, 0.5), "neg" => f -> -1.0; rng_id=sp_refused_id, turns=64), ["bin k = 7", "-1.0"]),
@@ -1171,7 +1170,8 @@ end
         ("f_rev = 0", () -> SpectralNoise(sp_sigma, (0.1, 0.5), :flat; rng_id=sp_refused_id, turns=64, f_rev=0.0), ["f_rev", "0.0"]),
     ]
     for (label, f, needles) in rule_refusals
-        err = Test.collect_test_logs(() -> sp_err(f))[2]
+        logs, err = Test.collect_test_logs(() -> sp_err(f))
+        @test isempty(logs)
         msg = sp_msg(err)
         @testset let refusal = label, message = msg
             @test err isa ArgumentError
@@ -4578,4 +4578,369 @@ Octopus.apply_action!(a::_FrameHit,ctx::TrackingContext,rep) = (push!(a.turns,ct
             close(art.image)
         end
     end
+end
+
+@testset "A generator rebind cannot manufacture missing delay history" begin
+    for order in ((1,2),(2,1))
+        v = _tv_sequence(Int[])[1]
+        spec = HKickerSpec(;hkick=v)
+        t = TrackingTask((spec,))
+        r = Phase6DRep((zeros(2) for _ in 1:6)...)
+        execute!(t,r;turns=3)
+        set_param!(spec,:hkick,delay(v,order[1])+delay(v,order[2]))
+        @test_throws "insufficient history" execute!(t,r)
+        @test t.next_turn[] == 3
+    end
+end
+
+@testset "Spectral admission checks the result before warning and keeps valid provenance" begin
+    @test Octopus._spectral_bin_frequency(2,8,1e308) == 2.5e307
+    @test_logs @test_throws ArgumentError spectral_turn_table(:flat,1e50,(0.1,.11);
+        turns=1024,seed=1,rng_id=1,T=Float32)
+    @test_logs @test_throws ArgumentError spectral_turn_table("huge"=>f->1e280,1e-300,
+        (1/64,.02);turns=64,seed=1,rng_id=1)
+    @test_throws ArgumentError SpectralNoise(1.,(nextfloat(0.),1.),:flat;turns=128,rng_id=1,f_rev=2.)
+    s = (kind=:spectral,rows=64,sha256=repeat("a",64),rng_id=UInt64(1),seed=UInt64(2),
+         lanes=(1,),outputs=1,method=:philox,sigma=1.,band=(.01,.5),spectrum="flat",
+         f_rev=nothing,amplitudes=:fixed)
+    @test Octopus._ra_tv_source(s,"probe") === nothing  # previous positive-band record
+    for bad in ((;band=(-1.,.5)),(;spectrum=""),(;f_rev=-1.),(;band=(0.,.5)),(;dc=:included))
+        @test_throws ArgumentError Octopus._ra_tv_source(merge(s,bad),"probe")
+    end
+    v = SpectralNoise(1.,(1/64,.5),:flat;turns=64,rng_id=77)
+    function plan(x,k)
+        r = Octopus._TurnRow(;seed=k)
+        Octopus._turn_field!(r,x)
+        return (;row=r,columns=())
+    end
+    p = (plan(v,1),plan(delay(v,1),2))
+    @test only(p[1].row.tables).digest != only(p[2].row.tables).digest
+    @test_throws "two seeds" Octopus._check_turn_sources!(Set{String}(),p,0,1,(),())
+end
+
+@testset "Spectral DC uses one real coefficient and one weight" begin
+    O = Octopus
+    for N in (127,128), law in (:fixed,:rayleigh)
+        seed, id, lane = UInt64(420), UInt64(511), 7
+        kw = (;turns=N,seed,rng_id=id,lane,amplitudes=law)
+        tab = spectral_turn_table(:flat,1.,(0.,.5);kw...)
+        x = vec(tab.source.values)
+        X = O.rfft(x)
+        u = O.octopus_uniform01(seed,O.RNG_PHILOX,lane,id,0,1,Float64)
+        dc = law === :fixed ? (cos(2pi*u)>=0 ? 1. : -1.) :
+            O.octopus_normal(seed,O.RNG_PHILOX,lane,id,0,1,Float64)
+        @test isapprox(real(X[1]),sqrt(N)*dc;atol=1e-12)
+        @test O._source_receipt(tab.source).dc === :included
+        if law === :fixed
+            @test maximum(abs.(abs2.(X) .- N)) <= N*1e-12
+            @test abs(sum(abs2,x)/N - 1) <= 1e-12
+        end
+        for shape in (:pink, "inverse" => f -> 1/f)
+            a = spectral_turn_table(shape,1.,(0.,.5);kw...,name="custom")
+            b = spectral_turn_table(shape,1.,(1/N,.5);kw...)
+            @test a.source.values == b.source.values
+            @test O._source_receipt(a.source).dc === :skipped
+            @test O._source_receipt(b.source).dc === :excluded
+        end
+    end
+end
+
+@testset "Joint spectral noise follows complex coherence in each frequency band" begin
+    O = Octopus
+    # E[X1 conj(X2)] / sqrt(P1 P2), with the phase changing by band.
+    # Each band has m independent interior bins. The standard deviation
+    # of the normalized complex cross-power is at most 1/sqrt(m).
+    N = 32768
+    rho(f) = f <= 1/8 ? 1.0 : f <= 1/4 ? 0.6im : f <= 3/8 ? 0.0 : -0.5
+    S(f) = [1 2rho(f); 2conj(rho(f)) 4]
+    for law in (:fixed,:rayleigh)
+        v = SpectralNoise((1.,3.),(0.,.5),"pair"=>S;turns=N,rng_id=901,
+                          lanes=(5,9),amplitudes=law)
+        row = O._TurnRow(;seed=200)
+        O._turn_field!(row,v[1]+v[2])
+        table = only(row.tables)
+        @test size(table.values) == (N,2)
+        a,b = map(j -> O.rfft(table.values[:,j]) ./ (sqrt(N)*(j==1 ? 1 : 3)),1:2)
+        for g in 1:4
+            bins = ((g-1)*N÷8+1):min(g*N÷8,N÷2-1)
+            m = length(bins)
+            z = sum(a[k+1]*conj(b[k+1]) for k in bins)/m
+            @test abs(z-rho(first(bins)/N)) < 6/sqrt(m)
+            for x in (a,b)
+                @test abs(sum(abs2(x[k+1]) for k in bins)/m-1) < 6/sqrt(m)
+            end
+        end
+    end
+end
+
+@testset "Spectral inputs reject impossible densities without warning or stream claims" begin
+    O = Octopus
+    id = O._unheld_rng_id(O.next_rng_id!()+1_000_000)
+    joint = (1.,2.)
+    shape = "unit" => f -> [1. 0.;0. 1.]
+    args = (;rng_id=id,turns=8,lanes=(1,2))
+    for bad in (f->NaN, f->-Inf, f->-1., f->true, f->f==0 ? 0. : Inf)
+        @test_logs @test_throws ArgumentError SpectralNoise(1.,(0.,.5),"bad"=>bad;turns=8,rng_id=id)
+    end
+    for M in ([1 0;1 1], [1 2;2 1], [1 NaN;NaN 1], [1 im;-im 1], ones(3,3), 1, zeros(2,2))
+        @test_logs @test_throws ArgumentError SpectralNoise(joint,(0.,.5),"bad"=>f->M;args...)
+    end
+    @test_logs @test_throws ArgumentError SpectralNoise(joint,(.125,.5),"nyquist"=>f->[1 im;-im 1];args...)
+    for lanes in (nothing,(1,1),(1,),(-1,2),(true,2),(0,2),(1,O._TURN_LANE_MAX+1))
+        @test_logs @test_throws ArgumentError SpectralNoise(joint,(0.,.5),shape;args...,lanes)
+    end
+    @test_logs @test_throws ArgumentError SpectralNoise(joint,(0.,.5),shape;args...,lane=2)
+    @test_logs @test_throws ArgumentError SpectralNoise(1.,(0.,.5),:flat;args...)
+    @test_logs @test_throws ArgumentError spectral_turn_table(:pink,1.,(0.,.001);seed=1,rng_id=id,turns=8)
+    @test_logs @test_throws ArgumentError spectral_turn_table(shape,joint,(0.,.5);seed=1,args...,lanes=(3,3))
+    @test !O._rng_id_held(id)
+    @test_logs (:warn,r"only 1 bin") spectral_turn_table(:flat,1.,(0.,.001);seed=1,rng_id=id,turns=8)
+    for ctor in (SpectralNoise,spectral_turn_table)
+        @test turn_source_option_schema(ctor).lanes.consumer === :turn_values
+    end
+    # Independent diagonal channels give the original scalar streams,
+    # including the sign, the lane in the turn slot and the Nyquist weight.
+    for law in (:fixed,:rayleigh)
+        multi = spectral_turn_table(shape,[1.,2.],(0.,.5);seed=23,turns=128,rng_id=id,
+                                    amplitudes=law,lanes=[0,7])
+        for (j,lane) in enumerate((0,7))
+            v = spectral_turn_table(:flat,j,(0.,.5);seed=23,turns=128,rng_id=id,amplitudes=law,lane)
+            @test multi.source.values[:,j] ≈ vec(v.source.values) rtol=1e-13
+        end
+    end
+    for (preset,status) in ((:pink,:skipped),(:flat,:included))
+        x = spectral_turn_table(preset,.001,(0.,.5);seed=11,rng_id=id,turns=128,name="offline")
+        tables = Dict{String,Any}()
+        latin = Lattice(BeamLine("S",HKickerSpec(hkick=x)))
+        text = machine_toml(Machine(latin),tables)
+        lat = parse_machine(text;tables)[:S]
+        @test machine_toml(Machine(lat)) == text
+        a = RunArtifact(;storage=:memory)
+        execute!(TrackingTask(lat;artifact=a),_tv_coordinates(Float64,false))
+        meta = only(only(turn_value_provenance(a)).sources)
+        @test meta.name == "offline" && meta.dc === status && meta.sha256 == x.source.digest
+    end
+end
+
+@testset "A task reuses spectra across retunes and validates the sampled shape" begin
+    O = Octopus
+    set_global_rng!(seed=100,method=:philox)
+    scale = @knob spectral_gain = 1.
+    a = Ref(0.1)
+    shape = "custom" => f -> 1 + a[]*f
+    kw = (;rng_id=192755,turns=128,lane=3)
+    noise = SpectralNoise(1e-5,(0.,.5),shape;kw...)
+    h = HKickerSpec(hkick=scale*noise)
+    t = TrackingTask((h,))
+    r = _tv_coordinates(Float64,false)
+    tab() = only(O._turn_plan(t).row.tables)
+    cache = t.turn_streams.spectra
+    try
+        execute!(t,r)
+        first = tab()
+        plan = O._turn_plan(t)
+        @test cache.syntheses == 1
+        set_knob!(scale,2.)
+        execute!(t,r)
+        @test O._turn_plan(t) !== plan && first === tab() && cache.syntheses == 1
+        set_global_rng!(seed=101,method=:philox)
+        @test_logs (:warn,r"synthesised under seed") match_mode=:any execute!(t,r)
+        @test first === tab() && cache.syntheses == 1
+        set_knob!(scale,3.)
+        execute!(t,r)
+        current = tab()
+        @test current !== first && first.digest != current.digest && cache.syntheses == 2
+        @test current.digest == spectral_turn_table(shape,1e-5,(0.,.5);seed=101,kw...).source.digest
+        a[] = 0.3
+        set_knob!(scale,4.)
+        @test_throws "changed after construction" execute!(t,r)
+        @test current === tab() && t.next_turn[] == 4 && cache.syntheses == 2
+        # Same label, function object and seed. Changed samples mean a new key.
+        set_param!(h,:hkick,SpectralNoise(1e-5,(0.,.5),shape;kw...))
+        execute!(t,r)
+        @test current.digest != tab().digest && cache.syntheses == 3
+        @test sum(length,cache.lines) == 1
+        set_param!(h,:hkick,0.0)
+        execute!(t,r)
+        @test all(isempty,cache.lines)
+    finally
+        O._forget_knob!("spectral_gain")
+    end
+end
+
+@testset "Joint spectral sources reach both task kinds, both beams and the writer" begin
+    O = Octopus
+    set_global_rng!(seed=303,method=:philox)
+    shape = "coupled" => f -> f == 0 ? Inf : [1. .7;.7 1.]
+    kw = (;rng_id=9120347,lanes=(7,3),turns=128,amplitudes=:rayleigh)
+    v = SpectralNoise((1e-6,2e-6),(0.,.5),shape;kw...)
+    ref = spectral_turn_table(shape,(1e-6,2e-6),(0.,.5);seed=303,kw...)
+    @test v.source.bins == 1:64
+    @test occursin("lanes=(7, 3)",string(v[2]))
+    @test turn_value(delay(v[2],1),3) == ref.source.values[3,2]
+    @test_throws "spectral shape" machine_toml(Machine(Lattice(BeamLine("J",HKickerSpec(hkick=v[2])))))
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "no CUDA for joint noise replay"
+            continue
+        end
+        p = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                     CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        for T in (Float32,Float64), paired in (false,true)
+            mktempdir() do dir
+                art = RunArtifact(joinpath(dir,"joint.h5");append=true,record_turn_values=true)
+                make(x) = HKickerSpec{T}(hkick=x)
+                input(i) = Beam(17,p,T;rng_id=100+i,emit=(1e-8,1e-9,1e-6),
+                                reference=ReferenceParticle(:proton;E0=2.5e9))
+                beams = ntuple(input,paired ? 2 : 1)
+                control = ntuple(input,length(beams))
+                task = paired ? StrongStrongTask((make(v[1]),),(make(v[2]),);policy=p,artifact=art) :
+                                TrackingTask((make(v[1]),make(v[2]));policy=p,artifact=art)
+                execute!(task,beams...;turns=3)
+                execute!(task,beams...;turns=2)
+                @test task.turn_streams.spectra.syntheses == 1
+                @test isempty(task.reported_sharing)
+                @test task.next_turn[] == 5
+                if paired
+                    one,two = task.turn_streams.spectra.lines
+                    @test only(values(one)) === only(values(two))
+                end
+                windows = turn_value_provenance(art)
+                @test [w.rows for w in windows] == [3,2]
+                for w in windows
+                    s = only(w.sources)
+                    @test s.kind === :spectral && s.outputs == 2 && s.dc === :skipped
+                    @test s.lanes == (7,3) && s.sigma == (1e-6,2e-6) && s.amplitudes === :rayleigh
+                    @test s.sha256 == ref.source.digest && s.seed == 303 && s.method === :philox
+                    @test s.shape_sha256 == v.source.fingerprint
+                    @test w.fields == w.values == ref.source.values[w.first_turn .+ (1:w.rows),:]
+                end
+                for i in 1:5
+                    x,y = ref.source.values[i,:]
+                    replay = paired ? StrongStrongTask((make(x),),(make(y),);policy=p) :
+                                      TrackingTask((make(x),make(y));policy=p)
+                    execute!(replay,control...)
+                end
+                for (a,b) in zip(beams,control)
+                    @test all(x -> all(isfinite,x),coordinate_arrays(a))
+                    @test map(Array,coordinate_arrays(a)) == map(Array,coordinate_arrays(b))
+                end
+            end
+        end
+    end
+end
+
+@testset "Spectral cache and admission distinguish shape and storage" begin
+    O = Octopus
+    id = O._unheld_rng_id(O.next_rng_id!()+1_000_000)
+    alias(f) = SpectralNoise(1e-5,(1/64,.5),"custom"=>f;turns=64,rng_id=id)
+    a,b = alias(O._spectral_flat),alias(O._spectral_pink)
+    c = O._SpectralCache()
+    r = O._TurnRow(;seed=7,spectra=O._SpectralBuild(c))
+    O._turn_field!(r,a+b)
+    @test c.syntheses == 2 && r.tables[1] !== r.tables[2]
+    @test r.tables[1].values[1] == turn_value(a,0;seed=7)
+    @test r.tables[2].values[1] == turn_value(b,0;seed=7)
+    for y in (0.,1e-20)
+        @test_throws ArgumentError SpectralNoise((1.,1.),(.01,.5),"bad"=>f->[1. 1e-8;1e-8 y];
+            turns=128,rng_id=id,lanes=(1,2))
+    end
+    @test_logs @test_throws ArgumentError spectral_turn_table("huge"=>f->1e280,6e-186,
+        (1/64,.02);turns=64,seed=1,rng_id=id)
+    set_global_rng!(seed=1001,method=:philox)
+    x = HKickerSpec(hkick=a)
+    t = TrackingTask((PhaseSpaceResetSpec(),x,ApertureSpec(x_limit=1.,y_limit=1.)))
+    beam = Phase6DRep((zeros(3) for _ in 1:6)...)
+    execute!(t,beam)
+    old = only(O._turn_plan(t).row.tables)
+    cache = t.turn_streams.spectra
+    set_global_rng!(seed=2002,method=:philox)
+    @test_throws ArgumentError execute!(t,deepcopy(beam))
+    @test only(O._turn_plan(t).row.tables) === old
+    @test only(values(cache.lines[1])) === old
+    set_global_rng!(seed=1001,method=:philox)
+    n = cache.syntheses
+    set_param!(x,:hkick,2a)
+    execute!(t,beam)
+    @test cache.syntheses == n && only(O._turn_plan(t).row.tables) === old
+    s = O._source_receipt(O._turn_plan(t).row,1)
+    @test_throws ArgumentError O._ra_tv_source(merge(s,(outputs=1,delay=-1,)),"probe")
+    @test_throws ArgumentError O._ra_tv_source(merge(s,(outputs=2,spectrum="flat",sigma=(1.,1.),
+        lanes=(1,2),shape_sha256=s.sha256)),"probe")
+end
+
+@testset "Spectral overlaps include the second lane and actual DC draws" begin
+    O = Octopus
+    set_global_rng!(seed=44,method=:philox)
+    id = O._unheld_rng_id(O.next_rng_id!()+1_000_000)
+    kw = (;rng_id=id,turns=128,amplitudes=:rayleigh)
+    v = SpectralNoise((1e-6,2e-6),(0.,.5),"joint"=>f->[1 0;0 1];kw...,lanes=(5,1))
+    function pair(y)
+        t = TrackingTask((HKickerSpec(hkick=v[1]+y),))
+        execute!(t,_tv_coordinates(Float64,false))
+        t.reported_sharing
+    end
+    scalar(s,lane) = SpectralNoise(1e-7,(0.,.5),s;kw...,lane)
+    @test isempty(pair(v[2]))
+    @test isempty(pair(scalar(:flat,6)))
+    @test occursin("DC components (1, 2)",only(pair(scalar(:flat,1))))
+    @test occursin("bins 1:64",only(pair(scalar(:pink,1))))
+    for signal in (v[1],scalar(:pink,1))
+        bpm = BPMObserver("DC";rng_id=id,x_noise=1e-6)
+        t = TrackingTask((HKickerSpec(hkick=signal),bpm))
+        execute!(t,_tv_coordinates(Float64,false);turns=2)
+        if signal.source === v.source
+            @test occursin("occurrence 0, components (1, 2)",only(t.reported_sharing))
+        else
+            @test isempty(t.reported_sharing)
+        end
+    end
+end
+
+@testset "Execution measurement keeps spectral tables and generator positions private" begin
+    O = Octopus
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    for paired in (false,true)
+        n = SpectralNoise(1e-6,(0.,.5),:flat;rng_id=91010,turns=128)
+        w = RandomWalk(1e-7;rng_id=91011)
+        h = HKickerSpec(hkick=w+n)
+        t = paired ? StrongStrongTask((h,),(h,);policy) : TrackingTask((h,);policy)
+        beams = ntuple(i -> Beam(17,policy,Float64;reference=ReferenceParticle(:proton;E0=2.5e9),
+                      rng_id=91011+i,emit=(1e-8,1e-9,1e-6)),paired ? 2 : 1)
+        execute!(t,beams...)
+        cache = t.turn_streams.spectra
+        table = only(values(cache.lines[1]))
+        coords = map(b -> map(copy,coordinate_arrays(b)),beams)
+        gen = only(values(t.turn_streams.committed))
+        history = copy(gen.history)
+        m = measure_execution(t,beams...;variants=[policy],turns=2,repeats=2)
+        @test m.start_turn == 1 && occursin("larger",m.match_rule)
+        @test t.next_turn[] == gen.next == 1 && gen.history == history
+        @test coords == map(coordinate_arrays,beams)
+        @test cache.syntheses == 1 && table === only(values(cache.lines[1]))
+        preview = O._measure_task_copy(t,policy)
+        @test preview.turn_streams.spectra !== cache && all(isempty,preview.turn_streams.spectra.lines)
+        execute!(t,beams...)
+        @test only(values(t.turn_streams.committed)).next == 2 && cache.syntheses == 1
+    end
+end
+
+@testset "Spectral keys include matrix powers before square-root rounding" begin
+    O = Octopus
+    function source(d)
+        SpectralNoise((1.,1.),(0.,.5),"diagonal" => f -> [d 0.;0. 1.];
+                      turns=64,rng_id=72930,lanes=(2,3))
+    end
+    x = 1.04
+    @test sqrt(x) == sqrt(nextfloat(x))
+    v,w = source(x),source(nextfloat(x))
+    cache = O._SpectralCache()
+    row = O._TurnRow(;seed=7,spectra=O._SpectralBuild(cache))
+    O._turn_field!(row,v[1]+w[1])
+    @test v.source.fingerprint != w.source.fingerprint
+    @test cache.syntheses == 2
+    ref = O._TurnRow(;seed=7)
+    O._turn_field!(ref,w[1])
+    @test first(row.tables).digest != only(ref.tables).digest
+    @test last(row.tables).digest == only(ref.tables).digest
 end

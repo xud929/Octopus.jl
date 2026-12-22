@@ -425,3 +425,52 @@ let rank=child_rank(), ranks=MPI.Comm_size(MPI.COMM_WORLD)
     end
     println("MPI-PAIRED rank=$rank nranks=$ranks trials=$trials refusals=$checks OK")
 end
+
+# A delayed second output shares the same FFT on both beams, including
+# ranks holding neither beam. Compare at each rank with numeric kicks.
+let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
+    set_global_rng!(seed=817,method=:philox)
+    p = mp_policy(threads=2,ranks=ranks,turn_value_buffer=7)
+    function incoming(T,i)
+        Beam(i,p,T;reference=ReferenceParticle(:proton;E0=2.5e9),npart=1e10,
+             emit=(1e-8,1e-9,1e-6),rng_id=72900+i)
+    end
+    kw = (;turns=128,rng_id=72905,lanes=(2,5),amplitudes=:rayleigh)
+    args = ((1.e-7,2.e-7),(0.,.5),"joint"=>f->[1. .5;.5 1.])
+    v = SpectralNoise(args...;kw...)
+    x = spectral_turn_table(args[3],args[1],args[2];kw...,seed=817)
+    trials = refused = 0
+    for T in (Float32,Float64), paired in (false,true)
+        b = ntuple(i -> incoming(T,i),paired ? 2 : 1)
+        control = ntuple(i -> incoming(T,i),length(b))
+        kick(a) = HKickerSpec{T}(hkick=a)
+        build(a,d) = paired ? StrongStrongTask((kick(a),),(kick(d),);policy=p) :
+                              TrackingTask((kick(a),kick(d));policy=p)
+        task = build(v[1],delay(v[2],1))
+        execute!(task,b...;turns=3)
+        task.turn_streams.spectra.syntheses == 1 || fail("joint spectrum was rebuilt")
+        for j in 1:3
+            execute!(build(x.source.values[j,1],j == 1 ? 0. : x.source.values[j-1,2]),control...)
+        end
+        map(coordinate_arrays,b) == map(coordinate_arrays,control) || fail("joint spectrum replay")
+        trials += 1
+        if T == Float64 && ranks > 1
+            # A function can change on just one rank between construction
+            # and compilation. Refuse collectively, then retry the same task.
+            change = Ref(0.)
+            shape = "variable" => f -> 1. + change[]*f
+            s = SpectralNoise(1.e-7,(0.,.5),shape;turns=128,rng_id=72906)
+            bad = build(s,s)
+            initial = map(q -> map(copy,coordinate_arrays(q)),b)
+            rank == ranks-1 && (change[] = 1.)
+            refusal_direction(()->execute!(bad,b...),"refused line compilation") ||
+                fail("missed a rank-local spectrum change")
+            bad.next_turn[] == 0 && map(coordinate_arrays,b) == initial || fail("rejected spectral motion")
+            change[] = 0.
+            execute!(bad,b...)
+            bad.next_turn[] == 1 || fail("spectral retry")
+            refused += 1
+        end
+    end
+    println("MPI-SPECTRA rank=$rank nranks=$ranks trials=$trials refusals=$refused OK")
+end

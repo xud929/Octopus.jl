@@ -1,0 +1,44 @@
+ERROR: LoadError: Some tests did not pass: 2 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/scale.jl:2
+Spectral keys include matrix powers before square-root rounding: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/scale.jl:14
+  Expression: v.source.fingerprint != w.source.fingerprint
+   Evaluated: "8054fd751cfb13eea3cd1c19cb88723feca7a419e71a290effc630f02c52d6e1" != "8054fd751cfb13eea3cd1c19cb88723feca7a419e71a290effc630f02c52d6e1"
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:14 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral keys include matrix powers before square-root rounding: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/scale.jl:15
+  Expression: cache.syntheses == 2
+   Evaluated: 1 == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Spectral keys include matrix powers before square-root rounding: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv8/scale.jl:19
+  Expression: (last(row.tables)).digest == (only(ref.tables)).digest
+   Evaluated: "8707a99360829a8a6434b8427b9794b6ac01a7b16d4647bd7cdcf05b2641621b" == "2b8b19b3d38e597a036bd81898312d5a83a6ab6d9553ca37396399f40ed87a2a"
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv8/scale.jl:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                   | Pass  Fail  Total  Time
+Spectral keys include matrix powers before square-root rounding |    2     3      5  5.7s
+RNG of the outermost testset: Random.Xoshiro(0x814dabb58cbae39a, 0x5cdc9c59bef5d865, 0xa3e223d4b0c880d0, 0x047150839c8379f5, 0xea676783851f468c)

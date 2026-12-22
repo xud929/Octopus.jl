@@ -1,0 +1,66 @@
+Precompiling packages...
+ 288045.5 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 288 seconds
+Precompiling packages...
+   4245.8 ms  ✓ SymbolicsStaticArraysExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    585.3 ms  ✓ ArrayInterfaceGPUArraysCoreExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   1294.6 ms  ✓ SymbolicIndexingInterfacePrettyTablesExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   4853.9 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+   4167.1 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    607.5 ms  ✓ ArrayInterfaceForwardDiffExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5885.4 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 6 seconds
+Finite-difference 6D symplecticity validation
+  Linear6D: residual = 1.5021317523178368e-13, tolerance = 2.0e-11, passed = true
+  ParticleLinear6D: residual = 1.997467913017353e-12, tolerance = 2.0e-11, passed = true
+  CrabDispersion: residual = 1.318944953254686e-13, tolerance = 2.0e-11, passed = true
+  MomentumDispersion: residual = 1.8069885865390873e-13, tolerance = 2.0e-11, passed = true
+  XYCoupling: residual = 1.318944953254686e-13, tolerance = 2.0e-11, passed = true
+  ThinCrabCavity: residual = 1.318944953254686e-13, tolerance = 2.0e-11, passed = true
+  ChromaticityKick: residual = 4.163336342344337e-13, tolerance = 5.0e-11, passed = true
+  ThinStrongBeam: residual = 7.907660342153873e-8, tolerance = 5.0e-7, passed = true
+  ThinStrongBeamChromatic: residual = 7.907660544490896e-8, tolerance = 5.0e-7, passed = true
+  ThinStrongBeamExact: residual = 7.907660097907152e-8, tolerance = 5.0e-7, passed = true
+  GaussianStrongBeam: residual = 4.240094642537751e-8, tolerance = 5.0e-7, passed = true
+  Solenoid: residual = 5.412836660724189e-13, tolerance = 1.0e-10, passed = true
+  SolenoidCurvedMultipole: residual = 2.1176450287766515e-10, tolerance = 5.0e-8, passed = true
+  Drift: residual = 1.2981040924127844e-12, tolerance = 1.0e-8, passed = true
+  Quadrupole: residual = 3.4253991364355874e-13, tolerance = 1.0e-8, passed = true
+  Sextupole: residual = 7.503434395795938e-13, tolerance = 1.0e-8, passed = true
+  Octupole: residual = 1.8126479121150613e-13, tolerance = 1.0e-8, passed = true
+  Multipole: residual = 6.327888244912223e-13, tolerance = 1.0e-8, passed = true
+  SBend: residual = 1.172623068189998e-12, tolerance = 1.0e-8, passed = true
+  SBendSADFringe: residual = 1.0599180839557848e-12, tolerance = 1.0e-9, passed = true
+  ThinRFCavity: residual = 4.884981308350689e-14, tolerance = 1.0e-11, passed = true
+  ThinMultipole: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  ThinDipole: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  ThinQuadrupole: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  ThinSextupole: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  HKicker: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  VKicker: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  Kicker: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+  Corrector: residual = 7.227311007113803e-13, tolerance = 1.0e-10, passed = true
+  RFCavity: residual = 7.769340726326845e-13, tolerance = 2.0e-10, passed = true
+  CrabCavity: residual = 6.235677947344997e-13, tolerance = 5.0e-11, passed = true
+  Marker: residual = 1.318944953254686e-13, tolerance = 1.0e-11, passed = true
+
+Declaration-vs-coverage tripwire (from the contract, not this script):
+  registered kinds declaring SymplecticityContract with no case = 0
+Hirata Lorentz quasi-symplectic validation
+  forward determinant = 1.000150013750835 (expected 1.000150013751004)
+  reverse determinant = 0.999850008749352 (expected 0.9998500087497458)
+  inverse residual = 5.421010862427522e-20
+  determinant error = 3.93796106834543e-13
+  passed = true

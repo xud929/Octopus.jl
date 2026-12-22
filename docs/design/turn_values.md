@@ -18,7 +18,8 @@
 > in D7. The boundary step in section 4.3 applies only without an accelerating
 > station. [Stage 6](multi_process_policy.md#reference-programs-in-a-tracking-task)
 > extends both profiles to divided tracking tasks. [Stage 7](multi_process_policy.md#paired-reference-programs)
-> gives each live beam its own program. Stage 8 remains planned.
+> gives each live beam its own program. [Stage 8](spectral_turn_table.md#current-convention)
+> adds task-level spectral reuse, DC and joint spectra.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),

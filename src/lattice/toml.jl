@@ -1074,8 +1074,10 @@ function _toml_expression_tree(node, ctx)
               "sha256" => _toml_store_table!(ctx, vec(s.values)),
               "input_type" => _toml_type_name(s.input_type, ctx))
     s isa _TurnProgram && return _TomlTable("source" => "TurnProgram", common..., "start_turn" => s.start_turn)
-    return _TomlTable("source" => "TurnValue", common..., "nominal" => collect(s.nominal),
-                      "column" => node.column)
+    table = _TomlTable("source" => "TurnValue", common..., "nominal" => collect(s.nominal),
+                       "column" => node.column)
+    s.dc === nothing || push!(table.pairs,"dc" => String(s.dc))
+    return table
 end
 
 function _toml_expression_node(data, ctx)
@@ -1119,6 +1121,10 @@ function _toml_expression_node(data, ctx)
     end
     kind in ("TurnProgram", "TurnValue") || _toml_refuse(ctx, "unknown turn source $(repr(kind))")
     fields = kind == "TurnProgram" ? ("start_turn",) : ("nominal", "column")
+    if kind == "TurnValue" && haskey(data,"dc")
+        data["dc"] in String.(_SPECTRAL_DC) || _toml_refuse(ctx,"invalid spectral DC status")
+        fields = (fields...,"dc")
+    end
     keys(data) == Set(("source", "name", "source_id", "sha256", "input_type", fields...)) ||
         _toml_refuse(ctx, "missing or unexpected field in $(kind)")
     data["sha256"] isa AbstractString || _toml_refuse(ctx, "$(kind) needs a sha256 string")
@@ -1140,6 +1146,7 @@ function _toml_expression_node(data, ctx)
         _toml_refuse(ctx, "TurnValue needs one nominal per column")
     col isa Int && 1 <= col <= length(base) || _toml_refuse(ctx, "invalid TurnValue column $(repr(col))")
     value = TurnValue(reshape(restored, :, length(base)); name=data["name"], nominal=Tuple(base))
+    haskey(data,"dc") && (value = _spectral_table(value,Symbol(data["dc"])))
     return TurnSource(_toml_bind_source(data["source_id"], value.source, ctx), col)
 end
 

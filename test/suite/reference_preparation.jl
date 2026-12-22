@@ -2752,3 +2752,22 @@ end
     execute!(mixed,c,d)
     @test d.rep.px == frozen .+ 2.e-4
 end
+
+@testset "Paired rebind failure releases the replacement spectral plan" begin
+    p = @knob tv8retry.p = TurnProgram(2.5e9 .+ 1.e6 .* (0:5))
+    e = @knob tv8retry.e = TurnProgram(3.5e9 .- 2.e6 .* (0:5))
+    refs = (ReferenceParticle(:proton;E0=p),ReferenceParticle(:electron;E0=e))
+    fresh() = ntuple(i -> _rp_beam(Float64,refs[i];n=32+i,rng_id=69010+i),2)
+    policy = CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=1)
+    noise = SpectralNoise(1.e-7,(0.,.5),:flat;turns=128,rng_id=61030)
+    walk = RandomWalk(1.e-8;rng_id=61031)
+    steer = CorrectorSpec(hkick=noise+walk)
+    hook = _RecompileNoise(()->(@knob tv8retry.e = TurnProgram(3.5e9 .+ 2.e6 .* (0:5))))
+    task = StrongStrongTask((steer,hook),(steer,);policy,reference_programs=refs)
+    @test_throws "reference_programs[2]" execute!(task,fresh()...;turns=3)
+    a = task.runtime_entries_cache1[][1].turn_plan
+    @test isempty(a.buffer.data) && isempty(a.row.generators)
+    @test task.next_turn[] == 0 && isempty(task.turn_streams.committed)
+    execute!(task,fresh()...;turns=1)
+    @test task.next_turn[] == 1 && task.turn_streams.spectra.syntheses == 1
+end

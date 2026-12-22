@@ -1,0 +1,41 @@
+Precompiling packages...
+  39635.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+Precompiling packages...
+   6815.4 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+  12150.5 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 12 seconds
+=== extracted: A generator rebind cannot manufacture missing delay history (turn_modulation.jl) ===
+Test Summary:                                               | Pass  Total   Time
+A generator rebind cannot manufacture missing delay history |    4      4  24.4s
+=== extracted: Spectral admission checks the result before warning and keeps valid provenance (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+Spectral admission checks the result before warning and keeps valid provenance |   14     14  2.1s
+=== extracted: Spectral DC uses one real coefficient and one weight (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Spectral DC uses one real coefficient and one weight |   36     36  0.6s
+=== extracted: Joint spectral noise follows complex coherence in each frequency band (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Joint spectral noise follows complex coherence in each frequency band |   26     26  3.3s
+=== extracted: Spectral inputs reject impossible densities without warning or stream claims (turn_modulation.jl) ===
+Test Summary:                                                                | Pass  Total   Time
+Spectral inputs reject impossible densities without warning or stream claims |   60     60  29.4s
+=== extracted: A task reuses spectra across retunes and validates the sampled shape (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+A task reuses spectra across retunes and validates the sampled shape |   11     11  3.0s
+=== extracted: Joint spectral sources reach both task kinds, both beams and the writer (turn_modulation.jl) ===
+Test Summary:                                                           | Pass  Broken  Total   Time
+Joint spectral sources reach both task kinds, both beams and the writer |   74       1     75  37.6s
+=== extracted: Spectral cache and admission distinguish shape and storage (turn_modulation.jl) ===
+Test Summary:                                              | Pass  Total  Time
+Spectral cache and admission distinguish shape and storage |   13     13  5.7s
+=== extracted: Spectral turn table: exact spectrum, rms, phases and refusals (turn_modulation.jl) ===
+spectral kurtosis: rayleigh flat wide 0.030004416273990753  fixed flat wide 0.02160493891230919  rayleigh pink wide (printed, not pinned) 0.012515378797627097  fixed two bins -0.7500000000000004
+Test Summary:                                                 | Pass  Total  Time
+Spectral turn table: exact spectrum, rms, phases and refusals |  457    457  9.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+=== extracted run finished; failed blocks: 0 ===

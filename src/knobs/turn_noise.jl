@@ -3,8 +3,8 @@ export WhiteNoise, PinkNoise, CorrelatedNoise, SpectralNoise, spectral_turn_tabl
 
 # Live Gaussian sources use particle zero, outside both the radiation and
 # initial-particle domains. BPM occurrence zero uses components 1 and 2.
-# Spectral synthesis uses the positive bin k as particle, the lane as turn,
-# and components 1 and (for Rayleigh moduli) 3 and 4. The planner uses the
+# Spectral synthesis uses the bin k as particle, the lane as turn,
+# and uniform 1 plus 3 and 4 for a Rayleigh modulus. Gaussian DC uses 1 and 2. The planner uses the
 # same component functions as the draw to detect accidental overlap.
 const _RULE_COMPONENT_BASE = 1024
 const _PINK_COMPONENT_STRIDE = 64
@@ -37,11 +37,11 @@ mutable struct _CorrelatedNoise{N} <: _TurnNoise
     const covariance::NTuple{N,NTuple{N,Float64}}
     const factor::NTuple{N,NTuple{N,Float64}}
 end
-mutable struct _SpectralNoise{F} <: _TurnNoise
+mutable struct _SpectralNoise{F,L,A} <: _TurnNoise
     const name::String
     const rng_id::UInt64
-    const lane::Int
-    const sigma::Float64
+    const lane::L
+    const sigma::A
     const band::Tuple{Float64,Float64}
     const label::String
     const S::F
@@ -49,7 +49,12 @@ mutable struct _SpectralNoise{F} <: _TurnNoise
     const amplitudes::Symbol
     const f_rev::Union{Nothing,Float64}
     const bins::UnitRange{Int}
+    const dc::Symbol
+    const fingerprint::Union{Nothing,String}
 end
+const _SPECTRAL_DC = (:excluded,:included,:skipped)
+_turn_lanes(s::_SpectralNoise) = s.lane isa Tuple ? s.lane : (s.lane,)
+_turn_count(s::_SpectralNoise) = length(_turn_lanes(s))
 
 _turn_count(s::_CorrelatedNoise) = length(s.lanes)
 _turn_nominals(s::_TurnNoise) = ntuple(_ -> 0.0, _turn_count(s))
@@ -173,7 +178,7 @@ end
 # The preset spectra: one table the docstrings' lists, `?spectral_turn_table`,
 # `?SpectralNoise` and the unknown-preset refusal all derive from (never a
 # hand-copied list). Each entry is the PSD SHAPE `S(f)` (D2), evaluated at the
-# band's bins only, never at f = 0 (D3).
+# band's bins, including zero for a zero lower edge.
 _spectral_flat(f) = 1.0
 _spectral_pink(f) = 1.0 / f
 const _SPECTRAL_PRESETS = (
@@ -248,9 +253,8 @@ function _spectral_band(who::String, band, f_rev)
     end
     lb, ub = lo / scale, hi / scale
     hz = f_rev === nothing ? "" : " (the band $(lo)..$(hi) Hz at f_rev = $(scale) Hz)"
-    lb > 0 || throw(ArgumentError(
-        "$(who): the band's lower edge must be positive (the DC bin is never in the " *
-        "band); got lb = $(lb) cycles per turn$(hz)"))
+    (band[1] >= 0 && (iszero(band[1]) || lb > 0)) || throw(ArgumentError(
+        "$who: the band's lower edge must be nonnegative and representable; got lb = $lb cycles per turn$hz"))
     lb < ub || throw(ArgumentError(
         "$(who): the band's lower edge must lie below its upper edge; got lb = $(lb), " *
         "ub = $(ub) cycles per turn$(hz)"))
@@ -260,130 +264,255 @@ function _spectral_band(who::String, band, f_rev)
     return lb, ub, scale
 end
 
-_spectral_name(label, sigma::Float64, lb::Float64, ub::Float64, N::Int, seed::UInt64,
-               rng_id::UInt64, lane::Int, amplitudes::Symbol) =
+_spectral_name(label, sigma, lb::Float64, ub::Float64, N::Int, seed::UInt64,
+               rng_id::UInt64, lane, amplitudes::Symbol) =
     "spectral($(label); sigma=$(repr(sigma)), band=$(repr(lb))..$(repr(ub)), turns=$(N), " *
-    "seed=$(string(seed)), rng_id=$(string(rng_id)), lane=$(lane), amplitudes=$(string(amplitudes)))"
+    "seed=$(string(seed)), rng_id=$(string(rng_id)), $(lane isa Tuple ? "lanes" : "lane")=$(lane), amplitudes=$(string(amplitudes)))"
 
-# The frequency `S` sees for bin `k` of an `N`-turn table: the tune `k / N`, or
-# `k f_rev / N` in hertz when the band was given in hertz (`scale = f_rev`).
-# One expression for the plan's validation and the synthesis's amplitude, so
-# the two cannot drift.
-_spectral_bin_frequency(k::Int, N::Int, scale::Float64) = scale == 1.0 ? k / N : k * scale / N
-
-function _spectral_plan(who::String, spectrum, sigma, band, turns, f_rev, amplitudes, warn::Bool)
-    label, S = _spectral_shape(who, spectrum)
-    (amplitudes isa Symbol && amplitudes in _SPECTRAL_AMPLITUDES) || throw(ArgumentError(
-        "$(who): amplitudes must be :fixed (every bin at its target amplitude: exact rms " *
-        "and exact periodogram) or :rayleigh (Rayleigh-distributed bin amplitudes: a " *
-        "stationary Gaussian process matching the target in expectation); got " *
-        repr(amplitudes)))
-    (turns isa Integer && 2 <= turns <= typemax(Int)) || throw(ArgumentError(
-        "$(who): turns must be an integer of at least 2 (the table's period, to be made " *
-        "at least as long as the run); got $(repr(turns))"))
-    N = Int(turns)
-    s = _noise_sigma(who, sigma)
-    lb, ub, scale = _spectral_band(who, band, f_rev)
-    half = N ÷ 2
-    # The band bins are the k with lb <= k/N <= ub; k/N is monotonic in k, so
-    # they are consecutive and a UnitRange holds them without a vector.
-    inband(k) = lb <= k / N <= ub
-    kmin = findfirst(inband, 1:half)
-    kmin === nothing && throw(ArgumentError(
-        "$(who): no bin lies in the band lb = $(lb)..ub = $(ub) cycles per turn at " *
-        "turns = $(N): the bins are k/N for k = 1, 2, ..., the first being 1/N = $(1 / N); " *
-        "widen the band or lengthen the table"))
-    kmax = findlast(inband, 1:half)
-    bins = kmin:kmax
-    K = length(bins)
-    applicable(S, _spectral_bin_frequency(kmin, N, scale)) || throw(ArgumentError(
-        "$(who): the custom spectrum's S must be callable on one frequency, S(f) with f a " *
-        "Float64 (the one-sided power spectral density shape, evaluated on the band's bins); " *
-        "got $(repr(S)), which is not"))
-    nyquist = iseven(N) && kmax == half
-    weight = 0.0
-    for k in bins
-        f = _spectral_bin_frequency(k, N, scale)
-        v = S(f)
-        (v isa Real && !(v isa Bool) && isfinite(Float64(v)) && v >= 0) || throw(ArgumentError(
-            "$(who): S(f) must be finite and non-negative on every bin of the band; bin " *
-            "k = $(k) (f = $(f)$(scale == 1.0 ? " cycles per turn" : " Hz")) gave $(repr(v))"))
-        amplitude = sqrt(Float64(v))
-        weight += (nyquist && k == kmax ? 1.0 : 2.0) * amplitude^2
-    end
-    (weight > 0.0 || s == 0.0) || throw(ArgumentError(
-        "$(who): S(f) vanishes on every bin of the band $(lb)..$(ub), so no table of rms " *
-        "sigma = $(s) exists; pass sigma = 0 for a quiet table or a spectrum with power in " *
-        "the band"))
-    c = weight > 0.0 ? s * N / sqrt(weight) : 0.0
-    isfinite(weight) && isfinite(c) || throw(ArgumentError("$who: spectral normalization overflowed in Float64"))
-    if warn && K < 32
-        @warn("$(who): only $(K) bin(s) lie in the band $(lb)..$(ub) cycles per turn at " *
-              "$(N) turns. Fewer than 32 sinusoids give a deterministic waveform. " *
-              "Widen the band or lengthen the table.",
-              bins = K, band = (lb, ub), turns = N)
-    end
-    return (label = label, S = S, sigma = s, N = N, lb = lb, ub = ub, scale = scale,
-            bins = bins, nyquist = nyquist, c = c)
+# The usual order preserves the positive-band tables. A large finite
+# revolution frequency can overflow the product before division.
+function _spectral_bin_frequency(k::Int, N::Int, scale::Float64)
+    scale == 1.0 && return k / N
+    product = k * scale
+    return isfinite(product) ? product / N : (k / N) * scale
 end
 
-function _spectral_synthesis(plan, seed::UInt64, rng_id::UInt64, lane::Int, amplitudes::Symbol,
-                             ::Type{T}, name) where {T<:AbstractFloat}
-    N, bins, c, S, scale = plan.N, plan.bins, plan.c, plan.S, plan.scale
-    half = N ÷ 2
-    kmax = last(bins)
-    rayleigh = amplitudes === :rayleigh
-    X = zeros(ComplexF64, half + 1)
-    for k in bins
-        amplitude = sqrt(Float64(S(_spectral_bin_frequency(k, N, scale))))
-        phi = 2pi * octopus_uniform01(seed, RNG_PHILOX, lane, rng_id, k, 1, Float64)
-        rho = 1.0
-        if rayleigh
-            n1, n2 = octopus_normal_pair(seed, RNG_PHILOX, lane, rng_id, k, 2, Float64)
-            rho = sqrt((n1 * n1 + n2 * n2) / 2)
-        end
-        magnitude = c * amplitude * rho
-        if plan.nyquist && k == kmax
-            X[k + 1] = complex(cos(phi) >= 0 ? magnitude : -magnitude)
+function _spectral_channels(who, sigma, lane, lanes; first=1)
+    if sigma isa Union{Tuple,AbstractVector}
+        length(sigma) >= 2 || throw(ArgumentError("$who: supply two or more rms values, or one scalar sigma"))
+        lanes isa Union{AbstractVector,Tuple} && length(lanes) == length(sigma) ||
+            throw(ArgumentError("$who: lanes must give one distinct lane per output"))
+        lane === nothing || throw(ArgumentError("$who: use lanes instead of lane for a joint spectrum"))
+        indices = map(i -> _noise_lane(who,i;first),Tuple(lanes))
+        allunique(indices) || throw(ArgumentError("$who: lanes must be distinct"))
+        return map(x -> _noise_sigma(who,x),Tuple(sigma)), indices
+    end
+    lanes === nothing || throw(ArgumentError("$who: use lane instead of lanes for a scalar spectrum"))
+    return _noise_sigma(who,sigma), _noise_lane(who,lane;first)
+end
+
+# A positive semidefinite matrix may have a perfectly common channel.
+# Factor its correlation matrix, including zero eigenvalues. A real
+# transform endpoint requires a real matrix, including its off-diagonal.
+function _spectral_factor(who, value, n, k, realbin, shape)
+    msg = "$who: S(f) at bin k = $k"
+    value isa AbstractMatrix && size(value) == (n,n) ||
+        throw(ArgumentError("$msg must be a $n by $n cross-spectral density matrix"))
+    all(x -> x isa Number && !(x isa Bool) && isfinite(x),value) ||
+        throw(ArgumentError("$msg must contain finite numbers"))
+    a = Matrix{ComplexF64}(value)
+    all(isfinite,a) && ishermitian(a) && all(x -> real(x) >= 0,diag(a)) ||
+        throw(ArgumentError("$msg must be finite Hermitian with nonnegative diagonal"))
+    realbin && !isreal(a) && throw(ArgumentError("$msg must be real at DC and Nyquist"))
+    # The diagonal also enters normalization directly. Adjacent powers
+    # can have the same rounded square root but give different scales.
+    SHA.update!(shape, reinterpret(UInt8,vec(a)))
+    # Work in units of each channel's power. A tolerance relative to
+    # the strongest channel alone could create power in an empty one.
+    power = real.(diag(a))
+    rms = sqrt.(power)
+    for j in 1:n, i in 1:j
+        if iszero(rms[i]) || iszero(rms[j])
+            iszero(a[i,j]) || throw(ArgumentError("$msg couples a zero-power channel"))
         else
-            X[k + 1] = magnitude * cis(phi)
+            a[i,j] = i == j ? 1 : a[i,j]/rms[i]/rms[j]
+            abs(a[i,j]) <= 1 + 16eps(Float64) ||
+                throw(ArgumentError("$msg has coherence greater than one"))
         end
     end
-    x = irfft(X, N)
+    e = eigen(Hermitian(a,:U))
+    # Roundoff can move a zero eigenvalue of a common channel just
+    # below zero. The bound applies to the dimensionless matrix.
+    minimum(e.values) >= -16n*eps(Float64)*maximum(abs,e.values) ||
+        throw(ArgumentError("$msg must be positive semidefinite"))
+    root = e.vectors * Diagonal(sqrt.(max.(0.,e.values))) * e.vectors'
+    factor = Diagonal(rms) * root
+    return (realbin ? real.(factor) : factor),power
+end
+
+function _spectral_scale(who, s, N, weight, lb, ub)
+    (weight > 0.0 || s == 0.0) || throw(ArgumentError(
+        "$who: S(f) vanishes on every bin of the band $lb..$ub, so no table of rms " *
+        "sigma = $s exists; pass sigma = 0 for a quiet table or a spectrum with power in the band"))
+    c = weight > 0.0 ? s * N / sqrt(weight) : 0.0
+    isfinite(weight) && isfinite(c) && (s == 0 || c >= floatmin(Float64)) ||
+        throw(ArgumentError("$who: spectral normalization is outside Float64 range"))
+    return c
+end
+
+function _spectral_plan(who::String, spectrum, s, band, turns, f_rev, amplitudes)
+    label, S = _spectral_shape(who, spectrum)
+    amplitudes isa Symbol && amplitudes in _SPECTRAL_AMPLITUDES || throw(ArgumentError(
+        "$who: amplitudes must be :fixed or :rayleigh, got $(repr(amplitudes))"))
+    (turns isa Integer && 2 <= turns <= typemax(Int)) || throw(ArgumentError(
+        "$who: turns must be an integer of at least 2 (the table's period, to be made " *
+        "at least as long as the run); got $(repr(turns))"))
+    N = Int(turns)
+    lb, ub, scale = _spectral_band(who, band, f_rev)
+    half = N ÷ 2
+    # Return indices, even when the only possible bin is zero.
+    inband(k) = lb <= k / N <= ub
+    lo = findfirst(inband, 1:half)
+    hi = findlast(inband, 1:half)
+    applicable(S,0.0) || throw(ArgumentError(
+        "$who: the custom spectrum's S must be callable on one Float64 frequency, got $(repr(S))"))
+    dc = :excluded
+    zero_power = nothing
+    if lb == 0
+        zero_power = S(0.0)
+        # Only a positive singularity may be dropped. For a matrix the
+        # explicit scalar +Inf sentinel skips the entire zero bin.
+        dc = zero_power isa Real && zero_power == Inf ? :skipped : :included
+    end
+    lo === nothing && dc !== :included && throw(ArgumentError(
+        "$who: no bin lies in the band lb = $lb..ub = $ub cycles per turn at " *
+        "turns = $N: the first positive bin is 1/N = $(1 / N); widen the band or lengthen the table"))
+    bins = (dc === :included ? 0 : lo):something(hi,0)
+    nyquist = iseven(N) && last(bins) == half
+    joint = s isa Tuple
+    n = joint ? length(s) : 1
+    shape = joint ? SHA.SHA256_CTX() : nothing
+    weights = zeros(n)
+    # Sample a custom function once per bin. Both normalization and
+    # synthesis use exactly those samples. Presets need no sample array.
+    preset = any(p -> p.S === S && p.label == label,_SPECTRAL_PRESETS)
+    factors = joint ? Array{ComplexF64}(undef,n,n,length(bins)) :
+              preset ? nothing : Vector{Float64}(undef,length(bins))
+    for (i,k) in enumerate(bins)
+        f = _spectral_bin_frequency(k,N,scale)
+        v = k == 0 ? zero_power : S(f)
+        realbin = k == 0 || (nyquist && k == half)
+        mult = realbin ? 1.0 : 2.0
+        if joint
+            factor,power = _spectral_factor(who,v,n,k,realbin,shape)
+            factors[:,:,i] = factor
+            for j in 1:n
+                weights[j] += mult * power[j]
+            end
+        else
+            (v isa Real && !(v isa Bool) && isfinite(Float64(v)) && v >= 0) || throw(ArgumentError(
+                "$who: S(f) must be finite and non-negative on every bin of the band; bin " *
+                "k = $k (f = $f$(scale == 1.0 ? " cycles per turn" : " Hz")) gave $(repr(v))"))
+            amplitude = sqrt(Float64(v))
+            preset || (factors[i] = amplitude)
+            weights[1] += mult * amplitude^2
+        end
+    end
+    c = joint ? map((x,w) -> _spectral_scale(who,x,N,w,lb,ub),s,Tuple(weights)) :
+                _spectral_scale(who,s,N,only(weights),lb,ub)
+    fingerprint = joint ? bytes2hex(SHA.digest!(shape)) :
+                  preset ? nothing : _turn_digest(factors)
+    return (;label, S, sigma=s, N, lb, ub, scale, bins, nyquist, c, dc, factors, fingerprint)
+end
+
+function _spectral_warning(who, p)
+    K = length(p.bins)
+    if K < 32
+        @warn("$who: only $K bin(s) lie in the band $(p.lb)..$(p.ub) cycles per turn at " *
+              "$(p.N) turns. Fewer than 32 sinusoids give a deterministic waveform. " *
+              "Widen the band or lengthen the table.",
+              bins = K, band = (p.lb,p.ub), turns = p.N)
+    end
+end
+
+# Use one sign for a fixed real bin, a normal for Gaussian DC. The
+# historical Nyquist convention (signed Rayleigh) stays bitwise intact.
+function _spectral_draw(seed,id,lane,k,rayleigh,nyquist,magnitude)
+    if k == 0 && rayleigh
+        return complex(magnitude * octopus_normal(seed,RNG_PHILOX,lane,id,k,1,Float64))
+    end
+    phi = 2pi * octopus_uniform01(seed,RNG_PHILOX,lane,id,k,1,Float64)
+    if rayleigh
+        n1,n2 = octopus_normal_pair(seed,RNG_PHILOX,lane,id,k,2,Float64)
+        magnitude *= sqrt((n1*n1+n2*n2)/2)
+    end
+    if k == 0 || nyquist
+        return complex(cos(phi) >= 0 ? magnitude : -magnitude)
+    end
+    return magnitude * cis(phi)
+end
+
+function _spectral_coefficients(p,seed,id,lane::Int,rayleigh)
+    X = zeros(ComplexF64,p.N÷2+1)
+    for (i,k) in enumerate(p.bins)
+        a = p.factors === nothing ? sqrt(Float64(p.S(_spectral_bin_frequency(k,p.N,p.scale)))) :
+                                   p.factors[i]
+        X[k+1] = _spectral_draw(seed,id,lane,k,rayleigh,p.nyquist && k == last(p.bins),p.c*a)
+    end
+    return X
+end
+
+function _spectral_coefficients(p,seed,id,lanes::Tuple,rayleigh)
+    X = zeros(ComplexF64,p.N÷2+1,length(lanes))
+    z = zeros(ComplexF64,length(lanes))
+    for (i,k) in enumerate(p.bins)
+        for j in eachindex(lanes)
+            z[j] = _spectral_draw(seed,id,lanes[j],k,rayleigh,p.nyquist && k == last(p.bins),1.0)
+        end
+        for j in eachindex(lanes)
+            v = zero(ComplexF64)
+            for l in eachindex(lanes)
+                v += p.factors[j,l,i]*z[l]
+            end
+            X[k+1,j] = p.c[j]*v
+        end
+    end
+    return X
+end
+
+function _spectral_synthesis(plan, seed::UInt64, rng_id::UInt64, lane, amplitudes::Symbol,
+                             ::Type{T}, name) where {T<:AbstractFloat}
+    X = _spectral_coefficients(plan,seed,rng_id,lane,amplitudes === :rayleigh)
+    x = irfft(X,plan.N,1)
     table = T === Float64 ? x : T.(x)
     tag = name === nothing ?
-          _spectral_name(plan.label, plan.sigma, plan.lb, plan.ub, N, seed, rng_id, lane, amplitudes) :
+          _spectral_name(plan.label, plan.sigma, plan.lb, plan.ub, plan.N, seed, rng_id, lane, amplitudes) :
           String(name)
-    return TurnValue(table; name=tag)
+    return _spectral_table(TurnValue(table;name=tag),plan.dc)
 end
 
 """
     spectral_turn_table(spectrum, sigma, band; turns, seed, rng_id, lane=0,
-                        f_rev=nothing, amplitudes=:fixed, T=Float64, name=nothing)
+                        lanes=nothing, f_rev=nothing, amplitudes=:fixed,
+                        T=Float64, name=nothing)
 
-Create a [`TurnValue`](@ref) table offline with a one-sided power spectral
-density proportional to `spectrum` on the closed positive band `(lb, ub)`.
-Edges are in cycles per turn up to 1/2, or Hz if `f_rev` is supplied in Hz.
-Pass a preset or a named pure function `"label" => S`, evaluated in the
-same units. Each bin amplitude is proportional to `sqrt(S(f))`, so
-`1/f` as an amplitude would give brown noise. Available presets are
+Create a [`TurnValue`](@ref) table with a prescribed power spectrum on
+the closed band `0 ≤ lb < ub ≤ 1/2` in cycles per turn. Supply `f_rev`
+in Hz to give frequencies and band edges in Hz. Use a preset or a named
+pure function `"label" => S`. Each scalar bin amplitude is proportional
+to `sqrt(S(f))`. A 1/f amplitude would give brown noise. Available presets are
 
 $(_spectral_preset_lines())
 
-With `amplitudes=:fixed` the periodogram and population rms match their
-targets to rounding. With `:rayleigh` the target mean square holds in
-expectation. The real Nyquist bin is counted once. Each bin `k` draws
-its phase from `octopus_uniform01(seed, RNG_PHILOX, lane, rng_id, k, 1)`.
-The Rayleigh modulus uses `octopus_normal_pair` at the same key with
-pair index 2. Lane zero preserves the offline convention and can overlap
-beam initialization on the same stream. Use a separate id. Supply the
-positive lane of a live [`SpectralNoise`](@ref) source to reproduce it.
+With `:fixed` the scalar periodogram and population rms match the targets
+to rounding. With `:rayleigh` the mean square matches in expectation.
+Rms includes any constant offset. DC and even-length Nyquist count once.
+For a zero lower edge, positive infinity at zero skips DC. A finite
+nonnegative density gets a real DC coefficient with a random sign
+(`:fixed`) or a Gaussian draw (`:rayleigh`). A positive edge excludes DC.
 
-The synthesis runs in Float64. `T` selects rounding before storage as a
-turn table. Offline data claim no stream. The default name records the
-tune band, seed, id, lane and amplitude model. The table cannot wrap.
+For joint noise supply a tuple or vector of two or more rms values and
+distinct `lanes` in output order instead of `lane`. Give a Hermitian
+positive semidefinite cross-spectral density matrix `S(f)`, real at DC
+and Nyquist. A scalar `+Inf` at zero skips DC for all outputs. The
+square root of the correlation matrix mixes independent inputs. Diagonal
+rms factors restore each bin’s power. Each output is scaled
+to its target mean square in expectation. Fixed magnitudes apply to the
+independent inputs. Cross-power uses `X[i]*conj(X[j])`. Select with `v[i]`.
+
+Bin `k` draws its phase from `octopus_uniform01(seed, RNG_PHILOX, lane,
+rng_id, k, 1)`. The Rayleigh modulus uses `octopus_normal_pair(seed,
+RNG_PHILOX, lane, rng_id, k, 2)` (uniforms 3 and 4). Nyquist retains
+the signed modulus. Gaussian DC instead uses normal component 1 at
+`k=0`. Offline lane zero can overlap beam initialization. Use a separate
+id. Supply the positive lanes of a live [`SpectralNoise`](@ref) to match it.
+
+Synthesis uses Float64. `T` selects rounding before table storage. Offline
+tables claim no stream. The default name records the tune band, seed,
+id, lane or lanes and amplitude model. The table cannot wrap.
 """
-function spectral_turn_table(spectrum, sigma, band; turns, seed, rng_id=nothing, lane=0,
+function spectral_turn_table(spectrum, sigma, band; turns, seed, rng_id=nothing,
+                             lanes=nothing, lane=lanes === nothing ? 0 : nothing,
                              f_rev=nothing, amplitudes=:fixed, T=Float64, name=nothing,
                              slot=_NOT_GIVEN)
     who = "spectral_turn_table"
@@ -392,47 +521,80 @@ function spectral_turn_table(spectrum, sigma, band; turns, seed, rng_id=nothing,
         "$who: T must be a concrete AbstractFloat type, got $(repr(T))"))
     key = _turn_seed(who, seed)
     id = _turn_stream_id(who, rng_id)
-    channel = _noise_lane(who, lane; first=0)
+    rms, channel = _spectral_channels(who,sigma,lane,lanes;first=0)
     label = name === nothing ? nothing : _source_name(name)
-    plan = _spectral_plan(who, spectrum, sigma, band, turns, f_rev, amplitudes, true)
-    return _spectral_synthesis(plan, key, id, channel, amplitudes, T, label)
+    plan = _spectral_plan(who,spectrum,rms,band,turns,f_rev,amplitudes)
+    table = _spectral_synthesis(plan,key,id,channel,amplitudes,T,label)
+    _spectral_warning(who,plan)
+    return table
 end
 
 """
-    SpectralNoise(sigma, band, spectrum; rng_id, turns, lane=1,
+    SpectralNoise(sigma, band, spectrum; rng_id, turns, lane=1, lanes=nothing,
                   amplitudes=:fixed, f_rev=nothing, name="spectral")
 
 Create a nominal-zero turn source with a prescribed power spectrum.
-The plan builds a Float64 [`spectral_turn_table`](@ref) for the current
-seed and the positive lane. The table retains that seed until recompile.
-Use an explicit positive id and a lane in `1:$(_TURN_LANE_MAX)`.
-The table uses Philox even when live draws use SplitMix. Choose `turns`
-to cover the last absolute turn of the run. A machine snapshot cannot
-store the shape function. Use the offline table for a portable snapshot.
+A scalar shape gives bin amplitudes proportional to `sqrt(S(f))`. A 1/f
+amplitude would give brown noise. Use an explicit positive id and a lane in `1:$(_TURN_LANE_MAX)`. For
+multiple outputs supply one rms per output, distinct `lanes` and a
+named matrix-valued function as in [`spectral_turn_table`](@ref).
+The same band, DC, amplitude and normalization conventions apply.
+For example, share `v = SpectralNoise((1e-5,2e-5), (0.,.5),
+"pair" => f -> [1. 0.6; 0.6 1.]; rng_id=12, lanes=(2,3), turns=128)`
+and read `v[1]` and `v[2]` in different fields.
 
-The arguments, including `"label" => S` for custom power spectral density,
-follow the offline function. Amplitudes use `sqrt(S(f))`. A power spectrum
-`S(f) = 1/f^2` gives brown noise. The available presets are
+The task caches the Float64 table across static retunes and beam swaps.
+The table retains its seed until recompile. It uses Philox even when live
+draws use SplitMix. Choose `turns` to cover the last absolute turn of the
+run. Supply a pure shape. To change it construct a new source. A machine
+snapshot cannot store a shape function. Use the offline table instead.
 
 $(_spectral_preset_lines())
 """
-function SpectralNoise(sigma, band, spectrum; rng_id=nothing, turns, lane=1,
+function SpectralNoise(sigma, band, spectrum; rng_id=nothing, turns,
+                       lanes=nothing, lane=lanes === nothing ? 1 : nothing,
                        amplitudes=:fixed, f_rev=nothing, name="spectral")
-    id = _turn_stream_id("SpectralNoise", rng_id)
-    channel = _noise_lane("SpectralNoise", lane)
+    who = "SpectralNoise"
+    id = _turn_stream_id(who,rng_id)
+    rms, channel = _spectral_channels(who,sigma,lane,lanes)
     label = _source_name(name)
-    p = _spectral_plan("SpectralNoise", spectrum, sigma, band, turns, f_rev, amplitudes, true)
-    return _claim_turn_source(_SpectralNoise(label, id, channel, p.sigma, Float64.(band),
-        p.label, p.S, p.N, amplitudes, f_rev === nothing ? nothing : Float64(f_rev), p.bins))
+    p = _spectral_plan(who,spectrum,rms,band,turns,f_rev,amplitudes)
+    source = _SpectralNoise(label,id,channel,p.sigma,Float64.(band),p.label,p.S,p.N,
+        amplitudes,f_rev === nothing ? nothing : Float64(f_rev),p.bins,p.dc,p.fingerprint)
+    result = _claim_turn_source(source)
+    _spectral_warning(who,p)
+    return result
+end
+
+# The cache holds only numerical tables. Sharing and placement labels
+# belong to the original inputs even on a hit. A custom shape is checked
+# against the sampled spectrum, never just a name or closure address.
+function _spectral_rebuild(s)
+    p = _spectral_plan("SpectralNoise",s.label => s.S,s.sigma,s.band,s.turns,s.f_rev,s.amplitudes)
+    p.fingerprint == s.fingerprint && p.bins == s.bins || throw(ArgumentError(
+        "SpectralNoise $(s.name) changed after construction. Build a new source with the changed spectrum."))
+    return p
 end
 function _prepare_turn_source(row, s::_SpectralNoise)
     row.nominal_only && return nothing
-    # A delayed view of the same source can reuse the table in this row.
     i = findfirst(x -> _base_turn_source(x) === s, row.sources)
     i === nothing || return row.tables[i]
-    p = _spectral_plan("SpectralNoise", s.label => s.S, s.sigma, s.band, s.turns, s.f_rev,
-                       s.amplitudes, false)
-    return _spectral_synthesis(p, row.seed, s.rng_id, s.lane, s.amplitudes, Float64, nothing).source
+    build = row.spectra
+    plan = s.fingerprint === nothing ? nothing : _spectral_rebuild(s)
+    key = (row.seed,s.rng_id,s.lane,s.sigma,s.band,s.label,s.turns,s.amplitudes,s.f_rev,s.fingerprint,s.dc)
+    if build !== nothing
+        for tables in (build.pending,build.cache.lines...)
+            table = get(tables,key,nothing)
+            table === nothing || return build.pending[key] = table
+        end
+    end
+    plan === nothing && (plan = _spectral_rebuild(s))
+    table = _spectral_synthesis(plan,row.seed,s.rng_id,s.lane,s.amplitudes,Float64,nothing).source
+    if build !== nothing
+        build.cache.syntheses += 1
+        build.pending[key] = table
+    end
+    return table
 end
 
 # The reference uses the *same* normal variates as both tracking precisions,
@@ -506,7 +668,8 @@ _source_receipt(s::_WhiteNoise) = merge(_noise_receipt(s), (sigma=s.sigma,))
 _source_receipt(s::_PinkNoise) = merge(_noise_receipt(s), (sigma=s.sigma, octaves=s.octaves))
 _source_receipt(s::_CorrelatedNoise) = merge(_noise_receipt(s), (covariance=s.covariance, factor=s.factor))
 _source_receipt(s::_SpectralNoise) = merge(_noise_receipt(s), (sigma=s.sigma, band=s.band,
-    spectrum=s.label, f_rev=s.f_rev, amplitudes=s.amplitudes, rows=s.turns, snapshotable=false))
+    spectrum=s.label, f_rev=s.f_rev, amplitudes=s.amplitudes, rows=s.turns, dc=s.dc,
+    shape_sha256=s.fingerprint, snapshotable=false))
 function _source_receipt(row::_TurnRow, i)
     input = row.sources[i]
     s = _base_turn_source(input)
@@ -527,7 +690,8 @@ function _knob_expr_string(v::TurnSource{<:_TurnNoise}, ::Int=0)
     elseif s isa _SpectralNoise
         key = Symbol(s.label)
         shape = haskey(_SPECTRAL_PRESETS, key) ? repr(key) : "$(repr(s.label)) => $(repr(s.S))"
-        "$(s.sigma), $(s.band), $shape; lane=$(s.lane), turns=$(s.turns), " *
+        kw = s.lane isa Tuple ? "lanes" : "lane"
+        "$(s.sigma), $(s.band), $shape; $kw=$(s.lane), turns=$(s.turns), " *
             "amplitudes=$(repr(s.amplitudes)), f_rev=$(s.f_rev)"
     else
         "$(s.sigma); lane=$(s.lane)" * (s isa _PinkNoise ? ", octaves=$(s.octaves)" : "")
@@ -567,12 +731,16 @@ function turn_source_option_schema(::typeof(CorrelatedNoise))
 end
 turn_source_option_schema(::typeof(SpectralNoise)) = merge(_noise_options("spectral"),
     (turns=_turn_option(Integer, nothing, "Required table length, at least two turns."),
+     lanes=_turn_option(Union{Nothing,Tuple,AbstractVector}, nothing,
+         "Distinct positive lanes in output order for joint spectra. Omit for scalar noise."),
      amplitudes=_turn_option(Symbol, :fixed, "Fixed amplitudes or Rayleigh moduli (:rayleigh)."),
      f_rev=_turn_option(Union{Nothing,Real}, nothing, "Positive revolution frequency in Hz for edges in Hz. Omit for tunes.")))
 turn_source_option_schema(::typeof(spectral_turn_table)) = merge(turn_source_option_schema(SpectralNoise),
     (seed=_turn_option(Integer, nothing, "Required nonnegative UInt64 synthesis seed."),
      name=_turn_option(Union{Nothing,AbstractString,Symbol}, nothing, "Optional replacement for the canonical table name."),
      T=_turn_option(Type, Float64, "Floating-point rounding type before storage."),
+     lanes=_turn_option(Union{Nothing,Tuple,AbstractVector}, nothing,
+         "Distinct offline lanes in output order for joint spectra. Zero is allowed."),
      lane=_turn_option(Integer, 0, "Offline counter lane in 0:$_TURN_LANE_MAX.")))
 turn_source_option_schema(::typeof(turn_value)) =
     (seed=_turn_option(Integer, global_rng_seed(), "Nonnegative UInt64 seed for Gaussian draws and spectral synthesis."),

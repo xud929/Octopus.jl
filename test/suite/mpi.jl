@@ -1611,6 +1611,8 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 end
             end
             for (output, ranks) in ((out1, 1), (out2, 2), (out4, 4), (out2b, 2), (out3b, 3))
+                @test sort(filter(startswith("MPI-SPECTRA "),split(output,'\n'))) ==
+                    ["MPI-SPECTRA rank=$r nranks=$ranks trials=4 refusals=$(ranks > 1 ? 2 : 0) OK" for r in 0:ranks-1]
                 @test sort(filter(startswith("MPI-PAIRED "),split(output,'\n'))) ==
                     ["MPI-PAIRED rank=$r nranks=$ranks trials=2 refusals=$(ranks > 1 ? 9 : 0) OK" for r in 0:ranks-1]
                 @test sort(filter(startswith("MPI-PROGRAM "),split(output,'\n'))) ==
