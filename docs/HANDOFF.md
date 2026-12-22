@@ -1,6 +1,6 @@
 # Turn values, stage 7
 
-**Status: awaiting approval.**
+**Status: approved, 2026-12-22.**
 
 The [standing instruction](history/turn_value_decisions_2026_12_20.md)
 makes the owner's “Start the handoff” approval to begin this stage.
@@ -141,3 +141,17 @@ the collision consumed the correct per-turn values. Compare launch
 flags and actual runtime settings before reading particle digests.
 
 ## 8. Approval
+
+The owner said “Start the hand off.” Under the standing instruction
+this approves stage 7 as written, including isolated development,
+independent review, CPU, MPI and CUDA runs, evidence, local commits
+and the push to main after the final gate passes. No scope changes.
+The survey decision stays open.
+
+Both worktrees were clean. Local, tracking and live main agreed at
+714f4e0df7bf6db4e528ba6d710fb9454a784f57 using the existing SSH agent.
+The tree, log hash and gate result matched the carrying commit. All
+1,220 archive checks passed. No launcher, suite or GPU client remained.
+[CPU run 543](https://github.com/xud929/Octopus.jl/actions/runs/51083209891)
+passed all six shards and the join. The checkout reproduced the suite
+digest and 1,008 units, and the join listed times for all 30 files.
