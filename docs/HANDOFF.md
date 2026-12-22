@@ -1,6 +1,6 @@
 # Turn values, stage 4
 
-**Status: awaiting approval.**
+**Status: approved on 2026-12-21.**
 
 The [owner's start instruction](history/turn_value_decisions_2026_12_20.md)
 is “Start the handoff.” Verify section 1, present the state, differences
@@ -137,3 +137,15 @@ distributed refusal. Separate host refresh, launch conversion and the
 time of a complete window.
 
 ## 8. Approval
+
+On 2026-12-21 the owner said “Start the handoff.” This approves stage 4
+and the workflow in section 6. Keep survey inputs that require a cost
+decision refused until the owner has seen the measurements.
+
+At entry, clean local and live main agreed at `c0dd6344` and the clean
+paper worktree was at `800d7465`. The tree and full gate log digest matched
+the carrying commit. All 1,220 archived members verified. No suite, MPI
+launcher or GPU compute process was active. [CPU run 540](https://github.com/xud929/Octopus.jl/actions/runs/50872164144)
+passed all six shards. Its join reported 985 units exactly once and
+minutes for all 30 files. The existing diagnostic discrepancies remain
+open at the original bounds.
