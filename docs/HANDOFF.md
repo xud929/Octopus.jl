@@ -1,6 +1,6 @@
 # Turn values, stage 5
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 The owner's [standing start instruction](history/turn_value_decisions_2026_12_20.md)
 is “Start the handoff.” Verify section 1, present the differences and
@@ -152,3 +152,17 @@ Time complete calls as well as host refresh. Stage 4 found a material
 short-call cost even when host refresh was small.
 
 ## 8. Approval
+
+On 2026-12-21 the owner said “Start the hand off. Tell me how many
+stages are left.” This starts stage 5 under the standing instruction
+and the workflow in section 6. Four stages remain including this one.
+Retain the existing survey restrictions.
+
+Clean local, tracking and live main agreed at `37ebe39f`. The separate
+paper worktree was clean at `800d7465`. The stage 4 tree and full log
+digest matched the carrying commit. All 1,220 archived members verified.
+No local suite, MPI launcher or GPU compute job was active. All six
+shards of [CPU run 541](https://github.com/xud929/Octopus.jl/actions/runs/50965214114)
+were still running at entry. The join and per-file timings were pending.
+The separate mesh and moment comparisons remain open at their original
+bounds.
