@@ -2630,3 +2630,125 @@ end
         end
     end
 end
+
+@testset "Paired programs check both entrances before either beam moves" begin
+    e = @knob tv7check.energy = TurnProgram([2.5e9,2.6e9,2.7e9])
+    other = @knob tv7check.fixed = 2.5e9
+    ref = ReferenceParticle(:proton;E0=e)
+    static = ReferenceParticle(:proton;E0=2.5e9)
+    d = DriftSpec(L=1.)
+    for bad in (ref, (ref,), (ref,ref,ref), [ref,ref], (ref,static),
+                (ReferenceParticle(:proton;E0=other),ref), (nothing,0))
+        @test_throws "reference_programs" StrongStrongTask((d,),(d,);reference_programs=bad)
+    end
+    @test_throws "reference_programs" StrongStrongTask((d,),(d,);reference_program=ref)
+    @test strong_strong_task_option_schema().reference_programs.default === (nothing,nothing)
+    task(line;opts...) = StrongStrongTask((d,),line;reference_programs=(nothing,ref),policy=_RP_CPU,opts...)
+    a,b = _rp_beam(Float64,ref),_rp_beam(Float64,ref;rng_id=61002)
+    initial = map(_rp_arrays,(a,b))
+    wrong = _rp_beam(Float64,ReferenceParticle(:electron;E0=2.5e9))
+    @test_throws "reference_programs[2]" execute!(task((d,)),a,wrong)
+    @test_throws "reference_programs[2]" execute!(task((d,)),a,Beam(b.rep,CPUThreadsBackend))
+    @test_throws "plain number" execute!(task((ThinRFCavitySpec(4.e8;voltage=2.e4,reference=static),)),a,b)
+    @test_throws "reference_programs[2]" execute!(task((d,)),a,b;start_turn=1,turns=0)
+    first = Lattice(BeamLine("tv7_first",d))
+    second = Lattice(BeamLine("tv7_second",d))
+    machine = Machine("tv7";lattices=(first,second),data=Dict(:design_references => Dict(:tv7_second=>static)))
+    mismatch = StrongStrongTask(first,second;machine,reference_programs=(nothing,ref))
+    @test_throws "tv7_second" execute!(mismatch,a,b)
+    @test map(_rp_arrays,(a,b)) == initial
+    art = RunArtifact(;storage=:memory,record_turn_values=true)
+    ramp = task((d,);artifact=art)
+    execute!(ramp,a,b;turns=0)
+    record = only(turn_value_provenance(art))
+    @test record.rows == 0 && only(record.placements).beam == 2 && only(record.placements).index == 0
+    @test map(_rp_arrays,(a,b)) == initial && ramp.next_turn[] == 0
+    execute!(ramp,a,b)
+    @test a.reference == static && b.reference.E0 == 2.6e9
+    before = map(_rp_arrays,(a,b))
+    @knob tv7check.energy = 2.6e9
+    @test_throws "program knob" execute!(ramp,a,b)
+    @test before == map(_rp_arrays,(a,b)) && ramp.next_turn[] == 1
+    close(art.image)
+end
+
+@testset "Paired programs carry shared generator rows through a retune, split and retry" begin
+    p = @knob tv7history.p = TurnProgram(2.5e9 .+ 1.e6 .* (0:12))
+    e = @knob tv7history.e = TurnProgram(3.5e9 .- 2.e6 .* (0:12))
+    refs = (ReferenceParticle(:proton;E0=p),ReferenceParticle(:electron;E0=e))
+    scale = @knob tv7history.scale = 1.
+    fresh() = ntuple(i -> _rp_beam(Float64,refs[i];n=32+i,rng_id=61010+i),2)
+    baseline = nothing
+    for k in (0,1,7,:auto)
+        set_knob!("tv7history.scale",1.)
+        policy = CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=k)
+        art = RunArtifact(;storage=:memory,append=true,record_turn_values=true,capacity=3)
+        calls = Int[]
+        draw = TurnValue((begin push!(calls,n); n*1.e-7 end for n in 0:11);name="steering",nominal=0.)
+        hook = _RecompileNoise(()->set_knob!("tv7history.scale",2.))
+        steer = CorrectorSpec(hkick=scale*draw)
+        ip = StrongStrongCollision(:ip)
+        station = ThinAcceleratingCavitySpec(4.e8;voltage=2.e6)
+        task = StrongStrongTask((steer,ip,hook),(station,steer,ip);policy,artifact=art,reference_programs=refs)
+        beams = fresh()
+        audit = with_execution_audit(()->execute!(task,beams...;turns=9))
+        plans = [r.values for r in execution_receipts(audit) if r.consumer === :turn_values]
+        @test [r.beam for r in plans] == [1,2]
+        @test all(r -> r.recompiles == 1 && r.fills == cld(9,k===:auto ? 9 : max(1,k)),plans)
+        @test calls == collect(0:8) && only(values(task.turn_streams.committed)).next == 9
+        snap = deepcopy(beams)
+        execute!(task,beams...;turns=0)
+        @test map(_rp_arrays,beams) == map(_rp_arrays,snap)
+        @test task.next_turn[] == only(values(task.turn_streams.committed)).next == 9
+        @test_throws "iterator exhausted" execute!(task,beams...;turns=4)
+        @test task.next_turn[] == only(values(task.turn_streams.committed)).next == 9
+        @test map(b->b.reference,beams) == map(b->b.reference,snap)
+        failed = read(TaskOutput(art),:beam_references)
+        @test failed.completed[end-1:end] == [0,0]
+        @test last(turn_value_provenance(art)).rows == 3
+        execute!(task,snap...;turns=3)
+        @test map(_rp_arrays,beams) == map(_rp_arrays,snap)
+        @test task.next_turn[] == only(values(task.turn_streams.committed)).next == 12
+        @test snap[1].reference.E0 == 2.512e9 && snap[2].reference.E0 == 3.476e9
+        rows = turn_value_provenance(art)
+        @test [r.rows for r in rows] == [9,0,3,3]
+        @test rows[3].fields == rows[4].fields && rows[3].values == rows[4].values
+        @test [s.name for s in rows[1].sources if s.name == "steering"] == ["steering"]
+        @test [x.beam for x in rows[1].placements] == [1,1,2,2]
+        ns = collect(0:8)
+        kicks = ifelse.(ns .< 2,1.,2.) .* (ns .* 1.e-7)
+        @test rows[1].fields == hcat(2.5e9 .+ ns .* 1.e6,kicks,3.5e9 .- ns .* 2.e6,kicks)
+        final = map(_rp_arrays,snap)
+        k == 0 && (baseline = final)
+        @test final == baseline
+        close(art.image)
+    end
+end
+
+@testset "A report inside a collision window cannot replace the admitted reference" begin
+    p = @knob tv7report.p = TurnProgram([2.5e9,2.6e9,2.7e9])
+    r = ReferenceParticle(:proton;E0=p)
+    a,b = _rp_beam(Float64,r),_rp_beam(Float64,r;rng_id=61002)
+    holder = Ref{StrongStrongTask}()
+    hook = _RecompileNoise(() -> begin
+        @knob tv7report.p = TurnProgram([2.5e9,2.6e9,3.7e9])
+        configuration_report(holder[],a,b)
+    end)
+    task = holder[] = StrongStrongTask((hook,),(DriftSpec(L=1.),);policy=_RP_CPU,
+                                        reference_programs=(r,nothing))
+    audit = with_execution_audit(() -> execute!(task,a,b;turns=2))
+    @test _rp_receipt(audit,:turn_values).reference_program.E0_last == a.reference.E0 == 2.7e9
+    @test_throws "reference_programs[1]" execute!(task,a,b)
+    @knob tv7report.p = TurnProgram([2.5e9,2.6e9,2.7e9,2.8e9])
+    s = @knob tv7report.s = 1.e-4
+    move = _RecompileNoise(()->set_knob!("tv7report.s",2.e-4))
+    mixed = StrongStrongTask((move,),(CorrectorSpec(hkick=s),);policy=_RP_CPU,
+                             reference_programs=(r,nothing))
+    c,d = _rp_beam(Float64,r),_rp_beam(Float64,r;rng_id=61003)
+    before = copy(d.rep.px)
+    execute!(mixed,c,d;turns=3)
+    @test d.rep.px == ((before .+ 1.e-4) .+ 1.e-4) .+ 1.e-4
+    frozen = copy(d.rep.px)
+    execute!(mixed,c,d)
+    @test d.rep.px == frozen .+ 2.e-4
+end

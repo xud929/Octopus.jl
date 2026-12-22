@@ -364,6 +364,12 @@ _ts_refused(f) = (audit = ExecutionAudit(); m = _ts_msg(() -> with_execution_aud
         end
         twin = Beam(Phase6DRep(map(copy, X)...), CPUThreadsBackend; reference=_TS_PROTON, npart=1.0e10)
         @test execute!(st, x1, twin; turns=1) === (x1, twin)               # equal numbers are not aliasing
+        # A rank can own no slots in either beam. Independent empty
+        # arrays can have equal dataids, but remain distinct owners.
+        a0,b0 = ntuple(_ -> Phase6DRep(ntuple(_ -> Float64[],6)...),2)
+        @test isempty(Octopus._shared_coordinates(a0,b0))
+        @test length(Octopus._shared_coordinates(a0,a0)) == 6
+        @test Octopus._storage_ids(view(a0.x,:)) == Octopus._storage_ids(a0.x)
         # Device storage: CUDA.jl derives a contiguous view or a reshape of a CuArray as a CuArray at a byte offset
         # into the same allocation, whose `Base.dataids` is its own (offset) pointer; one device buffer is one storage.
         if CUDA_TESTS_ACTIVE

@@ -1,0 +1,100 @@
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 9.074280358324147e-8
+│   nsource = 99
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 8.450048725779463e-9
+│   nsource = 82
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.7800546892931766e-8
+│   nsource = 71
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 5.358535992471795e-8
+│   nsource = 95
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.657646869358264e-8
+│   nsource = 95
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 2.498670322139089e-9
+│   nsource = 82
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 7.888960717904448e-8
+│   nsource = 99
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 2.044366627204709e-9
+│   nsource = 82
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 7.596776582473932e-9
+│   nsource = 86
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 6.645733927503044e-9
+│   nsource = 81
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 1.5164565558385368e-8
+│   nsource = 99
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 2.810900861566717e-8
+│   nsource = 99
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 2.6304183936700587e-8
+│   nsource = 82
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 1.800666287751265e-8
+│   nsource = 71
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 5.074625098428061e-8
+│   nsource = 86
+│   scope = :per_solve
+│   box = (0.0022664109710603952, 0.0022664109710603952)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.7343763723606013e-8
+│   nsource = 82
+│   scope = :per_solve
+│   box = (0.002266411669552326, 0.002266411669552326)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+VERSION = v"1.12.4"
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 398.26037311553955, stopped = 0, holders = Int64[], message = "")

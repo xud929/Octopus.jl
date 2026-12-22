@@ -1,0 +1,26 @@
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus ~/Library/Julia/Octopus/result/tv7/m02/check/src/tasks/reference_program.jl:312
+Precompiling packages...
+  37730.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+   5766.7 ms  ✓ MPI → CUDAExt
+   6103.2 ms  ✓ Octopus → OctopusMPIExt
+  2 dependencies successfully precompiled in 8 seconds. 161 already precompiled.
+VERSION = v"1.12.4"
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/result/tv7/m02/check/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 144.84526300430298, stopped = 0, holders = Int64[], message = "")
+arg = "1:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 122.24402594566345, stopped = 0, holders = Int64[], message = "")

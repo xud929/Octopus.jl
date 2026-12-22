@@ -1,0 +1,3 @@
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+Test Summary:         | Pass  Total     Time
+Station scale control |   39     39  1m07.9s

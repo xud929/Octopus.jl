@@ -1,0 +1,9 @@
+control cpu 33 of 40 accepted
+baseline cpu 14 of 40 accepted
+repeat cpu 15 of 40 accepted
+same_tree cpu 34 of 40 accepted
+control cuda 38 of 40 accepted
+baseline cuda 23 of 40 accepted
+repeat cuda 22 of 40 accepted
+same_tree cuda 39 of 40 accepted
+stage0 comparison exit 1

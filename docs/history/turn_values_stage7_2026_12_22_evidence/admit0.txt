@@ -1,0 +1,6 @@
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/result/tv7/m01/check/src/Octopus.jl"
+ArgumentError: execute!: this beam's coordinate storage is being tracked by another execute! in progress (a lattice's attached beam is shared by every task built on that lattice, and one beam handed to two tasks is one beam); run them one after the other, or give each its own beam
+count((r->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/admit.jl:20 =#
+            r.consumer === :multi_process_communicator
+        end), execution_receipts(a)) = 0

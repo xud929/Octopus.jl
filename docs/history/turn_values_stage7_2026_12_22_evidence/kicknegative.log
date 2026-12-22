@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/cfsd/dxu/Library/Julia/Octopus/result/tv7/kicks.py", line 41, in <module>
+    assert c[key]==(want if stage==7 else 'nothing'),(file,key,want,c[key])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (PosixPath('/home/cfsd/dxu/Library/Julia/Octopus/result/evidence_store/turn_values_stage6_2026_12_22/baseline/cpu/api/GaussianPICPoissonSolver_Float32_artifact_rank0.toml'), 'kbb1', -9.007894430368424e-10, 'nothing')

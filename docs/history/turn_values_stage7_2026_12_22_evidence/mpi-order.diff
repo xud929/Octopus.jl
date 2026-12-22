@@ -1,0 +1,63 @@
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -748,8 +748,8 @@
+ it did until then. The message names `site`, the solver, both beams' types and
+ the remedy (both beams built in one type). Called first by
+ `_resolve_solver_type`, so every route that pairs a solver with beams refuses:
+-the task before its guard and storage admission
+-(`_refuse_strong_strong_solver_types`, with a common verdict under MPI), its preflight,
++the task before policy activation, its guard and storage admission
++(`_refuse_strong_strong_solver_types`), its preflight,
+ `configuration_report(task, beam1, beam2)`, and every public `collide!` method
+ (their fast test `_solver_in_beams_type` is `false` on a mixed pair).
+ """
+@@ -811,8 +811,8 @@
+     _refuse_strong_strong_solver_types(task, beam1, beam2) -> nothing
+
+ The rule's refusal for a task, before anything moves: run by
+-`_admit_strong_strong_window!` beside the pair refusals, before the per-task
+-guard and storage admission. MPI shares the admission verdict. Walks the
++`_execute_strong_strong!` before activation, the per-task guard and storage
++admission. Beam and solver types must match across MPI ranks. Walks the
+ collision markers of both lines as the compile pairs them
+ (`_strong_strong_collisions`) and judges each pair's solvers as the preflight
+ will (`_resolved_collision_solver`: each resolved into the beams' type, then
+@@ -4138,7 +4138,13 @@
+ # then the per-task guard and the storage admission, then the window.
+ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
+                                  turns::Integer=1, start_turn=nothing)
+-    if task.policy isa MultiProcessExecutionPolicy
++    distributed = task.policy isa MultiProcessExecutionPolicy
++    distributed || _refuse_strong_strong_pair(beam1,beam2,sources)
++    # The shared numeric configuration is checked before any activation
++    # receipt. Storage identity is local to each process.
++    _refuse_strong_strong_solver_types(task,beam1,beam2)
++    _refuse_shared_placed_observers(task)
++    if distributed
+         # A conflicting storage owner may be local to one process.
+         # Activate the communicator before any rank can refuse admission.
+         policy = _resolve_strong_strong_policy(task,beam1,beam2)
+@@ -4155,9 +4161,7 @@
+     divided = active !== nothing && _mp_nranks() > 1
+     try
+         window = try
+-            _refuse_strong_strong_pair(beam1,beam2,sources)
+-            _refuse_strong_strong_solver_types(task,beam1,beam2)
+-            _refuse_shared_placed_observers(task)
++            active === nothing || _refuse_strong_strong_pair(beam1,beam2,sources)
+             _begin_tracking_task_mutation!(task,
+                 "a StrongStrongTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
+             guarded = true
+--- a/test/mpi_seam_check.jl
++++ b/test/mpi_seam_check.jl
+@@ -1331,8 +1331,8 @@
+ # The owner's answer 2 of 2026-12-08: a strong-strong collision runs in one numeric
+ # type, so a Float32 beam colliding a Float64 one is refused by name before
+ # anything moves (`_refuse_mixed_beam_pair`, through `_refuse_strong_strong_solver_types`
+-# ahead of the guard and storage admission). MPI shares the refusal before
+-# resolving either shard. Each rank prints its own line (the parent
++# ahead of policy activation, the guard and storage admission). The numeric
++# types are the same on every rank. Each rank prints its own line (the parent
+ # counts one per rank) for the untyped PIC and soft-Gaussian solvers and a PIC
+ # solver typed in beam 2's type (plan step 8's review, lead R2-8: the mixed-pair
+ # refusal reached with a typed solver too). What this block does NOT run (reviewer

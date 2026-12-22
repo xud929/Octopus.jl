@@ -1,0 +1,22 @@
+Precompiling packages...
+  45067.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 47 seconds. 156 already precompiled.
+Precompiling packages...
+   7518.1 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  13707.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 14 seconds
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:504
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.9s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m17.1s
+=== extracted run finished; failed blocks: 0 ===

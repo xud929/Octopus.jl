@@ -1,0 +1,41 @@
+    MPI seam launch at 3 ranks ended after 13.8 s (15.2 s into the seam)
+    MPI seam launch at 4 ranks ended after 273.4 s (274.4 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 274.0 s (275.0 s into the seam)
+    MPI seam launch at 1 rank ended after 525.4 s (525.5 s into the seam)
+    MPI seam launch at 2 ranks ended after 590.7 s (591.7 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 590.8 s (592.1 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 525.4 s
+    MPI seam launch at 2 ranks: exited 0, 590.7 s
+    MPI seam launch at 4 ranks: exited non-zero, 273.4 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited non-zero, 274.0 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 590.8 s
+    MPI seam launch at 3 ranks: exited non-zero, 13.8 s
+┌ Info: the MPI child failed at 4 ranks
+└   out = "px of slot 1 with py of slot 2, px of slot 1 with z of slot 2, px of slot 1 with pz of slot 2, y of slot 1 with x of slot 2, y of slot 1 with px of slot 2, y of slot 1 with y of slot 2, y of slot 1 with py of slot 2, y of slot 1 with z of slot 2, y of s" ⋯ 3491 bytes ⋯ "Base ./client.jl:550\nin expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden-tree/test/mpi_program_check.jl:298\nin expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden-tree/test/mpi_seam_check.jl:441\n\ncaused by: "
+┌ Info: the MPI child failed at 3 ranks under shard = :balanced
+│     "not run: mpi.jl unit 25 \"The " ⋯ 26 bytes ⋯ "vided under an MPI launcher\""
+│     "not run: mpi.jl unit 26 \"A S" ⋯ 90 bytes ⋯ "lled, under an MPI launcher\""
+└     "not run: mpi.jl unit 29 \"A d" ⋯ 145 bytes ⋯ "owner's rule of 2026-12-07)\""
+   Evaluated: isempty(["not run: mpi.jl unit 25 \"The developer harnesses run divided under an MPI launcher\"", "not run: mpi.jl unit 26 \"A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher\"", "not run: mpi.jl unit 27 \"A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)\"", "not run: mpi.jl unit 28 \"Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)\"", "not run: mpi.jl unit 29 \"A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)\""])
+=== PARALLEL GATE SUMMARY: 17 workers, at most 11 at a time, wall 25.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.7 min    26     0     0      406       0        0       1
+  lattice_machine.jl          ok         20.2 min    93     0     0     5103       0        0       1
+  elements_tracking.jl        ok         24.2 min   143     0     0    12297       0        0      32
+  strong_strong.jl            ok         17.9 min   137     0     0    34387       0        0      44
+  cuda.jl                     ok          0.8 min    26     0     0      383       0        0      19
+  turn_modulation.jl          ok         25.7 min    51     0     0     7332       0        0      16
+  contracts_metadata.jl       ok         17.6 min    22     0     0     1383       0        0       6
+  artifact_observers.jl       ok         15.4 min    47     0     0     4197       0        0       6
+  strong_beam_scales.jl       ok          2.5 min    19     0     0      455       0        0       0
+  ptc_elements.jl             ok          2.3 min    11     0     0      469       0        0       0
+  large_lattice_execution.jl  ok          2.5 min    16     0     0      111       0        0       0
+  beam_reference.jl           ok          2.6 min    19     0     0      569       0        0       0
+  task_selection.jl           ok          5.0 min    36     0     0      547       0        0       4
+  reference_preparation.jl    ok         13.7 min    56     0     0     1588       0        0      15
+  mpi.jl                      failed     16.7 min    16     0     1     1342      36        1       0
+      failed in: The multi-process seam runs under an MPI launcher
+  rounding_float64.jl         ok         24.8 min    13     0     0     3879       0        0       3
+  rounding_float32.jl         ok         21.1 min     7     0     0     3672       0        0       4
+  testset units expected: 744; exactly-once violations: 5
+  run directory KEPT for diagnosis: /tmp/octopus_parallel_gate_n8EWHh

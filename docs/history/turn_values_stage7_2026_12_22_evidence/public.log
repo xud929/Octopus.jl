@@ -1,0 +1,5 @@
+Precompiling packages...
+  44131.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 46 seconds. 156 already precompiled.
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+completed /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/public.jl

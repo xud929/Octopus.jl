@@ -143,7 +143,7 @@ _measure_copy_rules(::Type{<:StrongStrongTask}) = (
     pic_phase_times=:fresh, next_turn=:position, turn_streams=:preview, runtime_entries_cache1=:fresh,
     runtime_entries_cache2=:fresh, plan_cache1=:fresh, plan_cache2=:fresh, runtime_cache=:fresh,
     loss_records=:fresh, loss_owners=:fresh_owner, reported_sharing=:deepcopy, machine=:share,
-    description_boundaries=:deepcopy, machine_snapshot_cache=:fresh, source_lattices=:share,
+    description_boundaries=:deepcopy, machine_snapshot_cache=:fresh, source_lattices=:share, reference_programs=:share,
     execution_guard=:fresh, placed_observers=:deepcopy)
 
 # The fields of `T` the rules miss, the rule names that are no field of `T`, and the rules of

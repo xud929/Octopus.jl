@@ -99,10 +99,10 @@ position on every turn. The element entries in the compile receipt
 are the nominal scales. The turn record gives the inputs to replay.
 The `:strong_beam_scale` receipt keeps the window entrance energy in
 `weak.E0_current` and the construction value in `weak.E0`. Strong-strong
-collision scales still use the construction energy. A strong-strong line holding an
-accelerating cavity is single-pass (a window of more
-than one turn, or one not starting at turn 0, is refused by name before
-anything moves).
+collisions likewise use each kicked beam's local energy, including after
+an upstream gain on a single pass. An accelerating line without its own
+program still requires one pass starting at turn zero.
+
 `Beam(rep, backend; reference, npart)` adopts an existing `Phase6DRep` as a
 beam held whole, the replacement of the removed positional
 `Beam{B,P,R}(params, rep)`. The reference itself (R4) takes a
@@ -990,7 +990,48 @@ at its local speed. See the [derivation](theory/programmed_ring.md).
 Keep geometry fixed within a window. Use a new window for a change of
 length. The external step requires a finite, positive momentum ratio
 in the coordinate precision. The host checks it before tracking that turn.
-`StrongStrongTask` still refuses reference programs.
+For two live beams, pass `reference_programs=(ref1, ref2)` to
+`StrongStrongTask`. Use `nothing` in either slot for a beam without a
+program. The default is `(nothing, nothing)`. Each programmed beam needs a
+numeric entrance reference matching its turn, species and energy. A saved
+design reference must match the program of that lattice. Each line can use
+either profile. Here the proton beam changes units after the collision.
+The electron beam crosses a 50 MV station before the collision and loses
+50 MeV there on each turn.
+
+```julia
+using Octopus
+a = @knob collider.proton = TurnProgram([2.5e9, 2.6e9, 2.7e9])
+b = @knob collider.electron = TurnProgram([3.5e9, 3.45e9, 3.4e9])
+refs = (ReferenceParticle(:proton; E0=a), ReferenceParticle(:electron; E0=b))
+policy = CPUThreadsExecutionPolicy(threads=4)
+beams = ntuple(i -> Beam(128, policy, Float64; reference=refs[i],
+    npart=i*1e9, emit=(1e-8, 2e-8, 1e-6), rng_id=900+i), 2)
+station = ThinAcceleratingCavitySpec(4e8; voltage=5e7)
+ip = StrongStrongCollision(:ip)
+task = StrongStrongTask((ip,), (station, ip); policy, reference_programs=refs)
+audit = with_execution_audit(() -> execute!(task, beams...; turns=2))
+hits = [r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision]
+@assert [(h.E0_1, h.E0_2) for h in hits] == [(2.5e9, 3.45e9), (2.6e9, 3.4e9)]
+@assert beams[1].reference.E0 == 2.7e9 && beams[2].reference.E0 == 3.4e9
+```
+
+Read the `:strong_strong_collision` receipts for the physical scales
+`kbb1` and `kbb2`. With a program, each hit also carries the marker
+`label` and the local energies `E0_1` and `E0_2` in eV. An explicit
+scale stays fixed, including zero. The solver configuration retains
+the user's overrides. The configuration report leaves an energy-dependent
+scale unresolved until the turn runs. A derived scale uses the other
+bunch's population. A lost particle still takes its share of charge
+with it. Both beams can reuse a solver and share a turn source.
+
+With `record_turn_values=true`, read the entrance inputs at
+`beam1/reference_program@0.E0` and `beam2/reference_program@0.E0`
+for the energy keys in this example. Other keys retain their own names.
+The [reference rows](design/run_artifact.md) keep both window endpoints.
+The two beams and their generators advance together after successful
+output. For MPI use identical definitions on each rank. See the
+[paired admission checks](design/multi_process_policy.md#paired-reference-programs).
 
 For a divided `TrackingTask`, load Octopus and MPI as packages. Under
 a two-rank launcher, use the same policy for the beam and the task.

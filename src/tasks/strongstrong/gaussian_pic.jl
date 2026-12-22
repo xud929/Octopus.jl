@@ -289,6 +289,9 @@ end
 # reaches the same _cuda_pic_threads consumers as pic_cuda.jl, so the launch
 # configuration must resolve through it.
 _pic_launch_solver(solver::GaussianPICPoissonSolver) = solver.pic
+_kick_solver(solver::GaussianPICPoissonSolver) = solver.pic
+_with_collision_kicks(s::GaussianPICPoissonSolver,kicks) =
+    typeof(s)(_with_collision_kicks(s.pic,kicks),s.margin_sigma,s.neutralize,s.coupling_tol,s.type_source)
 
 # Luminosity scheduling and kbb/luminosity scales all reuse the PIC logic.
 _pic_compute_luminosity(solver::GaussianPICPoissonSolver, ctx) =

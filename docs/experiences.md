@@ -5035,3 +5035,35 @@ while the other rank advanced one turn. Sharing the prepare outcome
 had covered only the start of the window. Agree before any gather that
 a local check could skip, then share the final write outcome before
 committing the task position, generator state and beam reference.
+
+## A report can replace the state it describes
+
+During the [stage 7 review](history/audit_turn_values_stage7_2026_12_22.md)
+a final-turn hook changed a program and requested a configuration
+report. The report populated the compile cache with the new plan.
+The tracked coordinates and turn receipt ended at 2.7 GeV, but the
+executor read the replacement cache and committed 3.7 GeV. A report
+inside a window now compiles privately. Retune a static knob in a
+second check. A programmed line reads the change on the next turn,
+while its fixed companion waits for the next window.
+
+## A collision replay needs the same station arithmetic
+
+The [two-rank control](history/turn_values_stage7_2026_12_22.md)
+first compared a ring station with a transfer-line cavity. Zero arc
+eliminated velocity slip, but the Float32 particles still disagreed.
+The two maps form their ratios from different intermediate references.
+Run each station separately using the same reference convention.
+Then rebuild the collision on numeric beams, with explicit scales
+calculated from the prescribed local energies. This tests the placement
+and the actual kick independently of the receipt.
+
+## Empty shards can share an allocation identifier
+
+In the [same review](history/audit_turn_values_stage7_2026_12_22.md)
+one and two ranks passed. Four aligned ranks and three balanced ranks
+refused two independent beams. A rank holding zero slots of both beams
+got the same data identifier for all twelve empty host arrays. Check
+the empty root by identity. Keep the allocation check on a nonempty
+root, including for views. Test a rank that owns neither beam as well
+as one that owns just one of them.

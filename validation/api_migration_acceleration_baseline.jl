@@ -5,6 +5,10 @@ CPU-only; both precisions. Run in package mode:
 Records initial/final coordinates, actual kick receipts, the accelerating map's
 exit reference, and the counterfactual scale through the real consumer with
 the existing typed-input conversion. The counterfactual is never tracked.
+Stage 7 of turn values uses the chain exit at a downstream collision.
+Compare the observed scale with a new numeric beam there and retain the
+old construction-energy comparison separately. The weak-strong witness
+and the unprogrammed single-pass restriction remain independent.
 Also inventories the strong-strong task's current repeated-pass admission;
 acceptance here is an observed defect candidate, not a physical endorsement.
 API migration stage 4 (plan 2.6): the strong-strong counterfactual is a real `Beam` built on the
@@ -72,19 +76,20 @@ for T in (Float32,Float64)
     initial_ss=[coords(b1),coords(b2)]
     solver=GaussianPoissonSolver{T}(;slicing=LongitudinalSlicing(nslices=1))
     ip=StrongStrongCollision(:after_gain;poisson_solver=solver)
+    frozen_ss=Octopus._strong_strong_kbb1(solver,b1,b2)
     ss=StrongStrongTask((acc,ip),(ip,);policy=CPU)
     ss_receipts=execute_audited(ss,(b1,b2))
     collision=only(r for r in ss_receipts if r.consumer===:strong_strong_collision).values
     # A Beam on the exit-energy reference (header, stage 4): b1's charge, rest
     # energy and population, the classical radius derived from the same rest
     # energy, its distribution b1's own; it is never tracked and no map changes.
-    exit_reference=ReferenceParticle(;charge=REF1.charge,mc2=REF1.mc2,E0=exit_energy)
+    exit_reference=ReferenceParticle(;charge=REF1.charge,mc2=REF1.mc2,E0=exit_energy_chain)
     hypothetical=Beam(17,CPU,T;reference=exit_reference,npart=Float64(typed_params(b1).npart),
                       emit=(1e-3,5e-4,1e-2).^2,rng_id=88101)
     live_ss=Octopus._strong_strong_kbb1(solver,hypothetical,b2)
-    @assert collision.kbb1!=live_ss
+    @assert collision.kbb1 === live_ss && frozen_ss != live_ss && collision.E0_1 == exit_energy_chain
     ss_record=Dict("initial"=>initial_ss,"final"=>[coords(b1),coords(b2)],"used_kbb1"=>collision.kbb1,
-        "used_kbb2"=>collision.kbb2,"counterfactual_live_kbb1"=>live_ss,"ratio_frozen_to_live"=>collision.kbb1/live_ss,
+        "used_kbb2"=>collision.kbb2,"counterfactual_frozen_kbb1"=>frozen_ss,"ratio_frozen_to_live"=>frozen_ss/live_ss,
         "recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,"map_exit_E0"=>exit_energy,
         "map_exit_E0_chain"=>exit_energy_chain,"next_turn"=>ss.next_turn[],"collision_receipt"=>repr(collision))
     b1,b2=make_beams(T)

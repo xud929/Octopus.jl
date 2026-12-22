@@ -17,7 +17,8 @@
 > Stage 5 implements the [local reference profile](../theory/programmed_ring.md)
 > in D7. The boundary step in section 4.3 applies only without an accelerating
 > station. [Stage 6](multi_process_policy.md#reference-programs-in-a-tracking-task)
-> extends both profiles to divided tracking tasks. Stages 7 and 8 remain planned.
+> extends both profiles to divided tracking tasks. [Stage 7](multi_process_policy.md#paired-reference-programs)
+> gives each live beam its own program. Stage 8 remains planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),
@@ -833,10 +834,10 @@ that is not deterministic would break this silently, so under several ranks
 the plan compares a digest per fill and local validation on each turn.
 The first differing turn stops all ranks. Rank zero writes. A divided
 tracking task also checks the reference at the next entrance and any
-local accelerating stations on that turn (decision 12, T5). Stage 7
-will give each beam in a strong-strong task its own program. The
-plan will hold handles to the solver's kick scales (`kbb1`, `kbb2`)
-and update them per turn with the same formula used at compile time.
+local accelerating stations on that turn (decision 12, T5). Each beam in a
+strong-strong task has its own optional program. Each marker has a
+pair of scales (`kbb1`, `kbb2`) refreshed from the two local references
+before tracking, with the formula used by a numeric collision.
 
 ## 4. Architecture
 

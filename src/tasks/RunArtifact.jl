@@ -2890,7 +2890,8 @@ function _ra_tv_metadata(h, path)
             p.name isa String && !isempty(p.name) && p.kind isa Symbol &&
             p.field isa String && !isempty(p.field) || _ra_tv_invalid(entry, "invalid placement descriptor")
         if p.kind === :reference_program
-            p.beam == 1 && p.index == 0 && p.name == "reference_program" ||
+            p.index == 0 && p.name == "reference_program" &&
+                !any(q -> q.kind === :reference_program && q.beam == p.beam, placements) ||
                 _ra_tv_invalid(entry, "invalid reference program")
         else
             p.index > 0 || _ra_tv_invalid(entry, "invalid line index")

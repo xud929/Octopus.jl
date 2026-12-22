@@ -1,0 +1,358 @@
+ERROR: LoadError: Some tests did not pass: 23 passed, 16 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/inject.jl:22
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+Station scale control: Test Failed at none:10557
+  Expression: (h.turn, h.E0_1, h.E0_2, h.kbb1, h.kbb2) === (turn, e1, e2, k1, k2)
+   Evaluated: (0, 2.5e9, 3.5e9, -1.1519716375060337e-9, -1.234255325899322e-9) === (0, 2.5e9, 3.48e9, -1.1519716375060337e-9, -1.2413487473125364e-9)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#_paired_replay##31#_paired_replay##32"{Type{Float64}, Type{GaussianPoissonSolver}, @NamedTuple{slicing::LongitudinalSlicing}, Vector{@NamedTuple{solver::Symbol, turn::Int64, kbb1::Float64, kbb2::Float64, numeric_type::DataType, type_source::Symbol, field_workspace_type::Nothing, label::Symbol, E0_1::Float64, E0_2::Float64}}, var"#expected#_paired_replay##4"{Type{Float64}, @NamedTuple{}, var"#entrance#_paired_replay##3", Tuple{Float64, Float64}, ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Int64})(j::Int64)
+    @ Main ./none:10557
+  [3] ntuple
+    @ ./ntuple.jl:19 [inlined]
+  [4] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+    @ Main ./none:10554
+  [5] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+  [6] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [7] macro expansion
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+Station scale control: Test Failed at none:10557
+  Expression: (h.turn, h.E0_1, h.E0_2, h.kbb1, h.kbb2) === (turn, e1, e2, k1, k2)
+   Evaluated: (0, 2.5e9, 3.5e9, -1.1519716375060337e-9, -1.234255325899322e-9) === (0, 2.54e9, 3.45e9, -1.1338303518760174e-9, -1.252143084245689e-9)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#_paired_replay##31#_paired_replay##32"{Type{Float64}, Type{GaussianPoissonSolver}, @NamedTuple{slicing::LongitudinalSlicing}, Vector{@NamedTuple{solver::Symbol, turn::Int64, kbb1::Float64, kbb2::Float64, numeric_type::DataType, type_source::Symbol, field_workspace_type::Nothing, label::Symbol, E0_1::Float64, E0_2::Float64}}, var"#expected#_paired_replay##4"{Type{Float64}, @NamedTuple{}, var"#entrance#_paired_replay##3", Tuple{Float64, Float64}, ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Int64})(j::Int64)
+    @ Main ./none:10557
+  [3] ntuple
+    @ ./ntuple.jl:19 [inlined]
+  [4] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+    @ Main ./none:10554
+  [5] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+  [6] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [7] macro expansion
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+Station scale control: Test Failed at none:10557
+  Expression: (h.turn, h.E0_1, h.E0_2, h.kbb1, h.kbb2) === (turn, e1, e2, k1, k2)
+   Evaluated: (1, 2.6e9, 3.45e9, -1.107665036063494e-9, -1.252143084245689e-9) === (1, 2.6e9, 3.43e9, -1.107665036063494e-9, -1.259444210101349e-9)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#_paired_replay##31#_paired_replay##32"{Type{Float64}, Type{GaussianPoissonSolver}, @NamedTuple{slicing::LongitudinalSlicing}, Vector{@NamedTuple{solver::Symbol, turn::Int64, kbb1::Float64, kbb2::Float64, numeric_type::DataType, type_source::Symbol, field_workspace_type::Nothing, label::Symbol, E0_1::Float64, E0_2::Float64}}, var"#expected#_paired_replay##4"{Type{Float64}, @NamedTuple{}, var"#entrance#_paired_replay##3", Tuple{Float64, Float64}, ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Int64})(j::Int64)
+    @ Main ./none:10557
+  [3] ntuple
+    @ ./ntuple.jl:19 [inlined]
+  [4] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+    @ Main ./none:10554
+  [5] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+  [6] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [7] macro expansion
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+Station scale control: Test Failed at none:10557
+  Expression: (h.turn, h.E0_1, h.E0_2, h.kbb1, h.kbb2) === (turn, e1, e2, k1, k2)
+   Evaluated: (1, 2.6e9, 3.45e9, -1.107665036063494e-9, -1.252143084245689e-9) === (1, 2.64e9, 3.4e9, -1.0908822324867744e-9, -1.270556953131655e-9)
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] (::var"#_paired_replay##31#_paired_replay##32"{Type{Float64}, Type{GaussianPoissonSolver}, @NamedTuple{slicing::LongitudinalSlicing}, Vector{@NamedTuple{solver::Symbol, turn::Int64, kbb1::Float64, kbb2::Float64, numeric_type::DataType, type_source::Symbol, field_workspace_type::Nothing, label::Symbol, E0_1::Float64, E0_2::Float64}}, var"#expected#_paired_replay##4"{Type{Float64}, @NamedTuple{}, var"#entrance#_paired_replay##3", Tuple{Float64, Float64}, ReferenceParticle{AbstractKnobExpression}, ReferenceParticle{AbstractKnobExpression}}, Int64})(j::Int64)
+    @ Main ./none:10557
+  [3] ntuple
+    @ ./ntuple.jl:19 [inlined]
+  [4] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+    @ Main ./none:10554
+  [5] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+  [6] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [7] macro expansion
+    @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+  [8] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [10] _start()
+    @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [8.02211431594961e-5, -4.7636206628305546e-5, 9.789019141450167e-5, -0.00014291658316272052, -1.140477420937812e-5, -0.00014476041632327443, -0.0002443053294867517, -2.598937729737853e-5, -9.888495879150865e-5, -4.803498012355861e-5  …  0.00017475140172556452, -0.0001141675042659543, 3.7466116072230424e-5, -0.00010975100407146, 9.459326146167052e-5, -0.00010019921547748837, 0.0001271302562819499, -1.9771351500464217e-5, -9.347381099028617e-5, 4.9907863608230225e-5] == [8.022112621097013e-5, -4.7636099243912956e-5, 9.789021837761254e-5, -0.00014291667109874782, -1.14048105752454e-5, -0.00014476035134685782, -0.0002443052360588921, -2.5989366426068556e-5, -9.888496068614995e-5, -4.8035214267734106e-5  …  0.00017475148466881832, -0.0001141674818336389, 3.746605346555252e-5, -0.0001097511291808132, 9.459325208922362e-5, -0.00010019920741840081, 0.00012713011231502968, -1.977136983468731e-5, -9.34738373892445e-5, 4.990785649935798e-5]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-3.445072072797553e-5, 0.00010373210430087599, 2.5860337306880326e-6, 5.781241254233536e-5, -1.1997955353099655e-5, 6.625605601328979e-5, -3.075416423763972e-5, -0.00020385788197565757, -2.013260317174346e-5, -1.2994880122072142e-7  …  -0.00015198034598741511, 1.81895441636028e-5, 5.975019016817461e-5, 0.00010333370898509082, 3.551717737522596e-5, 4.516874436494482e-5, -0.00011236454808551934, 2.5493136457519744e-5, 0.00019386882229128292, -6.995716049076282e-5] == [-3.4278581523900546e-5, 0.00010362519344760049, 2.769073530862776e-6, 5.7623102616523996e-5, -1.2044710225114838e-5, 6.614984145660198e-5, -3.096391748938858e-5, -0.0002039428176010479, -2.0303287879962634e-5, -2.762894642176001e-7  …  -0.0001518102313969679, 1.809432556680479e-5, 5.984938380056137e-5, 0.0001031280756225193, 3.570532049562066e-5, 4.496274288001863e-5, -0.00011214757825512923, 2.5433259719501902e-5, 0.00019366574994998225, -6.992221888697541e-5]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [0.00011518548889142786, 0.00015247601292496066, -0.00012844309135383983, -0.00015347274407175867, 3.7791862511627615e-5, -0.000286825158015128, 8.804268292992649e-5, 7.216756234858893e-5, 0.0001541427097345451, -1.2524007608331595e-5  …  -0.00019771376987869817, -0.0002837063473954465, 5.794349571189255e-5, -0.00010247312643971547, -0.00011414630066109352, -8.760251047983191e-5, 0.00011781010568410976, 0.00011992145349063466, 8.97676576488054e-5, 0.0003425225178457553] == [0.00011518545828882199, 0.00015247575449098128, -0.0001284431185834714, -0.00015347280860637675, 3.7791880185591016e-5, -0.0002868250428585002, 8.804264702060576e-5, 7.216750497927216e-5, 0.00015414268315670928, -1.252405369237513e-5  …  -0.00019771384576005357, -0.0002837062902382488, 5.794342151972363e-5, -0.0001024732019488262, -0.00011414629507989575, -8.760249862114354e-5, 0.00011780999759099145, 0.00011992145127297337, 8.976764975877219e-5, 0.0003425224815809524]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-0.00020334286822270238, 1.7600557313417296e-5, -3.4982167246311145e-5, 3.978832060391221e-5, 2.456680056755253e-5, -6.169841411434014e-5, 0.00027432718648803345, -0.00015500631608686996, 0.00016486225363198924, 5.037427435729365e-5  …  3.6307964977704856e-5, -5.376684541531925e-5, 3.583100887208561e-5, 0.0003112081932330013, 8.13402954312268e-5, -9.242405191394067e-5, 3.772160037552711e-5, 0.00012100776319197267, -0.00028861403054454007, -1.6816314560347333e-5] == [-0.0002031737512592961, 1.781378494966873e-5, -3.515469120995563e-5, 3.963301001357432e-5, 2.4637822310457938e-5, -6.187278467771411e-5, 0.00027439151076028196, -0.00015487678985537704, 0.00016504730142918557, 5.0349344748203294e-5  …  3.615445681428579e-5, -5.3957533029729125e-5, 3.593617216191473e-5, 0.0003110714640764018, 8.117849270522476e-5, -9.254947128660894e-5, 3.786516917549336e-5, 0.00012120241047434358, -0.00028848269659175537, -1.6618587645053938e-5]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [0.0003539077576724497, 0.002334375234378767, -0.00018849860741951052, -0.0008019359536415558, -0.0006889362805537868, 0.001233922790043603, 0.0008655336142122539, 0.0007820910597367825, 0.0002369013226491457, -0.0026809438896056572  …  -0.0009095949367385493, 0.0005552028875410326, 0.00126460956503697, -0.0009943894361172426, 0.00019675000290831604, 0.0002758441341552559, 0.0014233765972643934, 2.8858078729516796e-5, 1.678447805680435e-5, 0.00041942028205467263] == [0.0003539077576725708, 0.002334375234378837, -0.00018849860741948924, -0.0008019359536416619, -0.000688936280553737, 0.0012339227900435392, 0.0008655336142120418, 0.0007820910597367633, 0.00023690132264906155, -0.002680943889605551  …  -0.0009095949367388035, 0.0005552028875409758, 0.0012646095650367792, -0.000994389436117811, 0.00019675000290831764, 0.0002758441341552366, 0.0014233765972646037, 2.8858078729509346e-5, 1.6784478056816197e-5, 0.0004194202820546867]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-0.0011962623835404622, 0.001234619162496709, 0.00010324101789064179, 0.001430599129833841, 0.0011374295656807144, -0.0008425831863221612, 7.828461788527213e-5, -0.0005479325894103178, -0.0010439659483545644, -0.00014461156089827263  …  -0.00018343461226409425, -0.0005315076810752988, -0.0002922574127568382, -0.001422212609420707, -0.0020996397077169653, 0.00012708053678620672, 0.00045169300845418394, 0.001797723159621073, -0.0004968326602343237, 0.0006859339032418032] == [-0.0011962624027518141, 0.0012346191601303948, 0.00010324102329280872, 0.0014305991218873041, 0.0011374295697851777, -0.0008425831840443148, 7.828463056963142e-5, -0.0005479325882353024, -0.001043965929935336, -0.00014461155881995044  …  -0.00018343462812798325, -0.0005315076761165006, -0.0002922574047165617, -0.001422212641029901, -0.0020996397088579146, 0.00012708053994887598, 0.0004516929995498482, 0.0017977231732560293, -0.0004968326992339578, 0.0006859339008706516]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-6.2559935961772e-5, -0.00018304425964078843, 1.9908822599571094e-5, 2.6892658930204355e-5, -1.5510688814761867e-5, -7.471735022508733e-5, 0.0001746325951402551, 6.332972103318271e-5, 4.114230178751537e-5, 2.3077412275863913e-5  …  4.462926433223911e-6, 0.0001572468231254402, 0.00011583487594091143, 4.94017429560505e-5, -0.00014992986079022383, -0.00011679334616465275, -4.700394376729876e-5, -0.00011755777992831606, -0.00011135992577906593, -0.00016028754986722264] == [-6.255987691114372e-5, -0.00018304417260630858, 1.9908824758013024e-5, 2.689267481553575e-5, -1.551066890271377e-5, -7.471731713980205e-5, 0.0001746325502493245, 6.332980238279998e-5, 4.1142435826742825e-5, 2.3077506740144976e-5  …  4.462952842230812e-6, 0.00015724682830174535, 0.00011583486344254742, 4.940172436158613e-5, -0.00014992986106584607, -0.00011679330387128834, -4.700396338744335e-5, -0.00011755762637954276, -0.00011136000415097763, -0.00016028773256193386]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-5.0064512280715156e-5, 6.327468058673923e-5, 0.00010941507065309727, 0.00012320852025697954, -5.4722731214884387e-5, 4.7836658604753797e-5, 7.977669982612303e-5, -5.5871520850901106e-5, 3.317153860287197e-5, -9.00668332756036e-5  …  0.00010004437643886065, 0.00011352470739612824, -0.0001559740136205063, -8.884430712684944e-5, 0.00012517403392582038, 0.00017643540417574985, 0.00014766792453877345, 2.017463483309338e-5, 0.00016208551618576039, 0.0001435744095293866] == [-4.987294867202148e-5, 6.365831416660471e-5, 0.00010939627965781085, 0.00012311871728388376, -5.466994054029018e-5, 4.807109940414868e-5, 7.958188659529636e-5, -5.6097509200417754e-5, 3.30527222749368e-5, -9.016087478398518e-5  …  0.00010001610138084453, 0.00011325118481159523, -0.00015635695856621302, -8.89974766034864e-5, 0.00012535631037438794, 0.00017682220930178463, 0.00014786043484479067, 2.0459842823406744e-5, 0.00016229370646166498, 0.00014397109233472088]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [0.0001044685965003957, 3.373600020788273e-5, 0.00034320017435471566, 9.652486665433217e-5, 9.7659910191289e-5, -0.00014972632370146554, 0.00025876552661259635, -0.00013997109328601446, -0.00019801926239043912, 5.0459241686248684e-5  …  2.369213313400889e-6, 0.00015987549434525873, -5.2407619914031086e-5, 0.0001058485554542667, -0.0002729472167911071, -5.314672646519615e-5, 1.1728314230139894e-5, 0.00011566546542043293, -0.0002231895460771305, 1.6636514960135655e-5] == [0.00010446859663330536, 3.373603071308339e-5, 0.0003432002034842034, 9.652496997260048e-5, 9.765992913748271e-5, -0.00014972623665033283, 0.00025876549664427756, -0.00013997114427413273, -0.0001980196507150082, 5.045951925385552e-5  …  2.3693550810324174e-6, 0.00015987553734494667, -5.240755271596054e-5, 0.00010584858276942752, -0.00027294720201812966, -5.3146655688835444e-5, 1.1728421866714378e-5, 0.00011566540178581025, -0.00022318965014311488, 1.6636600797101808e-5]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-0.0001984745920042868, 5.4904380548592436e-5, 5.0383825538964895e-5, 0.00015191593096036224, 0.00012680107346201252, 0.0001446668542995185, 3.580828776393509e-5, 9.418032965311025e-5, 5.360457263815076e-7, 2.2306812153551977e-5  …  -5.030280165353504e-5, 0.00021736425778864856, -9.112036614294373e-5, -6.07884478198223e-5, 0.00020799028567481382, -9.723276946214682e-5, 8.217424550983729e-5, 7.882866308885358e-6, -0.00018971754310685498, -0.0001068430947324011] == [-0.00019874740059596576, 5.482442837532964e-5, 5.008935013762247e-5, 0.00015163751971220948, 0.00012651558213347226, 0.00014500242538987185, 3.556939440871885e-5, 9.450617344013772e-5, 9.357705299689351e-7, 2.2097325513079994e-5  …  -5.039617701870506e-5, 0.00021713912846761842, -9.103391999178004e-5, -6.10653118745572e-5, 0.00020827228131424944, -9.715135356449377e-5, 8.205871381588308e-5, 7.646768375818437e-6, -0.000189382380803891, -0.00010690838271235143]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [-0.0005141572814811902, -0.0005047392417427871, 0.00030652493595543823, 0.00018978720346552564, -0.0004268010724928346, -0.0005995301757724484, -0.0002528537601928683, 0.0002950637025967758, 0.0018069000360958637, 0.0017062588202506758  …  0.0008152381189080008, 0.00018299870595821823, -0.0003354992439663222, -0.00029138114820798723, -0.000219733929734254, -0.0004604547495380022, 0.00010747354609579919, -0.0009852137056714013, 0.0004870021970425297, 0.000839002323454085] == [-0.0005141572814811904, -0.0005047392417427871, 0.0003065249359554383, 0.00018978720346552567, -0.0004268010724928346, -0.0005995301757724487, -0.0002528537601928682, 0.00029506370259677577, 0.001806900036095864, 0.0017062588202506762  …  0.0008152381189080009, 0.00018299870595821823, -0.0003354992439663222, -0.0002913811482079872, -0.00021973392973425392, -0.0004604547495380021, 0.00010747354609579919, -0.0009852137056714013, 0.0004870021970425295, 0.0008390023234540852]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Station scale control: Test Failed at none:10586
+  Expression: x == y
+   Evaluated: [0.00043659547578974773, 0.0010459703485730105, 0.001680169233555423, -0.0009439360196328979, 6.96438409314273e-5, 0.0006251921241902512, 0.0006791245440995535, -0.0010394152050393465, -0.00048309595166183273, -0.0010710482891043796  …  0.00022661818832743385, -0.00020465066914785414, -0.001211976962058322, 0.0004133106348412932, -0.0004855631214611911, 0.0001382924898438761, -0.0005009602498221215, -0.00024257272763082734, 0.0017131548942615046, 8.313883871218055e-5] == [0.0004365954946610757, 0.0010459703597828882, 0.0016801692240834237, -0.0009439360497125527, 6.964381737448323e-5, 0.0006251921536134043, 0.0006791245320015344, -0.0010394151838004722, -0.00048309595523494204, -0.0010710482914177628  …  0.00022661818526195282, -0.00020465070868535797, -0.0012119769348088742, 0.000413310646832554, -0.00048556308150443623, 0.0001382925211617609, -0.0005009602438453832, -0.00024257272704862905, 0.001713154879060359, 8.313887169516847e-5]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] _paired_replay(T::Type{Float64}, policy::CPUThreadsExecutionPolicy, family::Type, opts::@NamedTuple{slicing::LongitudinalSlicing}, overrides::@NamedTuple{})
+   @ Main ./none:10586
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:23
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv7/inject.jl:24 [inlined]
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+Test Summary:         | Pass  Fail  Total     Time
+Station scale control |   23    16     39  1m09.2s
+RNG of the outermost testset: Random.Xoshiro(0x688ab8b6f630f0b4, 0x38658be15e603c29, 0x4d371a2af0f56af8, 0x5a314ca61c0c6132, 0x0b27f7bc8a736465)

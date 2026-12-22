@@ -1,8 +1,8 @@
 # A programmed ring with local energy changes
 
 This is model 7b of the [turn-value design](../design/turn_values.md).
-It applies to a TrackingTask with a reference program and at least one
-ThinAcceleratingCavitySpec. The program gives the reference at the line
+It applies to each line of a TrackingTask or StrongStrongTask with an
+entrance program and at least one ThinAcceleratingCavitySpec. The program gives the reference at the line
 entrance on each turn, including the entrance after the last turn.
 A thin RF or finite PTC cavity gives particles kicks at fixed reference.
 A thin **accelerating** cavity also changes the reference. This distinction
@@ -109,6 +109,27 @@ ratio. Applying it again would double the damping. An in-line observer
 sees coordinates in its local units. The last station supplies the exit
 units for the task observers. The beam's public reference and task cursor
 advance on successful window completion.
+
+## Two live beams
+
+At each marker let $E_a$ be beam $a$'s local total energy, after all its
+upstream stations on this turn. The [physical coupling](gaussian_subtracted_pic_solver.md)
+for the kick *on* $a$ due to $b$ is
+$k_{ab}=q_a q_b r_{0a} N_b m_a/E_a$, where $m_a$ is the rest energy.
+The charges are signed. Exchanging the beams exchanges the mass, radius,
+population and energy roles. The coupling has units of length.
+At fixed species and population, $k_{ab} E_a$ is constant up to rounding.
+An explicit solver override replaces the entire corresponding coupling.
+Each solver applies its own slice or deposit weight afterwards, with the
+original global number of macroparticles in the denominator. Neither
+a change of momentum units nor a local loss changes that denominator.
+
+The marker itself applies no reference change. The external step on a
+line without stations follows its last segment. The station ratios on
+the other line may already have closed its turn. The two beams can
+therefore reach the marker at different fractions of their respective
+energy changes. The orbital clocks and station phases are prescribed
+independently. Synchronism of two physical rings is an input assumption.
 
 ## External control
 

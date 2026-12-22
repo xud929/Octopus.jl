@@ -1,0 +1,9 @@
+T = Float64
+measure(x) = (270464, [1689.678, 1593.639, 1563.35, 1620.645, 1651.024, 1526.606, 1597.799, 1669.306, 1613.194])
+bypart(x.t, x.pair..., a, b, solvers, kicks, x.solver, refs, a.turn_plan) = Dict("local" => 6400, "prepare" => 27200, "both" => 276800, "slot" => 0, "scale" => 0, "plan" => 0)
+T = Float64
+measure(x) = (332864, [2128.791, 2325.039, 2303.917, 60185.307, 1752.816, 1663.71, 1624.787, 1658.968, 1722.979])
+bypart(x.t, x.pair..., a, b, solvers, kicks, x.solver, refs, a.turn_plan) = Dict("local" => 6400, "prepare" => 89600, "both" => 339200, "slot" => 0, "scale" => 0, "plan" => 0)
+T = Float32
+measure(x) = (302464, [1209.09, 1153.195, 1388.308, 1471.179, 1208.712, 1480.067, 2017.416, 2372.535, 2226.784])
+bypart(x.t, x.pair..., a, b, solvers, kicks, x.solver, refs, a.turn_plan) = Dict("local" => 6400, "prepare" => 81600, "both" => 308800, "slot" => 0, "scale" => 0, "plan" => 0)

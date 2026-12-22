@@ -407,7 +407,7 @@ Diagnostics that reduce the beam to scalars -- moment observers, beam position
 monitors, loss counts -- reduce across the ranks, and rank 0 writes the one
 output file. Per-particle output -- aperture loss rows, coordinate snapshots -- carries the
 global particle id and is gathered onto rank 0, which writes the one file.
-A divided `TrackingTask` can use a [reference program](public_api.md#turn-values-and-reference-programs).
+Both task types can use [reference programs](public_api.md#turn-values-and-reference-programs) on divided beams.
 Both the external boundary and the per-cavity profile use the ordinary
 shards. Each rank prepares its own inputs. The [agreement protocol](design/multi_process_policy.md#reference-programs-in-a-tracking-task)
 checks station settings and the next entrance before the turn moves.
@@ -675,6 +675,14 @@ the TrackingTask's switch; 2026-12-06) reconciles both beams once per
 `execute!`, aperture or not, and reports per beam (silent when nothing was
 lost, the `unattributed` warning either way); `false` skips that end-of-run
 reduction.
+
+For programmed beams the compile walk records the number of preceding
+accelerating stations at each collision. The two host plans prepare
+their local references before either line starts. Each marker gets
+its own pair of physical kick scales, even when several markers share
+one solver. The solver consumes the resolved pair through its explicit
+scale fields. Gaussian-PIC uses the fields of its embedded PIC solver.
+No per-turn value enters a solver workspace key.
 
 On CUDA, matching non-collision line segments for beam 1 and beam 2 are launched
 on separate CUDA streams and synchronized before the next

@@ -1331,9 +1331,8 @@ _RECEIPT_IO === nothing || flush(_RECEIPT_IO)
 # The owner's answer 2 of 2026-12-08: a strong-strong collision runs in one numeric
 # type, so a Float32 beam colliding a Float64 one is refused by name before
 # anything moves (`_refuse_mixed_beam_pair`, through `_refuse_strong_strong_solver_types`
-# ahead of the guard, the admission, the policy and every collective). The verdict
-# reads only the beams' element types, which every rank holds alike, so every rank
-# refuses and none waits in a collective: each rank prints its own line (the parent
+# ahead of policy activation, the guard and storage admission). The numeric
+# types are the same on every rank. Each rank prints its own line (the parent
 # counts one per rank) for the untyped PIC and soft-Gaussian solvers and a PIC
 # solver typed in beam 2's type (plan step 8's review, lead R2-8: the mixed-pair
 # refusal reached with a typed solver too). What this block does NOT run (reviewer

@@ -1,0 +1,162 @@
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 26.40 21.14 18.72 27/5268 3318
+1.12.4 /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl NVIDIA RTX 4500 Ada Generation workers=4
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 2 to 5 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 6 to 9 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 10 to 13 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 14 to 17 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 18 to 21 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 22 to 25 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 26 to 29 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 30 to 33 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314
+┌ Warning: reference_program "program" steps nothing in this window: turns 34 to 37 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:314

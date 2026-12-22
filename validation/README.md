@@ -465,8 +465,10 @@ mode is explicitly not a preservation pass.
 
 `api_migration_acceleration_baseline.jl` records accepted single-pass
 acceleration followed by weak-strong/strong-strong kicks and inventories the
-starting strong-strong repeated-pass admission. It quantifies the frozen-scale
-compatibility boundary without applying a correction. The CPU command is
+unprogrammed repeated-pass refusal. For strong-strong it checks the physical
+kick against a numeric beam at the chain exit in both precisions, recording
+the former construction-energy scale separately. It retains the original
+weak-strong single-pass comparison. The CPU command is
 `julia --project=. --threads=4 validation/api_migration_acceleration_baseline.jl`.
 `api_migration_timing.py` calibrates timing resolution from two unchanged
 process arms and compares balanced old/new arms using the rule in its header.

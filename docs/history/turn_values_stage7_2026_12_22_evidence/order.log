@@ -1,0 +1,18 @@
+Precompiling packages...
+  42437.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 44 seconds. 156 already precompiled.
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+CUDA.functional() = true
+CUDA.name(CUDA.device()) = "NVIDIA RTX 4500 Ada Generation"
+n = 0
+extrema(Array(a.rep.px)) = (0.0015, 0.0015)
+n = 0
+extrema(Array(a.rep.px)) = (0.0015, 0.0015)
+n = 20000
+extrema(Array(a.rep.px)) = (0.0015, 0.0015)
+n = 20000
+extrema(Array(a.rep.px)) = (0.0015, 0.0015)
+n = 20000
+extrema(Array(a.rep.px)) = (0.0015, 0.0015)
+completed /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/order.jl

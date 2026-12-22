@@ -1027,6 +1027,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 7](history/turn_values_stage7_2026_12_22.md) covers
+  two live reference programs, local collision energies, MPI and the
+  downstream kick correction. See the [neighbour audit](history/audit_turn_values_stage7_2026_12_22.md)
+  and the [evidence guide](history/turn_values_stage7_2026_12_22_evidence/README.md).
+<!-- indexed-wholesale: history/turn_values_stage7_2026_12_22_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage7_2026_12_22_unit_reports -->
 - [Turn values, stage 6](history/turn_values_stage6_2026_12_22.md) covers MPI
   reference programs, per-rank controls and numerical preservation.
   See the [neighbour audit](history/audit_turn_values_stage6_2026_12_22.md)

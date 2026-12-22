@@ -207,15 +207,24 @@ function _agree_turn_window!(task, plans, request, first_turn, turns, width, err
     for p in plans
         push!(lo, p === nothing ? -1 : length(p.row.values))
     end
+    # The first fill can precede the file prepare. Every rank must
+    # take the same route, including at zero turns and with no plan.
+    push!(lo,task.artifact !== nothing,task.loss_report)
     if task isa TrackingTask
-        # The first fill can precede the file prepare. Every rank must
-        # take the same route, including at zero turns and with no plan.
-        push!(lo,task.artifact !== nothing)
-        ref = task.reference_program
+        refs = (task.reference_program,)
+    else
+        refs = task.reference_programs
+        # The scale vote and the end-of-window gathers must have the
+        # same participants, even for a fixed companion beam.
+        for i in 1:2
+            blocks = _strong_strong_cache(task,i)[][1]
+            push!(lo,length(blocks),blocks.binding.accelerating_cavities,blocks.binding.apertures)
+        end
+    end
+    for (plan,ref) in zip(plans,refs)
         if ref === nothing || err !== nothing
             append!(lo,(0,0,0,0,0))
         else
-            plan = only(plans)
             append!(lo,(plan.links isa _ProgrammedRing ? 2 : 1, ref.energy_index,
                         reinterpret(Int64,ref.charge), reinterpret(Int64,ref.mc2),
                         reinterpret(Int64,_program_at(plan.program,first_turn))))

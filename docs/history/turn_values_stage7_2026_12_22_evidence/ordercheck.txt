@@ -1,0 +1,69 @@
+Precompiling packages...
+  44219.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 46 seconds. 156 already precompiled.
+Precompiling packages...
+   7936.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  12779.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: spectral mesh width makes the DST slow: a transform of 128 interior points has logical size 258, whose largest prime factor is 43, and FFTW has no fast algorithm for it. A nearby width whose logical size is smooth runs several times faster per solve, and the solve is most of a 6D spectral collide.
+│   axis = :x
+│   grid_points = 128
+│   logical_size = 258
+│   largest_prime = 43
+│   suggested_points = 127
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:505
+┌ Warning: spectral mesh width makes the DST slow: a transform of 128 interior points has logical size 258, whose largest prime factor is 43, and FFTW has no fast algorithm for it. A nearby width whose logical size is smooth runs several times faster per solve, and the solve is most of a 6D spectral collide.
+│   axis = :y
+│   grid_points = 128
+│   logical_size = 258
+│   largest_prime = 43
+│   suggested_points = 127
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:505
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 6.968800265055436e-9
+│   nsource = 65
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 2.620268672231644e-9
+│   nsource = 63
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 5.3116800411353035e-9
+│   nsource = 63
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 1.289523564852201e-9
+│   nsource = 65
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.865727829554725e-9
+│   nsource = 63
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 9.567110224607144e-9
+│   nsource = 47
+│   scope = :per_solve
+│   box = (0.0005151095683686435, 0.0005151095683686435)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/spectral.jl:570
+=== extracted: A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07) (mpi.jl) ===
+Test Summary:                                                                                                                                                                   | Pass  Total     Time
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07) |   16     16  2m49.7s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+=== extracted: Paired programs check both entrances before either beam moves (reference_preparation.jl) ===
+Test Summary:                                                 | Pass  Total   Time
+Paired programs check both entrances before either beam moves |   20     20  36.4s
+=== extracted run finished; failed blocks: 0 ===

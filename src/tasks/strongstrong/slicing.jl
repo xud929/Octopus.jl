@@ -122,20 +122,25 @@ function longitudinal_slices(rep::Phase6DRep, slicing::LongitudinalSlicing)
     end
 end
 
-function _strong_strong_kbb1(solver, beam1, beam2)
+# The construction record supplies species and population. Bare collides
+# use the current beam. A task can also supply the energy at a marker.
+_collision_energy(b) = b.reference === nothing ? 0.0 : b.reference.E0
+function _strong_strong_kbb1(solver, beam1, beam2, energy=_collision_energy(beam1))
     solver.kbb1 !== nothing && return solver.kbb1
     p1, p2 = _beam_scalars(beam1), _beam_scalars(beam2)
-    isfinite(p1.E0) && !iszero(p1.E0) || throw(ArgumentError(
-        "beam1 E0 must be finite and nonzero when kbb1 is not specified; got $(p1.E0)"))
-    return p1.charge * p2.charge * p1.r0 * p2.npart * p1.mc2 / p1.E0
+    e = typeof(p1.E0)(energy)
+    isfinite(e) && !iszero(e) || throw(ArgumentError(
+        "beam1 E0 must be finite and nonzero when kbb1 is not specified; got $e"))
+    return p1.charge * p2.charge * p1.r0 * p2.npart * p1.mc2 / e
 end
 
-function _strong_strong_kbb2(solver, beam1, beam2)
+function _strong_strong_kbb2(solver, beam1, beam2, energy=_collision_energy(beam2))
     solver.kbb2 !== nothing && return solver.kbb2
     p1, p2 = _beam_scalars(beam1), _beam_scalars(beam2)
-    isfinite(p2.E0) && !iszero(p2.E0) || throw(ArgumentError(
-        "beam2 E0 must be finite and nonzero when kbb2 is not specified; got $(p2.E0)"))
-    return p1.charge * p2.charge * p2.r0 * p1.npart * p2.mc2 / p2.E0
+    e = typeof(p2.E0)(energy)
+    isfinite(e) && !iszero(e) || throw(ArgumentError(
+        "beam2 E0 must be finite and nonzero when kbb2 is not specified; got $e"))
+    return p1.charge * p2.charge * p2.r0 * p1.npart * p2.mc2 / e
 end
 
 """

@@ -1,0 +1,7 @@
+Precompiling packages...
+  36563.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/result/tv7/review/src/Octopus.jl"
+rec.reference_program.E0_last = 2.7e9
+a.reference.E0 = 3.7e9
+extrema(b.rep.px .- before) = (0.00039999999999999996, 0.0004000000000000001)

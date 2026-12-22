@@ -1,0 +1,191 @@
+CUDA_VISIBLE_DEVICES= (empty)
+Log SHA-256 ce4d32e464611bcb4f5234c65ca73bd9467a0b4ecc39b0b9435ac8c9ad8a80ba
+Done, passed assertions, skipped or broken 277 41198 64
+=== PARALLEL GATE SUMMARY: 5 workers, at most 11 at a time, wall 29.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.2 min    26     0     0      406       0        0       1
+  strong_strong.jl            ok         16.3 min   137     0     0    34387       0        0      44
+  task_selection.jl           ok          4.1 min    36     0     0      550       0        0       4
+  reference_preparation.jl    ok         12.3 min    56     0     0     1588       0        0      15
+  mpi.jl                      ok         29.1 min    22     0     0     4267       0        0       0
+  testset units expected: 277; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   19     19  0.6s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+
+=== ONLY mpi,task_selection,strong_strong,reference_preparation: 25 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+Tue Dec 22 14:29:45 EST 2026
+
+Skipped or broken checks
+Test Summary:        | Pass  Broken  Total  Time
+CUDA coverage status |    2       1      3  0.9s
+Test Summary:                                                          | Pass  Broken  Total  Time
+A launch config a bare collide! cannot apply is not discarded silently |    4       1      5  0.9s
+Test Summary:                                                   | Pass  Broken  Total   Time
+Slicing degenerate conventions and the spectral charge tripwire |    8       1      9  48.1s
+Test Summary:                                                                                                                               | Pass  Broken  Total  Time
+Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28) |   24       1     25  0.7s
+Test Summary:                                             | Broken  Total  Time
+CUDA equal_area histogram matches the CPU membership rule |      1      1  0.0s
+Test Summary:                                                                                          | Pass  Broken  Total   Time
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   46       1     47  56.4s
+Test Summary:                                                                             | Pass  Broken  Total  Time
+The hybrid's inert PIC options are one table its refusals and its report both read (F-44) |   78       1     79  1.9s
+Test Summary:                                                                  | Pass  Broken  Total  Time
+A finite extent whose Green table its type cannot represent is refused by name |   31       1     32  1.2s
+Test Summary:                                                                        | Pass  Broken  Total  Time
+The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34) |    5       1      6  0.4s
+Test Summary:                                                        | Broken  Total  Time
+Slice moments are a function of the beam, not of the launch geometry |      1      1  0.0s
+Test Summary:                                         | Pass  Broken  Total  Time
+CUDA :equal_count is equal-count even when z has ties |    3       1      4  1.1s
+Test Summary:                                                | Broken  Total  Time
+The CUDA spectral Dirichlet box honours allow_lost_particles |      1      1  0.0s
+Test Summary:                                                       | Broken  Total  Time
+Gathered CUDA PIC routes carry pz; :node refuses silent degradation |      1      1  0.0s
+Test Summary:                                             | Broken  Total  Time
+CUDA last_luminosity is the final turn's value, as on CPU |      1      1  0.0s
+Test Summary:                                                  | Broken  Total  Time
+CUDA luminosity reduces on the device and honors the live mask |      1      1  0.0s
+Test Summary:                                    | Broken  Total  Time
+CUDA GaussianPIC coupled subtraction matches CPU |      1      1  0.0s
+Test Summary:                                                                 | Pass  Broken  Total  Time
+domain_factor is finite at construction and an overflowed box names it (F-38) |   13       1     14  0.1s
+Test Summary:                                                                  | Pass  Broken  Total  Time
+Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) |    9       1     10  1.1s
+Test Summary:                                                                | Broken  Total  Time
+The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) |      1      1  0.0s
+Test Summary:                                         | Pass  Broken  Total  Time
+CUDA routes record the pair schedule for every solver |    1       1      2  0.2s
+Test Summary:                                                                      | Pass  Broken  Total  Time
+The spectral pair-schedule receipt has one shape on every route and backend (F-39) |    9       1     10  2.5s
+Test Summary:                                                          | Pass  Broken  Total   Time
+The PIC pair-schedule receipt has one shape on every route and backend |   21       1     22  17.9s
+Test Summary:       | Pass  Broken  Total  Time
+CUDA GPU-only block |    1       1      2  0.3s
+Test Summary:                             | Broken  Total  Time
+CUDA GaussianPIC honours green_cache=true |      1      1  0.0s
+Test Summary:                                   | Broken  Total  Time
+CUDA GaussianPIC emits PIC phase timing records |      1      1  0.0s
+Test Summary:                                | Broken  Total  Time
+CUDA PIC parity across every execution route |      1      1  0.0s
+Test Summary:                                                          | Pass  Broken  Total  Time
+PIC :standard alignment tie is resolved by rule, not by rounding noise |   40       1     41  0.1s
+Test Summary:           | Pass  Broken  Total   Time
+PIC green_type=:lattice |   10       1     11  25.6s
+Test Summary:                       | Pass  Broken  Total  Time
+Dropped PIC charge reaches a reader |   18       1     19  4.4s
+Test Summary:                                                        | Pass  Broken  Total   Time
+Slice moments choose the solver's working precision on both backends |   12       1     13  22.6s
+Test Summary:                                                                                     | Broken  Total  Time
+The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) |      1      1  0.0s
+Test Summary:                                                                | Pass  Broken  Total  Time
+PIC-family luminosity returns the beams' type on every backend and precision |    8       1      9  0.4s
+Test Summary:                                                                                                                                   | Pass  Broken  Total  Time
+Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27) |    3       1      4  0.0s
+Test Summary:                                                       | Pass  Broken  Total  Time
+Flipping gaussian_when_luminosity moves luminosity and nothing else |    4       1      5  0.6s
+Test Summary:                                                        | Pass  Broken  Total  Time
+The spectral rms and Dirichlet box are bit-identical across backends |    1       1      2  0.2s
+Test Summary:                                      | Broken  Total  Time
+The gpic direct collide! stamps real turns on CUDA |      1      1  0.0s
+Test Summary:                                                                                    | Broken  Total  Time
+The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19) |      1      1  0.0s
+Test Summary:                                                                                                   | Broken  Total  Time
+CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19) |      1      1  0.0s
+Test Summary:                                   | Pass  Broken  Total  Time
+Slice geometry is bit-identical across backends |    2       1      3  0.2s
+Test Summary:                                                                                                                                                                | Pass  Broken  Total  Time
+A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow) |    8       1      9  1.1s
+Test Summary:                                                                                                                                        | Pass  Broken  Total   Time
+Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08) |   24       1     25  23.6s
+Test Summary:                                                                                                                            | Pass  Broken  Total  Time
+The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07) |    2       1      3  1.4s
+Test Summary:                                                                                                                                                                                                             | Broken  Total  Time
+One numeric type through a collision on CUDA: every CUDA collide! method refuses a typed solver of another type by name and runs an untyped one in the beams' type, its luminosity in it (the owner's rule of 2026-12-07) |      1      1  0.0s
+Test Summary:                                                        | Pass  Broken  Total     Time
+Collision scales follow both local station sequences on every solver | 1094       2   1096  2m03.1s
+Test Summary:                                                                                                                                                        | Pass  Broken  Total  Time
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   25       1     26  2.8s
+Test Summary:                                                                                                                                                             | Broken  Total  Time
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |      1      1  0.0s
+Test Summary:                                                                                                                                                                                                                                        | Broken  Total  Time
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |      1      1  0.0s
+Test Summary:                                                                                                                                                | Broken  Total  Time
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |      1      1  0.0s
+Test Summary:                                                                    | Pass  Broken  Total  Time
+Programmed ring stations agree with Xtrack through acceleration and deceleration |   17       4     21  8.9s
+Test Summary:                                                                      | Pass  Broken  Total  Time
+Programmed rings scale a corrector between stations and close at the next entrance |   96       2     98  5.4s
+Test Summary:                                                                     | Pass  Broken  Total   Time
+Programmed ring replay follows each station, finite cavity, harmonic and Gaussian |   66       2     68  12.6s
+Test Summary:                                                                  | Pass  Broken  Total  Time
+Programmed ring observation positions and aperture losses use the surveyed arc |    8       2     10  9.9s
+Test Summary:                                               | Pass  Broken  Total  Time
+Programmed ring RF losses reject the negative energy branch |    8       2     10  0.8s
+Test Summary:                                                            | Pass  Broken  Total  Time
+Programmed ring luminosity cannot reuse a previous beam on an empty turn |    2       1      3  2.9s
+Test Summary:                                                                  | Pass  Broken  Total  Time
+A programmed boundary checks the ratio in coordinate precision before tracking |    6       2      8  1.9s
+T12 q=1 device=false T=Float32 max_abs=[5.230360953373259e-10, 1.6146709034929596e-10, 1.8691927606423464e-10, 6.780258814250914e-11, 1.1099892255339583e-9, 3.2275033756690164e-9] tolerance=1.52587890625e-7
+T12 q=1 device=false T=Float64 max_abs=[1.734723475976807e-18, 0.0, 6.505213034913027e-19, 0.0, 5.707240235963695e-16, 4.896257010944538e-16] tolerance=7.105427357601002e-15
+T12 q=-1 device=false T=Float32 max_abs=[1.1558373563813618e-9, 2.476334493364818e-10, 1.8805324745324592e-10, 7.004267272518044e-11, 2.747455637996943e-9, 9.431894191017087e-9] tolerance=1.52587890625e-7
+T12 q=-1 device=false T=Float64 max_abs=[0.0, 0.0, 2.168404344971009e-19, 0.0, 7.164407955784213e-16, 2.740863092043355e-16] tolerance=7.105427357601002e-15
+Programmed ring stations agree with Xtrack through acceleration and deceleration |   17       4     21  8.9s
+Programmed rings scale a corrector between stations and close at the next entrance |   96       2     98  5.4s
+Programmed ring replay follows each station, finite cavity, harmonic and Gaussian |   66       2     68  12.6s
+Programmed ring shared draws, retuning, interruption and adjacent declarations |   24     24  8.6s
+Programmed ring admission refuses inconsistent closures before tracking |   10     10  3.6s
+Programmed ring matching uses momentum near rest |    3      3  2.1s
+Programmed ring observation positions and aperture losses use the surveyed arc |    8       2     10  9.9s
+Programmed ring RF losses reject the negative energy branch |    8       2     10  0.8s
+Programmed ring luminosity cannot reuse a previous beam on an empty turn |    2       1      3  2.9s
+    MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 56 CPUs available to this process (Sys.CPU_THREADS = 128): at most 56 rank threads at once, a launch heavier than that alone
+    MPI seam launch at 3 ranks ended after 11.1 s (12.1 s into the seam)
+    MPI seam launch at 1 rank ended after 455.5 s (455.6 s into the seam)
+    MPI seam launch at 2 ranks ended after 514.3 s (515.1 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 515.2 s (516.2 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 517.3 s (518.2 s into the seam)
+    MPI seam launch at 4 ranks ended after 520.7 s (521.6 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 455.5 s
+    MPI seam launch at 2 ranks: exited 0, 514.3 s
+    MPI seam launch at 4 ranks: exited 0, 520.7 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 517.3 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 515.2 s
+    MPI seam launch at 3 ranks: exited non-zero, 11.1 s
+    MPI seam: 6 launches, 56 CPUs, 521.7 s wall
+    MPI PIC contract: ranks (1, 2), launching
+    MPI PIC contract: ranks (1, 2), passed after 183.8 s
+    MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+    MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 204.6 s
+The multi-process seam runs under an MPI launcher | 3045   3045  15m48.9s

@@ -290,3 +290,138 @@ let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
     end
     println("MPI-PROGRAM rank=$rank nranks=$ranks refusals=$checked OK")
 end
+
+# A boundary for beam 1, an accelerating station ahead of the
+# collision for beam 2. The control changes units explicitly on 1
+# and tracks the station separately on 2 before building a new numeric
+# collision. A single-pass cavity rounds the ratio differently.
+let rank=child_rank(), ranks=MPI.Comm_size(MPI.COMM_WORLD)
+    policy = mp_policy(threads=2,ranks=ranks,turn_value_buffer=7)
+    energy1(n) = 2.5e9 + 1.e6*n
+    energy2(n) = 3.5e9 - 2.e6*n
+    program(species,values) = ReferenceParticle(species;
+        E0=Octopus._knob_define!(gensym(:paired),TurnProgram(values)))
+    refs = (program(:proton,energy1.(0:5)),program(:electron,energy2.(0:5)))
+    fresh(T; n=129) = ntuple(i -> Beam(n+i-1,policy,T;reference=refs[i],npart=i*1.e9,
+                                     emit=(1.e-8,2.e-8,1.e-6),rng_id=62400+i),2)
+    path(tag) = _mpi_check_artifact_path(_ARTIFACT_DIR,"pair_$tag")
+    trials = 0
+    for T in (Float32,Float64)
+        beams = fresh(T)
+        station = ThinAcceleratingCavitySpec{T}(4.e8;voltage=2.e6)
+        ip = StrongStrongCollision(:collision;poisson_solver=GaussianPoissonSolver{T}())
+        art = RunArtifact(path(string(T));capacity=2,append=true,record_turn_values=true,machine_snapshot=false)
+        task = StrongStrongTask((ip,),(station,ip);policy,reference_programs=refs,artifact=art)
+        audit = with_execution_audit() do
+            execute!(task,beams...;turns=3)
+            execute!(task,beams...;turns=1)
+        end
+        records(c) = [r.values for r in execution_receipts(audit) if r.consumer === c]
+        plans = records(:turn_values)
+        hits = records(:strong_strong_collision)
+        length(hits) == 4 && length(plans) == 4 && all(p -> p.fills == 1,plans) &&
+            [p.reference_program.profile for p in plans] == [:boundary,:per_cavity,:boundary,:per_cavity] &&
+            task.next_turn[] == 4 && beams[1].reference.E0 == energy1(4) &&
+            beams[2].reference.E0 == energy2(4) || fail("paired reference windows $T")
+        [v.execution for v in records(:run_artifact_output)] ==
+            (rank == 0 ? [1,2] : [nothing,nothing]) || fail("paired writer owner")
+        if rank == 0
+            out = TaskOutput(art)
+            rows = read(out,:beam_references)
+            rows.completed == ones(Int,4) && rows.beam == [1,2,1,2] &&
+                rows.current_value == [energy1(3),energy2(3),energy1(4),energy2(4)] ||
+                fail("paired reference rows")
+            saved = turn_value_provenance(art)
+            length(saved)==2 && vcat((r.fields for r in saved)...) ==
+                hcat(energy1.(0:3),energy2.(0:3)) || fail("paired turn rows")
+        end
+        control = fresh(T)
+        for turn in 0:3
+            hit = hits[turn+1]
+            hit.turn == turn && hit.E0_1 == energy1(turn) && hit.E0_2 == energy2(turn+1) ||
+                fail("paired local energy at $turn")
+            # Independently form the physical scales before any slice
+            # weights or macro-particle normalisation are applied.
+            k(i,E) = -T(refs[i].r0)*T(control[3-i].npart)*T(refs[i].mc2)/T(E)
+            pair = (k(1,energy1(turn)),k(2,energy2(turn+1)))
+            (hit.kbb1,hit.kbb2) === pair || fail("paired scale $T $turn")
+            fixed = StrongStrongCollision(:collision;poisson_solver=GaussianPoissonSolver{T}(kbb1=pair[1],kbb2=pair[2]))
+            execute!(TrackingTask((station,);policy,reference_program=refs[2]),control[2];start_turn=turn)
+            execute!(StrongStrongTask((fixed,),(fixed,);policy),control...;start_turn=turn)
+            next = ReferenceParticle(:proton;E0=energy1(turn+1))
+            Octopus._ramp_rescale!(control[1].rep,control[1].reference.p0c/next.p0c)
+            Octopus._transition_reference!(control[1],next)
+        end
+        all(i -> all(a -> all(isfinite,a),coordinate_arrays(beams[i])) &&
+            coordinate_arrays(beams[i]) == coordinate_arrays(control[i]),1:2) ||
+            fail("paired coordinates $T")
+        for i in 1:2
+            cols = map(a -> _mpi_check_values(Float64.(a)),coordinate_arrays(beams[i]))
+            println("MPI-PAIRED-BEAM-$T-$i ",rank," ",join(cols," | "))
+        end
+        trials += 1
+    end
+    # Zero turns and shards with zero local slots still agree.
+    tiny = fresh(Float64;n=1)
+    for i in 1:2
+        slots = Octopus._mp_shard_range(i,ranks,rank;shard=_CHECK_SHARD)
+        length(tiny[i].rep) == length(slots) || fail("wrong tiny shard")
+    end
+    pair = StrongStrongTask((),();policy,reference_programs=refs)
+    execute!(pair,tiny...;turns=0)
+    pair.next_turn[] == 0 || fail("empty paired window")
+    execute!(pair,tiny...)
+    tiny[2].reference.E0 == energy2(1) && tiny[1].reference.E0 == energy1(1) ||
+        fail("paired empty shards")
+    checks = 0
+    if ranks > 1
+        odd = rank == ranks-1
+        # Only one process already has the second beam in flight.
+        # The others must release their admissions when it refuses.
+        held = odd ? Octopus._admit_storage!((tiny[2].rep,)) : nothing
+        try
+            refusal_direction(()->execute!(pair,tiny...),"refused the strong-strong window") ||
+                fail("accepted a conflicting storage owner")
+        finally
+            Octopus._release_storage!(held)
+        end
+        pair.next_turn[] == 1 || fail("committed with a storage conflict")
+        execute!(pair,tiny...)
+        pair.next_turn[] == 2 || fail("admission leaked on a peer")
+        checks += 1
+        # The single-beam sibling must also agree before loss reductions.
+        single = TrackingTask(();policy,loss_report=odd,reference_program=refs[1])
+        refusal_direction(()->execute!(single,fresh(Float64)[1];turns=0),"turn values disagree") ||
+            fail("accepted different loss accounting on different ranks")
+        checks += 1
+        for fault in (:boundary,:station,:override,:presence,:output,:entrance,:writer)
+            tag = path(string(fault))
+            art = RunArtifact(tag;record_turn_values=true,machine_snapshot=false)
+            second = odd && fault === :presence ? nothing :
+                odd && fault === :boundary ? program(:electron,[energy2(0),energy2(1)+1]) : refs[2]
+            ip = StrongStrongCollision(:ip;poisson_solver=GaussianPoissonSolver(
+                kbb1=odd && fault === :override ? 0. : nothing))
+            gen = RandomWalk(1.e-8;rng_id=62421,name="both")
+            steer = CorrectorSpec(hkick=gen)
+            tail = fault === :writer ? (ScheduledObserver(_MPITearReference(art)),) : ()
+            before = fault === :station ? (ThinAcceleratingCavitySpec(4.e8;voltage=odd ? 2.e6+1 : 2.e6),) : ()
+            trial = StrongStrongTask((steer,ip),(before...,steer,ip,tail...);policy,
+                reference_programs=(refs[1],second),artifact=odd && fault === :output ? nothing : art)
+            incoming = fresh(Float64)
+            initial = map(b -> map(copy,coordinate_arrays(b)),incoming)
+            token = fault === :entrance ? "refused the strong-strong window" :
+                    fault === :writer ? "current_value" : "turn values disagree across ranks"
+            start = fault === :entrance && odd ? 1 : 0
+            refusal_direction(()->execute!(trial,incoming...;start_turn=start),token) ||
+                fail("paired programs accepted $fault")
+            trial.next_turn[] == 0 && isempty(trial.turn_streams.committed) && art.file === nothing &&
+                incoming[1].reference.E0 == energy1(0) && incoming[2].reference.E0 == energy2(0) ||
+                fail("committed on paired $fault")
+            if fault !== :writer
+                !isfile(tag) && map(coordinate_arrays,incoming) == initial || fail("paired mutation on $fault")
+            end
+            checks += 1
+        end
+    end
+    println("MPI-PAIRED rank=$rank nranks=$ranks trials=$trials refusals=$checks OK")
+end

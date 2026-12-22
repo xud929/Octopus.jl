@@ -1537,6 +1537,9 @@ const _ADMISSION_TOKEN = Threads.Atomic{Int}(0)
 _storage_root(a) = (p = parent(a); p === a ? a : _storage_root(p))
 _storage_ids(a::AbstractArray) = _root_storage_ids(_storage_root(a))
 _root_storage_ids(root) = Base.dataids(root)
+# Distinct empty CPU shards can share Julia's zero-length allocation.
+# Keep the root identity for aliases of one array, including its views.
+_root_storage_ids(root::Array) = isempty(root) ? (objectid(root),) : Base.dataids(root)
 if _HAS_CUDA
     # CUDA.jl derives a contiguous view or a reshape of a CuArray as a CuArray at a byte `offset` into the same
     # allocation (no `parent`), and its `Base.dataids` is that offset pointer: the allocation's base address,
@@ -2254,7 +2257,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     end
     tv = _turn_plan(task)
     divided_program = ramp !== nothing && _mp_nranks() > 1
-    receipt = ramp === nothing ? nothing : _program_receipt(task, tv.program, first_turn, turns)
+    receipt = _program_receipt(ramp, tv, task.machine, task.source_lattice, first_turn, turns)
     tune_state = task.particle_tunes[]
     # A first CUDA plan can still refuse a launch. Let the ordinary loop
     # build it once, so a schedule predicate runs exactly as before.
@@ -2676,7 +2679,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     entries, binding, preparation = Base.ScopedValues.with(
         _TURN_BUILD => build, _STRONG_BEAM_SCALE_LOG => scales, _REFERENCE_CONTEXT => nominal) do
         raw = _runtime_line_entries(task.elements)
-        _check_program_line(task, raw)
+        _check_program_line(task.reference_program, task.elements, raw)
         bound, info = _bind_line_entries(raw, task.elements, record)
         (bound, info, _finish_turn_plan(build, bound, info.circumference))
     end

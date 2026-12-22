@@ -1,0 +1,10 @@
+Precompiling packages...
+  36270.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+configuration and reference_programs passed
+Test Summary:                                                             | Pass  Total  Time
+Two programmed collision beams agree with new numeric tasks at every turn |    8      8  6.2s
+ACCELERATION-BASELINE type=Float32 ws_ratio=1.04 ss_ratio=1.0 repeated_ss_accepted=false
+ACCELERATION-BASELINE type=Float64 ws_ratio=1.04 ss_ratio=1.0 repeated_ss_accepted=false
+ACCELERATION-BASELINE COMPLETE

@@ -1,0 +1,6 @@
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+rec.reference_program.E0_last = 2.7e9
+a.reference.E0 = 2.7e9
+extrema(b.rep.px .- before) = (0.0003, 0.00030000000000000003)
+completed /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/retune.jl

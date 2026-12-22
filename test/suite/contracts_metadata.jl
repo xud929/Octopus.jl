@@ -1460,6 +1460,7 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     # the worker comparison ran (four threads); the output boundary is counted, not only gapped (F-52);
     # the derived-kbb refusal fires before any element tracks (F-54)
     @test rp.metrics[:reference_program_effective] === true
+    @test rp.metrics[:reference_programs_effective] === true
     for backend in (CPUThreadsBackend, CUDABackend)
         backend === CUDABackend && !CUDA_TESTS_ACTIVE && continue  # skip recorded above
         checked = rp.metrics[backend === CUDABackend ? :turn_value_buffer_cuda : :turn_value_buffer_cpu]

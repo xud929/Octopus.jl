@@ -1,0 +1,4 @@
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+err = ArgumentError("RunArtifact(append=true): the luminosity groups at /tmp/jl_IccP1N/reject.h5 (String[]) do not match this task's collision labels ([\"extra\"]). Use a new path.")
+Test Summary:                                      | Pass  Total     Time
+Failure between first refresh and writer admission |   12     12  1m08.9s

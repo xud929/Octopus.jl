@@ -1,0 +1,21 @@
+rank	ranks	type	solver	options	batch	exchange	max_abs	reset_max_abs	sha256
+1	2	Float32	GaussianPICPoissonSolver	(green_cache = false,)	wavefront	sliced	0.0	missing	2ab252be39e52af1245411d85dcc2c0eda86c5a0073d67ebab31f273d14a7206
+1	2	Float32	GaussianPICPoissonSolver	(green_cache = true,)	wavefront	sliced	0.0	2.910383e-11	1e5fd5b0853bbdf581b5fb5f8e502e8712d8b06a67051b18f06aa92500ce5105
+1	2	Float32	GaussianPoissonSolver	NamedTuple()	wavefront	none	0.0	missing	12d0f22131dd57856423bded8e323f39a60e4c91486b9e8417f3bb6b1197bcf4
+1	2	Float32	PICPoissonSolver	(interaction_grid = :slice_pair, green_cache = false)	wavefront	sliced	0.0	missing	a6b0230defe99be4a3eba594085c9ec2022001500317d893ec586a735c5fb550
+1	2	Float32	PICPoissonSolver	(interaction_grid = :source_slice, green_cache = false)	sequential	per_pair	0.0	missing	bd04c9c02702335bce26bb68aeeb69708581d21c6a27cda13141f36598640b22
+1	2	Float32	PICPoissonSolver	(interaction_grid = :node, green_cache = false)	wavefront	per_pair	0.0	missing	46b8211a3f596b00495669305a65876771b50b05e45cd585c4a2ab6ddde99855
+1	2	Float32	SpectralPoissonSolver	(method = :grid, longitudinal_kick = true)	wavefront	sliced	0.0	missing	3b675734f7c5a4efd0ad98788902808e73f713348fd3119c750f1b78c97190d6
+1	2	Float32	SpectralPoissonSolver	(method = :grid, longitudinal_kick = false)	order_free	home	0.0	missing	db6f8ea32ef5dc11f531733b913a1cd2cf5536b5eb9df479db26644161b45f28
+1	2	Float32	SpectralPoissonSolver	(method = :grid_free, longitudinal_kick = true)	wavefront	sliced	0.0	missing	dd8d2997eb4e4563521b582e9899fd2bdfb1c300067ac9a720e12a0c54968626
+1	2	Float32	SpectralPoissonSolver	(method = :grid_free, longitudinal_kick = false)	order_free	home	0.0	missing	478e3066ba545a9524bdccf227242125871517d09a3989186736395fed81eb44
+1	2	Float64	GaussianPICPoissonSolver	(green_cache = false,)	wavefront	sliced	0.0	missing	df2635ad61bab1a3434033a92e1ecf42d9881e9c216b71e341ebf6050ca9f181
+1	2	Float64	GaussianPICPoissonSolver	(green_cache = true,)	wavefront	sliced	0.0	3.003882816858365e-11	5575666baac3afe51c1e77835c39917508745f079041d38bead12f16dff15e7e
+1	2	Float64	GaussianPoissonSolver	NamedTuple()	wavefront	none	0.0	missing	dfb87e1560cdc09893b08fa6972f340daf881774136784bdc542b0ec082bd564
+1	2	Float64	PICPoissonSolver	(interaction_grid = :slice_pair, green_cache = false)	wavefront	sliced	0.0	missing	fd5de4307bd5aa3b415d450ccaf4f17fbac7565c77733caf46fd52a675affb13
+1	2	Float64	PICPoissonSolver	(interaction_grid = :source_slice, green_cache = false)	sequential	per_pair	0.0	missing	7f929f5cae71de01f5c511d8375cc1301a0df9a53c084d1a102c54ab46fea86b
+1	2	Float64	PICPoissonSolver	(interaction_grid = :node, green_cache = false)	wavefront	per_pair	0.0	missing	32913a7c5cba61f754f6d7d2b6d06e48f88211c2e1591d76182fed64b94281de
+1	2	Float64	SpectralPoissonSolver	(method = :grid, longitudinal_kick = true)	wavefront	sliced	0.0	missing	47772d82c17e19ed58c97d3e2faa4ea910edee4318808d567bcf85fd85b3e83d
+1	2	Float64	SpectralPoissonSolver	(method = :grid, longitudinal_kick = false)	order_free	home	0.0	missing	7aed7707b8582f19a74058622df23881262896b48fb2cfc4b2253c9871e5b8cc
+1	2	Float64	SpectralPoissonSolver	(method = :grid_free, longitudinal_kick = true)	wavefront	sliced	0.0	missing	95837fbea7db53c09bc0de82213d5e09d31f6775d956ca816767d5099ad8a69d
+1	2	Float64	SpectralPoissonSolver	(method = :grid_free, longitudinal_kick = false)	order_free	home	0.0	missing	7eeb976a7344afa15b1dd2fc97cc142702b7664d90c0aad84b893523cd3d71bb

@@ -1,0 +1,57 @@
+SHA-256 3c57c3d83abc24f9597ec315be54c46694aecd9d3ae022b9d50993cb88295a7f
+    MPI seam launch at 3 ranks ended after 13.7 s (15.2 s into the seam)
+    MPI seam launch at 1 rank ended after 546.4 s (546.5 s into the seam)
+    MPI seam launch at 2 ranks ended after 625.6 s (626.9 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 631.3 s (632.6 s into the seam)
+    MPI seam launch at 4 ranks ended after 631.7 s (633.0 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 632.2 s (633.7 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 546.4 s
+    MPI seam launch at 2 ranks: exited 0, 625.6 s
+    MPI seam launch at 4 ranks: exited 0, 631.7 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 631.3 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 632.2 s
+    MPI seam launch at 3 ranks: exited non-zero, 13.7 s
+    MPI PIC contract: ranks (1, 2), launching
+    MPI PIC contract: ranks (1, 2), passed after 201.9 s
+    MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+    MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 179.1 s
+The multi-process seam runs under an MPI launcher | 3045   3045  17m41.0s
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/test/suite/mpi.jl:3339
+  Expression: isempty(Octopus.execution_receipts(audit))
+   Evaluated: isempty(ExecutionAuditReceipt[ExecutionAuditReceipt(:multi_process_communicator, CPUThreadsBackend, (nranks = 1, rank = 0, requested_ranks = :auto, resolved_by = :serial_passthrough, threads = 1, shard = :chunk_aligned, chunk_aligned = true))])
+     Context: solver = PICPoissonSolver
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/test/suite/mpi.jl:3339
+  Expression: isempty(Octopus.execution_receipts(audit))
+   Evaluated: isempty(ExecutionAuditReceipt[ExecutionAuditReceipt(:multi_process_communicator, CPUThreadsBackend, (nranks = 1, rank = 0, requested_ranks = :auto, resolved_by = :serial_passthrough, threads = 1, shard = :chunk_aligned, chunk_aligned = true))])
+     Context: solver = GaussianPICPoissonSolver
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/test/suite/mpi.jl:3339
+  Expression: isempty(Octopus.execution_receipts(audit))
+   Evaluated: isempty(ExecutionAuditReceipt[ExecutionAuditReceipt(:multi_process_communicator, CPUThreadsBackend, (nranks = 1, rank = 0, requested_ranks = :auto, resolved_by = :serial_passthrough, threads = 1, shard = :chunk_aligned, chunk_aligned = true))])
+     Context: solver = SpectralPoissonSolver
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/test/suite/mpi.jl:3339
+  Expression: isempty(Octopus.execution_receipts(audit))
+   Evaluated: isempty(ExecutionAuditReceipt[ExecutionAuditReceipt(:multi_process_communicator, CPUThreadsBackend, (nranks = 1, rank = 0, requested_ranks = :auto, resolved_by = :serial_passthrough, threads = 1, shard = :chunk_aligned, chunk_aligned = true))])
+     Context: solver = GaussianPoissonSolver
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07) |   12     4     16  26.8s
+=== PARALLEL GATE SUMMARY: 17 workers, at most 11 at a time, wall 31.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.3 min    26     0     0      406       0        0       1
+  lattice_machine.jl          ok         20.6 min    93     0     0     5103       0        0       1
+  elements_tracking.jl        ok         24.6 min   143     0     0    12297       0        0      32
+  strong_strong.jl            ok         18.5 min   137     0     0    34387       0        0      44
+  cuda.jl                     ok          0.9 min    26     0     0      383       0        0      19
+  turn_modulation.jl          ok         26.5 min    51     0     0     7332       0        0      16
+  contracts_metadata.jl       ok         17.8 min    22     0     0     1383       0        0       6
+  artifact_observers.jl       ok         15.4 min    47     0     0     4197       0        0       6
+  strong_beam_scales.jl       ok          2.9 min    19     0     0      455       0        0       0
+  ptc_elements.jl             ok          2.7 min    11     0     0      469       0        0       0
+  large_lattice_execution.jl  ok          2.8 min    16     0     0      111       0        0       0
+  beam_reference.jl           ok          2.8 min    19     0     0      569       0        0       0
+  task_selection.jl           ok          4.8 min    36     0     0      550       0        0       4
+  reference_preparation.jl    ok         13.5 min    56     0     0     1588       0        0      15
+  mpi.jl                      failed     31.4 min    21     0     1     4263       4        0       0
+      failed in: A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)
+  rounding_float64.jl         ok         25.0 min    13     0     0     3879       0        0       3
+  rounding_float32.jl         ok         21.3 min     7     0     0     3672       0        0       4
+  testset units expected: 744; exactly-once violations: 0
+  run directory KEPT for diagnosis: /tmp/octopus_parallel_gate_d69CYA

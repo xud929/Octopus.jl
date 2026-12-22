@@ -131,7 +131,7 @@ _ramp_describe(ref::ReferenceParticle) =
     "(charge $(ref.charge), mc2 $(ref.mc2) eV)"
 
 """
-    _ramp_design_references(task::TrackingTask) -> Union{Nothing,Vector{Tuple{String,String,Any}}}
+    _ramp_design_references(machine, source_lattice) -> Union{Nothing,Vector{Tuple{String,String,Any}}}
 
 The design references the ramp's run check compares, as `(lattice, path,
 saved)`: the entries of the task machine's `data[:design_references]` saved
@@ -151,16 +151,15 @@ which never had the check; an empty vector for a task with a lattice and
 nothing saved for it, whose check is skipped and which
 `_program_receipt` warns about once per process.
 """
-function _ramp_design_references(task::TrackingTask)
-    machine = task.machine
-    (machine === nothing || task.source_lattice === nothing) && return nothing
+function _ramp_design_references(machine, source_lattice)
+    (machine === nothing || source_lattice === nothing) && return nothing
     found = Tuple{String,String,Any}[]
     data = machine.data
     haskey(data, :design_references) || return found
     saved = data[:design_references]
     # The lattice the task tracks is its slot's (API migration stage 5, ruling 30), not the
     # machine's keys: a provenance machine may hold other lattices, whose entries do not apply.
-    lattice = _lattice_name(task.source_lattice)
+    lattice = _lattice_name(source_lattice)
     if saved isa Union{AbstractDict,NamedTuple}
         for (key, ref) in pairs(saved)
             string(key) == lattice && push!(found, (lattice, "data[:design_references][$(repr(key))]", ref))
@@ -244,14 +243,13 @@ function _boundary_ratio(ref, program, turn, entrance, rep)
     return rho
 end
 
-function _check_program_line(task, entries)
-    ref = task.reference_program
+function _check_program_line(ref, elements, entries)
     ref === nothing && return
     _has_phase_space_reset(entries) && throw(ArgumentError("reference_program cannot share a line with a PhaseSpaceReset"))
     _has_particle_tunes(entries) && throw(ArgumentError("reference_program cannot share a line with particle tunes (ParticleLinear6D)"))
     path = reference_energy(ref).path
     events = Tuple{Float64,Float64,Any}[]
-    _collect_spec_s!(events, task.elements, Ref(0.0), Val((_REFERENCE_CHAIN_KINDS...,:__program_check__)))
+    _collect_spec_s!(events, elements, Ref(0.0), Val((_REFERENCE_CHAIN_KINDS...,:__program_check__)))
     for (s, _, ent) in events
         spec = _event_spec(ent)
         for key in _ramp_required_keys(spec)
@@ -269,14 +267,6 @@ end
 function _check_program_entrance(task, first_turn)
     ref = task.reference_program
     ref === nothing && return
-    refs = _ramp_design_references(task)
-    if refs !== nothing
-        for (lattice, path, saved) in refs
-            saved == ref || throw(ArgumentError(
-                "reference_program $(_ramp_describe(ref)) is not the design reference saved for lattice " *
-                "$(repr(lattice)) at $path: $(saved isa ReferenceParticle ? _ramp_describe(saved) : repr(saved))"))
-        end
-    end
     beam = _executing_beam(1)
     cached = task.runtime_entries_cache[]
     p = if cached === nothing || _runtime_entries_stale(task)
@@ -284,6 +274,18 @@ function _check_program_entrance(task, first_turn)
     else
         _check_turn_data(cached[10].program)
         cached[10].program
+    end
+    _check_program_entrance(ref,p,beam,task.machine,task.source_lattice,first_turn)
+end
+
+function _check_program_entrance(ref,p,beam,machine,source_lattice,first_turn)
+    refs = _ramp_design_references(machine,source_lattice)
+    if refs !== nothing
+        for (lattice, path, saved) in refs
+            saved == ref || throw(ArgumentError(
+                "reference_program $(_ramp_describe(ref)) is not the design reference saved for lattice " *
+                "$(repr(lattice)) at $path: $(saved isa ReferenceParticle ? _ramp_describe(saved) : repr(saved))"))
+        end
     end
     expected = _reference_at(ref, p, first_turn)
     if beam !== nothing && beam.reference !== nothing
@@ -295,20 +297,24 @@ function _check_program_entrance(task, first_turn)
     end
 end
 
-function _program_receipt(task, p, first_turn, turns)
-    ref = task.reference_program
-    refs = _ramp_design_references(task)
+function _program_receipt(ref, plan, machine, source_lattice, first_turn, turns; paired=false)
+    ref === nothing && return nothing
+    p = plan.program
+    local_stations = plan.links isa _ProgrammedRing
+    refs = _ramp_design_references(machine,source_lattice)
     if refs !== nothing && isempty(refs)
-        lattice = _lattice_name(task.source_lattice)
-        @warn("reference_program runs without its design-reference check: the task's machine saves no design reference for lattice $(repr(lattice)). Use TrackingTask(machine[:$lattice]; machine = machine) and save data[:design_references][:$lattice]. A read_lattice selection omits machine data. This warning prints once per process.",
+        lattice = _lattice_name(source_lattice)
+        selection = paired ? "StrongStrongTask with both lattices and machine = machine" :
+                             "TrackingTask(machine[:$lattice]; machine = machine)"
+        @warn("reference_program runs without its design-reference check: the task's machine saves no design reference for lattice $(repr(lattice)). Use $selection and save data[:design_references][:$lattice]. A read_lattice selection omits machine data. This warning prints once per process.",
               maxlog=1, _id=:reference_program_design_check_skipped)
     end
     last = first_turn + turns
     steps = count(n -> _program_at(p,n) != _program_at(p,n+1), first_turn:last-1)
-    steps == 0 && !task.has_accelerating_cavity && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
+    turns > 0 && steps == 0 && !local_stations && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
     return (name=p.name, knob=reference_energy(ref).path, energy_key=ref.energy_key,
             start_turn=p.start_turn, length=length(p.values), sha256=p.digest,
-            profile=task.has_accelerating_cavity ? :per_cavity : :boundary,
+            profile=local_stations ? :per_cavity : :boundary,
             E0_first=_reference_at(ref,p,first_turn).E0, E0_last=_reference_at(ref,p,last).E0, steps=steps)
 end
 

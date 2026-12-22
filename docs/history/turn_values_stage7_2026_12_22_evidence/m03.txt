@@ -1,0 +1,14 @@
+Precompiling packages...
+  37288.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Precompiling packages...
+   5580.6 ms  ✓ MPI → CUDAExt
+   5791.4 ms  ✓ Octopus → OctopusMPIExt
+  2 dependencies successfully precompiled in 8 seconds. 161 already precompiled.
+VERSION = v"1.12.4"
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/result/tv7/m03/check/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+arg = "2:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 170.96725988388062, stopped = 0, holders = Int64[], message = "")
+arg = "1:chunk_aligned"
+result = (ok = true, timed_out = false, killed = false, ended = true, seconds = 144.14322996139526, stopped = 0, holders = Int64[], message = "")

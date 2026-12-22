@@ -246,7 +246,7 @@ end
     # retired the text observer (2026-08-18): the artifact IS the output.
     # `machine` joined in API migration stage 5 (the provenance option, ruling 30);
     # `loss_report` in plan step 4 (owner decision 18, the TrackingTask's switch per beam).
-    @test keys(strong_strong_task_option_schema()) == (:artifact, :loss_report, :machine)
+    @test keys(strong_strong_task_option_schema()) == (:artifact, :loss_report, :machine, :reference_programs)
     # The TrackingTask twin (2026-09-07). Same shape as the line above: a new
     # public task option is invisible until it appears in the schema.
     # `artifact` and `loss_report` joined 2026-10-16 (neighbour audit S4-10:

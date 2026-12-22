@@ -1,0 +1,7 @@
+Precompiling packages...
+  36494.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Octopus.CUDA.functional() = true
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+Test Summary:                                                        | Pass  Total      Time
+Collision scales follow both local station sequences on every solver | 2560   2560  13m20.7s

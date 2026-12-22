@@ -1210,6 +1210,48 @@ function _reference_program_effectiveness()
     end
 end
 
+# Change the two normalisations in opposite directions. Compare the
+# collision after the first step with an ordinary task built on the
+# new numeric references. A receipt alone cannot certify the kick.
+function _collision_program_effectiveness()
+    paths = (gensym(:first), gensym(:second))
+    energies = ([2.5e9,2.6e9,2.7e9],[3.5e9,3.4e9,3.3e9])
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    try
+        refs = ntuple(i -> ReferenceParticle(:proton;
+            E0=_knob_define!(paths[i],TurnProgram(energies[i]))),2)
+        ip = StrongStrongCollision(:check)
+        t = StrongStrongTask((ip,),(ip,); policy=cpu,reference_programs=refs)
+        pair = ntuple(i -> Beam(32+i,cpu,Float64;reference=refs[i],npart=i*1e9,
+                                emit=(1e-8,2e-8,1e-6),rng_id=52130+i),2)
+        oracle = deepcopy(pair)
+        audit = with_execution_audit(() -> execute!(t,pair...;turns=2))
+        for n in 1:2
+            execute!(StrongStrongTask((ip,),(ip,);policy=cpu),oracle...)
+            previous = oracle
+            oracle = ntuple(2) do i
+                b = previous[i]
+                ref = ReferenceParticle(:proton;E0=energies[i][n+1])
+                _ramp_rescale!(b.rep,b.reference.p0c/ref.p0c)
+                Beam(b.rep,CPUThreadsBackend;reference=ref,npart=b.npart)
+            end
+        end
+        consumer = strong_strong_task_option_schema().reference_programs.consumer
+        plans = [r.values for r in execution_receipts(audit) if r.consumer === consumer]
+        hits = [r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision]
+        length(plans) == length(hits) == 2 || return false
+        hits[1].kbb1 != hits[2].kbb1 && hits[1].kbb2 != hits[2].kbb2 || return false
+        for i in 1:2
+            plans[i].beam == i && plans[i].fills == 2 &&
+                plans[i].reference_program.E0_last == pair[i].reference.E0 == last(energies[i]) &&
+                coordinate_arrays(pair[i]) == coordinate_arrays(oracle[i]) || return false
+        end
+        return true
+    finally
+        foreach(_forget_knob!,paths)
+    end
+end
+
 # A single dynamic plan. Its register width and the window are independent
 # of the requested K. In particular, :auto must report a number of rows.
 function _turn_value_buffer_applied(v, requested, turns, row_bytes)
@@ -1310,6 +1352,9 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                               metrics=metrics)
     end
 
+    metrics[:reference_programs_effective] = _collision_program_effectiveness()
+    metrics[:reference_programs_effective] || return ContractResult(false,
+        "reference_programs disagreed with freshly constructed collisions or beam boundaries";metrics=metrics)
     metrics[:reference_program_effective] = _reference_program_effectiveness()
     metrics[:reference_program_effective] || return ContractResult(false,
         "reference_program did not apply the requested momentum ratio at the turn boundary"; metrics=metrics)

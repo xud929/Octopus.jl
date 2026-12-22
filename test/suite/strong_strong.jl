@@ -10459,3 +10459,218 @@ end
         end
     end
 end
+@testset "Two programmed collision beams agree with new numeric tasks at every turn" begin
+    policy = CPUThreadsExecutionPolicy(threads=4)
+    energies = ([2.5e9, 2.6e9, 2.7e9], [3.5e9, 3.45e9, 3.4e9])
+    a = @knob tv7a.energy = TurnProgram(energies[1])
+    b = @knob tv7b.energy = TurnProgram(energies[2])
+    refs = (ReferenceParticle(:proton; E0=a), ReferenceParticle(:electron; E0=b))
+    ip = StrongStrongCollision(:ip; poisson_solver=GaussianPoissonSolver())
+    task = StrongStrongTask((ip,), (ip,); policy, reference_programs=refs)
+    live = ntuple(i -> Beam(64+i, policy, Float64; reference=refs[i], npart=1e9*i,
+                            emit=(1e-8,2e-8,1e-6), rng_id=9120+i),2)
+    oracle = deepcopy(live)
+    audit = with_execution_audit(() -> execute!(task,live...;turns=2))
+    actual = [r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision]
+    @test length(actual) == 2
+    for n in 1:2
+        numeric = StrongStrongTask((ip,), (ip,); policy)
+        check = with_execution_audit(() -> execute!(numeric,oracle...))
+        scales = only(r.values for r in execution_receipts(check) if r.consumer === :strong_strong_collision)
+        @test (actual[n].kbb1,actual[n].kbb2) === (scales.kbb1,scales.kbb2)
+        oracle = ntuple(2) do i
+            next = ReferenceParticle(i==1 ? :proton : :electron; E0=energies[i][n+1])
+            old = oracle[i]
+            Octopus._ramp_rescale!(old.rep,old.reference.p0c/next.p0c)
+            Beam(old.rep, CPUThreadsBackend; reference=next, npart=old.npart)
+        end
+    end
+    @test actual[1].kbb1 != actual[2].kbb1 && actual[1].kbb2 != actual[2].kbb2
+    for i in 1:2
+        @test coordinate_arrays(live[i]) == coordinate_arrays(oracle[i])
+        @test live[i].reference == oracle[i].reference
+    end
+end
+
+# Two markers share the same solver, but sit on opposite sides of
+# accelerating stations. Each numeric control uses explicit physical
+# scales calculated without the task's scale helpers or plan.
+function _paired_replay(T,policy,family,opts,overrides)
+    ref1 = ReferenceParticle(:proton;E0=@knob_expr(tv7local.p))
+    ref2 = ReferenceParticle(:electron;E0=@knob_expr(tv7local.e))
+    refs = (ref1,ref2)
+    n = (3.e9,2.e9)
+    make() = ntuple(i -> Beam(33+i,policy,T;reference=refs[i],npart=n[i],
+                               emit=(1e-8,2e-8,1e-6),rng_id=62070+i),2)
+    pair = make()
+    control = make()
+    entrance(turn) = (2.5e9+1e8*turn,3.5e9-5e7*turn)
+    function expected(turn,j)
+        x,y = entrance(turn)
+        e1 = j == 1 ? x : x+4e7
+        e2 = j == 1 ? y-2e7 : y-5e7
+        k1 = get(overrides,:kbb1,-T(ref1.r0)*T(n[2])*T(ref1.mc2)/T(e1))
+        k2 = get(overrides,:kbb2,-T(ref2.r0)*T(n[1])*T(ref2.mc2)/T(e2))
+        return e1,e2,T(k1),T(k2)
+    end
+    station(v) = ThinAcceleratingCavitySpec{T}(4.e8;voltage=v)
+    function setup(s1,s2)
+        left = StrongStrongCollision(:left;poisson_solver=s1)
+        right = StrongStrongCollision(:right;poisson_solver=s2)
+        StrongStrongTask((left,station(4e7),right,station(6e7)),
+                         (station(2e7),left,station(3e7),right);policy,reference_programs=refs)
+    end
+    solver = family{T}(;opts...,overrides...)
+    task = setup(solver,solver)
+    audit = with_execution_audit(() -> execute!(task,pair...;turns=2))
+    records(key) = [r.values for r in execution_receipts(audit) if r.consumer === key]
+    hits = records(:strong_strong_collision)
+    @test length(hits)==4 && [h.label for h in hits] == [:left,:right,:left,:right]
+    @test all(h -> h.numeric_type === T && h.solver == nameof(family),hits)
+    plans = records(:turn_values)
+    @test [p.beam for p in plans] == [1,2]
+    @test all(r -> r.reference_program.profile === :per_cavity && r.fills == 1,plans)
+    configurations = records(:solver_runtime)
+    @test length(configurations) == 4 && all(r -> r.configuration == solver_configuration(solver),configurations)
+    if policy isa CUDAExecutionPolicy
+        route = Octopus._cuda_route(solver)
+        schedule = records(solver_option_schema(family).batch_mode.consumer)
+        @test length(schedule) == 4 && all(r -> r.batch_mode === route.batch_mode && r.pairs == 4,schedule)
+        if family <: Union{PICPoissonSolver,GaussianPICPoissonSolver}
+            algorithms = records(:cuda_pic_algorithm)
+            @test length(algorithms) == 4 && all(a -> all(k -> a[k] === route[k],keys(route)),algorithms)
+        end
+    end
+    # Independent single-beam steps. With no intervening arc the
+    # split stations have exactly the same zero velocity slip. Two
+    # visits on each beam cover one full turn of its original program.
+    p = ReferenceParticle(:proton;E0=@knob_expr(tv7local.steps1))
+    e = ReferenceParticle(:electron;E0=@knob_expr(tv7local.steps2))
+    function gain(i,v,n)
+        execute!(TrackingTask((station(v),);policy,reference_program=i==1 ? p : e),
+                 control[i];start_turn=n)
+    end
+    for turn in 0:1
+        numeric = ntuple(2) do j
+            h = hits[2turn+j]
+            e1,e2,k1,k2 = expected(turn,j)
+            @test (h.turn,h.E0_1,h.E0_2,h.kbb1,h.kbb2) === (turn,e1,e2,k1,k2)
+            family{T}(;opts...,kbb1=k1,kbb2=k2)
+        end
+        gain(2,2e7,2turn)
+        for j in 1:2
+            if j == 2
+                gain(1,4e7,2turn)
+                gain(2,3e7,2turn+1)
+            end
+            # A zero-field Gaussian pair still drifts to the slice and
+            # back. Keep that rounding via the ordinary numeric solver.
+            marker = StrongStrongCollision(:numeric;poisson_solver=numeric[j])
+            execute!(StrongStrongTask((marker,),(marker,);policy),control...;start_turn=turn)
+        end
+        gain(1,6e7,2turn+1)
+    end
+    @test solver_configuration(solver).kbb1 === get(overrides,:kbb1,nothing)
+    @test solver_configuration(solver).kbb2 === get(overrides,:kbb2,nothing)
+    for i in 1:2
+        @test pair[i].reference == control[i].reference
+        @test pair[i].reference.E0 == entrance(2)[i]
+        for (a,b) in zip(coordinate_arrays(pair[i]),coordinate_arrays(control[i]))
+            x,y = Array(a),Array(b)
+            @test all(isfinite,x) && all(isfinite,y)
+            if policy isa CUDAExecutionPolicy && family !== GaussianPoissonSolver
+                # Atomic mesh sums may round differently in two launches.
+                # The scale check above remains exact.
+                @test maximum(abs,x-y) <= 128eps(T)*max(maximum(abs,x),maximum(abs,y))
+            else
+                @test x == y
+            end
+        end
+    end
+end
+
+@testset "Collision scales follow both local station sequences on every solver" begin
+    @knob tv7local.p = TurnProgram([2.5e9,2.6e9,2.7e9])
+    @knob tv7local.e = TurnProgram([3.5e9,3.45e9,3.4e9])
+    @knob tv7local.steps1 = TurnProgram([2.5e9,2.54e9,2.6e9,2.64e9,2.7e9])
+    @knob tv7local.steps2 = TurnProgram([3.5e9,3.48e9,3.45e9,3.43e9,3.4e9])
+    families = Octopus._solver_contract_types()
+    for device in (false,true), T in (Float32,Float64)
+        if device && !Octopus.CUDA.functional()
+            @test_skip "CUDA unavailable for paired reference replay $T"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                 CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        sl = LongitudinalSlicing(nslices=2,method=:normal_quantile)
+        grid = (;grid=(16,16),slicing=sl)
+        routes = Tuple{Any,NamedTuple}[]
+        for family in families
+            schema = solver_option_schema(family)
+            common = haskey(schema,:grid) ? grid : (;slicing=sl)
+            haskey(schema,:green_cache) && (common = (;common...,green_cache=false))
+            if device
+                for route in Octopus._cuda_interaction_routes(family)
+                    push!(routes,(family,merge(common,route.options)))
+                end
+            else
+                push!(routes,(family,common))
+                haskey(schema,:batch_mode) && push!(routes,(family,(;common...,batch_mode=:sequential)))
+                if family === SpectralPoissonSolver
+                    push!(routes,(family,(;common...,longitudinal_kick=false)))
+                    push!(routes,(family,(;common...,method=:grid_free)))
+                end
+            end
+            if family === PICPoissonSolver
+                push!(routes,(family,(;common...,interaction_grid=:node)))
+                device || push!(routes,(family,(;common...,interaction_grid=:source_slice)))
+            end
+        end
+        @test Set(first.(routes)) == Set(families)
+        for (family,opts) in routes
+            @testset let device=device, T=T, family=family, opts=opts
+                _paired_replay(T,policy,family,opts,(;))
+            end
+        end
+        for explicit in ((;kbb1=T(-1e-9)),(;kbb1=zero(T),kbb2=zero(T)))
+            _paired_replay(T,policy,GaussianPoissonSolver,(;slicing=sl),explicit)
+        end
+    end
+end
+
+@testset "Programmed kicks keep the full source count after a loss" begin
+    # A single pair isolates the source weight. With a full bunch on
+    # each arm but only 3/4 of its slots alive in one, the live target
+    # must receive 3/4 of the transverse kick. Turn off the reciprocal
+    # kick to keep the two sources on the same trajectories.
+    e = @knob tv7loss.p = TurnProgram([2.5e9,2.6e9])
+    ref = ReferenceParticle(:proton;E0=e)
+    n,dead = 256,1:4:256
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    source(rep) = Beam(rep,CPUThreadsBackend;reference=ref,npart=2.e9)
+    target() = Beam(loss_test_rep(n,Int[]),CPUThreadsBackend;reference=ref,npart=3.e9)
+    sl = LongitudinalSlicing(nslices=1)
+    for S in Octopus._solver_contract_types()
+        extra = haskey(solver_option_schema(S),:grid) ? (;grid=(32,32)) : (;)
+        solver = S(;kbb1=0.,slicing=sl,extra...)
+        ip = StrongStrongCollision(:ip;poisson_solver=solver)
+        function run_pair(rep)
+            b = target()
+            t = StrongStrongTask((ip,),(ip,);policy=cpu,loss_report=false,
+                                 reference_programs=(ref,nothing))
+            audit = with_execution_audit() do
+                allow_lost_particles() do
+                    execute!(t,source(rep),b)
+                end
+            end
+            hit = only(r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision)
+            @test hit.kbb1 === 0. && hit.kbb2 == ref.r0*2.e9*ref.mc2/2.5e9
+            return b.rep.py .- loss_test_coords(n)[:py]
+        end
+        masked = run_pair(loss_test_rep(n,dead))
+        survivors = run_pair(loss_survivor_rep(n,dead))
+        @test norm(survivors) > 0
+        # Same criterion as the unprogrammed solver-family control.
+        @test isapprox(norm(masked)/norm(survivors),0.75;rtol=1.e-3)
+    end
+end

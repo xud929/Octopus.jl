@@ -1,0 +1,66 @@
+Precompiling packages...
+  38204.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 40 seconds. 156 already precompiled.
+Precompiling packages...
+   7394.3 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+  12747.4 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to -1 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:312
+┌ Warning: reference_program "program" steps nothing in this window: turns 9 to 8 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:312
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: reference_program "program" steps nothing in this window: turns 9 to 8 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:312
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: reference_program "program" steps nothing in this window: turns 9 to 8 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:312
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: reference_program "program" steps nothing in this window: turns 9 to 8 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:312
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5159
+[ Info: new Core.Box: #_report_strong_strong_losses!#2998 @ interface.jl:4364
+[ Info: new Core.Box: _collision_program_effectiveness @ Contracts.jl:1216
+=== extracted: Paired programs check both entrances before either beam moves (reference_preparation.jl) ===
+Test Summary:                                                 | Pass  Total   Time
+Paired programs check both entrances before either beam moves |   20     20  54.2s
+=== extracted: Paired programs carry shared generator rows through a retune, split and retry (reference_preparation.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Paired programs carry shared generator rows through a retune, split and retry |   76     76  33.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+No method grows a Core.Box outside the argued allowlist: Test Failed at core.jl[No method grows a Core.Box outside the argued allowlist]:103
+  Expression: isempty(offenders)
+   Evaluated: isempty(["#_report_strong_strong_losses!#2998 @ interface.jl:4364", "_collision_program_effectiveness @ Contracts.jl:1216"])
+
+Stacktrace:
+ [1] top-level scope
+   @ core.jl[No method grows a Core.Box outside the argued allowlist]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ core.jl[No method grows a Core.Box outside the argued allowlist]:103 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                           | Pass  Fail  Total  Time
+No method grows a Core.Box outside the argued allowlist |    4     1      5  3.7s
+RNG of the outermost testset: Xoshiro(0xe1cb8b59905be826, 0x6a3c7100cf51bc8e, 0x2faf0a57d3d8a54c, 0x1ae3f841099843bf, 0xcb27dbda64b63285)
+!!! block failed: No method grows a Core.Box outside the argued allowlist -- Some tests did not pass: 4 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Two programmed collision beams agree with new numeric tasks at every turn (strong_strong.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Two programmed collision beams agree with new numeric tasks at every turn |    8      8  7.7s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: No method grows a Core.Box outside the argued allowlist

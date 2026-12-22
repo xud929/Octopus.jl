@@ -289,6 +289,26 @@ protocol assumes live ranks and working MPI and storage. It does not
 recover from a lost process, arbitrary callback failures or a failed
 filesystem.
 
+## Paired reference programs
+
+Stage 7 applies the same admission and per-turn checks to both beams.
+After resolving the beams and execution backend, the communicator
+checks local storage admission and both entrances. The window vote
+includes the two profiles, plan widths, the loss-report switch and the
+numbers of blocks, apertures and accelerating stations per beam. Both
+plans must accept a turn before either shard moves. A second check
+compares the ordered marker energies and physical scales, including
+overrides. Each rank still computes its own inputs. Empty local shards
+participate in the same checks.
+
+Only rank zero writes the file. The ranks agree on observer flushing
+and each loss write, reduce mesh statistics, and share the final
+writer outcome before committing. A failure may leave a tracked prefix.
+The same static machine, solver schedules, attachments, working storage
+and live ranks remain prerequisites. No arbitrary callback or filesystem
+recovery is provided. The historical step 4b notes below describe the
+original division.
+
 ## Step 4a: the soft-Gaussian collide
 
 Strong-strong is a different shape: both beams are sliced, every slice pair

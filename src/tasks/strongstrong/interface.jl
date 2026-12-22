@@ -748,9 +748,8 @@ solver with no numeric type -- rather than run in the two types' promotion, as
 it did until then. The message names `site`, the solver, both beams' types and
 the remedy (both beams built in one type). Called first by
 `_resolve_solver_type`, so every route that pairs a solver with beams refuses:
-the task before its guard, admission, policy and every collective
-(`_refuse_strong_strong_solver_types`; the beams' types are the same on every
-rank, so every rank refuses alike), its preflight,
+the task before policy activation, its guard and storage admission
+(`_refuse_strong_strong_solver_types`), its preflight,
 `configuration_report(task, beam1, beam2)`, and every public `collide!` method
 (their fast test `_solver_in_beams_type` is `false` on a mixed pair).
 """
@@ -812,9 +811,8 @@ end
     _refuse_strong_strong_solver_types(task, beam1, beam2) -> nothing
 
 The rule's refusal for a task, before anything moves: run by
-`_execute_strong_strong!` beside the pair refusals, before the per-task guard,
-the storage admission, the policy's activation and every collective (the beams'
-types are the same on every rank, so every rank refuses alike). Walks the
+`_execute_strong_strong!` before activation, the per-task guard and storage
+admission. Beam and solver types must match across MPI ranks. Walks the
 collision markers of both lines as the compile pairs them
 (`_strong_strong_collisions`) and judges each pair's solvers as the preflight
 will (`_resolved_collision_solver`: each resolved into the beams' type, then
@@ -2743,11 +2741,17 @@ strong_strong_task_option_schema() = (
         "pair's machine for two lattices, none for tuples and lines. Two readers here: the run artifact embeds " *
         "its snapshot (read_machine(out), read(out, :machine)); and the :beam_references receipt of a line " *
         "holding an accelerating cavity, with or without an artifact, carries the design reference the machine " *
-        "saved for that beam's lattice (data[:design_references][:NAME]) as `design`. The tracking task's third " *
-        "reader, a reference_program, is refused in a strong-strong line. Inactive without an artifact and an " *
-        "accelerating cavity; it moves no coordinate. The :run_artifact_output receipt carries the recorded " *
+        "saved for that beam's lattice (data[:design_references][:NAME]) as `design`. Each active " *
+        "reference_programs entry checks that lattice's saved design. Inactive without an artifact, " *
+        "accelerating cavity or program. The :run_artifact_output receipt carries the recorded " *
         "machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
+    reference_programs=ConfigurationOptionMeta(NTuple{2,Union{Nothing,ReferenceParticle}}, (nothing,nothing),
+        "One entrance reference per beam with energy supplied by a TurnProgram knob. " *
+        "Use nothing for a beam without a program. A numeric reference or static knob is refused. " *
+        "Accelerating stations set the local energy, otherwise momenta change units at turn end. " *
+        "Derived collision scales use the energy of each kicked beam at that marker.";
+        consumer=:turn_values),
 )
 
 """
@@ -3410,7 +3414,7 @@ end
     StrongStrongTask(line1, line2; policy=nothing,
                      default_poisson_solver=GaussianPoissonSolver(),
                      artifact=nothing, diagnostics=StrongStrongDiagnostics(),
-                     loss_report=true, machine=nothing)
+                     loss_report=true, machine=nothing, reference_programs=(nothing, nothing))
 
 Track two live beams through ordinary tracking lines containing matching
 `StrongStrongCollision` markers.
@@ -3438,6 +3442,16 @@ line2 = (arc2_to_ip, ip, arc2_after_ip)
 task = StrongStrongTask(line1, line2)
 execute!(task, beam1, beam2; turns=10)
 ```
+
+Supply `reference_programs=(ref1, ref2)` in beam order. Each entry is
+`nothing` or a ReferenceParticle with a TurnProgram energy knob. The beam
+must start on its program at the first turn of the window. Accelerating
+stations change units locally and must reach the next entrance. Without
+stations the change of units follows the last segment. Each collision
+uses the kicked beam's local energy unless its scale is explicit.
+The task commits both references and its generator positions together
+after successful output. On failure restore both beams' entrance
+coordinates before retrying. The file may hold a tracked prefix.
 
 `artifact` attaches the run artifact ([`RunArtifact`](@ref), or a bare path
 as sugar): one HDF5 file per task -- THE output since the standalone files
@@ -3547,9 +3561,9 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # the resolved-line equal-digest check so one cause warns once
     # (`ReportedSharing`, src/tasks/Tasks.jl; 2026-10-16, fix group F).
     reported_sharing::ReportedSharing
-    # The machine the task was given, by spelling (the machine description,
-    # design D14; stage 4, 2026-11-25), read by `prepare_run_artifact!` alone,
-    # which embeds its TOML snapshot in the run artifact (`read(out,
+    # The machine the task was given, by spelling (design D14). The
+    # reference programs check the saved designs. `prepare_run_artifact!`
+    # embeds its TOML snapshot in the run artifact (`read(out,
     # :machine)`, `read_machine(out)`). The two machine forms store the
     # machine they were handed; `StrongStrongTask(lattice1, lattice2)` stores
     # the two-lattice machine `Machine("<name1>+<name2>"; lattices = (l1, l2))`
@@ -3557,9 +3571,8 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # when one lattice object is both lines (two beams in one ring), and
     # `nothing`, with no warning, when no machine can hold the pair (two
     # distinct lattices of one name, since the names are a machine's keys;
-    # roots that overlap as dotted prefixes); two tuples, vectors or bare
-    # lines are `nothing` too. The tracking never reads it: the field changes
-    # no result and no kernel.
+    # roots that overlap as dotted prefixes). Two tuples, vectors or bare
+    # lines are `nothing` too.
     machine::Union{Nothing,Machine}
     description_boundaries::Tuple
     # The rendered snapshot of `machine` keyed on the knob and spec epochs, the
@@ -3572,6 +3585,7 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # vector or a bare line. `execute!` resolves a slot's attached beam when given `nothing`
     # (or nothing at all) for it; the provenance `machine` records and never selects.
     source_lattices::NTuple{2,Union{Nothing,Lattice}}
+    reference_programs::NTuple{2,Union{Nothing,ReferenceParticle}}
     # The per-task guard (API migration stage 5, ruling 32): a strong-strong task's caches, loss
     # records and plans have one owner, as the TrackingTask's do.
     execution_guard::Threads.Atomic{Int}
@@ -3623,6 +3637,7 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
         _strong_strong_runtime_blocks(task, 2)
     end
     _validate_strong_strong_blocks(blocks1, blocks2)
+    moving = ntuple(i -> _strong_strong_reference_source(task,i) !== :beam,2)
     # Each in the beams' numeric type, refused as execute! refuses (`_resolve_solver_type`).
     solvers = unique(_resolved_collision_solver(task, block1.collision, block2.collision, beam1, beam2,
                                                 "configuration_report(task, ...) collision $(block1.collision.label)")
@@ -3649,7 +3664,8 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
         solvers=Tuple(_solver_report_with_derived_kicks(
                           configuration_report(solver; policy=public_policy,
                                                backend=backend_type(policy)),
-                          solver, beam1, beam2) for solver in solvers),
+                          solver, beam1, beam2, moving) for solver in solvers),
+        reference_programs=task.reference_programs,
         # What each line's compile binds (`_bind_line_entries`): the spec-level
         # half -- aperture count, surveyed cavities, the circumference `ds_turn`
         # wraps -- which a report can state before the run. Whether a loss
@@ -3675,8 +3691,8 @@ required_contracts(::StrongStrongTask) =
              StrongStrongPICMultiProcessConsistencyContract]
 
 function StrongStrongTask(line1, line2; kwargs...)
-    (haskey(kwargs,:reference_program) || haskey(kwargs,:reference_programs)) && throw(ArgumentError(
-        "reference_program is supported by TrackingTask only. StrongStrongTask cannot yet step two references."))
+    haskey(kwargs,:reference_program) && throw(ArgumentError(
+        "StrongStrongTask takes reference_programs=(ref1, ref2), with nothing for a beam without a program."))
     _strong_strong_refuse_unknown_keywords(kwargs)
     return _strong_strong_task(line1, line2; kwargs...)
 end
@@ -3691,6 +3707,7 @@ the retired machine forms pass the machine they were handed as that option. Ever
 refusal and warning of `StrongStrongTask(line1, line2; kwargs...)` lives here.
 """
 function _strong_strong_task(line1, line2;
+                          reference_programs=(nothing,nothing),
                           machine::Union{Nothing,Machine}=nothing,
                           policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                           seed=_NOT_GIVEN,               # retired 2026-10-16; throws below, `nothing` included
@@ -3703,6 +3720,16 @@ function _strong_strong_task(line1, line2;
                           diagnostics::StrongStrongDiagnostics=StrongStrongDiagnostics(),
                           loss_report=true,  # a Bool, refused by name otherwise (below)
                           record_turn_times=nothing)  # `nothing` (not given) or a Bool, refused by name otherwise
+    reference_programs isa NTuple{2,Union{Nothing,ReferenceParticle}} || throw(ArgumentError(
+        "StrongStrongTask reference_programs must be a pair of ReferenceParticle or nothing entries"))
+    for i in 1:2
+        try
+            _checked_reference_program(reference_programs[i])
+        catch err
+            err isa ArgumentError || rethrow()
+            throw(ArgumentError("StrongStrongTask reference_programs[$i]: $(err.msg)"))
+        end
+    end
     loss_report = _require_bool("StrongStrongTask", :loss_report, loss_report)
     record_turn_times === nothing || _require_bool("StrongStrongTask", :record_turn_times, record_turn_times)
     line_tuple1 = _element_tuple(line1)
@@ -3781,6 +3808,7 @@ function _strong_strong_task(line1, line2;
         (_description_boundaries(input1), _description_boundaries(input2)),
         Ref{Any}(nothing),
         slots,
+        reference_programs,
         Threads.Atomic{Int}(0),
         (_placed_observers(line_tuple1), _placed_observers(line_tuple2)),
     )
@@ -3901,15 +3929,15 @@ missing slot (a line built from a tuple, a vector or a bare line, or a lattice w
 beam), the same `Beam` in both slots (two defaults of one lattice included), or two beams sharing
 coordinate storage (a view, reshape or reinterpretation of one buffer; equal numbers in separate
 arrays are two beams) are refused by name before the stored turn, the coordinates, the
-references, the loss records, the artifact or any receipt moves, and so is one observer object
+references, the loss records or the artifact move, and so is one observer object
 placed in both lines (one lattice in both slots, or one object in two lines; ruling 33), whose
 readings would record both beams in one place. Two independent beams through one lattice
 (`StrongStrongTask(lat, lat)`) are valid, its observers excepted. The call is then admitted by the per-task
 guard (a strong-strong task cannot execute concurrently or recursively) and the process-wide
 storage table (no other `execute!` in progress may be tracking either beam's coordinates), both
-released on every exit. Under a multi-process policy these refusals are local and precede the
-policy's activation: every rank builds the same beams and attachments, so every rank refuses
-alike. Successful calls continue from the task's next absolute turn so schedules, stochastic
+released on every exit. Under a multi-process policy use matching attachments and
+storage backends on all ranks. After beam selection the active communicator agrees
+on local admission, including storage ownership, before resolving the shards. Successful calls continue from the task's next absolute turn so schedules, stochastic
 elements, diagnostics, and luminosity output retain global turn numbering across chunked runs; a
 replaced default keeps that turn. A nonnegative `start_turn` can reposition
 addressable inputs. A generator on either line requires contiguous windows
@@ -3984,41 +4012,31 @@ _strong_strong_source(::Nothing) = "an explicit beam"
 _strong_strong_source(lattice::Lattice) = "lattice $(repr(_lattice_name(lattice)))'s attached beam"
 
 # ---------------------------------------------------------------------------
-# The reference's motion per beam (API migration stage 6, rulings 38, 39 and
-# 41): a strong-strong line's reference moves only through a single pass of an
-# accelerating cavity (a ramp is refused in a strong-strong line), so each
-# beam's exit reference is its line's chain exit or its current reference.
+# Each live beam keeps its entrance reference until the whole window
+# succeeds, including the writer on rank zero.
 # ---------------------------------------------------------------------------
 _strong_strong_line(task::StrongStrongTask, which::Integer) = which == 1 ? task.line1 : task.line2
+_strong_strong_cache(task, which) = which == 1 ? task.runtime_entries_cache1 : task.runtime_entries_cache2
 _strong_strong_reference_source(task::StrongStrongTask, which::Integer) =
+    task.reference_programs[which] !== nothing ? :ramp :
     _has_accelerating_cavity(_strong_strong_line(task, which)) ? :accelerating : :beam
 
-# Beam `which`'s exit reference after a completed window: the compiled chain's exit of its line (the
-# cached blocks' physics line, through the wrappers) when the line accelerates, else its current reference;
-# `nothing` for a coordinate-only beam or an uncompiled line.
-function _strong_strong_exit_reference(task::StrongStrongTask, beam::Beam, which::Integer, turns::Integer)
+function _strong_strong_exit_reference(task::StrongStrongTask, beam::Beam, which::Integer, next_turn::Integer)
     current = beam.reference
     current === nothing && return nothing
-    iszero(turns) && return current
-    _has_accelerating_cavity(_strong_strong_line(task, which)) || return current
-    cached = (which == 1 ? task.runtime_entries_cache1 : task.runtime_entries_cache2)[]
+    cached = _strong_strong_cache(task,which)[]
     cached === nothing && return current
-    moved = _turn_exit_reference(cached[1].turn_plan)
+    plan = cached[1].turn_plan
+    ref = task.reference_programs[which]
+    ref === nothing || return _reference_at(ref,plan.program,next_turn)
+    iszero(next_turn) && return current
+    _has_accelerating_cavity(_strong_strong_line(task, which)) || return current
+    moved = _turn_exit_reference(plan)
     moved === nothing || return moved
     exit = _accelerating_exit_reference(_strong_strong_physics_line(cached[1]), current)
     return exit === nothing ? current : exit
 end
 
-function _transition_after_window!(task::StrongStrongTask, beam::Beam, which::Integer)
-    # The only admitted accelerating window starts at turn zero.
-    target = _strong_strong_exit_reference(task, beam, which, task.next_turn[])
-    (target === nothing || _same_reference(beam.reference, target)) && return nothing
-    _transition_reference!(beam, target)
-    return nothing
-end
-
-# The success path's outcome for both beams: the artifact rows completed, the receipt per beam whose line
-# can move its reference.
 """
     _open_strong_strong_mesh_cells!(task, labels)
 
@@ -4081,16 +4099,17 @@ function _record_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
     return nothing
 end
 
-function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy, turns)
-    exits = [(which, _strong_strong_exit_reference(task, beams[which], which, turns)) for which in 1:2]
+function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy, next_turn)
+    exits = [(which, _strong_strong_exit_reference(task, beams[which], which, next_turn)) for which in 1:2]
     art = task.artifact
     art === nothing || _ra_complete_beam_references!(art, exits)
     for which in 1:2
-        _has_accelerating_cavity(_strong_strong_line(task, which)) || continue
+        source = _strong_strong_reference_source(task,which)
+        source === :beam && continue
         beam = beams[which]
         _record_execution!(:beam_references, backend_type(policy),
             (slot=art === nothing ? 0 : art.execution_slot, beam=which,
-             source=beam.reference === nothing ? :none : :accelerating,
+             source=beam.reference === nothing ? :none : source,
              design=_ra_reference_receipt(_saved_design_reference(task.machine, task.source_lattices[which])),
              initial=_ra_reference_receipt(beam.reference), current=_ra_reference_receipt(exits[which][2]),
              construction=_ra_reference_receipt(beam.construction_reference)))
@@ -4119,88 +4138,97 @@ end
 # then the per-task guard and the storage admission, then the window.
 function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Beam, sources;
                                  turns::Integer=1, start_turn=nothing)
-    _refuse_strong_strong_pair(beam1, beam2, sources)
-    # One numeric type through a collision (the owner's rule of 2026-12-07): a typed solver of another
-    # type than the beams' is refused here, before the guard, the admission, the policy's activation and
-    # every collective; the beams' types are every rank's, so every rank refuses alike.
-    _refuse_strong_strong_solver_types(task, beam1, beam2)
-    # One observer object in both lines (ruling 33), refused here beside the slot and aliasing refusals: before the
-    # per-task guard, the admission and the window's mutations (the luminosity-schedule epoch, the timing vectors,
-    # the policy activation, the `:strong_strong_diagnostics` receipt, both compiles and their loss-record binding),
-    # read off the lines the task holds (stage-5 review lead S5-4: it ran after all of them, on the compiled lines).
+    distributed = task.policy isa MultiProcessExecutionPolicy
+    distributed || _refuse_strong_strong_pair(beam1,beam2,sources)
+    # The shared numeric configuration is checked before any activation
+    # receipt. Storage identity is local to each process.
+    _refuse_strong_strong_solver_types(task,beam1,beam2)
     _refuse_shared_placed_observers(task)
-    _begin_tracking_task_mutation!(task,
-        "a StrongStrongTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
+    if distributed
+        # A conflicting storage owner may be local to one process.
+        # Activate the communicator before any rank can refuse admission.
+        policy = _resolve_strong_strong_policy(task,beam1,beam2)
+        return _with_execution_policy(policy) do
+            _admit_strong_strong_window!(task,beam1,beam2,sources,turns,start_turn,policy)
+        end
+    end
+    return _admit_strong_strong_window!(task,beam1,beam2,sources,turns,start_turn,nothing)
+end
+
+function _admit_strong_strong_window!(task,beam1,beam2,sources,turns,start_turn,active)
+    guarded = false
     admission = nothing
+    divided = active !== nothing && _mp_nranks() > 1
     try
-        admission = _admit_storage!((beam1.rep, beam2.rep))
+        window = try
+            active === nothing || _refuse_strong_strong_pair(beam1,beam2,sources)
+            _begin_tracking_task_mutation!(task,
+                "a StrongStrongTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
+            guarded = true
+            admission = _admit_storage!((beam1.rep,beam2.rep))
+            _strong_strong_inputs(task,beam1,beam2,turns,start_turn)
+        catch err
+            if divided
+                _mp_global_count(1)
+                throw(ArgumentError("a rank refused the strong-strong window: $(sprint(showerror,err))"))
+            end
+            rethrow()
+        end
+        divided && _mp_global_count(0) != 0 &&
+            throw(ArgumentError("a rank refused the strong-strong window"))
         return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2),
                                       _WINDOW_RECIPE_ARTIFACT => task.artifact) do
-            result = _execute_strong_strong_window!(task, beam1, beam2; turns=turns, start_turn=start_turn)
-            # The window completed: each beam's current reference follows the executor's transition
-            # (ruling 38; here the single accelerating pass of its own line).
-            _transition_after_window!(task, beam1, 1)
-            _transition_after_window!(task, beam2, 2)
-            result
+            active === nothing || return _run_strong_strong_window!(task,beam1,beam2,active,window...)
+            policy = _resolve_strong_strong_policy(task,beam1,beam2)
+            _with_execution_policy(policy) do
+                _run_strong_strong_window!(task,beam1,beam2,policy,window...)
+            end
         end
     finally
-        _discard_turn_streams!(task.turn_streams)
-        _release_storage!(admission)
-        _end_tracking_task_mutation!(task)
+        if guarded
+            _discard_turn_streams!(task.turn_streams)
+            _release_storage!(admission)
+            _end_tracking_task_mutation!(task)
+        end
     end
 end
 
-function _execute_strong_strong_window!(task::StrongStrongTask, beam1::Beam, beam2::Beam;
-                                        turns::Integer=1, start_turn=nothing)
-    nturns, first_turn, next_turn =
-        _task_execution_window(task.next_turn[], turns, start_turn)
-    # An accelerating line is SINGLE-PASS here as in the TrackingTask (API
-    # migration stage 6, ruling 39): a second pass would track that beam
-    # against a stale reference energy; refused before anything moves.
-    if nturns > 1 || first_turn != 0
-        for (which, line) in ((1, task.line1), (2, task.line2))
-            _has_accelerating_cavity(line) && throw(ArgumentError(
-                "line $(which) of this StrongStrongTask contains an accelerating cavity and the requested " *
+function _strong_strong_inputs(task,beam1,beam2,turns,start_turn)
+    window = _task_execution_window(task.next_turn[],turns,start_turn)
+    nturns, first_turn, _ = window
+    for (i, beam) in enumerate((beam1,beam2))
+        ref = task.reference_programs[i]
+        if ref !== nothing
+            beam.reference === nothing && throw(ArgumentError(
+                "reference_programs[$i] needs a beam with a numeric reference"))
+            try
+                program = _checked_reference_program(ref)
+                _check_program_entrance(ref,program,beam,task.machine,task.source_lattices[i],first_turn)
+            catch err
+                err isa ArgumentError || rethrow()
+                throw(ArgumentError("reference_programs[$i]: $(err.msg)"))
+            end
+        elseif (nturns > 1 || first_turn != 0) && _has_accelerating_cavity(_strong_strong_line(task,i))
+            throw(ArgumentError(
+                "line $(i) of this StrongStrongTask contains an accelerating cavity and the requested " *
                 "window (turns = $(nturns), starting at turn $(first_turn)) re-traverses it: the second pass " *
                 "would track that beam against a stale reference energy, silently. An accelerating line is " *
-                "SINGLE-PASS -- execute exactly one turn from turn 0, or unroll multipass recirculation per " *
-                "docs/design/survey_and_reference_channel.md."))
+                "SINGLE-PASS without reference_programs[$i]. Execute exactly one turn from turn 0 or supply a program."))
         end
     end
+    return window
+end
+
+function _run_strong_strong_window!(task,beam1,beam2,policy,nturns,first_turn,next_turn)
     # A new run: the luminosity-schedule memo's key changes, so no verdict a
     # previous run (this task's or another's sharing the schedule object)
     # memoised at the same turn is handed to this one (F-6; the memo's comment).
     _LUM_SCHEDULE_EPOCH[] += 1
     empty!(task.turn_times)
     empty!(task.pic_phase_times)
-    policy = _resolve_strong_strong_policy(task, beam1, beam2)
-    # Activated ONCE (one communicator receipt per run), and the whole run --
-    # preparation, the turn loop, the observers' flushes and the artifact's
-    # close -- sits inside the scope, because every one of those may issue a
-    # collective and a collective outside the scope is a silent no-op (the
-    # step-3c defect class). BOTH beams' shards are resolved here, one
-    # integer collective each in a fixed order, and scoped by representation:
-    # the two beams may differ in size, so a scope holding one shard would
-    # hand the second beam the first beam's offset (step 4b).
-    #
-    # The preflight refusals of `_execute_strong_strong_task!` (the block
-    # validation, the divided-run features, the turn-table windows) run inside
-    # the scope AFTER its `:strong_strong_diagnostics` receipt (the
-    # `:strong_strong_output` receipt moved after the artifact's prepare in
-    # the 2026-10-16 fix batch 2, unit E) and after the two shard collectives:
-    # receipts record intent, so a refused call leaves that one in the audit
-    # for a run that never ran -- the pre-existing position of every strong-strong
-    # preflight, unlike the TrackingTask twin, which refuses before activation
-    # and records nothing. Hoisting the two compiles and the window checks
-    # above the activation is an owner item (2026-10-13 neighbour audit,
-    # U4-3; docs/todo.md). Not a hang risk: every rank reads the same window
-    # and throws alike.
     result = try
-        _with_execution_policy(policy) do
-            _with_beam_shards(beam1.rep, beam2.rep) do
-                _execute_strong_strong_task!(
-                    task, beam1, beam2, nturns, first_turn, policy)
-            end
+        _with_beam_shards(beam1.rep, beam2.rep) do
+            _execute_strong_strong_task!(task,beam1,beam2,nturns,first_turn,policy)
         end
     catch err
         # A collision's non-finite refusal, when an aperture in a line of this
@@ -4210,6 +4238,14 @@ function _execute_strong_strong_window!(task::StrongStrongTask, beam1::Beam, bea
         attributed = _aperture_attributed_refusal(task, err)
         attributed === nothing && rethrow()
         throw(attributed)
+    end
+    # Resolve both targets before publishing either position. Species
+    # and numeric inputs were checked at admission, before tracking.
+    exits = (_strong_strong_exit_reference(task,beam1,1,next_turn),
+             _strong_strong_exit_reference(task,beam2,2,next_turn))
+    for (i,beam) in enumerate((beam1,beam2))
+        target = exits[i]
+        target === nothing || target === beam.reference || _transition_reference!(beam,target)
     end
     _commit_turn_streams!(task.turn_streams,nturns)
     task.next_turn[] = next_turn
@@ -4349,19 +4385,25 @@ function _report_strong_strong_losses!(task::StrongStrongTask, beams::Tuple; cra
         offset = first(_mp_current_shard(beam.rep))
         if crashed
             record === nothing && continue
-            summary = !task.loss_report ? nothing : try
+            partial = !task.loss_report ? nothing : try
                 loss_summary(beam.rep, record)
             catch
                 nothing
             end
-            art === nothing || _ra_write_losses!(art, record, _aperture_s_positions(line), summary,
+            art === nothing || _ra_write_losses!(art, record, _aperture_s_positions(line), partial,
                                                  offset; folded=false, beam=which, gather=false)
         else
             summary = task.loss_report ? _global_loss_summary(loss_summary(beam.rep, record)) : nothing
-            _report_losses(task, beam.rep, summary, art !== nothing; beam=which)
-            (art === nothing || record === nothing) ||
-                _ra_write_losses!(art, record, _aperture_s_positions(line), summary,
-                                  offset; folded=true, beam=which)
+            # Only rank zero prints. A refused report or position walk
+            # cannot leave a peer entering the next gather.
+            positions = _agree_local("a rank refused beam $which loss reporting") do
+                _report_losses(task,beam.rep,summary,art !== nothing;beam=which)
+                art === nothing || record === nothing ? nothing : _aperture_s_positions(line)
+            end
+            positions === nothing && continue
+            _agree_local("a rank failed writing beam $which losses") do
+                _ra_write_losses!(art,record,positions,summary,offset;folded=true,beam=which)
+            end
         end
     end
     return nothing
@@ -4504,43 +4546,46 @@ function _execute_strong_strong_task!(
     # chain validated (`_split_strong_strong_line`; unit R, 2026-10-19).
     # Each line compiles with its own beam's reference in scope (API migration
     # stage 6, ruling 42): a physical-input cavity in line 1 is beam 1's.
-    blocks1,blocks2 = _agree_line_compile() do
+    blocks1,blocks2,solvers = _agree_line_compile() do
         first_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
             _strong_strong_runtime_blocks(task, 1, beam1.rep)
         end
         second_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
             _strong_strong_runtime_blocks(task, 2, beam2.rep)
         end
-        (first_line,second_line)
+        _validate_strong_strong_blocks(first_line, second_line)
+        _refuse_shared_line_observers(first_line, second_line)
+        _reject_unsharded_strong_strong_features(first_line, second_line)
+        # A beam whose element type differs from any element's in its line (one
+        # precision rule for every kind, owner decision 2026-10-16) is refused
+        # HERE by name, per line, as the TrackingTask twin refuses in
+        # `_runtime_entries` (fix D put three kinds behind it, fix H every kind).
+        _check_strong_strong_beam_eltype(_strong_strong_physics_line(first_line), 1, beam1.rep)
+        _check_strong_strong_beam_eltype(_strong_strong_physics_line(second_line), 2, beam2.rep)
+        checked = _preflight_solver_configurations!(task, first_line, second_line, policy, beam1, beam2)
+        _preflight_solver_kbb(task, checked, beam1, beam2)
+        (first_line,second_line,checked)
     end
-    _validate_strong_strong_blocks(blocks1, blocks2)
-    _refuse_shared_line_observers(blocks1, blocks2)
-    _reject_unsharded_strong_strong_features(blocks1, blocks2)
-    # A beam whose element type differs from any element's in its line (one
-    # precision rule for every kind, owner decision 2026-10-16) is refused
-    # HERE by name, per line, as the TrackingTask twin refuses in
-    # `_runtime_entries` (fix D put three kinds behind it, fix H every kind).
-    _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks1), 1, beam1.rep)
-    _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks2), 2, beam2.rep)
     plans = (blocks1.turn_plan, blocks2.turn_plan)
     draws = _start_turn_plans!(task,plans,policy,first_turn,turns,
                                 (blocks1.physics,blocks2.physics),(beam1.rep,beam2.rep))
     layout = task.artifact === nothing ? nothing : _turn_layout(plans)
-    solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
-    _preflight_solver_kbb(task, solvers, beam1, beam2)
+    kicks = _collision_handles(task,blocks1,blocks2,beam1,beam2,solvers)
+    share = task.artifact !== nothing && !all(isnothing,task.reference_programs) && _mp_nranks() > 1
     # Both lines must admit the first turn before a replay can replace
     # existing rows. A failed second beam restores the first one's handles.
-    if task.artifact !== nothing && turns > 0
+    first_steps = if task.artifact !== nothing && turns > 0
         try
             first_ctx = with_turn(TrackingContext(),first_turn)
             _strong_strong_preflight_turn!(beam1.rep,blocks1,task.plan_cache1,
                 beam2.rep,blocks2,task.plan_cache2,policy,first_ctx,first_ctx)
-            _refresh_plan!(plans[1],nothing,first_turn,plans[2])
-            _refresh_plan!(plans[2],nothing,first_turn)
+            _refresh_collision_turn!(task,blocks1,blocks2,beam1,beam2,kicks,first_turn)
         catch
             foreach(_restore_plan!,plans)
             rethrow()
         end
+    else
+        (nothing,nothing)
     end
     # Validate every output preparer BEFORE any of them commits, then commit.
     #
@@ -4582,7 +4627,9 @@ function _execute_strong_strong_task!(
         end
         # The window's `/beam_recipes` entries, one per beam (plan step 9 part (c)), rendered before the prepare
         # on every rank so a recipe the codec refuses is refused alike before the artifact opens.
-        recipe_entries = _ra_window_beam_recipes((beam1, beam2))
+        recipe_entries = _agree_local("a rank refused the beam recipes") do
+            _ra_window_beam_recipes((beam1, beam2))
+        end
         prepare_run_artifact!(task.artifact, labels, Int(first_turn), Int(turns);
                               turn_values=_turn_header(layout),
                               aperture_names=(beam_1=beam_apertures[1], beam_2=beam_apertures[2]),
@@ -4638,9 +4685,14 @@ function _execute_strong_strong_task!(
         # rule applied to every channel and bound probe at once (F-56/F-58).
         # Inside the same try, so a commit that fails closes the artifact too.
         task.artifact === nothing || commit_run_artifact!(task.artifact)
-    catch
+    catch err
+        share && _mp_global_count(1)
         task.artifact === nothing || finalize_run_artifact!(task.artifact)
         rethrow()
+    end
+    if share && _mp_global_count(0) != 0
+        finalize_run_artifact!(task.artifact)
+        throw(ArgumentError("a rank refused output preparation for a programmed collision"))
     end
     # The task's output receipt, the consumer `strong_strong_task_option_schema().artifact`
     # names: the path and the collision labels the artifact's luminosity
@@ -4672,12 +4724,9 @@ function _execute_strong_strong_task!(
             try
                 _execute_strong_strong_turns!(
                     task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
-                    turns, first_turn, task.artifact, layout)
-                _record_turn_plan!(blocks1.turn_plan, policy, first_turn, turns; beam=1)
-                _record_turn_plan!(blocks2.turn_plan, policy, first_turn, turns; beam=2)
+                    turns, first_turn, task.artifact, layout, kicks, first_steps)
             finally
-                _restore_plan!(blocks1.turn_plan)
-                _restore_plan!(blocks2.turn_plan)
+                foreach(_restore_plan!,task.turn_streams.plans)
             end
         end
         # Success path: line observers flush their buffered tails INTO the
@@ -4687,8 +4736,10 @@ function _execute_strong_strong_task!(
         # scripts, 2026-08-18; pinned in the run-artifact testset). A
         # finalize failure here IS the failure (an output that cannot be
         # written must raise), matching the task-observer rule.
-        _finalize_strong_strong_line_observers!(blocks1)
-        _finalize_strong_strong_line_observers!(blocks2)
+        _agree_local("a rank refused the strong-strong observer flush") do
+            _finalize_strong_strong_line_observers!(blocks1)
+            _finalize_strong_strong_line_observers!(blocks2)
+        end
         line_observers_finalized = true
         # The loss accounting of each beam (`loss_report`; an aperture-free
         # line's beam included since plan step 4), INSIDE the scope (its fold
@@ -4698,13 +4749,17 @@ function _execute_strong_strong_task!(
         # failure here is the failure, the task-observer rule.
         _report_strong_strong_losses!(task, (beam1, beam2); crashed=false)
         losses_written = true
-        # Each beam's exit reference (ruling 38): the `/beam_references` rows completed and, for a line
-        # whose reference can move (an accelerating cavity), the `:beam_references` receipt recorded.
-        _record_strong_strong_reference_outcome!(task, (beam1, beam2), policy, turns)
-        # The cells the window's PIC solves ran on (`/pic_mesh_cells`, the owner's answer 14),
-        # INSIDE the scope: under MPI the record is agreed across the ranks by collectives.
-        _record_strong_strong_mesh_cells!(task, labels)
-        task.artifact === nothing || finalize_run_artifact!(task.artifact)
+        # Reduce every mesh before the reference writer can fail.
+        # Nothing below the final gather may advance a peer on its own.
+        try
+            _record_strong_strong_mesh_cells!(task, labels)
+            _record_strong_strong_reference_outcome!(task, (beam1,beam2), policy, first_turn+turns)
+            task.artifact === nothing || finalize_run_artifact!(task.artifact)
+        catch err
+            share && _ra_share_prepare_outcome(err)
+            rethrow()
+        end
+        share && _ra_share_prepare_outcome(nothing)
     finally
         # Failure path, same order best-effort: flush what the observers
         # hold while the artifact is still open, then close it -- and
@@ -4818,8 +4873,9 @@ otherwise (many fixtures are small beams whose macro count is the population).
 Nothing changes for an explicit `kbb`, which never derives.
 """
 function _preflight_solver_kbb(task::StrongStrongTask, solvers, beam1, beam2)
-    for solver in solvers
-        solver === nothing && continue
+    for candidate in solvers
+        candidate === nothing && continue
+        solver = _kick_solver(candidate)
         if hasproperty(solver, :kbb1)
             _strong_strong_kbb1(solver, beam1, beam2)
             solver.kbb1 === nothing && _check_derived_kick(task, solver, :kbb1, beam1, beam2, 1, 2)
@@ -4888,9 +4944,32 @@ ones otherwise (`_strong_strong_kbb1`/`_strong_strong_kbb2`), for the
 `:strong_strong_collision` receipt (R5: a zero or suspiciously small scale is
 visible after the fact); `(nothing, nothing)` for a solver without the fields.
 """
-function _solver_kick_scales(solver, beam1, beam2)
+function _solver_kick_scales(candidate, beam1, beam2,
+                             energy1=_collision_energy(beam1),energy2=_collision_energy(beam2))
+    solver = _kick_solver(candidate)
     (hasproperty(solver, :kbb1) && hasproperty(solver, :kbb2)) || return (nothing, nothing)
-    return (_strong_strong_kbb1(solver, beam1, beam2), _strong_strong_kbb2(solver, beam1, beam2))
+    return (_strong_strong_kbb1(solver, beam1, beam2, energy1),
+            _strong_strong_kbb2(solver, beam1, beam2, energy2))
+end
+
+# The hybrid's physical overrides belong to its embedded PIC solver.
+_kick_solver(solver) = solver
+
+# The task holds a separate pair per marker, even when markers share
+# one immutable solver. The prepared solver uses the ordinary explicit
+# input path. In particular PIC still divides by the global slot count.
+struct _CollisionKicks{T}
+    energy1::Float64
+    energy2::Float64
+    kbb1::T
+    kbb2::T
+end
+function _with_collision_kicks(solver::S,kicks) where S
+    fields = ntuple(Val(fieldcount(S))) do i
+        name = fieldname(S,i)
+        name === :kbb1 ? kicks.kbb1 : name === :kbb2 ? kicks.kbb2 : getfield(solver,i)
+    end
+    return S(fields...)
 end
 
 """
@@ -4904,7 +4983,8 @@ explicit `kbb` keeps its `:resolved` entry. A derivation the beams refuse (a
 zero `E0`) leaves `resolved = nothing` with the refusal's message as the
 reason, so the report never throws. A solver without the fields passes through.
 """
-function _solver_report_with_derived_kicks(report::Tuple, solver, beam1, beam2)
+function _solver_report_with_derived_kicks(report::Tuple, candidate, beam1, beam2, moving=(false,false))
+    solver = _kick_solver(candidate)
     (hasproperty(solver, :kbb1) && hasproperty(solver, :kbb2)) ||
         any(e -> e.name === :numeric_type, report) || return report
     out = ConfigurationEntry[]
@@ -4915,6 +4995,11 @@ function _solver_report_with_derived_kicks(report::Tuple, solver, beam1, beam2)
                 :inherited, "the untyped solver takes the beams' type at compile; kicks, moments and " *
                 "the luminosity run in it", e.consumer))
         elseif (e.name === :kbb1 || e.name === :kbb2) && e.requested === nothing
+            if moving[e.name === :kbb1 ? 1 : 2]
+                push!(out, ConfigurationEntry(e.name, nothing, nothing, :unresolved,
+                    "derived at each collision from the local reference. See the :strong_strong_collision receipt.", e.consumer))
+                continue
+            end
             derive = e.name === :kbb1 ? _strong_strong_kbb1 : _strong_strong_kbb2
             formula = e.name === :kbb1 ? "charge1 * charge2 * r0_1 * npart_2 * mc2_1 / E0_1" :
                                          "charge1 * charge2 * r0_2 * npart_1 * mc2_2 / E0_2"
@@ -4962,9 +5047,125 @@ function _resolve_strong_strong_policy(task::StrongStrongTask,
     return policy1
 end
 
+function _runtime_entries_stale(task::StrongStrongTask)
+    for i in 1:2
+        task.reference_programs[i] === nothing && continue
+        c = _strong_strong_cache(task,i)[]
+        (c === nothing || (c[2] && c[3] != knob_epoch()) || c[4] != _spec_epoch()) && return true
+    end
+    return false
+end
+
+# A solver can have many configuration fields. Resolve only the two
+# typed overrides here, once per marker. Retain the concrete plan and
+# reference types at the refresh boundary so dispatch does not copy
+# the whole task into a temporary box on every turn.
+struct _KickInputs{T}
+    kbb1::Union{Nothing,T}
+    kbb2::Union{Nothing,T}
+end
+struct _PairedTurn{P,R,T}
+    plans::P
+    refs::R
+    inputs::Vector{_KickInputs{T}}
+    values::Vector{_CollisionKicks{T}}
+end
+function _collision_handles(task,a,b,beam1,beam2,solvers)
+    all(isnothing,task.reference_programs) && isempty(a.stations) && isempty(b.stations) && return nothing
+    T = _collide_working_type(beam1,beam2)
+    inputs = _KickInputs{T}[]
+    for j in 1:length(a)-1
+        s = _kick_solver(solvers[j])
+        hasproperty(s,:kbb1) && hasproperty(s,:kbb2) || throw(ArgumentError(
+            "collision $(a[j].collision.label) needs a solver with kbb1 and kbb2"))
+        push!(inputs,_KickInputs{T}(s.kbb1,s.kbb2))
+    end
+    return _PairedTurn((a.turn_plan,b.turn_plan),task.reference_programs,inputs,
+                       Vector{_CollisionKicks{T}}(undef,length(inputs)))
+end
+
+function _local_collision_energy(blocks,plan,ref,beam,j,turn)
+    if ref !== nothing
+        plan.links isa _ProgrammedRing && return plan.links.refs[blocks.stations[j]::Int].E0
+        return _reference_at(ref,plan.program,turn).E0
+    end
+    station = isempty(blocks.stations) ? nothing : blocks.stations[j]
+    (station === nothing || beam.reference === nothing) && return _collision_energy(beam)
+    op = station isa _TurnCell ? station.value : station
+    return _turn_exit_gamma(op)*beam.reference.mc2
+end
+
+function _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
+    for j in eachindex(h.values)
+        e1 = _local_collision_energy(a,h.plans[1],h.refs[1],beam1,j,turn)
+        e2 = _local_collision_energy(b,h.plans[2],h.refs[2],beam2,j,turn)
+        k1,k2 = _solver_kick_scales(h.inputs[j],beam1,beam2,e1,e2)
+        isfinite(k1) && isfinite(k2) || throw(ArgumentError("nonfinite collision kick at turn $turn"))
+        h.values[j] = _CollisionKicks(e1,e2,k1,k2)
+    end
+    return nothing
+end
+
+function _refresh_collision_turn!(task,a,b,beam1,beam2,h,turn)
+    if h === nothing
+        _refresh_plan!(a.turn_plan,nothing,turn,b.turn_plan)
+        _refresh_plan!(b.turn_plan,nothing,turn)
+        return nothing,nothing
+    end
+    p,q = h.plans
+    refs = h.refs
+    # Loading the first row also fills its companion chunk, so a
+    # shared generator supplies a single value to both beams.
+    s1 = p === nothing ? nothing : _refresh_plan!(p,refs[1],turn,q,task,beam1.rep)
+    s2 = q === nothing ? nothing : _refresh_plan!(q,refs[2],turn,nothing,task,beam2.rep)
+    if _mp_nranks() > 1
+        signature = try
+            _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
+            _turn_digest(h.values,length(h.values))
+        catch err
+            _turn_vote(false,nothing,turn,UInt64(0),err)
+            rethrow()
+        end
+        _turn_vote(true,nothing,turn,signature,"")
+    else
+        _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
+    end
+    return s1,s2
+end
+
+# A serial in-line action can retune a static knob. Rebind both
+# owners of a shared draw together. Carry the buffered outputs into
+# the replacement tapes, including the original generator histories.
+function _rebind_collision_lines!(task,old,beams,turn,remaining)
+    plans = map(b -> b.turn_plan,old)
+    blocks = ntuple(2) do i
+        ref = task.reference_programs[i]
+        # Only lines with a program observe a static move inside a window.
+        ref === nothing && return old[i]
+        prev = plans[i]
+        if _turn_program(reference_energy(ref)) !== prev.program
+            throw(ArgumentError("reference_programs[$i] changed inside the window before turn $turn"))
+        end
+        _restore_turn_bindings!(prev)
+        fresh = Base.ScopedValues.with(_REFERENCE_CONTEXT => beams[i].reference, _RECOMPILE_ROW => prev.row) do
+            _strong_strong_runtime_blocks(task,i,beams[i].rep)
+        end
+        fresh === old[i] && return fresh
+        _check_strong_strong_beam_eltype(fresh.physics,i,beams[i].rep)
+        _continue_turn_window!(fresh.turn_plan,prev,turn,remaining)
+        return fresh
+    end
+    current = map(b -> b.turn_plan,blocks)
+    _same_turn_layout(_turn_layout(plans),_turn_layout(current),turn)
+    _check_turn_sources!(task.reported_sharing,current,turn,remaining,
+                         map(b -> b.physics,blocks),map(b -> b.rep,beams),task.turn_streams.pending)
+    task.turn_streams.plans = current
+    return blocks
+end
+
 function _execute_strong_strong_turns!(
         task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
-        turns::Int, first_turn::Int64, art, layout)
+        turns::Int, first_turn::Int64, art, layout, kicks, first_steps)
     backend = backend_type(policy)
     streams = _strong_strong_segment_streams(policy)
     memory_log_every = _strong_strong_cuda_memory_log_every(backend)
@@ -4991,12 +5192,21 @@ function _execute_strong_strong_turns!(
     if task.diagnostics.record_turn_times
         backend === CUDABackend && CUDA.synchronize()
     end
+    retune = !all(isnothing,task.reference_programs) && _mp_nranks() == 1
+    recompiles = (0,0)
     for offset in 0:(turns - 1)
         turn = first_turn + offset
         turn_t0 = task.diagnostics.record_turn_times ? time_ns() : UInt64(0)
         ctx = with_turn(ctx, turn)
         ctx1 = with_index_offset(ctx, shard_offset1)
         ctx2 = with_index_offset(ctx, shard_offset2)
+        if retune && offset > 0 && _runtime_entries_stale(task)
+            a,b = _rebind_collision_lines!(task,(blocks1,blocks2),(beam1,beam2),turn,turns-offset)
+            recompiles = (recompiles[1]+(a !== blocks1),recompiles[2]+(b !== blocks2))
+            blocks1,blocks2 = a,b
+            kicks = _collision_handles(task,a,b,beam1,beam2,solvers)
+            layout === nothing || (layout = _turn_layout((a.turn_plan,b.turn_plan)))
+        end
         # every kernel of both lines' block plans checked before the turn's first launch (R3b-1)
         if offset != 0 || art === nothing
             _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
@@ -5008,9 +5218,10 @@ function _execute_strong_strong_turns!(
         # turn behind the channel cursor (ledger 798 against
         # rows_valid_through_turn 799, owner-observed 2026-08-19; the
         # weak-strong loop always had the assignment first).
-        if offset != 0 || art === nothing
-            _refresh_plan!(blocks1.turn_plan, nothing, turn, blocks2.turn_plan)
-            _refresh_plan!(blocks2.turn_plan, nothing, turn)
+        steps = if offset == 0 && art !== nothing
+            first_steps
+        else
+            _refresh_collision_turn!(task,blocks1,blocks2,beam1,beam2,kicks,turn)
         end
         art === nothing || (art.current_turn = Int64(ctx.turn))
         turn_range = _cuda_nvtx_push(backend, "strongstrong turn")
@@ -5034,6 +5245,7 @@ function _execute_strong_strong_turns!(
                 collision_range = _cuda_nvtx_push(backend, "strongstrong collision")
                 lum = _strong_strong_collide!(
                     task, collision.label, solver, beam1, beam2, policy, ctx,
+                    kicks === nothing ? nothing : kicks.values[j],
                 )
                 _cuda_nvtx_pop(backend, collision_range)
                 # The artifact's channel: THIS collision's own turn axis, a
@@ -5055,12 +5267,22 @@ function _execute_strong_strong_turns!(
             end
         end
         _cuda_nvtx_pop(backend, turn_range)
+        # Station maps already changed momentum units. Only a beam
+        # following an external program has a remaining boundary step.
+        steps[1] === nothing || _ramp_rescale!(beam1.rep,steps[1])
+        steps[2] === nothing || _ramp_rescale!(beam2.rep,steps[2])
         art === nothing || _record_turn_values!(art,turn,layout)
         _strong_strong_maybe_log_cuda_memory(backend, ctx.turn, memory_log_every)
         if task.diagnostics.record_turn_times
             backend === CUDABackend && CUDA.synchronize()
             push!(task.turn_times, (time_ns() - turn_t0) * 1.0e-9)
         end
+    end
+    for (i,blocks) in enumerate((blocks1,blocks2))
+        plan = blocks.turn_plan
+        receipt = _program_receipt(task.reference_programs[i],plan,task.machine,
+                                   task.source_lattices[i],first_turn,turns;paired=true)
+        _record_turn_plan!(plan,policy,first_turn,turns;beam=i,program=receipt,recompiles=recompiles[i])
     end
     return nothing
 end
@@ -5145,7 +5367,7 @@ end
 
 function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
                                  solver::AbstractPoissonSolver,
-                                 beam1::Beam, beam2::Beam, policy, ctx::TrackingContext)
+                                 beam1::Beam, beam2::Beam, policy, ctx::TrackingContext, kicks=nothing)
     return Base.ScopedValues.with(_ACTIVE_PIC_TIMING_CONTEXT => (label=label, turn=ctx.turn),
                                   _ACTIVE_PIC_MESH_CELL_SINK => _pic_mesh_cell_sink(task, label)) do
         # The kick scales beside the solver and the turn (R5): the derived
@@ -5155,17 +5377,20 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
         # (`_resolve_solver_type`); a solver that reaches here in another type
         # bypassed it, a defect of the caller, refused rather than run.
         _require_solver_in_beams_type(solver, beam1, beam2)
-        kbb1, kbb2 = _solver_kick_scales(solver, beam1, beam2)
-        _record_execution!(:strong_strong_collision, backend_type(policy),
-                           (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
-                            numeric_type=_solver_numeric_type(solver),
-                            type_source=_solver_type_source(solver),
-                            field_workspace_type=_solver_field_workspace_type(
-                                solver, backend_type(policy), _collide_working_type(beam1, beam2))))
+        active = kicks === nothing ? solver : _with_collision_kicks(solver,kicks)
+        if _ACTIVE_EXECUTION_AUDIT[] !== nothing
+            kbb1, kbb2 = _solver_kick_scales(active, beam1, beam2)
+            values = (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
+                      numeric_type=_solver_numeric_type(solver), type_source=_solver_type_source(solver),
+                      field_workspace_type=_solver_field_workspace_type(
+                          solver, backend_type(policy), _collide_working_type(beam1, beam2)))
+            _record_execution!(:strong_strong_collision, backend_type(policy), kicks === nothing ? values :
+                (;values...,label,E0_1=kicks.energy1,E0_2=kicks.energy2))
+        end
         _record_solver_configuration!(solver, backend_type(policy))
         _with_solver_execution_configuration(solver, policy) do
             _strong_strong_collide_backend!(
-                task, label, solver, beam1, beam2, backend_type(policy), ctx,
+                task, label, active, beam1, beam2, backend_type(policy), ctx,
             )
         end
     end
@@ -5362,6 +5587,9 @@ struct StrongStrongBlocks <: AbstractVector{Any}
     observers::Tuple
     binding::NamedTuple
     turn_plan::Union{Nothing,TurnValuePlan}
+    # Per marker, the index after the last local gain (programmed
+    # ring), or that gain's map or live cell (single pass).
+    stations::Vector{Any}
 end
 Base.size(blocks::StrongStrongBlocks) = size(blocks.blocks)
 Base.IndexStyle(::Type{StrongStrongBlocks}) = IndexLinear()
@@ -5468,26 +5696,34 @@ _strong_strong_cache_current(cached) =
 # on its identity too: a different beam has a different record and so a
 # recompiled line (2026-10-19 fix batch, unit R).
 function _strong_strong_runtime_blocks(task::StrongStrongTask, which::Integer, rep=nothing)
-    cache = which == 1 ? task.runtime_entries_cache1 : task.runtime_entries_cache2
-    line = which == 1 ? task.line1 : task.line2
-    record = _ensure_loss_record!(task, which, rep)
+    cache = _strong_strong_cache(task,which)
+    line = _strong_strong_line(task,which)
+    # A report requested by an in-line hook must not replace the
+    # admitted plans, their epoch, loss record or generator handles.
+    reporting = rep === nothing && task.execution_guard[] != 0
+    record = reporting ? nothing : _ensure_loss_record!(task, which, rep)
     cached = cache[]
-    _strong_strong_cache_current(cached) && cached[5] === record && return cached[1]
+    !reporting && _strong_strong_cache_current(cached) && cached[5] === record && return cached[1]
     _check_description_boundaries(task.description_boundaries[which])
     kepoch = knob_epoch()
     sepoch = _spec_epoch()
-    blocks = _split_strong_strong_line(line, record)
+    ref = task.reference_programs[which]
+    nominal = ref === nothing ? _REFERENCE_CONTEXT[] : _turn_nominal(ref)
+    blocks = Base.ScopedValues.with(_REFERENCE_CONTEXT => nominal) do
+        _split_strong_strong_line(line, record, ref)
+    end
+    reporting && return blocks
     # The entry's sixth and seventh fields key a line holding a reference-declaring cavity on the reference it
     # compiled against (API migration stage 6; every such cavity since plan step 8, checked against the beam's
     # reference at compile, `_chain_beam_link`), as `_runtime_entries` keys the single-beam line.
-    cache[] = (blocks, _has_knob_parameters(line), kepoch, sepoch, record,
-               _has_reference_cavity(line), _REFERENCE_CONTEXT[])
+    cache[] = (blocks, ref !== nothing || _has_knob_parameters(line), kepoch, sepoch, record,
+               ref === nothing && _has_reference_cavity(line), _REFERENCE_CONTEXT[])
     empty!(which == 1 ? task.plan_cache1 : task.plan_cache2)
     return blocks
 end
 
 """
-    _split_strong_strong_line(line::Tuple, record=nothing) -> StrongStrongBlocks
+    _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing) -> StrongStrongBlocks
 
 Compile one beam's line into its blocks: the entries between collision
 markers, each block closed by its marker (`nothing` for the trailing one).
@@ -5512,12 +5748,15 @@ has two lines and two circumferences, one per beam, and a
 it at zero length. The hook counter runs over the whole line, so hook indices
 stay line-global as before.
 """
-function _split_strong_strong_line(line::Tuple, record=nothing)
+function _split_strong_strong_line(line::Tuple, record=nothing, ref=nothing)
     entries = Any[]
     cuts = Int[]           # entries[1:cuts[k]] end at the k-th collision marker
     collisions = Any[]
     hook_counter = Ref(0)
-    build = _TurnBuild(nothing,record)
+    build = _TurnBuild(ref,record)
+    if ref !== nothing && _has_accelerating_cavity(line)
+        build.ring = _ProgrammedRing(_REFERENCE_CONTEXT[])
+    end
     Base.ScopedValues.with(_TURN_BUILD => build) do
         _append_strong_strong_line!(entries, cuts, collisions, line, hook_counter)
     end
@@ -5525,6 +5764,7 @@ function _split_strong_strong_line(line::Tuple, record=nothing)
         "PhaseSpaceReset is supported by TrackingTask only; StrongStrongTask would need a joint reset of both live beams and solver state"))
     _has_particle_tunes(Tuple(entries)) && throw(ArgumentError(
         "ParticleLinear6D is supported by TrackingTask only; StrongStrongTask has no persistent particle-tune binding lifecycle"))
+    _check_program_line(ref,line,Tuple(entries))
     bound, binding = Base.ScopedValues.with(_TURN_BUILD => build) do
         _bind_line_entries(Tuple(entries), line, record)
     end
@@ -5545,7 +5785,35 @@ function _split_strong_strong_line(line::Tuple, record=nothing)
     # beside the line's physics and observer tuples built here, once per
     # compilation, from the same blocks (fix J, 2026-10-17).
     physics, observers = _build_strong_strong_line_tuples(blocks)
-    return StrongStrongBlocks(blocks, physics, observers, binding, _finish_turn_plan(build, bound, binding.circumference))
+    plan = Base.ScopedValues.with(_TURN_BUILD => build) do
+        _finish_turn_plan(build, bound, binding.circumference)
+    end
+    stations = _collision_stations(blocks,build,binding)
+    return StrongStrongBlocks(blocks, physics, observers, binding, plan, stations)
+end
+
+# Count occurrences on the same bound traversal used by the chain.
+# Adjacent markers can share a station. Repeated placements of the
+# same cavity can supply different references.
+function _collision_stations(blocks,build,binding)
+    stations = Any[]
+    binding.accelerating_cavities == 0 && return stations
+    chain = [c for c in build.chain if kind(c.spec) === :thin_accelerating_cavity]
+    index = 0
+    last_gain = nothing
+    for block in blocks
+        cavities = Any[]
+        _foreach_unrolled(entry -> _collect_compiled_cavities!(cavities,entry),block.entries)
+        for op in cavities
+            op isa ThinAcceleratingCavity || continue
+            index += 1
+            cell = isempty(chain) ? 0 : chain[index].index
+            last_gain = cell == 0 ? op : build.requests[cell].cell
+        end
+        push!(stations, build.ring === nothing ? last_gain : index+1)
+    end
+    index == binding.accelerating_cavities || error("collision and reference walks disagree on station count")
+    return stations
 end
 
 function _append_strong_strong_line!(entries, cuts, collisions, line::Tuple, hook_counter)

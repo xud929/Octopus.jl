@@ -1,0 +1,47 @@
+ERROR: LoadError: ERROR: LoadError: AssertionError: all((i->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/solver-mpi.jl:63 =#
+            isequal(coordinate_arrays(beams[i]), coordinate_arrays(control[i])) && (beams[i]).reference == (control[i]).reference
+        end), 1:2)
+Stacktrace:
+  [1] point(f::IOStream, T::Type{Float32}, S::Type, opts::@NamedTuple{})
+    @ Main ~/Library/Julia/Octopus/result/tv7/solver-mpi.jl:63
+  [2] (::var"#15#16"{IOStream})()
+    @ Main ~/Library/Julia/Octopus/result/tv7/solver-mpi.jl:76
+  [3] #1814
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:481 [inlined]
+  [4] with(::Octopus.var"#1814#1815"{var"#15#16"{IOStream}}, ::Pair{Base.ScopedValues.ScopedValue{Bool}, Bool})
+    @ Base.ScopedValues ./scopedvalues.jl:269
+  [5] #allow_lost_particles#1812
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:480 [inlined]
+  [6] allow_lost_particles
+    @ /cfs/ad/dxu/Library/Julia/Octopus/src/beam/Beam.jl:478 [inlined]
+  [7] #13
+    @ ~/Library/Julia/Octopus/result/tv7/solver-mpi.jl:73 [inlined]
+  [8] open(::var"#13#14", ::String, ::Vararg{String}; kwargs::@Kwargs{})
+    @ Base ./io.jl:410
+  [9] open(::Function, ::String, ::String)
+    @ Base ./io.jl:407
+ [10] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv7/solver-mpi.jl:71
+ [11] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [13] _start()
+    @ Base ./client.jl:550
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/solver-mpi.jl:71
+ERROR: LoadError: AssertionError: result.ok
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv7/solver-launch.jl:8
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [4] _start()
+   @ Base ./client.jl:550
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv7/solver-launch.jl:8
+VERSION = v"1.12.4"
+pathof(Octopus) = "/home/cfsd/dxu/Library/Julia/Octopus/src/Octopus.jl"
+(MPICH_jll.mpiexec()).exec = ["/home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/bin/mpiexec"]
+result = (ok = false, timed_out = false, killed = false, ended = true, seconds = 111.2075560092926, stopped = 0, holders = Int64[], message = "")

@@ -1,0 +1,82 @@
+Precompiling packages...
+  69718.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 72 seconds. 156 already precompiled.
+Precompiling packages...
+   9855.5 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+Precompiling packages...
+  22779.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 23 seconds
+┌ Warning: /turn_values/1 holds 1 of 3 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/src/tasks/RunArtifact.jl:5159
+┌ Warning: /turn_values/1 holds 1 of 3 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv7/hidden2-tree/src/tasks/RunArtifact.jl:5159
+=== extracted: Programmed ring stations agree with Xtrack through acceleration and deceleration (reference_preparation.jl) ===
+T12 q=1 device=false T=Float32 max_abs=[5.230360953373259e-10, 1.6146709034929596e-10, 1.8691927606423464e-10, 6.780258814250914e-11, 1.1099892255339583e-9, 3.2275033756690164e-9] tolerance=1.52587890625e-7
+T12 q=1 device=false T=Float64 max_abs=[1.734723475976807e-18, 0.0, 6.505213034913027e-19, 0.0, 5.707240235963695e-16, 4.896257010944538e-16] tolerance=7.105427357601002e-15
+T12 q=1 device=true T=Float32 max_abs=[5.230360953373259e-10, 1.6146709034929596e-10, 1.8691927606423464e-10, 6.780258814250914e-11, 1.1463704360781257e-9, 3.2381067037803857e-9] tolerance=1.52587890625e-7
+T12 q=1 device=true T=Float64 max_abs=[1.734723475976807e-18, 0.0, 6.505213034913027e-19, 0.0, 5.672545766444159e-16, 4.948298715223842e-16] tolerance=7.105427357601002e-15
+T12 q=-1 device=false T=Float32 max_abs=[1.1558373563813618e-9, 2.476334493364818e-10, 1.8805324745324592e-10, 7.004267272518044e-11, 2.747455637996943e-9, 9.431894191017087e-9] tolerance=1.52587890625e-7
+T12 q=-1 device=false T=Float64 max_abs=[0.0, 0.0, 2.168404344971009e-19, 0.0, 7.164407955784213e-16, 2.740863092043355e-16] tolerance=7.105427357601002e-15
+T12 q=-1 device=true T=Float32 max_abs=[1.1558373563813618e-9, 2.476334493364818e-10, 1.8805324745324592e-10, 7.004267272518044e-11, 1.3615693589957845e-9, 6.637926467170652e-9] tolerance=1.52587890625e-7
+T12 q=-1 device=true T=Float64 max_abs=[0.0, 0.0, 2.168404344971009e-19, 0.0, 7.095019016745141e-16, 2.7582103268031233e-16] tolerance=7.105427357601002e-15
+Test Summary:                                                                    | Pass  Total     Time
+Programmed ring stations agree with Xtrack through acceleration and deceleration |   33     33  1m06.8s
+=== extracted: Programmed rings scale a corrector between stations and close at the next entrance (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total   Time
+Programmed rings scale a corrector between stations and close at the next entrance |  192    192  25.2s
+=== extracted: Programmed ring replay follows each station, finite cavity, harmonic and Gaussian (reference_preparation.jl) ===
+Test Summary:                                                                     | Pass  Total     Time
+Programmed ring replay follows each station, finite cavity, harmonic and Gaussian |  132    132  1m28.2s
+=== extracted: Programmed ring shared draws, retuning, interruption and adjacent declarations (reference_preparation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Programmed ring shared draws, retuning, interruption and adjacent declarations |   24     24  22.4s
+=== extracted: Programmed ring admission refuses inconsistent closures before tracking (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Programmed ring admission refuses inconsistent closures before tracking |   10     10  4.7s
+=== extracted: Programmed ring matching uses momentum near rest (reference_preparation.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Programmed ring matching uses momentum near rest |    3      3  2.7s
+=== extracted: Programmed ring observation positions and aperture losses use the surveyed arc (reference_preparation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Programmed ring observation positions and aperture losses use the surveyed arc |   16     16  28.7s
+=== extracted: Programmed ring RF losses reject the negative energy branch (reference_preparation.jl) ===
+Test Summary:                                               | Pass  Total   Time
+Programmed ring RF losses reject the negative energy branch |   16     16  13.0s
+=== extracted: Programmed ring luminosity cannot reuse a previous beam on an empty turn (reference_preparation.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Programmed ring luminosity cannot reuse a previous beam on an empty turn |    4      4  6.1s
+=== extracted: Programmed ring output failure leaves the reference at entry (artifact_observers.jl) ===
+Test Summary:                                                | Pass  Total  Time
+Programmed ring output failure leaves the reference at entry |    3      3  0.9s
+=== extracted: Reference preparation: the ramp's entrance check compares the beam's current reference with the program's record for the window's first turn, a continued window passes, a cavity on another knob is refused by name, and a frozen accelerating reference is refused (reference_preparation.jl) ===
+Test Summary:                                                                                                                                                                                                                                                        | Pass  Total   Time
+Reference preparation: the ramp's entrance check compares the beam's current reference with the program's record for the window's first turn, a continued window passes, a cavity on another knob is refused by name, and a frozen accelerating reference is refused |   11     11  11.4s
+=== extracted: A programmed boundary checks the ratio in coordinate precision before tracking (reference_preparation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+A programmed boundary checks the ratio in coordinate precision before tracking |   12     12  5.0s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  3.1s
+=== extracted: CUDA last_luminosity is the final turn's value, as on CPU (strong_strong.jl) ===
+Test Summary:                                             | Pass  Total  Time
+CUDA last_luminosity is the final turn's value, as on CPU |    4      4  3.7s
+=== extracted: A CUDA placement checks the first nonempty beam and each loss mask before actions (cuda.jl) ===
+Test Summary:                                                                     | Pass  Total   Time
+A CUDA placement checks the first nonempty beam and each loss mask before actions |    5      5  25.9s
+=== extracted: Longitudinal conventions convert exactly (elements_tracking.jl) ===
+Test Summary:                            | Pass  Total  Time
+Longitudinal conventions convert exactly |  221    221  1.2s
+=== extracted: RF velocity slip closes the full slip factor (F16) (elements_tracking.jl) ===
+Test Summary:                                      | Pass  Total   Time
+RF velocity slip closes the full slip factor (F16) |   40     40  11.5s
+=== extracted: Cavity chain composition, single-pass refusal, harmon resolution (elements_tracking.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+Cavity chain composition, single-pass refusal, harmon resolution |    9      9  4.7s
+=== extracted: Accelerating cavity changes the reference exactly (Scope B) (elements_tracking.jl) ===
+Test Summary:                                               | Pass  Total  Time
+Accelerating cavity changes the reference exactly (Scope B) |   17     17  4.5s
+=== extracted: A moving single-pass gain binds the next cavity and the recorded exit (reference_preparation.jl) ===
+Test Summary:                                                         | Pass  Total     Time
+A moving single-pass gain binds the next cavity and the recorded exit |   66     66  1m18.0s
+=== extracted run finished; failed blocks: 0 ===

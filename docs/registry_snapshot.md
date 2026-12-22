@@ -396,6 +396,7 @@ entry's script with `example_script_path`.
     `KnobEffectivenessContract`
 - `TurnValue`, `TurnProgram`, `TURN` and `turn_value` support live parameters.
   `TrackingTask` takes a `reference_program` with local accelerating stations or a boundary step.
+  `StrongStrongTask` takes `reference_programs` in beam order. Derived kicks use local energies.
   See `docs/public_api.md` and the `:turn_values` execution receipt.
 
 ## Runtime Objects

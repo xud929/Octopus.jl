@@ -1,5 +1,8 @@
 # The Reference Ramp: a Quasi-Static Energy Program for a Ring
 
+> **Stage 7.** Each line of a StrongStrongTask can use either profile.
+> See the [collision convention](programmed_ring.md#two-live-beams).
+>
 > **Stage 6.** The [MPI tracking task](../design/multi_process_policy.md#reference-programs-in-a-tracking-task)
 > admits both profiles. Section 6 describes the old action.
 > An external step requires a finite positive momentum ratio after

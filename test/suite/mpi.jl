@@ -1611,6 +1611,8 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 end
             end
             for (output, ranks) in ((out1, 1), (out2, 2), (out4, 4), (out2b, 2), (out3b, 3))
+                @test sort(filter(startswith("MPI-PAIRED "),split(output,'\n'))) ==
+                    ["MPI-PAIRED rank=$r nranks=$ranks trials=2 refusals=$(ranks > 1 ? 9 : 0) OK" for r in 0:ranks-1]
                 @test sort(filter(startswith("MPI-PROGRAM "),split(output,'\n'))) ==
                     ["MPI-PROGRAM rank=$r nranks=$ranks refusals=$(ranks > 1 ? 19 : 0) OK" for r in 0:ranks-1]
                 tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
@@ -1690,6 +1692,24 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                     @test sort(collect(keys(shards(out, tag)))) == collect(0:ranks-1)
                     @test joined(out, tag) == expected
                     @test turn_rows(out) == rows
+                end
+            end
+
+            # Match both global beams, including uneven shards. Gaussian
+            # moments are rank-ordered reductions. Use the established
+            # Float64 MPI tolerance and 32 units of Float32 roundoff on
+            # the coordinate norm for four successive collisions.
+            for T in (Float32,Float64), i in 1:2
+                tag = "MPI-PAIRED-BEAM-$T-$i"
+                columns(out) = [parse.(Float64,split(c)) for c in split(joined(out,tag),'|')]
+                expected = columns(out1)
+                @test length(expected) == 6 && all(c -> length(c)==128+i,expected)
+                tol = T === Float32 ? 32eps(T) : 1.e-12
+                for (out,ranks) in ((out2,2),(out4,4),(out2b,2),(out3b,3))
+                    @test sort(collect(keys(shards(out,tag)))) == collect(0:ranks-1)
+                    actual = columns(out)
+                    @test length(actual) == 6
+                    @test all(isapprox(a,b;rtol=tol,atol=0) for (a,b) in zip(actual,expected))
                 end
             end
 

@@ -1,0 +1,9 @@
+Precompiling packages...
+  47778.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 50 seconds. 156 already precompiled.
+pathof(Octopus) = "/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl"
+a.x === b.x = false
+Base.dataids(a.x) = (0x00007fb2b4e70310,)
+Base.dataids(b.x) = (0x00007fb2b4e70310,)
+length(Octopus._shared_coordinates(a, b)) = 0
+Empty arrays independent. Views of one nonempty root still alias.
