@@ -1,0 +1,7 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/sign.jl:13
+a = [0.2, 0.0001, 2.0e-5]
+b = [-0.2, 0.0001, -2.0e-5]
+Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/sign.jl:13
+  Expression: Octopus._turn_digest(a, length(a)) != Octopus._turn_digest(b, length(b))
+   Evaluated: 0x31ddbf194d45cae3 != 0x31ddbf194d45cae3

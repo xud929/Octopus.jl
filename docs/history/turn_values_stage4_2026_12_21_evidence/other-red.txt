@@ -1,0 +1,59 @@
+Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/widen.jl:4
+  Test threw exception
+  Expression: turn_value(((Octopus._cross_backend_in_precision(l, BigFloat))[1]).x_pitch, 2) == 0.0002
+  ArgumentError: turn source TURN has a value per turn. Use turn_value(expression, turn).
+  Stacktrace:
+    [1] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/turn_values.jl:227
+    [2] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:818
+    [3] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:784
+    [4] top-level scope
+      @ lock.jl:335
+    [5] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:783
+    [6] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1255
+    [7] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/knobs/Knobs.jl:1319
+    [8] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1621
+    [9] top-level scope
+      @ none:0
+   [10] top-level scope
+      @ generator.jl:48
+   [11] top-level scope
+      @ dict.jl:93
+   [12] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1623
+   [13] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/contracts/Contracts.jl:2679
+   [14] top-level scope
+      @ generator.jl:48
+   [15] top-level scope
+      @ array.jl:810
+   [16] top-level scope
+      @ array.jl:732
+   [17] top-level scope
+      @ abstractarray.jl:3372
+   [18] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/contracts/Contracts.jl:2679
+   [19] top-level scope
+      @ none:0
+   [20] top-level scope
+      @ generator.jl:48
+   [21] top-level scope
+      @ dict.jl:95
+   [22] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/contracts/Contracts.jl:2683
+   [23] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/contracts/Contracts.jl:2637
+   [24] top-level scope
+      @ ~/Library/Julia/Octopus/result/tv4/widen.jl:516
+   [25] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+LoadError: Test.FallbackTestSetException("There was an error during testing")
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/widen.jl:4
+LoadError: ArgumentError: linear6d  (beta1) refused turn 1: ArgumentError: Linear6D runtime matrix must be finite and canonical symplectic in (x, px, y, py, z, pz) order: worst row residual=Inf, floating-point tolerance=0.0, ratio=Inf.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/action.jl:11

@@ -1,0 +1,8 @@
+MomentObserver CPU/CUDA reduction consistency
+particles = 100000
+columns = 28
+max_abs_error = 1.9949319973733282e-17
+max_rel_error = 1.6666442759633289e-13
+rtol = 5.0e-12
+passed = true
+moment_observer exit 0

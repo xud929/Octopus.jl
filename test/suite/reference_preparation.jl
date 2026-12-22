@@ -2094,7 +2094,7 @@ end
             @test_throws "charge" compile_runtime(ctor(;frequency=1e9,gamma0=3.,mc2=PMASS_EV,charge=q,amp...))
         end
     end
-    @test_throws "x_offset" compile_runtime(BeamLine("C",DriftSpec(L=1.);x_offset=TURN))
+    @test compile_runtime(BeamLine("C",DriftSpec(L=1.);x_offset=TURN)) isa TurnModulated
 end
 
 @testset "A live Float64 cavity field participates in promotion before conversion" begin
@@ -2238,4 +2238,38 @@ end
         @test calls == collect(0:8)
         @test only(turn_value_provenance(art)).fields[:,2] == 0.02 .* collect(0:8)
     end
+end
+
+@testset "Program actions set the placement before validation and recheck isolated luminosity" begin
+    energy = @knob tv4e.p = TurnProgram([2.5e9,2.5001e9,2.5002e9])
+    ref = ReferenceParticle(:proton;E0=energy)
+    scale = @knob tv4e.scale = 1.
+    for k in (0,1,7,:auto), at in (0,1)
+        set_knob!("tv4e.scale",1.)
+        calls = Int[]
+        drive = TurnValue((begin push!(calls,i); i+1. end for i in 0:1);name="frame",nominal=0.)
+        # The old operand would give a singular frame expression at the
+        # update. The second value holds for the rest of the window.
+        subtract = at == 0 ? TurnValue([1.,1.];name="step") : TURN
+        offset = 1e-4*drive / (scale-subtract)
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        t = TrackingTask((DriftSpec(L=.3,x_offset=offset),);
+            reference_program=ref,policy=CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=k),
+            hooks=(_RpKnobMove(at,"tv4e.scale",2.),),loss_report=false,artifact=art)
+        b = _rp_beam(Float64,ref)
+        audit = with_execution_audit(()->execute!(t,b;turns=2))
+        @test _rp_receipt(audit,:turn_values).recompiles == 1
+        @test calls == [0,1]
+        @test only(turn_value_provenance(art)).fields[:,2] == [1e-4,2e-4]
+        close(art.image)
+    end
+    offset = @knob tv4e.shift = 0.
+    g = GaussianStrongBeamSpec(;kbb=1e-9,klum=1.,beta=(1.,1.),sigma=(1e-3,1e-3),ns=1,x_offset=offset)
+    art = RunArtifact(;storage=:memory,machine_snapshot=false)
+    t = TrackingTask((g,);loss_report=false,artifact=art,reference_program=ref,
+                     hooks=(_RpKnobMove(1,"tv4e.shift",1e-5),),luminosity_tracking=:isolated)
+    @test_throws "hidden behind" execute!(t,_rp_beam(Float64,ref);turns=2)
+    @test t.next_turn[] == 0
+    @test read(TaskOutput(art),:luminosity;name="strong_beam_1").turn == [0]
+    close(art.image)
 end

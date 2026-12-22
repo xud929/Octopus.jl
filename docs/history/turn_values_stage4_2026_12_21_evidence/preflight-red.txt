@@ -1,0 +1,19 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/preflight.jl:5
+message = "ArgumentError: CUDALaunchConfig(threads = 1024) cannot launch the wrapped strong beam's kernel: the kernel uses 212 registers per thread, which leaves at most 256 threads per block on CUDA device 0 (the device's own ceiling, 1024, which the policy checks, is not the kernel's). The launch is refused before it runs; a requested thread count is never changed behind the request. Use `CUDALaunchConfig(threads = 256)` or fewer."
+CUDA admission after an empty beam: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/preflight.jl:16
+  Expression: Array(b.px) == [0.0]
+   Evaluated: [1.0e-6] == [0.0]
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/preflight.jl:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/preflight.jl:16 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                      | Pass  Fail  Total   Time
+CUDA admission after an empty beam |    1     1      2  41.3s
+RNG of the outermost testset: Random.Xoshiro(0x3fb07207737fb061, 0x4729159d15c97be3, 0xd4607bde0d4545b1, 0xef63a470d985ff7f, 0xc6c79d4ae9e07cf8)

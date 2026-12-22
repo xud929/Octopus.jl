@@ -1,0 +1,42 @@
+ERROR: LoadError: Some tests did not pass: 1 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/neighbours.jl:4
+Updated assembly and isolated admission: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/neighbours.jl:9
+  Expression: Octopus._runtime_entries(task)
+    Expected: gained assembly state
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:5
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:9 [inlined]
+Updated assembly and isolated admission: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/neighbours.jl:9
+  Expression: Octopus._runtime_entries(task)
+    Expected: gained assembly state
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:5
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:9 [inlined]
+Updated assembly and isolated admission: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/neighbours.jl:19
+  Expression: execute!(t, b; turns = 2)
+    Expected: hidden behind
+  No exception thrown
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:5
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/neighbours.jl:19 [inlined]
+t.next_turn[] = 2
+Test Summary:                           | Pass  Fail  Total  Time
+Updated assembly and isolated admission |    1     3      4  5.3s
+RNG of the outermost testset: Random.Xoshiro(0xfa33e478bbe95e07, 0x0ada73a16fea88d8, 0xa0ba4a01842c8d8c, 0xc129a5dac7277a69, 0x868a3a60129c152a)

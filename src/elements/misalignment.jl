@@ -288,11 +288,19 @@ composition of canonical maps with a symplectic one, it is symplectic whenever
 the inner element is, and it is agnostic about what the inner element does --
 magnet, cavity, or anything added later.
 """
-struct MisalignedElement{E,T<:Number} <: AbstractTrackOp
+struct MisalignedElement{E,T<:Number,A} <: AbstractTrackOp
     inner::E
     qin::NTuple{9,T}; oin::NTuple{3,T}
     qout::NTuple{9,T}; oout::NTuple{3,T}
+    # A static wrap always acts. A moving placement can pass through
+    # zero without changing the type of a prepared host or device line.
+    active::A
 end
+MisalignedElement(inner, qin, oin, qout, oout) = MisalignedElement(inner, qin, oin, qout, oout, nothing)
+MisalignedElement{E,T}(inner, qin, oin, qout, oout) where {E,T<:Number} =
+    MisalignedElement{E,T,Nothing}(inner, qin, oin, qout, oout, nothing)
+@inline _with_alignment_inner(e::MisalignedElement, inner) =
+    MisalignedElement(inner, e.qin, e.oin, e.qout, e.oout, e.active)
 
 # The beam element type a wrapper requires (`_required_beam_eltype`,
 # src/track/Track.jl): its subject's, in which the wrap is built
@@ -590,6 +598,7 @@ end
 
 @inline function track_particle(method::AbstractTrackingMethod, elem::MisalignedElement,
                                 x, px, y, py, z, pz)
+    elem.active === false && return track_particle(method, elem.inner, x, px, y, py, z, pz)
     x, px, y, py, z, pz = _frame_change(elem.qin, elem.oin, x, px, y, py, z, pz)
     x, px, y, py, z, pz = track_particle(method, elem.inner, x, px, y, py, z, pz)
     return _frame_change(elem.qout, elem.oout, x, px, y, py, z, pz)
@@ -608,6 +617,7 @@ end
 # audit, F13; measured |dx| = 1.4e-4 between two identical ctx calls).
 @inline function (elem::MisalignedElement)(ctx::TrackingContext, particle_id,
                                            x, px, y, py, z, pz)
+    elem.active === false && return elem.inner(ctx, particle_id, x, px, y, py, z, pz)
     x, px, y, py, z, pz = _frame_change(elem.qin, elem.oin, x, px, y, py, z, pz)
     x, px, y, py, z, pz = elem.inner(ctx, particle_id, x, px, y, py, z, pz)
     return _frame_change(elem.qout, elem.oout, x, px, y, py, z, pz)
@@ -620,6 +630,7 @@ end
 # at all before (2026-09-08).
 @inline function track_luminous(elem::MisalignedElement, mask, ctx::TrackingContext,
                                 particle_id, x, px, y, py, z, pz)
+    elem.active === false && return track_luminous(elem.inner, mask, ctx, particle_id, x, px, y, py, z, pz)
     x, px, y, py, z, pz = _frame_change(elem.qin, elem.oin, x, px, y, py, z, pz)
     inner, lums = track_luminous(elem.inner, mask, ctx, particle_id, x, px, y, py, z, pz)
     return (_frame_change(elem.qout, elem.oout, inner...), lums)
@@ -734,11 +745,17 @@ function _misalignment_wrap(spec, inner; design=nothing)
     # A misaligned identity is the identity (the owner's answer 4, 2026-12-11):
     # see "A misalignment of the identity" in the docstring.
     _misaligned_identity(inner, T, L, h) && return inner
+    psi = T(getparam(spec, :ref_tilt, zero(T)))
+    frames = _placement_frames(T, dx, dy, dz, xp, yp, tl, psi, madx, L, h, design)
+    return MisalignedElement(inner, frames...)
+end
+
+# The same arithmetic forms the static and per-turn entry and exit maps.
+function _placement_frames(::Type{T}, dx, dy, dz, xp, yp, tl, psi, madx, L, h, design) where T
     sref = madx ? zero(T) : L / 2          # MAD-X references the entrance
     W = _misalign_matrix(T, xp, yp, tl, madx)
     Wd = _misalign_matrix_delta(T, xp, yp, tl, madx)  # W - I, for the offsets
     d = (dx, dy, dz)
-    psi = T(getparam(spec, :ref_tilt, zero(T)))
     if madx && psi != 0
         # Carry an error stated in the unrolled design frame into the rolled one
         # the body lives in. R_z comes from `_misalign_matrix` rather than being
@@ -755,7 +772,7 @@ function _misalignment_wrap(spec, inner; design=nothing)
         Aref, Xref, Aend, Xend = design(T, madx ? :entrance : :centre)
         _misalign_frames_from(T, W, Wd, d, Aref, Xref, Aend, Xend)
     end
-    return MisalignedElement(inner, qin, oin, qout, oout)
+    return qin, oin, qout, oout
 end
 
 """

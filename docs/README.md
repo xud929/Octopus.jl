@@ -1026,6 +1026,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 4](history/turn_values_stage4_2026_12_21.md) covers
+  moving placements and nested design rolls, the survey decision and
+  performance. The [wider neighbour audit](history/audit_turn_values_stage4_2026_12_21.md)
+  covers stages 1–4. The [evidence guide](history/turn_values_stage4_2026_12_21_evidence/README.md)
+  describes the controls and working revisions.
+<!-- indexed-wholesale: history/turn_values_stage4_2026_12_21_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage4_2026_12_21_unit_reports -->
 - [Turn values, stage 3](history/turn_values_stage3_2026_12_21.md) covers
   iterator ownership, random walks, Ornstein–Uhlenbeck processes and host
   buffering. The [neighbour audit](history/audit_turn_values_stage3_2026_12_21.md)

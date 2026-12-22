@@ -1,0 +1,121 @@
+Precompiling packages...
+  75404.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 78 seconds. 156 already precompiled.
+Precompiling packages...
+   9544.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+Precompiling packages...
+  21197.1 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 21 seconds
+=== extracted: The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker (cuda.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker |    7      7  1.4s
+=== extracted: A CUDA placement checks the first nonempty beam and each loss mask before actions (cuda.jl) ===
+Test Summary:                                                                     | Pass  Total     Time
+A CUDA placement checks the first nonempty beam and each loss mask before actions |    5      5  1m15.2s
+=== extracted: Architecture integrity (core.jl) ===
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/elements/radiation.jl:504
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m42.2s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.6s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds (machine_composition.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds |   10     10  7.6s
+=== extracted: Nominal cavity particles follow the constructor checks (reference_preparation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Nominal cavity particles follow the constructor checks |    9      9  1.5s
+=== extracted: A programmed recompile preserves the admitted RNG and recording columns (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total   Time
+A programmed recompile preserves the admitted RNG and recording columns |    8      8  23.3s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  3.1s
+=== extracted: A recompile can change the tape width without resizing the admitted chunk (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A recompile can change the tape width without resizing the admitted chunk |    8      8  3.1s
+=== extracted: Program actions set the placement before validation and recheck isolated luminosity (reference_preparation.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Program actions set the placement before validation and recheck isolated luminosity |   27     27  14.9s
+=== extracted: Turn modulation: rules, wrapper and the pure hook (turn_modulation.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Turn modulation: rules, wrapper and the pure hook |  229    229  17.6s
+=== extracted: Turn values share one row per strong-strong beam across collisions (turn_modulation.jl) ===
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/math/counter_rng.jl:317
+Test Summary:                                                      | Pass  Total   Time
+Turn values share one row per strong-strong beam across collisions |    5      5  16.9s
+=== extracted: Turn source receipts and field guards follow the consumer (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total  Time
+Turn source receipts and field guards follow the consumer |  152    152  4.1s
+=== extracted: Turn realisers reproduce every registered physical field after task binding (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total     Time
+Turn realisers reproduce every registered physical field after task binding | 2345   2345  5m12.4s
+=== extracted: A moving aperture keeps its task record and placement through turn refresh (turn_modulation.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A moving aperture keeps its task record and placement through turn refresh |   32     32  35.7s
+=== extracted: Survey inputs remain fixed while physical offsets and kicks can move (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Survey inputs remain fixed while physical offsets and kicks can move |   23     23  1.2s
+=== extracted: The measured CUDA split point includes the actual turn inputs (turn_modulation.jl) ===
+Test Summary:                                                 | Pass  Total   Time
+The measured CUDA split point includes the actual turn inputs |   27     27  23.2s
+=== extracted: Turn buffers preserve every row across windows, tasks and precisions (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total     Time
+Turn buffers preserve every row across windows, tasks and precisions | 4247   4247  1m30.1s
+=== extracted: Scheduled segments share one generator and concurrent tasks admit one owner (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Scheduled segments share one generator and concurrent tasks admit one owner |    5      5  10.8s
+=== extracted: Live design rolls reach the girder in their construction precision (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+Live design rolls reach the girder in their construction precision |   61     61  12.7s
+=== extracted: Moving frames and shared placement overrides retain their recorded paths (turn_modulation.jl) ===
+Test Summary:                                                            | Pass  Total   Time
+Moving frames and shared placement overrides retain their recorded paths |   34     34  26.5s
+=== extracted: Placement refresh keeps mixed frame bindings unboxed (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Placement refresh keeps mixed frame bindings unboxed |    4      4  4.1s
+=== extracted: Live frames follow fresh numeric maps through a curved assembly and task binds (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Live frames follow fresh numeric maps through a curved assembly and task binds |   36     36  37.0s
+=== extracted: Long CPU assemblies refresh both faces and their contents (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total   Time
+Long CPU assemblies refresh both faces and their contents |    4      4  38.8s
+=== extracted: A moving Gaussian keeps its handle, nominal fields and luminosity (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Total   Time
+A moving Gaussian keeps its handle, nominal fields and luminosity |   62     62  56.2s
+=== extracted: Invalid placement leaves the previous window and both beams intact (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Invalid placement leaves the previous window and both beams intact |    8      8  7.8s
+=== extracted: Placement alone retains static magnet warnings (turn_modulation.jl) ===
+Test Summary:                                  | Pass  Total   Time
+Placement alone retains static magnet warnings |    6      6  10.9s
+=== extracted: Bare and prepared frames cross zero without applying an identity patch (turn_modulation.jl) ===
+Test Summary:                                                          | Pass  Total   Time
+Bare and prepared frames cross zero without applying an identity patch |  104    104  35.8s
+=== extracted: The selected placement segment consumes its schedule decision once (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+The selected placement segment consumes its schedule decision once |    8      8  14.0s
+=== extracted: A wrapped strong beam cannot silently lose its luminosity (elements_tracking.jl) ===
+Test Summary:                                             | Pass  Total  Time
+A wrapped strong beam cannot silently lose its luminosity |   11     11  9.7s
+=== extracted run finished; failed blocks: 0 ===
+exit 0

@@ -1,0 +1,19 @@
+MPI seam launch at 3 ranks ended after 11.2 s (12.4 s into the seam)
+    MPI seam launch at 1 rank ended after 394.7 s (394.9 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 417.3 s (418.3 s into the seam)
+    MPI seam launch at 2 ranks ended after 418.6 s (419.6 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 422.8 s (424.0 s into the seam)
+    MPI seam launch at 4 ranks ended after 423.5 s (424.5 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 394.7 s
+    MPI seam launch at 2 ranks: exited 0, 418.6 s
+    MPI seam launch at 4 ranks: exited 0, 423.5 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 417.3 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 422.8 s
+    MPI seam launch at 3 ranks: exited non-zero, 11.2 s
+    MPI seam: 6 launches, 128 CPUs, 424.7 s wall
+    MPI PIC contract: ranks (1, 2), launching
+    MPI PIC contract: ranks (1, 2), passed after 185.9 s
+    MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+    MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 179.3 s
+Test Summary:                                     | Pass  Total      Time
+The multi-process seam runs under an MPI launcher | 2925   2925  13m50.3s

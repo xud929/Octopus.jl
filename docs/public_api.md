@@ -986,11 +986,44 @@ A patch can vary its time offset only. The frame follows the patch's spatial
 offsets and angles. A bend can vary its field `b0` at fixed curvature `h`.
 The angle spelling changes the curvature too, so it stays fixed.
 
-Counts, integration choices, methods, flags, names, array shapes, lengths,
-placement and survey inputs stay fixed. A line contains placements with
-their own inputs. A marker and a phase-space reset have no physical fields
-of their own. The persistent `particle_tunes` variant of Linear6D still
-requires static optics. A thin accelerating cavity can read a turn value on
+An element or an entire `BeamLine` can move each turn. Offsets in metres
+(`x_offset`, `y_offset`, `z_offset`) and angles in radians (`x_pitch`,
+`y_pitch`, `tilt`, `ref_tilt`) use the same sources as fields in the body.
+For example, the first lens below follows the table and the second
+placement moves in the opposite direction. The girder rotates as a unit.
+
+```julia
+dx = TurnValue([0., 2e-5, -2e-5]; name="vibration")
+q = QuadrupoleSpec(; name="Q", L=0.4, k1=0.1, x_offset=dx)
+girder = BeamLine("G", q, q; tilt=0.01*TURN)
+girder[2].x_offset = -dx
+out = RunArtifact(; storage=:memory, record_turn_values=true)
+execute!(TrackingTask(girder; artifact=out), beam; turns=3)
+motion = only(turn_value_provenance(out))
+motion.field_labels
+```
+
+`tilt` rolls the body relative to its design. `ref_tilt` rolls the
+design itself, including the faces of a displaced parent assembly.
+`survey` has no turn argument. Use numeric rolls for a floor plan.
+A bare compiled map tracks its nominal settings. A task needs the
+spec to update them. A line with its own placement stays whole even
+at zero displacement. Set it up before building the task. A later
+change that turns a structural line into a physical assembly requires
+a new task. An assembly's recorded index is its first member's position.
+An empty physical assembly takes one position of its own.
+
+Place a moving Gaussian through `GaussianStrongBeamSpec`. The live beam
+keeps its identity inside the changing frame. To record luminosity for
+a wrapped beam use `luminosity_tracking=:fused` on CPU. The isolated
+route cannot record it, including on CUDA. Without an artifact both
+backends can track it.
+
+Counts, integration choices, methods, flags, names, array shapes,
+`misalign_convention`, lengths, curvature and spatial patch inputs
+stay fixed. A marker ignores body alignment errors exactly. A phase-space
+reset and the persistent `particle_tunes` variant of Linear6D require
+the default frame. The latter requires static optics. A thin accelerating cavity can read a turn value on
 its single pass at turn zero. Its realised gain determines the energy for
 following physical-input thin cavities and the beam's exit reference.
 A zero-turn call leaves that reference unchanged.

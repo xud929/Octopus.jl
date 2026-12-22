@@ -1,0 +1,23 @@
+Mon Dec 21 19:45:04 EST 2026
+ 19:45:04 up 368 days,  8:57,  6 users,  load average: 15.62, 6.50, 2.90
+PSR     ELAPSED STAT
+  4       02:43 Rl
+ 16       01:23 Rl
+ 17       01:23 Rl
+ 18       01:23 Rl
+ 19       01:23 Rl
+ 20       01:23 Rl
+ 21       01:23 Rl
+ 22       01:23 Rl
+ 23       01:23 Rl
+ 24       01:23 Rl
+ 25       01:23 Rl
+ 26       01:23 Rl
+ 27       01:23 Rl
+ 28       01:23 Rl
+ 29       01:23 Rl
+ 30       01:23 Rl
+ 31       01:23 Rl
+ 32       01:23 Rl
+pid, process_name
+3532250, julia

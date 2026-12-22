@@ -1,0 +1,24 @@
+Float32 ten tuple bytes=5440
+plan 0.16 B  1558.5683 ns
+update 0.48 B  0.0018 ns
+store 0.48 B  386.2271 ns
+long 0.64 B  204.48889999999997 ns
+complete 0.64 B  1986.5389 ns
+Float32 nested tuple bytes=3656
+plan 1840.16 B  1336.7785000000001 ns
+update 0.48 B  0.0021999999999999997 ns
+store 0.48 B  112.94420000000001 ns
+long 0.64 B  36.157000000000004 ns
+complete 1840.64 B  1509.3436 ns
+Float64 ten tuple bytes=9840
+plan 0.16 B  1523.17 ns
+update 0.48 B  0.0017 ns
+store 0.48 B  478.1815 ns
+long 0.64 B  215.0978 ns
+complete 0.64 B  2367.4065 ns
+Float64 nested tuple bytes=6520
+plan 3216.16 B  2669.1598 ns
+update 0.48 B  0.0019000000000000002 ns
+store 0.48 B  139.9476 ns
+long 0.64 B  47.5723 ns
+complete 3216.64 B  2896.5696 ns

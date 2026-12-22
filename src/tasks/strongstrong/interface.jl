@@ -4504,11 +4504,14 @@ function _execute_strong_strong_task!(
     # chain validated (`_split_strong_strong_line`; unit R, 2026-10-19).
     # Each line compiles with its own beam's reference in scope (API migration
     # stage 6, ruling 42): a physical-input cavity in line 1 is beam 1's.
-    blocks1 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
-        _strong_strong_runtime_blocks(task, 1, beam1.rep)
-    end
-    blocks2 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
-        _strong_strong_runtime_blocks(task, 2, beam2.rep)
+    blocks1,blocks2 = _agree_line_compile() do
+        first_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
+            _strong_strong_runtime_blocks(task, 1, beam1.rep)
+        end
+        second_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
+            _strong_strong_runtime_blocks(task, 2, beam2.rep)
+        end
+        (first_line,second_line)
     end
     _validate_strong_strong_blocks(blocks1, blocks2)
     _refuse_shared_line_observers(blocks1, blocks2)
@@ -4525,6 +4528,20 @@ function _execute_strong_strong_task!(
     layout = task.artifact === nothing ? nothing : _turn_layout(plans)
     solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
     _preflight_solver_kbb(task, solvers, beam1, beam2)
+    # Both lines must admit the first turn before a replay can replace
+    # existing rows. A failed second beam restores the first one's handles.
+    if task.artifact !== nothing && turns > 0
+        try
+            first_ctx = with_turn(TrackingContext(),first_turn)
+            _strong_strong_preflight_turn!(beam1.rep,blocks1,task.plan_cache1,
+                beam2.rep,blocks2,task.plan_cache2,policy,first_ctx,first_ctx)
+            _refresh_plan!(plans[1],nothing,first_turn,plans[2])
+            _refresh_plan!(plans[2],nothing,first_turn)
+        catch
+            foreach(_restore_plan!,plans)
+            rethrow()
+        end
+    end
     # Validate every output preparer BEFORE any of them commits, then commit.
     #
     # Ordering alone cannot fix this and the history shows why: the 2026-08-05
@@ -4981,16 +4998,20 @@ function _execute_strong_strong_turns!(
         ctx1 = with_index_offset(ctx, shard_offset1)
         ctx2 = with_index_offset(ctx, shard_offset2)
         # every kernel of both lines' block plans checked before the turn's first launch (R3b-1)
-        _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
-                                       policy, ctx1, ctx2)
+        if offset != 0 || art === nothing
+            _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
+                                           policy, ctx1, ctx2)
+        end
         # The ledger's live-progress column, set BEFORE any channel push: a
         # capacity-boundary flush fires DURING this turn's collision, and it
         # must persist THIS turn -- assigned at the loop tail it lagged one
         # turn behind the channel cursor (ledger 798 against
         # rows_valid_through_turn 799, owner-observed 2026-08-19; the
         # weak-strong loop always had the assignment first).
-        _refresh_plan!(blocks1.turn_plan, nothing, turn, blocks2.turn_plan)
-        _refresh_plan!(blocks2.turn_plan, nothing, turn)
+        if offset != 0 || art === nothing
+            _refresh_plan!(blocks1.turn_plan, nothing, turn, blocks2.turn_plan)
+            _refresh_plan!(blocks2.turn_plan, nothing, turn)
+        end
         art === nothing || (art.current_turn = Int64(ctx.turn))
         turn_range = _cuda_nvtx_push(backend, "strongstrong turn")
         for j in eachindex(blocks1)
@@ -5384,7 +5405,11 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
     # luminosity route, and the plan key gained a third element (2026-09-08).
     # The key reads the block's hoisted hooks and the cache is probed without a
     # closure (the do-block would copy the entries tuple every turn): U1-3.
-    plan = _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
+    # The CUDA preflight already chose the active hooks. Use exactly
+    # that plan even when a predicate has side effects. Integer slots
+    # hold one pointer per block, distinct from the tuple cache keys.
+    plan = policy isa ResolvedCUDAExecutionPolicy ? plan_cache[block_index] :
+           _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
     _execute_tracking_plan_turn!(rep, plan, policy, ctx; stream=stream)
     return nothing
 end
@@ -5394,11 +5419,12 @@ end
 # below both call.
 function _strong_strong_block_plan!(rep, block::StrongStrongBlock, plan_cache, policy, ctx, block_index::Integer)
     plan_key = (Int(block_index), _active_plan_key(block.hooks, ctx, false, :isolated))
-    plan = get(plan_cache, plan_key, nothing)
+    cache_key = _checked_plan_key(plan_key,rep,policy)
+    plan = get(plan_cache, cache_key, nothing)
     if plan === nothing
         plan = _build_tracking_plan(block.entries, plan_key[2])
         _cuda_preflight_plan!(plan, rep, policy, ctx)
-        plan_cache[plan_key] = plan
+        plan_cache[cache_key] = plan
     end
     return plan
 end
@@ -5414,9 +5440,13 @@ function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, ca
                                         policy::ResolvedCUDAExecutionPolicy, ctx1, ctx2)
     for j in eachindex(blocks1)
         block1 = blocks1[j]
-        isempty(block1.entries) || _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+        if !isempty(block1.entries)
+            cache1[j] = _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+        end
         block2 = blocks2[j]
-        isempty(block2.entries) || _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+        if !isempty(block2.entries)
+            cache2[j] = _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+        end
     end
     return nothing
 end

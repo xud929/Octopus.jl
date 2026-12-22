@@ -248,7 +248,7 @@ Base.@nospecializeinfer function _append_host_line_plan!(out::Vector{Any}, @nosp
 		_append_host_line_plan!(out, getfield(elem, :inner))
 		push!(out, _HostRollStep(c, -s))
 	elseif elem isa TurnModulated
-		_append_host_line_plan!(out, getfield(elem, :inner))
+		_append_host_turn!(out, elem)
 	else
 		push!(out, elem)
 	end
@@ -808,8 +808,8 @@ if _HAS_ADAPT
 		Adapt.adapt_structure(to, w::TurnModulated) = Adapt.adapt(to, w.inner)
 		Adapt.adapt_structure(to, c::CompositeLine) = CompositeLine(Adapt.adapt(to, c.ops))
 		Adapt.adapt_structure(to, e::MisalignedElement) =
-			MisalignedElement(Adapt.adapt(to, e.inner), e.qin, e.oin, e.qout, e.oout)
-		Adapt.adapt_structure(to, e::RefTilted) = RefTilted(Adapt.adapt(to, e.inner), e.c, e.s)
+			_with_alignment_inner(e, Adapt.adapt(to, e.inner))
+		Adapt.adapt_structure(to, e::RefTilted) = _with_roll_inner(e, Adapt.adapt(to, e.inner))
 		Adapt.adapt_structure(to, e::ParticleLinear6D) = _adapt_particle_linear6d(to, e)
 	end
 end
@@ -954,7 +954,7 @@ if _HAS_CUDA
 		const _CUDA_PREFLIGHT_CHECKED = Set{Any}()
 		function _cuda_preflight!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy, ctx)
 			length(rep) == 0 && return nothing
-			key = (policy.device, policy.threads, policy.segments, typeof(rep), typeof(elems), typeof(turns), typeof(ctx))
+			key = (policy.device, policy.threads, policy.segments, typeof(rep), typeof(elems), typeof(turns), typeof(ctx), typeof(active_live_mask()))
 			checked = lock(_CUDA_FUSED_OCCUPANCY_LOCK) do
 				key in _CUDA_PREFLIGHT_CHECKED
 			end

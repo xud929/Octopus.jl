@@ -1,0 +1,13 @@
+Mon Dec 21 21:09:46 EST 2026
+ 21:09:46 up 368 days, 10:21,  5 users,  load average: 2.82, 6.78, 16.18
+4383edad8de57c17311ab52cf6589f9d16c1c769
+7e4ef72cecce884d9429984410c8a7939be3c33c2031a2c10e4bfa9185aa5454  -
+pid, process_name
+PSR     ELAPSED STAT
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 2.82 6.78 16.18 4/4240 3601121
+Precompiling packages...
+  40901.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 43 seconds. 156 already precompiled.
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation
+Mon Dec 21 21:13:01 EST 2026
+exit 0

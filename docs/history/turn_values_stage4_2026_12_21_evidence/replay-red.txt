@@ -1,0 +1,77 @@
+┌ Warning: /turn_values/2 holds 0 of 1 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/2 holds 0 of 1 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5158
+ERROR: LoadError: Some tests did not pass: 2 passed, 0 failed, 4 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/replay.jl:2
+Invalid first placement leaves replay intact: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/replay.jl:17
+  Test threw exception
+  Expression: only((read(TaskOutput(art), :execution)).current_turn) == 1
+  ArgumentError: Collection has multiple elements, must contain exactly 1 element
+  Stacktrace:
+   [1] top-level scope
+     @ iterators.jl:1554
+   [2] top-level scope
+     @ iterators.jl:1545
+   [3] top-level scope
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:3
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:17 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Invalid first placement leaves replay intact: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/replay.jl:18
+  Test threw exception
+  Expression: (only(turn_value_provenance(art))).rows == 2
+  ArgumentError: Collection has multiple elements, must contain exactly 1 element
+  Stacktrace:
+   [1] top-level scope
+     @ iterators.jl:1554
+   [2] top-level scope
+     @ iterators.jl:1545
+   [3] top-level scope
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:3
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:18 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Invalid first placement leaves replay intact: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/replay.jl:17
+  Test threw exception
+  Expression: only((read(TaskOutput(art), :execution)).current_turn) == 1
+  ArgumentError: Collection has multiple elements, must contain exactly 1 element
+  Stacktrace:
+   [1] top-level scope
+     @ iterators.jl:1554
+   [2] top-level scope
+     @ iterators.jl:1545
+   [3] top-level scope
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:3
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:17 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Invalid first placement leaves replay intact: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/replay.jl:18
+  Test threw exception
+  Expression: (only(turn_value_provenance(art))).rows == 2
+  ArgumentError: Collection has multiple elements, must contain exactly 1 element
+  Stacktrace:
+   [1] top-level scope
+     @ iterators.jl:1554
+   [2] top-level scope
+     @ iterators.jl:1545
+   [3] top-level scope
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:3
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ ~/Library/Julia/Octopus/result/tv4/replay.jl:18 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Test Summary:                                | Pass  Error  Total   Time
+Invalid first placement leaves replay intact |    2      4      6  14.1s
+RNG of the outermost testset: Random.Xoshiro(0xd3291746d78ea9b3, 0x50a42dabab945c13, 0xd0d8db6ee9f46278, 0xbe74ad824ed5ffb1, 0x0e82a80493eba81b)

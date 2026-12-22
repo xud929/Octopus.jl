@@ -1,0 +1,39 @@
+intermediate 320 endpoint comparisons inside bounds
+cpu diagnostic exceptions 54 across 8 records
+  cross-stage records 8 also seen in controls 8
+  unequal endpoint hashes across repeats 0
+  GaussianPICPoissonSolver_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 2, ('repeat', 'pic_mesh_cells'): 1, ('same_tree', 'pic_mesh_cells'): 1}
+  GaussianPICPoissonSolver_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 1, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 1}
+  GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 1, ('baseline', 'pic_mesh_cells'): 1, ('same_tree', 'pic_mesh_cells'): 1}
+  GaussianPICPoissonSolver_explicit_Float64_artifact_rank0.toml endpoint identical {('baseline', 'pic_mesh_cells'): 1, ('repeat', 'pic_mesh_cells'): 1, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 1, ('repeat', 'pic_mesh_cells'): 3, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 1, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 2, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 1}
+  PICPoissonSolver_explicit_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 4, ('repeat', 'pic_mesh_cells'): 3, ('same_tree', 'pic_mesh_cells'): 1}
+cuda diagnostic exceptions 12 across 5 records
+  cross-stage records 3 also seen in controls 3
+  unequal endpoint hashes across repeats 24
+  PICPoissonSolver_Float32_artifact_rank0.toml endpoint changed {('control', 'moments'): 1}
+  PICPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint changed {('same_tree', 'pic_mesh_cells'): 3}
+  SpectralPoissonSolver_Float32_artifact_rank0.toml endpoint changed {('repeat', 'moments'): 1, ('same_tree', 'moments'): 2}
+  SpectralPoissonSolver_Float64_artifact_rank0.toml endpoint changed {('control', 'moments'): 1, ('baseline', 'moments'): 2}
+  SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint changed {('control', 'moments'): 1, ('repeat', 'moments'): 1}
+integrated 320 endpoint comparisons inside bounds
+cpu diagnostic exceptions 60 across 7 records
+  cross-stage records 7 also seen in controls 7
+  unequal endpoint hashes across repeats 0
+  GaussianPICPoissonSolver_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 1, ('same_tree', 'pic_mesh_cells'): 1}
+  GaussianPICPoissonSolver_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 3, ('repeat', 'pic_mesh_cells'): 3, ('same_tree', 'pic_mesh_cells'): 2}
+  GaussianPICPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 1, ('baseline', 'pic_mesh_cells'): 1, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 4, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 2, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 2, ('baseline', 'pic_mesh_cells'): 2, ('repeat', 'pic_mesh_cells'): 3, ('same_tree', 'pic_mesh_cells'): 2}
+  PICPoissonSolver_explicit_Float64_artifact_rank0.toml endpoint identical {('control', 'pic_mesh_cells'): 3, ('baseline', 'pic_mesh_cells'): 3, ('repeat', 'pic_mesh_cells'): 2, ('same_tree', 'pic_mesh_cells'): 3}
+cuda diagnostic exceptions 8 across 5 records
+  cross-stage records 3 also seen in controls 1
+  unequal endpoint hashes across repeats 24
+  GaussianPICPoissonSolver_Float32_artifact_rank0.toml endpoint changed {('baseline', 'moments'): 1}
+  PICPoissonSolver_Float32_artifact_rank0.toml endpoint changed {('control', 'moments'): 1, ('same_tree', 'moments'): 1}
+  PICPoissonSolver_Float64_artifact_rank0.toml endpoint changed {('baseline', 'moments'): 1}
+  SpectralPoissonSolver_Float64_artifact_rank0.toml endpoint changed {('control', 'moments'): 1, ('baseline', 'moments'): 2}
+  SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml endpoint changed {('control', 'moments'): 1}

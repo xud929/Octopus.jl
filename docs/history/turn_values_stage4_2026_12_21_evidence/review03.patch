@@ -1,0 +1,356 @@
+diff --git a/src/elements/beam_line.jl b/src/elements/beam_line.jl
+index 6797e85e..2b60b9f0 100644
+--- a/src/elements/beam_line.jl
++++ b/src/elements/beam_line.jl
+@@ -1621 +1621 @@ function _widen_through(::Type{S}, e::LineEntry) where {S}
+-    resolved(k, v) = _param_has_knob(v) && !_has_turn_value(v) && spec isa ElementSpec ?
++    resolved(k, v) = _param_has_knob(v) && spec isa ElementSpec ?
+diff --git a/src/knobs/turn_values.jl b/src/knobs/turn_values.jl
+index b9921327..b31ac84b 100644
+--- a/src/knobs/turn_values.jl
++++ b/src/knobs/turn_values.jl
+@@ -50,9 +49,0 @@ Tracking refuses a window that would run past the end of a table.
+-Offsets, pitches, body roll (`tilt`) and design roll (`ref_tilt`) may
+-vary on individual placements or an entire physical `BeamLine`. Supply
+-the placement on the enclosing Gaussian, outside its stored kernel.
+-A marker retains its identity under body alignment errors. A reset or
+-a map with persistent particle tunes requires a fixed default frame.
+-Lengths, curvature, bend angle, spatial patch inputs and the alignment
+-convention stay fixed. A task refreshes both faces before tracking,
+-including any enclosing girder whose design follows a member's roll.
+-
+diff --git a/src/knowledge/Knowledge.jl b/src/knowledge/Knowledge.jl
+index ab1e3d76..53ded2c6 100644
+--- a/src/knowledge/Knowledge.jl
++++ b/src/knowledge/Knowledge.jl
+@@ -3348,3 +3348 @@ single point where deferred knob expressions become numbers, so runtime
+-tracking objects never carry knobs. A turn-dependent placement compiles
+-at its nominal value. Give a task the original spec to track its live
+-fields, including any motion of a nested assembly.
++tracking objects never carry knobs.
+diff --git a/src/tasks/BeamObservers.jl b/src/tasks/BeamObservers.jl
+index 71b1e4b9..31fa3294 100644
+--- a/src/tasks/BeamObservers.jl
++++ b/src/tasks/BeamObservers.jl
+@@ -187,15 +187,9 @@ function run_observers!(observers, ctx::TrackingContext, rep)
+-        _run_observer!(item,ctx,rep,should_run(item.schedule,ctx))
+-    end
+-    return nothing
+-end
+-
+-# A line segment has already been selected by the schedule that was
+-# consulted to build and preflight this turn's plan.
+-function _run_observer!(item,ctx,rep,active)
+-    policy = _ACTIVE_RESOLVED_POLICY[]
+-    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+-    _record_execution!(:hook_schedule, backend,
+-        (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
+-         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+-    if active
+-        observe!(item.observer, ctx, rep)
++        active = should_run(item.schedule, ctx)
++        policy = _ACTIVE_RESOLVED_POLICY[]
++        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
++        _record_execution!(:hook_schedule, backend,
++            (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
++             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
++        if active
++            observe!(item.observer, ctx, rep)
++        end
+@@ -520,15 +514,9 @@ function run_actions!(actions, ctx::TrackingContext, rep)
+-        _run_action!(item,ctx,rep,should_run(item.schedule,ctx))
+-    end
+-    return nothing
+-end
+-
+-# A line segment has already been selected by the schedule that was
+-# consulted to build and preflight this turn's plan.
+-function _run_action!(item,ctx,rep,active)
+-    policy = _ACTIVE_RESOLVED_POLICY[]
+-    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+-    _record_execution!(:hook_schedule, backend,
+-        (kind=:action, action=Symbol(nameof(typeof(item.action))),
+-         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+-    if active
+-        apply_action!(item.action, ctx, rep)
++        active = should_run(item.schedule, ctx)
++        policy = _ACTIVE_RESOLVED_POLICY[]
++        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
++        _record_execution!(:hook_schedule, backend,
++            (kind=:action, action=Symbol(nameof(typeof(item.action))),
++             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
++        if active
++            apply_action!(item.action, ctx, rep)
++        end
+diff --git a/src/tasks/Tasks.jl b/src/tasks/Tasks.jl
+index 758ad337..a814e82d 100644
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -1612,15 +1611,0 @@ end
+-# Nominal construction also validates frame inputs. A local refusal
+-# must reach every rank before the next shard or row collective. Run
+-# only the local compile inside this guard, never a collective of its own.
+-function _agree_line_compile(f)
+-    _mp_nranks() == 1 && return f()
+-    result = try
+-        f()
+-    catch err
+-        _mp_global_count(1)
+-        throw(ArgumentError("a rank refused line compilation: $(sprint(showerror,err))"))
+-    end
+-    _mp_global_count(0) == 0 || throw(ArgumentError("a rank refused line compilation"))
+-    return result
+-end
+-
+@@ -1641,10 +1626 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+-    distributed = task.policy isa MultiProcessExecutionPolicy
+-    early_policy = distributed ? _resolve_execution_policy(task.policy,rep) : nothing
+-    communicator = distributed ? _activate_resolved_policy!(early_policy) : nothing
+-    runtime_entries = if distributed
+-        _with_resolved_policy(communicator) do
+-            _agree_line_compile(() -> _runtime_entries(task,rep))
+-        end
+-    else
+-        _runtime_entries(task,rep)
+-    end
++    runtime_entries = _runtime_entries(task, rep)
+@@ -1653,2 +1629,2 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+-    distributed || _turn_window!(_turn_plan(task), first_turn, nturns)
+-    resolved_policy = distributed ? early_policy : _resolve_execution_policy(task.policy, rep)
++    task.policy isa MultiProcessExecutionPolicy || _turn_window!(_turn_plan(task), first_turn, nturns)
++    resolved_policy = _resolve_execution_policy(task.policy, rep)
+@@ -1667 +1643 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
+-    active = distributed ? communicator : _activate_resolved_policy!(policy)
++    active = _activate_resolved_policy!(policy)
+@@ -2160,4 +2136 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-    # Program actions may change a static operand of the current row.
+-    # In that case validate only after the action and any recompile.
+-    program_actions = ramp !== nothing && !isempty(task.actions)
+-    if art !== nothing && turns > 0 && !program_actions
++    if art !== nothing && turns > 0
+@@ -2229,0 +2203,37 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
++    # The last refusal is behind us: the artifact commits the window -- the
++    # replay rule applied to every channel and bound probe at once, now that
++    # every bind has validated (2026-10-19 fix batch, F-56/F-58; before it the
++    # prepare truncated the channels and each bind its own group, so a
++    # refusal here left the earlier groups cut back) -- then the per-run
++    # receipts, then the route's.
++    if art !== nothing && turns > 0 && policy isa ResolvedCUDAExecutionPolicy
++        first_ctx = with_turn(TrackingContext(), first_turn)
++        _tracking_turn_plan!(task, runtime_entries, _line_hook_entries(runtime_entries), first_ctx,
++                             artifact_diagnostics, reset_state, task.particle_tunes[], segment_cuts, rep, policy)
++    end
++    art === nothing || commit_run_artifact!(art)
++    if reset_state !== nothing
++        reset_state.admission += 1
++        _start_reset_trial_window!(reset_state.ledger)
++    end
++    tune_state = task.particle_tunes[]
++    tune_state === nothing || (tune_state.admission += 1)
++    # The task's output receipt (2026-10-16 fix batch, S4-1/S4-10): the path
++    # and the luminosity channels the artifact opened with, and the
++    # loss-report switch; the artifact's own resolution is the
++    # `:run_artifact_output` receipt its prepare recorded. Recorded HERE,
++    # after the last refusal, beside the two per-run receipts: it sat right
++    # after the prepare until the 2026-10-18 comprehensive audit (F-80), so a
++    # duplicate probe name -- the observers' prepare refusal -- left
++    # `[:run_artifact_output, :tracking_output]` with no turn tracked, a
++    # receipt claiming a run where the stated rule says a refused run leaves
++    # none.
++    # The labels applied are rank 0's decision -- a continued file's
++    # positional labels win there, read from the file only rank 0 opens -- so
++    # a non-root rank records `channels = nothing`, said rather than guessed,
++    # as `:run_artifact_output` records `continued` and `execution` (plan step
++    # 9, review lead R1-6: a non-root rank listed the labels requested).
++    _record_execution!(:tracking_output, backend_type(policy),
++                       _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
++                                               loss_report=task.loss_report))
++    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
+@@ -2232,7 +2242,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-    tune_state = task.particle_tunes[]
+-    # A first CUDA plan can still refuse a launch. Let the ordinary loop
+-    # build it once, so a schedule predicate runs exactly as before.
+-    commit_in_loop = art !== nothing && turns > 0 &&
+-                     (program_actions || policy isa ResolvedCUDAExecutionPolicy)
+-    commit_in_loop || _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+-                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
++    if artifact_diagnostics
++        # The route that ACTUALLY ran, not the one requested: a receipt naming
++        # the request would pass while the run took the other path.
++        _record_execution!(:tracking_luminosity_route, backend_type(policy), (
++            luminosity_tracking=task.luminosity_tracking,
++            beams=length(strong_beams),
++        ))
++    end
+@@ -2270,2 +2281,2 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-            ready = offset == 0 && art !== nothing && !program_actions
+-            if !ready && !isempty(task.actions) && !program_actions
++            ready = offset == 0 && art !== nothing
++            if !ready && !isempty(task.actions) && (ramp === nothing || !_runtime_entries_stale(task))
+@@ -2281 +2292 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-                _restore_turn_bindings!(tv)
++                _restore_turn_bindings!(tv;keep_row=ready)
+@@ -2292,0 +2304 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
++                ready && _refresh_plan!(tv,ramp,turn;prepared=previous.row)
+@@ -2304,4 +2315,0 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-            if offset == 0 && commit_in_loop
+-                _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+-                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
+-            end
+@@ -4324,39 +4331,0 @@ end
+-# Apply replay to all bound products together, after first-row admission.
+-function _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+-                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
+-    art === nothing || commit_run_artifact!(art)
+-    if reset_state !== nothing
+-        reset_state.admission += 1
+-        _start_reset_trial_window!(reset_state.ledger)
+-    end
+-    tune_state === nothing || (tune_state.admission += 1)
+-    # The task's output receipt (2026-10-16 fix batch, S4-1/S4-10): the path
+-    # and the luminosity channels the artifact opened with, and the
+-    # loss-report switch; the artifact's own resolution is the
+-    # `:run_artifact_output` receipt its prepare recorded. Recorded HERE,
+-    # after the last refusal, beside the two per-run receipts: it sat right
+-    # after the prepare until the 2026-10-18 comprehensive audit (F-80), so a
+-    # duplicate probe name -- the observers' prepare refusal -- left
+-    # `[:run_artifact_output, :tracking_output]` with no turn tracked, a
+-    # receipt claiming a run where the stated rule says a refused run leaves
+-    # none.
+-    # The labels applied are rank 0's decision -- a continued file's
+-    # positional labels win there, read from the file only rank 0 opens -- so
+-    # a non-root rank records `channels = nothing`, said rather than guessed,
+-    # as `:run_artifact_output` records `continued` and `execution` (plan step
+-    # 9, review lead R1-6: a non-root rank listed the labels requested).
+-    _record_execution!(:tracking_output, backend_type(policy),
+-                       _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
+-                                               loss_report=task.loss_report))
+-    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
+-    if artifact_diagnostics
+-        # The route that ACTUALLY ran, not the one requested: a receipt naming
+-        # the request would pass while the run took the other path.
+-        _record_execution!(:tracking_luminosity_route, backend_type(policy), (
+-            luminosity_tracking=task.luminosity_tracking,
+-            beams=length(strong_beams),
+-        ))
+-    end
+-    return nothing
+-end
+-
+@@ -4476 +4445 @@ function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy,
+-    _run_observer!(segment.observer,ctx,rep,true)
++    run_observers!((segment.observer,), ctx, rep)
+@@ -4483 +4452 @@ function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ct
+-    _run_action!(segment.action,ctx,rep,true)
++    run_actions!((segment.action,), ctx, rep)
+diff --git a/src/tasks/strongstrong/interface.jl b/src/tasks/strongstrong/interface.jl
+index 4a06925c..05224116 100644
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -4507,8 +4507,5 @@ function _execute_strong_strong_task!(
+-    blocks1,blocks2 = _agree_line_compile() do
+-        first_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
+-            _strong_strong_runtime_blocks(task, 1, beam1.rep)
+-        end
+-        second_line = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
+-            _strong_strong_runtime_blocks(task, 2, beam2.rep)
+-        end
+-        (first_line,second_line)
++    blocks1 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam1.reference) do
++        _strong_strong_runtime_blocks(task, 1, beam1.rep)
++    end
++    blocks2 = Base.ScopedValues.with(_REFERENCE_CONTEXT => beam2.reference) do
++        _strong_strong_runtime_blocks(task, 2, beam2.rep)
+@@ -5001,4 +4998,2 @@ function _execute_strong_strong_turns!(
+-        if offset != 0 || art === nothing
+-            _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
+-                                           policy, ctx1, ctx2)
+-        end
++        _strong_strong_preflight_turn!(beam1.rep, blocks1, task.plan_cache1, beam2.rep, blocks2, task.plan_cache2,
++                                       policy, ctx1, ctx2)
+@@ -5408,5 +5403 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
+-    # The CUDA preflight already chose the active hooks. Use exactly
+-    # that plan even when a predicate has side effects. Integer slots
+-    # hold one pointer per block, distinct from the tuple cache keys.
+-    plan = policy isa ResolvedCUDAExecutionPolicy ? plan_cache[block_index] :
+-           _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
++    plan = _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
+@@ -5443,3 +5434 @@ function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, ca
+-        if !isempty(block1.entries)
+-            cache1[j] = _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+-        end
++        isempty(block1.entries) || _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+@@ -5447,3 +5436 @@ function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, ca
+-        if !isempty(block2.entries)
+-            cache2[j] = _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+-        end
++        isempty(block2.entries) || _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+diff --git a/src/tasks/turn_placement.jl b/src/tasks/turn_placement.jl
+index a8dbc59f..1d8054f9 100644
+--- a/src/tasks/turn_placement.jl
++++ b/src/tasks/turn_placement.jl
+@@ -39,4 +39 @@ function (f::_TurnPlacement{T})(base, ref) where T
+-    # Literal fields keep the unequal-length tuples unboxed.
+-    all(isfinite,frames[1]) && all(isfinite,frames[2]) &&
+-        all(isfinite,frames[3]) && all(isfinite,frames[4]) ||
+-        throw(ArgumentError("nonfinite placement frame in $T"))
++    all(x -> all(isfinite,x), frames) || throw(ArgumentError("nonfinite placement frame in $T"))
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 9f9558c0..418ac975 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -184 +184 @@ function _finish_turn_plan(build, entries, circumference)
+-    collected = map(build.requests) do req
++    bindings = map(build.requests) do req
+@@ -196,5 +195,0 @@ function _finish_turn_plan(build, entries, circumference)
+-    # A girder and its members can have the same cell type but different
+-    # realisers. A partially inferred element type inlines the cell store
+-    # around a dynamic call, boxing the frame. Dispatch the entire binding
+-    # for mixed plans. Homogeneous plans retain the concrete vector.
+-    bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)
+@@ -215 +210 @@ end
+-function _restore_turn_bindings!(plan)
++function _restore_turn_bindings!(plan; keep_row=false)
+@@ -217 +212 @@ function _restore_turn_bindings!(plan)
+-    _reset_turn_row!(plan.row)
++    keep_row || _reset_turn_row!(plan.row)
+@@ -268,6 +263,5 @@ function _turn_digest(data, n)
+-    # A source and its field can both change sign. Mixing whole
+-    # Float64 words by xor and odd multiplication lost paired sign
+-    # changes. Use the table checksum on the populated bytes and keep
+-    # one UInt64 for the existing min/max agreement collective.
+-    bytes = reinterpret(UInt8,view(data,1:n))
+-    return first(reinterpret(UInt64,sha256(bytes)))
++    digest = UInt64(0xcbf29ce484222325)
++    for i in 1:n
++        digest = (digest ⊻ reinterpret(UInt64,data[i])) * UInt64(0x100000001b3)
++    end
++    return digest
+@@ -305 +299 @@ end
+-function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
++function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing; prepared=nothing)
+@@ -310 +304,12 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
+-        _load_turn!(p,turn,other)
++        if prepared === nothing
++            _load_turn!(p,turn,other)
++        else
++            # An action changed a static input after admission. Even at
++            # zero lookahead the source registers already hold this turn.
++            row = p.row
++            for i in eachindex(row.inputs)
++                copyto!(row.values,row.offsets[i],prepared.values,prepared.offsets[i],_turn_count(row.inputs[i]))
++            end
++            row.turn = turn
++            _turn_tape!(row)
++        end
+diff --git a/src/tasks/turn_record.jl b/src/tasks/turn_record.jl
+index 2d4ffcad..b18840a6 100644
+--- a/src/tasks/turn_record.jl
++++ b/src/tasks/turn_record.jl
+@@ -49,4 +48,0 @@ _turn_reference_operand(x::_TurnSlot) = (:slot, x.index)
+-# At a zero nominal displacement the faces alone cannot identify the
+-# convention, fixed geometry or precision used on a later turn. Key the
+-# immutable recipe, substituting slot numbers for changing registers.
+-_line_key(x::_TurnSlot) = _turn_reference_operand(x)
+@@ -54 +49,0 @@ function _turn_binding_reference_key(b)
+-    b.refresh isa _TurnPlacement && return _line_key(b.refresh)

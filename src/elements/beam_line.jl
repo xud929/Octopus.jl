@@ -1308,12 +1308,11 @@ function compile_runtime(spec::ElementSpec{:line}, args...)
         "a line has no tracking method of its own; each placement compiles " *
         "with its spec's tracking_method. Set tracking_method on the " *
         "placements instead of passing one to compile_runtime for the line."))
-    for (key, value) in params(spec)
-        key === :entries && continue  # members compile separately below
-        _has_turn_value(value) && throw(ArgumentError(
-            "line.$key cannot vary by turn: line placement and survey are fixed"))
-    end
-    resolved = resolve_knobs(spec)
+    moving = _has_turn_value(spec)
+    moving && _turn_input_keys(spec)
+    resolved = moving ? _turn_nominal(spec) : resolve_knobs(spec)
+    build = _TURN_BUILD[]
+    first_index = build === nothing ? 1 : build.position + 1
     # An in-line hook (a `ScheduledObserver`) has no runtime op: the task
     # walker honours it where its line DISSOLVES, i.e. when the line is the
     # task's bare `elements` argument. A line that compiles whole -- one with
@@ -1361,6 +1360,13 @@ function compile_runtime(spec::ElementSpec{:line}, args...)
         starget = which === :entrance ? 0.0 : Float64(total_length(resolved)) / 2
         Wr, Vr, We, Ve = _girder_design_frames(resolved, starget)
         return (map(T, Wr), map(T, Vr), map(T, We), map(T, Ve))
+    end
+    # A kept empty assembly has no leaf to advance the occurrence index.
+    if build !== nothing && build.position < first_index
+        build.position = first_index
+    end
+    if moving || (_has_alignment(geom) && _moving_design(spec))
+        return _bind_frame(spec, geom, CompositeLine(ops), first_index; line=resolved)
     end
     return _ref_tilt_wrap(geom, _misalignment_wrap(geom, CompositeLine(ops);
                                                    design=design))
@@ -1612,7 +1618,7 @@ end
 # flag by the flag rule) before it is rounded through `S` (lead RV-6 of the rounding simplification batch's first review).
 function _widen_through(::Type{S}, e::LineEntry) where {S}
     spec = getfield(e, :spec)
-    resolved(k, v) = _param_has_knob(v) && spec isa ElementSpec ?
+    resolved(k, v) = _param_has_knob(v) && !_has_turn_value(v) && spec isa ElementSpec ?
         _resolve_knob_value(kind(spec), k, v, () -> "the placement $(entry_path(e)), the knob expression $(string(v)) on $(k)") : v
     return LineEntry(_widen_through(S, spec), copy(getfield(e, :path)), copy(getfield(e, :tags)),
                      Dict{Symbol,Any}(k => _widen_through(S, resolved(k, v)) for (k, v) in getfield(e, :overrides)))

@@ -4963,3 +4963,35 @@ chunk gave 96 bytes for a 48-byte allocation. Keep the admitted storage
 layout with its data. A replacement plan reads the original source
 columns, then evaluates the changed expression against the new settings.
 Test an edit inside the first chunk and a later refill separately.
+
+## A design roll has two consumers
+
+The [stage 4 placement review](history/audit_turn_values_stage4_2026_12_21.md)
+put a vertical bend inside a displaced girder. Tracking uses the roll
+converted to the element type. The girder uses the stored roll in a
+Float64 floor plan. A typed constructor has already rounded its number.
+A direct assignment can retain the original Float64 value. Inferring
+both from the element type gave an exit translation of −2.10×10⁻¹¹ m
+where fresh numeric assignment gave +2.94×10⁻²⁰ m. Preserve the input
+conversion through overrides and snapshots. Compare both faces and
+the body after rebuilding with numbers through the same entry point.
+
+## Check MPI agreement on the whole row the run actually fills
+
+One rank reversed a cavity phase in the [same review](history/audit_turn_values_stage4_2026_12_21.md).
+The existing disagreement check caught that change until the phase
+also drove the placement offset. Both signs then reversed together,
+and the old comparison treated the rows as equal. Test one source
+in several fields, the last partially filled chunk and the valid
+prefix before a mismatch. A nominal compile can also fail on one
+rank before the first fill. Agree on that outcome before continuing.
+
+## A fixed cell type can hide an allocating dispatch
+
+The [placement measurements](history/turn_values_stage4_2026_12_21.md#moving-placements)
+found a mixed vector whose frame and cell types were known but whose
+realiser type was abstract. Inlining the cell store around a dynamic
+call boxed each result. Dispatching the whole binding brought 100 warm
+nested refreshes from 184,000 bytes in Float32 and 321,600 in Float64
+to zero. Include a heterogeneous assembly in the allocation test and
+check the numeric map before and after the representation change.

@@ -1614,7 +1614,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
                 @test length(tv_receipts) == ranks
                 for rank in 0:(ranks-1)
-                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) cases=8 refusal_checks=$(ranks > 1 ? 8 : 0) OK" in tv_receipts
+                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) cases=8 refusal_checks=$(ranks > 1 ? 12 : 0) OK" in tv_receipts
                 end
                 tune_receipts = filter(line -> startswith(line, "MPI-TUNES "), split(output, '\n'))
                 @test length(tune_receipts) == ranks

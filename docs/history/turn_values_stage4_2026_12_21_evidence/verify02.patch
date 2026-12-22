@@ -1,0 +1,23 @@
+diff --git a/src/tasks/turn_placement.jl b/src/tasks/turn_placement.jl
+index a8dbc59f..1d8054f9 100644
+--- a/src/tasks/turn_placement.jl
++++ b/src/tasks/turn_placement.jl
+@@ -39,4 +39 @@ function (f::_TurnPlacement{T})(base, ref) where T
+-    # Literal fields keep the unequal-length tuples unboxed.
+-    all(isfinite,frames[1]) && all(isfinite,frames[2]) &&
+-        all(isfinite,frames[3]) && all(isfinite,frames[4]) ||
+-        throw(ArgumentError("nonfinite placement frame in $T"))
++    all(x -> all(isfinite,x), frames) || throw(ArgumentError("nonfinite placement frame in $T"))
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 9f9558c0..777245cb 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -184 +184 @@ function _finish_turn_plan(build, entries, circumference)
+-    collected = map(build.requests) do req
++    bindings = map(build.requests) do req
+@@ -196,5 +195,0 @@ function _finish_turn_plan(build, entries, circumference)
+-    # A girder and its members can have the same cell type but different
+-    # realisers. A partially inferred element type inlines the cell store
+-    # around a dynamic call, boxing the frame. Dispatch the entire binding
+-    # for mixed plans. Homogeneous plans retain the concrete vector.
+-    bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)

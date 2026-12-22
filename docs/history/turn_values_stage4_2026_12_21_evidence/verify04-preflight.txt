@@ -1,0 +1,7 @@
+Precompiling packages...
+  75398.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 78 seconds. 156 already precompiled.
+message = "ArgumentError: CUDALaunchConfig(threads = 1024) cannot launch the wrapped strong beam's kernel: the kernel uses 212 registers per thread, which leaves at most 256 threads per block on CUDA device 0 (the device's own ceiling, 1024, which the policy checks, is not the kernel's). The launch is refused before it runs; a requested thread count is never changed behind the request. Use `CUDALaunchConfig(threads = 256)` or fewer."
+Test Summary:                      | Pass  Total   Time
+CUDA admission after an empty beam |    2      2  54.8s
+exit 0

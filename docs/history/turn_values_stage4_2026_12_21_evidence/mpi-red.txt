@@ -1,0 +1,3 @@
+MPI-CHECK FAIL accepted a generator value mismatch
+MPI-CHECK FAIL accepted a generator value mismatch
+exit 1

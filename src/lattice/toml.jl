@@ -1381,6 +1381,12 @@ function _toml_read_turn_inputs(k, data, params, ctx)
     return inputs
 end
 
+function _toml_typed_roll(params, flag, ctx)
+    flag === true && get(params,:ref_tilt,nothing) isa AbstractKnobExpression ||
+        _toml_refuse(ctx, "_turn_typed_roll requires true and a deferred ref_tilt")
+    return true
+end
+
 # A direct change to a stored field can shadow a constructor derivation.
 # Re-run the same selector as a spec mutation in both directions. Placement
 # changes are still stored on the placement and joined only at compile.
@@ -1428,7 +1434,10 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     _toml_check_labels(k, stored, ctx, "the snapshot writer, a $(k) element")
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
-        if key === :_turn_inputs
+        if key === :_turn_typed_roll
+            push!(pairs, "_turn_typed_roll" => _toml_typed_roll(stored,stored[key],ectx))
+            continue
+        elseif key === :_turn_inputs
             push!(pairs, "_turn_inputs" => _toml_turn_inputs(spec, _toml_at(ectx, "_turn_inputs")))
             continue
         elseif key === :_turn_overrides
@@ -1537,6 +1546,9 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
             "the value $(repr(v))::$(typeof(v)) read for $(key) is outside the type $(T) the kind " *
             "$(repr(String(kname))) declares for it")
         params[sym] = v
+    end
+    if haskey(tbl, "_turn_typed_roll")
+        params[:_turn_typed_roll] = _toml_typed_roll(params,tbl["_turn_typed_roll"],ectx)
     end
     if haskey(tbl, "_turn_inputs")
         params[:_turn_inputs] = _toml_read_turn_inputs(k, tbl["_turn_inputs"], params, _toml_at(ectx, "_turn_inputs"))

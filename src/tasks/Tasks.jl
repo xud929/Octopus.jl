@@ -1609,6 +1609,21 @@ function _execute_tracking_with_cleanup!(task, rep; turns::Integer=1, start_turn
     end
 end
 
+# Nominal construction also validates frame inputs. A local refusal
+# must reach every rank before the next shard or row collective. Run
+# only the local compile inside this guard, never a collective of its own.
+function _agree_line_compile(f)
+    _mp_nranks() == 1 && return f()
+    result = try
+        f()
+    catch err
+        _mp_global_count(1)
+        throw(ArgumentError("a rank refused line compilation: $(sprint(showerror,err))"))
+    end
+    _mp_global_count(0) == 0 || throw(ArgumentError("a rank refused line compilation"))
+    return result
+end
+
 function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
     nturns, first_turn, next_turn =
         _task_execution_window(task.next_turn[], turns, start_turn)
@@ -1623,11 +1638,20 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             "docs/design/survey_and_reference_channel.md."))
     end
     _check_program_entrance(task,first_turn)
-    runtime_entries = _runtime_entries(task, rep)
+    distributed = task.policy isa MultiProcessExecutionPolicy
+    early_policy = distributed ? _resolve_execution_policy(task.policy,rep) : nothing
+    communicator = distributed ? _activate_resolved_policy!(early_policy) : nothing
+    runtime_entries = if distributed
+        _with_resolved_policy(communicator) do
+            _agree_line_compile(() -> _runtime_entries(task,rep))
+        end
+    else
+        _runtime_entries(task,rep)
+    end
     runtime_elems = _physics_line(runtime_entries)
     # Under MPI even an absent plan has to participate in admission.
-    task.policy isa MultiProcessExecutionPolicy || _turn_window!(_turn_plan(task), first_turn, nturns)
-    resolved_policy = _resolve_execution_policy(task.policy, rep)
+    distributed || _turn_window!(_turn_plan(task), first_turn, nturns)
+    resolved_policy = distributed ? early_policy : _resolve_execution_policy(task.policy, rep)
     # The explicit CUDA cuts (`SegmentCuts`, `SubLines`; docs/design/gpu_line_segments.md, D5, D6, D7),
     # resolved against the task's placements before anything runs, refused by name here when they cannot be
     # honoured; the plan builder applies them and the launch sees the size rule `:auto` on each piece.
@@ -1640,7 +1664,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     # records the receipt naming it, so a second activation would record a
     # second receipt for one run; the scope is then entered twice, around the
     # tracking and around the accounting that follows it.
-    active = _activate_resolved_policy!(policy)
+    active = distributed ? communicator : _activate_resolved_policy!(policy)
     # CLEARED per call, never appended. `execute!` accepts `start_turn=`, so an
     # appended vector's index would map to no turn at all after a reposition;
     # cleared, index i is turn `first_turn + i - 1` for the window just run.
@@ -2117,43 +2141,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # predicate would have left an artifact with channels it never filled. The
     # order is line order, matching `fusedTrackLuminous`' accumulator order.
     strong_beams = art === nothing ? () : _strong_beams_of(runtime_elems)
-    # A WRAPPED strong beam is invisible to the scan above: a sub-line compiles
-    # to a `CompositeLine`, an alignment parameter to a `MisalignedElement` and a
-    # reference tilt to a `RefTilted`, so `e isa ThinStrongBeam` is false for
-    # any of them, `requires_isolated_tracking` never fires, no `IsolatedSegment` is
-    # built, `last_luminosity` is never written, and the artifact opens with NO
-    # luminosity channel. Not a wrong number -- no number and no error, which is
-    # this repository's worst failure shape ("nothing was lost" reading as
-    # "nothing was recorded"). Measured 2026-09-07: a flat line yields 1 visible
-    # strong beam, 3 segments and a luminosity of 1.76e-13; the same beam inside
-    # `BeamLine("inner", sb)` yields 0 visible, 1 segment and nothing at all. No
-    # test in the suite placed a strong beam inside a line, which is why it
-    # survived.
-    #
-    # Refused rather than papered over. Making the beam VISIBLE is not enough on
-    # its own: a composite's call operator delegates to `fusedTrack`, which drops
-    # the luminosity the kernel already computes, so the number would still not
-    # arrive. The real fix is to thread luminosity through fusion (todo row);
-    # until then this is loud.
-    # Refused for the ISOLATED route only (2026-09-08). A wrapper cannot be taken
-    # apart to isolate the element inside it -- rigid-body misalignment is the
-    # whole point of a sub-line -- so on that route a wrapped beam would get a
-    # channel that is never written. The FUSED route serves it correctly,
-    # because luminosity flows out through each wrapper's own forwarding.
-    if art !== nothing && task.luminosity_tracking === :isolated
-        hidden = _count_hidden_strong_beams(runtime_elems)
-        hidden == 0 || throw(ArgumentError(
-            "this line has $(hidden) strong-beam element(s) hidden behind a " *
-            "wrapper -- a sub-line, a misalignment (any of x_offset, y_offset, " *
-            "tilt, ...), or a reference tilt -- and their luminosity CANNOT be " *
-            "recorded: a wrapped element is invisible to the per-element " *
-            "luminosity isolation, so the artifact would open with no " *
-            "/luminosity channel for them and report nothing rather than fail. " *
-            "Place the strong beam at the top level of the line with no " *
-            "alignment parameters set, pass luminosity_tracking = :fused (the " *
-            "fused route carries luminosity through wrappers), or drop the " *
-            "artifact if you do not need the luminosity channel."))
-    end
+    _check_luminosity_isolation(task, runtime_elems)
     ramp = task.reference_program
     # The per-strong-beam luminosity channels (plan step 9, owner decision 17):
     # labelled by the strong-beam element's own name where it has one (the
@@ -2167,6 +2155,14 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                _weak_strong_channels(task.elements, strong_beams, task.reported_channel_clash)
     labels = channels === nothing ? nothing : channels.labels
     layout = art === nothing ? nothing : _turn_layout((_turn_plan(task),))
+    # A refusal on the first row must precede the replay truncation and
+    # ledger append. The loop consumes this row without filling it again.
+    # Program actions may change a static operand of the current row.
+    # In that case validate only after the action and any recompile.
+    program_actions = ramp !== nothing && !isempty(task.actions)
+    if art !== nothing && turns > 0 && !program_actions
+        _refresh_plan!(_turn_plan(task),ramp,first_turn)
+    end
     if art !== nothing
         # The artifact opens BEFORE the observers prepare, because named probes
         # bind to it during their prepare through the active-artifact scope.
@@ -2231,48 +2227,15 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             "deliberately -- the split costs nothing there. Either run on a " *
             "CPU policy, or pass luminosity_tracking = :isolated."))
     end
-    # The last refusal is behind us: the artifact commits the window -- the
-    # replay rule applied to every channel and bound probe at once, now that
-    # every bind has validated (2026-10-19 fix batch, F-56/F-58; before it the
-    # prepare truncated the channels and each bind its own group, so a
-    # refusal here left the earlier groups cut back) -- then the per-run
-    # receipts, then the route's.
-    art === nothing || commit_run_artifact!(art)
-    if reset_state !== nothing
-        reset_state.admission += 1
-        _start_reset_trial_window!(reset_state.ledger)
-    end
-    tune_state = task.particle_tunes[]
-    tune_state === nothing || (tune_state.admission += 1)
-    # The task's output receipt (2026-10-16 fix batch, S4-1/S4-10): the path
-    # and the luminosity channels the artifact opened with, and the
-    # loss-report switch; the artifact's own resolution is the
-    # `:run_artifact_output` receipt its prepare recorded. Recorded HERE,
-    # after the last refusal, beside the two per-run receipts: it sat right
-    # after the prepare until the 2026-10-18 comprehensive audit (F-80), so a
-    # duplicate probe name -- the observers' prepare refusal -- left
-    # `[:run_artifact_output, :tracking_output]` with no turn tracked, a
-    # receipt claiming a run where the stated rule says a refused run leaves
-    # none.
-    # The labels applied are rank 0's decision -- a continued file's
-    # positional labels win there, read from the file only rank 0 opens -- so
-    # a non-root rank records `channels = nothing`, said rather than guessed,
-    # as `:run_artifact_output` records `continued` and `execution` (plan step
-    # 9, review lead R1-6: a non-root rank listed the labels requested).
-    _record_execution!(:tracking_output, backend_type(policy),
-                       _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
-                                               loss_report=task.loss_report))
-    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
     tv = _turn_plan(task)
     receipt = ramp === nothing ? nothing : _program_receipt(task, tv.program, first_turn, turns)
-    if artifact_diagnostics
-        # The route that ACTUALLY ran, not the one requested: a receipt naming
-        # the request would pass while the run took the other path.
-        _record_execution!(:tracking_luminosity_route, backend_type(policy), (
-            luminosity_tracking=task.luminosity_tracking,
-            beams=length(strong_beams),
-        ))
-    end
+    tune_state = task.particle_tunes[]
+    # A first CUDA plan can still refuse a launch. Let the ordinary loop
+    # build it once, so a schedule predicate runs exactly as before.
+    commit_in_loop = art !== nothing && turns > 0 &&
+                     (program_actions || policy isa ResolvedCUDAExecutionPolicy)
+    commit_in_loop || _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
     tracking_completed = false
     try
         # Same global keying as the fused path: an element that draws per
@@ -2304,6 +2267,11 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # new plan is pre-flighted at its build, before the turn's first segment.
             isempty(task.actions) || _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
                                                          reset_state, tune_state, segment_cuts, rep, policy)
+            ready = offset == 0 && art !== nothing && !program_actions
+            if !ready && !isempty(task.actions) && !program_actions
+                _refresh_plan!(tv,ramp,turn)
+                ready = true
+            end
             run_actions!(task.actions, ctx, rep)
             if ramp !== nothing && _runtime_entries_stale(task)
                 # A user hook moved a static knob or changed a spec. Program
@@ -2316,6 +2284,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 end
                 live_elems = _physics_line(live_entries)
                 live_hooks = _line_hook_entries(live_entries)
+                _check_luminosity_isolation(task, live_elems)
                 live_beams = art === nothing ? () : _strong_beams_of(live_elems)
                 recompiles += 1
                 previous = tv
@@ -2331,7 +2300,11 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # fires DURING this turn and must persist THIS turn. Assigned
             # after the observers until the 2026-10-16 neighbour audit (U5-1),
             # when nothing but the luminosity flush persisted it anyway.
-            _refresh_plan!(tv, ramp, turn)
+            ready || _refresh_plan!(tv, ramp, turn)
+            if offset == 0 && commit_in_loop
+                _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
+            end
             art === nothing || (art.current_turn = Int64(turn))
             _execute_tracking_plan_turn!(rep, plan, policy, ctx)
             ramp === nothing || _step_reference!(rep, ramp, tv.program, turn)
@@ -3053,9 +3026,9 @@ _aperture_rebind(op::Aperture, record, id) = _attach_loss_record(op, record, id[
 _aperture_rebind(op::CompositeLine, record, id) =
     CompositeLine(_map_tuple_bounded(o -> _aperture_rebind(o, record, id), op.ops))
 _aperture_rebind(op::MisalignedElement, record, id) =
-    MisalignedElement(_aperture_rebind(op.inner, record, id), op.qin, op.oin, op.qout, op.oout)
+    _with_alignment_inner(op, _aperture_rebind(op.inner, record, id))
 _aperture_rebind(op::RefTilted, record, id) =
-    RefTilted(_aperture_rebind(op.inner, record, id), op.c, op.s)
+    _with_roll_inner(op, _aperture_rebind(op.inner, record, id))
 function _aperture_rebind(op::TurnModulated, record, id)
     base = _aperture_rebind(op.base, record, id)
     return TurnModulated(base, base, op.dependence)
@@ -3188,11 +3161,9 @@ _survey_rebind(op::CompositeLine, kicks, ds, ents, total, id, acc_id) =
     CompositeLine(_map_tuple_bounded(o -> _survey_rebind(o, kicks, ds, ents, total, id, acc_id),
                       op.ops))
 _survey_rebind(op::MisalignedElement, kicks, ds, ents, total, id, acc_id) =
-    MisalignedElement(_survey_rebind(op.inner, kicks, ds, ents, total, id, acc_id),
-                      op.qin, op.oin, op.qout, op.oout)
+    _with_alignment_inner(op, _survey_rebind(op.inner, kicks, ds, ents, total, id, acc_id))
 _survey_rebind(op::RefTilted, kicks, ds, ents, total, id, acc_id) =
-    RefTilted(_survey_rebind(op.inner, kicks, ds, ents, total, id, acc_id),
-              op.c, op.s)
+    _with_roll_inner(op, _survey_rebind(op.inner, kicks, ds, ents, total, id, acc_id))
 # Binding walks the NOMINAL cavity once and starts the rebound wrapper over
 # from it (`inner === base`), whatever `inner` it was handed. Through a task
 # every wrapper arrives freshly compiled (`inner === base`, no turn has run);
@@ -3328,9 +3299,9 @@ end
 _chain_rebind(op::CompositeLine, replacements, id) =
     CompositeLine(_map_tuple_bounded(o -> _chain_rebind(o, replacements, id), op.ops))
 _chain_rebind(op::MisalignedElement, replacements, id) =
-    MisalignedElement(_chain_rebind(op.inner, replacements, id), op.qin, op.oin, op.qout, op.oout)
+    _with_alignment_inner(op, _chain_rebind(op.inner, replacements, id))
 _chain_rebind(op::RefTilted, replacements, id) =
-    RefTilted(_chain_rebind(op.inner, replacements, id), op.c, op.s)
+    _with_roll_inner(op, _chain_rebind(op.inner, replacements, id))
 function _chain_rebind(op::TurnModulated, replacements, id)
     base = _chain_rebind(op.base, replacements, id)
     return TurnModulated(base, base, op.dependence)
@@ -3469,9 +3440,9 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
         # declared PTC references, regardless of the identity of the spec.
         cell = nothing
         programmed = build !== nothing && build.reference !== nothing
-        if build !== nothing && (_has_turn_value(spec) || _follows_turn_gain(moving_gain,spec) ||
+        if build !== nothing && (_has_turn_body(spec) || _follows_turn_gain(moving_gain,spec) ||
                                   (programmed && _turn_role(spec)))
-            position = findnext(req -> kind(req.spec) in _REFERENCE_CHAIN_KINDS,
+            position = findnext(req -> !(req.cell isa _TurnFrameCell) && kind(req.spec) in _REFERENCE_CHAIN_KINDS,
                                 build.requests,position+1)
             position === nothing && error("missing turn realiser for cavity $i")
             req = build.requests[position]
@@ -4202,16 +4173,23 @@ function _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diag
                               segment_cuts, rep, policy)
     task_diagnostics = requires_elementwise_tracking(task.observers, ctx) || artifact_diagnostics
     plan_key = _active_plan_key(live_hooks, ctx, task_diagnostics, task.luminosity_tracking)
-    plan = get(task.plan_cache, plan_key, nothing)
+    cache_key = _checked_plan_key(plan_key,rep,policy)
+    plan = get(task.plan_cache, cache_key, nothing)
     if plan === nothing
         plan = _build_tracking_plan(live_entries, plan_key, reset_state, tune_state; cuts=segment_cuts)
         # every kernel of the new plan checked before the turn's first segment runs: a refusal leaves the beam
         # as the turn found it
         _cuda_preflight_plan!(plan, rep, policy, ctx)
-        task.plan_cache[plan_key] = plan
+        task.plan_cache[cache_key] = plan
     end
     return plan
 end
+
+# Empty storage skips kernel preflight. Such a plan cannot certify the
+# next beam, and a different device or mask can select another kernel.
+_checked_plan_key(key,rep,policy) = key
+_checked_plan_key(key,rep,policy::ResolvedCUDAExecutionPolicy) =
+    (key,policy.device,policy.threads,policy.segments,typeof(rep),length(rep)==0,typeof(active_live_mask()))
 
 # The pre-flight of a turn plan on CUDA (reviewer R3's lead R3-13, "validate before you mutate"): each fused
 # segment's kernels (`_cuda_preflight!`: every piece of a cut, every lifted strong beam) and each isolated
@@ -4343,6 +4321,65 @@ function _strong_beams_of(elems::Tuple)
     return Tuple(acc)
 end
 
+# Apply replay to all bound products together, after first-row admission.
+function _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
+                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
+    art === nothing || commit_run_artifact!(art)
+    if reset_state !== nothing
+        reset_state.admission += 1
+        _start_reset_trial_window!(reset_state.ledger)
+    end
+    tune_state === nothing || (tune_state.admission += 1)
+    # The task's output receipt (2026-10-16 fix batch, S4-1/S4-10): the path
+    # and the luminosity channels the artifact opened with, and the
+    # loss-report switch; the artifact's own resolution is the
+    # `:run_artifact_output` receipt its prepare recorded. Recorded HERE,
+    # after the last refusal, beside the two per-run receipts: it sat right
+    # after the prepare until the 2026-10-18 comprehensive audit (F-80), so a
+    # duplicate probe name -- the observers' prepare refusal -- left
+    # `[:run_artifact_output, :tracking_output]` with no turn tracked, a
+    # receipt claiming a run where the stated rule says a refused run leaves
+    # none.
+    # The labels applied are rank 0's decision -- a continued file's
+    # positional labels win there, read from the file only rank 0 opens -- so
+    # a non-root rank records `channels = nothing`, said rather than guessed,
+    # as `:run_artifact_output` records `continued` and `execution` (plan step
+    # 9, review lead R1-6: a non-root rank listed the labels requested).
+    _record_execution!(:tracking_output, backend_type(policy),
+                       _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
+                                               loss_report=task.loss_report))
+    _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, segment_plan)
+    if artifact_diagnostics
+        # The route that ACTUALLY ran, not the one requested: a receipt naming
+        # the request would pass while the run took the other path.
+        _record_execution!(:tracking_luminosity_route, backend_type(policy), (
+            luminosity_tracking=task.luminosity_tracking,
+            beams=length(strong_beams),
+        ))
+    end
+    return nothing
+end
+
+# Isolation cannot split a physical assembly into its members. A knob
+# move can introduce a wrap on a later compile in the same window.
+function _check_luminosity_isolation(task, runtime_elems)
+    if task.artifact !== nothing && task.luminosity_tracking === :isolated
+        hidden = _count_hidden_strong_beams(runtime_elems)
+        hidden == 0 || throw(ArgumentError(
+            "this line has $(hidden) strong-beam element(s) hidden behind a " *
+            "wrapper -- a sub-line, a misalignment (any of x_offset, y_offset, " *
+            "tilt, ...), or a reference tilt -- and their luminosity CANNOT be " *
+            "recorded: a wrapped element is invisible to the per-element " *
+            "luminosity isolation, so the artifact would open with no " *
+            "/luminosity channel for them and report nothing rather than fail. " *
+            "Place the strong beam at the top level of the line with no " *
+            "alignment parameters set, pass luminosity_tracking = :fused (the " *
+            "fused route carries luminosity through wrappers), or drop the " *
+            "artifact if you do not need the luminosity channel."))
+    end
+    return nothing
+end
+
 """The hidden strong beams of a compiled line, `_hidden_strong_beam_count`
 summed over it unrolled (`sum(f, elems)` boxed the tuple per element, U9-4)."""
 function _count_hidden_strong_beams(elems::Tuple)
@@ -4436,14 +4473,14 @@ end
 function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy, ctx;
                                         stream=nothing)
     _synchronize_segment_stream(stream)
-    run_observers!((segment.observer,), ctx, rep)
+    _run_observer!(segment.observer,ctx,rep,true)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ctx;
                                         stream=nothing)
     _synchronize_segment_stream(stream)
-    run_actions!((segment.action,), ctx, rep)
+    _run_action!(segment.action,ctx,rep,true)
     return nothing
 end
 

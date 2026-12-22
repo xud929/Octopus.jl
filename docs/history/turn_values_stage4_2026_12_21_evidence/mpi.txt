@@ -1,0 +1,118 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+┌ Warning: /turn_values/1 holds 2 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/1 holds 2 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/1 holds 2 of 9 planned turns from 0. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify04/src/tasks/RunArtifact.jl:5158
+Precompiling packages...
+  25722.5 ms  ✓ CUDACore
+   9321.9 ms  ✓ CUDACore → SpecialFunctionsExt
+  10953.1 ms  ✓ cuFFT
+  13678.0 ms  ✓ NVML
+  13793.6 ms  ✓ cuRAND
+  16016.9 ms  ✓ CUPTI
+  17491.5 ms  ✓ cuSPARSE
+  23960.6 ms  ✓ cuBLAS
+  26234.0 ms  ✓ cuSOLVER
+  33565.1 ms  ✓ CUDATools
+   5932.8 ms  ✓ CUDA
+   6121.2 ms  ✓ Atomix → AtomixCUDAExt
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  30688.4 ms  ✓ Octopus
+  13 dependencies successfully precompiled in 122 seconds. 144 already precompiled.
+  13 dependencies had output during precompilation:
+┌ cuBLAS
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ cuSOLVER
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ Octopus
+│  [Output was shown above]
+└
+┌ cuSPARSE
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ cuFFT
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ Atomix → AtomixCUDAExt
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ CUDACore
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ CUPTI
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ NVML
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ CUDACore → SpecialFunctionsExt
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ CUDATools
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ CUDA
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ cuRAND
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+Precompiling packages...
+Info Given OctopusMPIExt was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+   5475.9 ms  ✓ MPI → CUDAExt
+   6985.5 ms  ✓ Octopus → OctopusMPIExt
+  2 dependencies successfully precompiled in 8 seconds. 161 already precompiled.
+  2 dependencies had output during precompilation:
+┌ Octopus → OctopusMPIExt
+│  [Output was shown above]
+└
+┌ MPI → CUDAExt
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+exit 0
+MPI-TURN-VALUES rank=0 nranks=2 cases=8 refusal_checks=12 OK
+MPI-TURN-VALUES rank=1 nranks=2 cases=8 refusal_checks=12 OK

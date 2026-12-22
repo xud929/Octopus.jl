@@ -407,6 +407,16 @@ end
     @test occursin("RING/CELL", message) && occursin("rebuild the task", message)
     @test task.next_turn[] == 1
     @test execute!(TrackingTask(ring; policy=policy), _mdc_rep(); turns=1) isa Phase6DRep
+    for setting in (1e-4,1e-4*TURN)
+        flat = BeamLine("FLAT",DriftSpec(L=.5))
+        one = TrackingTask(flat;policy)
+        two = StrongStrongTask(flat,flat;policy)
+        Octopus._runtime_entries(one)
+        Octopus._strong_strong_runtime_blocks(two,1)
+        flat.x_offset = setting
+        @test_throws "gained assembly state" Octopus._runtime_entries(one)
+        @test_throws "gained assembly state" Octopus._strong_strong_runtime_blocks(two,1)
+    end
     source_cell = BeamLine("SOURCE", DriftSpec(; L=1.0))
     source_ring = BeamLine("SOURCE_RING", source_cell; expand=false)
     source_task = TrackingTask(source_ring; policy=policy)

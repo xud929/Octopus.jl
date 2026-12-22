@@ -184,15 +184,21 @@ decision is logged as a `:hook_schedule` execution record.
 function run_observers!(observers, ctx::TrackingContext, rep)
     for raw in _hook_tuple(observers)
         item = _as_scheduled_observer(raw)
-        active = should_run(item.schedule, ctx)
-        policy = _ACTIVE_RESOLVED_POLICY[]
-        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
-        _record_execution!(:hook_schedule, backend,
-            (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
-             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
-        if active
-            observe!(item.observer, ctx, rep)
-        end
+        _run_observer!(item,ctx,rep,should_run(item.schedule,ctx))
+    end
+    return nothing
+end
+
+# A line segment has already been selected by the schedule that was
+# consulted to build and preflight this turn's plan.
+function _run_observer!(item,ctx,rep,active)
+    policy = _ACTIVE_RESOLVED_POLICY[]
+    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+    _record_execution!(:hook_schedule, backend,
+        (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
+         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+    if active
+        observe!(item.observer, ctx, rep)
     end
     return nothing
 end
@@ -511,15 +517,21 @@ the turn starts; each hook's active/inactive decision is logged as a
 function run_actions!(actions, ctx::TrackingContext, rep)
     for raw in _hook_tuple(actions)
         item = _as_scheduled_action(raw)
-        active = should_run(item.schedule, ctx)
-        policy = _ACTIVE_RESOLVED_POLICY[]
-        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
-        _record_execution!(:hook_schedule, backend,
-            (kind=:action, action=Symbol(nameof(typeof(item.action))),
-             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
-        if active
-            apply_action!(item.action, ctx, rep)
-        end
+        _run_action!(item,ctx,rep,should_run(item.schedule,ctx))
+    end
+    return nothing
+end
+
+# A line segment has already been selected by the schedule that was
+# consulted to build and preflight this turn's plan.
+function _run_action!(item,ctx,rep,active)
+    policy = _ACTIVE_RESOLVED_POLICY[]
+    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+    _record_execution!(:hook_schedule, backend,
+        (kind=:action, action=Symbol(nameof(typeof(item.action))),
+         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+    if active
+        apply_action!(item.action, ctx, rep)
     end
     return nothing
 end

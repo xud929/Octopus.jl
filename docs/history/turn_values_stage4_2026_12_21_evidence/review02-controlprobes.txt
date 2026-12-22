@@ -1,0 +1,68 @@
+Precompiling packages...
+  70112.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 73 seconds. 156 already precompiled.
+ERROR: LoadError: Some tests did not pass: 5 passed, 3 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:3
+typeof(mask) = Octopus.LiveMask{false}
+CUDA.maxthreads(kernel) = 256
+length(Octopus._CUDA_PREFLIGHT_CHECKED) - before = 1
+typeof(mask) = Octopus.LiveMask{true}
+CUDA.maxthreads(kernel) = 256
+length(Octopus._CUDA_PREFLIGHT_CHECKED) - before = 1
+Mask-specific preflight: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:18
+  Expression: length(Octopus._CUDA_PREFLIGHT_CHECKED) - before == 2
+   Evaluated: 1 == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:5 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:18 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Replay protects the old luminosity rows: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:32
+  Expression: rows() == [0, 1]
+   Evaluated: Int64[] == [0, 1]
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:32 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Frame controls: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/key.jl:12
+  Expression: !(isequal(framekey(:madx), framekey(:bmad)))
+   Evaluated: !(isequal((((TurnModulated, (RefTilted{MisalignedElement{LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, Float64, Bool}, Float64, Bool}, ((MisalignedElement{LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, Float64, Bool}, ((LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, ((Symplectic6DMap, ()), 0.4, 0.024999999999999998, 0.024999999999999998, (), (), (), 1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 0, false, false, ((C1 = 0.3999933333666666, C2 = 0.001999983333388889, c = 0.9999500004166653, s = 0.009999833334166664, opc = 1.9999500004166653, pxd = 0.0, psd = 1.0, Ed = -0.0, Kd = 1.9999500004166653, dend = 1.9999500004166653, xd = 0.0, DXd = -0.001999983333388889, DSd = 0.3999933333666666, cd = 0.3999983333354167, cr = 0.3999983333354167, sr = 0.9999958333385417),))), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), false)), 1.0, 0.0, false))),), (sources = Tuple{String, DataType, String, Tuple{Int64, Int64}, Tuple{Float64}}[("position", Float64, "244daf676b076b34d5be3f723196f6a9a2fa7e81a05c781394a14fa645e1d6d8", (1, 1), (0.0,))], offsets = [1], tables = [nothing], registers = [0.0], tape = Octopus._TurnOp[], references = [nothing], fields = [(1, :sbend, "x_pitch", 1)])), (((TurnModulated, (RefTilted{MisalignedElement{LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, Float64, Bool}, Float64, Bool}, ((MisalignedElement{LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, Float64, Bool}, ((LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 12, 0, 0, true, true, Tuple{@NamedTuple{C1::Float64, C2::Float64, c::Float64, s::Float64, opc::Float64, pxd::Float64, psd::Float64, Ed::Float64, Kd::Float64, dend::Float64, xd::Float64, DXd::Float64, DSd::Float64, cd::Float64, cr::Float64, sr::Float64}}}, ((Symplectic6DMap, ()), 0.4, 0.024999999999999998, 0.024999999999999998, (), (), (), 1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 0, false, false, ((C1 = 0.3999933333666666, C2 = 0.001999983333388889, c = 0.9999500004166653, s = 0.009999833334166664, opc = 1.9999500004166653, pxd = 0.0, psd = 1.0, Ed = -0.0, Kd = 1.9999500004166653, dend = 1.9999500004166653, xd = 0.0, DXd = -0.001999983333388889, DSd = 0.3999933333666666, cd = 0.3999983333354167, cr = 0.3999983333354167, sr = 0.9999958333385417),))), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), false)), 1.0, 0.0, false))),), (sources = Tuple{String, DataType, String, Tuple{Int64, Int64}, Tuple{Float64}}[("position", Float64, "244daf676b076b34d5be3f723196f6a9a2fa7e81a05c781394a14fa645e1d6d8", (1, 1), (0.0,))], offsets = [1], tables = [nothing], registers = [0.0], tape = Octopus._TurnOp[], references = [nothing], fields = [(1, :sbend, "x_pitch", 1)]))))
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/key.jl:516
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [3] include(mapexpr::Function, mod::Module, _path::String)
+   @ Base ./Base.jl:307
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:4
+ [5] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/controlprobes.jl:35 [inlined]
+Test Summary:                             | Pass  Fail  Total     Time
+Frame controls                            |    5     3      8  1m50.8s
+  Mask-specific preflight                 |          1      1    46.3s
+  Replay protects the old luminosity rows |    3     1      4    57.6s
+RNG of the outermost testset: Random.Xoshiro(0x0dbcb328cbf83465, 0x665826fd33088e76, 0x919f028c0def66de, 0x7d165c29a0a3b46b, 0x847cba000f38d10a)
+exit 1

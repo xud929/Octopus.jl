@@ -1,0 +1,9 @@
+GPU NVIDIA RTX 4500 Ada Generation Julia 1.12.4 G 32
+(T = Float32, phase = :nominal, scaled = (0.0f0, 0.0f0, 0.763748f0, 0.0f0, 0.0f0, 0.0f0), peak = 0.763748f0, exact = false)
+(T = Float32, phase = :moving, scaled = (0.0f0, 0.0f0, 1.5274963f0, 0.27552277f0, 0.0f0, 0.0f0), peak = 1.5274963f0, exact = false)
+(T = Float32, phase = :removed, scaled = (1.5387042f0, 1.4793599f6, 3.0549927f0, 752826.2f0, 0.0f0, 0.0f0), peak = 1.4793599f6, exact = false)
+(T = Float64, phase = :nominal, scaled = (0.0, 0.0, 0.7637480011788057, 0.0, 0.0, 0.0), peak = 0.7637480011788057, exact = false)
+(T = Float64, phase = :moving, scaled = (0.0, 0.0, 3.054992004715223, 0.489818303920349, 0.0, 0.0), peak = 3.054992004715223, exact = false)
+(T = Float64, phase = :removed, scaled = (1.5387042982333765, 7.942254198676685e14, 2.67311800412582, 4.041711935844087e14, 0.0, 0.0), peak = 7.942254198676685e14, exact = false)
+Test Summary:                             | Pass  Total     Time
+Moving frame device data and trajectories |   20     20  1m15.1s

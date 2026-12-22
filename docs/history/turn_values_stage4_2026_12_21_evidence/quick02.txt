@@ -1,0 +1,51 @@
+Precompiling packages...
+   8853.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Nominal cavity particles follow the constructor checks (reference_preparation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Nominal cavity particles follow the constructor checks |    9      9  1.2s
+=== extracted: Program actions set the placement before validation and recheck isolated luminosity (reference_preparation.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Program actions set the placement before validation and recheck isolated luminosity |   27     27  31.4s
+=== extracted: Turn source receipts and field guards follow the consumer (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total  Time
+Turn source receipts and field guards follow the consumer |  152    152  0.1s
+=== extracted: Survey inputs remain fixed while physical offsets and kicks can move (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Survey inputs remain fixed while physical offsets and kicks can move |   23     23  0.0s
+=== extracted: Live design rolls reach the girder in their construction precision (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Live design rolls reach the girder in their construction precision |   61     61  1.5s
+=== extracted: Moving frames and shared placement overrides retain their recorded paths (turn_modulation.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Moving frames and shared placement overrides retain their recorded paths |   34     34  7.5s
+=== extracted: Live frames follow fresh numeric maps through a curved assembly and task binds (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+Live frames follow fresh numeric maps through a curved assembly and task binds |   36     36  2.5s
+=== extracted: Long CPU assemblies refresh both faces and their contents (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total  Time
+Long CPU assemblies refresh both faces and their contents |    4      4  7.6s
+=== extracted: A moving Gaussian keeps its handle, nominal fields and luminosity (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Broken  Total  Time
+A moving Gaussian keeps its handle, nominal fields and luminosity |   32       1     33  9.4s
+=== extracted: Invalid placement leaves the previous window and both beams intact (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Invalid placement leaves the previous window and both beams intact |    8      8  6.6s
+=== extracted: Placement alone retains static magnet warnings (turn_modulation.jl) ===
+Test Summary:                                  | Pass  Total  Time
+Placement alone retains static magnet warnings |    6      6  0.2s
+=== extracted: Bare and prepared frames cross zero without applying an identity patch (turn_modulation.jl) ===
+Test Summary:                                                          | Pass  Broken  Total  Time
+Bare and prepared frames cross zero without applying an identity patch |    8       1      9  1.0s
+=== extracted: The selected placement segment consumes its schedule decision once (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Broken  Total  Time
+The selected placement segment consumes its schedule decision once |    4       1      5  4.0s
+=== extracted: Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds (machine_composition.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds |   10     10  0.2s
+=== extracted: A CUDA placement checks the first nonempty beam and each loss mask before actions (cuda.jl) ===
+Test Summary:                                                                     | Broken  Total  Time
+A CUDA placement checks the first nonempty beam and each loss mask before actions |      1      1  0.0s
+=== extracted run finished; failed blocks: 0 ===
+exit 0

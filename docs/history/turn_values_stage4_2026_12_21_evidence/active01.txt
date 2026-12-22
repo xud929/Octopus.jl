@@ -1,0 +1,170 @@
+Precompiling packages...
+  74612.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 77 seconds. 156 already precompiled.
+Precompiling packages...
+   9193.4 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+  16018.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 16 seconds
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify01/src/elements/radiation.jl:504
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify01/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/tv4/verify01/src/math/counter_rng.jl:317
+=== extracted: The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker (cuda.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker |    7      7  1.3s
+=== extracted: A CUDA placement checks the first nonempty beam and each loss mask before actions (cuda.jl) ===
+Test Summary:                                                                     | Pass  Total     Time
+A CUDA placement checks the first nonempty beam and each loss mask before actions |    5      5  1m16.9s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m04.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  3.1s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  2.0s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds (machine_composition.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+Machine composition: changed admitted assembly boundaries fail explicitly on both task kinds |   10     10  9.0s
+=== extracted: Nominal cavity particles follow the constructor checks (reference_preparation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Nominal cavity particles follow the constructor checks |    9      9  1.9s
+=== extracted: A programmed recompile preserves the admitted RNG and recording columns (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total   Time
+A programmed recompile preserves the admitted RNG and recording columns |    8      8  27.2s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  3.3s
+=== extracted: A recompile can change the tape width without resizing the admitted chunk (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A recompile can change the tape width without resizing the admitted chunk |    8      8  2.4s
+=== extracted: Program actions set the placement before validation and recheck isolated luminosity (reference_preparation.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Program actions set the placement before validation and recheck isolated luminosity |   27     27  17.6s
+=== extracted: Turn modulation: rules, wrapper and the pure hook (turn_modulation.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Turn modulation: rules, wrapper and the pure hook |  229    229  20.8s
+=== extracted: Turn values share one row per strong-strong beam across collisions (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+Turn values share one row per strong-strong beam across collisions |    5      5  20.6s
+=== extracted: Turn source receipts and field guards follow the consumer (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total  Time
+Turn source receipts and field guards follow the consumer |  152    152  5.2s
+=== extracted: Turn realisers reproduce every registered physical field after task binding (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total     Time
+Turn realisers reproduce every registered physical field after task binding | 2345   2345  6m52.6s
+=== extracted: A moving aperture keeps its task record and placement through turn refresh (turn_modulation.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A moving aperture keeps its task record and placement through turn refresh |   32     32  45.3s
+=== extracted: Survey inputs remain fixed while physical offsets and kicks can move (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Survey inputs remain fixed while physical offsets and kicks can move |   23     23  1.5s
+=== extracted: The measured CUDA split point includes the actual turn inputs (turn_modulation.jl) ===
+Test Summary:                                                 | Pass  Total   Time
+The measured CUDA split point includes the actual turn inputs |   27     27  29.2s
+=== extracted: Turn buffers preserve every row across windows, tasks and precisions (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total     Time
+Turn buffers preserve every row across windows, tasks and precisions | 4243   4243  1m55.5s
+=== extracted: Scheduled segments share one generator and concurrent tasks admit one owner (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Scheduled segments share one generator and concurrent tasks admit one owner |    5      5  13.1s
+=== extracted: Live design rolls reach the girder in their construction precision (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+Live design rolls reach the girder in their construction precision |   61     61  16.5s
+=== extracted: Moving frames and shared placement overrides retain their recorded paths (turn_modulation.jl) ===
+Test Summary:                                                            | Pass  Total   Time
+Moving frames and shared placement overrides retain their recorded paths |   34     34  33.5s
+=== extracted: Live frames follow fresh numeric maps through a curved assembly and task binds (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Live frames follow fresh numeric maps through a curved assembly and task binds |   36     36  48.8s
+=== extracted: Long CPU assemblies refresh both faces and their contents (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total   Time
+Long CPU assemblies refresh both faces and their contents |    4      4  50.3s
+=== extracted: A moving Gaussian keeps its handle, nominal fields and luminosity (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Total     Time
+A moving Gaussian keeps its handle, nominal fields and luminosity |   62     62  1m11.9s
+=== extracted: Invalid placement leaves the previous window and both beams intact (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Invalid placement leaves the previous window and both beams intact |    8      8  9.7s
+=== extracted: Placement alone retains static magnet warnings (turn_modulation.jl) ===
+Test Summary:                                  | Pass  Total   Time
+Placement alone retains static magnet warnings |    6      6  13.0s
+=== extracted: Bare and prepared frames cross zero without applying an identity patch (turn_modulation.jl) ===
+Bare and prepared frames cross zero without applying an identity patch: Test Failed at turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:21
+  Expression: isequal(snapshot(a), snapshot(b))
+   Evaluated: isequal((Float32[9.916648f-6, 6.7546307f-6, 4.1580662f-7, -6.118578f-6, -9.775301f-6, -8.834546f-6, -3.7387667f-6, 3.1154136f-6, 8.504366f-6, 9.893582f-6, 6.6296916f-6, 2.4775437f-7, -6.250706f-6, -9.809361f-6, -8.754521f-6, -3.5822927f-6, 3.2747441f-6], Float32[3.5674543f-6, -2.7748952f-6, -7.452396f-6, -8.265145f-6, -4.830893f-6, 1.2351759f-6, 7.0800957f-6, 9.954908f-6, 8.507546f-6, 3.418725f-6, -2.9182027f-6, -7.5228795f-6, -8.2296565f-6, -4.7061235f-6, 1.3905462f-6, 7.192994f-6, 9.972238f-6], Float32[-5.2983614f-6, -9.516019f-6, -9.258147f-6, -4.646022f-6, 2.1511999f-6, 7.936678f-6, 9.989413f-6, 7.343971f-6, 1.244545f-6, -5.44021f-6, -9.56635f-6, -9.193285f-6, -4.4964745f-6, 2.3150983f-6, 8.037843f-6, 9.980266f-6, 7.228813f-6], Float32[-1.1565924f-5, -9.917375f-6, -3.9536662f-6, 3.5203743f-6, 8.989588f-6, 9.881721f-6, 5.7771854f-6, -1.3935881f-6, -8.258075f-6, -1.1587797f-5, -9.816739f-6, -3.7778518f-6, 3.6886788f-6, 9.071229f-6, 9.838297f-6, 5.6291224f-6, -1.5766542f-6], Float32[-5.5068554f-6, 1.165492f-6, 7.2896905f-6, 9.985433f-6, 7.984871f-6, 2.2288991f-6, -4.575359f-6, -9.227754f-6, -9.540193f-6, -5.365729f-6, 1.3323204f-6, 7.403759f-6, 9.993094f-6, 7.882521f-6, 2.0646748f-6, -4.7242197f-6, -9.2912405f-6], Float32[4.0484992f-6, 8.987081f-6, 9.698898f-6, 5.849172f-6, -7.515112f-7, -6.998747f-6, -9.954362f-6, -8.228286f-6, -2.632318f-6, 4.2016704f-6, 9.059548f-6, 9.656578f-6, 5.7119687f-6, -9.190685f-7, -7.1178533f-6, -9.9690005f-6, -8.131571f-6]), (Float32[9.916648f-6, 6.7546307f-6, 4.1580662f-7, -6.118578f-6, -9.775301f-6, -8.834546f-6, -3.7387667f-6, 3.1154136f-6, 8.504366f-6, 9.893582f-6, 6.6296916f-6, 2.4775437f-7, -6.250706f-6, -9.809361f-6, -8.754521f-6, -3.5822927f-6, 3.2747441f-6], Float32[3.5674543f-6, -2.7748952f-6, -7.452396f-6, -8.265145f-6, -4.830893f-6, 1.2351759f-6, 7.0800957f-6, 9.954908f-6, 8.507546f-6, 3.418725f-6, -2.9182027f-6, -7.5228795f-6, -8.2296565f-6, -4.7061235f-6, 1.3905462f-6, 7.192994f-6, 9.972238f-6], Float32[-5.2983614f-6, -9.516019f-6, -9.258147f-6, -4.646022f-6, 2.1512f-6, 7.936678f-6, 9.989413f-6, 7.343971f-6, 1.2445448f-6, -5.44021f-6, -9.566349f-6, -9.193285f-6, -4.4964745f-6, 2.3150985f-6, 8.037843f-6, 9.980266f-6, 7.228813f-6], Float32[-1.1565924f-5, -9.917375f-6, -3.9536662f-6, 3.5203743f-6, 8.989588f-6, 9.881721f-6, 5.7771854f-6, -1.3935881f-6, -8.258075f-6, -1.1587797f-5, -9.816739f-6, -3.7778518f-6, 3.6886788f-6, 9.071229f-6, 9.838297f-6, 5.6291224f-6, -1.5766542f-6], Float32[-5.5068554f-6, 1.165492f-6, 7.2896905f-6, 9.985433f-6, 7.984871f-6, 2.2288991f-6, -4.575359f-6, -9.227754f-6, -9.540193f-6, -5.365729f-6, 1.3323204f-6, 7.403759f-6, 9.993094f-6, 7.882521f-6, 2.0646748f-6, -4.7242197f-6, -9.2912405f-6], Float32[4.0484992f-6, 8.987081f-6, 9.698898f-6, 5.849172f-6, -7.515112f-7, -6.998747f-6, -9.954362f-6, -8.228286f-6, -2.632318f-6, 4.2016704f-6, 9.059548f-6, 9.656578f-6, 5.7119687f-6, -9.190685f-7, -7.1178533f-6, -9.9690005f-6, -8.131571f-6]))
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Bare and prepared frames cross zero without applying an identity patch: Test Failed at turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:28
+  Expression: isequal(snapshot(a), snapshot(b))
+   Evaluated: isequal((Float32[9.916649f-6, 6.7546307f-6, 4.1580626f-7, -6.118577f-6, -9.775303f-6, -8.834545f-6, -3.738767f-6, 3.1154136f-6, 8.504366f-6, 9.893581f-6, 6.6296916f-6, 2.4775554f-7, -6.2507065f-6, -9.8093615f-6, -8.754521f-6, -3.582292f-6, 3.2747444f-6], Float32[9.402684f-7, -3.9558104f-6, -5.786186f-6, -3.6900026f-6, 1.3468755f-6, 6.9555194f-6, 1.0498102f-5, 1.0308487f-5, 6.4758565f-6, 8.027557f-7, -4.042669f-6, -5.781536f-6, -3.5960309f-6, 1.4859701f-6, 7.0743226f-6, 1.0540735f-5, 1.0254905f-5], Float32[-5.2983637f-6, -9.516021f-6, -9.258149f-6, -4.646025f-6, 2.1511978f-6, 7.936675f-6, 9.98941f-6, 7.3439696f-6, 1.2445425f-6, -5.440211f-6, -9.566353f-6, -9.193287f-6, -4.496476f-6, 2.315097f-6, 8.037841f-6, 9.980264f-6, 7.2288112f-6], Float32[-1.5348036f-5, -1.557597f-5, -9.458409f-6, 1.2745393f-7, 8.673241f-6, 1.2159737f-5, 8.947183f-6, 5.46498f-7, -9.091345f-6, -1.5433518f-5, -1.5497208f-5, -9.252441f-6, 3.6375656f-7, 8.828742f-6, 1.2161296f-5, 8.794072f-6, 3.1072554f-7], Float32[-5.5068554f-6, 1.165492f-6, 7.2896905f-6, 9.985433f-6, 7.984871f-6, 2.2288991f-6, -4.575359f-6, -9.227754f-6, -9.540193f-6, -5.365729f-6, 1.3323204f-6, 7.403759f-6, 9.993094f-6, 7.882521f-6, 2.0646748f-6, -4.7242197f-6, -9.2912405f-6], Float32[4.0484992f-6, 8.987081f-6, 9.698898f-6, 5.849172f-6, -7.515112f-7, -6.998747f-6, -9.954362f-6, -8.228286f-6, -2.632318f-6, 4.2016704f-6, 9.059548f-6, 9.656578f-6, 5.7119687f-6, -9.190685f-7, -7.1178533f-6, -9.9690005f-6, -8.131571f-6]), (Float32[9.916649f-6, 6.7546307f-6, 4.1580626f-7, -6.118577f-6, -9.775303f-6, -8.834545f-6, -3.738767f-6, 3.1154136f-6, 8.504366f-6, 9.893581f-6, 6.6296916f-6, 2.4775554f-7, -6.2507065f-6, -9.8093615f-6, -8.754521f-6, -3.582292f-6, 3.2747444f-6], Float32[9.402684f-7, -3.9558104f-6, -5.786186f-6, -3.6900026f-6, 1.3468755f-6, 6.9555194f-6, 1.0498102f-5, 1.0308487f-5, 6.4758565f-6, 8.027557f-7, -4.042669f-6, -5.781536f-6, -3.5960309f-6, 1.4859701f-6, 7.0743226f-6, 1.0540735f-5, 1.0254905f-5], Float32[-5.298365f-6, -9.516021f-6, -9.258149f-6, -4.646025f-6, 2.1511978f-6, 7.936675f-6, 9.989411f-6, 7.3439696f-6, 1.2445435f-6, -5.440211f-6, -9.566353f-6, -9.193287f-6, -4.496474f-6, 2.315096f-6, 8.037841f-6, 9.980264f-6, 7.2288112f-6], Float32[-1.5348036f-5, -1.557597f-5, -9.458409f-6, 1.2745393f-7, 8.673241f-6, 1.2159737f-5, 8.947183f-6, 5.46498f-7, -9.091345f-6, -1.5433518f-5, -1.5497208f-5, -9.252441f-6, 3.6375707f-7, 8.828742f-6, 1.2161296f-5, 8.794072f-6, 3.1072554f-7], Float32[-5.5068554f-6, 1.165492f-6, 7.2896905f-6, 9.985433f-6, 7.984871f-6, 2.2288991f-6, -4.575359f-6, -9.227754f-6, -9.540193f-6, -5.365729f-6, 1.3323204f-6, 7.403759f-6, 9.993094f-6, 7.882521f-6, 2.0646748f-6, -4.7242197f-6, -9.2912405f-6], Float32[4.0484992f-6, 8.987081f-6, 9.698898f-6, 5.849172f-6, -7.515112f-7, -6.998747f-6, -9.954362f-6, -8.228286f-6, -2.632318f-6, 4.2016704f-6, 9.059548f-6, 9.656578f-6, 5.7119687f-6, -9.190685f-7, -7.1178533f-6, -9.9690005f-6, -8.131571f-6]))
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:28 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Bare and prepared frames cross zero without applying an identity patch: Test Failed at turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:21
+  Expression: isequal(snapshot(a), snapshot(b))
+   Evaluated: isequal(([9.916648104524686e-6, 6.75463180551151e-6, 4.1580662433290957e-7, -6.118578909427189e-6, -9.775301176650971e-6, -8.834546557201536e-6, -3.7387666483023694e-6, 3.115413635133779e-6, 8.504366206285645e-6, 9.89358246623382e-6, 6.6296923008218336e-6, 2.4775425453359545e-7, -6.2507064889288216e-6, -9.809362300664913e-6, -8.754521746884288e-6, -3.5822928223682882e-6, 3.274744391376914e-6], [3.5674546010948805e-6, -2.7748954995123154e-6, -7.4523955413011116e-6, -8.26514416666398e-6, -4.830892997545167e-6, 1.2351759795639751e-6, 7.080095739786651e-6, 9.954909190499575e-6, 8.507546645633178e-6, 3.418725325701748e-6, -2.9182025875044416e-6, -7.522880879174521e-6, -8.22965739865302e-6, -4.706124105141446e-6, 1.3905462366952864e-6, 7.19299430198944e-6, 9.972238099881183e-6], [-5.2983614090849354e-6, -9.516020738895164e-6, -9.258146823277327e-6, -4.6460217941375735e-6, 2.1511998808781553e-6, 7.936678638491526e-6, 9.989413418397723e-6, 7.343970978741135e-6, 1.2445442350706169e-6, -5.440211108893697e-6, -9.56635016270188e-6, -9.193285256646766e-6, -4.496474645346015e-6, 2.3150982510153726e-6, 8.037844265516211e-6, 9.980266527163618e-6, 7.228813495119772e-6], [-1.1565925932482694e-5, -9.917375189804375e-6, -3.953666797778528e-6, 3.5203740013109753e-6, 8.989589034543367e-6, 9.881721012947202e-6, 5.777186327132473e-6, -1.3935882250385597e-6, -8.2580753252367e-6, -1.1587799429669052e-5, -9.81673926364679e-6, -3.777852096828639e-6, 3.6886790760159635e-6, 9.071227976530349e-6, 9.838297752156045e-6, 5.62912350162042e-6, -1.5766543548877071e-6], [-5.506855425976376e-6, 1.1654920485049365e-6, 7.28969040125876e-6, 9.98543345374605e-6, 7.984871126234903e-6, 2.2288991410024764e-6, -4.5753589377531985e-6, -9.227754216128067e-6, -9.540192499020891e-6, -5.36572918000435e-6, 1.3323204141994223e-6, 7.403758899524475e-6, 9.993093887479177e-6, 7.882520673753173e-6, 2.064674819377966e-6, -4.7242198639846624e-6, -9.291240127343685e-6], [4.048499206165983e-6, 8.98708095811627e-6, 9.698898108450864e-6, 5.8491719289176175e-6, -7.515112046180931e-7, -6.998746875935424e-6, -9.954362533063773e-6, -8.228285949687089e-6, -2.6323179136580098e-6, 4.20167036826641e-6, 9.05954742308462e-6, 9.65657776549278e-6, 5.711968696599887e-6, -9.190685022767988e-7, -7.117853423691231e-6, -9.969000660415962e-6, -8.131571116614886e-6]), ([9.916648104524686e-6, 6.75463180551151e-6, 4.1580662433290957e-7, -6.118578909427189e-6, -9.775301176650971e-6, -8.834546557201536e-6, -3.7387666483023694e-6, 3.115413635133779e-6, 8.504366206285645e-6, 9.89358246623382e-6, 6.6296923008218336e-6, 2.4775425453359545e-7, -6.2507064889288216e-6, -9.809362300664913e-6, -8.754521746884288e-6, -3.5822928223682882e-6, 3.274744391376914e-6], [3.5674546010948805e-6, -2.7748954995123154e-6, -7.4523955413011116e-6, -8.26514416666398e-6, -4.830892997545167e-6, 1.2351759795639751e-6, 7.080095739786651e-6, 9.954909190499575e-6, 8.507546645633178e-6, 3.418725325701748e-6, -2.9182025875044416e-6, -7.522880879174521e-6, -8.22965739865302e-6, -4.706124105141446e-6, 1.3905462366952864e-6, 7.19299430198944e-6, 9.972238099881183e-6], [-5.2983614090849354e-6, -9.516020738895164e-6, -9.258146823277327e-6, -4.6460217941375735e-6, 2.1511998808781553e-6, 7.936678638491528e-6, 9.989413418397722e-6, 7.343970978741135e-6, 1.2445442350706173e-6, -5.440211108893697e-6, -9.56635016270188e-6, -9.193285256646766e-6, -4.496474645346015e-6, 2.3150982510153726e-6, 8.037844265516211e-6, 9.980266527163618e-6, 7.228813495119773e-6], [-1.1565925932482694e-5, -9.917375189804375e-6, -3.953666797778528e-6, 3.5203740013109753e-6, 8.989589034543367e-6, 9.881721012947202e-6, 5.777186327132473e-6, -1.3935882250385597e-6, -8.2580753252367e-6, -1.1587799429669052e-5, -9.81673926364679e-6, -3.777852096828639e-6, 3.6886790760159635e-6, 9.071227976530349e-6, 9.838297752156045e-6, 5.62912350162042e-6, -1.5766543548877071e-6], [-5.506855425976376e-6, 1.1654920485049365e-6, 7.28969040125876e-6, 9.98543345374605e-6, 7.984871126234903e-6, 2.2288991410024764e-6, -4.5753589377531985e-6, -9.227754216128067e-6, -9.540192499020891e-6, -5.36572918000435e-6, 1.3323204141994223e-6, 7.403758899524475e-6, 9.993093887479177e-6, 7.882520673753173e-6, 2.064674819377966e-6, -4.7242198639846624e-6, -9.291240127343685e-6], [4.048499206165983e-6, 8.98708095811627e-6, 9.698898108450864e-6, 5.8491719289176175e-6, -7.515112046180931e-7, -6.998746875935424e-6, -9.954362533063773e-6, -8.228285949687089e-6, -2.6323179136580098e-6, 4.20167036826641e-6, 9.05954742308462e-6, 9.65657776549278e-6, 5.711968696599887e-6, -9.190685022767988e-7, -7.117853423691231e-6, -9.969000660415962e-6, -8.131571116614886e-6]))
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:21 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Bare and prepared frames cross zero without applying an identity patch: Test Failed at turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:28
+  Expression: isequal(snapshot(a), snapshot(b))
+   Evaluated: isequal(([9.916648104524686e-6, 6.75463180551151e-6, 4.158066243329099e-7, -6.11857890942719e-6, -9.77530117665097e-6, -8.834546557201533e-6, -3.7387666483023677e-6, 3.1154136351337786e-6, 8.504366206285646e-6, 9.89358246623382e-6, 6.629692300821831e-6, 2.4775425453359683e-7, -6.250706488928822e-6, -9.809362300664913e-6, -8.754521746884288e-6, -3.5822928223682882e-6, 3.2747443913769114e-6], [9.402694871410645e-7, -3.955810893869114e-6, -5.786185531756289e-6, -3.6900006339294703e-6, 1.3468752883708612e-6, 6.9555207855295515e-6, 1.049810224272954e-5, 1.030848824628745e-5, 6.475857221530422e-6, 8.027554259134083e-7, -4.0426687214241126e-6, -5.7815365321485285e-6, -3.596031304317096e-6, 1.4859697039598609e-6, 7.074322010033495e-6, 1.0540736203943859e-5, 1.025490352607905e-5], [-5.298361409084934e-6, -9.516020738895161e-6, -9.258146823277327e-6, -4.646021794137573e-6, 2.1511998808781574e-6, 7.936678638491521e-6, 9.989413418397722e-6, 7.343970978741135e-6, 1.2445442350706215e-6, -5.440211108893691e-6, -9.566350162701877e-6, -9.193285256646766e-6, -4.496474645346009e-6, 2.315098251015375e-6, 8.037844265516211e-6, 9.980266527163622e-6, 7.228813495119775e-6], [-1.53480388084139e-5, -1.5575968619765263e-5, -9.458409638539792e-6, 1.2745455689631322e-7, 8.67324225216965e-6, 1.2159735962577e-5, 8.947183218146818e-6, 5.464977721059032e-7, -9.091346745941704e-6, -1.5433521463683465e-5, -1.5497202512151865e-5, -9.252439699208398e-6, 3.6375744710907976e-7, 8.828741151662194e-6, 1.216129730918066e-5, 8.794072686157163e-6, 3.107256371357512e-7], [-5.506855425976376e-6, 1.1654920485049365e-6, 7.28969040125876e-6, 9.98543345374605e-6, 7.984871126234903e-6, 2.2288991410024764e-6, -4.5753589377531985e-6, -9.227754216128067e-6, -9.540192499020891e-6, -5.36572918000435e-6, 1.3323204141994223e-6, 7.403758899524475e-6, 9.993093887479177e-6, 7.882520673753173e-6, 2.064674819377966e-6, -4.7242198639846624e-6, -9.291240127343685e-6], [4.048499206165983e-6, 8.98708095811627e-6, 9.698898108450864e-6, 5.8491719289176175e-6, -7.515112046180931e-7, -6.998746875935424e-6, -9.954362533063773e-6, -8.228285949687089e-6, -2.6323179136580098e-6, 4.20167036826641e-6, 9.05954742308462e-6, 9.65657776549278e-6, 5.711968696599887e-6, -9.190685022767988e-7, -7.117853423691231e-6, -9.969000660415962e-6, -8.131571116614886e-6]), ([9.916648104524686e-6, 6.75463180551151e-6, 4.158066243329099e-7, -6.11857890942719e-6, -9.77530117665097e-6, -8.834546557201533e-6, -3.7387666483023677e-6, 3.1154136351337786e-6, 8.504366206285646e-6, 9.89358246623382e-6, 6.629692300821831e-6, 2.4775425453359683e-7, -6.250706488928822e-6, -9.809362300664913e-6, -8.754521746884288e-6, -3.5822928223682882e-6, 3.2747443913769114e-6], [9.402694871410645e-7, -3.955810893869114e-6, -5.786185531756289e-6, -3.6900006339294703e-6, 1.3468752883708612e-6, 6.9555207855295515e-6, 1.049810224272954e-5, 1.030848824628745e-5, 6.475857221530422e-6, 8.027554259134083e-7, -4.0426687214241126e-6, -5.7815365321485285e-6, -3.596031304317096e-6, 1.4859697039598609e-6, 7.074322010033495e-6, 1.0540736203943859e-5, 1.025490352607905e-5], [-5.298361409084934e-6, -9.516020738895161e-6, -9.258146823277327e-6, -4.646021794137573e-6, 2.1511998808781574e-6, 7.936678638491528e-6, 9.989413418397722e-6, 7.343970978741135e-6, 1.2445442350706215e-6, -5.440211108893691e-6, -9.566350162701877e-6, -9.193285256646766e-6, -4.496474645346009e-6, 2.3150982510153717e-6, 8.037844265516211e-6, 9.980266527163618e-6, 7.228813495119775e-6], [-1.53480388084139e-5, -1.5575968619765263e-5, -9.458409638539792e-6, 1.2745455689631322e-7, 8.67324225216965e-6, 1.2159735962577002e-5, 8.947183218146818e-6, 5.464977721059032e-7, -9.091346745941704e-6, -1.5433521463683465e-5, -1.5497202512151865e-5, -9.252439699208398e-6, 3.6375744710907976e-7, 8.828741151662194e-6, 1.216129730918066e-5, 8.794072686157163e-6, 3.1072563713575204e-7], [-5.506855425976376e-6, 1.1654920485049365e-6, 7.28969040125876e-6, 9.98543345374605e-6, 7.984871126234903e-6, 2.2288991410024764e-6, -4.5753589377531985e-6, -9.227754216128067e-6, -9.540192499020891e-6, -5.36572918000435e-6, 1.3323204141994223e-6, 7.403758899524475e-6, 9.993093887479177e-6, 7.882520673753173e-6, 2.064674819377966e-6, -4.7242198639846624e-6, -9.291240127343685e-6], [4.048499206165983e-6, 8.98708095811627e-6, 9.698898108450864e-6, 5.8491719289176175e-6, -7.515112046180931e-7, -6.998746875935424e-6, -9.954362533063773e-6, -8.228285949687089e-6, -2.6323179136580098e-6, 4.20167036826641e-6, 9.05954742308462e-6, 9.65657776549278e-6, 5.711968696599887e-6, -9.190685022767988e-7, -7.117853423691231e-6, -9.969000660415962e-6, -8.131571116614886e-6]))
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Bare and prepared frames cross zero without applying an identity patch]:28 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                          | Pass  Fail  Total   Time
+Bare and prepared frames cross zero without applying an identity patch |   12     4     16  48.4s
+RNG of the outermost testset: Xoshiro(0xbf21369602e77a50, 0x7b46c9c4b5610440, 0xa2513b4367bd8b74, 0xc9003e58b8d01323, 0xdb8d70a2376ec649)
+!!! block failed: Bare and prepared frames cross zero without applying an identity patch -- Some tests did not pass: 12 passed, 4 failed, 0 errored, 0 broken.
+=== extracted: A wrapped strong beam cannot silently lose its luminosity (elements_tracking.jl) ===
+Test Summary:                                             | Pass  Total   Time
+A wrapped strong beam cannot silently lose its luminosity |   11     11  12.3s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Bare and prepared frames cross zero without applying an identity patch
+exit 1

@@ -1,0 +1,50 @@
+Motion alone preserves static warnings: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12
+  Expression: count((l->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12 =#
+                occursin(message, string(l.message))
+            end), logs) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:12 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Motion alone preserves static warnings: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12
+  Expression: count((l->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12 =#
+                occursin(message, string(l.message))
+            end), logs) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:12 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Motion alone preserves static warnings: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12
+  Expression: count((l->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/warnings.jl:12 =#
+                occursin(message, string(l.message))
+            end), logs) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:3
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/warnings.jl:12 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                          | Pass  Fail  Total  Time
+Motion alone preserves static warnings |    3     3      6  0.7s

@@ -329,8 +329,9 @@ function Base.getproperty(spec::ElementSpec{Kind}, name::Symbol) where {Kind}
     return p[name]
 end
 
-const _TURN_RECORD_KEYS = (:_turn_inputs, :_turn_overrides)
+const _TURN_RECORD_KEYS = (:_turn_inputs, :_turn_overrides, :_turn_typed_roll)
 function _record_turn_overrides!(p, keys)
+    :ref_tilt in keys && delete!(p,:_turn_typed_roll)
     haskey(p, :_turn_inputs) || return p
     # A typed PTC gamma is narrowed only by its original constructor.
     # Replacing it makes the direct field authoritative again.
@@ -1544,6 +1545,11 @@ function _typed_spec_params(::Type{T}; kwargs...) where {T}
     _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))
     params = Dict{Symbol,Any}(Symbol(k) => _as_numeric_type(T, v, Symbol(k)) for (k, v) in pairs(kwargs))
     params[:numeric_type] = T
+    # The floor survey uses the stored number, which only this constructor
+    # would round before converting to Float64. A later assignment replaces it.
+    if T === Float32 && get(params,:ref_tilt,nothing) isa AbstractKnobExpression
+        params[:_turn_typed_roll] = true
+    end
     return params
 end
 
@@ -3339,7 +3345,9 @@ provide a constructor of the form `RuntimeType(spec, tracking_method)`.
 Knob-expression parameters (see `@knob_expr`) are evaluated here, through
 `resolve_knobs`, immediately before the runtime constructor runs — this is the
 single point where deferred knob expressions become numbers, so runtime
-tracking objects never carry knobs.
+tracking objects never carry knobs. A turn-dependent placement compiles
+at its nominal value. Give a task the original spec to track its live
+fields, including any motion of a nested assembly.
 """
 compile_runtime(spec::AbstractElementSpec; reference=nothing) =
     compile_runtime(spec, tracking_method(spec); reference=reference)
@@ -3400,13 +3408,17 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     # untouched when the spec asks for nothing, so an ordinary element compiles
     # to exactly the runtime object it always did.
     #
-    # The task binds the live host cell inside the static frame transforms.
-    nominal = if request !== nothing && request.dynamic && _TURN_BUILD[] !== nothing
+    # A changing placement has an additional cell outside both frames.
+    nominal = if request !== nothing && request.dynamic && _TURN_BUILD[] !== nothing &&
+                 (!request.moving || _has_turn_body(spec))
         Base.ScopedValues.with(_TURN_NOMINAL_COMPILE => true) do
             T(resolved, method_object)
         end
     else
         T(resolved, method_object)
+    end
+    if request !== nothing && request.moving
+        return _bind_moving_placement(spec, resolved, request, nominal)
     end
     element = request === nothing ? nominal : _bind_turn_request(spec, request, nominal)
     return _ref_tilt_wrap(resolved, _misalignment_wrap(resolved, element))

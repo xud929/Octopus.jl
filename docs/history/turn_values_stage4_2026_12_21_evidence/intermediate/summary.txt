@@ -1,0 +1,45 @@
+Prior: stage3
+control cpu 33 accepted, endpoint peak 0.0
+   pic_mesh_cells 16 in 7 records peak 4.440892098500626e-16 bound 0.0 /pic_mesh_cells/ratio_x_mean PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+control cuda 37 accepted, endpoint peak 9.313225746154785e-10
+   moments 3 in 3 records peak 7.23798238954753e-13 bound 7.166331021271177e-13 /moments/beam1/m010000 SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml
+baseline cpu 32 accepted, endpoint peak 0.0
+   pic_mesh_cells 13 in 8 records peak 4.440892098500626e-16 bound 0.0 /pic_mesh_cells/ratio_x_mean PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+baseline cuda 39 accepted, endpoint peak 1.862645149230957e-09
+   moments 2 in 1 records peak 1.3234889800848443e-21 bound 7.676236084492097e-22 /moments/beam2/m001000 SpectralPoissonSolver_Float64_artifact_rank0.toml
+repeat cpu 33 accepted, endpoint peak 0.0
+   pic_mesh_cells 14 in 7 records peak 4.440892098500626e-16 bound 0.0 /pic_mesh_cells/ratio_x_mean PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+repeat cuda 38 accepted, endpoint peak 1.862645149230957e-09
+   moments 2 in 2 records peak 5.388182897769897e-13 bound 4.509259448042674e-13 /moments/beam1/m100000 SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml
+same_tree cpu 32 accepted, endpoint peak 0.0
+   pic_mesh_cells 11 in 8 records peak 5.421010862427522e-20 bound 0.0 /pic_mesh_cells/requested_cell_x GaussianPICPoissonSolver_Float32_artifact_rank0.toml
+same_tree cuda 38 accepted, endpoint peak 9.313225746154785e-10
+   moments 2 in 1 records peak 1.1765250910543034e-15 bound 7.895376875185483e-16 /moments/beam1/m000110 SpectralPoissonSolver_Float32_artifact_rank0.toml
+   pic_mesh_cells 3 in 1 records peak 2.0624820473713612e-07 bound 0.0 /pic_mesh_cells/ratio_y_max PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+Prior: stage0
+control cpu 33 accepted, endpoint peak 0.0
+   pic_mesh_cells 12 in 7 records peak 2.220446049250313e-16 bound 0.0 /pic_mesh_cells/ratio_y_mean GaussianPICPoissonSolver_Float64_artifact_rank0.toml
+control cuda 38 accepted, endpoint peak 9.313225746154785e-10
+   moments 5 in 2 records peak 1.553321214397261e-13 bound 1.4599783360757677e-13 /moments/beam1/m010000 SpectralPoissonSolver_Float32_artifact_rank0.toml
+baseline cpu 16 accepted, endpoint peak 1.6007106751203537e-10
+   coordinates 20 in 20 records peak 1.6007106751203537e-10 bound 0.0 coordinates PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+   losses 20 in 10 records peak 5.820766091346741e-11 bound 0.0 /losses/beam_1/px GaussianPICPoissonSolver_Float32_artifact_rank0.toml
+   moments 216 in 10 records peak 6.37277337054798e-12 bound 0.0 /moments/beam2/m000100 PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+   pic_mesh_cells 14 in 7 records peak 4.440892098500626e-16 bound 0.0 /pic_mesh_cells/ratio_x_mean PICPoissonSolver_explicit_Float64_artifact_rank0.toml
+baseline cuda 28 accepted, endpoint peak 9.313225746154785e-10
+   coordinates 8 in 8 records peak 5.820766091346741e-11 bound 0.0 coordinates GaussianPoissonSolver_Float32_artifact_rank0.toml
+   moments 83 in 7 records peak 2.0128553775910715e-13 bound 7.658902783424311e-14 /moments/beam1/m010000 GaussianPICPoissonSolver_Float32_artifact_rank0.toml
+   pic_mesh_cells 3 in 1 records peak 2.0624820473713612e-07 bound 0.0 /pic_mesh_cells/ratio_y_max PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+repeat cpu 17 accepted, endpoint peak 1.6007106751203537e-10
+   coordinates 20 in 20 records peak 1.6007106751203537e-10 bound 0.0 coordinates PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+   losses 20 in 10 records peak 5.820766091346741e-11 bound 0.0 /losses/beam_1/px GaussianPICPoissonSolver_Float32_artifact_rank0.toml
+   moments 216 in 10 records peak 6.37277337054798e-12 bound 0.0 /moments/beam2/m000100 PICPoissonSolver_explicit_Float32_artifact_rank0.toml
+   pic_mesh_cells 12 in 7 records peak 4.440892098500626e-16 bound 0.0 /pic_mesh_cells/ratio_x_mean PICPoissonSolver_explicit_Float64_artifact_rank0.toml
+repeat cuda 29 accepted, endpoint peak 9.313225746154785e-10
+   coordinates 8 in 8 records peak 5.820766091346741e-11 bound 0.0 coordinates GaussianPoissonSolver_Float32_artifact_rank0.toml
+   moments 80 in 7 records peak 1.9290861315075672e-13 bound 1.728039932860344e-13 /moments/beam1/m010000 SpectralPoissonSolver_Float32_artifact_rank0.toml
+same_tree cpu 32 accepted, endpoint peak 0.0
+   pic_mesh_cells 11 in 8 records peak 5.421010862427522e-20 bound 0.0 /pic_mesh_cells/requested_cell_x GaussianPICPoissonSolver_Float32_artifact_rank0.toml
+same_tree cuda 38 accepted, endpoint peak 9.313225746154785e-10
+   moments 2 in 1 records peak 1.1765250910543034e-15 bound 7.895376875185483e-16 /moments/beam1/m000110 SpectralPoissonSolver_Float32_artifact_rank0.toml
+   pic_mesh_cells 3 in 1 records peak 2.0624820473713612e-07 bound 0.0 /pic_mesh_cells/ratio_y_max PICPoissonSolver_explicit_Float32_artifact_rank0.toml

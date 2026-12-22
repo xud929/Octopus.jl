@@ -2039,3 +2039,28 @@ end
         @test_skip "CUDA device not available: measure_execution's segment variants (D15) are not judged"
     end
 end
+
+@testset "A CUDA placement checks the first nonempty beam and each loss mask before actions" begin
+    if !CUDA_TESTS_ACTIVE
+        @test_skip "CUDA unavailable for moving-frame launch admission"
+    else
+        O = Octopus
+        rep(n) = Phase6DRep(ntuple(_ -> O.CUDA.zeros(Float64,n),6)...)
+        g = GaussianStrongBeamSpec(kbb=1e-9,beta=(1.,1.),sigma=(1e-3,1e-3),ns=1,x_offset=1e-5*TURN)
+        t = TrackingTask((g,);policy=CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=1024)),
+                         loss_report=false,hooks=(_SegmentsTestKick(),))
+        execute!(t,rep(0))
+        b = rep(1)
+        @test_throws "wrapped strong beam" execute!(t,b)
+        @test Array(b.px) == [0.] && t.next_turn[] == 1
+        p = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=32))
+        task = TrackingTask((g,);policy=p,loss_report=false,hooks=(_SegmentsTestKick(),))
+        for enabled in (false,true)
+            allow_lost_particles(;enabled) do
+                execute!(task,b)
+                @test O.active_live_mask() isa O.LiveMask{enabled}
+            end
+        end
+        @test length(task.plan_cache) == 2
+    end
+end

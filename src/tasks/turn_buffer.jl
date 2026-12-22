@@ -118,7 +118,7 @@ end
 # artifact, observer and MPI refusals before the tracking loop is entered.
 function _discard_turn_streams!(streams)
     for p in streams.plans
-        p === nothing || _release_turn_buffer!(p)
+        p === nothing || _restore_plan!(p)
     end
     streams.plans = ()
     isempty(streams.pending) && streams.reserved == 0 && return

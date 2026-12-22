@@ -548,6 +548,11 @@ collector checks zero lookahead, the single current row and fill counts.
 Compare `summary/exact.tsv` directly with the [stage 2 projection](../docs/history/turn_values_stage2_2026_12_21_evidence/exact.tsv)
 to check every repeatable entry, including those changed at migration.
 
+For stage 4, compare against `result/evidence_store/turn_values_stage3_2026_12_21`
+and retain the historical comparison against stage 0. The
+[stage 4 record](../docs/history/turn_values_stage4_2026_12_21.md#preservation)
+separates repeatable inputs, numerical endpoints and diagnostics.
+
 ## Turn refresh timing
 
 Run `julia --startup-file=no --project=. --threads=4 profiling/turn_value_refresh.jl`

@@ -1,0 +1,49 @@
+checking before.jl
+Test Summary:            | Pass  Total  Time
+Live placement admission |   10     10  1.0s
+passed before.jl
+checking assigned.jl
+Test Summary:                         | Pass  Total  Time
+Constructor and stored roll precision |   10     10  0.6s
+passed assigned.jl
+checking sign.jl
+a = [0.2, 0.0001, 2.0e-5]
+b = [-0.2, 0.0001, -2.0e-5]
+passed sign.jl
+checking roll.jl
+Test Summary:                   | Pass  Total  Time
+Design roll on a typed assembly |    4      4  0.2s
+passed roll.jl
+checking action.jl
+passed action.jl
+checking empty.jl
+labels = ["beam1/G@1.x_offset", "beam1/G@2.x_offset", "beam1/G@3.x_offset"]
+passed empty.jl
+checking neighbours.jl
+t.next_turn[] = 0
+Test Summary:                           | Pass  Total  Time
+Updated assembly and isolated admission |    4      4  1.7s
+passed neighbours.jl
+checking replay.jl
+Test Summary:                                | Pass  Total  Time
+Invalid first placement leaves replay intact |    6      6  6.3s
+passed replay.jl
+checking labels.jl
+p.program = nothing
+[b.label for b = p.bindings] = ["thin_rf_cavity #1 (x_offset)"]
+passed labels.jl
+checking warnings.jl
+Test Summary:                          | Pass  Total  Time
+Motion alone preserves static warnings |    6      6  0.2s
+passed warnings.jl
+checking widen.jl
+passed widen.jl
+checking key.jl
+passed key.jl
+checking public.jl
+Precompiling packages...
+  32938.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+motion.field_labels = ["beam1/G/Q@1.x_offset", "beam1/G/Q[2]@2.x_offset", "beam1/G@1.tilt"]
+motion.fields = [0.0 -0.0 0.0; 2.0e-5 -2.0e-5 0.01; -2.0e-5 2.0e-5 0.02]
+passed public.jl

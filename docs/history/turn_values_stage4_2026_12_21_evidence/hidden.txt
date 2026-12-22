@@ -1,0 +1,178 @@
+CUDA_VISIBLE_DEVICES= (empty)
+using Pkg; Pkg.test(test_args=["only=turn_modulation,reference_preparation,rounding_float32,rounding_float64,elements_tracking,element_constructors,emittance_interface,beam_core,lattice_machine,beam_reference,strong_strong,contracts_metadata,artifact_observers,task_selection,mpi,examples_validation,large_lattice_execution,cuda,cuda_validation,strong_beam_scales,machine_composition,madx_geometry", "parallel=16"], julia_args=["--threads=4"])
+Log SHA-256 f5e5501a07ebf5c38df7ccd62bb52782eda211928d737426db299ee079dffce1
+
+=== PARALLEL GATE SUMMARY: 23 workers, at most 16 at a time, wall 27.6 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.7 min    26     0     0      406       0        0       1
+  lattice_machine.jl          ok         19.3 min    93     0     0     5103       0        0       1
+  elements_tracking.jl        ok         23.1 min   143     0     0    12297       0        0      32
+  beam_core.jl                ok          9.7 min    49     0     0     2521       0        0      10
+  strong_strong.jl            ok         14.8 min   134     0     0    33269       0        0      42
+  cuda.jl                     ok          0.9 min    26     0     0      383       0        0      19
+  turn_modulation.jl          ok         25.3 min    51     0     0     7332       0        0      16
+  contracts_metadata.jl       ok         16.9 min    22     0     0     1382       0        0       6
+  artifact_observers.jl       ok         15.2 min    46     0     0     4194       0        0       6
+  strong_beam_scales.jl       ok          2.8 min    19     0     0      455       0        0       0
+  machine_composition.jl      ok          2.8 min    21     0     0      203       0        0       1
+  madx_geometry.jl            ok          0.7 min     2     0     0       46       0        0       0
+  large_lattice_execution.jl  ok          2.4 min    16     0     0      111       0        0       0
+  element_constructors.jl     ok          2.8 min    10     0     0      829       0        0       0
+  emittance_interface.jl      ok          5.8 min    19     0     0      416       0        0       1
+  beam_reference.jl           ok          2.4 min    19     0     0      569       0        0       0
+  task_selection.jl           ok          4.4 min    36     0     0      546       0        0       4
+  reference_preparation.jl    ok         11.3 min    43     0     0     1248       0        0       0
+  mpi.jl                      ok         27.6 min    22     0     0     4147       0        0       0
+  examples_validation.jl      ok          8.0 min     4     0     0      161       0        0       0
+  cuda_validation.jl          ok          0.5 min     1     0     0      222       0        0       1
+  rounding_float64.jl         ok         25.4 min    13     0     0     3879       0        0       3
+  rounding_float32.jl         ok         21.4 min     7     0     0     3672       0        0       4
+  testset units expected: 822; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   73     73  0.6s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+
+=== ONLY turn_modulation,reference_preparation,rounding_float32,rounding_float64,elements_tracking,element_constructors,emittance_interface,beam_core,lattice_machine,beam_reference,strong_strong,contracts_metadata,artifact_observers,task_selection,mpi,examples_validation,large_lattice_execution,cuda,cuda_validation,strong_beam_scales,machine_composition,madx_geometry: 7 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: lattice_identity.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+
+Testsets with skipped or broken entries
+CUDA coverage status |    2       1      3  1.0s
+Machine description: every registered kind expands through @elements, derived from the registry |  171       1    172  2.4s
+The CUDA LumpedRad route draws from the counter RNG |      1      1  0.0s
+The strong beam's removed spellings are refused by name with their replacement, nothing built, no warning (API cleanup, owner decision 6, 2026-12-05); ns = 1 is the one-slice kernel bit for bit |   66       1     67  10.9s
+Aperture ids thread through the frame wrappers and kept-whole lines |   30       1     31  23.6s
+A straight lattice magnet compiles with no bend map (plan step 7 (a)) |  419       1    420  33.0s
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  616       2    618  2m14.3s
+A Float32 magnet with every fringe computes in Float32 on both backends |    7       6     13  2.6s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  227       1    228  5.4s
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   21       1     22  11.7s
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends |   21       1     22  4.6s
+The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) |   10       1     11  7.5s
+An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends |   38       1     39  20.7s
+A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends |   12       1     13  3.9s
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) |   65       1     66  3.8s
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |   24       1     25  9.8s
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   36       1     37  11.6s
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |      1      1  0.0s
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) |   47       1     48  16.2s
+A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB) |  104       1    105  23.8s
+The luminosity tree reduction's power-of-two guard is enforced |   14       1     15  0.1s
+A task re-run on the other backend reallocates its loss record |      1      1  0.0s
+Lattice cells track and stay symplectic |   41       3     44  7.8s
+The straight drift's radicand is the source's fusion on both backends (fix batch 3b) |    6       1      7  0.3s
+A Float32 beam with an artifact reuses its loss record across execute! calls |   20       1     21  4.2s
+CUDA preflight covers the magnetic maps selected after a zero crossing |      1      1  0.0s
+A CUDA beam is the CPU beam of the same seed and stream, bit for bit |      1      1  0.0s
+Bounded Beam preserves backend and policy semantics and the Gaussian default |   14       4     18  2.5s
+Uniform and grid beams track through a sliced weak-strong collision on CPU and CUDA |    4       2      6  2.7s
+Particle tunes: independent dense maps, runtime variants and backend precision |   69       1     70  24.1s
+Phase-space reset: independent one-turn oracle on CPU and CUDA |  130       1    131  1m26.1s
+Beam(recipe, policy_or_backend) rebuilds a reproducible beam bit for bit, both precisions and backends, without moving the global RNG settings |  144       1    145  6.7s
+A launch config a bare collide! cannot apply is not discarded silently |    4       1      5  1.0s
+Slicing degenerate conventions and the spectral charge tripwire |    8       1      9  52.9s
+Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28) |   24       1     25  0.8s
+CUDA equal_area histogram matches the CPU membership rule |      1      1  0.0s
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   46       1     47  1m00.0s
+The hybrid's inert PIC options are one table its refusals and its report both read (F-44) |   78       1     79  2.2s
+A finite extent whose Green table its type cannot represent is refused by name |   31       1     32  1.3s
+The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34) |    5       1      6  0.5s
+Slice moments are a function of the beam, not of the launch geometry |      1      1  0.0s
+CUDA :equal_count is equal-count even when z has ties |    3       1      4  1.6s
+The CUDA spectral Dirichlet box honours allow_lost_particles |      1      1  0.0s
+Gathered CUDA PIC routes carry pz; :node refuses silent degradation |      1      1  0.0s
+CUDA last_luminosity is the final turn's value, as on CPU |      1      1  0.0s
+CUDA luminosity reduces on the device and honors the live mask |      1      1  0.0s
+CUDA GaussianPIC coupled subtraction matches CPU |      1      1  0.0s
+domain_factor is finite at construction and an overflowed box names it (F-38) |   13       1     14  0.1s
+Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) |    9       1     10  1.1s
+The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) |      1      1  0.0s
+CUDA routes record the pair schedule for every solver |    1       1      2  0.2s
+The spectral pair-schedule receipt has one shape on every route and backend (F-39) |    9       1     10  2.6s
+The PIC pair-schedule receipt has one shape on every route and backend |   21       1     22  17.7s
+CUDA GPU-only block |    1       1      2  0.2s
+CUDA GaussianPIC honours green_cache=true |      1      1  0.0s
+CUDA GaussianPIC emits PIC phase timing records |      1      1  0.0s
+CUDA PIC parity across every execution route |      1      1  0.0s
+PIC :standard alignment tie is resolved by rule, not by rounding noise |   40       1     41  0.1s
+PIC green_type=:lattice |   10       1     11  28.2s
+Dropped PIC charge reaches a reader |   18       1     19  4.5s
+Slice moments choose the solver's working precision on both backends |   12       1     13  25.9s
+The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) |      1      1  0.0s
+PIC-family luminosity returns the beams' type on every backend and precision |    8       1      9  0.4s
+Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27) |    3       1      4  0.0s
+Flipping gaussian_when_luminosity moves luminosity and nothing else |    4       1      5  0.4s
+The spectral rms and Dirichlet box are bit-identical across backends |    1       1      2  0.2s
+The gpic direct collide! stamps real turns on CUDA |      1      1  0.0s
+The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19) |      1      1  0.0s
+CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19) |      1      1  0.0s
+Slice geometry is bit-identical across backends |    2       1      3  0.2s
+A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow) |    8       1      9  1.0s
+Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08) |   24       1     25  20.6s
+The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07) |    2       1      3  1.3s
+One numeric type through a collision on CUDA: every CUDA collide! method refuses a typed solver of another type by name and runs an untyped one in the beams' type, its luminosity in it (the owner's rule of 2026-12-07) |      1      1  0.0s
+The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104) |   11       1     12  0.4s
+Every coverage-capped block count in src/ comes from one function (plan step 5b) |   13       1     14  1.6s
+CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched |      1      1  0.0s
+CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G |   30       1     31  7.6s
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling |   65       1     66  1.4s
+A launch the device accepts but the kernel cannot run |      1      1  0.0s
+The wavefront bounds reduction is exact at every block size, warp multiple or not |      1      1  0.0s
+Offset beams see the same CUDA PIC kick at field_threads=100 and 128 |      1      1  0.0s
+A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal |      1      1  0.0s
+count_live on a device beam is a device reduction: the host count, one integer back, no host copy |      1      1  0.0s
+Lost-particle masking agrees between CPU and CUDA |      1      1  0.0s
+Aperture losses are identical on CPU and CUDA |      1      1  0.0s
+Solenoid agrees on CPU and CUDA |      1      1  0.0s
+The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) |      1      1  0.0s
+GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer |      1      1  0.0s
+GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class |      1      1  0.0s
+GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked |      1      1  0.0s
+GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note |      1      1  0.0s
+A CUDA placement checks the first nonempty beam and each loss mask before actions |      1      1  0.0s
+Turn modulation: the RF cavity by the same wrap |   54       1     55  3m10.0s
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   62       2     64  24.8s
+Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds |  111       1    112  59.6s
+Turn modulation: the one-particle probe verifies the loop per harmonic |  212       1    213  1m59.0s
+Turn modulation: CPU/CUDA identity and the device conversion |    1       1      2  0.0s
+Turn values refresh long lines in place with device-ready segments |   23       1     24  35.3s
+Turn values track live Gaussian covariance with mixed CUDA segments |      1      1  0.0s
+Lifted CUDA frames refresh cavities alongside strong beams |      1      1  0.0s
+Wrapped Gaussian covariance and preflight matrix |      1      1  0.0s
+A moving aperture keeps its task record and placement through turn refresh |   16       1     17  17.2s
+Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments |    8       1      9  18.1s
+Turn buffers preserve every row across windows, tasks and precisions | 2127       1   2128  48.2s
+A moving Gaussian keeps its handle, nominal fields and luminosity |   32       1     33  20.1s
+Bare and prepared frames cross zero without applying an identity patch |   52       1     53  21.4s
+The selected placement segment consumes its schedule decision once |    4       1      5  6.7s
+Solver option effectiveness |    7       2      9  1m44.3s
+Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts |  120       2    122  2m05.9s
+The PIC backend contract takes interaction_grid, and :node is contracted on both backends (plan step 5b) |   16       1     17  0.2s
+Turn-value buffering preserves the request through policy resolution and measurement |  126       1    127  4.4s
+Observer finalizers, BPM noise keys, and the schedule planner | 2013       1   2014  29.7s
+RunArtifact stores the shared source outputs and physical construction inputs |  156       1    157  51.7s
+Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits |   17       1     18  51.2s
+A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does |    5       1      6  1.6s
+The coordinate snapshot copies npart particles, not the beam |    7       1      8  1.3s
+Fused CUDA moment row matches the CPU fold on every liveness path |      1      1  0.0s
+Machine composition: structural nesting preserves available CUDA consumers |      1      1  0.0s
+Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G |      1      1  0.5s
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   22       1     23  2.8s
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |      1      1  0.0s
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |      1      1  0.0s
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |      1      1  0.0s
+CUDA-requiring validation scripts run in the gate's CUDA arm |  222       1    223  1.0s
+The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  18m30.5s
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |  107       2    109  1m03.1s
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  18m59.2s
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   95       3     98  52.2s

@@ -1,0 +1,15 @@
+https://github.com/xud929/Octopus.jl/actions/runs/50872164144
+head_sha c0dd63448a8ddbf982a3a8863400b045000ea536
+event push
+conclusion success
+157021604773 Julia 1.12 CPU full gate, shard 2 success
+157021605117 Julia 1.12 CPU full gate, shard 1 success
+157021605163 Julia 1.12 CPU full gate, shard 4 success
+157021605286 Julia 1.12 CPU full gate, shard 3 success
+157021605296 Julia 1.12 CPU full gate, shard 5 success
+157021605322 Julia 1.12 CPU full gate, shard 6 success
+157061211840 Join the shards' accounting success
+2026-12-21T19:44:09.9011887Z === SHARD JOIN: 6 reports for 6 shards; this checkout (c0dd63448a8ddbf982a3a8863400b045000ea536): 30 files, 985 testset units, suite digest c27ae038bde1d028d46b800d6727f80294ddae5e5f3b98dfd4997e9e83a3e616 ===
+2026-12-21T19:44:10.0524823Z ##[notice]analysis_twiss.jl 4.4; artifact_observers.jl 13.1; beam_core.jl 6.3; beam_reference.jl 2.5; contracts_metadata.jl 11.7; core.jl 4.5; cuda.jl 0.6; cuda_validation.jl 0.2; element_constructors.jl 2.9; elements_tracking.jl 26.9; emittance_interface.jl 6.1; examples_validation.jl 16.5; large_lattice_execution.jl 1.6; lattice_identity.jl 2.9; lattice_machine.jl 19.2; machine_composition.jl 2.8; madx_expressions.jl 0.6; madx_geometry.jl 0.6; madx_ptc.jl 1.5; madx_reference.jl 1.1; madx_translator.jl 1.3; mpi.jl 48.4; ptc_elements.jl 1.6; reference_preparation.jl 12.1; rounding_float32.jl 14.3; rounding_float64.jl 27.3; strong_beam_scales.jl 2.0; strong_strong.jl 10.5; task_selection.jl 3.4; turn_modulation.jl 15.1
+2026-12-21T19:44:11.0334259Z SHARD JOIN: green: 6 shards, 30 files, 985 testset units, each exactly once, one suite, one set of settings
+2026-12-21T19:44:11.3053384Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, julia-actions/setup-julia@v2. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -44,7 +44,11 @@ function _turn_domain(t)
     return t <: AbstractElementSpec
 end
 function _turn_field_allowed(spec, key)
-    key in _PLACEMENT_PARAM_KEYS && return false
+    if key in _PLACEMENT_PARAM_KEYS
+        # Reset points and persistent particle labels require a fixed frame.
+        _requires_tracking_task(spec) && return false
+        _stored_kernel_owner(kind(spec)) === nothing || return false
+    end
     # _floor_arc_step reads h on every kind. A patch moves the survey
     # frame, whereas dx/dy on an aperture only move its acceptance.
     key in (:L, :length, :h, :harmon, :integrator_order, :tracking_method) && return false
@@ -96,6 +100,8 @@ _turn_strong(base) = base isa Union{GaussianStrongBeam,ThinStrongBeam}
 _turn_role(spec) = _derives_strong_beam_scale(spec) || _takes_reference_context(spec)
 _follows_turn_gain(moving, spec) = moving && (kind(spec) === :thin_accelerating_cavity ||
     (kind(spec) === :thin_rf_cavity && _takes_reference_context(spec)))
+_has_turn_body(spec) = any(k -> !(k in _PLACEMENT_PARAM_KEYS) && _has_turn_value(param(spec,k)),
+                           keys(params(spec)))
 function _turn_request(spec::ElementSpec)
     build = _TURN_BUILD[]
     build === nothing || (build.position += 1)
@@ -103,7 +109,8 @@ function _turn_request(spec::ElementSpec)
                                    _follows_turn_gain(build.moving_gain, spec))
     dyn = _has_knob_parameters(spec) && _has_turn_value(spec)
     (active || dyn) || return nothing
-    return (dynamic=dyn, fields=_turn_input_keys(spec))
+    fields = _turn_input_keys(spec)
+    return (;dynamic=dyn, fields, active, moving=any(in(_PLACEMENT_PARAM_KEYS),fields))
 end
 function _turn_input_keys(spec)
     fields = Symbol[]
@@ -112,7 +119,7 @@ function _turn_input_keys(spec)
         k === :_turn_inputs && continue
         v isa ElementSpec && _turn_input_keys(v)
         _turn_field_allowed(spec,k) || throw(ArgumentError(
-            "$(kind(spec)).$k cannot vary by turn: configuration, placement and survey fields are fixed"))
+            "$(kind(spec)).$k cannot vary by turn: configuration, unsupported placement and survey fields are fixed"))
         push!(fields,k)
     end
     return fields
@@ -146,6 +153,8 @@ function _bind_turn_request(spec, request, op)
     return TurnModulated(base, base, cell)
 end
 
+include("turn_placement.jl")
+
 function _finish_turn_plan(build, entries, circumference)
     # A bare compile is intentionally nominal. Reusing its host cell in
     # a task would have no source and could silently track a frozen value.
@@ -154,10 +163,10 @@ function _finish_turn_plan(build, entries, circumference)
         req.cell === nothing || push!(owned,req.cell)
     end
     _each_modulated(_physics_line(entries)) do w
-        if w.dependence isa _TurnCell
+        if w.dependence isa Union{_TurnCell,_TurnFrameCell}
             w.dependence in owned || throw(ArgumentError(
                 "precompiled turn values have no task binding. Pass the element spec to the task."))
-            w.dependence.value = w.base
+            w.dependence isa _TurnCell && (w.dependence.value = w.base)
         end
     end
     isempty(build.requests) && build.reference === nothing && return nothing
@@ -172,10 +181,11 @@ function _finish_turn_plan(build, entries, circumference)
         push!(columns,(;index=0, name="reference_program", kind=:reference_program,
                         field=string(build.reference.energy_key), slot, inputs=[program]))
     end
-    bindings = map(build.requests) do req
+    collected = map(build.requests) do req
+        empty!(row.readers)
+        req.cell isa _TurnFrameCell && return _finish_frame_binding!(row,columns,req)
         base = req.cell === nothing ? req.base : req.cell.value
         ref = req.cell === nothing || req.cell.local_ref === nothing ? _REFERENCE_CONTEXT[] : req.cell.local_ref
-        empty!(row.readers)
         f = Base.ScopedValues.with(_REFERENCE_CONTEXT => ref) do
             _turn_realiser(row, req.spec, base, build.reference, circumference)
         end
@@ -183,6 +193,11 @@ function _finish_turn_plan(build, entries, circumference)
         _turn_columns!(columns,req,row)
         _TurnBinding(f,base,req.cell,req.label,req.placement)
     end
+    # A girder and its members can have the same cell type but different
+    # realisers. A partially inferred element type inlines the cell store
+    # around a dynamic call, boxing the frame. Dispatch the entire binding
+    # for mixed plans. Homogeneous plans retain the concrete vector.
+    bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)
     links = _turn_reference_links(build,bindings)
     empty!(row.readers)
     return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
@@ -235,7 +250,7 @@ function _continue_turn_window!(plan, previous, turn, remaining)
     # one source roster in both the receipt and the artifact.
     _same_turn_layout(_turn_layout((previous,)), _turn_layout((plan,)), turn)
     _carry_turn_buffer!(plan,previous,turn)
-    prior = Dict(b.placement => b.refresh for b in previous.bindings)
+    prior = Dict(b.placement => b.refresh for b in previous.bindings if !(b.cell isa _TurnFrameCell))
     for b in plan.bindings
         _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
     end
@@ -250,11 +265,12 @@ end
 # If a chunk differs, fall back to row comparisons to keep its valid
 # prefix and refuse at the first divergent turn, even on the other beam.
 function _turn_digest(data, n)
-    digest = UInt64(0xcbf29ce484222325)
-    for i in 1:n
-        digest = (digest ⊻ reinterpret(UInt64,data[i])) * UInt64(0x100000001b3)
-    end
-    return digest
+    # A source and its field can both change sign. Mixing whole
+    # Float64 words by xor and odd multiplication lost paired sign
+    # changes. Use the table checksum on the populated bytes and keep
+    # one UInt64 for the existing min/max agreement collective.
+    bytes = reinterpret(UInt8,view(data,1:n))
+    return first(reinterpret(UInt64,sha256(bytes)))
 end
 function _turn_vote(ok, digest, turn)
     vote = UInt64[ok,digest,~digest]

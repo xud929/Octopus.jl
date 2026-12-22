@@ -1,0 +1,120 @@
+diff --git a/src/tasks/BeamObservers.jl b/src/tasks/BeamObservers.jl
+index 71b1e4b9..31fa3294 100644
+--- a/src/tasks/BeamObservers.jl
++++ b/src/tasks/BeamObservers.jl
+@@ -187,15 +187,9 @@ function run_observers!(observers, ctx::TrackingContext, rep)
+-        _run_observer!(item,ctx,rep,should_run(item.schedule,ctx))
+-    end
+-    return nothing
+-end
+-
+-# A line segment has already been selected by the schedule that was
+-# consulted to build and preflight this turn's plan.
+-function _run_observer!(item,ctx,rep,active)
+-    policy = _ACTIVE_RESOLVED_POLICY[]
+-    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+-    _record_execution!(:hook_schedule, backend,
+-        (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
+-         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+-    if active
+-        observe!(item.observer, ctx, rep)
++        active = should_run(item.schedule, ctx)
++        policy = _ACTIVE_RESOLVED_POLICY[]
++        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
++        _record_execution!(:hook_schedule, backend,
++            (kind=:observer, observer=Symbol(nameof(typeof(item.observer))),
++             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
++        if active
++            observe!(item.observer, ctx, rep)
++        end
+@@ -520,15 +514,9 @@ function run_actions!(actions, ctx::TrackingContext, rep)
+-        _run_action!(item,ctx,rep,should_run(item.schedule,ctx))
+-    end
+-    return nothing
+-end
+-
+-# A line segment has already been selected by the schedule that was
+-# consulted to build and preflight this turn's plan.
+-function _run_action!(item,ctx,rep,active)
+-    policy = _ACTIVE_RESOLVED_POLICY[]
+-    backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
+-    _record_execution!(:hook_schedule, backend,
+-        (kind=:action, action=Symbol(nameof(typeof(item.action))),
+-         schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
+-    if active
+-        apply_action!(item.action, ctx, rep)
++        active = should_run(item.schedule, ctx)
++        policy = _ACTIVE_RESOLVED_POLICY[]
++        backend = policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
++        _record_execution!(:hook_schedule, backend,
++            (kind=:action, action=Symbol(nameof(typeof(item.action))),
++             schedule=Symbol(nameof(typeof(item.schedule))), turn=ctx.turn, active=active))
++        if active
++            apply_action!(item.action, ctx, rep)
++        end
+diff --git a/src/tasks/Tasks.jl b/src/tasks/Tasks.jl
+index 758ad337..da90f1bb 100644
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -4476 +4476 @@ function _execute_tracking_segment_turn!(rep, segment::ObserverSegment, policy,
+-    _run_observer!(segment.observer,ctx,rep,true)
++    run_observers!((segment.observer,), ctx, rep)
+@@ -4483 +4483 @@ function _execute_tracking_segment_turn!(rep, segment::ActionSegment, policy, ct
+-    _run_action!(segment.action,ctx,rep,true)
++    run_actions!((segment.action,), ctx, rep)
+diff --git a/src/tasks/strongstrong/interface.jl b/src/tasks/strongstrong/interface.jl
+index 4a06925c..4afe66eb 100644
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -5408,5 +5408 @@ function _execute_strong_strong_segment!(rep, block::StrongStrongBlock, plan_cac
+-    # The CUDA preflight already chose the active hooks. Use exactly
+-    # that plan even when a predicate has side effects. Integer slots
+-    # hold one pointer per block, distinct from the tuple cache keys.
+-    plan = policy isa ResolvedCUDAExecutionPolicy ? plan_cache[block_index] :
+-           _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
++    plan = _strong_strong_block_plan!(rep, block, plan_cache, policy, ctx, block_index)
+@@ -5443,3 +5439 @@ function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, ca
+-        if !isempty(block1.entries)
+-            cache1[j] = _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+-        end
++        isempty(block1.entries) || _strong_strong_block_plan!(rep1, block1, cache1, policy, ctx1, j)
+@@ -5447,3 +5441 @@ function _strong_strong_preflight_turn!(rep1, blocks1, cache1, rep2, blocks2, ca
+-        if !isempty(block2.entries)
+-            cache2[j] = _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+-        end
++        isempty(block2.entries) || _strong_strong_block_plan!(rep2, block2, cache2, policy, ctx2, j)
+diff --git a/src/tasks/turn_placement.jl b/src/tasks/turn_placement.jl
+index a8dbc59f..1d8054f9 100644
+--- a/src/tasks/turn_placement.jl
++++ b/src/tasks/turn_placement.jl
+@@ -39,4 +39 @@ function (f::_TurnPlacement{T})(base, ref) where T
+-    # Literal fields keep the unequal-length tuples unboxed.
+-    all(isfinite,frames[1]) && all(isfinite,frames[2]) &&
+-        all(isfinite,frames[3]) && all(isfinite,frames[4]) ||
+-        throw(ArgumentError("nonfinite placement frame in $T"))
++    all(x -> all(isfinite,x), frames) || throw(ArgumentError("nonfinite placement frame in $T"))
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 9f9558c0..76176e75 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -184 +184 @@ function _finish_turn_plan(build, entries, circumference)
+-    collected = map(build.requests) do req
++    bindings = map(build.requests) do req
+@@ -196,5 +195,0 @@ function _finish_turn_plan(build, entries, circumference)
+-    # A girder and its members can have the same cell type but different
+-    # realisers. A partially inferred element type inlines the cell store
+-    # around a dynamic call, boxing the frame. Dispatch the entire binding
+-    # for mixed plans. Homogeneous plans retain the concrete vector.
+-    bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)
+@@ -268,6 +263,5 @@ function _turn_digest(data, n)
+-    # A source and its field can both change sign. Mixing whole
+-    # Float64 words by xor and odd multiplication lost paired sign
+-    # changes. Use the table checksum on the populated bytes and keep
+-    # one UInt64 for the existing min/max agreement collective.
+-    bytes = reinterpret(UInt8,view(data,1:n))
+-    return first(reinterpret(UInt64,sha256(bytes)))
++    digest = UInt64(0xcbf29ce484222325)
++    for i in 1:n
++        digest = (digest ⊻ reinterpret(UInt64,data[i])) * UInt64(0x100000001b3)
++    end
++    return digest

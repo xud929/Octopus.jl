@@ -441,7 +441,8 @@ end
 # --- coherent turn values on sharded beams ---------------------------------
 let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     policy(k) = mp_policy(threads=1, ranks=nranks, turn_value_buffer=k)
-    line(T, x) = (ThinCrabCavitySpec{1,T}(394e6; strengthX=(1e-4,), phase=(x,)),)
+    # One source supplies the body and its placement on both beams.
+    line(T, x) = (ThinCrabCavitySpec{1,T}(394e6; strengthX=(1e-4,), phase=(x,),x_offset=x*1e-4),)
     make(x, k=0; artifact=nothing) = TrackingTask(line(Float64, x); policy=policy(k), loss_report=false, artifact)
     function window(k, task, beams, first_turn, turns; start_turn=nothing)
         audit = with_execution_audit(() -> execute!(task, beams...; turns, start_turn))
@@ -529,13 +530,15 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
                 length(records) == length(windows) || fail("missing generator continuation at buffer $k")
                 for (entry, (first_turn, turns)) in zip(records, windows)
                     entry.recording && entry.first_turn == first_turn && entry.rows == entry.turns == turns &&
-                        size(entry.values) == size(entry.fields) == (turns, 2) &&
+                        size(entry.values) == (turns,2) && size(entry.fields) == (turns,4) &&
                         Set(s.name for s in entry.sources) == Set(("walk", "ou")) &&
                         all(j -> !allequal(entry.values[:, j]), 1:2) &&
-                        [s.beam for s in entry.placements] == [1, 2] ||
+                        [s.beam for s in entry.placements] == [1,1,2,2] &&
+                        [s.field for s in entry.placements] == repeat(["phase[1]","x_offset"],2) ||
                         fail("wrong shared generator layout at buffer $k")
                     inputs = entry.values[:, 1] + entry.values[:, 2]
-                    all(j -> isequal(entry.fields[:, j], inputs), 1:2) ||
+                    all(j -> isequal(entry.fields[:, j], inputs) &&
+                             isequal(entry.fields[:, j+1],inputs .* 1e-4), (1,3)) ||
                         fail("shared generator register drift at buffer $k")
                 end
                 k == 0 && (saved = records)
@@ -585,7 +588,8 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
                 fail("wrong tracked prefix after generator $fault mismatch")
             if rank == 0
                 entry = only(turn_value_provenance(path))
-                entry.rows == 2 && entry.values[:, end] == entry.fields[:, end] == [0.0, 0.1] &&
+                entry.rows == 2 && entry.values[:, end] == entry.fields[:, end-1] == [0.0, 0.1] &&
+                    entry.fields[:,end] == [0.0,0.1*1e-4] &&
                     only(read(TaskOutput(path), :execution).current_turn) == 1 ||
                     fail("the generator $fault failure reported untracked turns")
             end
@@ -606,6 +610,23 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
                 fail("accepted turn-value $reason mismatch")
             trial.next_turn[] == 0 && isequal(coordinate_arrays(beam), before) ||
                 fail("turn-value $reason mismatch moved a shard")
+            checks += 1
+        end
+        # One rank overflows the frame at compile or at the first
+        # realised turn. The second line must also stop the first one.
+        for pair in (false,true), nominal in (false,true)
+            a,b = ntuple(_ -> _mpi_check_build_beam(policy(7),Float32),2)
+            initial = map(x -> map(copy,coordinate_arrays(x)), (a,b))
+            big = rank == nranks-1 ? 1e100 : 0.
+            x = TurnValue([nominal ? 0. : big];name="shift",nominal=nominal ? big : 0.)
+            g = (DriftSpec{Float32}(L=.1,x_offset=x),)
+            trial = pair ? StrongStrongTask((DriftSpec{Float32}(L=.1),),g;policy=policy(7),loss_report=false) :
+                           TrackingTask(g;policy=policy(7),loss_report=false)
+            direction = nominal ? "rank refused line compilation" : token
+            refusal_direction(() -> execute!(trial,(pair ? (a,b) : (a,))...),direction) ||
+                fail("accepted a mismatched placement on pair=$pair, nominal=$nominal")
+            trial.next_turn[] == 0 && all(isequal(coordinate_arrays(x),y) for (x,y) in zip((a,b),initial)) ||
+                fail("a placement refusal changed a shard")
             checks += 1
         end
         # A collective refusal leaves existing ownership and free sources intact.

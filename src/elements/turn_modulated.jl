@@ -18,8 +18,10 @@ Put a TurnValue in a spec field instead of constructing this wrapper.
 Every Adapt adaptor sees just the realized element, including when the
 wrapper is inside a frame or composite line.
 
-The cell is inside any misalignment and design roll. Only the current
-element goes to the device.
+A changing placement has a cell outside the alignment and design roll.
+A changing body retains its own cell inside the frames. The device sees
+only the current maps. A mutable strong beam retains its own identity
+inside a moving frame.
 """
 struct TurnModulated{E,D} <: AbstractTrackOp
     base::E
@@ -72,9 +74,9 @@ _update(elem, ctx::TrackingContext) = elem
 # carrying their own frame data unchanged; the kept-whole sub-line rebuilds its
 # op tuple through `_update_line`, so nesting depth does not matter.
 _update(elem::MisalignedElement, ctx::TrackingContext) =
-    MisalignedElement(_update(elem.inner, ctx), elem.qin, elem.oin, elem.qout, elem.oout)
+    _with_alignment_inner(elem, _update(elem.inner, ctx))
 _update(elem::RefTilted, ctx::TrackingContext) =
-    RefTilted(_update(elem.inner, ctx), elem.c, elem.s)
+    _with_roll_inner(elem, _update(elem.inner, ctx))
 _update(elem::CompositeLine, ctx::TrackingContext) =
     CompositeLine(_update_line(elem.ops, ctx))
 
@@ -149,7 +151,7 @@ Base.@nospecializeinfer _foreach_unrolled(f, @nospecialize(entries::_LongHostTup
 # The compile walk verifies task ownership through every frame.
 _each_modulated(f, elem) = nothing
 _each_modulated(f, elems::Tuple) = _foreach_unrolled(e -> _each_modulated(f, e), elems)
-_each_modulated(f, w::TurnModulated) = (f(w); nothing)
+_each_modulated(f, w::TurnModulated) = (f(w); _each_modulated(f,w.inner))
 _each_modulated(f, elem::Union{MisalignedElement,RefTilted}) = _each_modulated(f, elem.inner)
 _each_modulated(f, elem::CompositeLine) = _each_modulated(f, elem.ops)
 # Direct callers of the former public hooks get the replacement by name.

@@ -9,9 +9,9 @@ end
 _host_batchable(slot::_HostTurnSlot) = _host_batchable(slot.element)
 # The slot holds just the bare runtime value inline. Reassigning a
 # non-isbits wrapper here would box the whole object once per turn.
-@inline _bare_turn(w::TurnModulated) = w.inner
-@inline _bare_turn(w::RefTilted) = RefTilted(_bare_turn(w.inner),w.c,w.s)
-@inline _bare_turn(w::MisalignedElement) = MisalignedElement(_bare_turn(w.inner),w.qin,w.oin,w.qout,w.oout)
+@inline _bare_turn(w::TurnModulated) = _bare_turn(w.inner)
+@inline _bare_turn(w::RefTilted) = _with_roll_inner(w, _bare_turn(w.inner))
+@inline _bare_turn(w::MisalignedElement) = _with_alignment_inner(w, _bare_turn(w.inner))
 @inline _bare_turn(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_bare_turn,w.ops))
 @inline _bare_turn(x) = x
 @inline function _refresh_host_slot!(slot::_HostTurnSlot,context)
@@ -78,9 +78,9 @@ struct _DeviceSegments{S,P,B}
     context::Base.RefValue{TrackingContext}
 end
 @inline _device_entry(w::TurnModulated) = _device_entry(w.inner)
-@inline _device_entry(w::RefTilted) = RefTilted(_device_entry(w.inner),w.c,w.s)
+@inline _device_entry(w::RefTilted) = _with_roll_inner(w, _device_entry(w.inner))
 @inline _device_entry(w::MisalignedElement) =
-    MisalignedElement(_device_entry(w.inner),w.qin,w.oin,w.qout,w.oout)
+    _with_alignment_inner(w, _device_entry(w.inner))
 @inline _device_entry(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_device_entry,w.ops))
 @inline _device_entry(x) = CUDA.cudaconvert(x)
 

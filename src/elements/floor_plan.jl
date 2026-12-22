@@ -67,7 +67,7 @@ rather than per kind:
 - and every step is then rolled by the element's `ref_tilt` (`_floor_roll`),
   the design roll `_ref_tilt_wrap` conjugates the tracking map with.
 """
-function _floor_step(entry)
+function _floor_step(entry, roll=_floor_param(entry,:ref_tilt))
     spec = entry isa LineEntry ? getfield(entry, :spec) : entry
     L = _placement_length(entry)
     if spec isa ElementSpec{:patch}
@@ -78,9 +78,9 @@ function _floor_step(entry)
         ay = _floor_param(entry, :angle_y)
         as = _floor_param(entry, :angle_s)
         R = _fp_transpose(_patch_rotation(Float64, ax, ay, as, _patch_madx(entry)))
-        return _floor_roll(entry, (dx, dy, dz), R)
+        return _floor_roll(roll, (dx, dy, dz), R)
     end
-    return _floor_arc_step(entry, Float64(L))
+    return _floor_arc_step(entry, Float64(L), roll)
 end
 
 # The design roll of one element's step. `ref_tilt` conjugates the local
@@ -93,8 +93,7 @@ end
 # deflection and surveyed in the horizontal plane, 0.2995 m apart after a 3 m
 # drift, and a misaligned girder holding it tracked 1.0e-4 away from the one
 # holding the equivalent `angle_x=-0.1`).
-function _floor_roll(entry, d, R)
-    t = _floor_param(entry, :ref_tilt)
+function _floor_roll(t::Float64, d, R)
     iszero(t) && return d, R
     rt = _fp_rz(t)
     return _fp_apply(rt, d), _fp_mul(rt, _fp_mul(R, _fp_transpose(rt)))
@@ -105,7 +104,7 @@ end
 # step the curved-girder reference point needs when the girder's centre
 # (arc length L/2 of the assembly) falls inside a member. Patches never
 # take the partial form: they are zero-length, so no interior point exists.
-function _floor_arc_step(entry, ell::Float64)
+function _floor_arc_step(entry, ell::Float64, roll=_floor_param(entry,:ref_tilt))
     h = _floor_param(entry, :h)
     if !iszero(h) && !iszero(ell)
         # The arc's origin through the same cancellation-free helpers
@@ -115,7 +114,7 @@ function _floor_arc_step(entry, ell::Float64)
         # 1.0 at h ell = 1e-10, 8e-4 at 1e-7, 8e-8 at 1e-5, while the absolute
         # error stayed below 4e-15 m (2026-10-18 audit, F-134).
         d0 = (-_curv_vers(h, ell), 0.0, _curv_sin(h, ell))
-        return _floor_roll(entry, d0, _fp_ry(-h * ell))
+        return _floor_roll(roll, d0, _fp_ry(-h * ell))
     end
     return (0.0, 0.0, ell), _FP_IDENTITY
 end
@@ -204,13 +203,15 @@ end
 # Kept-whole sub-lines are descended (their bends turn the frame), in-line
 # hooks are dropped. Explicit flattening rather than a recursive closure so
 # nothing mutable is captured (the `Core.Box` class).
-function _girder_flat_entries!(out, entries, Q=_FP_IDENTITY)
+function _girder_roll(Q, e)
+    psi = _floor_param(e, :ref_tilt)
+    return iszero(psi) ? Q : _fp_mul(Q, _fp_rz(psi))
+end
+function _girder_flat_entries!(out, entries, Q=_FP_IDENTITY, roll=_girder_roll)
     for e in entries
         spec = e isa LineEntry ? getfield(e, :spec) : e
         if spec isa ElementSpec{:line}
-            psi = _floor_param(e, :ref_tilt)
-            Qs = iszero(psi) ? Q : _fp_mul(Q, _fp_rz(psi))
-            _girder_flat_entries!(out, line_entries(spec), Qs)
+            _girder_flat_entries!(out, line_entries(spec), roll(Q,e), roll)
         elseif spec isa AbstractElementSpec
             push!(out, (e, Q))
         end
@@ -242,12 +243,17 @@ design length or curvature is refused by the `Float64` conversion here, as it
 is in `survey` itself -- the floor plan is not a differentiable quantity.
 """
 function _girder_design_frames(line::ElementSpec{:line}, starget::Float64)
+    return _compose_girder(_girder_flat_entries!(Any[],line_entries(line)),starget)
+end
+_girder_axes(Q) = Q
+function _compose_girder(steps, starget)
     V = (0.0, 0.0, 0.0)
     W = _FP_IDENTITY
     Vref, Wref = V, W
     captured = starget <= 0.0
     s = 0.0
-    for (e, Q) in _girder_flat_entries!(Any[], line_entries(line))
+    for (e, axes) in steps
+        Q = _girder_axes(axes)
         Lp = Float64(_placement_length(e))
         if !captured && starget < s + Lp
             d, R = _floor_arc_step(e, starget - s)

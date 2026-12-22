@@ -1,0 +1,9 @@
+typeof(mask) = Octopus.LiveMask{false}
+CUDA.maxthreads(kernel) = 256
+length(Octopus._CUDA_PREFLIGHT_CHECKED) - before = 1
+typeof(mask) = Octopus.LiveMask{true}
+CUDA.maxthreads(kernel) = 256
+length(Octopus._CUDA_PREFLIGHT_CHECKED) - before = 2
+Test Summary:  | Pass  Total     Time
+Frame controls |    8      8  1m41.6s
+exit 0

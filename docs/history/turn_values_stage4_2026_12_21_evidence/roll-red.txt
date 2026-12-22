@@ -1,0 +1,39 @@
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3536686, pidfile: /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/dev/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  14161.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 16 seconds. 156 already precompiled.
+ERROR: LoadError: Some tests did not pass: 2 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/roll.jl:13
+Design roll on a typed assembly: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/roll.jl:7
+  Expression: a.inner.inner.oout === b.oout
+   Evaluated: (-0.001f0, -5.351037f-12, -2.0956358f-11) === (-0.001f0, 7.495907f-21, 2.935635f-20)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:7
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:14
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:14 [inlined]
+Design roll on a typed assembly: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/roll.jl:11
+  Expression: (Octopus._update(op, TrackingContext())).inner.inner.oout === b.oout
+   Evaluated: (-0.001f0, -5.351037f-12, -2.0956358f-11) === (-0.001f0, 7.495907f-21, 2.935635f-20)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:11
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [3] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:14
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv4/roll.jl:14 [inlined]
+Test Summary:                   | Pass  Fail  Total  Time
+Design roll on a typed assembly |    2     2      4  1.3s
+RNG of the outermost testset: Random.Xoshiro(0x653cd36b57499ec7, 0x8d751fc6bd9a3364, 0x6b29735d1133db33, 0x88ee307c81d2d06c, 0xe3eec6f872df33e6)

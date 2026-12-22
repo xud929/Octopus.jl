@@ -1,0 +1,19 @@
+typeof(b) = Octopus._TurnBinding{Octopus._TurnPlacement{Float64, @NamedTuple{x_offset::Octopus._TurnSlot{Float64}, y_offset::Int64, z_offset::Int64, x_pitch::Int64, y_pitch::Int64, tilt::Octopus._TurnSlot{Float64}, ref_tilt::Octopus._TurnSlot{Float64}}, Nothing}, RefTilted{MisalignedElement{Nothing, Float64, Bool}, Float64, Bool}, Octopus._TurnFrameCell{RefTilted{MisalignedElement{Nothing, Float64, Bool}, Float64, Bool}}}
+#= /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/profile.jl:15 =# @allocated(step()) = 1248
+368 bytes type=Octopus._TurnBinding{Octopus._TurnPlacement{Float64, @NamedTuple{x_offset::Octopus._TurnSlot{Float64}, y_offset::Int64, z_offset::Int64, x_pitch::Int64, y_pitch::Int64, tilt::Octopus._TurnSlot{Float64}, ref_tilt::Octopus._TurnSlot{Float64}}, Nothing}, RefTilted{MisalignedElement{Nothing, Float64, Bool}, Float64, Bool}, Octopus._TurnFrameCell{RefTilted{MisalignedElement{Nothing, Float64, Bool}, Float64, Bool}}}:
+80 bytes type=NTuple{9, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+32 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+80 bytes type=NTuple{9, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+32 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+120 bytes type=Tuple{Tuple{Float64, Float64, Float64}, NTuple{9, Float64}, Tuple{Float64, Float64, Float64}}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+32 bytes type=Profile.Allocs.CorruptType: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+24 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+72 bytes type=NTuple{9, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+24 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+96 bytes type=Tuple{NTuple{9, Float64}, Tuple{Float64, Float64, Float64}}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+32 bytes type=Profile.Allocs.CorruptType: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+72 bytes type=NTuple{9, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+24 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+24 bytes type=Tuple{Tuple{Float64, Float64, Float64}}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+32 bytes type=Profile.Allocs.CorruptType: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201
+24 bytes type=Tuple{Float64, Float64, Float64}: _TurnPlacement@turn_placement.jl#39,_refresh_binding!@turn_plan.jl#201

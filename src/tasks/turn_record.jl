@@ -46,7 +46,12 @@ _turn_header(layout) = layout.header
 # declaration, or provides the species for an accelerating exit.
 _turn_reference_operand(x) = x
 _turn_reference_operand(x::_TurnSlot) = (:slot, x.index)
+# At a zero nominal displacement the faces alone cannot identify the
+# convention, fixed geometry or precision used on a later turn. Key the
+# immutable recipe, substituting slot numbers for changing registers.
+_line_key(x::_TurnSlot) = _turn_reference_operand(x)
 function _turn_binding_reference_key(b)
+    b.refresh isa _TurnPlacement && return _line_key(b.refresh)
     b.refresh isa Union{_TurnThinRF,_TurnPTCCavity} || return nothing
     d = b.refresh.reference
     physical = d.e0 === nothing && d.gamma0 === nothing

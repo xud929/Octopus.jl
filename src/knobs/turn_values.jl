@@ -47,6 +47,15 @@ zero. A vector gives one output and a matrix gives one output per column.
 Tables are copied into Float64 with the original element type retained.
 Tracking refuses a window that would run past the end of a table.
 
+Offsets, pitches, body roll (`tilt`) and design roll (`ref_tilt`) may
+vary on individual placements or an entire physical `BeamLine`. Supply
+the placement on the enclosing Gaussian, outside its stored kernel.
+A marker retains its identity under body alignment errors. A reset or
+a map with persistent particle tunes requires a fixed default frame.
+Lengths, curvature, bend angle, spatial patch inputs and the alignment
+convention stay fixed. A task refreshes both faces before tracking,
+including any enclosing girder whose design follows a member's roll.
+
 A named function must be pure. It receives the absolute turn and returns a
 real number or a fixed-length tuple of numbers. Supply its value for
 contextless use as `nominal`, matching the result shape. Compilation never

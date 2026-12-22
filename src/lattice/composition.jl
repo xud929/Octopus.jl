@@ -45,7 +45,7 @@ function _description_boundaries(line::ElementSpec{:line})
     _line_has_own_state(line) && return nothing
     out = Tuple{LineEntry,String,Any}[]
     _description_boundaries!(out, line, Tuple{String,Int}[])
-    isempty(out) && return nothing
+    # A flat root also dissolves. Its later alignment needs a new task.
     pushfirst!(out, (LineEntry(line, [(line_name(line), 1)]), line_name(line), line_entries(line)))
     return out
 end

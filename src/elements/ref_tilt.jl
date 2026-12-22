@@ -51,11 +51,19 @@ inner element is, and it leaves `z` and `pz` untouched: a roll about `s` maps
 the `s = 0` plane to itself, so unlike a misalignment there is no drift onto a
 displaced face and no path-length term.
 """
-struct RefTilted{E,T<:Number} <: AbstractTrackOp
+struct RefTilted{E,T<:Number,A} <: AbstractTrackOp
     inner::E
     c::T
     s::T
+    # A static wrap always acts. A moving placement can pass through
+    # zero without changing the type of a prepared host or device line.
+    active::A
 end
+RefTilted(inner, c, s) = RefTilted(inner, c, s, nothing)
+RefTilted{E,T}(inner, c, s) where {E,T<:Number} =
+    RefTilted{E,T,Nothing}(inner, c, s, nothing)
+@inline _with_roll_inner(e::RefTilted, inner) =
+    RefTilted(inner, e.c, e.s, e.active)
 
 # a design roll encloses a curved body when its element does (`_holds_bend`, misalignment.jl)
 _holds_bend(op::RefTilted) = _holds_bend(op.inner)
@@ -98,6 +106,7 @@ general frame change needs is dead work. Four lines remain.
 
 @inline function track_particle(method::AbstractTrackingMethod, elem::RefTilted,
                                 x, px, y, py, z, pz)
+    elem.active === false && return track_particle(method, elem.inner, x, px, y, py, z, pz)
     c, s = elem.c, elem.s
     x, px, y, py = _s_rotate(c, s, x, px, y, py)
     x, px, y, py, z, pz = track_particle(method, elem.inner, x, px, y, py, z, pz)
@@ -112,6 +121,7 @@ end
 # audit — same reason as MisalignedElement).
 @inline function (elem::RefTilted)(ctx::TrackingContext, particle_id,
                                    x, px, y, py, z, pz)
+    elem.active === false && return elem.inner(ctx, particle_id, x, px, y, py, z, pz)
     c, s = elem.c, elem.s
     x, px, y, py = _s_rotate(c, s, x, px, y, py)
     x, px, y, py, z, pz = elem.inner(ctx, particle_id, x, px, y, py, z, pz)
@@ -122,6 +132,7 @@ end
 # The luminosity-carrying twin, same shape as the misalignment wrapper's.
 @inline function track_luminous(elem::RefTilted, mask, ctx::TrackingContext,
                                 particle_id, x, px, y, py, z, pz)
+    elem.active === false && return track_luminous(elem.inner, mask, ctx, particle_id, x, px, y, py, z, pz)
     c, s = elem.c, elem.s
     x, px, y, py = _s_rotate(c, s, x, px, y, py)
     inner, lums = track_luminous(elem.inner, mask, ctx, particle_id, x, px, y, py, z, pz)

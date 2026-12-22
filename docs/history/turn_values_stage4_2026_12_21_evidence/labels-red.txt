@@ -1,0 +1,9 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/labels.jl:6
+p.program = nothing
+[b.label for b = p.bindings] = ["thin_rf_cavity  (reference_program)", "thin_rf_cavity #1 (x_offset)"]
+Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/labels.jl:6
+  Expression: !(any((b->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/labels.jl:6 =#
+                occursin("reference_program", b.label)
+            end), p.bindings))

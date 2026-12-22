@@ -538,9 +538,15 @@ the affected maps. Generator state and delayed outputs belong to the
 task and commit with its turn cursor. A static recompile reuses prepared
 source outputs and reevaluates the expressions against the new settings. A bare
 compile keeps the nominal settings. A Gaussian updates its live fields
-and restores them at window exit. The other maps use typed cells inside
-the placement transforms. A moving aperture keeps its placement id and
-loss-record storage. On a single accelerating pass, downstream cavities
+and restores them at window exit. A body's changing fields use a cell
+inside the placement transforms. A moving placement adds a cell outside
+both transforms. Its current entry and exit faces surround the same
+bound body. A disabled face does no arithmetic. Fixed and moving frames
+use the same alignment matrix, displacement and design roll formulas.
+A member's changing design roll also updates enclosing girder geometry.
+The arc lengths, harmonic RF binds and stamped observation positions
+stay fixed. A moving aperture keeps its placement id and loss-record
+storage. On a single accelerating pass, downstream cavities
 read the realised local energy in line order. The final reference survives
 cleanup until both the receipt and the beam have used it.
 

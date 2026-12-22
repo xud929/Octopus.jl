@@ -1,0 +1,13 @@
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 9f9558c0..777245cb 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -184 +184 @@ function _finish_turn_plan(build, entries, circumference)
+-    collected = map(build.requests) do req
++    bindings = map(build.requests) do req
+@@ -196,5 +195,0 @@ function _finish_turn_plan(build, entries, circumference)
+-    # A girder and its members can have the same cell type but different
+-    # realisers. A partially inferred element type inlines the cell store
+-    # around a dynamic call, boxing the frame. Dispatch the entire binding
+-    # for mixed plans. Homogeneous plans retain the concrete vector.
+-    bindings = isconcretetype(eltype(collected)) ? collected : convert(Vector{_TurnBinding},collected)

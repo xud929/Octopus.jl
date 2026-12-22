@@ -3306,7 +3306,7 @@ end
         for (key,param) in pairs(meta.parameters)
             declared = param.type
             if declared === Bool || (declared isa Type && declared <: Integer) ||
-               key in O._PLACEMENT_PARAM_KEYS || key in (:L,:harmon,:tracking_method)
+               key in (:L,:harmon,:tracking_method,:misalign_convention)
                 @test !O._turn_field_allowed(sample,key)
             end
         end
@@ -3461,6 +3461,63 @@ function _tv_replay!(seen,T,x,make,aliases=())
     end
 end
 
+# Compare the live entry with the numeric constructor, dropping storage
+# and disabled faces only. Include every member of both composed frames.
+function _tv_map(x)
+    O = Octopus
+    x isa TurnModulated && return _tv_map(x.inner)
+    x isa O.CompositeLine && return map(_tv_map,x.ops)
+    if x isa O.MisalignedElement
+        body = _tv_map(x.inner)
+        return x.active === false ? body : (body,x.qin,x.oin,x.qout,x.oout)
+    elseif x isa O.RefTilted
+        body = _tv_map(x.inner)
+        return x.active === false ? body : (body,x.c,x.s)
+    end
+    return _tv_physics(O._turn_numeric(x))
+end
+
+function _tv_frame_cases!(seen,T)
+    O = Octopus
+    drive = TurnValue([0.,0.0002,-0.0001]; nominal=3e-5, name="motion")
+    for S in registered_element_specs()
+        k = kind(S)
+        prototype = example_spec(S)
+        keys = filter(key -> parameter_schema(S)[key].type === Real,O._PLACEMENT_PARAM_KEYS)
+        permitted = !O._requires_tracking_task(prototype) && element_meta(S).stored_kernel_of === nothing
+        @test all(key -> O._turn_field_allowed(prototype,key) == permitted,keys)
+        permitted || continue
+        function build(q)
+            spec = O._cross_backend_in_precision(deepcopy(prototype),T)
+            for (i,key) in pairs(keys)
+                set_param!(spec,key,i*q)
+            end
+            return spec
+        end
+        @testset let frame_kind=k, precision=T
+            op,plan = _tv_bound(build(drive),T)
+            @test op isa TurnModulated
+            @test isequal(_tv_map(op),_tv_map(first(_tv_bound(build(3e-5),T))))
+            @test only(plan.row.sources) === drive.source
+            @test Set(c.field for c in plan.columns) == Set(string.(keys))
+            O._turn_window!(plan,0,3)
+            try
+                for n in 0:2
+                    O._refresh_plan!(plan,nothing,n)
+                    got = O._update(op,TrackingContext(turn=n))
+                    want,_ = _tv_bound(build(turn_value(drive,n)),T)
+                    @test isequal(_tv_map(got),_tv_map(want))
+                    @test typeof(got) === typeof(op)
+                end
+            finally
+                O._restore_plan!(plan)
+            end
+            @test isequal(_tv_map(O._update(op,TrackingContext())),_tv_map(op))
+            union!(seen,((k,key) for key in keys))
+        end
+    end
+end
+
 @testset "Turn realisers reproduce every registered physical field after task binding" begin
     O = Octopus
     expected = Set{Tuple{Symbol,Symbol}}()
@@ -3473,7 +3530,7 @@ end
         for (n,s,_) in get(O._FOLDED_NAMED_STRENGTHS,kind(spec),())
             push!(expected,(kind(spec),n),(kind(spec),s))
         end
-        if any(t -> first(t) === kind(spec),expected)
+        if any(t -> first(t) === kind(spec) && !(last(t) in O._PLACEMENT_PARAM_KEYS),expected)
             @test !isempty(methods(O._turn_realiser,Tuple{Any,T,Any,Any,Any}))
         end
     end
@@ -3485,6 +3542,7 @@ end
             reference=ReferenceParticle(:proton;E0=2.5e9),npart=1e10,rng_id=61023))
         replay(make,aliases=()) = _tv_replay!(seen,T,x,make,aliases)
         _tv_more_cases(replay,T)
+        _tv_frame_cases!(seen,T)
         Base.ScopedValues.with(O._STRONG_BEAM_FACTORS=>factors) do
             for ctor in (ThinRFCavitySpec{T},RFCavitySpec{T},CrabCavitySpec{T})
                 kicks(q) = ctor === CrabCavitySpec{T} ? (;strengthX=q,strengthY=-q) : (;strength=q)
@@ -3533,7 +3591,7 @@ end
         for T in (Float32,Float64), record_rows in (true,false)
             art = record_rows ? RunArtifact(;storage=:memory) : nothing
             limit = TurnValue([0.003,0.001];nominal=0.004,name="gap")
-            a = ApertureSpec{T}(;x_limit=limit, name="jaw",ref_tilt=0.01)
+            a = ApertureSpec{T}(;x_limit=limit, name="jaw",ref_tilt=0.01, x_offset=limit*0.01)
             line = (ApertureSpec{T}(;x_limit=1.), BeamLine("C",a;x_offset=1e-6))
             task = TrackingTask(line;policy,artifact=art,loss_report=false)
             data = (T[1e-4,2e-3],ntuple(i -> zeros(T,2),5)...)
@@ -3587,7 +3645,11 @@ end
     for key in (:dx,:dy,:dz,:angle_x,:angle_y,:angle_s)
         @test_throws "patch.$key" compile_runtime(PatchSpec(; key=>v))
     end
-    for key in (:nst,:integrator_order,:fringe,:curved_order,:x_offset,:tilt,:ref_tilt)
+    for key in O._TURN_FRAME_KEYS
+        @test_throws string(key) compile_runtime(PhaseSpaceResetSpec(;key=>v))
+    end
+    @test_throws "misalign_convention" compile_runtime(DriftSpec(;L=1.,misalign_convention=v))
+    for key in (:nst,:integrator_order,:fringe,:curved_order)
         @test_throws "$key" compile_runtime(QuadrupoleSpec(; L=0.2,k1=0.1,key=>v))
     end
     @test !O._turn_field_allowed(BeamLine("R",DriftSpec(L=1.)),:entries)
@@ -3778,6 +3840,20 @@ end
     @test !isequal(key(n(1)),key(2*n(1)))
     @test !isequal(key(TurnValue([1.];name="table")),key(TurnValue([2.];name="table")))
 
+    # The nominal frames are identical, yet a later pitch can act at
+    # the centre or at the entrance. Refresh never changes the key.
+    function framekey(mode)
+        x = TurnValue([.0001];name="position")
+        line = (SBendSpec(;L=.4,angle=.01,x_pitch=x,misalign_convention=mode),)
+        t = TrackingTask(line)
+        O._runtime_entries(t)
+        before = O._cuda_split_line_key(t)
+        O._refresh_plan!(O._turn_plan(t),nothing,0)
+        @test isequal(before,O._cuda_split_line_key(t))
+        return before
+    end
+    @test !isequal(framekey(:madx),framekey(:bmad))
+
     # A declared reference is checked at binding. This must not move the
     # measured mixed line off its own point. A physical voltage, however,
     # can produce different kicks at the same nominal strength and gamma.
@@ -3874,8 +3950,9 @@ function _tv_run_buffer(T, device, strong, k, recording)
     # A delayed use before the first immediate one, sharing across
     # placements and both beams. The lag exceeds the shorter window.
     c(x) = ThinCrabCavitySpec{1,T}(394e6;strengthX=(1e-4,),phase=(x,))
-    left = (c(delay(v[2],5)),c(v[1]+a+b))
-    right = (c(v[2]),c(delay(a,2)+b))
+    moving(x) = ThinCrabCavitySpec{1,T}(394e6;strengthX=(1e-4,),phase=(x,),x_offset=x)
+    left = (c(delay(v[2],5)),moving(v[1]+a+b))
+    right = (c(v[2]),moving(delay(a,2)+b))
     art = recording === nothing ? nothing :
           RunArtifact(;storage=:memory,capacity=3,record_turn_values=recording,append=true)
     task = strong ? StrongStrongTask(left,right;policy,artifact=art,loss_report=false) :
@@ -3904,7 +3981,7 @@ function _tv_run_buffer(T, device, strong, k, recording)
     records = turn_value_provenance(art)
     @test length(records) == 2
     @test all(w -> w.recording === recording && w.state === nothing,records)
-    @test all(w -> length(w.sources) == 5 && length(w.placements) == 4,records)
+    @test all(w -> length(w.sources) == 5 && length(w.placements) == 6,records)
     if !recording
         @test all(w -> w.rows == 0 && w.values === w.fields === nothing,records)
         return coords,nothing
@@ -3912,7 +3989,7 @@ function _tv_run_buffer(T, device, strong, k, recording)
     @test getproperty.(records,:rows) == [3,9]
     values = reduce(vcat,getproperty.(records,:values))
     fields = reduce(vcat,getproperty.(records,:fields))
-    @test size(values) == (12,7) && size(fields) == (12,4)
+    @test size(values) == (12,7) && size(fields) == (12,6)
     # Independent recurrence and nominal prehistory. Physical columns
     # retain line order even when both plans point to the first register.
     walk, ou = 0.003, 0.0
@@ -3923,7 +4000,7 @@ function _tv_run_buffer(T, device, strong, k, recording)
         push!(walks,walk)
         want = (n < 5 ? 0.03 : -0.002*(n-4), (0.001*(n+1)+walk)+ou,
                 -0.002*(n+1), (n < 2 ? 0.0 : walks[n-1])+ou)
-        @test Tuple(fields[n+1,:]) === want
+        @test Tuple(fields[n+1,:]) === (want[1],want[2],want[2],want[3],want[4],want[4])
         @test Tuple(values[n+1,:]) === (n < 5 ? 0.04 : 0.001*(n-4), want[1],
             0.001*(n+1), want[3], walk, ou, n < 2 ? 0.0 : walks[n-1])
     end
@@ -3932,6 +4009,15 @@ end
 
 @testset "Turn buffers preserve every row across windows, tasks and precisions" begin
     O = Octopus
+    # The MPI generator mismatch changes the sign of a phase and its
+    # placement together. Test the row and fill checksums even at one rank.
+    for n in (1,7)
+        left = repeat([.2,1e-4,2e-5],1,n)
+        right = copy(left)
+        right[[1,3],end] .*= -1
+        @test O._turn_digest(left,length(left)) != O._turn_digest(right,length(right))
+        @test O._turn_digest(left,length(left)-3) == O._turn_digest(right,length(right)-3)
+    end
     @test O._buffer_width(:auto,typemax(Int),3*8) == div(64*1024^2,24)
     @test O._buffer_width(:auto,17,64*1024^2+1) == 1
     @test O._buffer_width(:auto,0,8) == O._buffer_width(:auto,17,0) == 0
@@ -4136,7 +4222,7 @@ end
     O = Octopus
     calls = Int[]
     pair = _tv_sequence(calls)
-    kick(x) = CorrectorSpec{Float64}(hkick=x)
+    kick(x) = CorrectorSpec{Float64}(hkick=x,tilt=x,ref_tilt=.5*x)
     bp = BPMObserver("mid")
     schedule = ScheduledObserver(bp,AtTurns([1,3,7,10]))
     policy = CPUThreadsExecutionPolicy(turn_value_buffer=7,threads=1)
@@ -4168,4 +4254,328 @@ end
     attempts = map(task -> Threads.@spawn(attempt(task)),tasks)
     @test sort(collect(fetch.(attempts))) == [:advanced,:refused]
     @test sum(task.next_turn[] for task in tasks) == 1
+end
+
+# A child roll changes the parent's two faces. Its stored precision
+# depends on whether a typed constructor or a later write supplied it.
+@testset "Live design rolls reach the girder in their construction precision" begin
+    O = Octopus
+    for route in (:typed,:assigned,:setter,:flexible,:override,:assembly)
+        function build(t)
+            b = SBendSpec{Float32}(L=1.,angle=.5)
+            if route === :typed
+                b = SBendSpec{Float32}(L=1.,angle=.5,ref_tilt=t)
+            elseif route === :assigned
+                b.ref_tilt = t
+            elseif route === :setter
+                set_param!(b,:ref_tilt,t)
+            elseif route === :flexible
+                b = ElementSpec{:sbend}(merge(params(b),Dict(:ref_tilt=>t)))
+            end
+            item = route === :assembly ? BeamLine("C",b;numeric_type=Float32,ref_tilt=t) : b
+            line = BeamLine("G",item;x_offset=.001,misalign_convention=:madx)
+            route === :override && (line[1].ref_tilt=t)
+            return line
+        end
+        v = TurnValue([0.,pi/2,-.1];nominal=pi/2,name="roll")
+        live = build(v)
+        tables = Dict{String,Any}()
+        snapshot = machine_toml(Machine(Lattice(live;eltype=Float32)),tables)
+        restored = parse_machine(snapshot;tables)[:G].line
+        for assembly in (live,restored)
+            op,plan = _tv_bound(assembly,Float32)
+            @test _tv_map(op) == _tv_map(compile_runtime(build(pi/2)))
+            @test only(plan.columns).field == "ref_tilt"
+            O._turn_window!(plan,0,3)
+            for n in 0:2
+                O._refresh_plan!(plan,nothing,n)
+                current = O._update(op,TrackingContext(turn=n))
+                @test isequal(_tv_map(current),_tv_map(compile_runtime(build(turn_value(v,n)))))
+            end
+            O._restore_plan!(plan)
+        end
+    end
+    l = BeamLine("R",DriftSpec(L=1.))
+    l[1].x_pitch = 1e-4*TURN
+    @test turn_value(O._cross_backend_in_precision(l,BigFloat)[1].x_pitch,2) == 2e-4
+end
+
+@testset "Moving frames and shared placement overrides retain their recorded paths" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        v = TurnValue([0.,.012,-.021];name="pose")
+        lens = QuadrupoleSpec{T}(;name="Q",L=.3,k1=.1+v,x_offset=v,tilt=v)
+        cell = BeamLine("A",lens,lens;y_pitch=v*.01)
+        original = Lattice(BeamLine("R",cell,cell);eltype=T)
+        derived = with_overrides(original,"R/A[2]/Q[2]" => (x_offset=-v,tilt=0.))
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        task = TrackingTask(derived;artifact=art,loss_report=false)
+        r = _tv_coordinates(T,false)
+        execute!(task,r;turns=3)
+        saved = only(turn_value_provenance(art))
+        @test only(saved.sources).name == "pose"
+        @test allunique(saved.field_labels)
+        @test saved.values[:,1] == [0.,.012,-.021]
+        paths = getproperty.(placement_table(derived),:path)
+        for (index,path) in enumerate(paths)
+            columns = findall(c -> c.name == path && c.index == index,saved.placements)
+            inputs = Dict(saved.placements[j].field=>saved.fields[:,j] for j in columns)
+            @test inputs["x_offset"] == (index == 4 ? -1 : 1) .* saved.values[:,1]
+            @test haskey(inputs,"tilt") == (index != 4)
+            @test inputs["kn[2]"] == .1 .+ saved.values[:,1]
+        end
+        @test [(p.name,p.index) for p in saved.placements if p.kind === :line] == [("R/A",1),("R/A[2]",3)]
+        close(art.image)
+    end
+    a = BeamLine("G";x_offset=1e-4*TURN)
+    b = BeamLine("G",QuadrupoleSpec(L=.4,k1=1.);x_offset=2e-4*TURN)
+    t = TrackingTask((a,a,b))
+    O._runtime_entries(t)
+    @test allunique(O._turn_layout((O._turn_plan(t),)).header.field_labels)
+    cavity = ThinRFCavitySpec(1e6;strength=1e-4,gamma0=5.,x_offset=1e-4*TURN)
+    _,p = _tv_bound(cavity,Float64)
+    @test p.program === nothing && !any(b -> occursin("reference_program",b.label),p.bindings)
+end
+
+function _tv_nested_motion(T,q,mode)
+    bend = SBendSpec{T}(;L=1.,h=.05,b0=.05,x_pitch=q*1e-3,y_offset=1e-4,
+                       ref_tilt=q,misalign_convention=mode)
+    group = BeamLine("B",bend,QuadrupoleSpec{T}(L=.1,k1=.2+q,tilt=q);
+                     x_offset=q*1e-3,ref_tilt=-q)
+    outer = BeamLine("C",group,DriftSpec{T}(L=.2);x_offset=1e-3)
+    return (outer,ThinRFCavitySpec{T}(;harmon=1,strength=0.,gamma0=3.,x_offset=q),
+            ApertureSpec{T}(;x_limit=1.,y_limit=1.,tilt=q))
+end
+
+function _tv_frame_refresh_cost(plan)
+    O = Octopus
+    O._refresh_plan!(plan,nothing,0)
+    return least_allocated(() -> O._refresh_plan!(plan,nothing,0))
+end
+
+@testset "Placement refresh keeps mixed frame bindings unboxed" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        v = TurnProgram([.002];name="alignment")
+        member = SBendSpec{T}(L=.1,h=.05,b0=.05,ref_tilt=v)
+        girder = BeamLine("girder",member,DriftSpec{T}(L=.01);x_offset=v*.01,y_pitch=v*.005,
+                          misalign_convention=:madx)
+        task = TrackingTask((BeamLine("P",girder;x_offset=.0001),))
+        O._runtime_entries(task)
+        plan = O._turn_plan(task)
+        @test length(plan.bindings) == 3
+        @test _tv_frame_refresh_cost(plan) == 0
+        O._restore_plan!(plan)
+    end
+end
+
+@testset "Live frames follow fresh numeric maps through a curved assembly and task binds" begin
+    O = Octopus
+    for T in (Float32,Float64), mode in (:bmad,:madx)
+        v = TurnValue([0.,.02,-.03];name="angle")
+        line(x) = _tv_nested_motion(T,x,mode)
+        policy = CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        task = TrackingTask(line(v);policy,loss_report=false)
+        r,s = _tv_coordinates(T,false),_tv_coordinates(T,false)
+        for n in 0:2
+            execute!(task,r)
+            ref = TrackingTask(line(turn_value(v,n));policy,loss_report=false)
+            execute!(ref,s)
+            @test isequal(coordinate_arrays(r),coordinate_arrays(s))
+            p = O._turn_plan(task)
+            O._turn_window!(p,n,1)
+            O._refresh_plan!(p,nothing,n)
+            entries = O._physics_line(O._runtime_entries(task,r))
+            actual = map(_tv_map,O._update_line(entries,TrackingContext(turn=n)))
+            want = map(_tv_map,O._physics_line(O._runtime_entries(ref,s)))
+            @test actual[1:2] == want[1:2]
+            @test (n == 0 ? actual[2] : actual[2][1]) isa O.ThinRFCavity
+            O._restore_plan!(p)
+        end
+    end
+end
+
+@testset "Long CPU assemblies refresh both faces and their contents" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        drift = DriftSpec{T}(L=.002)
+        count = O._HOST_FUSION_LIMIT + 1
+        line(q) = BeamLine("long",ntuple(_ -> drift,count)...,
+            ThinQuadrupoleSpec{T}(k1l=.03+q);x_offset=q,y_pitch=.01*q,ref_tilt=-q)
+        v = TurnValue([.002,0.,-.003];name="motion")
+        a,b = _tv_coordinates(T,false),_tv_coordinates(T,false)
+        policy = CPUThreadsExecutionPolicy(threads=4)
+        task = TrackingTask(line(v);policy,loss_report=false)
+        execute!(task,a;turns=3)
+        for n in 0:2
+            execute!(TrackingTask(line(turn_value(v,n));policy,loss_report=false),b)
+        end
+        @test isequal(coordinate_arrays(a),coordinate_arrays(b))
+        @test all(x->all(isfinite,x),coordinate_arrays(a))
+    end
+end
+
+# An omitted static face and an inactive dynamic face select different
+# CUDA kernels. Check the existing G base allowance at the final scale,
+# without envelope enlargement. CPU replay and numeric frame fields
+# remain bitwise. This comparison concerns the two device kernels.
+function _tv_frame_tracking_check(actual,expected,device)
+    for (x,y) in zip(actual,expected)
+        @test all(isfinite,x) && all(isfinite,y)
+        if device
+            @test maximum(abs,x.-y) <= Octopus._ROUNDING_G * eps(eltype(y)) * maximum(abs,y)
+        else
+            @test isequal(x,y)
+        end
+    end
+end
+
+@testset "A moving Gaussian keeps its handle, nominal fields and luminosity" begin
+    O = Octopus
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for moving Gaussian placements"
+            continue
+        end
+        p = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                     CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        for T in (Float32,Float64)
+            g(x) = GaussianStrongBeamSpec{T}(;kbb=1e-9*(1+x),klum=1.,
+                beta=(1.,1.),sigma=(.001,.001),ns=3,sigz=.01,
+                x_offset=x*1e-4,y_pitch=x*1e-5,ref_tilt=-x)
+            v = TurnValue([0.,.02,-.01];name="beam motion")
+            a,b = _tv_coordinates(T,device),_tv_coordinates(T,device)
+            art = device ? nothing : RunArtifact(;storage=:memory,record_turn_values=true)
+            task = TrackingTask((g(v),);policy=p,loss_report=false,artifact=art,
+                                luminosity_tracking=device ? :isolated : :fused)
+            member() = only(O._strong_beams_of(O._physics_line(O._runtime_entries(task,a))))
+            original = member()
+            nominal = original.thin.kbb
+            audit = with_execution_audit(()->execute!(task,a;turns=3))
+            @test original === member() && original.thin.kbb === nominal
+            @test only(_tv_receipts(audit)).fills == 1
+            for n in 0:2
+                execute!(TrackingTask((g(turn_value(v,n)),);policy=p,loss_report=false),b;start_turn=n)
+            end
+            _tv_frame_tracking_check(map(Array,coordinate_arrays(a)),map(Array,coordinate_arrays(b)),device)
+            if device
+                launches = [r.values for r in execution_receipts(audit) if r.consumer === :cuda_weak_strong_launch]
+                @test length(launches)==3 && all(r -> r.element === :wrapped,launches)
+            else
+                signal = read(TaskOutput(art),:luminosity;name="strong_beam_1")
+                @test signal.turn == [0,1,2] && all(>(0),signal.value)
+                @test only(turn_value_provenance(art)).rows == 3
+                close(art.image)
+            end
+        end
+    end
+end
+
+@testset "Invalid placement leaves the previous window and both beams intact" begin
+    for pair in (false,true)
+        policy = CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=7)
+        make(i) = Beam(17,policy,Float32;reference=ReferenceParticle(:proton;E0=2.5e9),
+                       npart=1e10,emit=(1e-8,1e-8,1e-4),rng_id=61120+i)
+        art = RunArtifact(;storage=:memory,append=true,machine_snapshot=false,record_turn_values=true)
+        function trial(x)
+            line = (DriftSpec{Float32}(L=.1,x_offset=x),)
+            pair ? StrongStrongTask((DriftSpec{Float32}(L=.1),),line;policy,artifact=art,loss_report=false) :
+                   TrackingTask(line;policy,artifact=art,loss_report=false)
+        end
+        beams = pair ? (make(1),make(2)) : (make(1),)
+        execute!(trial(1e-6*TURN),beams...;turns=2)
+        saved = map(b -> map(copy,coordinate_arrays(b)),beams)
+        rejected = trial(TurnValue([1e100];name="offset"))
+        @test_throws "x_offset" execute!(rejected,beams...;start_turn=0)
+        @test only(read(TaskOutput(art),:execution).current_turn) == 1
+        @test only(turn_value_provenance(art)).rows == 2
+        @test map(coordinate_arrays,beams) == saved && rejected.next_turn[] == 0
+        close(art.image)
+    end
+end
+
+@testset "Placement alone retains static magnet warnings" begin
+    for (make,message) in (
+        (v -> SolenoidSpec(;L=1.,h=.01,nst=1,ks=.8,x_offset=v),"not converged"),
+        (v -> DriftSpec(;L=1.,fint1=.5,x_offset=v),"feed the hard-edge"),
+        (v -> SBendSpec(;L=1.,h=.8,b0=.8,nst=1,bend_model=:drift_kick,
+                         bend_fringe=false,x_offset=v),"drift-kick integration"))
+        for v in (0.,TurnValue([0.,1e-5];name="step"))
+            logs = first(Test.collect_test_logs() do
+                t = TrackingTask((make(v),);loss_report=false)
+                execute!(t,Phase6DRep(ntuple(_ -> zeros(1),6)...);turns=2)
+            end)
+            @test count(l -> occursin(message,string(l.message)),logs) == 1
+        end
+    end
+end
+
+@testset "Bare and prepared frames cross zero without applying an identity patch" begin
+    O = Octopus
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for moving nested frames"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                          CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+        for T in (Float32,Float64)
+            drive = TurnValue([.02,0.,-.01];name="swing",nominal=.005)
+            function frame(q)
+                inner = ThinQuadrupoleSpec{T}(k1l=.15,x_offset=q*1e-3,ref_tilt=q)
+                BeamLine("outer",BeamLine("inner",inner;tilt=q);y_offset=.001*q)
+            end
+            a,b = _tv_coordinates(T,device),_tv_coordinates(T,device)
+            # No turn context selects the nominal map.
+            track!(a,(compile_runtime(frame(drive)),),1;policy)
+            track!(b,(compile_runtime(frame(.005)),),1;policy)
+            snapshot(r) = map(Array,coordinate_arrays(r))
+            _tv_frame_tracking_check(snapshot(a),snapshot(b),device)
+            task = TrackingTask((frame(drive),);policy,loss_report=false)
+            execute!(task,a;turns=3)
+            for n in 0:2
+                execute!(TrackingTask((frame(turn_value(drive,n)),);policy,loss_report=false),b;start_turn=n)
+            end
+            @test all(xs -> all(isfinite,xs),snapshot(a))
+            _tv_frame_tracking_check(snapshot(a),snapshot(b),device)
+            # A disabled transform must not run the drift to the face.
+            # The marker also keeps its identity at a nonzero body error.
+            data = (T[-0.],T[2],ntuple(_->zeros(T,1),4)...)
+            r = Phase6DRep(map(a -> device ? O.CUDA.CuArray(a) : copy(a),data)...)
+            marker = MarkerSpec{T}(x_offset=drive)
+            execute!(TrackingTask((marker,);policy,loss_report=false),r;turns=3)
+            @test isequal(snapshot(r),data)
+        end
+    end
+end
+
+struct _FrameHit <: Octopus.AbstractBeamAction
+    turns::Vector{Int}
+end
+Octopus.apply_action!(a::_FrameHit,ctx::TrackingContext,rep) = (push!(a.turns,ctx.turn);nothing)
+
+@testset "The selected placement segment consumes its schedule decision once" begin
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for the preflight schedule"
+            continue
+        end
+        p = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=1)
+        for paired in (false,true)
+            calls,hits = Int[],Int[]
+            hook = ScheduledAction(_FrameHit(hits),PredicateSchedule(ctx ->
+                (push!(calls,ctx.turn); isodd(length(calls)))))
+            line = (DriftSpec(L=.1,x_offset=1e-6*TURN),hook)
+            art = RunArtifact(storage=:memory,machine_snapshot=false)
+            task = paired ? StrongStrongTask(line,(DriftSpec(L=.1),);policy=p,artifact=art) :
+                            TrackingTask(line;policy=p,artifact=art)
+            beam(i) = Beam(16,p,Float64;rng_id=61240+i,reference=ReferenceParticle(:proton;E0=2.5e9),
+                           npart=1e10,emit=(1e-8,1e-8,1e-4))
+            beams = paired ? (beam(1),beam(2)) : (beam(1),)
+            execute!(task,beams...;turns=3)
+            @test calls == [0,1,2]
+            @test hits == [0,2]
+            close(art.image)
+        end
+    end
 end

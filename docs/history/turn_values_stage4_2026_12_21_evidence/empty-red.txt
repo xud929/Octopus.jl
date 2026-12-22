@@ -1,0 +1,5 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/empty.jl:8
+labels = ["beam1/G@1.x_offset", "beam1/G@1.x_offset", "beam1/G@1.x_offset"]
+Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv4/empty.jl:8
+  Expression: allunique(labels)
