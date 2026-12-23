@@ -631,7 +631,7 @@ end
     @test f32.E0 == Float64(Float32(275.0e9)) == f32.E0_current
 end
 
-@testset "Reference preparation: a single accelerating pass moves the beam's reference to the chain's exit, the single-pass scale uses the entry energy, and a strong-strong accelerating line is single-pass too" begin
+@testset "Reference preparation: a single accelerating pass moves the beam's reference to the chain's exit, a strong beam behind it kicks at that exit energy, and a strong-strong accelerating line is single-pass too" begin
     entry = ReferenceParticle(:proton; E0=2.5e9)
     accT(T) = ThinAcceleratingCavitySpec{T}(1.3e9; voltage=1.0e8, reference=entry)
     strongT(T) = GaussianStrongBeamSpec{T}(; charge=-1, npart=1.0e9, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), ns=1, sigz=1.0e-2)
@@ -648,14 +648,17 @@ end
         # (a) the beam's current reference is the exit, its construction reference and the scalars the entry
         @test b.reference.E0 == exit_E0 && b.reference.mc2 == entry.mc2 && b.reference.charge == entry.charge
         @test b.construction_reference === entry && Octopus._beam_scalars(b).E0 == T(2.5e9) && task.next_turn[] == 1
-        # (b) the strong beam compiled at the window entrance energy, the
-        #     receipt recorded at the window's start naming both energies equal
+        # (b) the strong beam compiled at its own position's energy, the
+        #     receipt recorded at the window's start naming both entrance
+        #     energies equal. Until 2026-12-22 this pin held the kick at the
+        #     entrance energy, 4% too strong here (owner decision 7 of
+        #     2026-12-05: the reference at the strong beam's own position).
         weak = only(r for r in execution_receipts(audit) if r.consumer === :strong_beam_scale).values
         @test weak.weak.E0 == Float64(T(2.5e9)) && weak.weak.E0_current == Float64(T(2.5e9))
-        live = Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS => merge(Octopus._strong_beam_factors(b), (; E0=Float64(T(exit_E0))))) do
+        at(E0) = Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS => merge(Octopus._strong_beam_factors(b), (; E0_current=Float64(T(E0))))) do
             compile_runtime(strongT(T)).thin.kbb
         end
-        @test only(weak.elements).kbb != live
+        @test only(weak.elements).kbb == at(exit_E0) != at(2.5e9)
         # (c) a second pass stays refused by the single-pass rule, the reference unmoved
         m = _rp_msg(() -> execute!(task, b; turns=1))
         @test occursin("SINGLE-PASS", m) && b.reference.E0 == exit_E0 && task.next_turn[] == 1
@@ -2770,4 +2773,102 @@ end
     @test task.next_turn[] == 0 && isempty(task.turn_streams.committed)
     execute!(task,fresh()...;turns=1)
     @test task.next_turn[] == 1 && task.turn_streams.spectra.syntheses == 1
+end
+
+@testset "Ramp phases focus the bunch on the documented side of transition" begin
+    # The linear slip of _rp_ring's matrix, alpha_c C, against the ring's own
+    # drift. The sign of the bucket is judged by tracking, never by the phase.
+    turns = 1500
+    energies(m) = [m + 1.6e9 + 1e5*i for i in 0:turns]
+    slip(a) = Linear6DSpec{Float64}(matrix=[1. 0 0 0 0 0; 0 1. 0 0 0 0; 0 0 1. 0 0 0; 0 0 0 1. 0 0;
+                                          0 0 0 0 1. -100a; 0 0 0 0 0 1.])
+    function reach(particle,a,V,phase;station=false,start=0,z=0.05,n=turns,table=energies)
+        q, m = particle === :proton ? (1,PMASS_EV) : (-1,EMASS_EV)
+        E = table(m)
+        e = @knob rpphase.E = TurnProgram(E;start_turn=start)
+        ref = ReferenceParticle(particle;E0=e)
+        phi = TurnProgram(phase(synchronous_phase_program(E,V;charge=q));start_turn=start,name="phase")
+        # One wavelength in 100 m at the entrance speed. A phase error of the
+        # fixed frequency over this small ramp is beside the point here.
+        f = 299792458.0/100
+        rf = station ? ThinAcceleratingCavitySpec(f;voltage=V,phase=phi) :
+                       ThinRFCavitySpec(;frequency=f,voltage=V,phase=phi,reference=ref)
+        r = Phase6DRep((zeros(1) for _ in 1:4)...,[z],[0.])
+        t = TrackingTask((DriftSpec(L=100.),slip(a),rf);reference_program=ref,policy=_RP_CPU,loss_report=false)
+        worst = 0.
+        for _ in 1:15
+            execute!(t,r;turns=div(n,15))
+            worst = max(worst,abs(only(r.z)))
+        end
+        return worst
+    end
+    stable, lost = <(0.06), >(1.)
+    # gamma = 2.7. Above transition for a = 0.2, below for a = 0.05. An
+    # electron at 1.6 GeV is far above in both.
+    @test stable(reach(:proton,0.2,2e5,identity))
+    @test lost(reach(:proton,0.2,2e5,p->pi .- p))
+    @test stable(reach(:proton,0.05,2e5,p->pi .- p))
+    @test lost(reach(:proton,0.05,2e5,identity))
+    @test stable(reach(:electron,0.2,-2e5,identity))
+    @test stable(reach(:electron,0.2,2e5,p->pi .- p))
+    @test lost(reach(:electron,0.2,2e5,identity))
+    # The accelerating station's cosine. Both phases give the design gain.
+    @test stable(reach(:proton,0.2,2e5,p->p .- pi/2;station=true))
+    @test lost(reach(:proton,0.2,2e5,p->pi/2 .- p;station=true))
+    @test stable(reach(:proton,0.05,2e5,p->pi/2 .- p;station=true))
+    # A late start with its first energy repeated leaves the design
+    # particle in place on the flat turns. Without it the first step's
+    # phase already acts.
+    repeated(m) = [m+1.6e9; energies(m)]
+    @test reach(:proton,0.2,2e5,identity;start=299,z=0.,n=300,table=repeated) < 1e-9
+    @test reach(:proton,0.2,2e5,identity;start=300,z=0.,n=300) > 0.1
+end
+
+@testset "A Float32 ring closes on its gains, and a ramp below its rounding warns" begin
+    p0(E) = sqrt((E-PMASS_EV)*(E+PMASS_EV))
+    rep(T) = Phase6DRep(zeros(T,1),T[1e-3],(zeros(T,1) for _ in 1:4)...)
+    ring(T,V,phi=0.) = (ThinAcceleratingCavitySpec{T}(4e8;voltage=V,phase=phi),)
+    function run(T,E,line;n=length(E)-1)
+        e = @knob rpclose.E = TurnProgram(E)
+        r = rep(T)
+        t = TrackingTask(line;reference_program=ReferenceParticle(:proton;E0=e),policy=_RP_CPU,loss_report=false)
+        execute!(t,r;turns=n)
+        return Float64(only(r.px))/Float64(T(1e-3))
+    end
+    slow = [1e12+4.7e5*i for i in 0:20]
+    for T in (Float32,Float64)
+        @test_throws "do not close" run(T,slow,ring(T,0.))
+        @test_throws "do not close" run(T,slow,ring(T,4.6e5))
+    end
+    @test isapprox(run(Float64,slow,ring(Float64,4.7e5)),p0(slow[1])/p0(slow[end]);rtol=1e-12)
+    # The stored Float32 voltage and phase still close, large gains included.
+    for (V,phi) in ((1.234567e8,0.3),(1.234567e8,-6.1),(9.87654e5,1.2)), E1 in (1.2e9,2.5e10)
+        E = [E1+V*cos(phi)*i for i in 0:3]
+        @test isapprox(run(Float32,E,ring(Float32,V,phi)),p0(E[1])/p0(E[end]);rtol=1e-5)
+    end
+    program(T,E;hold=1) = @test_logs min_level=Logging.Warn match_mode=:any (:warn,r"eps\(Float32\)") run(T,E,(DriftSpec{T}(L=0),))
+    # LHC-like: 485 keV per turn at 7 TeV.
+    program(Float32,[7e12+4.85e5*i for i in 0:50])
+    quiet(T,E) = @test_logs min_level=Logging.Warn run(T,E,(DriftSpec{T}(L=0),))
+    quiet(Float64,[7e12+4.85e5*i for i in 0:50])
+    quiet(Float32,[2.5e9+1e5*i for i in 0:50])
+    # The verdict is the program's. A smooth ramp cut into short windows
+    # starts and ends in ones that hold only small steps.
+    smooth = [2.5e9+2.5e10*sinpi(i/4000)^2 for i in 0:2000]
+    function windows(E,line,n)
+        e = @knob rpclose.E = TurnProgram(E)
+        r = rep(Float32)
+        t = TrackingTask(line;reference_program=ReferenceParticle(:proton;E0=e),policy=_RP_CPU,loss_report=false)
+        @test_logs min_level=Logging.Warn foreach(_ -> execute!(t,r;turns=n),1:div(length(E)-1,n))
+        return Float64(only(r.px))/Float64(1f-3)
+    end
+    flat = (DriftSpec{Float32}(L=0),)
+    @test windows(smooth,flat,10) == windows(smooth,flat,2000)
+    # Stations without a voltage scale nothing.
+    steady = [1e12+2e6*i for i in 0:100]
+    idle = Tuple(ThinAcceleratingCavitySpec{Float32}(4e8;voltage=0.) for _ in 1:7)
+    @test windows(steady,(ring(Float32,2e6)...,idle...),100) == windows(steady,ring(Float32,2e6),100)
+    # The held steps the message recommends resolve the same ramp.
+    held = [7e12+4.85e7*div(i,100) for i in 0:2000]
+    @test isapprox(1-quiet(Float32,held),1-p0(held[1])/p0(held[end]);rtol=0.02)
 end

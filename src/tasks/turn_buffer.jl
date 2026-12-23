@@ -3,6 +3,7 @@
 # The owner on a source is a token, never a reference to a task or beam.
 const _TURN_OWNER_LOCK = ReentrantLock()
 const _TURN_BUFFER_RESERVED = Ref(0)  # bytes in concurrent automatic windows
+const _SourceSpan = @NamedTuple{since::Int, next::Int, seed::UInt64, method::UInt8}
 mutable struct _TurnStreams
     const token::Base.RefValue{Nothing}
     preview::Bool
@@ -11,8 +12,14 @@ mutable struct _TurnStreams
     reserved::Int
     plans::Tuple
     const spectra::_SpectralCache
+    # Turns each source has read over the contiguous windows run so far, for
+    # the overlap check alone. Only the last window's sources are kept.
+    read::IdDict{Any,_SourceSpan}
+    reading::IdDict{Any,_SourceSpan}
+    const claimed::Vector{Any}  # generators first taken by the running window
 end
-_TurnStreams() = _TurnStreams(Ref(nothing), false, IdDict(), IdDict(), 0, (), _SpectralCache())
+_TurnStreams(token=Ref(nothing), preview=false, committed=IdDict(), read=IdDict{Any,_SourceSpan}()) =
+    _TurnStreams(token, preview, committed, IdDict(), 0, (), _SpectralCache(), read, IdDict{Any,_SourceSpan}(), Any[])
 
 # One ring per generator, including when a delayed view on the other
 # beam is the first reader. Do not allocate a long delay before it fills.
@@ -108,11 +115,13 @@ function _reserve_generators!(streams, turns)
                 key[] === streams.token || throw(ArgumentError(
                     "generator $(_turn_name(h.source)) already belongs to another task. Construct a new generator."))
                 haskey(streams.committed,key) || throw(ArgumentError(
-                    "generator $(_turn_name(h.source)) cannot restart after a gap"))
+                    "generator $(_turn_name(h.source)) cannot restart after a gap in this task. " *
+                    "Construct a new generator."))
             end
         end
         if !streams.preview && turns > 0
             for key in keys(streams.pending)
+                key[] === nothing && push!(streams.claimed,key)
                 key[] = streams.token
             end
         end
@@ -126,23 +135,28 @@ function _discard_turn_streams!(streams)
         p === nothing || _restore_plan!(p)
     end
     streams.plans = ()
+    empty!(streams.reading)
     isempty(streams.pending) && streams.reserved == 0 && return
     lock(_TURN_OWNER_LOCK) do
         _TURN_BUFFER_RESERVED[] -= streams.reserved
         streams.reserved = 0
-        for key in keys(streams.pending)
-            if !streams.preview && key[] === streams.token && !haskey(streams.committed,key)
-                key[] = nothing
-            end
+        # Give back only what this window took. A claim from an earlier
+        # window stands, also when the generator has since left the line.
+        for key in streams.claimed
+            key[] = nothing
         end
+        empty!(streams.claimed)
         empty!(streams.pending)
     end
 end
 function _commit_turn_streams!(streams, turns)
     turns == 0 && return
+    streams.read, streams.reading = streams.reading, streams.read
+    empty!(streams.reading)
     isempty(streams.pending) && isempty(streams.committed) && return
     streams.committed, streams.pending = streams.pending, streams.committed
     empty!(streams.pending)
+    empty!(streams.claimed)
     return nothing
 end
 
@@ -155,12 +169,13 @@ mutable struct _TurnBuffer{W}
     first::Int
     count::Int
     failure::Any
+    reading::Int             # the input that failed, reported with its turn
     replay::Bool
     agreed::Bool
     offsets::Vector{Int}
 end
 _TurnBuffer(row::_TurnRow{W}) where W =
-    _TurnBuffer(Matrix{W}(undef,0,0), 0, 0, 0, 0, nothing, false, false, row.offsets)
+    _TurnBuffer(Matrix{W}(undef,0,0), 0, 0, 0, 0, nothing, 0, false, false, row.offsets)
 
 function _buffer_width(request, turns, bytes, budget=_TURN_VALUE_BUFFER_BUDGET)
     (turns == 0 || bytes == 0) && return 0
@@ -265,13 +280,17 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
             end
             _reserve_generators!(task.turn_streams,turns)
             draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,lines,reps,
-                                         task.turn_streams.pending)
+                                         task.turn_streams)
         end
     catch err
         _agree_turn_window!(task,plans,request,first_turn,turns,width,err)
         rethrow()
     end
     _agree_turn_window!(task,plans,request,first_turn,turns,width,nothing)
+    refs = task isa TrackingTask ? (task.reference_program,) : task.reference_programs
+    for (ref,plan,rep) in zip(refs,plans,reps)
+        _warn_unresolved_ramp(ref,plan,rep)
+    end
     return draws
 end
 
@@ -286,6 +305,8 @@ function _store_turn!(p, turn)
     catch err
         err isa InterruptException && _mp_nranks() == 1 && rethrow()
         b.failure = err
+        # A turn before this one can still refuse for a reason of its own.
+        b.reading, row.reading = row.reading, 0
         return
     end
     if !b.replay
@@ -334,6 +355,7 @@ function _fill_chunk!(p, other, turn)
     return nothing
 end
 
+_throw_prepared(p) = (p.row.reading = p.buffer.reading; throw(p.buffer.failure))
 function _load_turn!(p, turn, other)
     b, row = p.buffer, p.row
     if b.width == 0
@@ -342,12 +364,12 @@ function _load_turn!(p, turn, other)
         return nothing
     end
     if turn >= b.first+b.count
-        b.failure === nothing || throw(b.failure)
+        b.failure === nothing || _throw_prepared(p)
         _fill_chunk!(p,other,turn)
     end
     j = turn-b.first
     if !(0 <= j < b.count)
-        b.failure === nothing || throw(b.failure)
+        b.failure === nothing || _throw_prepared(p)
         error("turn $turn outside the prepared window")
     end
     first = j*size(b.data,1)

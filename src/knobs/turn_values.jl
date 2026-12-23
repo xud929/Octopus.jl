@@ -76,6 +76,10 @@ Lengths, curvature, bend angle, spatial patch inputs and the alignment
 convention stay fixed. A task refreshes both faces before tracking,
 including any enclosing girder whose design follows a member's roll.
 
+A line compiles with every source at its nominal, so the nominal must be a
+valid setting of the field. A table on a strictly positive field needs
+`nominal`. Analyses and bare compiled maps see the nominal machine.
+
 A named function must be pure. It receives the absolute turn and returns a
 real number or a fixed-length tuple of numbers. Supply its value for
 contextless use as `nominal`, matching the result shape. Compilation never
@@ -106,7 +110,14 @@ struct TurnSource{S<:_TurnInput} <: TurnValue
     column::Int  # 0 denotes a whole multi-output source
 end
 
-"""The absolute turn number as a deferred value, with nominal value zero."""
+"""
+The absolute turn number as a deferred value, with nominal value zero.
+
+Combine it with arithmetic, `1e-6*TURN` or `sin(0.1*TURN)`. A condition on
+the turn needs a named function, `TurnValue(n -> n == 1 ? 1e-3 : 0.0;
+name="pulse", nominal=0.0)`. Julia evaluates `TURN == 1` at once, on the
+objects, and the answer is always `false`.
+"""
 const TURN = TurnSource(_TurnCounter(), 1)
 
 _turn_count(::_TurnInput) = 1
@@ -135,16 +146,16 @@ function _turn_index(n, key)
         throw(ArgumentError("$(key) must be a nonnegative integer, got $(repr(n))"))
     return Int(n)
 end
-@inline function _turn_scalar(::Type{W}, x, name) where {W}
+@inline function _turn_scalar(::Type{W}, x, name, what="turn source") where {W}
     x isa Real && !(x isa Bool) || throw(ArgumentError(
-        "turn source $(name) needs finite real values, got $(repr(x))"))
+        "$what $(name) needs finite real values, got $(repr(x))"))
     y = try
         W(x)
     catch
-        throw(ArgumentError("turn source $(name) cannot convert $(typeof(x)) to $(W). A dual knob " *
+        throw(ArgumentError("$what $(name) cannot convert $(typeof(x)) to $(W). A dual knob " *
                             "cannot be used in a turn-dependent expression."))
     end
-    isfinite(y) || throw(ArgumentError("turn source $(name) has non-finite value $(repr(y))"))
+    isfinite(y) || throw(ArgumentError("$what $(name) has non-finite value $(repr(y))"))
     return y
 end
 function _turn_data(values, name)
@@ -152,6 +163,10 @@ function _turn_data(values, name)
     isconcretetype(eltype(values)) && eltype(values) <: Real || throw(ArgumentError(
         "turn source $(name) needs one concrete numeric input type, got $(eltype(values)). " *
         "Supply a homogeneous Float32 or Float64 table."))
+    # The artifact names the input type. Refuse here what it cannot name,
+    # rather than when a file is first attached.
+    eltype(values) <: Union{AbstractFloat,Integer} || throw(ArgumentError(
+        "turn source $(name) needs a floating-point or integer table, got $(eltype(values)). Convert it to Float64."))
     data = Array{Float64}(undef, size(values))
     for (i, x) in enumerate(values)
         y = _turn_scalar(Float64, x, name)
@@ -224,6 +239,9 @@ function delay(v::TurnSource, k)
     lag <= typemax(Int) - prior || throw(ArgumentError("delay exceeds the turn index range"))
     return TurnSource(_DelayedSource(_base_turn_source(v.source), lag + prior), v.column)
 end
+delay(v::AbstractKnobExpression, k) = throw(ArgumentError(
+    "delay reads a source or one of its outputs, got the expression $v. Keep the source itself, " *
+    "s = WhiteNoise(...), and use delay(s, k) beside a knob or expression that holds s."))
 function _knob_expr_string(v::TurnSource{<:_DelayedSource}, ::Int=0)
     s = v.source
     return "delay($(TurnSource(s.source, v.column)), $(s.lag))"
@@ -266,7 +284,22 @@ function _knob_program_expression(x::KnobRef)
         return e === nothing ? nothing : e.expression
     end
 end
-_has_turn_value(x::KnobRef) = _has_turn_value(_knob_program_expression(x))
+# Shared inputs make the registry a graph. Visit each knob once. A static
+# knob that has been evaluated keeps its value, a program knob never does.
+function _has_turn_value(x::KnobRef)
+    lock(_KNOB_LOCK) do
+        _reads_turn_value(x, Set{Symbol}())
+    end
+end
+_reads_turn_value(x, seen) = false
+_reads_turn_value(::TurnSource, seen) = true
+_reads_turn_value(x::KnobCall, seen) = any(a -> _reads_turn_value(a, seen), x.args)
+function _reads_turn_value(x::KnobRef, seen)
+    e = get(_KNOB_TABLE, x.path, nothing)
+    (e === nothing || e.value !== nothing || e.expression === nothing || x.path in seen) && return false
+    push!(seen, x.path)
+    return _reads_turn_value(e.expression, seen)
+end
 _turn_program(x) = nothing
 function _turn_program(x::KnobRef)
     expr = _knob_program_expression(x)
@@ -313,6 +346,7 @@ mutable struct _TurnRow{W}
     const values::Vector{W}
     const nominal::Vector{W}
     const readers::IdDict{Any,Int}
+    const lowered::Dict{Symbol,Int}  # program knobs, each on the tape once
     # Keep the declaration for identity and receipts. Fill from the
     # unwrapped input or its resolved spectral table at the shifted turn.
     const shared::Dict{Int,Tuple{Vector{W},Int}}
@@ -331,6 +365,7 @@ mutable struct _TurnRow{W}
     # either index as an Int there boxes it beyond the small-integer cache.
     turn::Int
     offset::Int
+    reading::Int  # the source being checked or read, for a refusal. Else 0.
 end
 function _turn_seed(who, seed)
     seed isa Integer && !(seed isa Bool) && 0 <= seed <= typemax(UInt64) ||
@@ -344,9 +379,9 @@ function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false, 
         throw(ArgumentError("turn_value: unknown RNG method $(repr(method))"))
     code = rng_method_code(method)
     rng_method_symbol(code) # reject unknown raw codes even when the row draws no numbers
-    return _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], IdDict{Any,Int}(),
+    return _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], IdDict{Any,Int}(), Dict{Symbol,Int}(),
                     Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Any[], Union{Nothing,_TurnTable}[], spectra, key, code,
-                    key, code, nominal_only, evaluate_nominal, 0, 0)
+                    key, code, nominal_only, evaluate_nominal, 0, 0, 0)
 end
 _prepare_turn_source(row, s::_TurnInput) = nothing
 struct _TurnSlot{W}
@@ -392,10 +427,12 @@ function _lower_turn!(row::_TurnRow{W}, node::KnobRef) where {W}
     e === nothing && throw(ArgumentError("unknown knob $(node.path) in turn expression"))
     if _has_turn_value(e.expression)
         e.type === Float64 || throw(ArgumentError("program knob $(node.path) requires the Float64 working type"))
-        return _lower_turn!(row, e.expression)
+        return get!(() -> _lower_turn!(row, e.expression), row.lowered, node.path)
     end
     value = _knob_value_locked(node.path, Set{Symbol}())
-    return _register_turn!(row, _turn_scalar(W, value, node.path))
+    # A Bool knob is an on/off factor, as in a static expression.
+    value isa Bool && return _register_turn!(row, W(value))
+    return _register_turn!(row, _turn_scalar(W, value, node.path, "knob"))
 end
 function _lower_turn!(row, node::KnobCall)
     spec = get(_KNOB_OPERATORS, node.op, nothing)
@@ -435,6 +472,7 @@ function _check_turn_window(row::_TurnRow, first_turn::Int64, nturns::Int)
         throw(ArgumentError("turn window exceeds the turn index range"))
     for i in eachindex(row.inputs)
         s = row.inputs[i]
+        row.reading = i
         # A cached plan can outlive an illicit mutation of a backing array.
         _check_turn_data(s)
         if s isa _TurnTable && nturns > 0 && first_turn - row.delays[i] > size(s.values, 1) - nturns
@@ -443,6 +481,7 @@ function _check_turn_window(row::_TurnRow, first_turn::Int64, nturns::Int)
                                 "insufficient for $(nturns) turns from $(first_turn)"))
         end
     end
+    row.reading = 0
     return nothing
 end
 function _fill_turn_source!(row::_TurnRow{W}, s::_TurnFunction{F,N}) where {W,F,N}
@@ -465,6 +504,7 @@ function _fill_turn_inputs!(row::_TurnRow{W}, turn::Integer) where {W}
     absolute = _turn_index(turn, "turn")
     for i in eachindex(row.inputs)
         s, k = row.inputs[i], row.offsets[i]
+        row.reading = i
         if !isempty(row.shared) && haskey(row.shared, i)
             values, index = row.shared[i]
             copyto!(row.values, k, values, index, _turn_count(s))
@@ -494,6 +534,7 @@ function _fill_turn_inputs!(row::_TurnRow{W}, turn::Integer) where {W}
             _fill_turn_source!(row, s)
         end
     end
+    row.reading = 0
     row.turn = absolute
     return nothing
 end
@@ -519,6 +560,10 @@ method (:philox or :splitmix) select the live Gaussian draws without changing
 global settings. Spectral synthesis always uses Philox and the supplied seed.
 Tables, functions and deterministic programs ignore both settings.
 Generators and their delayed outputs run only inside an executing task.
+
+Every call prepares its sources afresh. It hashes a table and synthesizes
+a whole spectrum for one turn. To read a series, use
+[`spectral_turn_table`](@ref), or index the array the table came from.
 """
 function turn_value(x, turn::Integer; seed=global_rng_seed(), method=global_rng_method_code())
     n = _turn_index(turn, "turn")

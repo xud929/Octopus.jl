@@ -3969,3 +3969,16 @@ minutes per file from the join's "Suite minutes per file" notice, a check-run an
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 533 | 49180506518 | `a9de231b` | the turn-value note's session (the approval, CI run 532 recorded, the note `design/turn_values.md` proposed and reviewed, its record, the ledger and the next handoff); markdown only | 2026-12-13T23:44:02Z | 2026-12-14T00:40:48Z | 56 min 46 s | success: six shards (31 min 14 s to 56 min 21 s) and the accounting job; with no `.jl` file changed since run 532 the minutes measure the runner alone: `rounding_float64.jl` 25.3 against 20.6, `rounding_float32.jl` 15.9 against 16.8, `mpi.jl` 43.3 against 63.2, `elements_tracking.jl` 18.4 against 26.0, `lattice_machine.jl` 25.2 against 24.2 |
+
+### A row closed by the independent audit of turn values — closed 2026-12-22
+
+| item | state | notes |
+|---|---|---|
+| A continued file's probe-group refusal is raised on rank 0 alone under MPI | **closed 2026-12-22 by the turn-value audit ([record](audit_turn_values_2026_12_22.md)): every rank of a `TrackingTask` agrees on the observers' preparation, the artifact's window and the observers' last flush, as a `StrongStrongTask` already did. A duplicate probe name on two ranks left rank 1 waiting for 200 s, until the launcher was killed. Both ranks now refuse (`test/mpi_program_check.jl`)** · **→ a later batch (the owner's answer (3) to plan step 9 (c)'s questions, 2026-12-09: fix it; not plan step 9b's)** · **open (2026-12-09, found by plan step 9's part (c), unit SM; pre-existing)** | `_ra_bind_probe!` (`src/tasks/RunArtifact.jl`) returns at once on a non-root rank, so a continued file's probe group refused (a duplicate name, changed columns) is raised on rank 0 alone, inside the observers' prepare after the run artifact's prepare: the R2-2 hazard of plan step 9 (`docs/experiences.md`, "A verdict taken on one rank's data is a deadlock in waiting"). Fix: judge the probe groups in `_RA_PREPARE_CHECKS` (an entry gated on the task's probes) or broadcast the observers' prepare outcome as the prepare's is. The `/pic_mesh_cells` half of this row closed with fix unit FX1. |
+
+The CI run of the audited commit (read from the public Actions API on 2026-12-22). The turn-value stage records hold
+the runs since 533 that their sessions read:
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 545 | 51183110000 | `57fedefe` | the last turn-value stage (8) and the handoff that closes the sequence | 2026-12-22T22:11:08Z | 2026-12-22T23:36:21Z | 85 min 13 s | success: six shards (54 min 40 s to 84 min 34 s) and the accounting job |

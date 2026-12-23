@@ -185,6 +185,9 @@ function knob_derivative(x, path_like; through_registry=true)
             "unknown knob $(path) as the differentiation variable; declare it " *
             "with @knob $(path) (set_knob!, knob_value and @knob_expr refuse " *
             "the same name)"))
+        _has_turn_value(entry.expression) && throw(ArgumentError(
+            "knob $(path) holds a turn value, a constant to knob_derivative; differentiate with respect " *
+            "to a static knob"))
         if through_registry && entry.expression !== nothing
             inputs = join(sort!(collect(_knob_direct_dependencies(entry.expression));
                                 by=string), ", ")

@@ -158,7 +158,11 @@ _each_modulated(f, elem::CompositeLine) = _each_modulated(f, elem.ops)
 _removed_turn_hook(name) = throw(ArgumentError(
     "$name was removed. Use TurnValue in a physical field and execute! the task. " *
     "Read a single source with turn_value(source, turn)."))
+# `update` stays unexported, CUDA exports one of its own.
 update(args...; kwargs...) = _removed_turn_hook(:update)
+export update_line, realize
+"""Removed. A task refreshes its own elements. Use [`TurnValue`](@ref) in a physical field."""
 update_line(args...; kwargs...) = _removed_turn_hook(:update_line)
+"""Removed. A task refreshes its own elements. Read a source with [`turn_value`](@ref)."""
 realize(args...; kwargs...) = _removed_turn_hook(:realize)
 TurnModulated(base, rule) = _removed_turn_hook("TurnModulated(base, rule)")

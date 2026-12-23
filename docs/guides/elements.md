@@ -55,6 +55,17 @@ docstrings of public objects.
      `register_friendly_alias!(T, :kind)` after it, or `element_help(T)`,
      `required_contracts(T)` and `supported_tracking_methods(T)` answer empty
      for a validated element.
+   - Every physical field accepts a turn value, so the kind needs a typed
+     turn realiser, `_turn_realiser(row, spec, base, reference_program,
+     circumference)`. It returns a function that builds the element from the
+     turn's numbers with the arithmetic of the numeric compile. Share that
+     function between the two, as `rf_cavity.jl` does.
+     The domain follows from the parameter types (`_turn_field_allowed`), and
+     `element_help` prints it. The suite's "Turn realisers reproduce every
+     registered physical field after task binding" fails on a kind without
+     one and compares each field with a fresh compile. Read every stored
+     spelling the numeric compile reads, static ones included. See D3 and D4
+     of `../design/turn_values.md`.
 3. Attach contracts through the block's `contracts = [...]` field only when a
    runnable `validate(...)` path exists; use an empty list otherwise.
    Declare `TwissDispersionAnalysis` on a kind that tracks with

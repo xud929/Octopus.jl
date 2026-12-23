@@ -127,7 +127,8 @@ a number becomes the literal `KnobConst(Float64(x))`. A tree literal is a
 `isequal(Float64(x), x)`: every `Float64`, `Float32` and `Float16`, an
 integer below 2^53, a dyadic rational). Any other `Real` operand -- a
 `BigFloat` such as `big"1"/3`, a `Rational` such as `1//3`, a dual number,
-an `Irrational` -- is refused by name with the remedy (give the knob the
+an `Irrational` (which knob arithmetic and the macros read as Float64
+before this) -- is refused by name with the remedy (give the knob the
 wide value and reference it in `@knob_expr`) instead of
 being narrowed into a tree that prints as a plain literal while the numeric
 spelling keeps the wide type (stage 2 review of unit C, finding 7: until
@@ -195,6 +196,19 @@ mutable struct _KnobEntry
 end
 
 const _KNOB_TABLE = Dict{Symbol,_KnobEntry}()
+# Readers of a forgotten name. Declared again, it gets them back, or a later
+# move would leave their cached values standing.
+const _KNOB_ORPHANS = Dict{Symbol,Set{Symbol}}()
+_orphan_readers_locked!(path::Symbol, entry) =
+    isempty(entry.dependents) || (_KNOB_ORPHANS[path] = copy(entry.dependents))
+function _knob_dependents_locked(path::Symbol)
+    readers = pop!(_KNOB_ORPHANS, path, nothing)
+    readers === nothing && return Set{Symbol}()
+    return filter!(readers) do q
+        e = get(_KNOB_TABLE, q, nothing)
+        e !== nothing && e.expression !== nothing && path in _knob_direct_dependencies(e.expression)
+    end
+end
 const _KNOB_LOCK = ReentrantLock()
 const _KNOB_EPOCH = Ref{UInt64}(0)
 
@@ -438,7 +452,7 @@ function _install_dependent_locked!(path::Symbol, T::Type, node::AbstractKnobExp
     entry = get(_KNOB_TABLE, path, nothing)
     bump = _knob_declaration_bumps_epoch(entry)
     if entry === nothing
-        entry = _KnobEntry(path, T, nothing, nothing, Set{Symbol}())
+        entry = _KnobEntry(path, T, nothing, nothing, _knob_dependents_locked(path))
         _KNOB_TABLE[path] = entry
     else
         _remove_reverse_edges_locked!(path, entry.expression)
@@ -460,7 +474,7 @@ function _install_independent_locked!(path::Symbol, T::Type, value)
     entry = get(_KNOB_TABLE, path, nothing)
     bump = _knob_declaration_bumps_epoch(entry)
     if entry === nothing
-        entry = _KnobEntry(path, T, nothing, value, Set{Symbol}())
+        entry = _KnobEntry(path, T, nothing, value, _knob_dependents_locked(path))
         _KNOB_TABLE[path] = entry
     else
         _remove_reverse_edges_locked!(path, entry.expression)
@@ -508,7 +522,7 @@ function _knob_define!(path::Symbol, T::Union{Nothing,Type}, rhs, rhs_thunk)
                 "with @knob $(path) = <expression or value>"))
             if entry === nothing
                 _check_namespace_collision_locked(path)
-                _KNOB_TABLE[path] = _KnobEntry(path, Tdecl, nothing, nothing, Set{Symbol}())
+                _KNOB_TABLE[path] = _KnobEntry(path, Tdecl, nothing, nothing, _knob_dependents_locked(path))
                 # No bump: see `_knob_declaration_bumps_epoch` (U13-7).
             elseif entry.type !== Tdecl
                 # `@knob p::T` on an existing independent knob is a value
@@ -603,7 +617,10 @@ function _turn_constructor_arg(arg)
 end
 function _knob_macro_data(ex)
     ex isa Expr || return QuoteNode(ex)
-    ex.head === :$ && return :(_knob_node($(esc(only(ex.args)))))
+    ex.head === :$ && return :(_knob_node(_knob_operand($(esc(only(ex.args))))))
+    # A quote is a plain value (`@knob name::Expr = :(a + $b)`). The thunk
+    # evaluates it, interpolations included, and must be alone in that.
+    ex.head === :quote && return QuoteNode(ex)
     if ex.head === :call && first(ex.args) in _TURN_CONSTRUCTOR_NAMES
         ctor = GlobalRef(@__MODULE__, first(ex.args))
         args = map(_turn_constructor_arg, ex.args[2:end])
@@ -613,6 +630,10 @@ function _knob_macro_data(ex)
     all(c -> c isa QuoteNode, children) && return QuoteNode(ex)
     return :(Expr($(QuoteNode(ex.head)), $(children...)))
 end
+
+_has_bare_interpolation(ex) = false
+_has_bare_interpolation(ex::Expr) = ex.head === :$ ||
+    (ex.head !== :quote && any(_has_bare_interpolation, ex.args))
 
 """
     @knob path.to.name
@@ -681,8 +702,9 @@ macro knob(ex)
     type_arg = T === nothing ? :nothing : esc(T)
     data = _knob_macro_data(rhs)
     # An interpolated RHS already belongs to the expression grammar. Its
-    # dollar signs are invalid as a free-standing Julia expression.
-    thunk_arg = rhs === nothing || !(data isa QuoteNode) ? :nothing : :(() -> $(esc(rhs)))
+    # dollar signs are invalid as a free-standing Julia expression, except
+    # inside a quote.
+    thunk_arg = rhs === nothing || _has_bare_interpolation(rhs) ? :nothing : :(() -> $(esc(rhs)))
     define = :(_knob_define!($(QuoteNode(path)), $type_arg, $data, $thunk_arg))
     root = Symbol(first(split(string(path), '.')))
     root === path && return define
@@ -750,6 +772,9 @@ function set_knob!(path_like, value)
         entry = get(_KNOB_TABLE, path, nothing)
         entry === nothing && throw(ArgumentError(
             "unknown knob $(path); declare it first with @knob $(path)"))
+        _has_turn_value(entry.expression) && throw(ArgumentError(
+            "knob $(path) holds the turn value $(_knob_expr_string(entry.expression)), which has no single " *
+            "value to set; redefine it with @knob $(path) = <value, program or expression>"))
         entry.expression === nothing || throw(ArgumentError(
             "knob $(path) is defined by the expression " *
             "$(_knob_expr_string(entry.expression)); set its independent inputs " *
@@ -1102,6 +1127,7 @@ interactive resets; specs holding `@knob_expr` values will error on their next
 function reset_knobs!()
     lock(_KNOB_LOCK) do
         empty!(_KNOB_TABLE)
+        empty!(_KNOB_ORPHANS)
         _KNOB_EPOCH[] += 1
     end
     return nothing
@@ -1118,6 +1144,7 @@ function _forget_knob!(path_like)
         for (_, e) in _KNOB_TABLE
             delete!(e.dependents, path)
         end
+        _orphan_readers_locked!(path, entry)
         delete!(_KNOB_TABLE, path)
         _KNOB_EPOCH[] += 1
         return nothing
@@ -1193,8 +1220,11 @@ Base.show(io::IO, n::KnobCall) = print(io, _knob_expr_string(n))
 Base.float(x::AbstractKnobExpression) = Float64(x)
 Base.convert(::Type{T}, x::AbstractKnobExpression) where {T<:Number} = T(x)
 
+# `pi` and its kind read as Float64 here, as they do in the macros.
+_knob_operand(x) = x
+_knob_operand(x::AbstractIrrational) = Float64(x)
 function _compose_knob(op, args...)
-    node = _knob_arith(op, args...)
+    node = _knob_arith(op, map(_knob_operand, args)...)
     lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
 end
 
@@ -1210,6 +1240,9 @@ for (op, (_, arities)) in _KNOB_OPERATORS
         @eval Base.$op(a::AbstractKnobExpression, b::AbstractKnobExpression) = _compose_knob($(QuoteNode(op)), a, b)
     end
 end
+
+# A negated literal is a literal, as the parser and the macros read it.
+Base.:-(a::KnobConst) = KnobConst(-a.value)
 
 # Julia lowers a negative literal exponent to a positive power of inv(x)
 # before the ordinary ^ method runs. Keep the original signed exponent in

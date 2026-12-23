@@ -1614,9 +1614,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 @test sort(filter(startswith("MPI-SPECTRA "),split(output,'\n'))) ==
                     ["MPI-SPECTRA rank=$r nranks=$ranks trials=4 refusals=$(ranks > 1 ? 2 : 0) OK" for r in 0:ranks-1]
                 @test sort(filter(startswith("MPI-PAIRED "),split(output,'\n'))) ==
-                    ["MPI-PAIRED rank=$r nranks=$ranks trials=2 refusals=$(ranks > 1 ? 9 : 0) OK" for r in 0:ranks-1]
+                    ["MPI-PAIRED rank=$r nranks=$ranks trials=2 refusals=$(ranks > 1 ? 10 : 0) OK" for r in 0:ranks-1]
                 @test sort(filter(startswith("MPI-PROGRAM "),split(output,'\n'))) ==
-                    ["MPI-PROGRAM rank=$r nranks=$ranks refusals=$(ranks > 1 ? 19 : 0) OK" for r in 0:ranks-1]
+                    ["MPI-PROGRAM rank=$r nranks=$ranks refusals=$(ranks > 1 ? 22 : 0) OK" for r in 0:ranks-1]
                 tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
                 @test length(tv_receipts) == ranks
                 for rank in 0:(ranks-1)

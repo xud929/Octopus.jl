@@ -94,8 +94,8 @@ through an accelerating line (the chain's exit reference, the normalization
 the exit map left the coordinates in); `beam.construction_reference`, a
 constant field equal to `reference` at construction, is the reference the
 beam was built on. A derived Gaussian kick reads the weak beam's current
-energy. With a reference program it follows the energy at its own
-position on every turn. The element entries in the compile receipt
+energy at the strong beam's own position, on a single pass through
+accelerating cavities as on every turn of a reference program. The element entries in the compile receipt
 are the nominal scales. The turn record gives the inputs to replay.
 The `:strong_beam_scale` receipt keeps the window entrance energy in
 `weak.E0_current` and the construction value in `weak.E0`. Strong-strong
@@ -967,8 +967,8 @@ intermediate momentum.
 e = @knob cycle.energy = TurnProgram([2.5e9, 2.5001e9, 2.5002e9])
 ref = ReferenceParticle(:proton; E0=e)
 station = ThinAcceleratingCavitySpec(1.3e9; voltage=5e4)
-ring = (station, CorrectorSpec(hkick=1e-5), DriftSpec(L=2.), station)
-task = TrackingTask(ring; reference_program=ref)
+cells = (station, CorrectorSpec(hkick=1e-5), DriftSpec(L=2.), station)
+task = TrackingTask(cells; reference_program=ref)
 beam = Beam(128, CPUThreadsExecutionPolicy(), Float64; reference=ref,
             npart=1e10, emit=(1e-8, 1e-8, 1e-4))
 execute!(task, beam; turns=2)
@@ -980,7 +980,12 @@ including on downstream finite RF and crab cavities. A declared energy
 must read the program knob and match the local energy. The design gain is
 `charge * voltage * cos(phase)` in eV. Phase zero is on crest. The helper
 `synchronous_phase_program` uses the sine convention of a thin ring RF
-cavity. For an accelerating cavity subtract those phases from π/2.
+cavity, on the side that is stable for `charge * voltage > 0` above transition.
+Below transition, or for a negative product above it, use `π .- phases`.
+For an accelerating cavity subtract π/2 from the resulting phases. Taking
+them from π/2 instead gives the same design gain and an unstable bucket.
+A program holds its first phase before it starts, so a ramp that starts
+late needs its first energy repeated once (`?synchronous_phase_program`).
 Each accelerating kick rescales the momenta in place. The gains must
 reach the next programmed entrance, including the last turn of a window
 and any held flat top. The host rejects a mismatch before tracking that
@@ -990,6 +995,9 @@ at its local speed. See the [derivation](theory/programmed_ring.md).
 Keep geometry fixed within a window. Use a new window for a change of
 length. The external step requires a finite, positive momentum ratio
 in the coordinate precision. The host checks it before tracking that turn.
+Float32 cannot resolve the damping of a slow ramp. A program whose mean
+relative step is below ten Float32 roundings (1.2e-6 per turn) warns.
+Use Float64 coordinates there.
 For two live beams, pass `reference_programs=(ref1, ref2)` to
 `StrongStrongTask`. Use `nothing` in either slot for a beam without a
 program. The default is `(nothing, nothing)`. Each programmed beam needs a
@@ -1035,14 +1043,14 @@ output. For MPI use identical definitions on each rank. See the
 
 For a divided `TrackingTask`, load Octopus and MPI as packages. Under
 a two-rank launcher, use the same policy for the beam and the task.
-For example, with the ring and reference above, each process runs
+For example, with the cells and reference above, each process runs
 
 ```julia
 using MPI
 policy = MultiProcessExecutionPolicy(ranks=2, turn_value_buffer=7)
 beam = Beam(129, policy, Float64; reference=ref, npart=1e10,
             emit=(1e-8, 1e-8, 1e-4), rng_id=13)
-task = TrackingTask(ring; policy, reference_program=ref)
+task = TrackingTask(cells; policy, reference_program=ref)
 execute!(task, beam; turns=2)
 @assert beam.reference.E0 == 2.5002e9
 ```
@@ -1056,7 +1064,18 @@ more than one rank. Only rank zero writes the artifact.
 The host shares sources by identity and evaluates each row in Float64
 before conversion to the tracking precision. A matrix table has one output
 per column, selected with `source[i]`. `turn_value(phase, 1)` returns `0.3`.
-Tables, functions and programs allow a nonnegative `start_turn`.
+A line of tables, functions and programs can start at any turn with
+`execute!(...; start_turn)`.
+
+The line first compiles with every source at its nominal, and so does an
+analysis such as `one_turn_matrix` or a bare compiled map. The nominal must
+be a valid setting. A table reads zero there unless you give `nominal`,
+which switches a driven quadrupole off and is refused for a beam size or an
+aperture. An expression such as `1e-6/TURN` is refused for the same reason.
+
+Conditions are not part of the expression language. Julia evaluates
+`TURN == 1` at once and answers `false`. Use a named function,
+`TurnValue(n -> n == 1 ? 1e-3 : 0.0; name="pulse", nominal=0.0)`.
 
 Use a turn value for a physical scalar or an entry of a fixed-size
 collection. For example, this line steers the beam as a quadrupole passes
@@ -1073,7 +1092,8 @@ execute!(task, beam; turns=3)
 
 The same rule applies to thin and thick multipole coefficients, solenoids,
 apertures, optics and dispersion maps, boosts, radiation, cavities and the
-physical inputs of a Gaussian strong beam. Use the stored strength tuple
+physical inputs of a Gaussian strong beam. Its `coupling` stays fixed, so
+vary the `covariance` instead. Use the stored strength tuple
 (e.g. `kn=(0.,drive)`) for a placement override. A named strength such as
 `k1` is a constructor spelling. An aperture's `dx` and `dy` can vary.
 A patch can vary its time offset only. The frame follows the patch's spatial
@@ -1125,7 +1145,8 @@ A zero-turn call leaves that reference unchanged.
 Under `with_execution_audit`, the `:turn_values` receipt reports the
 window, beam, source metadata, field labels, fills, realisers, reference
 program, recompiles and host time. Each dynamic beam has a receipt.
-See the [design](design/turn_values.md) for later stages.
+`element_help(:quadrupole)` lists the fields of a kind that accept a turn
+value. See the [design](design/turn_values.md) for the decisions.
 
 ### Generators and buffering
 
@@ -1149,7 +1170,8 @@ windows = turn_value_provenance(art)
 ```
 
 `RandomWalk` takes the rms of an increment. `OrnsteinUhlenbeck` takes the
-stationary rms and correlation time in turns. Both start from `initial`
+stationary rms and correlation time in turns. From a fixed start its rms
+grows as `sigma*sqrt(1-exp(-2(n+1)/tau))`. Both start from `initial`
 (default zero) and take the first step at turn zero. A positive explicit
 `rng_id` is required. The counter uses the execution's seed, method,
 absolute turn and lane. A delayed generator advances once per turn even
@@ -1245,7 +1267,8 @@ later = delay(xy[2], 3)
 `CorrelatedNoise` uses the lower Cholesky factor of a symmetric positive
 definite covariance. A delayed output takes its nominal value before the
 lag elapses. Use `turn_value(v,n; seed=42,method=:philox)` to inspect a
-source without changing global RNG settings.
+source without changing global RNG settings. Each call prepares its
+sources afresh, so read a spectral series from `spectral_turn_table`.
 
 Use `SpectralNoise(1e-5, (1/128, 0.25), :pink; rng_id=14, turns=1024)`
 for a band in cycles per turn. With `f_rev` supplied, give the edges in
@@ -1279,6 +1302,11 @@ seed differs from a retained table's seed. The next compile uses the
 new seed. Each custom shape must be pure. Construct a new source to
 change the shape. Execution measurements use private caches.
 
+An offline table is known by its data alone. Two tables with one seed, id
+and lane share every phase and are fully correlated. The overlap check
+warns if their data are equal, and is silent if only the rms, the band or
+the shape differs. Give independent tables distinct ids or lanes.
+
 Machine snapshots accept offline tables. For example,
 `spectral_turn_table(:pink, 1e-5, (0., 0.25); seed=42, rng_id=14, lane=1, turns=1024)`
 keeps its DC status even with a custom name. The offline lane defaults
@@ -1305,7 +1333,8 @@ preserves the old multiplication order.
 Version 1 of `/turn_values/<slot>` always carries provenance for a dynamic
 window. A static window contributes no group. Each `placements` entry
 identifies a field, beam, line index and name, with `source_ids` pointing
-into `sources`. Unnamed bare placements use `#<index>`. The reference
+into `sources`. The index counts every placement in tracking order,
+observers and collision markers included. Unnamed bare placements use `#<index>`. The reference
 program uses index zero. On a two-beam run a shared source appears once
 in the combined record. Its first beam owns the data and both fields
 reference its id.

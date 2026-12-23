@@ -1581,6 +1581,18 @@ function _shared_coordinates(rep1, rep2)
             if !isdisjoint(ids1[i], ids2[j])]
 end
 
+function _warn_nonfinite_weak_strong(task, label, lum, turn)
+    _mp_is_root() || return nothing
+    cause = isnan(lum) ?
+        "A particle with a non-finite coordinate takes part in the sum. Run under " *
+        "allow_lost_particles() do ... end if particles may be lost." :
+        "The scaled sum left the range of $(typeof(lum)). Use Float64 coordinates for a luminosity this large."
+    @warn("TrackingTask: the luminosity of strong beam $label is $lum at turn $turn. $cause " *
+          "The run artifact keeps the row. This prints once per task and beam.",
+          maxlog=1, _id=Symbol(:octopus_nonfinite_weak_strong_, label, :_, objectid(task)))
+    return nothing
+end
+
 function _begin_tracking_task_mutation!(task, message)
     Threads.atomic_cas!(task.execution_guard, 0, 1) == 0 || throw(ArgumentError(message))
     return nothing
@@ -1639,6 +1651,9 @@ function _agree_local(f,reason)
     _mp_global_count(0) == 0 || throw(ArgumentError(reason))
     return result
 end
+
+# Every rank holds the task's artifact or none does (`_agree_turn_window!`).
+_agree_output(f, art, reason) = art === nothing ? f() : _agree_local(f, reason)
 
 # Window conversion, the beam and design checks and nominal compilation
 # can all fail locally. None of them may skip a peer's first collective.
@@ -1834,7 +1849,8 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 # below), so the summary is "on file".
                 _report_losses(task, rep, summary, task.artifact !== nothing)
                 art = task.artifact
-                share = art !== nothing && task.reference_program !== nothing && _mp_nranks() > 1
+                # Every task commits its cursor and generators below.
+                share = art !== nothing && _mp_nranks() > 1
                 # The position walk can reject an edit. Agree before the
                 # gather, then share the writer's result before committing
                 # the generator positions, task cursor and beam reference.
@@ -2219,12 +2235,16 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         _ra_write_window_beam_recipes!(art, recipe_entries, first_turn)
     end
     _bind_phase_space_reset_window!(reset_state, task, first_turn, turns)
-    Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => art,
-                           _ACTIVE_PROBE_S_MAP =>
-                               (art === nothing ? nothing :
-                                _line_probe_placements(task.elements))) do
-        prepare_observers!(task.observers, runtime_elems; turns=turns, first_turn=first_turn)
-        prepare_line_observers!(runtime_entries; turns=turns, first_turn=first_turn)
+    # A probe binds to the artifact on rank zero alone, so only that rank can
+    # refuse it. The others would wait for it in the first collective.
+    _agree_output(art, "a rank refused output preparation") do
+        Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => art,
+                               _ACTIVE_PROBE_S_MAP =>
+                                   (art === nothing ? nothing :
+                                    _line_probe_placements(task.elements))) do
+            prepare_observers!(task.observers, runtime_elems; turns=turns, first_turn=first_turn)
+            prepare_line_observers!(runtime_entries; turns=turns, first_turn=first_turn)
+        end
     end
     _warn_unfireable_schedules(
         _run_scheduled_hooks((observers=task.observers, actions=task.actions), runtime_entries),
@@ -2321,6 +2341,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 previous = tv
                 tv = _turn_plan(task)
                 _continue_turn_window!(tv,previous,turn,turns-offset)
+                _warn_unrecorded_retune(art,turn)
                 layout === nothing || (layout = _turn_layout((tv,)))
             end
             plan = _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
@@ -2356,8 +2377,14 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                     # luminosity diagnostic is off reports 0.0 and gets no
                     # row on its axis. The channel's label as the prepare
                     # applied it (`_weak_strong_channels`).
-                    lum > 0.0 && push_luminosity!(art, (labels::Vector{String})[i],
-                                                  turn, Float64(lum))
+                    # A dead particle makes the sum NaN when losses are not
+                    # allowed. That row is written and said once, as for a
+                    # strong-strong collision. It used to fail the filter and
+                    # end the channel without a word.
+                    (lum > 0.0 || !isfinite(lum)) || continue
+                    label = (labels::Vector{String})[i]
+                    push_luminosity!(art, label, turn, Float64(lum))
+                    isfinite(lum) || _warn_nonfinite_weak_strong(task, label, lum, turn)
                 end
             end
             run_observers!(task.observers, ctx, rep)
@@ -2386,10 +2413,13 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         #     (measured: `FINALIZER_ERROR` surfaced, the real error vanished).
         #     Finalize best-effort and warn; never mask the primary error.
         if tracking_completed
-            try
-                finalize_observers!(task.observers)
-            finally
-                _finalize_line_observers!(runtime_entries)
+            # Only rank zero writes, so only it can fail here.
+            _agree_output(task.artifact, "a rank refused the observer flush") do
+                try
+                    finalize_observers!(task.observers)
+                finally
+                    _finalize_line_observers!(runtime_entries)
+                end
             end
         else
             try
@@ -2815,6 +2845,8 @@ _check_beam_eltype(elems::Tuple, ::Type{B}) where {B} =
 # Refresh preserves the element type, including inside frames.
 _check_beam_eltype(w::TurnModulated, ::Type{B}) where {B} =
     _check_beam_eltype(w.base, B)
+_check_beam_eltype(m::_TurnMagnet, ::Type{B}) where {B} =
+    _check_beam_eltype(_turn_numeric(m), B)
 _check_beam_eltype(elem::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} =
     _check_beam_eltype(elem.inner, B)
 _check_beam_eltype(elem::CompositeLine, ::Type{B}) where {B} =
@@ -3236,6 +3268,25 @@ function _survey_rebind(op::TurnModulated, kicks, ds, ents, total, id, acc_id)
     return TurnModulated(base, base, op.dependence)
 end
 
+# A physical-input accelerating cavity downstream of another: rebuilt by its
+# runtime constructor with the chain's local reference in scope (the inner step
+# of `compile_runtime`; the frame wrappers around it are kept by
+# `_chain_rebind`), so it is the cavity declared at that reference, bit for
+# bit. The same arithmetic gives the energy a strong beam compiles with
+# (`_follow_station!`), which happens before this walk.
+_station_at(op, spec, ::Nothing) = op
+function _station_at(op, spec, running)
+    _takes_reference_context(spec) || return op
+    return Base.ScopedValues.with(_REFERENCE_CONTEXT => running) do
+        ThinAcceleratingCavity(_has_turn_value(spec) ? _turn_nominal(spec) : resolve_knobs(spec), op.method)
+    end
+end
+function _station_exit_reference(acc, context)
+    _, g1 = _accelerating_exit_pair(Float64(acc.strength), Float64(acc.phase), Float64(acc.beta0),
+                                    Float64(acc.gamma0))
+    return ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
+end
+
 """
     _bind_accelerating_chain(entries::Tuple, elements, circumference) -> entries
 
@@ -3283,24 +3334,9 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
             # compiled (the compile refused it by name), so there is nothing
             # downstream to re-prepare.
             context isa ReferenceParticle{Float64} || continue
-            acc = op
-            if running !== nothing && _takes_reference_context(spec)
-                # A physical-input accelerating cavity downstream of another:
-                # rebuilt by its runtime constructor with the chain's local
-                # reference in scope (the inner step of `compile_runtime`; the
-                # frame wrappers around it are kept by `_chain_rebind`), so it
-                # is the cavity declared at that reference, bit for bit. The
-                # closure captures `spec` and `method`, each assigned once
-                # (a twice-assigned capture is a `Core.Box`, the suite's sweep).
-                method = op.method
-                acc = Base.ScopedValues.with(_REFERENCE_CONTEXT => running) do
-                    ThinAcceleratingCavity(_has_turn_value(spec) ? _turn_nominal(spec) : resolve_knobs(spec), method)
-                end
-                replacements[i] = acc
-            end
-            _, g1 = _accelerating_exit_pair(Float64(acc.strength), Float64(acc.phase), Float64(acc.beta0),
-                                            Float64(acc.gamma0))
-            running = ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
+            acc = _station_at(op,spec,running)
+            acc === op || (replacements[i] = acc)
+            running = _station_exit_reference(acc,context)
         elseif running !== nothing && _takes_reference_context(spec)
             replacements[i] = _rebind_physical_rf(op,spec,running,circumference)
         end
@@ -3828,6 +3864,9 @@ function _append_runtime_line!(out, element, hook_counter)
     # appends nothing. Before this arm it fell through to
     # `_runtime_or_existing(element) = element` as a physics entry and the
     # first turn called it as a map (`MethodError: ... not callable`).
+    # Specs advance the recorded line index in _turn_request. Everything else
+    # in the line (a runtime map, a hook, a marker) takes a position too.
+    element isa AbstractElementSpec || _count_line_position!()
     _inert_in_single_beam(element) && return out
     line_entry = _line_entry_or_nothing(element, hook_counter)
     if line_entry !== nothing
@@ -3843,9 +3882,6 @@ function _append_runtime_line!(out, element, hook_counter)
     if runtime isa Tuple
         _append_runtime_line!(out, runtime, hook_counter)
     else
-        # Runtime maps bypass _turn_request, but occupy a physical position.
-        build = _TURN_BUILD[]
-        build === nothing || element isa AbstractElementSpec || (build.position += 1)
         push!(out, PhysicsEntry(runtime))
     end
     return out
@@ -4385,7 +4421,7 @@ end
 # Apply replay to all bound products together, after first-row admission.
 function _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
                              reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
-    art === nothing || commit_run_artifact!(art)
+    art === nothing || _agree_output(() -> commit_run_artifact!(art), art, "a rank refused the artifact's window")
     if reset_state !== nothing
         reset_state.admission += 1
         _start_reset_trial_window!(reset_state.ledger)

@@ -645,38 +645,52 @@ function _turn_nominal(spec::ElementSpec{:linear6d})
     return ElementSpec{:linear6d}(stored)
 end
 
-struct _TurnLinear6D{Inputs,Inverse}
+struct _TurnLinear6D{W,Inputs,Inverse}
     inputs::Inputs
     inverse::Inverse
 end
+_TurnLinear6D(::Type{W}, inputs, inverse) where {W} =
+    _TurnLinear6D{W,typeof(inputs),typeof(inverse)}(inputs, inverse)
+# A tuple holding a turn value enters in the element's type, a fixed one in
+# the type the numeric compile forms the matrix in.
+@inline _linear6d_read(::Type{T}, xs::NTuple{N,W}, ::Type{W}) where {T,N,W} = xs
+@inline _linear6d_read(::Type{T}, xs::Tuple, ::Type{W}) where {T,W} =
+    ntuple(i -> W(T(_turn_read(xs[i]))), Val(length(xs)))
 
 function _turn_realiser(row, spec::ElementSpec{:linear6d}, base::Linear6D{M,T},
                         reference_program, circumference) where {M,T}
     if hasparam(spec, :matrix)
-        return _TurnLinear6D(_turn_fields!(row, _matrix66_tuple(param(spec, :matrix), T)), nothing)
+        return _TurnLinear6D(T, _turn_fields!(row, _matrix66_tuple(param(spec, :matrix), T)), nothing)
     end
     inputs = _linear6d_optics_inputs(spec)
-    handles = map(x -> x isa Integer ? x : _turn_fields!(row, x), inputs)
-    inverse = if _has_turn_value((inputs.R1, inputs.eta1, inputs.zeta1))
-        _linear6d_workspace(T)
-    else
-        numeric(xs) = map(T, Tuple(_turn_nominal(xs)))
-        _linear6d_entrance(nothing, numeric(inputs.R1), inputs.form1, numeric(inputs.eta1), numeric(inputs.zeta1))
+    # The promotion of _linear6d_matrix_from_optics. An override can leave a
+    # Float64 number on a Float32 element, and then the compile derives the
+    # matrix in Float64 and rounds once.
+    fixed = [x for x in inputs if !(x isa Integer) && !_has_turn_value(x)]
+    W = promote_type(T, (typeof(v) for x in fixed for v in _turn_nominal(x))...)
+    handles = map(inputs) do x
+        x isa Integer && return x
+        return _has_turn_value(x) ? _turn_fields!(row, x) : map(W, Tuple(_turn_nominal(x)))
     end
-    return _TurnLinear6D(handles, inverse)
+    inverse = if _has_turn_value((inputs.R1, inputs.eta1, inputs.zeta1))
+        _linear6d_workspace(W)
+    else
+        _linear6d_entrance(nothing, handles.R1, inputs.form1, handles.eta1, handles.zeta1)
+    end
+    return _TurnLinear6D(W, handles, inverse)
 end
 _turn_base(::ElementSpec{:linear6d}, ::ParticleLinear6D) =
     throw(ArgumentError("linear6d particle_tunes does not support turn-dependent optics"))
 
-function (f::_TurnLinear6D)(base::Linear6D{M,T}, ref) where {M,T}
-    read_fields(xs) = ntuple(i -> T(_turn_read(xs[i])), Val(length(xs)))
+function (f::_TurnLinear6D{W})(base::Linear6D{M,T}, ref) where {W,M,T}
     matrix = if f.inputs isa NamedTuple
-        values = map(x -> x isa Integer ? x : read_fields(x), f.inputs)
-        _linear6d_transfer(T, values, f.inverse)
+        values = map(x -> x isa Integer ? x : _linear6d_read(T, x, W), f.inputs)
+        _linear6d_transfer(W, values, f.inverse)
     else
-        read_fields(f.inputs)
+        _linear6d_read(T, f.inputs, W)
     end
-    return Linear6D(base.method, matrix)
+    # `map` over a tuple of 32 or more entries collects into an array.
+    return Linear6D(base.method, ntuple(k -> T(matrix[k]), Val(36)))
 end
 
 @element_spec begin

@@ -2471,7 +2471,7 @@ function _ra_share_prepare_outcome(err)
     root && return nothing
     msg = String(buf)
     head[2] == 0 && throw(ErrorException(
-        "prepare_run_artifact! was refused on rank 0 by an exception this rank cannot rebuild: " * msg))
+        "the run artifact was refused on rank 0 by an exception this rank cannot rebuild: " * msg))
     throw(_RA_PREPARE_OUTCOME_TYPES[head[2]](msg))
 end
 
@@ -2767,6 +2767,8 @@ function _ra_legacy_turn_error(product)
         "RunArtifact(...; record_turn_values=true), turn_value_provenance or read(out, :turn_values). " *
         "Read other compatible products directly, e.g. read(out, :moments)."))
 end
+export turn_modulation_provenance
+"""Removed. Use [`turn_value_provenance`](@ref), or `read(out, :turn_values)`."""
 turn_modulation_provenance(args...; kwargs...) = _ra_legacy_turn_error("turn_modulation_provenance")
 
 _ra_tv_invalid(path, reason) = throw(ArgumentError(
@@ -2801,7 +2803,7 @@ function _ra_tv_source(s, entry)
     if s.kind === :generator || s.kind in _TURN_STOCHASTIC_GENERATOR_KINDS
         get(s,:snapshotable,nothing) === false || _ra_tv_invalid(entry,"invalid generator snapshot flag")
         if haskey(s,:delay)
-            s.delay isa Int && s.delay > 0 || _ra_tv_invalid(entry,"invalid generator delay")
+            s.delay isa Integer && s.delay > 0 || _ra_tv_invalid(entry,"invalid generator delay")
         end
         if s.kind in _TURN_STOCHASTIC_GENERATOR_KINDS
             initial = get(s,:initial,nothing)
@@ -2854,7 +2856,7 @@ end
 
 function _ra_tv_spectrum(s,entry)
     if haskey(s,:delay)
-        s.delay isa Int && s.delay > 0 || _ra_tv_invalid(entry,"invalid spectral delay")
+        s.delay isa Integer && s.delay > 0 || _ra_tv_invalid(entry,"invalid spectral delay")
     end
     all(k -> haskey(s,k), (:band,:spectrum,:amplitudes,:f_rev,:sigma)) &&
         s.method === :philox && s.amplitudes in _SPECTRAL_AMPLITUDES &&

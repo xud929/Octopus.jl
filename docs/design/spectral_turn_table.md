@@ -30,7 +30,8 @@ to one. Both constructors use the same synthesis in
 [src/knobs/turn_noise.jl](../../src/knobs/turn_noise.jl).
 
 For the closed interval `0 ≤ lb < ub ≤ 1/2` the bin frequency in cycles
-per turn is `k/N`. With `f_rev`, supply the band and evaluate the shape in
+per turn is `k/N`. Edges in Hz are compared to within four Float64
+roundings, so an edge computed as `k*f_rev/N` keeps its bin. With `f_rev`, supply the band and evaluate the shape in
 Hz. Positive lower edges exclude DC. If the lower edge is zero, evaluate
 the density there. Positive infinity skips the bin. A joint callback
 can return the scalar `Inf` at zero to skip DC for every output.
@@ -56,7 +57,8 @@ from centered variance. Fixed magnitudes attain the target over one
 period. Rayleigh input powers have the prescribed expectation.
 
 For a joint shape use the convention `S[i,j] = E[X[i]*conj(X[j])]`
-before channel scaling. Factor the positive semidefinite matrix at each
+before channel scaling. With `f` in cycles per turn, `S[1,2]` proportional
+to `exp(2im*pi*f*d)` makes output 2 repeat output 1 `d` turns later. Factor the positive semidefinite matrix at each
 bin. Let D be the diagonal of square roots of the powers. Require a
 zero row and column at zero power. On positive channels form the
 correlation matrix R by dividing both axes by D. This prevents a large

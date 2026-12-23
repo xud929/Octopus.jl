@@ -80,7 +80,7 @@ Error metrics and tolerances (each printed as PASS/FAIL with its number):
                of N iid normals is sqrt(1/(2N))). Pink: the finite-run rms
                wanders with the slow generators; the one-sigma from
                Var[rms^2]/sigma^4 = (2/(K^2 N)) sum_{k<K} 2^k (2K - 1 - 2k)
-               is 7.65 % at K = 16, N = 65536 (the `PinkNoise` docstring and
+               is 7.65 % at K = 16, N = 65536 (validation/README.md and
                docs/history/turn_modulation_stages3_4_2026_10_13.md, U7-4,
                which corrected the stage 1-2 record's "several percent" to
                this figure; design note section 5.5), and the distribution

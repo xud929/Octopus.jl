@@ -154,7 +154,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   ramping-as-knob-epochs); and where Octopus follows versus departs from
   Bmad's bookkeeping-plus-rampers strategy. Prerequisite design for the F16
   velocity-slip fix and RF Scope B.
-- [`turn_modulation.md`](design/turn_modulation.md) — turn-by-turn lattice
+- [`turn_modulation.md`](design/turn_modulation.md) — superseded by
+  [turn values](design/turn_values.md), kept for its derivations. Turn-by-turn lattice
   modulation, crab cavity phase and amplitude noise first (decided 2026-10-12;
   stages 1 and 2 implemented 2026-10-12, stages 3 and 4 -- the RF cavity by
   the same wrap and the neighbour audit -- 2026-10-13, the strength rule
@@ -172,8 +173,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   measured spectra; the owner's producer/consumer boundary for the
   table rule; the million-turn synthesis example; the verification plan and
   staging; open questions and references.
-- [`turn_modulation_record.md`](design/turn_modulation_record.md) — recording
-  the realised turn-modulation offsets in the run artifact (designed
+- [`turn_modulation_record.md`](design/turn_modulation_record.md) — superseded
+  by D11 of [turn values](design/turn_values.md). Recording the realised turn-modulation offsets in the run artifact (designed
   2026-10-15; stage 0, the relative strength semantics, landed as f7cfe6a
   and pushed as c070750, record
   `history/crab_cavity_noise_relative_strength_2026_10_15.md`; stage 1, the
@@ -1023,6 +1024,14 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   [reproduction guide](history/turn_values_stage8_2026_12_22_evidence/README.md).
 <!-- indexed-wholesale: history/turn_values_stage8_2026_12_22_evidence -->
 <!-- indexed-wholesale: history/audit_turn_values_stage8_2026_12_22_unit_reports -->
+- [`history/audit_turn_values_2026_12_22.md`](history/audit_turn_values_2026_12_22.md)
+  is the independent audit of the finished turn values, by ten units with
+  their [reports](history/audit_turn_values_2026_12_22_unit_reports/U6_report.md)
+  and a [40-digit ring reference](history/audit_turn_values_2026_12_22_evidence/README.md).
+  It corrects the phase of an accelerating cavity in a ramp and the energy
+  at a strong beam after a station.
+<!-- indexed-wholesale: history/audit_turn_values_2026_12_22_unit_reports -->
+<!-- indexed-wholesale: history/audit_turn_values_2026_12_22_evidence -->
 - [Turn values, stage 7](history/turn_values_stage7_2026_12_22.md) covers
   two live reference programs, local collision energies, MPI and the
   downstream kick correction. See the [neighbour audit](history/audit_turn_values_stage7_2026_12_22.md)

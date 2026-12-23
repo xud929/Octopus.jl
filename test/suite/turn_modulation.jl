@@ -2947,6 +2947,17 @@ end
     if Octopus._HAS_CUDA
         @test all(m -> m.module !== Octopus, methods(Octopus.CUDA.cudaconvert))
     end
+    # Any adaptor sees the realized element alone, at every depth a wrapper
+    # can sit. The device checks below skip in CI, so this one runs on the host.
+    let q = QuadrupoleSpec(;L=0.1,k1=TurnValue([0.2,0.3];nominal=0.1,name="adapt.k1"),x_offset=1e-4)
+        task = TrackingTask((q,);policy=CPUThreadsExecutionPolicy(threads=1))
+        body = only(Octopus._physics_line(Octopus._runtime_entries(task,Phase6DRep((zeros(2) for _ in 1:6)...))))
+        held(x) = occursin("TurnModulated",string(typeof(x)))
+        for x in (body,(body,),Octopus.CompositeLine((body,Octopus.CompositeLine((body,)))))
+            @test held(x)
+            @test !held(Octopus.Adapt.adapt(Array,x))
+        end
+    end
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         n = 512
         host() = Phase6DRep(collect(range(-1.0e-3, 1.0e-3; length=n)), zeros(n),
@@ -3113,6 +3124,12 @@ function _tv_coordinates(T,device)
     data = ntuple(i -> T[1e-5*sin(j*0.7+i) for j in 1:17],6)
     Phase6DRep(map(a -> device ? Octopus.CUDA.CuArray(a) : a,data)...)
 end
+# The refresh of a line short enough to stay one fused tuple on the CPU.
+_tv_tuple_refresh_bytes(tv,elems,ctx) = least_allocated(() -> begin
+    Octopus._refresh_plan!(tv,nothing,ctx.turn)
+    Octopus._segment_update(elems,ctx)
+    nothing
+end)
 function _tv_refresh_bytes(tv,line,ctx)
     return least_allocated(() -> begin
         Octopus._refresh_plan!(tv,nothing,ctx.turn)
@@ -3159,6 +3176,8 @@ end
                     @test all(!O._line_needs_refresh(typeof(p.ready.ops)) for p in line.pieces)
                     @test first(first(line.pieces).ready.ops).phase[1] === T(0.2)
                 end
+            else
+                @test _tv_tuple_refresh_bytes(O._turn_plan(probe),elems,ctx) == 0
             end
         end
     end
@@ -4943,4 +4962,378 @@ end
     O._turn_field!(ref,w[1])
     @test first(row.tables).digest != only(ref.tables).digest
     @test last(row.tables).digest == only(ref.tables).digest
+end
+
+@testset "A spectral band given in hertz keeps the bins on its edges" begin
+    # Independent count: the band in tunes names the same bins exactly.
+    bins(edges,N,f) = Octopus._spectral_plan("band",:flat,1.0,edges,N,f,:fixed).bins
+    for N in (1000,1024,10000), f in (78196.75,11245.0,0.1), k in (1,3,9,37,115)
+        j = k + 30
+        @test bins((k/N,j/N),N,nothing) == k:j
+        @test bins((k*f/N,j*f/N),N,f) == k:j
+        @test bins((k/N*f,j/N*f),N,f) == k:j
+        # An edge a thousandth of a bin away still excludes the bin.
+        @test bins(((k+1e-3)*f/N,(j-1e-3)*f/N),N,f) == k+1:j-1
+    end
+    a = spectral_turn_table(:flat,1.0,(9*78196.75/1000,115*78196.75/1000);
+                            f_rev=78196.75,turns=1000,seed=3,rng_id=9)
+    b = spectral_turn_table(:flat,1.0,(0.009,0.115);turns=1000,seed=3,rng_id=9)
+    @test a.source.values == b.source.values
+    # The Nyquist edge has the same rounding. A thousandth above it is out.
+    fs = [1000+17.31i for i in 0:400]
+    @test count(f -> (5*f/10)/f > 0.5,fs) > 0
+    @test all(f -> bins((4*f/10,5*f/10),10,f) == 4:5,fs)
+    @test_throws "Nyquist" bins((400.,500.001),1000,1000.5/1.0005)
+end
+
+@testset "A stream overlap is reported alike in one window and in several" begin
+    set_global_rng!(seed=11,method=:philox)
+    kick(v) = HKickerSpec(hkick=v)
+    fresh() = Octopus._unheld_rng_id(Octopus.next_rng_id!()+1_000_000)
+    function warnings(sources,windows;between=nothing)
+        t = TrackingTask(map(kick,sources))
+        rep = _tv_coordinates(Float64,false)
+        for (i,w) in enumerate(windows)
+            i > 1 && between !== nothing && between()
+            start = w isa Tuple ? first(w) : nothing
+            execute!(t,rep;turns=last(w),start_turn=start)
+        end
+        return length(t.reported_sharing)
+    end
+    for windows in ((90,),(30,30,30),(30,0,30,30))
+        id = fresh()
+        a,b = WhiteNoise(1e-6;rng_id=id),WhiteNoise(1e-6;rng_id=id)
+        @test warnings((a,delay(b,40)),windows) == 1
+        # The second pink octave reads turn n >> 1. From turn 40 it meets
+        # the white draws of turns 40 to 64 only in later windows.
+        id = fresh()
+        @test warnings((WhiteNoise(1e-6;rng_id=id,lane=65+64),
+                        PinkNoise(1e-6;rng_id=id,octaves=5)),((40,windows[1]),windows[2:end]...)) == 1
+    end
+    # A window placed elsewhere, or a changed seed, starts a new history.
+    id = fresh()
+    pair() = (WhiteNoise(1e-6;rng_id=id),delay(WhiteNoise(1e-6;rng_id=id),40))
+    @test warnings(pair(),(30,(100,30))) == 0
+    @test warnings(pair(),(30,30);between=()->set_global_rng!(seed=12,method=:philox)) == 0
+end
+
+@testset "The recorded line index counts observers, markers and assembly members" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    kick(name=nothing) = KickerSpec(;hkick=TurnValue([1e-6];name="k"),(name === nothing ? (;) : (;name))...)
+    still = KickerSpec(;hkick=5e-6)
+    probe() = BPMObserver("b";rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!()+1_000_000))
+    ip = StrongStrongCollision(:ip)
+    placements(task,beams...) = begin
+        audit = with_execution_audit(()->execute!(task,beams...))
+        [(p.beam,p.index,p.name) for r in execution_receipts(audit) if r.consumer === :turn_values
+                                 for p in r.values.placements]
+    end
+    rep() = _tv_coordinates(Float64,false)
+    for front in ((),(probe(),),(ip,),(DriftSpec(L=1),probe(),still,ip))
+        line = (front...,kick(),still,kick("named"))
+        n = length(front)
+        @test placements(TrackingTask(line;policy=cpu),rep()) == [(1,n+1,"#$(n+1)"),(1,n+3,"named")]
+        @test all(j -> line[j] isa ElementSpec{:kicker}, (n+1,n+3))
+    end
+    # A lattice's own table numbers the same placements, including the
+    # members of a rolled assembly that holds a marker.
+    girder = BeamLine("G",ip,kick("K1"),still,kick("K2");tilt=1e-3)
+    ring = BeamLine("R",DriftSpec(L=1),probe(),girder,ip,kick("K3"))
+    rows = placement_table(ring)
+    table = Dict(r.path => i for (i,r) in pairs(rows))
+    seen = placements(TrackingTask(ring;policy=cpu),rep())
+    @test length(seen) == 3 && all(p -> table[p[3]] == p[2],seen)
+    beam(i) = Beam(8,cpu,Float64;reference=ReferenceParticle(:proton;E0=1e10),npart=1e9,
+                   emit=(1e-8,1e-8,1e-5),rng_id=73100+i)
+    solver = GaussianPoissonSolver(;slicing=LongitudinalSlicing(nslices=1))
+    cross = StrongStrongCollision(:ip;poisson_solver=solver)
+    pair = StrongStrongTask((probe(),kick(),cross,kick()),(cross,kick());policy=cpu)
+    @test placements(pair,beam(1),beam(2)) == [(1,2,"#2"),(1,4,"#4"),(2,2,"#2")]
+end
+
+@testset "A named thin strength survives beside a live field" begin
+    # The raw door stores `k1l` as given. Only the compile folds it, so
+    # compare a live element with the numeric spec changed the same way.
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    ctors = ((ThinMultipoleSpec,:k1l,:k2sl),(ThinDipoleSpec,:k0l,:k0sl),
+             (ThinQuadrupoleSpec,:k1l,:k1sl),(ThinSextupoleSpec,:k2l,:k2sl))
+    for T in (Float32,Float64), (ctor,named,other) in ctors
+        make(offset,kick) = begin
+            s = ctor{T}(;x_offset=offset)
+            Octopus.set_param!(s,named,T(0.05))
+            Octopus.set_param!(s,other,kick)
+            s
+        end
+        live = make(0.,TurnValue([0.,0.02];nominal=0.01,name="skew"))
+        moved = make(TurnValue([1e-4,0.];name="dx"),T(0.02))
+        for (dynamic,numeric) in ((live,(make(0.,T(0.)),make(0.,T(0.02)))),
+                                  (moved,(make(T(1e-4),T(0.02)),make(0.,T(0.02)))))
+            a, b = _tv_coordinates(T,false), _tv_coordinates(T,false)
+            start = map(copy,coordinate_arrays(b))
+            execute!(TrackingTask((dynamic,);policy=cpu),a;turns=2)
+            foreach(s -> execute!(TrackingTask((s,);policy=cpu),b),numeric)
+            @test map(copy,coordinate_arrays(a)) == map(copy,coordinate_arrays(b)) != start
+        end
+    end
+end
+
+struct _TurnSeeded
+    rng::Random.Xoshiro
+end
+Base.iterate(s::_TurnSeeded,r=copy(s.rng)) = (q = copy(r); (1e-6*randn(q),q))
+
+@testset "Knob expressions share, switch, refuse and recover by name" begin
+    O = Octopus
+    msg(f) = try f(); "accepted" catch err; sprint(showerror,err) end
+    # A graph with 2^20 paths. Each knob is visited once.
+    first_knob = O._knob_define!(gensym(:tvdag),2.0)
+    static = foldl((k,_) -> O._knob_define!(gensym(:tvdag),k+k),1:20;init=first_knob)
+    @test knob_value(static) == 2.0^21
+    visits = O._reads_turn_value(static+static,Set{Symbol}())
+    @test !visits
+    set_knob!(first_knob,1.0)
+    seen = Set{Symbol}()
+    @test !O._reads_turn_value(static,seen) && length(seen) == 20
+    @test knob_value(static) == 2.0^20
+    source = O._knob_define!(gensym(:tvdag),1.0*TURN)
+    program = foldl((k,_) -> O._knob_define!(gensym(:tvdag),k+k),1:20;init=source)
+    row = O._TurnRow()
+    slot = O._turn_field!(row,program)
+    @test length(row.tape) == 21
+    O._fill_turn_row!(row,3)
+    @test O._turn_read(slot) == 3*2.0^20 == turn_value(program,3)
+    # A Bool knob is a switch in both kinds of expression.
+    on = @knob tvknob.on::Bool = true
+    v = @knob tvknob.v = 2.0
+    @test turn_value(v*(1+on*TURN),1) == 4.0
+    set_knob!(on,false)
+    @test turn_value(v*(1+on*TURN),1) == 2.0
+    @test string(pi*TURN) == string(@knob_expr(pi*TURN)) && turn_value(TURN*pi,2) === 2.0*Float64(pi)
+    @test -(@knob_expr(5.0)) == knob_expression(string(-(@knob_expr(5.0))))
+    raw = @knob tvknob.raw::Expr = :(a+$(1+2))
+    @test knob_value(raw) == :(a+3)
+    # A quote is a plain value, evaluated once and with any interpolation.
+    calls = Ref(0)
+    part = :b
+    raw = @knob tvknob.raw::Expr = :(a+$part+$(calls[] += 1))
+    @test knob_value(raw) == :(a+b+1) && calls[] == 1
+    tau = pi
+    @test turn_value(@knob_expr($tau*TURN),2) === 2.0*Float64(pi)
+    # Forgotten and declared again, a name still reaches its readers, by
+    # every route that declares one and after a refused snapshot.
+    a = @knob tvback.a = 1.0
+    b = @knob tvback.b = 2*tvback.a
+    follows() = (knob_value(b); set_knob!(a,6.0); knob_value(b) == 12.0)
+    stored = machine_toml(Machine(Lattice(BeamLine("R",CorrectorSpec(name="C",hkick=1e-6*a));knob_root=:tvback)))
+    stored = replace(stored,r"\n[^\n]*(?<!\.)\bb = [^\n]*" => "")
+    @test occursin("\na = 1.0\n",stored)
+    snapshot(value) = replace(stored,"\na = 1.0\n" => "\na = $value\n")
+    declare() = @knob tvback.a = 5.0
+    function refused()
+        @test_throws ArgumentError parse_machine(replace(snapshot("5.0"),"\"corrector\"" => "\"nonsense\""))
+        @test !(Symbol("tvback.a") in list_knobs())
+        declare()
+    end
+    unset() = (parse_machine(snapshot("{ type = \"Float64\", unset = true }")); set_knob!(a,5.0))
+    function restored()
+        state = O._measure_knob_state()
+        declare()
+        set_knob!(a,3.0)
+        @test O._measure_restore_knobs!(state)
+        declare()
+    end
+    for route in (declare,refused,unset,restored)
+        O._forget_knob!(a)
+        route()
+        @test knob_value(b) == 10.0
+        @test follows()
+    end
+    noise = @knob tvknob.noise = WhiteNoise(1e-3;rng_id=83101)
+    @test occursin("Keep the source itself",msg(()->delay(noise,1)))
+    energy = @knob tvknob.E = TurnProgram([2.5e9,2.6e9])
+    alias = @knob tvknob.alias = tvknob.E
+    task(E) = execute!(TrackingTask((DriftSpec(L=1.),);reference_program=ReferenceParticle(:proton;E0=E)),
+                       _tv_coordinates(Float64,false))
+    @test occursin("alias of tvknob.E",msg(()->task(alias)))
+    @test occursin("no single value to set",msg(()->set_knob!(energy,3e9)))
+    @test occursin("holds a turn value",msg(()->knob_derivative(energy,energy)))
+    for table in (zeros(2,2,2),(1.,2.),(;x=1.))
+        @test occursin("vector or a matrix",msg(()->TurnValue(table;name="t",nominal=0)))
+    end
+    # A position kept in the iterator itself, however it is wrapped.
+    inner = Iterators.Stateful([1.,2.,3.])
+    rng = Random.Xoshiro(1)
+    for g in (inner,(x for x in inner),Iterators.take(inner,2),zip(1:3,inner),(rand(rng) for _ in 1:3),
+              (x for x in Channel{Float64}(3)))
+        @test occursin("state returned by iterate",msg(()->TurnValue(g;name="g",nominal=0)))
+    end
+    scale = 2.0
+    @test TurnValue((scale*x for x in 1:3 if x > 0);name="g",nominal=0) isa TurnValue
+    # This one keeps its generator as a seed and copies it to start.
+    seeded(seed) = CorrectorSpec(hkick=TurnValue(_TurnSeeded(Random.Xoshiro(seed));name="g",nominal=0))
+    kicked(seed) = (r = _tv_coordinates(Float64,false); execute!(TrackingTask((seeded(seed),)),r;turns=3); copy(r.px))
+    @test kicked(1) == kicked(1) != kicked(2)
+end
+
+@testset "A refusal names the turn value, its fields, the element and a bad nominal" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    msg(f) = try f(); "accepted" catch err; sprint(showerror,err) end
+    run(line;turns=3) = msg(()->execute!(TrackingTask(line;policy=cpu),_tv_coordinates(Float64,false);turns))
+    ok = TurnValue(n->1e-9n;name="healthy",nominal=0.)
+    bad = TurnValue(n->n == 1 ? NaN : 0.;name="regulator",nominal=0.)
+    line = (CorrectorSpec(hkick=ok),CorrectorSpec(hkick=ok,vkick=2bad),CorrectorSpec(name="C3",hkick=ok))
+    for k in (0,3)
+        m = msg(()->execute!(TrackingTask(line;policy=CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=k)),
+                             _tv_coordinates(Float64,false);turns=3))
+        @test occursin("\"regulator\" for #2.vkick refused turn 1",m) && !occursin("healthy",m) && !occursin("C3",m)
+    end
+    # A failure prepared ahead belongs to its own turn. An earlier turn that
+    # refuses for another reason does not mention it.
+    later = TurnValue(n->n == 3 ? NaN : 0.;name="regulator",nominal=0.)
+    line = (CorrectorSpec(name="C1",hkick=later),CorrectorSpec(name="C2",hkick=1e-9*sqrt(0.5-TURN)))
+    for k in (0,2,:auto)
+        m = msg(()->execute!(TrackingTask(line;policy=CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=k)),
+                             _tv_coordinates(Float64,false);turns=5))
+        @test occursin("turn expression for C2.hkick reading \"TURN\" refused turn 1",m)
+    end
+    # A broken energy chain, on a line without a reference program.
+    gamma(n) = (2.5e9+(n == 2)*1e8)/PMASS_EV
+    cavity(g,name) = ThinRFCavitySpec(;frequency=1e8,strength=1e-4,gamma0=g,name)
+    m = run((cavity(gamma(0),"A"),cavity(TurnValue(gamma;name="g",nominal=gamma(0)),"B")))
+    @test occursin("cavity reference chain refused turn 2",m) && occursin("B",m) && !occursin("reference_program",m)
+    quad = QuadrupoleSpec{Float32}(L=0.4,k1=ok)
+    m = msg(()->execute!(TrackingTask((quad,);policy=cpu),_tv_coordinates(Float64,false)))
+    @test startswith(m,"ArgumentError: LatticeMagnet: ") && occursin("QuadrupoleSpec{Float64}",m)
+    # An expression that leaves its domain, and a value the element refuses.
+    m = run((CorrectorSpec(hkick=ok),CorrectorSpec(name="C2",hkick=1e-9*sqrt(1-TURN))))
+    @test occursin("turn expression for C2.hkick reading \"TURN\" refused turn 2",m)
+    size = TurnValue([1.,-1.];name="collimator",nominal=1.)
+    m = run((BeamLine("G",ApertureSpec(name="A",x_limit=size);tilt=1e-3),);turns=2)
+    @test occursin("G/A (x_limit) reading \"collimator\" refused turn 1",m)
+    m = run((CorrectorSpec(hkick=TurnValue([0.];name="short")),CorrectorSpec(hkick=ok)))
+    @test occursin("turn value for #1.hkick",m) && !occursin("#2",m)
+    # The nominal, not a turn, is out of range.
+    for bad_nominal in (ApertureSpec(name="A",x_limit=TurnValue([1e-3];name="x")),
+                        CorrectorSpec(name="A",hkick=1e-6/TURN),CorrectorSpec(name="A",hkick=sqrt(TURN-1)))
+        m = run((bad_nominal,);turns=1)
+        @test occursin("A: ",m) && occursin("at its nominal setting",m) && occursin("`nominal` keyword",m)
+    end
+    @test occursin("quadrupole Q: L feeds the line survey",run((QuadrupoleSpec(name="Q",L=0.4*(1+ok),k1=1.),)))
+    beam(i) = Beam(8,cpu,Float64;reference=ReferenceParticle(:proton;E0=1e10),npart=1e9,
+                   emit=(1e-8,1e-8,1e-5),rng_id=73200+i)
+    pair = StrongStrongTask((CorrectorSpec(name="C",hkick=ok),),(CorrectorSpec(name="C",hkick=bad),);policy=cpu)
+    @test occursin("in beam 2's line: turn source \"regulator\"",msg(()->execute!(pair,beam(1),beam(2);turns=3)))
+end
+
+@testset "A Float32 linear map with a Float64 override refreshes as it compiles" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    O = Octopus
+    optics = (;beta1=(1.7,2.3,5.1),alpha1=(0.3,-0.4,0.1),zeta1=(1e-3,2e-4,0.,0.),eta1=(0.31,-0.02,0.01,0.),
+               R1=(0.05,0.02,-0.03,0.04))
+    dmu(n) = (0.21+0.013n,0.37,0.011)
+    phase = TurnValue([first(dmu(n)) for n in 1:3];nominal=first(dmu(0)),name="tune")
+    for T in (Float32,Float64), key in keys(optics)
+        make(advance) = begin
+            s = Linear6DSpec{T}(;optics...,dmu=advance)
+            O.set_param!(s,key,getfield(optics,key))  # Float64 on either element
+            s
+        end
+        live = make((phase,dmu(0)[2:3]...))
+        # The refresh at the nominal value is the base element itself.
+        row = O._TurnRow()
+        base = compile_runtime(live).base
+        f = O._turn_realiser(row,live,base,nothing,nothing)
+        O._reset_turn_row!(row)
+        @test f(base,nothing).matrix == base.matrix
+        @test least_allocated(() -> (f(base,nothing); nothing)) == 0
+        a, b = _tv_coordinates(T,false), _tv_coordinates(T,false)
+        execute!(TrackingTask((live,);policy=cpu),a;turns=3)
+        foreach(n -> execute!(TrackingTask((make(dmu(n)),);policy=cpu),b),1:3)
+        @test map(copy,coordinate_arrays(a)) == map(copy,coordinate_arrays(b))
+    end
+end
+
+@testset "A refused window leaves the owner of a generator as it was" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    msg(f) = try f(); "accepted" catch err; sprint(showerror,err) end
+    rep() = _tv_coordinates(Float64,false)
+    for k in (0,:auto)
+        policy = CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=k)
+        walk = RandomWalk(1e-6;rng_id=83301)
+        kick = CorrectorSpec(hkick=walk)
+        task = TrackingTask((kick,);policy)
+        other = TrackingTask((CorrectorSpec(hkick=walk),);policy)
+        execute!(task,rep();turns=2)
+        kick.hkick = 0.
+        execute!(task,rep();turns=2)     # the generator leaves the line
+        kick.hkick = walk
+        for _ in 1:3                      # and every return is refused alike
+            @test occursin("after a gap",msg(()->execute!(task,rep();turns=2,start_turn=0)))
+            @test occursin("another task",msg(()->execute!(other,rep();turns=2)))
+        end
+        # A claim made by the refused window itself is given back.
+        fresh = RandomWalk(1e-6;rng_id=83302)
+        fails = CorrectorSpec(hkick=fresh,vkick=TurnValue([0.];name="short"))
+        @test occursin("short",msg(()->execute!(TrackingTask((fails,);policy),rep();turns=2)))
+        @test msg(()->execute!(TrackingTask((CorrectorSpec(hkick=fresh),);policy),rep();turns=2)) == "accepted"
+    end
+end
+
+struct _TurnRetuneAt{F} <: Octopus.AbstractBeamAction
+    turn::Int
+    change::F
+end
+Octopus.apply_action!(a::_TurnRetuneAt,ctx,rep) = (ctx.turn == a.turn && a.change(); nothing)
+
+@testset "Removed names, table types and inert inputs answer when they are used" begin
+    msg(f) = try f(); "accepted" catch err; sprint(showerror,err) end
+    # As a script writes them, without the module's name.
+    for (f,word) in ((()->TurnTable([1.];name="x"),"TurnValue"),(()->ReferenceRamp([1.]),"reference_program"),
+                     (()->action_option_schema(ReferenceRamp),"reference_program"),(()->realize(1),"turn_value"),
+                     (()->update_line(1),"TurnValue"),(()->Octopus.update(1),"TurnValue"),
+                     (()->TurnModulated(1,2),"TurnValue"),(()->turn_modulation_provenance(1),"turn_value_provenance"))
+        @test occursin("removed",msg(f)) || occursin("retired",msg(f))
+        @test occursin(word,msg(f))
+    end
+    @test occursin("Convert it to Float64",msg(()->TurnValue([1//2];name="r")))
+    # A noise input stored in an overlay is refused by its removed name. Its
+    # old value type is no longer registered.
+    ring = Machine(Lattice(BeamLine("R",ThinRFCavitySpec(;name="C",frequency=1e8,strength=1e-3,gamma0=3.0))))
+    for (key,value) in (("phase_noise","{ type = \"WhiteNoise\", sigma = 0.1, rng_id = 5 }"),
+                        ("strength_noise","{ type = \"PinkNoise\", sigma = 0.1, rng_id = 5, octaves = 4 }"))
+        overlay = parse_overlay("overlay = 1\nname = \"o\"\n[[overrides]]\nkind = \"thin_rf_cavity\"\nset = { $key = $value }\n")
+        said = msg(()->apply_overlay(ring,overlay))
+        @test occursin(key,said) && occursin("removed in the turn-value migration",said)
+        @test !occursin("unknown object type",said)
+    end
+    @test Set(keys(turn_source_option_schema(TurnProgram))) == Set(Base.kwarg_decl(only(methods(TurnProgram))))
+    @test Set(keys(turn_source_option_schema(TurnValue))) == Set((:name,:nominal))
+    help(kind) = sprint(io->element_help(kind;io))
+    @test occursin(r"Accept a turn value \(TurnValue\):.* kn,",help(:quadrupole))
+    @test !occursin(r"Accept a turn value.*(\bL\b|nst|fringe)",help(:quadrupole))
+    @test all(key -> occursin(Regex("Accept a turn value.* $key(,|\\n)"),help(:gaussian_strong_beam)),
+              (:kbb,:klum,:beta,:alpha,:sigma,:covariance,:sigz))
+    width = TurnValue([7e-3,9e-3];nominal=8e-3,name="sigz")
+    beam(;kw...) = GaussianStrongBeamSpec(;kbb=1e-9,beta=(1.,1.),sigma=(1e-4,1e-4),ns=3,sigz=width,kw...)
+    explicit = (;slice_center=(-1e-2,0.,1e-2),slice_weight=(0.25,0.5,0.25))
+    @test occursin("sigz would go unread",msg(()->compile_runtime(beam(;explicit...))))
+    @test msg(()->compile_runtime(beam())) == "accepted"
+    # A 6 x 6 covariance reads sigz to check it, with explicit slices too.
+    let cov(s) = (c = Matrix{Any}(Matrix{Float64}(I,6,6)); foreach(i->c[i,i] = 1e-8,1:4); c[5,5] = s*s; c)
+        task(s) = TrackingTask((GaussianStrongBeamSpec(;kbb=1e-9,ns=3,covariance=cov(width),sigz=s,explicit...),))
+        track(s) = msg(()->execute!(task(s),_tv_coordinates(Float64,false);turns=2))
+        @test track(width) == "accepted"
+        @test occursin("refused turn 0",track(1.1*width)) || occursin("nominal",track(1.1*width))
+    end
+    # The effect of a static retune has no column in the record.
+    e = @knob tvretune.E = TurnProgram([2.5e9,2.6e9,2.7e9,2.8e9])
+    g = @knob tvretune.g = 1e-6
+    ref = ReferenceParticle(:proton;E0=e)
+    hook = _TurnRetuneAt(2,()->set_knob!("tvretune.g",2e-6))
+    art = RunArtifact(;storage=:memory,record_turn_values=true)
+    line = (CorrectorSpec(hkick=1e-6*TURN),CorrectorSpec(hkick=g))
+    task = TrackingTask(line;reference_program=ref,hooks=(hook,),artifact=art,
+                        policy=CPUThreadsExecutionPolicy(threads=1))
+    @test_logs (:warn,r"before turn 2.*If a static element reads the change") match_mode=:any execute!(
+        task,_tv_coordinates(Float64,false);turns=3)
 end

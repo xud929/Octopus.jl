@@ -392,8 +392,9 @@ scheme" the original BPM design note deferred (archived ledger, BPM row).
 one immutable header under `/turn_values/<slot>`. The execution ledger
 holds a matching digest. Both beams use one ordered source table with
 a positive id per distinct source identity. Placement descriptors refer
-to these ids and carry the beam number, placement path, physical index
-and field name. A table's input precision and SHA-256 survive widening.
+to these ids and carry the beam number, placement path, line index
+and field name. The index counts every placement in tracking order,
+including observers, collision markers and each member of an assembly. A table's input precision and SHA-256 survive widening.
 The version, source and column counts, labels and requested window are
 known before the first turn. A static execution adds no group.
 
@@ -1103,7 +1104,7 @@ can hold the pair), or a machine the codec refuses to snapshot (a
 function-valued parameter, refused by name at `write_machine` time), in
 which case the prepare warns once with the codec's message and the run
 proceeds: the snapshot is the run's by-product, not its condition. The
-snapshot's bulk tables (a `TurnTable`'s offsets, referenced in the text by
+snapshot's bulk tables (a `TurnValue` table's rows, referenced in the text by
 digest) go under `/machine_tables/<sha256>`, one `Float64` dataset per
 distinct table, written at the first row that references it and shared by
 every later one, so a continued file holds each table once; the group exists

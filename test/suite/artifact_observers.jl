@@ -6377,3 +6377,29 @@ end
         @test t.next_turn[] == 0
     end
 end
+
+@testset "A weak-strong luminosity that turns NaN keeps its rows and warns once" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    gauss = GaussianStrongBeamSpec(;kbb=1e-12,klum=1.,beta=(1.,1.),sigma=(1e-3,1e-3),ns=1)
+    x = [2e-2;fill(1e-4,7)]  # the first particle meets the aperture
+    rep() = Phase6DRep(copy(x),(zeros(8) for _ in 1:5)...)
+    line = (ApertureSpec(shape=:rectangle,x_limit=1e-2,y_limit=1e-2),gauss)
+    art = RunArtifact(;storage=:memory)
+    task = TrackingTask(line;policy=cpu,artifact=art,loss_report=false)
+    logs = Test.TestLogger()
+    Base.CoreLogging.with_logger(logs) do
+        execute!(task,rep();turns=4)
+    end
+    rows = read(TaskOutput(art),:luminosity)
+    channel = only(values(rows))
+    @test channel.turn == 0:3 && all(isnan,channel.value)
+    said = [r for r in logs.logs if occursin("luminosity of strong beam",string(r.message))]
+    @test length(said) == 1 && occursin("allow_lost_particles",string(only(said).message))
+    # Every particle is alive here and the scale overflows in Float32.
+    wide = GaussianStrongBeamSpec{Float32}(;kbb=1e-12,klum=1e37,beta=(1.,1.),sigma=(1e-3,1e-3),ns=1)
+    art = RunArtifact(;storage=:memory)
+    r = Phase6DRep(fill(1f-4,8),(zeros(Float32,8) for _ in 1:5)...)
+    @test_logs (:warn,r"is Inf at turn 0. The scaled sum left the range of Float32") match_mode=:any execute!(
+        TrackingTask((wide,);policy=cpu,artifact=art,loss_report=false),r)
+    @test only(only(values(read(TaskOutput(art),:luminosity))).value) == Inf && all(isfinite,r.px)
+end

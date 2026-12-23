@@ -777,7 +777,7 @@ use one per harmonic for both strengths to preserve their existing coupling.
 The same rule applies to any expressions sharing a source.
 
 A turn value may have `N` outputs, evaluated together once per turn into `N` columns of
-the row; an expression reads one with `v[i]` (or `v.x` for named outputs),
+the row; an expression reads one with `v[i]`,
 and a one-output value is the `N = 1` case, so the interface stays one. Three
 kinds of correlation:
 
@@ -1218,7 +1218,32 @@ covers the scope and execution workflow.
 11. **Roadmap (section 9).** Stage 0 first, 1a and 1b as separate campaigns,
     then stages 2–8. Use Xsuite as the external reference for 7b in stage 5.
 
-## 12. References
+## 12. Where the implementation differs from this note
+
+The [independent audit of 2026-12-22](../history/audit_turn_values_2026_12_22.md)
+compared each decision with the code. The text above keeps the design as
+approved. These points were built otherwise.
+
+- **D9, section 4.2.** The plan shares sources by object identity. Two equal
+  declarations stay two sources, which the stream check then compares.
+- **D13.** An output is read with `v[i]`. Named outputs, `v.x`, were
+  proposed and not built.
+- **D1.** Direct arithmetic and the macros give the same value and not
+  always the same tree. Three or more terms nest in pairs directly and form
+  one node in a macro. Numbers without a knob or source follow Julia's own
+  arithmetic directly, so `2^64*TURN` overflows, and Float64 in a macro.
+- **Section 4.2, lowering.** A static knob enters a dynamic expression as a
+  Float64. `knob_value` combines knobs in their declared types first. The
+  two agree bit for bit only when every static knob is a Float64.
+- **D11, D14.** A column label is `beam1/<path>@<index>.<field>[i]`. The index
+  counts every placement in tracking order.
+- **D3.** A strong beam's `coupling` stays fixed. Vary the covariance entries.
+- **Section 4.2, the wrapper.** It is `TurnModulated(base, inner, cell)`. The
+  plan owns the columns.
+- **T2.** The preservation table of stage 0 is compared by
+  `validation/turn_value_preservation.py`, run by hand. No gate reads it.
+
+## 13. References
 
 1. `turn_modulation.md` (the wrapper, D1 to D8, the rules, the measured
    rebuild), `turn_modulation_record.md` (D1 to D10, the recorder),

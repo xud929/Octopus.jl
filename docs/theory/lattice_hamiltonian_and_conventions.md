@@ -608,7 +608,7 @@ count's sum to the bit) or by closed forms where those do not cancel
 on the element's type and the exact values it reads (`_DESIGN_MEMO`, fix unit
 FX2: bounded at 4096 designs, first in, first out, about 300 bytes each), so a
 ring's identical bends form once and a recompile that leaves a bend alone (a
-knob moving a quadrupole, a `ReferenceRamp`'s recompile route) reads the stored
+knob moving a quadrupole) reads the stored
 design back, bit for bit what a formation returns. A ForwardDiff dual's design
 takes its value from its primal's memoized design (so the dual's value is the
 Float64 element's to the bit) and its partials from `_ExactForms` in the dual

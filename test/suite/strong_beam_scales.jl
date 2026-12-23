@@ -545,3 +545,50 @@ end
         @test_throws "slice_center" apply(raw, nothing)
     end
 end
+
+@testset "A Gaussian after a station on a single pass kicks at its own energy" begin
+    # Oracle: the same line cut by hand. The first task moves the beam's
+    # reference to the station's exit, the next compiles at that energy.
+    ref = ReferenceParticle(:proton; E0=2.5e9)
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    for T in (Float32,Float64)
+        beam() = Beam(16,policy,T;reference=ref,npart=1e10,emit=(1e-7,1e-7,1e-5),rng_id=77310)
+        gauss(;kw...) = GaussianStrongBeamSpec{T}(;charge=-1,npart=1e11,beta=(0.5,0.5),sigma=(1e-4,8e-5),
+                                                  sigz=1e-2,ns=2,kw...)
+        station(V;kw...) = ThinAcceleratingCavitySpec{T}(1e9;voltage=V,kw...)
+        first_turn(v,nominal) = TurnValue([v];nominal,name="first")
+        coordinates(b) = map(copy,Octopus.coordinate_arrays(b.rep))
+        function whole(line)
+            b = beam()
+            t = TrackingTask(line;policy)
+            execute!(t,b)
+            return coordinates(b), b.reference.E0, t
+        end
+        function parts(lines)
+            b = beam()
+            foreach(line -> execute!(TrackingTask(line;policy),b),lines)
+            return coordinates(b), b.reference.E0
+        end
+        compare(line,lines) = (a=whole(line); b=parts(lines); @test a[1] == b[1]; @test a[2] == b[2]; a)
+        s = station(1e9)
+        g = gauss()
+        _,_,t = compare((s,g),((s,),(g,)))
+        # The scale itself against the formula, outside every compile.
+        kbb = last(Octopus._physics_line(t.runtime_entries_cache[][1])).thin.kbb
+        @test isapprox(kbb,-1e11*ref.r0*ref.mc2/3.5e9;rtol=8eps(T))
+        s2 = station(5e8)
+        compare((g,s,g,s2,g),((g,),(s,),(g,),(s2,),(g,)))
+        compare((s,DriftSpec{T}(L=1),gauss(x_offset=1e-5)),((s,),(DriftSpec{T}(L=1),),(gauss(x_offset=1e-5),)))
+        # A gain, a population, or a placement read on the turn itself. The
+        # nominal values differ, so a scale left at the compile would show.
+        live = station(first_turn(1e9,4e8))
+        compare((live,g),((s,),(g,)))
+        compare((s2,live,g),((s2,),(s,),(g,)))
+        compare((live,s2,g),((s,),(s2,),(g,)))
+        compare((g,live),((g,),(s,)))
+        many = gauss(npart=first_turn(1e11,3e10))
+        compare((s,many),((s,),(g,)))
+        compare((live,many),((s,),(g,)))
+        compare((live,gauss(x_offset=first_turn(1e-5,0.))),((s,),(gauss(x_offset=1e-5),)))
+    end
+end

@@ -596,7 +596,11 @@ end
 
 function _turn_realiser(row, spec::_ThinTurnSpecs, base, reference_program, circumference)
     T = _required_beam_eltype(base)
-    knl, ksl = _magnet_slots(row,T,spec,:knl,:ksl)
+    # The numeric compile's own fold: a declared named strength (`k1l`) put
+    # on the spec after construction belongs to the live element too.
+    normal, skew = map(x -> x isa AbstractKnobExpression ? (x,) : x, _thin_strengths(spec))
+    n = max(length(normal),length(skew))
+    knl, ksl = _magnet_slots(row,T,normal,n), _magnet_slots(row,T,skew,n)
     paths = Tuple(unique((c.n,) for c in _magnet_content(knl,ksl,zero(T),0)))
     slots = (; knl, ksl, hkick=_turn_field!(row,getparam(spec,:hkick,zero(T))),
                          vkick=_turn_field!(row,getparam(spec,:vkick,zero(T))))

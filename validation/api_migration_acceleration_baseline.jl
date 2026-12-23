@@ -7,8 +7,10 @@ exit reference, and the counterfactual scale through the real consumer with
 the existing typed-input conversion. The counterfactual is never tracked.
 Stage 7 of turn values uses the chain exit at a downstream collision.
 Compare the observed scale with a new numeric beam there and retain the
-old construction-energy comparison separately. The weak-strong witness
-and the unprogrammed single-pass restriction remain independent.
+old construction-energy comparison separately. Since the turn-value audit of
+2026-12-22 the weak-strong witness also kicks at the chain exit (it stayed at
+the entrance energy until then, a factor 1.04 here). The entrance scale is
+kept as the counterfactual. The unprogrammed single-pass restriction remains.
 Also inventories the strong-strong task's current repeated-pass admission;
 acceptance here is an observed defect candidate, not a physical endorsement.
 API migration stage 4 (plan 2.6): the strong-strong counterfactual is a real `Beam` built on the
@@ -63,13 +65,14 @@ for T in (Float32,Float64)
     receipts=execute_audited(ws,(b1,))
     weak=only(r for r in receipts if r.consumer===:strong_beam_scale).values
     used=only(weak.elements).kbb
-    factors=merge(Octopus._strong_beam_factors(b1),(;E0=Float64(T(exit_energy))))
-    live=Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>factors) do
+    scale_at(E)=Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>
+            merge(Octopus._strong_beam_factors(b1),(;E0_current=Float64(T(E))))) do
         compile_runtime(strong).thin.kbb
     end
-    @assert used!=live
-    ws_record=Dict("initial"=>initial,"final"=>coords(b1),"used_kbb"=>used,"counterfactual_live_kbb"=>live,
-        "ratio_frozen_to_live"=>used/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,
+    live,frozen=scale_at(exit_energy_chain),scale_at(REF1.E0)
+    @assert used===live && frozen!=live
+    ws_record=Dict("initial"=>initial,"final"=>coords(b1),"used_kbb"=>used,"counterfactual_frozen_kbb"=>frozen,
+        "ratio_frozen_to_live"=>frozen/live,"recorded_reference_E0"=>b1.reference.E0,"typed_E0"=>typed_params(b1).E0,
         "map_exit_E0"=>exit_energy,"map_exit_E0_chain"=>exit_energy_chain,"map_gamma1"=>runtime.gamma1,"map_beta1"=>runtime.beta1,"map_rho"=>runtime.rho,
         "next_turn"=>ws.next_turn[],"scale_receipt"=>repr(weak;context=:limit=>false))
     b1,b2=make_beams(T)

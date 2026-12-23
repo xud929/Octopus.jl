@@ -1,5 +1,5 @@
 export WhiteNoise, PinkNoise, CorrelatedNoise, SpectralNoise, spectral_turn_table,
-       turn_source_option_schema, delay
+       turn_source_option_schema, delay, TurnTable
 
 # Live Gaussian sources use particle zero, outside both the radiation and
 # initial-particle domains. BPM occurrence zero uses components 1 and 2.
@@ -235,6 +235,11 @@ _spectral_shape(who::String, spectrum) = throw(ArgumentError(
 # the edges are in hertz and are divided by it. Returns `(lb, ub, scale)` with
 # `scale` the factor that turns a bin's tune into the argument `S` sees (1 in
 # tunes, `f_rev` in hertz). Every refusal carries the numbers (D6).
+# An edge in hertz and the frequency of a bin on it are rounded
+# separately, k*f_rev/N on one side and the division by f_rev on the
+# other. Allow for those roundings, or a closed band drops its own edge
+# bin. Edges given in tunes are compared as they stand.
+_band_slack(scale) = scale == 1.0 ? 0.0 : 4eps(Float64)
 function _spectral_band(who::String, band, f_rev)
     (band isa Tuple && length(band) == 2 && all(x -> x isa Real && !(x isa Bool), band)) ||
         throw(ArgumentError(
@@ -258,6 +263,7 @@ function _spectral_band(who::String, band, f_rev)
     lb < ub || throw(ArgumentError(
         "$(who): the band's lower edge must lie below its upper edge; got lb = $(lb), " *
         "ub = $(ub) cycles per turn$(hz)"))
+    0.5 < ub <= 0.5*(1 + _band_slack(scale)) && (ub = 0.5)
     ub <= 0.5 || throw(ArgumentError(
         "$(who): the band's upper edge must not exceed the Nyquist tune 1/2; got " *
         "ub = $(ub) cycles per turn$(hz)"))
@@ -350,8 +356,9 @@ function _spectral_plan(who::String, spectrum, s, band, turns, f_rev, amplitudes
     N = Int(turns)
     lb, ub, scale = _spectral_band(who, band, f_rev)
     half = N ÷ 2
+    slack = _band_slack(scale)
     # Return indices, even when the only possible bin is zero.
-    inband(k) = lb <= k / N <= ub
+    inband(k) = lb * (1 - slack) <= k / N <= ub * (1 + slack)
     lo = findfirst(inband, 1:half)
     hi = findlast(inband, 1:half)
     applicable(S,0.0) || throw(ArgumentError(
@@ -714,13 +721,21 @@ end
 """
     turn_source_option_schema(ctor)
 
-Keyword metadata for [`WhiteNoise`](@ref), [`PinkNoise`](@ref),
+Keyword metadata for [`TurnValue`](@ref), [`TurnProgram`](@ref), [`WhiteNoise`](@ref), [`PinkNoise`](@ref),
 [`CorrelatedNoise`](@ref), [`SpectralNoise`](@ref), [`RandomWalk`](@ref),
 [`OrnsteinUhlenbeck`](@ref), [`spectral_turn_table`](@ref) or [`turn_value`](@ref).
 Pass the function itself. A required parameter
 with a `nothing` default must be supplied. Defaults for direct evaluation
 reflect the current global RNG settings.
 """
+turn_source_option_schema(::Type{TurnValue}) =
+    (name=_turn_option(Union{AbstractString,Symbol}, nothing, "Required nonempty label in source provenance."),
+     nominal=_turn_option(Union{Nothing,Real,Tuple}, nothing,
+         "Value of the base element and of contextless tracking. Zero for a table, required for a function or an iterator."))
+turn_source_option_schema(::typeof(TurnProgram)) =
+    (start_turn=_turn_option(Integer, 0, "Turn that reads the first entry. Earlier turns hold it."),
+     hold=_turn_option(Symbol, :ends, "The only rule, :ends, holds the first and last entries."),
+     name=_turn_option(Union{AbstractString,Symbol}, "program", "Nonempty label in source provenance."))
 turn_source_option_schema(::typeof(WhiteNoise)) = _noise_options("white")
 turn_source_option_schema(::typeof(PinkNoise)) = merge(_noise_options("pink"),
     (octaves=_turn_option(Integer, 16, "Number of independent generators in 1:$_PINK_MAX_OCTAVES."),))

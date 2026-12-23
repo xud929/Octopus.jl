@@ -5100,3 +5100,39 @@ therefore gave one cache key, even though the normalization sums
 used the original diagonals and gave two different tables. Compare
 a cached result to a separate build of each input. A test using
 only an unchanged key cannot reveal a missing dependency.
+
+## A particle at the fixed point cannot tell stable from unstable
+
+The [turn-value audit](history/audit_turn_values_2026_12_22.md) found a
+documented cavity phase that gave the right energy gain and defocused the
+bunch. Every earlier check launched the design particle, which stays at
+zero for both phases. Launch a second particle off the fixed point, for
+many periods, and run the other phase as a control.
+
+## A tolerance follows the numbers compared, not the precision tracked
+
+The closure check of a Float32 ring used the Float32 rounding, although
+both energies were computed in Float64. It accepted 4.8e-7 per turn, more
+than a real ramp step, so a ring without any gain passed. Derive the
+allowance from the one input that is stored in Float32.
+
+## A repair guarded by a condition leaves the other arm broken
+
+Stage 6 made every MPI rank learn the writer's outcome when a task had a
+reference program. A task without one commits the same cursor and
+generator state and kept the defect. State the guard in terms of what
+follows it, here the commit, and not in terms of the case that failed.
+
+## A test that qualifies a name cannot see that it is not exported
+
+The suite called `Octopus.TurnTable` and got the refusal it wanted. A
+script says `TurnTable` and got a bare `UndefVarError`. Test a removed
+public name as a script writes it.
+
+## `map` over a long tuple builds an array
+
+A repair in the [turn-value audit](history/audit_turn_values_2026_12_22.md)
+converted a 36-entry matrix tuple with `map(T, matrix)`. From 32 entries on,
+Base collects the result in a vector. The refresh went from 0 to 1.3 kB per
+turn and to twice its time. Use `ntuple(k -> T(matrix[k]), Val(36))`. Pin the
+allocation of every per-turn path a repair touches, not only its values.

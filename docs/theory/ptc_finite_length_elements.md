@@ -162,6 +162,13 @@ cavity derives in its inputs' precision and rounds once, one `Float32` ulp of
 \(\beta_0\) from the strength route, which narrows \(\gamma_0\) first). The
 sign and charge convention is the thin cavity's (\(q\) signed); the MAD-X
 translator keeps the strength route with its own PTC `NOCHARGE` normalization.
+The kick enters \(\delta\), following PTC's `TIME=false` coordinates, although
+\(qV/(P_0c)\) is the change of \(p_t=\Delta E/(P_0c)\). To first order
+\(\Delta E=\beta_0P_0c\,\Delta\delta\), so the particle gains
+\(\beta_0qV\) and not \(qV\). At 100 kV that is 92.7 keV for a 2.5 GeV proton
+and 31.4 keV at 50 MeV kinetic, where `ThinRFCavitySpec` gives 100 keV.
+Divide the voltage by \(\beta_0\) to ramp or to compare with a thin cavity
+at low energy.
 With `reference_program` the host computes the wave number and normalized
 strength at the energy of each turn. Use physical voltages or a declared
 reference whose energy reads the same program knob. A fixed normalized

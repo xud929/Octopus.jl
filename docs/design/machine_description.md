@@ -348,8 +348,8 @@ left out is in section 2's last decision.
 - **D11 Three variation routes, and what in-place mutation is for.** Knobs,
   for numbers that move (declared dependencies, the epoch, receipts).
   Placement overrides, for per-occurrence differences: alignment errors, a
-  trim on one magnet of a family, a noise rule and its stream on one cavity
-  (`entry.phase_noise = (WhiteNoise(1e-5; rng_id = 11),)` wins over the spec
+  trim on one magnet of a family, a noise source on one cavity
+  (`entry.phase = (0.1 + WhiteNoise(1e-5; rng_id = 11),)` wins over the spec
   and detaches that parameter from the family, as the `LineEntry` docstring
   documents; overrides merge into the spec before compile,
   `compile_runtime(::LineEntry)`). Derived lattices, for study variants:
@@ -358,7 +358,7 @@ left out is in section 2's last decision.
   shared mutable state, applies the overrides and returns a new `Lattice`,
   leaving the module untouched so the pristine lattice and the variant
   coexist and the variant's snapshot shows the overrides as placement data.
-  In-place mutation of a shared definition, `ESRLattice.TCCB.phase_noise = ...`,
+  In-place mutation of a shared definition, `ESRLattice.TCCB.phase = ...`,
   stays what it is today: legal, validated against the kind's metadata,
   and detected (`setproperty!` bumps the spec epoch, so every task recompiles
   at its next `execute!`). It changes every occurrence of the object in every

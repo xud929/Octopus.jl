@@ -409,6 +409,9 @@ The `6x6` Jacobian of a tracked map at the expansion `point`, with
 - a `Tuple` of compiled runtime maps, applied in order (the cell convention
   of the suite and of `validation/lattice_cells.jl`);
 - an element spec, including a `BeamLine`, compiled through `compile_runtime`.
+  Every turn value reads its nominal there. Give a table the design setting,
+  `TurnValue(values; name, nominal)`. Its default nominal is zero, which
+  switches a driven magnet off.
 
 `method` is a tag: [`ComplexStepLinearization`](@ref) (default, exact to
 roundoff), [`FiniteDifferenceLinearization`](@ref) (central, truncation of

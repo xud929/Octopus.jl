@@ -84,6 +84,7 @@ mutable struct TurnValuePlan{R,P,B,L,M}
     const links::L
     const fills::Base.RefValue{Int}
     const host_ns::Base.RefValue{UInt64}
+    ramp_judged::Bool
 end
 mutable struct _TurnBuild
     reference::Union{Nothing,ReferenceParticle}
@@ -93,15 +94,36 @@ mutable struct _TurnBuild
     moving_gain::Bool
     position::Int
     ring::Union{Nothing,_ProgrammedRing}
+    # Exit of the last station compiled on a single pass, nominal gains
+    exit::Union{Nothing,ReferenceParticle{Float64}}
 end
-_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0, nothing)
+_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0, nothing, nothing)
 _programmed_ring() = (b = _TURN_BUILD[]; b === nothing ? nothing : b.ring)
+_count_line_position!() = (b = _TURN_BUILD[]; b === nothing || (b.position += 1); nothing)
+
+# A line compiles in tracking order. On a single pass without a program the
+# stations already compiled set the nominal energy of what follows them.
+_follow_station!(spec, op) = nothing
+function _follow_station!(spec, op::ThinAcceleratingCavity)
+    b, context = _TURN_BUILD[], _REFERENCE_CONTEXT[]
+    b === nothing || b.ring !== nothing || !(context isa ReferenceParticle{Float64}) ||
+        (b.exit = _station_exit_reference(_station_at(op,spec,b.exit),context))
+    return nothing
+end
+function _compiled_local_energy()
+    b = _TURN_BUILD[]
+    b === nothing && return nothing
+    ref = b.ring === nothing ? b.exit : last(b.ring.refs)
+    return ref === nothing ? nothing : ref.E0
+end
+_at_local_energy(factors, energy, ::Type{T}) where T =
+    factors === nothing || energy === nothing ? factors : merge(factors,(; E0_current=Float64(T(energy))))
 
 _turn_base(spec, base) = base
 _turn_strong(base) = base isa Union{GaussianStrongBeam,ThinStrongBeam}
 _turn_role(spec) = _derives_strong_beam_scale(spec) || _takes_reference_context(spec)
 _follows_turn_gain(moving, spec) = moving && (kind(spec) === :thin_accelerating_cavity ||
-    (kind(spec) === :thin_rf_cavity && _takes_reference_context(spec)))
+    (kind(spec) === :thin_rf_cavity && _takes_reference_context(spec)) || _derives_strong_beam_scale(spec))
 _has_turn_body(spec) = any(k -> !(k in _PLACEMENT_PARAM_KEYS) && _has_turn_value(param(spec,k)),
                            keys(params(spec)))
 function _turn_request(spec::ElementSpec)
@@ -124,10 +146,32 @@ function _turn_input_keys(spec)
         k === :_turn_inputs && continue
         v isa ElementSpec && _turn_input_keys(v)
         _turn_field_allowed(spec,k) || throw(ArgumentError(
-            "$(kind(spec)).$k cannot vary by turn: configuration, unsupported placement and survey fields are fixed"))
+            "$(_turn_spec_site(spec))$(kind(spec)).$k$(k === :h ? " (the curvature, also set by angle)" : "") " *
+            "cannot vary by turn: configuration, unsupported placement and survey fields are fixed"))
         push!(fields,k)
     end
     return fields
+end
+# Where the user finds the element: its path in the line, or its own name.
+function _turn_spec_path(spec)
+    path = _render_entry_path(_TURN_PLACEMENT[])
+    return isempty(path) ? string(something(getparam(spec,:name,nothing),"")) : path
+end
+_turn_spec_site(spec) = (path=_turn_spec_path(spec); isempty(path) ? "" : "$path: ")
+
+# The base element is built with every source at its nominal value. A
+# refusal there concerns that setting, not a turn of the run. Say so.
+function _nominal_compile(f, spec)
+    try
+        return f()
+    catch err
+        err isa Union{ArgumentError,DomainError} || rethrow()
+        msg = err isa ArgumentError ? err.msg : sprint(showerror,err)
+        occursin("at its nominal setting",msg) && rethrow()
+        throw(ArgumentError("$(_turn_spec_site(spec))$(kind(spec)) at its nominal setting: $msg\n" *
+            "A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 " *
+            "there, and a table or a function reads its `nominal` keyword (0 for a table without one)."))
+    end
 end
 function _bind_turn_request(spec, request, op)
     request === nothing && return op
@@ -136,7 +180,9 @@ function _bind_turn_request(spec, request, op)
     origin = build !== nothing && build.moving_gain ? "local reference" : "reference_program"
     fields = isempty(request.fields) ? (request.dynamic ? "constructor inputs" : origin) :
              join(sort!(String.(request.fields)), ", ")
-    label = "$(kind(spec)) $(getparam(spec,:name,"")) ($fields)"
+    name = _turn_spec_path(spec)
+    isempty(name) && build !== nothing && (name = "#$(build.position)")
+    label = "$(kind(spec)) $name ($fields)"
     applicable(_turn_realiser, nothing, spec, base, nothing, nothing) ||
         throw(ArgumentError("$label has no typed turn realiser"))
     if build !== nothing
@@ -163,10 +209,8 @@ function _bind_turn_request(spec, request, op)
     end
     cell = _turn_strong(base) ? nothing : _TurnCell(base,nothing)
     if build !== nothing
-        path = _render_entry_path(_TURN_PLACEMENT[])
-        name = isempty(path) ? string(something(getparam(spec,:name,nothing),"")) : path
-        isempty(name) && (name = "#$(build.position)")
-        push!(build.requests, (;spec,base,cell,label,name,placement=(build.position,kind(spec))))
+        push!(build.requests, (;spec,base,cell,label,name,placement=(build.position,kind(spec)),
+                                energy=_compiled_local_energy()))
     end
     cell === nothing && return base
     return TurnModulated(base, base, cell)
@@ -205,7 +249,9 @@ function _finish_turn_plan(build, entries, circumference, spectra=nothing)
         req.cell isa _TurnFrameCell && return _finish_frame_binding!(row,columns,req)
         base = req.cell === nothing ? req.base : req.cell.value
         ref = req.cell === nothing || req.cell.local_ref === nothing ? _REFERENCE_CONTEXT[] : req.cell.local_ref
-        f = Base.ScopedValues.with(_REFERENCE_CONTEXT => ref) do
+        factors = req.cell === nothing ?
+            _at_local_energy(_STRONG_BEAM_FACTORS[],req.energy,numeric_type(req.spec)) : _STRONG_BEAM_FACTORS[]
+        f = Base.ScopedValues.with(_REFERENCE_CONTEXT => ref, _STRONG_BEAM_FACTORS => factors) do
             _turn_realiser(row, req.spec, base, build.reference, circumference)
         end
         _check_turn_readers(req.spec,row.readers,req.label)
@@ -221,7 +267,7 @@ function _finish_turn_plan(build, entries, circumference, spectra=nothing)
             _bind_ring!(build.ring, bindings)
     empty!(row.readers)
     row.spectra = nothing  # the plan keeps only the resolved input tables
-    return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
+    return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)),false)
 end
 
 @inline _refresh_binding!(b::_TurnBinding, ref) = (b.cell.value = b.refresh(b.base,ref); nothing)
@@ -317,7 +363,8 @@ function _program_signature(plan,turn)
     return _turn_digest(data,length(data))
 end
 
-function _turn_vote(ok, digest, turn, signature, detail)
+function _turn_vote(ok, digest, turn, signature, detail,
+                    cause="reference_program boundary or station maps differ")
     vote = UInt64[ok]
     signature === nothing || push!(vote,signature,~signature)
     digest === nothing || push!(vote,digest,~digest)
@@ -326,7 +373,7 @@ function _turn_vote(ok, digest, turn, signature, detail)
     # A station or next-entrance difference already affects this turn.
     # Only a difference in the buffered rows can wait for a later turn.
     signature === nothing || vote[2] == ~vote[3] ||
-        _turn_disagreement(turn,"reference_program boundary or station maps differ")
+        _turn_disagreement(turn,cause)
     return digest === nothing || vote[end-1] == ~vote[end]
 end
 function _turn_disagreement(turn,detail="")
@@ -355,6 +402,40 @@ function _agree_turn!(plan,ok,turn,signature,detail="")
     digest = ok ? _turn_digest(values,length(values)) : UInt64(0)
     _turn_vote(ok,digest,turn,signature,detail) || _turn_disagreement(turn)
     return nothing
+end
+
+# A refusal names the turn value, the fields it feeds and the element.
+_input_names(inputs) = join(unique(repr(_turn_name(s)) for s in inputs),", ")
+_reader_sites(columns) = join(unique("$(c.name).$(c.field)" for c in columns),", ")
+function _source_site(plan)
+    i = plan.row.reading
+    if i != 0
+        s = plan.row.sources[i]
+        sites = _reader_sites(c for c in plan.columns if any(t -> t === s,c.inputs))
+        return "turn source $(repr(_turn_name(s))) for $sites"
+    end
+    # Otherwise an expression failed on good inputs. Find its fields by
+    # following the first failing operation through the tape.
+    values = copy(plan.row.values)
+    failed = Set{Int}()
+    for op in plan.row.tape
+        if op.lhs in failed || op.rhs in failed
+            push!(failed,op.dest)
+        elseif isempty(failed)
+            try
+                values[op.dest] = _turn_apply(op,values)
+            catch
+                push!(failed,op.dest)
+            end
+        end
+    end
+    columns = [c for c in plan.columns if c.slot.index in failed]
+    isempty(columns) && return plan.program === nothing ? "cavity reference chain" : "reference_program"
+    return "turn expression for $(_reader_sites(columns)) reading $(_input_names(s for c in columns for s in c.inputs))"
+end
+function _binding_site(plan, b)
+    inputs = [s for c in plan.columns if (c.index,c.kind) == b.placement for s in c.inputs]
+    return isempty(inputs) ? b.label : "$(b.label) reading $(_input_names(inputs))"
 end
 
 @inline _refresh_plan!(::Nothing, reference, turn, other=nothing) = nothing
@@ -393,12 +474,12 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing, task=n
             signature = _program_signature(p,turn)
         end
     catch err
+        site = current == 0 ? _source_site(p) : _binding_site(p,p.bindings[current])
         if divided
             missing_signature = reference === nothing ? nothing : UInt64(0)
-            _agree_turn!(p,false,turn,missing_signature,err)
+            _agree_turn!(p,false,turn,missing_signature,"$site: $(sprint(showerror,err))")
         end
         err isa InterruptException && rethrow()
-        site = current == 0 ? "turn source for " * join((b.label for b in p.bindings), ", ") : p.bindings[current].label
         throw(ArgumentError("$site refused turn $turn: $(sprint(showerror,err))"))
     end
     divided && _agree_turn!(p,true,turn,signature)
@@ -460,8 +541,9 @@ end
 # A single-pass line with a changing gain supplies downstream physical
 # cavities with the actual local energy. Keep its measured exit through
 # nominal cleanup so both the receipt and the beam transition use it.
-mutable struct _TurnReferenceChain{L}
+mutable struct _TurnReferenceChain{L,S}
     links::L
+    sites::S
     entrance::Union{Nothing,Float64}
     program::Union{Nothing,ReferenceParticle{Float64}}
     exit::Union{Nothing,ReferenceParticle{Float64}}
@@ -477,9 +559,9 @@ end
 _end_turn_chain(::Tuple) = nothing
 function _end_turn_chain(chain::_TurnReferenceChain)
     if chain.entrance === nothing
-        _check_turn_links(chain.links)
+        _check_turn_links(chain.links,chain.sites)
     else
-        _check_next_link(chain.links,chain.entrance,eps(Float64),chain.program)
+        _check_next_link(chain.links,chain.sites,chain.entrance,eps(Float64),chain.program)
     end
     return nothing
 end
@@ -490,7 +572,10 @@ end
 @inline _refresh_at!(b,ref) = _refresh_binding!(b,ref)
 function _refresh_at!(b, chain::_TurnReferenceChain)
     cavity = b.base isa Union{ThinRFCavity,ThinAcceleratingCavity,RFCavity,CrabCavity}
-    _refresh_binding!(b, cavity ? chain : chain.program)
+    # Without a program a strong beam takes the last live station's exit.
+    # Upstream of every live station its compile holds the right energy.
+    ref = chain.program === nothing && _turn_strong(b.base) ? chain.exit : chain.program
+    _refresh_binding!(b, cavity ? chain : ref)
     if b.base isa ThinAcceleratingCavity && b.cell.local_ref !== nothing
         ref = b.cell.local_ref
         gamma = _turn_exit_gamma(b.cell.value)
@@ -519,7 +604,9 @@ function _turn_reference_links(build, bindings)
     end)
     ref = _REFERENCE_CONTEXT[]
     entrance = ref === nothing ? nothing : Float64(reference_gamma(ref))
-    return _TurnReferenceChain(links,entrance,nothing,nothing)
+    sites = Tuple("$(kind(c.spec)) $(something(getparam(c.spec,:name,nothing),"#$i of the line's cavities"))"
+                  for (i,c) in enumerate(build.chain))
+    return _TurnReferenceChain(links,sites,entrance,nothing,nothing)
 end
 function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision) where {R,F,P,A,V,T}
     # The realiser already validated species. The chain owns the energy
@@ -533,17 +620,17 @@ function _ptc_link_gamma(f::_TurnPTCCavity{R,F,P,A,V},ref,::Type{T}) where {R,F,
     d = merge(f.reference,(dynamic=false,))
     return Float64(_turn_cavity_pair(d,ref,T,"reference chain",V).gamma0)
 end
-_check_turn_links(::Tuple{}) = nothing
-@inline function _check_turn_links(links)
+_check_turn_links(::Tuple{},::Tuple{}) = nothing
+@inline function _check_turn_links(links,sites)
     _, exit, precision = first(links)(nothing)
-    _check_next_link(Base.tail(links),exit,precision,nothing)
+    _check_next_link(Base.tail(links),Base.tail(sites),exit,precision,nothing)
 end
-_check_next_link(::Tuple{},exit,precision,program) = nothing
-@inline function _check_next_link(links,exit,precision,program)
+_check_next_link(::Tuple{},::Tuple{},exit,precision,program) = nothing
+@inline function _check_next_link(links,sites,exit,precision,program)
     gamma,next,next_eps = first(links)(program)
     abs(gamma-exit)/exit <= _cavity_reference_rtol(precision,next_eps) ||
-        throw(ArgumentError("cavity reference chain broken: gamma0 = $gamma follows $exit"))
-    _check_next_link(Base.tail(links),next,next_eps,program)
+        throw(ArgumentError("cavity reference chain broken at $(first(sites)): gamma0 = $gamma follows $exit"))
+    _check_next_link(Base.tail(links),Base.tail(sites),next,next_eps,program)
 end
 
 # Every live input on the effective spec must reach a lowered handle.

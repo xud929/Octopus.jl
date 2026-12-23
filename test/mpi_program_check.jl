@@ -14,6 +14,10 @@ function Octopus.finalize_observer!(o::_MPITearReference)
     Octopus.HDF5.delete_object(o.art.file["beam_references"],"current_value")
 end
 
+struct _MPIFailedFlush <: AbstractBeamObserver end
+Octopus.observe!(::_MPIFailedFlush,c,r) = nothing
+Octopus.finalize_observer!(::_MPIFailedFlush) = Octopus._mp_is_root() ? error("disk full") : nothing
+
 let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
     set_global_rng!(seed=123456789, method=:philox)
     policy(k) = mp_policy(threads=2, ranks=ranks, turn_value_buffer=k)
@@ -237,15 +241,32 @@ let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
 
         # Force rank zero's final reference write to fail after the
         # loss gather. No peer may advance its task or beam alone.
-        art = RunArtifact(path_for("torn_reference"))
-        broken = TrackingTask((DriftSpec(L=1.),);policy=policy(7),reference_program=ref,
-                              hooks=(_MPITearReference(art),),artifact=art)
-        incoming = beam(Float64,policy(7))
-        refusal_direction(()->execute!(broken,incoming),"current_value") ||
-            fail("missed the writer's failure")
-        broken.next_turn[] == 0 && incoming.reference.E0 == energy(0) && art.file === nothing ||
-            fail("a rank committed on a failed reference write")
-        checked += 1
+        # The cursor and the generators need this without a program too.
+        for program in (ref,nothing)
+            art = RunArtifact(path_for(program === nothing ? "torn_plain" : "torn_reference"))
+            walk = RandomWalk(1e-7;rng_id=61165,name="torn")
+            broken = TrackingTask((CorrectorSpec(hkick=walk),);policy=policy(7),reference_program=program,
+                                  hooks=(_MPITearReference(art),),artifact=art)
+            incoming = beam(Float64,policy(7))
+            refusal_direction(()->execute!(broken,incoming),"current_value") ||
+                fail("missed the writer's failure")
+            broken.next_turn[] == 0 && isempty(broken.turn_streams.committed) &&
+                incoming.reference.E0 == energy(0) && art.file === nothing ||
+                fail("a rank committed on a failed reference write")
+            checked += 1
+        end
+
+        # A probe binds and an observer flushes on rank zero alone. The
+        # peers stop with it instead of waiting in their next collective.
+        same() = MomentObserver(;name="same")
+        for (hooks,reason) in (((same(),same()),"a rank refused output preparation"),
+                               ((_MPIFailedFlush(),),"a rank refused the observer flush"))
+            art = RunArtifact(path_for("rank0_$(length(hooks))"))
+            t = TrackingTask((CorrectorSpec(hkick=1e-7),);policy=policy(7),hooks,artifact=art)
+            refusal_direction(()->execute!(t,beam(Float64,policy(7))),reason) || fail("missed: $reason")
+            t.next_turn[] == 0 && art.file === nothing || fail("a rank went on after: $reason")
+            checked += 1
+        end
 
         # A read-only observer that violates its contract may invalidate
         # just one rank's tape after the whole first chunk was agreed.
@@ -394,7 +415,7 @@ let rank=child_rank(), ranks=MPI.Comm_size(MPI.COMM_WORLD)
         refusal_direction(()->execute!(single,fresh(Float64)[1];turns=0),"turn values disagree") ||
             fail("accepted different loss accounting on different ranks")
         checks += 1
-        for fault in (:boundary,:station,:override,:presence,:output,:entrance,:writer)
+        for fault in (:boundary,:station,:override,:presence,:output,:entrance,:writer,:plain_writer)
             tag = path(string(fault))
             art = RunArtifact(tag;record_turn_values=true,machine_snapshot=false)
             second = odd && fault === :presence ? nothing :
@@ -403,21 +424,23 @@ let rank=child_rank(), ranks=MPI.Comm_size(MPI.COMM_WORLD)
                 kbb1=odd && fault === :override ? 0. : nothing))
             gen = RandomWalk(1.e-8;rng_id=62421,name="both")
             steer = CorrectorSpec(hkick=gen)
-            tail = fault === :writer ? (ScheduledObserver(_MPITearReference(art)),) : ()
+            tears = fault in (:writer,:plain_writer)
+            tail = tears ? (ScheduledObserver(_MPITearReference(art)),) : ()
             before = fault === :station ? (ThinAcceleratingCavitySpec(4.e8;voltage=odd ? 2.e6+1 : 2.e6),) : ()
             trial = StrongStrongTask((steer,ip),(before...,steer,ip,tail...);policy,
-                reference_programs=(refs[1],second),artifact=odd && fault === :output ? nothing : art)
+                reference_programs=fault === :plain_writer ? (nothing,nothing) : (refs[1],second),
+                artifact=odd && fault === :output ? nothing : art)
             incoming = fresh(Float64)
             initial = map(b -> map(copy,coordinate_arrays(b)),incoming)
             token = fault === :entrance ? "refused the strong-strong window" :
-                    fault === :writer ? "current_value" : "turn values disagree across ranks"
+                    tears ? "current_value" : "turn values disagree across ranks"
             start = fault === :entrance && odd ? 1 : 0
             refusal_direction(()->execute!(trial,incoming...;start_turn=start),token) ||
                 fail("paired programs accepted $fault")
             trial.next_turn[] == 0 && isempty(trial.turn_streams.committed) && art.file === nothing &&
                 incoming[1].reference.E0 == energy1(0) && incoming[2].reference.E0 == energy2(0) ||
                 fail("committed on paired $fault")
-            if fault !== :writer
+            if !tears
                 !isfile(tag) && map(coordinate_arrays,incoming) == initial || fail("paired mutation on $fault")
             end
             checks += 1

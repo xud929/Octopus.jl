@@ -110,6 +110,19 @@ function _turn_layout(plans; first_beam=1)
     return (;header=(;sources,placements,value_labels,field_labels),values,fields)
 end
 
+# A hook moved a static knob or a spec inside a programmed window. Dynamic
+# fields record its effect. A static element's new setting has no column.
+# The knob and spec epochs do not say which element, if any, reads the change.
+_warn_unrecorded_retune(::Nothing, turn) = nothing
+function _warn_unrecorded_retune(art, turn)
+    art.record_turn_values && _mp_is_root() || return nothing
+    @warn("A static knob or a spec changed before turn $turn inside this window. The recorded turn values hold " *
+          "the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. " *
+          "Start a new window for it, or give the field a turn value.",
+          maxlog=1, _id=Symbol(:octopus_unrecorded_retune_, objectid(art)))
+    return nothing
+end
+
 function _same_turn_layout(layout, next, turn)
     isequal(_turn_header(layout),_turn_header(next)) || throw(ArgumentError(
         "turn-value columns or source provenance changed before turn $turn. Start a new execution window."))
@@ -130,8 +143,9 @@ function _prepare_turn_window!(plan, first_turn, turns, seed=global_rng_seed(), 
         _check_turn_window(row, first_turn, turns)
     catch err
         err isa ArgumentError || rethrow()
-        sites = join(("$(c.name).$(c.field)" for c in plan.columns), ", ")
-        throw(ArgumentError("turn table for $sites: $(err.msg)"))
+        i = row.reading
+        columns = i == 0 ? plan.columns : [c for c in plan.columns if any(t -> t === row.sources[i],c.inputs)]
+        throw(ArgumentError("turn value for $(_reader_sites(columns)): $(err.msg)"))
     end
     for s in row.sources
         T = _counter_draw_type(s,eltype(row.values))
@@ -141,9 +155,22 @@ function _prepare_turn_window!(plan, first_turn, turns, seed=global_rng_seed(), 
     return nothing
 end
 
+# A run divided into contiguous windows reads the same cells as one long
+# window. Extend each source back to the first turn it read under this seed
+# and method. A repositioned window or a new seed starts again.
+_source_since(::Nothing, row, source, first_turn) = Int(first_turn)
+function _source_since(streams, row, source, first_turn)
+    current = get(streams.reading,source,nothing)
+    current === nothing || return current.since
+    prior = get(streams.read,source,nothing)
+    (prior === nothing || prior.next != first_turn || prior.seed != row.live_seed ||
+        prior.method != row.live_method) && return Int(first_turn)
+    return prior.since
+end
+
 # Component and time are separate dimensions. A pink generator k reads
 # floor(n / 2^k), so every key in its interval occurs at least once.
-function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
+function _turn_overlap(a, b, first_turn, turns, sequences=nothing, since=(first_turn,first_turn))
     sa, sb = _base_turn_source(a), _base_turn_source(b)
     sa isa _TurnNoise && sb isa _TurnNoise && sa.rng_id == sb.rng_id || return nothing
     if sa isa _SpectralNoise && sb isa _SpectralNoise
@@ -161,23 +188,23 @@ function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
         return "rng_id $(sa.rng_id), Philox turn $(join(lanes,",")), $cells"
     end
     turns == 0 && return nothing
-    function times(source, i)
+    function times(source, i, start)
         base = _base_turn_source(source)
         if _is_turn_generator(base)
             # Earlier innovations with this same seed and method still
             # drive the state. A delayed white draw may reuse one now.
-            start = sequences === nothing ? first_turn : sequences[base.owner].since
-            return start:(first_turn+turns-1)
+            from = sequences === nothing ? first_turn : sequences[base.owner].since
+            return from:(first_turn+turns-1)
         end
         lag = _source_delay(source)
         k = base isa _PinkNoise ? i-1 : 0
-        return (max(0,first_turn-lag) >> k):((first_turn+(turns-1)-lag) >> k)
+        return (max(0,start-lag) >> k):((first_turn+(turns-1)-lag) >> k)
     end
     ca,cb = _turn_components(sa),_turn_components(sb)
     common = Int[]
     for (i,c) in pairs(ca)
         j = findfirst(==(c),cb)
-        j === nothing || isempty(intersect(times(a,i),times(b,j))) || push!(common,c)
+        j === nothing || isempty(intersect(times(a,i,since[1]),times(b,j,since[2]))) || push!(common,c)
     end
     isempty(common) && return nothing
     return "rng_id $(sa.rng_id), particle 0, components $common"
@@ -227,10 +254,11 @@ function _check_radiation_draws!(reported, spectral, x, site, particles)
     return nothing
 end
 
-function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, sequences=nothing)
+function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, streams=nothing)
     all(isnothing,plans) && return nothing
+    sequences = streams === nothing ? nothing : streams.pending
     owners = IdDict{Any,Tuple{Any,Int}}()
-    seen = Tuple{_TurnInput,String,Any,UInt64}[]
+    seen = Tuple{_TurnInput,String,Any,UInt64,Int}[]
     spectral = Tuple{_SpectralNoise,String,Int}[]
     # A delay changes the table index, never its synthesis seed. Check
     # even differently delayed uses before emitting a seed-drift warning.
@@ -268,19 +296,22 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, s
             end
             table = row.inputs[i]
             digest = table isa _TurnTable ? table.digest : nothing
-            for (other,label,hash,seed) in seen
+            since = _source_since(streams,row,source,first_turn)
+            streams === nothing || (streams.reading[source] =
+                (;since,next=Int(first_turn)+turns,seed=row.live_seed,method=row.live_method))
+            for (other,label,hash,seed,began) in seen
                 b = _base_turn_source(other)
                 b === s && continue
                 _is_turn_generator(b) && _is_turn_generator(s) && b.owner === s.owner && continue
                 s isa _SpectralNoise && b isa _SpectralNoise && seed != row.seed && continue
-                overlap = _turn_overlap(source,other,first_turn,turns,sequences)
+                overlap = _turn_overlap(source,other,first_turn,turns,sequences,(since,began))
                 if overlap !== nothing
                     _warn_turn_overlap!(reported,label,site,overlap)
                 elseif digest !== nothing && digest == hash && (s isa _TurnTable || b isa _TurnTable)
                     _warn_turn_overlap!(reported,label,site,"identical table data (SHA-256 $digest)")
                 end
             end
-            push!(seen,(source,site,digest,row.seed))
+            push!(seen,(source,site,digest,row.seed,since))
         end
     end
     isempty(spectral) && return nothing

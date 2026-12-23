@@ -524,6 +524,10 @@ function _overlay_derive(machine::Machine, overlay::MachineOverlay)
             ctx = _toml_member_override_context(obj, _overlay_line_type(lattice, row.indices), nothing,
                                                 ["overrides[$(i)]", "set"])
             for key in sort!(collect(keys(rawset)); by=string)
+                # By the removed name first. Its old value may not decode.
+                obj isa ElementSpec && _overlay_wrap(src, where) do
+                    _refuse_removed_stored_key(obj, key; value=rawset[key])
+                end
                 value = _overlay_wrap(src, where) do
                     _toml_decode_member_override(obj, key, rawset[key], _toml_at(ctx, string(key)))
                 end

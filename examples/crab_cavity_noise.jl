@@ -631,7 +631,7 @@ else
     # the pink rule the ratio is printed WITHOUT a pin: the Voss-McCartney sum
     # is band-limited, its generator k holds one value for 2^k turns, so a
     # finite run's rms wanders with the slow generators far beyond 1/sqrt(2T)
-    # (one sigma 7.65 % at 2^16 turns, `?PinkNoise`); the verdict belongs to
+    # (one sigma 7.65 % at 2^16 turns, validation/README.md); the verdict belongs to
     # validation/crab_cavity_noise_response.jl part `noise`, taken over 2^20
     # turns against the construction's own Monte Carlo band. For a spectral
     # table the normalisation is analytic (D5 of

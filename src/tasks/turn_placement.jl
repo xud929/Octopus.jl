@@ -84,8 +84,7 @@ function _bind_frame(spec, geom, op, index; line=nothing)
     cell = _TurnFrameCell(frame)
     build = _TURN_BUILD[]
     if build !== nothing
-        path = _render_entry_path(_TURN_PLACEMENT[])
-        name = isempty(path) ? string(something(getparam(spec,:name,nothing),"")) : path
+        name = _turn_spec_path(spec)
         isempty(name) && (name = "#$index")
         fields = join([string(k) for (k,v) in pairs(inputs) if _has_turn_value(v)],", ")
         label = "$(kind(spec)) $name ($(isempty(fields) ? "member design roll" : fields))"

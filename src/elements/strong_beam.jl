@@ -504,9 +504,8 @@ function _strong_beam_scales(spec::ElementSpec, ::Type{T}, owner::ElementSpec) w
             (_strong_beam_present(spec, :charge) ? "charge without npart" : "npart without charge")))
         # The nominal kick and its compile receipt must describe this
         # occurrence, even when a single spec straddles an energy change.
-        ring = isdefined(@__MODULE__, :_TURN_BUILD) ? _programmed_ring() : nothing
-        if ring !== nothing && factors !== nothing
-            factors = merge(factors,(; E0_current=Float64(T(last(ring.refs).E0))))
+        if isdefined(@__MODULE__, :_TURN_BUILD)
+            factors = _at_local_energy(factors,_compiled_local_energy(),T)
         end
         kbb, klum = _derived_strong_beam_scales(spec, T, who, factors)
     elseif form === :both
@@ -868,7 +867,8 @@ const _ThinStrongKickSource = Union{ThinStrongBeam,ThinStrongBeamSlice}
 Turn values can set the scale, centroid, transverse distribution, bunch
 length, and entries of fixed-shape slice and covariance data. Counts,
 the slice method and the virtual drift stay fixed. A derived scale uses
-the weak beam's current energy at the entrance of each turn. Tracking
+the weak beam's current energy at the strong beam's own position, after
+the accelerating cavities upstream of it on that turn. Tracking
 updates the same beam and restores its nominal fields after the window.
 
 Create an `ElementSpec{:gaussian_strong_beam}`, the strong beam of a
@@ -3144,6 +3144,12 @@ function _turn_base(spec::ElementSpec{:gaussian_strong_beam},
             getparam(spec, :slice_center, nothing) === nothing || throw(ArgumentError(
                 "a turn-dependent slice_width requires :equal_width without explicit slices"))
     end
+    # Explicit slices already fix the bunch length. Beside them only a 6 x 6
+    # covariance reads sigz, to derive from it or to check against it.
+    _turns_on(spec, :sigz) && getparam(spec, :slice_center, nothing) !== nothing &&
+        getparam(spec, :covariance, nothing) === nothing && throw(ArgumentError(
+            "a turn-dependent sigz would go unread beside explicit slices (slice_center, slice_weight, also " *
+            "stored by offset_slices). Vary the slices, or drop them"))
     if getparam(spec, :covariance, nothing) !== nothing && _turns_on(kernel, :covariance)
         throw(ArgumentError("GaussianStrongBeamSpec thin.covariance would go unread beside a 6 x 6 " *
                             "covariance. Vary the 6 x 6 entries directly."))
@@ -3174,7 +3180,7 @@ function _turn_strong_scale(row, spec, ::Type{T}, program) where {T}
         # the warning for a defaulted population. Recheck the live factors.
         who = _strong_beam_who(spec)
         return function (ref)
-            E0 = program === nothing ? _strong_energy(f) : Float64(T(ref.E0))
+            E0 = ref === nothing ? _strong_energy(f) : Float64(T(ref.E0))
             factors = merge(f, (; E0_current=E0, npart_given=true))
             return _derived_strong_beam_scales(T(_turn_read(charge)), T(_turn_read(npart)), T, who, factors)
         end

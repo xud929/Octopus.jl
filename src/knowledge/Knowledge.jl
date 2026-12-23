@@ -1309,6 +1309,7 @@ Validation checklist:
 - declare `rng_consumer = :class` on a kind whose schema declares `rng_id`, and only on such a kind (`validate_element_metadata` holds the equivalence): the flexible form `ElementSpec{kind}(params)` -- the snapshot reader's, the knob resolve's and the override routes' way in -- claims an explicit id under that class in the process registry, as the friendly constructor's `claim_rng_id!` does (R8b, 2026-11-26); the kind's own stored id (auto-assigned for `rng_id = 0`) passes every rebuild silently;
 - the class form `MyElementSpec(template; name, kwargs...)` is installed by the registration itself on a type `friendly_constructor` (R11, 2026-11-26; `_install_class_form!`, `_derive_spec`): keep the all-keyword form accepting every key the kind stores, the class form's `template` label included (a kind-independent stored key, `_KIND_INDEPENDENT_SPEC_KEYS`, declared in no schema: pass unknown keywords through to the stored dictionary), which the suite's registry-derived tripwire (a no-change derivation of the `example` equals it up to the name and the label) checks for every kind;
 - the canonical surface is the all-keyword form `MyElementSpec(; all physics keywords...)` (stage 1 of `docs/design/api_reference_and_task_interfaces.md`): a positional convenience `MyElementSpec(x; ...)` forwards to the same builder as the keyword `name_of_x = x` and refuses a keyword of the same name beside it (`_refuse_positional_duplicate`), an exclusivity the keyword form enforces holds on the positional route too, and the typed form `MyElementSpec{T}(...)` refuses an unequal `numeric_type` keyword (`_typed_spec_params` and `_stamp_numeric_type!` do it); the suite's "Element constructors: every friendly constructor's keyword, typed, positional and template spellings ..." testset derives the positional conveniences from the methods and checks every kind;
+- give the kind a typed turn realiser (`_turn_realiser`, docs/guides/elements.md step 2): every physical field accepts a turn value, and the suite compares each with a fresh compile;
 - run `validate_element_metadata()`;
 - run `element_help(MyElementSpec)` and `element_help(:my_element)`;
 - smoke-test execution through `TrackingTask`.
@@ -2013,6 +2014,17 @@ function element_help(query; io::IO=stdout)
         for (key, meta) in pairs(schema)
             println(io, "  - ", key, _schema_meta_suffix(meta))
         end
+    end
+    # From the same predicate the compile refuses by (`_turn_field_allowed`).
+    if example isa ElementSpec && isdefined(@__MODULE__, :_turn_field_allowed)
+        live = [key for key in keys(schema) if _turn_field_allowed(example, key)]
+        # A stored kernel's fields are keywords of the element that owns it.
+        for meta in values(ELEMENT_META_BY_KIND)
+            meta.stored_kernel_of === kind(example) || continue
+            kernel = example_spec(meta.spec_type)
+            append!(live, (k for k in keys(meta.parameters) if !(k in live) && _turn_field_allowed(kernel, k)))
+        end
+        println(io, "Accept a turn value (TurnValue): ", isempty(live) ? "none" : join(live, ", "))
     end
 
     println(io, "Example:")
@@ -3394,7 +3406,8 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     T = runtime_type(spec, method_object)
     T === nothing && throw(MethodError(compile_runtime, (spec, method)))
     request = spec isa ElementSpec && isdefined(@__MODULE__, :_TURN_BUILD) ? _turn_request(spec) : nothing
-    resolved = request !== nothing && request.dynamic ? _turn_nominal(spec) : resolve_knobs(spec)
+    dynamic = request !== nothing && request.dynamic
+    resolved = dynamic ? _nominal_compile(() -> _turn_nominal(spec), spec) : resolve_knobs(spec)
     # A misalignment is a property of where an element sits, not of how it
     # tracks, so it wraps the runtime here rather than being reimplemented
     # inside each element. `_misalignment_wrap` returns its argument untouched
@@ -3412,11 +3425,13 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     nominal = if request !== nothing && request.dynamic && _TURN_BUILD[] !== nothing &&
                  (!request.moving || _has_turn_body(spec))
         Base.ScopedValues.with(_TURN_NOMINAL_COMPILE => true) do
-            T(resolved, method_object)
+            _nominal_compile(() -> T(resolved, method_object), spec)
         end
     else
-        T(resolved, method_object)
+        dynamic ? _nominal_compile(() -> T(resolved, method_object), spec) : T(resolved, method_object)
     end
+    # The elements downstream of an accelerating cavity see its exit energy.
+    spec isa ElementSpec && isdefined(@__MODULE__, :_TURN_BUILD) && _follow_station!(spec, nominal)
     if request !== nothing && request.moving
         return _bind_moving_placement(spec, resolved, request, nominal)
     end

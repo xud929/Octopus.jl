@@ -465,10 +465,9 @@ mode is explicitly not a preservation pass.
 
 `api_migration_acceleration_baseline.jl` records accepted single-pass
 acceleration followed by weak-strong/strong-strong kicks and inventories the
-unprogrammed repeated-pass refusal. For strong-strong it checks the physical
-kick against a numeric beam at the chain exit in both precisions, recording
-the former construction-energy scale separately. It retains the original
-weak-strong single-pass comparison. The CPU command is
+unprogrammed repeated-pass refusal. For both it checks the physical kick at
+the chain exit in both precisions, recording the former entrance-energy
+scale separately. The CPU command is
 `julia --project=. --threads=4 validation/api_migration_acceleration_baseline.jl`.
 `api_migration_timing.py` calibrates timing resolution from two unchanged
 process arms and compares balanced old/new arms using the rule in its header.
@@ -1007,8 +1006,7 @@ harmonic as `S (1 + d)` (the shipped semantics since 2026-10-15, record
 `docs/history/crab_cavity_noise_relative_strength_2026_10_15.md`). Reference model:
 `docs/theory/crab_cavity_noise_response.md` (section 6 the predicted rates,
 section 7 the plan this script executes, section 8 the interpretations it
-adopts); the rules' own contracts are `docs/design/turn_modulation.md`,
-sections 5.1, 5.2, 5.5 and 5.6. The script answers the example's three
+adopts). The sources are those of `docs/design/turn_values.md` (D12, D13). The script answers the example's three
 questions in six parts, selected by the first argument, with `key=value`
 overrides after it (every key with its default is in the file header). The
 parts that run the harness parse its `CRAB-NOISE` line and check its

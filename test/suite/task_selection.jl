@@ -467,7 +467,8 @@ end
             lat.beam = _ts_beam(16, 3.0)
             before = (task.next_turn[], _ts_bytes(lat.beam))
             m = _ts_msg(() -> execute!(task; turns=6))
-            @test occursin("table", m) && (task.next_turn[], _ts_bytes(lat.beam)) == before
+            @test occursin("covers 8 rows", m) && occursin("insufficient for 6 turns from 4", m)
+            @test (task.next_turn[], _ts_bytes(lat.beam)) == before
         end
     end
 end

@@ -931,9 +931,11 @@ length tracked to the end and then died at the reporting step, losing the result
 same walk runs in `execute!`'s catch block, so it also masked whatever original
 error had stopped the run (2026-08-05_b audit, U13-5; and see U13-2).
 """
-function _placement_length_value(v)
+_length_owner(entry::LineEntry) = "$(entry_path(entry)): "
+_length_owner(spec) = "$(kind(spec)) $(getparam(spec, :name, "")): "
+function _placement_length_value(v, owner)
     v isa AbstractKnobExpression || return Float64(v)
-    _has_turn_value(v) && throw(ArgumentError("L feeds the line survey and cannot be a turn value"))
+    _has_turn_value(v) && throw(ArgumentError("$(_length_owner(owner))L feeds the line survey and cannot be a turn value"))
     return Float64(knob_value(v))
 end
 
@@ -945,7 +947,7 @@ cryostat as ZERO — `s_positions`, `total_length`, the loss file's
 assembly's length (2026-08-05 audit, U11-1). The length of such a placement
 is its contents'.
 """
-_placement_length(e) = _placement_length_value(getparam(e, :L, 0.0))
+_placement_length(e) = _placement_length_value(getparam(e, :L, 0.0), e)
 # A compiled runtime object, bare or placed through a line, is as long as it
 # says (`_runtime_arc_length`, NaN where it defines none; plan step 9 part
 # (c)), so `s_positions` and `total_length` agree with the arc walk the tasks
@@ -971,7 +973,7 @@ function _placement_length(entry::LineEntry)
             throw(ArgumentError(_line_placement_length_message(spec)))
         return total_length(spec)
     end
-    return _placement_length_value(getparam(entry, :L, 0.0))
+    return _placement_length_value(getparam(entry, :L, 0.0), entry)
 end
 _placement_length(spec::ElementSpec{:line}) =
     hasparam(spec, :L) ? Float64(param(spec, :L)) : total_length(spec)
@@ -1336,8 +1338,15 @@ function compile_runtime(spec::ElementSpec{:line}, args...)
     end
     # An inert member (a collision marker, R2) compiles to nothing: the
     # composite is the same tuple the line without it would give.
-    ops = Tuple(compile_runtime(e) for e in line_entries(resolved)
-                if !_inert_in_single_beam(getfield(e, :spec)))
+    members = Any[]
+    for e in line_entries(resolved)
+        if _inert_in_single_beam(getfield(e, :spec))
+            _count_line_position!()
+        else
+            push!(members, compile_runtime(e))
+        end
+    end
+    ops = Tuple(members)
     # The survey needs the line's length, which is derived rather than stored --
     # storing it would count as "own state" and stop every line from dissolving.
     geom = ElementSpec{:line}(merge(getfield(resolved, :params),

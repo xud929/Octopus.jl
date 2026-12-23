@@ -34,7 +34,7 @@ single-process one coordinate by coordinate.
 
 ## The policy and where its state lives
 
-`MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard=:chunk_aligned)`
+`MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard=:chunk_aligned, turn_value_buffer=0)`
 composes `CPUThreadsExecutionPolicy(threads)` for the per-rank core. `ranks` is
 `:auto` (accept the launcher's communicator) or an integer the run must match
 exactly; a mismatch is rejected, never adjusted. `shard` (2026-11-23) is the
@@ -49,6 +49,7 @@ It is that type, with a slot:
 struct ResolvedCPUExecutionPolicy <: AbstractResolvedExecutionPolicy
     threads::Int
     multi_process::Union{Nothing,MultiProcessRequest,MultiProcessContext}
+    turn_value_buffer::Union{Int,Symbol}
 end
 ```
 
@@ -416,6 +417,14 @@ opened, a duplicate probe name) leave the other ranks in their first
 collective, and the job ends because the launcher aborts on the non-zero
 exit -- the posture the tracking task has; a broadcast of the outcome after
 preparation would close it and is priced as hygiene, not owed here.
+
+Closed since. Plan step 9 broadcasts the artifact's own preparation, and
+turn-value stage 7 the paired task's observers. Since the
+[turn-value audit](../history/audit_turn_values_2026_12_22.md) of 2026-12-22 a
+`TrackingTask` also agrees on its observers' preparation, on the artifact's
+window and on the observers' last flush. An error raised by one rank inside
+the turn loop, such as a full disk at a capacity flush, still ends the job
+through the launcher.
 
 Measured in
 [`../history/multi_process_step4b_2026_09_05.md`](../history/multi_process_step4b_2026_09_05.md).

@@ -1,7 +1,7 @@
 # A program supplies the entrance reference. A ring with accelerating
 # stations closes there through its local maps (theory/programmed_ring.md).
 # Otherwise the prescribed external step is at the boundary.
-export synchronous_phase_program, action_option_schema
+export synchronous_phase_program, action_option_schema, ReferenceRamp
 
 """The removed ramp action. Use a program knob and TrackingTask's reference_program."""
 ReferenceRamp(args...; kwargs...) = throw(ArgumentError(
@@ -20,6 +20,7 @@ The structured metadata of an action's constructor options, one
 function that provides the replacement beam and has no options to describe.
 """
 function action_option_schema end
+action_option_schema(::typeof(ReferenceRamp)) = ReferenceRamp()
 
 """
     synchronous_phase_program(program, voltage; charge=1) -> Vector{Float64}
@@ -31,6 +32,16 @@ charge in units of e (signed, as `rf_strength` takes it) and `V` the peak
 voltage in volts, for a cavity whose kick enters as `sin(k z1 + phase)`
 (`ThinRFCavitySpec`). Refused by name when a step exceeds the voltage's
 reach. Use the resulting table as a program knob on the cavity's phase.
+
+Two phases give the same energy step. This one has `cos(phi_s) >= 0`, the
+stable side for `q V > 0` above transition and for `q V < 0` below it. In the
+other two cases use `pi .- phases`. A `ThinAcceleratingCavitySpec` kicks with
+`cos(k z1 + phase)`, so subtract pi/2 from either choice.
+
+A program holds its first entry before its `start_turn`. For a ramp starting
+at turn `n0 > 0` that would apply the first step's phase on every earlier
+turn. Repeat the first energy, `[energies[1]; energies]`, compute the phases
+from that table and give both programs `start_turn = n0 - 1`.
 
     @knob rf.E0 = TurnProgram(energies)
     @knob rf.phi_s = TurnProgram(synchronous_phase_program(energies, 2.0e5))
@@ -213,6 +224,9 @@ function _checked_reference_program(ref)
         "reference_program must be a ReferenceParticle whose energy is a TurnProgram knob"))
     key = reference_energy(ref)
     program = key isa KnobRef ? _turn_program(key) : nothing
+    target = key isa KnobRef && program === nothing ? _knob_program_expression(key) : nothing
+    target isa KnobRef && _has_turn_value(target) && throw(ArgumentError(
+        "reference_program energy $(key.path) is an alias of $(target.path). Give the reference $(target.path) itself."))
     program === nothing && throw(ArgumentError(
         "reference_program needs a program knob, e.g. @knob ring.E0 = TurnProgram(energies), " *
         "then ReferenceParticle(:proton; E0=@knob_expr(ring.E0))"))
@@ -241,6 +255,40 @@ function _boundary_ratio(ref, program, turn, entrance, rep)
     isfinite(r) && real(r) > 0 || throw(ArgumentError(
         "reference_program momentum ratio $rho cannot be represented as a finite positive number in $T"))
     return rho
+end
+
+# Each turn multiplies the momenta by a ratio near one, rounded to the
+# coordinate type. A step near eps leaves only rounding, which does not
+# average out: Float32 loses a relative step of 3e-8 altogether. Judge the
+# mean step of the whole program, once, since a smooth ramp starts and ends
+# with harmless small ones and a window can hold just those.
+const _RAMP_STEP_EPS = 10
+_warn_unresolved_ramp(::Nothing, plan, rep) = nothing
+function _warn_unresolved_ramp(ref::ReferenceParticle, plan, rep)
+    plan.ramp_judged && return nothing
+    plan.ramp_judged = true
+    p = plan.program
+    T = real(_coordinate_eltype(rep))
+    T <: AbstractFloat && _mp_rank() == 0 || return nothing
+    total, steps = 0.0, 0
+    before = _program_reference(ref,first(p.values)).p0c
+    for value in p.values
+        after = _program_reference(ref,value).p0c
+        after == before || (total += abs(after-before)/before; steps += 1)
+        before = after
+    end
+    steps == 0 && return nothing
+    # A station that gives no energy scales by exactly one.
+    active(g) = !(g.amplitude isa Float64 && iszero(g.amplitude))
+    kicks = plan.links isa _ProgrammedRing ? max(1,count(active,plan.links.gains)) : 1
+    mean = total/steps/kicks
+    mean < _RAMP_STEP_EPS*eps(T) || return nothing
+    @warn("reference_program $(repr(p.name)) moves the momentum by $(round(mean;sigdigits=2)) of itself per " *
+          "scaling on average, against eps($T) = $(round(Float64(eps(T));sigdigits=2)). Rounding can change " *
+          "the damping of this ramp by about $(round(Int,min(100,100*eps(T)/mean)))%. Use Float64 " *
+          "coordinates, or a program that holds its energy for several turns between larger steps.",
+          maxlog=1, _id=Symbol(:octopus_unresolved_ramp_,objectid(p)))
+    return nothing
 end
 
 function _check_program_line(ref, elements, entries)
@@ -388,16 +436,21 @@ function _prepare_ring!(ring, entrance, target)
     ring.refs[1] = entrance
     ring.gamma = entrance.gamma0
     ring.precision = eps(Float64)
-    precision = eps(Float64)
+    slack = 0.0  # eV, the rounding of the stored voltages, strengths and phases
     for (i,g) in pairs(ring.gains)
-        ring.refs[i+1] = _station_exit(ring.refs[i],g.voltage,_turn_read(g.amplitude),_turn_read(g.phase))
-        precision = max(precision,g.precision)
+        r = ring.refs[i]
+        a, phi = Float64(_turn_read(g.amplitude)), Float64(_turn_read(g.phase))
+        ring.refs[i+1] = _station_exit(r,g.voltage,a,phi)
+        slack += 4g.precision * abs((g.voltage ? r.charge : r.p0c)*a) * (1+abs(phi))
     end
     exit = last(ring.refs)
     # Close in momentum units too. Near rest, agreement of total
-    # energies alone can hide a large change of normalisation.
-    tolerance = _cavity_reference_rtol(precision,eps(Float64))
-    max(abs(exit.E0-target.E0)/target.E0,abs(exit.p0c-target.p0c)/target.p0c) <= tolerance ||
+    # energies alone can hide a large change of normalisation. Both sides
+    # are Float64. A Float32 cavity rounds only its own gain. Scaling its
+    # precision by the total energy would pass a ramp with no gain at all.
+    tolerance = _cavity_reference_rtol(eps(Float64),eps(Float64))
+    (abs(exit.E0-target.E0) <= tolerance*target.E0 + slack &&
+        abs(exit.p0c-target.p0c) <= tolerance*target.p0c + slack*target.E0/target.p0c) ||
         throw(ArgumentError("accelerating cavity gains do not close the reference_program: " *
             "exit $(exit.E0) eV, next entrance $(target.E0) eV"))
     ring.ct = _flight_length(ring)

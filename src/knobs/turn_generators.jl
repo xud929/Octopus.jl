@@ -51,14 +51,25 @@ _turn_key(s::_TurnIterator) = (typeof(s), s.name, s.nominal, s.iterator)
 _turn_key(s::_StochasticGenerator) =
     (typeof(s), map(k -> getfield(s, k), filter(!=(:owner), fieldnames(typeof(s)))))
 
+# These advance in place, so the state returned by iterate cannot restore
+# them after a refused window. Look inside the wrappers of Base.Iterators
+# and the closure of a generator expression as well. A user's own iterator
+# may store a generator as its seed and copy it, so it is taken at its word.
+function _holds_position(g, depth=8)
+    g isa Union{Base.AbstractChannel,Base.Iterators.Stateful,IO,Random.AbstractRNG} && return true
+    depth > 0 && (g isa Union{Base.Generator,Function,Tuple,NamedTuple,Core.Box} ||
+                  parentmodule(typeof(g)) === Base.Iterators) || return false
+    return any(i -> isdefined(g,i) && _holds_position(getfield(g,i),depth-1), 1:nfields(g))
+end
+
 function TurnValue(g; name=nothing, nominal=nothing)
     label = _source_name(name)
     values = _turn_defaults("generator", label, nominal)
     # iterate(g) is a runtime operation. In particular, never consume
     # the first value to discover the output shape or the state type.
-    if g isa Union{Nothing,Number,Symbol,AbstractString,Base.AbstractChannel,
-                   Base.Iterators.Stateful,IO,Random.AbstractRNG} ||
-            !applicable(iterate, g)
+    g isa Union{Tuple,NamedTuple,AbstractArray} && throw(ArgumentError(
+        "TurnValue $label takes a table as a vector or a matrix of turns by outputs, got $(typeof(g))."))
+    if g isa Union{Nothing,Number,Symbol,AbstractString} || _holds_position(g) || !applicable(iterate, g)
         throw(ArgumentError("TurnValue generator $label needs a deterministic iterator with " *
                             "its state returned by iterate. Got $(typeof(g))."))
     end
@@ -99,6 +110,11 @@ Each turn, including zero, returns the new state
 `x` and unit normal `z`. Supply finite parameters, an explicit positive
 `rng_id` and a lane in `1:$(_TURN_LANE_MAX)`. The draw uses the same
 counter key as [`WhiteNoise`](@ref).
+
+From a fixed `initial` the variance on turn `n` is
+`sigma^2 * (1 - exp(-2(n+1)/tau))`. A run much shorter than `tau` stays well
+below `sigma`. For a stationary start draw `initial` from a normal
+distribution of rms `sigma`.
 
 The nominal value is zero. `TurnValue(process; name, nominal)` gives the
 same process a new label and nominal value. As for [`RandomWalk`](@ref),

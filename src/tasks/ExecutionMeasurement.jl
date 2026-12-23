@@ -215,7 +215,7 @@ function _measure_task_copy(task::T, policy::AbstractExecutionPolicy) where {T<:
                       rule === :share ? v :
                       rule === :deepcopy ? Base.deepcopy_internal(v, seen) :
                       rule === :position ? Ref{Int64}(v[]) :
-                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict(),0,(),_SpectralCache()) :
+                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),copy(v.read)) :
                       rule === :fresh ? _measure_fresh(v) :
                       _measure_fresh_owner(v))
     end
@@ -408,7 +408,7 @@ user hook that writes global state of its own is not restored.
 function _measure_knob_state()
     return lock(_KNOB_LOCK) do
         (entries=[(e, e.type, e.expression, e.value, copy(e.dependents)) for e in values(_KNOB_TABLE)],
-         epoch=_KNOB_EPOCH[])
+         orphans=Dict(path => copy(readers) for (path, readers) in _KNOB_ORPHANS), epoch=_KNOB_EPOCH[])
     end
 end
 function _measure_restore_knobs!(state)
@@ -419,6 +419,8 @@ function _measure_restore_knobs!(state)
             e.type, e.expression, e.value, e.dependents = T, expression, value, copy(dependents)
             _KNOB_TABLE[e.path] = e
         end
+        empty!(_KNOB_ORPHANS)
+        merge!(_KNOB_ORPHANS, state.orphans)
         _KNOB_EPOCH[] += 1
         return true
     end

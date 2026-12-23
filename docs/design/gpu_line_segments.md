@@ -655,7 +655,7 @@ each variant's results match the first, on copies (with a throwaway in-memory ar
   written). Knob references are by name (global table), rng ids are fixed at construction, so a deep copy keeps the
   physics and the streams.
 - **M7 (the artifact).** When the task has one, the copy gets `RunArtifact(; storage = :memory, append = false,
-  capacity, record_turn_modulation, machine_snapshot)` with the task's options: path-less (cannot be saved to the
+  capacity, record_turn_values, machine_snapshot)` with the task's options: path-less (cannot be saved to the
   task's path by default), each call discarding the previous image, never on disk (tested: the caller's artifact
   file bytes and directory listing are unchanged, no lock file). A task with `append = true` is measured without
   loading its file. A task without an artifact gets none.

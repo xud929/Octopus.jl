@@ -4571,7 +4571,8 @@ function _execute_strong_strong_task!(
                                 (blocks1.physics,blocks2.physics),(beam1.rep,beam2.rep))
     layout = task.artifact === nothing ? nothing : _turn_layout(plans)
     kicks = _collision_handles(task,blocks1,blocks2,beam1,beam2,solvers)
-    share = task.artifact !== nothing && !all(isnothing,task.reference_programs) && _mp_nranks() > 1
+    # Every task commits its cursor and generators after the final write.
+    share = task.artifact !== nothing && _mp_nranks() > 1
     # Both lines must admit the first turn before a replay can replace
     # existing rows. A failed second beam restores the first one's handles.
     first_steps = if task.artifact !== nothing && turns > 0
@@ -4692,7 +4693,7 @@ function _execute_strong_strong_task!(
     end
     if share && _mp_global_count(0) != 0
         finalize_run_artifact!(task.artifact)
-        throw(ArgumentError("a rank refused output preparation for a programmed collision"))
+        throw(ArgumentError("another rank refused output preparation. Its own error names the reason."))
     end
     # The task's output receipt, the consumer `strong_strong_task_option_schema().artifact`
     # names: the path and the collision labels the artifact's luminosity
@@ -5106,18 +5107,28 @@ function _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
     return nothing
 end
 
+# Both lines can hold the same placement names, so say which one refused.
+@inline function _refresh_beam_plan!(beam::Int,plan,args...)
+    try
+        return _refresh_plan!(plan,args...)
+    catch err
+        err isa ArgumentError || rethrow()
+        throw(ArgumentError("in beam $beam's line: $(err.msg)"))
+    end
+end
+
 function _refresh_collision_turn!(task,a,b,beam1,beam2,h,turn)
     if h === nothing
-        _refresh_plan!(a.turn_plan,nothing,turn,b.turn_plan)
-        _refresh_plan!(b.turn_plan,nothing,turn)
+        _refresh_beam_plan!(1,a.turn_plan,nothing,turn,b.turn_plan)
+        _refresh_beam_plan!(2,b.turn_plan,nothing,turn)
         return nothing,nothing
     end
     p,q = h.plans
     refs = h.refs
     # Loading the first row also fills its companion chunk, so a
     # shared generator supplies a single value to both beams.
-    s1 = p === nothing ? nothing : _refresh_plan!(p,refs[1],turn,q,task,beam1.rep)
-    s2 = q === nothing ? nothing : _refresh_plan!(q,refs[2],turn,nothing,task,beam2.rep)
+    s1 = p === nothing ? nothing : _refresh_beam_plan!(1,p,refs[1],turn,q,task,beam1.rep)
+    s2 = q === nothing ? nothing : _refresh_beam_plan!(2,q,refs[2],turn,nothing,task,beam2.rep)
     if _mp_nranks() > 1
         signature = try
             _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
@@ -5126,7 +5137,7 @@ function _refresh_collision_turn!(task,a,b,beam1,beam2,h,turn)
             _turn_vote(false,nothing,turn,UInt64(0),err)
             rethrow()
         end
-        _turn_vote(true,nothing,turn,signature,"")
+        _turn_vote(true,nothing,turn,signature,"","collision energies or kick scales differ")
     else
         _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)
     end
@@ -5162,7 +5173,7 @@ function _rebind_collision_lines!(task,old,beams,turn,remaining)
     current = map(b -> b.turn_plan,blocks)
     _same_turn_layout(_turn_layout(plans),_turn_layout(current),turn)
     _check_turn_sources!(task.reported_sharing,current,turn,remaining,
-                         map(b -> b.physics,blocks),map(b -> b.rep,beams),task.turn_streams.pending)
+                         map(b -> b.physics,blocks),map(b -> b.rep,beams),task.turn_streams)
     return blocks
 end
 
@@ -5209,6 +5220,7 @@ function _execute_strong_strong_turns!(
             blocks1,blocks2 = a,b
             kicks = _collision_handles(task,a,b,beam1,beam2,solvers)
             layout === nothing || (layout = _turn_layout((a.turn_plan,b.turn_plan)))
+            _warn_unrecorded_retune(art,turn)
         end
         # every kernel of both lines' block plans checked before the turn's first launch (R3b-1)
         if offset != 0 || art === nothing
@@ -5837,6 +5849,7 @@ end
 
 function _append_strong_strong_line!(entries, cuts, collisions, collision::StrongStrongCollision,
                                      hook_counter)
+    _count_line_position!()
     push!(cuts, length(entries))
     push!(collisions, collision)
     return nothing

@@ -96,16 +96,21 @@ speed this reduces to $2\pi h\beta_1/C$. A fixed frequency stays fixed.
 Each station's phase is specified relative to its design arrival each
 turn. This prescription contains no absolute oscillator clock.
 
-Require $E_{N+1}(n)=E_1(n+1)$ before tracking the turn. Compare using
-the adjacent reference tolerance $10^{-10}+4\max(\epsilon_a,\epsilon_b)$
-relative to each reference quantity, using the largest precision unit
-of the accelerating maps and their declared reference inputs. Require
-both energy and momentum agreement. Close to rest, two almost identical
+Require $E_{N+1}(n)=E_1(n+1)$ before tracking the turn. Both sides are
+Float64, so compare to $10^{-10}+4\epsilon_{64}$ of each reference quantity
+plus the rounding of the stored gains, $4\epsilon_i|qV_i|(1+|\phi_i|)$ eV per
+station with $\epsilon_i$ the precision unit of its inputs. Applying a Float32
+$\epsilon_i$ to the *total* energy would exceed one turn of a slow ramp and
+pass stations with no voltage. Require both energy and momentum agreement. Close to rest, two almost identical
 total energies can correspond to substantially different momenta.
 Use the shared physical exit reference to round the exit speed,
 Lorentz factor and momentum ratio once into the tracking type. A mismatch is a setup error. At a flat top the net design gain
 must vanish. The momentum ratios already telescope to the programmed
-ratio. Applying it again would double the damping. An in-line observer
+ratio. Applying it again would double the damping. Each ratio is rounded
+once to the coordinate type and so is each scaled momentum. In Float32 a
+relative step of $3\times10^{-8}$ disappears and the damping at
+$7\times10^{-8}$ was measured between 0.88 and 1.66 of its exact value.
+A program with a mean step below $10\epsilon$ warns. An in-line observer
 sees coordinates in its local units. The last station supplies the exit
 units for the task observers. The beam's public reference and task cursor
 advance on successful window completion.

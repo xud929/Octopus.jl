@@ -475,6 +475,7 @@ function _parse_machine_document(doc; kwargs...)
         catch
             for path in setdiff(keys(_KNOB_TABLE), original)
                 _remove_reverse_edges_locked!(path, _KNOB_TABLE[path].expression)
+                _orphan_readers_locked!(path, _KNOB_TABLE[path])
                 delete!(_KNOB_TABLE, path)
             end
             rethrow()
@@ -2113,7 +2114,7 @@ function _toml_declare_knobs!(tbl::AbstractDict, tables)
                 push!(declared, d.path)
             elseif d.unset
                 _check_namespace_collision_locked(d.path)
-                _KNOB_TABLE[d.path] = _KnobEntry(d.path, d.type, nothing, nothing, Set{Symbol}())
+                _KNOB_TABLE[d.path] = _KnobEntry(d.path, d.type, nothing, nothing, _knob_dependents_locked(d.path))
                 push!(declared, d.path)
             else
                 _install_independent_locked!(d.path, d.type, d.value)
