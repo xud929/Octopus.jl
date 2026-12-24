@@ -729,17 +729,20 @@ end
     # `kick_threads = 1024`, measured 2026-10-18). A later cap policy that
     # bounded blocks would have skipped three quarters of the kicked particles
     # on the hybrid alone. DERIVED from the source: every kernel named in a
-    # `_cuda_launch_capped!(` call in the CUDA solver files carries the stride
+    # `_cuda_launch_capped!(` call in the solver files carries the stride
     # idiom in its body; the device half is the CUDA Gaussian-PIC parity
     # testset, which compiles and runs both indexed kernels against the CPU.
-    files = ("pic_cuda.jl", "gaussian_pic_cuda.jl", "spectral_cuda.jl")
+    # Every file of the directory: a fixed list of three did not see a new file's launches (2026-12-24).
+    files = filter(endswith(".jl"), readdir(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong")))
     text = Dict(f => readlines(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", f)) for f in files)
     routed = Set{Symbol}()
     for f in files, line in text[f]
         m = match(r"_cuda_launch_capped!\(\s*(_cuda_[A-Za-z0-9_]+!)", line)
         m === nothing || push!(routed, Symbol(m.captures[1]))
     end
-    @test length(routed) >= 12         # the PIC, Gaussian and gpic kick, moment and bounds kernels
+    @test length(routed) >= 14         # the PIC, Gaussian and gpic kick, moment and bounds kernels, and the copy's two
+    # The collision copy's kernels take the policy's count and are launched this way only.
+    @test issubset((:_cuda_collision_gather_kernel!, :_cuda_collision_scatter_kernel!), routed)
     kernel_body(name) = begin
         for f in files
             lines = text[f]
@@ -782,7 +785,7 @@ end
     # legal `threads=1024` crashed it. Two halves:
     #
     # (1) SOURCE, on every machine. The raw launch sites are derived from the
-    #     three CUDA solver files (`spectral_cuda.jl` since 2026-10-20, F-215)
+    #     files of src/tasks/strongstrong/ (three named ones until 2026-12-24)
     #     -- every `CUDA.@cuda` line that is not the cap's own
     #     `launch = false` compile -- and must equal the pinned table below per
     #     (file, kernel, count). A new raw launch fails here with its site named;
@@ -888,7 +891,7 @@ end
     sites = Dict{Tuple{String,Symbol},Vector{Int}}()
     site_text = Dict{Tuple{String,Symbol},Vector{String}}()
     compile_sites = String[]
-    for file in ("pic_cuda.jl", "gaussian_pic_cuda.jl", "spectral_cuda.jl")
+    for file in filter(endswith(".jl"), readdir(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong")))
         path = joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", file)
         for (i, line) in enumerate(eachline(path))
             # A launch is the macro followed by a keyword (`threads=`, `launch=`,

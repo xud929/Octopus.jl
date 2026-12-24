@@ -3207,7 +3207,9 @@ end
     @test occursin("not a AbstractBeamObserver", msg(() -> O._toml_decode_object(
         Dict{String,Any}("type" => "ScheduledObserver", "observer" => Dict{String,Any}("type" => "AlwaysSchedule"),
                          "schedule" => Dict{String,Any}("type" => "AlwaysSchedule")), ctx)))
-    @test occursin("Float32", msg(() -> O._toml_encode_object(PICPoissonSolver{Float32}(), ctx)))
+    @test O._toml_encode_object(PICPoissonSolver{Float32}(), ctx)["numeric_type"] == "Float32"
+    @test occursin("Float64", msg(() -> O._toml_encode_object(PICPoissonSolver{Float64}(),
+                                                              O._TomlContext(numeric_type=Float32))))
 end
 @testset "Machine description: the strong-strong example's machine round-trips and the reloaded task compiles the tuple spelling's runtime" begin
     O = Octopus

@@ -1,0 +1,11 @@
+== CPU, bitwise: beam + (Float32 after - Float32 before)
+PICPoissonSolver           bitwise true  luminosity Float64 equal true  kicked true
+GaussianPICPoissonSolver   bitwise true  luminosity Float64 equal true  kicked true
+SpectralPoissonSolver      bitwise true  luminosity Float64 equal true  kicked true
+GaussianPoissonSolver      bitwise true  luminosity Float64 equal true  kicked true
+GaussianPoissonSolver      bitwise true  luminosity Float64 equal true  kicked true
+== CUDA, one task of two lines, 15 slices
+pic128  N=  1000000  Float64 solver   230.8 ms   Float32 solver   177.4 ms   error px,py,pz e: 3.1e-06 3.5e-05 1.7e-04  p: 3.1e-06 2.7e-05 3.6e-05
+gauss   N=  1000000  Float64 solver   133.2 ms   Float32 solver    16.8 ms   error px,py,pz e: 2.6e-07 3.0e-07 6.5e-06  p: 1.4e-06 1.4e-06 2.6e-06
+pic128  N= 10000000  Float64 solver  1032.4 ms   Float32 solver   492.5 ms   error px,py,pz e: 2.1e-06 2.9e-05 2.0e-04  p: 2.6e-06 2.5e-05 5.1e-05
+gauss   N= 10000000  Float64 solver  1284.4 ms   Float32 solver   186.3 ms   error px,py,pz e: 2.4e-07 3.0e-07 7.1e-06  p: 1.4e-06 1.7e-06 3.4e-05

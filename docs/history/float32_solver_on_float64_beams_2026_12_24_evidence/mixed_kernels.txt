@@ -1,0 +1,19 @@
+time of all 15 slices through one kernel [ms]
+N=  1000000 scattered deposit, two planes  F64     0.46  F32     0.31  mixed     0.33
+N=  1000000 scattered kick, both beams     F64     2.87  F32     0.94  mixed     2.88
+N=  1000000 sorted    deposit, two planes  F64     0.46  F32     0.29  mixed     0.31
+N=  1000000 sorted    kick, both beams     F64     0.93  F32     0.85  mixed     0.78
+N= 10000000 scattered deposit, two planes  F64     3.88  F32     3.06  mixed     3.35
+N= 10000000 scattered kick, both beams     F64    27.18  F32    18.05  mixed    27.14
+N= 10000000 sorted    deposit, two planes  F64     3.68  F32     2.53  mixed     2.53
+N= 10000000 sorted    kick, both beams     F64     8.00  F32     2.63  mixed     5.02
+N= 40000000 scattered deposit, two planes  F64    14.73  F32    11.51  mixed    12.89
+N= 40000000 scattered kick, both beams     F64   107.67  F32    71.98  mixed   107.90
+N= 40000000 sorted    deposit, two planes  F64    14.89  F32     9.35  mixed     9.67
+N= 40000000 sorted    kick, both beams     F64    31.63  F32    10.09  mixed    19.62
+N=  1000000 reorder one beam Float64     0.28 ms
+N=  1000000 reorder one beam Float32     0.26 ms
+N= 10000000 reorder one beam Float64     8.58 ms
+N= 10000000 reorder one beam Float32     5.17 ms
+N= 40000000 reorder one beam Float64    35.07 ms
+N= 40000000 reorder one beam Float32    29.66 ms

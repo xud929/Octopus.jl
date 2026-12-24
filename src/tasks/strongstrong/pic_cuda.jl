@@ -115,30 +115,30 @@ if _HAS_CUDA
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
-            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
             _solver_in_beams_type(solver, beam1, beam2) ||
-                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
+                return _collide_resolved(solver, beam1, beam2, CUDABackend)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, nothing)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::Nothing)
-            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
             _solver_in_beams_type(solver, beam1, beam2) ||
-                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
+                return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::TrackingContext)
-            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
             _solver_in_beams_type(solver, beam1, beam2) ||
-                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend, ctx)
+                return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             # Install the timing context, or every luminosity record this route
             # writes is stamped turn = -1 (2026-08-05_b audit, U1-4). The CUDA
@@ -5379,10 +5379,10 @@ if _HAS_CUDA
 
         function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
-            # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-            # an untyped solver rebuilt in it, a typed one of another type refused by name.
+            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
             _solver_in_beams_type(solver, beam1, beam2) ||
-                return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CUDABackend)
+                return _collide_resolved(solver, beam1, beam2, CUDABackend)
             if _cuda_route(solver).batch_mode === :wavefront
                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)
             end
@@ -5607,6 +5607,8 @@ if _HAS_CUDA
         end
 
         function _cuda_longitudinal_slices(rep::Phase6DRep, slicing::LongitudinalSlicing)
+            ready = _prepared_slices(rep, slicing)
+            ready === nothing || return ready
             slicing.nslices > 0 || throw(ArgumentError("nslices must be positive"))
             isempty(rep.z) && throw(ArgumentError("longitudinal slicing requires at least one particle"))
             method = slicing.method

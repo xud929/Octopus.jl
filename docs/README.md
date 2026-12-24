@@ -189,6 +189,10 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   the primary datum and the realised values the derived one; no empty beam,
   no switch on the audit, no new reader name, no asynchronous writer; the
   one-particle probe with three comparisons is the verification.
+- [`float32_solver_on_float64_beams.md`](design/float32_solver_on_float64_beams.md)
+  gives the rule for the numeric types of a strong-strong collision: a Float32
+  solver on Float64 beams runs on slice-ordered copies. It holds the reasons,
+  the costs and the limits.
 - [`spectral_turn_table.md`](design/spectral_turn_table.md) covers spectral
   turn values. The current convention gives the Philox keys, DC and Nyquist
   weights, joint synthesis, normalization and table lifetime. The original
@@ -1024,6 +1028,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   [reproduction guide](history/turn_values_stage8_2026_12_22_evidence/README.md).
 <!-- indexed-wholesale: history/turn_values_stage8_2026_12_22_evidence -->
 <!-- indexed-wholesale: history/audit_turn_values_stage8_2026_12_22_unit_reports -->
+- [`history/float32_solver_on_float64_beams_2026_12_24.md`](history/float32_solver_on_float64_beams_2026_12_24.md)
+  records the Float32 solver on Float64 beams: why mixing types inside the
+  kernels gained nothing, the slice-ordered copy that replaced it, its speed
+  and error, and the emittance growth against a Float64 solver. The
+  [evidence](history/float32_solver_on_float64_beams_2026_12_24_evidence/README.md) holds the scripts.
+<!-- indexed-wholesale: history/float32_solver_on_float64_beams_2026_12_24_evidence -->
 - [`history/audit_turn_values_2026_12_22.md`](history/audit_turn_values_2026_12_22.md)
   is the independent audit of the finished turn values, by ten units with
   their [reports](history/audit_turn_values_2026_12_22_unit_reports/U6_report.md)

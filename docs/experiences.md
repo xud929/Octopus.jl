@@ -5136,3 +5136,20 @@ converted a 36-entry matrix tuple with `map(T, matrix)`. From 32 entries on,
 Base collects the result in a vector. The refresh went from 0 to 1.3 kB per
 turn and to twice its time. Use `ntuple(k -> T(matrix[k]), Val(36))`. Pin the
 allocation of every per-turn path a repair touches, not only its values.
+
+## Time a mixed-precision idea on the real kernel, at the real size
+
+BBSCL computes in single precision on double coordinates, and the plan was to
+do the same. On the real PIC kick at 10 million particles it gained nothing
+([record](history/float32_solver_on_float64_beams_2026_12_24.md)). The kernel waited for particles scattered through memory,
+not for arithmetic. Ordering them by slice gave 3.4 times, and Float32 on top
+of that 3 times more. Measure what a kernel waits for before choosing how it
+computes, and do it at the size that motivated the question. At one million
+particles the same kernel showed a different ratio.
+
+## A small change added to a large Float32 number is lost in the sum
+
+In the first Float32 copy a proton's pz held its energy deviation, near 7e-4,
+and received changes near 1e-9. The result was off by 23% of the kick, although
+the kick itself was right to 1e-4. Let the narrow type carry the change alone,
+and add it once in the wide type.

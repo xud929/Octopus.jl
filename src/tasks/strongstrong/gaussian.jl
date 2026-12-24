@@ -5,10 +5,10 @@ Advance two beams through one strong-strong collision and return the luminosity
 estimate for that collision.
 """
 function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend})
-    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+    # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
     _solver_in_beams_type(solver, beam1, beam2) ||
-        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend)
+        return _collide_resolved(solver, beam1, beam2, CPUThreadsBackend)
     # Both beams' shards in scope for the whole collide (step 4b): a task has
     # already scoped them and this adds nothing; a bare collide resolves each
     # once here, at the entry, instead of a per-slice function paying a hidden

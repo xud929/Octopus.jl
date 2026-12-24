@@ -70,6 +70,7 @@ whole arm:
 | `api_migration_ramp_preservation.jl` | `backend=cuda precision=both turns=3 n=17` (the header's `args`) | 202.9 s (the same 2026-12-01 run; 202.0 s before the batch) |
 | `turn_value_fixtures.jl` | `backend=cuda case=rf out=@TMP@` (both precisions) | 115 s on 2026-12-20, standalone with gate flags including precompilation on the shared host |
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
+| `float32_solver_emittance_growth.jl` | `N=16000 turns=300 seeds=2 solver=gaussian` (the header's `args`) | 161 s (2026-12-24, alone, `--check-bounds=yes`, the GPU shared) |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
 | `gpu_line_segments_split.jl` | the FODO cell only, 2 turns (`OCTOPUS_SPLIT_LINES=fodo OCTOPUS_SPLIT_TURNS=2`); verdict `SPLIT-CLASS VERDICT within` (every arm within the declared split class; a reduced run leaves the bound alone) | 146 s (plan step 8, 2026-12-08, unit SG: package preloaded, `--check-bounds=yes`, both precisions; the FODO cell splits bitwise) |
 | `high_energy_weakstrong_limit.jl` | 4000 particles, 3 slices, grid 48, spectral (63,255), CUDA spectral leg | 73.7 s |
@@ -1705,6 +1706,24 @@ late300 slope by 18-31 % at every point (paired |t| >= 3.4). All 64 recorded
 late slopes agree with the summary's recomputation (relative 1e-12). Runs
 (git-ignored, on the host that ran them): `result/plan8_2026_12_08/study/late/`
 with `summary.log`. Theory: Section 11.2 of the note named above.
+
+## Emittance Growth of a Float32 Solver on Float64 Beams
+
+`float32_solver_emittance_growth.jl` tracks the same Float64 beams under a
+Float32 and a Float64 strong-strong solver and compares the emittance growth
+per turn in each plane. An EIC-like head-on collision with 15 slices, linear
+maps and no radiation leaves the solver as the only cause of growth. It needs a
+CUDA device.
+
+```bash
+julia --project=. --threads=4 validation/float32_solver_emittance_growth.jl N=1024000 turns=2000 seeds=3 solver=gaussian
+julia --project=. --threads=4 validation/float32_solver_emittance_growth.jl N=1024000 turns=2000 seeds=3 solver=pic
+```
+
+It passes when, in every plane, the two solvers differ by less than the growth
+differs from seed to seed. The runs above took 16 and 35 minutes on an RTX 4500
+Ada on 2026-12-24, and both passed
+([record](../docs/history/float32_solver_on_float64_beams_2026_12_24.md)).
 
 ## Green Cache Field Structure at a Production Point
 

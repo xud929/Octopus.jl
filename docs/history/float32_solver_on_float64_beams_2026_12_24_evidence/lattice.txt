@@ -1,0 +1,8 @@
+p x  Float32  det-1 =  3.03e-09   emittance change after 1e6 turns =  3.23e-06
+p x  Float64  det-1 = -1.11e-16   emittance change after 1e6 turns = -1.30e-10
+p y  Float32  det-1 = -2.34e-09   emittance change after 1e6 turns = -9.52e-07
+p y  Float64  det-1 = -1.11e-16   emittance change after 1e6 turns = -1.43e-10
+e x  Float32  det-1 = -4.86e-08   emittance change after 1e6 turns = -4.75e-02
+e x  Float64  det-1 =  0.00e+00   emittance change after 1e6 turns = -3.44e-15
+e y  Float32  det-1 = -1.37e-08   emittance change after 1e6 turns = -4.07e-05
+e y  Float64  det-1 = -1.11e-16   emittance change after 1e6 turns = -7.30e-11

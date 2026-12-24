@@ -497,3 +497,35 @@ let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
     end
     println("MPI-SPECTRA rank=$rank nranks=$ranks trials=$trials refusals=$refused OK")
 end
+
+# Float64 beams on a Float32 solver. Every rank collides copies of its own
+# particles, and the shards together are the undivided run. The field sums are
+# Float32 and cut by rank, so the two agree at that rounding: 1e-4 of the
+# motion of a coordinate, and 1e-6 of its size, which the copy rounds.
+let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
+    p = mp_policy(threads=2,ranks=ranks)
+    cpu = CPUThreadsExecutionPolicy(threads=2)
+    slicing = LongitudinalSlicing(nslices=3)
+    scales = (;kbb1=1e-9,kbb2=1e-9,luminosity_scale=1.)  # the fixture's beams have no energy
+    kw = (;slicing,grid=(32,32),scales...)
+    worst = 0.
+    for solver in (PICPoissonSolver{Float32}(;kw...),GaussianPICPoissonSolver{Float32}(;kw...),
+                   SpectralPoissonSolver{Float32}(;kw...,domain_factor=12.),GaussianPoissonSolver{Float32}(;slicing,scales...))
+        ip = (StrongStrongCollision(:ip;poisson_solver=solver),)
+        b, whole = _mpi_check_ss_beams(p), _mpi_check_ss_beams(cpu)
+        start = map(q -> map(copy,coordinate_arrays(q)),whole)
+        execute!(StrongStrongTask(ip,ip;policy=p),b...;turns=2)
+        execute!(StrongStrongTask(ip,ip;policy=cpu),whole...;turns=2)
+        for (mine,all,old) in zip(b,whole,start)
+            slots = Octopus._mp_shard_range(length(all.rep),ranks,rank;shard=_CHECK_SHARD)
+            eltype(mine.rep.x) === Float64 || fail("a Float32 solver changed the beam's type")
+            for (a,w,o) in zip(coordinate_arrays(mine),coordinate_arrays(all),old)
+                moved = maximum(abs,w .- o)
+                moved == 0 && (a == w[slots] || fail("an unmoved coordinate differs"); continue)
+                worst = max(worst,maximum(abs,a .- w[slots];init=0.)/(1e-4moved + 1e-6maximum(abs,o)))
+            end
+        end
+    end
+    worst < 1 || fail("Float32 solver on $ranks ranks differs by $worst of its rounding")
+    println("MPI-FLOAT32 rank=$rank nranks=$ranks solvers=4 OK")
+end

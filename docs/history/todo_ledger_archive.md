@@ -3982,3 +3982,9 @@ the runs since 533 that their sessions read:
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 545 | 51183110000 | `57fedefe` | the last turn-value stage (8) and the handoff that closes the sequence | 2026-12-22T22:11:08Z | 2026-12-22T23:36:21Z | 85 min 13 s | success: six shards (54 min 40 s to 84 min 34 s) and the accounting job |
+
+The CI run since the last table (read from the public Actions API on 2026-12-23):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 546 | 51254243568 | `f478730e` | the independent audit of turn values, its repairs and record | 2026-12-23T05:14:08Z | 2026-12-23T06:30:24Z | 76 min 16 s | success: six shards (38 min 18 s to 75 min 39 s) and the accounting job |

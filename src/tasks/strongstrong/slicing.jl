@@ -148,8 +148,9 @@ end
     _collide_kick_scales(solver, beam1, beam2) -> (kbb1, kbb2)
     _collide_scale(beam1, beam2, k) -> k in the working type
 
-The one numeric type of a strong-strong collision (the owner's rule of
-2026-12-07, docs/HANDOFF.md section 8, answer 1.1) is the BEAMS' type, the
+The one numeric type of a strong-strong collision is that of the beams the
+collide is handed, which are Float32 copies when a Float32 solver meets Float64
+beams (`_collide_on_copies`, the owner's rule of 2026-12-24). It is the
 two beams' one coordinate type (`promote_type` of the two, which is that type:
 a pair of beams of two types is refused by name before any collide runs,
 `_refuse_mixed_beam_pair`, the owner's answer 2 of 2026-12-08), and the solver

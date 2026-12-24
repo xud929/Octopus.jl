@@ -221,13 +221,16 @@ literals of their kick and virtual drifts written in the kick's working type,
 `oftype(S, 0.5)` and `T(0.5)` -- the same Float64 operations wherever anything
 is Float64, Float32 only when everything is -- to compile in `Float32`; the
 strong-strong solvers pass their working type to the drift explicitly). A
-strong-strong collision runs in ONE numeric type, the beams' (the owner's rule
-of 2026-12-07, plan step 7): a solver's type is defined when it is constructed,
-so an explicitly typed solver (`PICPoissonSolver{Float32}(; ...)` and its
-siblings) colliding beams of another type is refused by name before anything
-moves (`_resolve_solver_type`, on the task's preflight, `configuration_report`
-and every public `collide!` method), as an element whose type differs from its
-beam's is; the untyped form (`PICPoissonSolver(; ...)`) takes the beams' type at
+strong-strong collision runs in ONE numeric type, the solver's, defined when it
+is constructed (the owner's rules of 2026-12-07 and 2026-12-24). A Float32
+solver (`PICPoissonSolver{Float32}(; ...)` and its siblings) collides Float64
+beams through Float32 copies, stored slice by slice on a GPU, and the beams
+receive the change of each coordinate (`_collide_on_copies`,
+`strongstrong/collision_copy.jl`,
+[design](design/float32_solver_on_float64_beams.md)). Any other typed solver of
+another type than the beams' is refused by name before anything moves
+(`_resolve_solver_type`, on the task's preflight, `configuration_report` and
+every public `collide!` method); the untyped form (`PICPoissonSolver(; ...)`) takes the beams' type at
 compile, every value given converted to it (a value that would become `Inf` or
 zero there is refused by name), and the receipts and reports say which type ran
 and whether it was chosen or derived (`numeric_type`). A pair of beams of two

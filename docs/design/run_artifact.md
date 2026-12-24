@@ -166,8 +166,8 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > rank 0 writes; the row-cursor rules of `/beam_references`, through the
 > one set of column-table functions both now share (`_ra_column_table_*`); no
 > row for a solver without a mesh or a window that did not complete. (ii) The
-> luminosity's values follow the solver's one numeric type: on Float32 beams
-> the luminosity is a Float32, recorded widened exactly into the Float64
+> luminosity's values follow the solver's one numeric type: from a Float32
+> solver the luminosity is a Float32, recorded widened exactly into the Float64
 > dataset, and a non-finite value is kept as its row (warned once per task and
 > collision by name). Records: `../history/` of plan step 7.
 

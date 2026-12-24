@@ -129,7 +129,7 @@ _solver_numeric_type(::GaussianPICPoissonSolver{T}) where {T} = T
 _solver_field_workspace_type(solver::GaussianPICPoissonSolver, backend, ::Type{T}) where {T} =
     _solver_field_workspace_type(solver.pic, backend, T)
 _solver_field_workspace_reason(::Type{<:GaussianPICPoissonSolver}) =
-    "the embedded PIC field mesh (the residual's deposit, Green function FFT, field) is in the beams' type " *
+    "the embedded PIC field mesh (the residual's deposit, Green function FFT, field) is in the collision's type " *
     "on both backends; the subtracted Gaussian is analytic in the slice moments"
 
 # The hybrid's source is its own and its embedded PIC solver's alike.
@@ -1282,19 +1282,19 @@ end
 # unexercised until a caller used the documented five-argument form directly.
 function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                   backend::Type{CPUThreadsBackend}, ctx::Nothing)
-    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+    # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
     _solver_in_beams_type(solver, beam1, beam2) ||
-        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, backend, ctx)
+        return _collide_resolved(solver, beam1, beam2, backend, ctx)
     return _gpic_collide_fresh!(solver, beam1, beam2, ctx)
 end
 
 function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                   backend::Type{CPUThreadsBackend}, ctx::TrackingContext)
-    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+    # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
     _solver_in_beams_type(solver, beam1, beam2) ||
-        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, backend, ctx)
+        return _collide_resolved(solver, beam1, beam2, backend, ctx)
     return _gpic_collide_fresh!(solver, beam1, beam2, ctx)
 end
 

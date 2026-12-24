@@ -1,0 +1,60 @@
+rep 1 Float32 Ne=1024000  median turns 6-20 122.4 ms, 21-40 122.1 ms, min 95.8 max 141.5
+   device busy per turn 55.0 ms
+    18.23 ms   225 calls  _cuda_pic_kick_pair_indexed_longitudinal_kernel_(CuDeviceArray<Float32
+    11.62 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_pair_kernel_(CuDeviceArray<Flo
+     8.69 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_kernel_(CuDeviceArray<Float32,
+     3.78 ms   450 calls  _cuda_pic_force_luminosity_bounds_indexed_kernel_(CuDeviceArray<Float3
+     2.14 ms    69 calls  void regular_fft<256u, EPT<16u>, 8u, 9u, (padding_t)14, (twiddle_t)0,
+     1.56 ms   450 calls  [copy device to device memory]
+     1.18 ms    29 calls  _cuda_pic_multiply_spectral_stack_kernel_(CuDeviceArray<Complex<Float3
+     1.08 ms    69 calls  void vector_fft<256u, EPT<16u>, 1u, 32u, (padding_t)70, (twiddle_t)0,
+     1.05 ms    60 calls  partial_scan(add_sum, CuDeviceArray<Int64, 1, 1>, CuDeviceArray<Int64,
+     1.04 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     0.97 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     0.84 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+rep 1 Float32 Ne=2560000  median turns 6-20 179.6 ms, 21-40 179.4 ms, min 177.6 max 183.5
+   device busy per turn 128.6 ms
+    50.93 ms   225 calls  _cuda_pic_kick_pair_indexed_longitudinal_kernel_(CuDeviceArray<Float32
+    23.88 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_pair_kernel_(CuDeviceArray<Flo
+    20.27 ms   450 calls  _cuda_pic_force_luminosity_bounds_indexed_kernel_(CuDeviceArray<Float3
+    19.51 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_kernel_(CuDeviceArray<Float32,
+     2.13 ms    68 calls  void regular_fft<256u, EPT<16u>, 8u, 9u, (padding_t)14, (twiddle_t)0,
+     1.68 ms    60 calls  partial_scan(add_sum, CuDeviceArray<Int64, 1, 1>, CuDeviceArray<Int64,
+     1.54 ms   450 calls  [copy device to device memory]
+     1.16 ms    29 calls  _cuda_pic_multiply_spectral_stack_kernel_(CuDeviceArray<Complex<Float3
+     1.05 ms    68 calls  void vector_fft<256u, EPT<16u>, 1u, 32u, (padding_t)70, (twiddle_t)0,
+     0.95 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     0.93 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     0.82 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+rep 1 Float64 Ne=1024000  median turns 6-20 237.8 ms, 21-40 238.8 ms, min 232.7 max 253.3
+   device busy per turn 154.3 ms
+    42.86 ms   225 calls  _cuda_pic_kick_pair_indexed_longitudinal_kernel_(CuDeviceArray<Float64
+    28.49 ms   450 calls  _cuda_pic_force_luminosity_bounds_indexed_kernel_(CuDeviceArray<Float6
+    19.02 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_pair_kernel_(CuDeviceArray<Flo
+    13.56 ms    69 calls  void vector_fft<256u, EPT<8u>, 2u, 12u, (padding_t)70, (twiddle_t)0, (
+    13.16 ms    69 calls  void regular_fft<256u, EPT<16u>, 8u, 4u, (padding_t)14, (twiddle_t)0,
+    12.90 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_kernel_(CuDeviceArray<Float64,
+     4.62 ms    29 calls  _cuda_pic_multiply_spectral_stack_kernel_(CuDeviceArray<Complex<Float6
+     4.01 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     2.54 ms   450 calls  [copy device to device memory]
+     2.44 ms    29 calls  void scal_kernel_ref<double2, double>(cublasScalParamsRef<double2, dou
+     2.31 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     2.00 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+rep 1 Float64 Ne=2560000  median turns 6-20 318.2 ms, 21-40 333.5 ms, min 312.5 max 373.3
+   device busy per turn 218.3 ms
+    74.10 ms   225 calls  _cuda_pic_kick_pair_indexed_longitudinal_kernel_(CuDeviceArray<Float64
+    39.57 ms   450 calls  _cuda_pic_force_luminosity_bounds_indexed_kernel_(CuDeviceArray<Float6
+    29.74 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_pair_kernel_(CuDeviceArray<Flo
+    21.75 ms   450 calls  _cuda_pic_deposit_drifted_indexed_plane_kernel_(CuDeviceArray<Float64,
+    13.55 ms    69 calls  void vector_fft<256u, EPT<8u>, 2u, 12u, (padding_t)70, (twiddle_t)0, (
+    13.15 ms    69 calls  void regular_fft<256u, EPT<16u>, 8u, 4u, (padding_t)14, (twiddle_t)0,
+     4.65 ms    29 calls  _cuda_pic_multiply_spectral_stack_kernel_(CuDeviceArray<Complex<Float6
+     4.02 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     2.53 ms   450 calls  [copy device to device memory]
+     2.44 ms    29 calls  void scal_kernel_ref<double2, double>(cublasScalParamsRef<double2, dou
+     2.31 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+     2.00 ms    29 calls  gpu_broadcast_kernel_cartesian(CompilerMetadata<DynamicSize, DynamicCh
+rep 2 Float64 Ne=1024000  median turns 6-20 259.5 ms, 21-40 209.4 ms, min 206.2 max 323.6
+rep 2 Float64 Ne=2560000  median turns 6-20 318.6 ms, 21-40 321.7 ms, min 304.5 max 325.8
+rep 2 Float32 Ne=1024000  median turns 6-20 154.2 ms, 21-40 154.5 ms, min 94.5 max 157.2
+rep 2 Float32 Ne=2560000  median turns 6-20 178.0 ms, 21-40 177.9 ms, min 148.0 max 185.2

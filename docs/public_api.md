@@ -1415,25 +1415,45 @@ whose declared class bounds CPU against CUDA is NOT JUDGED and named there);
 `validation/tracking_backend_consistency.jl` runs it on every instance of the set
 but the `:cpu` rows.
 
-The strong-strong solvers follow the same rule, one numeric type through a
-collision (the owner's rule of 2026-12-07): a solver's type is defined when it
-is constructed. `PICPoissonSolver{Float32}(; ...)` (and
-`GaussianPoissonSolver{T}`, `SpectralPoissonSolver{T}`,
-`GaussianPICPoissonSolver{T}`) chooses its type, and a collision of beams of
-another type is refused by name before anything moves, by `execute!`,
-`configuration_report(task, beam1, beam2)` and every `collide!`; the untyped
+A strong-strong collision runs in one numeric type, the solver's, defined when
+it is constructed (the owner's rules of 2026-12-07 and 2026-12-24).
+`PICPoissonSolver{Float32}(; ...)` (and `GaussianPoissonSolver{T}`,
+`SpectralPoissonSolver{T}`, `GaussianPICPoissonSolver{T}`) chooses it.
+
+A `Float32` solver takes `Float64` beams. The line stays in `Float64` and the
+collision runs on `Float32` copies of the beams, which receive the change of
+every coordinate. On an RTX 4500 Ada with 10 million particles per beam, 15
+slices and a 128 x 128 mesh this took the soft-Gaussian collision from 1287 to
+178 ms and the PIC one from 998 to 439 ms. The kicks then differ from a
+`Float64` solver's by about 3e-6 (px), 3e-5 (py) and 2e-4 (pz) of their rms with
+PIC, far below the sampling noise. Compare the two on your own mesh, since the
+error in py grew about four times from a 128 to a 256 mesh. With
+`virtual_drift=:chromatic` or `:exact` the proton's change of pz is wrong by
+about a fifth, so use a `Float64` solver where that energy kick matters. The copies
+take about 40 bytes per particle on the device
+([design](design/float32_solver_on_float64_beams.md)).
+
+```julia
+solver = PICPoissonSolver{Float32}(; slicing=LongitudinalSlicing(nslices=15), grid=(128, 128))
+ip = StrongStrongCollision(:ip; poisson_solver=solver)
+```
+
+A `Float64` solver on `Float32` beams is refused by name before anything moves,
+by `execute!`, `configuration_report(task, beam1, beam2)` and every `collide!`.
+The untyped
 `PICPoissonSolver(; ...)` takes the beams' type at compile, every value given
 converted to it (a value the beams' type cannot hold is refused by name). The
 two beams are of one type: a `Float32` beam colliding a `Float64` one is
 refused by name on the same routes, whatever the solver, naming both beams'
 types and the remedy (both beams built in one type, `Beam(N, backend, T; ...)`;
 the owner's answer 2 of 2026-12-08, plan step 8).
-Kicks, moments and the luminosity are all in that type, so `Float32` beams give
-a `Float32` luminosity (recorded widened to `Float64` in the run artifact,
-exactly); a luminosity beyond `floatmax(Float32)` is non-finite (`Inf` on the
+Kicks, moments and the luminosity are all in the solver's type, so a `Float32`
+solver forms a `Float32` luminosity (recorded widened to `Float64` in the run
+artifact, exactly); a luminosity beyond `floatmax(Float32)` is non-finite (`Inf` on the
 CPU routes, `NaN` on the CUDA PIC routes, which scale each overlap cell before
 summing), warned once per
-task and collision by name, the row kept, and `Float64` beams are the remedy.
+task and collision by name, the row kept, and a `Float64` solver on `Float64`
+beams is the remedy.
 `solver_configuration(solver).numeric_type` is `(type = T, source = :chosen |
 :derived)`; the solver's `configuration_report` entry `:numeric_type` and the
 `:strong_strong_collision` receipt say which type ran and where it came from.

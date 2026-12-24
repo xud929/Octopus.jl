@@ -351,8 +351,9 @@ type its keyword constructor `Solver{T}(; ...)` is called with.
 _toml_solver_numeric_type(solver::AbstractPoissonSolver) = _solver_numeric_type(solver)
 
 # The key a snapshot marks an untyped solver with (the owner's rule of
-# 2026-12-07: the untyped form takes the beams' type at compile), absent for a
-# typed one, so every snapshot written before the rule reads as it did.
+# 2026-12-07: the untyped form takes the beams' type at compile) or a Float32
+# solver of a Float64 lattice, absent for any other typed one, so every
+# snapshot written before the rule reads as it did.
 const _TOML_SOLVER_NUMERIC_TYPE_KEY = "numeric_type"
 
 """
@@ -367,8 +368,10 @@ option objects (a `LongitudinalSlicing`, a schedule, a virtual drift, a
 `CUDAPICLaunchConfig` in `backend_configurations`) recursively by theirs.
 Rebuilt as `S{ctx.numeric_type}(; options...)`, the keyword constructor the
 schema keys name (pinned by `validate_configuration_metadata`), so the
-lattice's numeric type types the solver: a typed solver whose own numeric type
-differs from the lattice's is refused at write rather than retyped silently.
+lattice's numeric type types the solver. A typed `Float32` solver in a `Float64`
+lattice, which collides copies of the beams, is written with
+`numeric_type = "Float32"`. Any other typed solver whose type differs from the
+lattice's is refused at write rather than retyped silently.
 An UNTYPED solver (`S(; ...)`, which takes the beams' type at compile; the
 owner's rule of 2026-12-07) is written with `numeric_type = "derived"` beside
 its options, whatever the lattice's type, and read back untyped, `S(; options...)`;
@@ -396,6 +399,11 @@ function _toml_encode_object(x::AbstractPoissonSolver, ctx::_TomlContext)
         return tbl
     end
     T = _toml_solver_numeric_type(x)
+    if T === Float32 && ctx.numeric_type === Float64
+        tbl = _toml_schema_table(x, schema, solver_configuration(x), ctx)
+        tbl[_TOML_SOLVER_NUMERIC_TYPE_KEY] = "Float32"
+        return tbl
+    end
     T === ctx.numeric_type || _toml_refuse(ctx,
         "the $(nameof(typeof(x))) solver's numeric type $(T) differs from the lattice's " *
         "$(ctx.numeric_type); the snapshot rebuilds a typed solver in the lattice's type, so build " *
@@ -405,13 +413,16 @@ function _toml_encode_object(x::AbstractPoissonSolver, ctx::_TomlContext)
 end
 function _toml_decode_object(::Type{S}, tbl::AbstractDict, ctx::_TomlContext) where {S<:AbstractPoissonSolver}
     marker = get(tbl, _TOML_SOLVER_NUMERIC_TYPE_KEY, nothing)
-    marker === nothing || marker == "derived" || _toml_refuse(_toml_at(ctx, _TOML_SOLVER_NUMERIC_TYPE_KEY),
-        "$(nameof(S)): numeric_type = $(repr(marker)); the only value is \"derived\" (an untyped solver, " *
-        "which takes the beams' type at compile); a typed solver's table has no numeric_type key and is " *
-        "built in the lattice's type")
+    narrow = marker == "Float32" && ctx.numeric_type === Float64
+    marker === nothing || marker == "derived" || narrow || _toml_refuse(_toml_at(ctx, _TOML_SOLVER_NUMERIC_TYPE_KEY),
+        "$(nameof(S)): numeric_type = $(repr(marker)); the values are \"derived\" (an untyped solver, " *
+        "which takes the beams' type at compile) and, in a Float64 lattice, \"Float32\" (a Float32 solver " *
+        "for Float64 beams); any other typed solver's table has no numeric_type key and is built in the " *
+        "lattice's type")
     options = marker === nothing ? tbl : filter(kv -> first(kv) != _TOML_SOLVER_NUMERIC_TYPE_KEY, tbl)
     kwargs = _toml_schema_kwargs(S, solver_option_schema(S), options, ctx)
     return _toml_construct(ctx, nameof(S)) do
+        narrow ? S{Float32}(; kwargs...) :
         marker === nothing ? S{ctx.numeric_type}(; kwargs...) : S(; kwargs...)
     end
 end

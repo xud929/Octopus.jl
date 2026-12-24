@@ -4,19 +4,19 @@ end
 
 function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend},
                   ctx::Nothing)
-    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+    # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
     _solver_in_beams_type(solver, beam1, beam2) ||
-        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
+        return _collide_resolved(solver, beam1, beam2, CPUThreadsBackend, ctx)
     return _pic_collide!(solver, beam1, beam2, ctx)
 end
 
 function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CPUThreadsBackend},
                   ctx::TrackingContext)
-    # In the beams' numeric type (`_resolve_solver_type`, the owner's rule of 2026-12-07):
-    # an untyped solver rebuilt in it, a typed one of another type refused by name.
+    # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+    # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
     _solver_in_beams_type(solver, beam1, beam2) ||
-        return collide!(_resolve_solver_type(solver, beam1, beam2, "collide!"), beam1, beam2, CPUThreadsBackend, ctx)
+        return _collide_resolved(solver, beam1, beam2, CPUThreadsBackend, ctx)
     return _pic_collide!(solver, beam1, beam2, ctx)
 end
 

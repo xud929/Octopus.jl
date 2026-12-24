@@ -1,0 +1,11 @@
+solver=pic N=1024000 per beam, 2000 turns, 3 seeds, NVIDIA RTX 4500 Ada Generation
+ms per turn: Float64 197.0, Float32 80.6
+mean luminosity, Float32 / Float64 - 1: -1.9e-05 -1.9e-05 -2.7e-05
+relative emittance growth per turn, mean over seeds
+  e x  Float64  1.421e-06 (seed spread 1.9e-07)  Float32  1.454e-06  difference   3.27e-08 +- 2.9e-08  ok
+  e y  Float64  4.556e-06 (seed spread 2.0e-07)  Float32  4.655e-06  difference   9.96e-08 +- 4.7e-08  ok
+  e z  Float64 -1.505e-11 (seed spread 8.9e-11)  Float32 -3.080e-11  difference  -1.58e-11 +- 9.8e-12  ok
+  p x  Float64  3.826e-08 (seed spread 2.0e-08)  Float32  3.851e-08  difference   2.54e-10 +- 3.0e-09  ok
+  p y  Float64  1.244e-06 (seed spread 7.2e-08)  Float32  1.248e-06  difference   4.40e-09 +- 1.1e-09  ok
+  p z  Float64  1.461e-11 (seed spread 5.9e-12)  Float32  1.451e-11  difference  -9.73e-14 +- 1.9e-13  ok
+FLOAT32 SOLVER GROWTH: PASS

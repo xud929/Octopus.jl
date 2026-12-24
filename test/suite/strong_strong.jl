@@ -3328,7 +3328,7 @@ end
     @test O._pic_luminosity_type(PICPoissonSolver{Float32}(luminosity_scale=1.0f0), Float32) === Float32
     # `PICPoissonSolver`'s Precision paragraph states the rule and the Float32 overlap's measured class.
     precision_text = read(joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong", "interface.jl"), String)
-    @test occursin("Precision: one numeric type through a collision (the owner's rule of\n2026-12-07)", precision_text) &&
+    @test occursin("Precision: one numeric type through a collision, the solver's (the owner's\nrules of 2026-12-07 and 2026-12-24)", precision_text) &&
           occursin("Float32 luminosity. On Float32 beams the overlap is therefore a Float32 overlap", precision_text)
 end
 @testset "Strong-strong shifted moments preserve small spreads" begin
@@ -8435,9 +8435,9 @@ end
     else
         @test_skip "CUDA device not available"
     end
-    # The CPU twin of F-30's rule, on every lane and both batch modes, under the owner's rule of 2026-12-07: a
-    # typed solver of the beams' type returns that type, one of the other type is refused by name, and the
-    # untyped one returns the beams' type (until the rule the mixed pairs ran and returned the promote).
+    # The CPU twin of F-30's rule, on every lane and both batch modes, under the owner's rules of 2026-12-07 and
+    # 2026-12-24: the luminosity is returned in the beams' type, by an untyped solver, by one of that type and by a
+    # Float32 one on Float64 beams. A Float64 solver on Float32 beams is refused by name.
     for S in (Float32, Float64, nothing), B in (Float32, Float64), mode in (:sequential, :wavefront)
         set_global_rng!(seed=4242, method=:philox)
         b1 = Beam(2000, Octopus.CPUThreadsBackend, B; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
@@ -8449,7 +8449,7 @@ end
         skw = (slicing=LongitudinalSlicing(nslices=3, method=:normal_quantile), batch_mode=mode)
         s = S === nothing ? GaussianPoissonSolver(; skw...) : GaussianPoissonSolver{S}(; skw...)
         @testset let solver = S, beams = B, batch_mode = mode
-            if S === nothing || S === B
+            if (S, B) !== (Float64, Float32)
                 @test collide!(s, b1, b2, Octopus.CPUThreadsBackend) isa B
             else
                 err = try; collide!(s, b1, b2, Octopus.CPUThreadsBackend); nothing; catch e; e; end
@@ -9577,13 +9577,14 @@ end
         end
     end
 end
-@testset "One numeric type through a collision: every CPU collide! method refuses a typed solver of another type by name, runs an untyped one in the beams' type, and returns the luminosity in it (the owner's rule of 2026-12-07)" begin
+@testset "One numeric type through a collision: every CPU collide! method refuses a solver wider than the beams by name, runs an untyped one in the beams' type, and collides Float64 beams through Float32 copies under a Float32 one (the owner's rules of 2026-12-07 and 2026-12-24)" begin
     # docs/HANDOFF.md section 8, answer 1.1 (plan step 7, unit SS). Until the rule, every solver collided with
     # beams of any type: PIC and Gaussian-PIC returned a Float64 luminosity whatever the beams, spectral the
     # beams' type, the soft Gaussian the promote of the beams' with its own (measured on e3eb90d: Float32 beams
     # under PICPoissonSolver{Float64}, {Float32} and untyped all accepted, 9.389661909625e11 ::Float64).
-    # Now (i) a TYPED solver of another type is refused by name, (ii) an UNTYPED one is rebuilt in the beams'
-    # type, (iii) kicks, moments and luminosity in that type. The sites are every method of `collide!` taking an
+    # Now (i) a Float64 solver on Float32 beams is refused by name, (ii) an UNTYPED one is rebuilt in the beams'
+    # type, (iii) kicks, moments and luminosity in that type, (v) a Float32 solver on Float64 beams collides
+    # Float32 copies and the beams receive the change, exactly. The sites are every method of `collide!` taking an
     # in-repo solver on the CPU, read from the methods table and each invoked AS ITSELF (`invoke`), so a method
     # added later without the rule fails here; the families are the solver registry's.
     O = Octopus
@@ -9627,8 +9628,8 @@ end
                site.ctx === Nothing ? nothing : TrackingContext(turn=0))
     coords(b) = copy.(coordinate_arrays(b.rep))
     for site in sites, F in site.fams
-        # (i) A typed solver of the other type, both ways, refused by name before a coordinate moves.
-        for (S, B) in ((Float64, Float32), (Float32, Float64))
+        # (i) A typed solver wider than the beams is refused by name before a coordinate moves.
+        for (S, B) in ((Float64, Float32),)
             b1, b2 = mkbeam(B), mkbeam(B)
             before = (coords(b1), coords(b2))
             err = try; call(site, build(F, S), b1, b2); nothing; catch e; e; end
@@ -9659,6 +9660,24 @@ end
         @test lu isa Float32 && lt isa Float32 && isfinite(lu) && lu === lt
         @test coords(u1) == coords(t1) && coords(u2) == coords(t2)
         @test coords(u1) != coords(mkbeam(Float32))    # anti-vacuity: the collision kicked
+        # (v) A Float32 solver on Float64 beams: every beam coordinate is its old value plus the change of the
+        # Float32 collision of the converted beams, bit for bit. These solvers read no pz, so theirs starts at 0.
+        # `spread` gives the beams digits a Float32 does not hold.
+        spread(b) = (foreach(a -> a .*= 1 + 1/3, coordinate_arrays(b.rep)); b)
+        w1, w2 = spread(mkbeam(Float64)), spread(mkbeam(Float64))
+        old = (coords(w1), coords(w2))
+        narrow(b) = Beam(Phase6DRep((Float32.(a) for a in coordinate_arrays(b.rep))...), CPUThreadsBackend; npart=64)
+        n1, n2 = narrow(w1), narrow(w2)
+        @test !O._collision_reads_pz(build(F, Float32))
+        foreach(b -> fill!(b.rep.pz, 0), (n1, n2))
+        start = (coords(n1), coords(n2))
+        lw = call(site, build(F, Float32), w1, w2)
+        ln = call(site, build(F, Float32), n1, n2)
+        @test lw isa Float64 && lw == ln
+        for (w, o, n, st) in zip((w1, w2), old, (n1, n2), start)
+            @test collect(coords(w)) == [a .+ Float64.(b .- c) for (a, b, c) in zip(o, coords(n), st)]
+            @test coords(w)[2] != o[2] && any(x -> Float64(Float32(x)) != x, coords(w)[2])
+        end
         # On Float64 beams the untyped solver is the Float64 one and returns a Float64 luminosity.
         @test call(site, build(F, nothing), mkbeam(Float64), mkbeam(Float64)) isa Float64
     end
@@ -9750,6 +9769,237 @@ end
         @test isapprox(s64.value, series.value; rtol=1.0e-4)
     end
 end
+# Two EIC-like beams of Float64 coordinates, on either backend from one draw.
+function _f32_solver_beams(backend=CPUThreadsBackend; n=400)
+    set_global_rng!(seed=77, method=:philox)
+    Tuple(Octopus._strong_strong_contract_beam(
+              Beam(n, CPUThreadsBackend, Float64; beta=(0.55, 0.056, 12.7), rng_id=i, cutoff=5.0,
+                   emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), charge=q, mc2=m, E0=E, npart=1.0e11), backend)
+          for (i, q, m, E) in ((1, -1.0, EMASS_EV, 10.0e9), (2, 1.0, PMASS_EV, 275.0e9)))
+end
+_f32_solver_coords(b) = Array.(coordinate_arrays(b.rep))
+function _f32_solver_families(T; slicing=LongitudinalSlicing(nslices=3), kw...)
+    grid = (32, 32)
+    (PICPoissonSolver{T}(; slicing, grid, kw...), GaussianPICPoissonSolver{T}(; slicing, grid, kw...),
+     SpectralPoissonSolver{T}(; slicing, grid, domain_factor=12.0, kw...), GaussianPoissonSolver{T}(; slicing, kw...))
+end
+
+@testset "Float64 beams on a Float32 solver: the task records both types, keeps one pair of copies and agrees with the Float64 solver at the Float32 level (the owner's rule of 2026-12-24)" begin
+    O = Octopus
+    backends = CUDA_TESTS_ACTIVE ? (CPUThreadsBackend, CUDABackend) : (CPUThreadsBackend,)
+    CUDA_TESTS_ACTIVE || @test_skip "CUDA device not available"
+    ring(b, nu) = Linear6DSpec{Float64}(; beta1=b, beta2=b, dmu=2pi .* nu)
+    # Every solver on the CPU. On the device a mesh and an analytic one, the others being in the CUDA collide! sweep.
+    for backend in backends, k in (backend === CPUThreadsBackend ? (1:4) : (1, 4))
+        policy = backend === CPUThreadsBackend ? CPUThreadsExecutionPolicy() : CUDAExecutionPolicy()
+        final = map((Float64, Float32)) do T
+            solver = _f32_solver_families(T)[k]
+            # A second collision with a Float64 soft-Gaussian solver: the types are the solvers' own.
+            other = GaussianPoissonSolver{Float64}(; slicing=LongitudinalSlicing(nslices=2))
+            line(nu) = (StrongStrongCollision(:a; poisson_solver=solver), ring((0.55, 0.056, 12.7), nu),
+                        StrongStrongCollision(:b; poisson_solver=other))
+            art = RunArtifact(; storage=:memory)
+            task = StrongStrongTask(line((0.08, 0.14, -0.069)), line((0.228, 0.21, -0.01)); policy, artifact=art)
+            b1, b2 = _f32_solver_beams(backend)
+            entry = only(e for e in configuration_report(task, b1, b2).solvers[1] if e.name === :numeric_type)
+            @test entry.resolved === T && entry.status === :resolved
+            audit = with_execution_audit(() -> with_logger(() -> execute!(task, b1, b2; turns=3), NullLogger()))
+            seen = [r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision]
+            @test [r.numeric_type for r in seen] == repeat([T, Float64], 3)
+            @test all(r -> r.beam_type === Float64 && r.type_source === :chosen, seen)
+            backend === CUDABackend || solver isa SpectralPoissonSolver || solver isa GaussianPoissonSolver ||
+                @test all(r -> r.field_workspace_type === T, seen[1:2:end])
+            held = get(task.runtime_cache, (:collision_copies, Float32), nothing)
+            @test (held === nothing) == (T === Float64)
+            if T === Float32
+                @test all(c -> eltype(c.rep.x) === Float32 && length(c.rep) == 400, held)
+                with_logger(() -> execute!(task, b1, b2; turns=1), NullLogger())
+                @test task.runtime_cache[(:collision_copies, Float32)] === held
+            else
+                with_logger(() -> execute!(task, b1, b2; turns=1), NullLogger())
+            end
+            lum = read(TaskOutput(art), :luminosity; name="a").value
+            @test eltype(b1.rep.x) === Float64 && all(isfinite, lum) && all(>(0), lum)
+            @test (T === Float32) == all(v -> Float64(Float32(v)) === v, lum)
+            (_f32_solver_coords(b1), _f32_solver_coords(b2), lum)
+        end
+        start = map(_f32_solver_coords, _f32_solver_beams())
+        # The two types differ, by far less than the four turns moved the beams.
+        for w in 1:2, j in (1, 2, 3, 4, 6)
+            d = maximum(abs, final[2][w][j] .- final[1][w][j])
+            @testset let backend = nameof(backend), family = k, beam = w, coordinate = j, difference = d
+                @test 0 < d < 2.0e-3 * maximum(abs, start[w][j])
+            end
+        end
+        @test isapprox(final[1][3], final[2][3]; rtol=1.0e-3)
+    end
+end
+
+@testset "Float64 beams on a Float32 solver: pz is a change alone where the solver does not read it, and lost particles stay as they were (the owner's rule of 2026-12-24)" begin
+    O = Octopus
+    collided(solver, beams, backend) = (with_logger(() -> collide!(solver, beams..., backend), NullLogger()); beams)
+    for solver in _f32_solver_families(Float64)
+        # The claim `_collision_reads_pz` makes, on the Float64 solver: pz changes nothing but itself.
+        @test !O._collision_reads_pz(solver)
+        a, b = _f32_solver_beams(), _f32_solver_beams()
+        foreach(x -> fill!(x.rep.pz, 0), b)
+        foreach(s -> collided(solver, s, CPUThreadsBackend), (a, b))
+        @test all(map(_f32_solver_coords, a)[w][k] == map(_f32_solver_coords, b)[w][k] for w in 1:2, k in 1:5)
+    end
+    # The other two drifts read pz. The copy then holds it.
+    sl = LongitudinalSlicing(nslices=3)
+    for drift in (:exact, :chromatic)
+        solver(T) = GaussianPoissonSolver{T}(; slicing=sl, virtual_drift=drift)
+        @test O._collision_reads_pz(solver(Float32))
+        a, b, c = _f32_solver_beams(), _f32_solver_beams(), _f32_solver_beams()
+        foreach(x -> fill!(x.rep.pz, 0), c)
+        collided(solver(Float32), a, CPUThreadsBackend); collided(solver(Float64), b, CPUThreadsBackend)
+        collided(solver(Float64), c, CPUThreadsBackend)
+        gap(p, q) = maximum(abs, p[1].rep.x .- q[1].rep.x)
+        @test gap(a, b) < 0.1 * gap(c, b)
+        # The documented limit: the proton's change of pz is known to a fifth, 3e-7 of the energy spread.
+        @test 0 < maximum(abs, a[2].rep.pz .- b[2].rep.pz) < 3.0e-6 * maximum(abs, b[2].rep.pz)
+    end
+    # A proton's change of pz survives in the sum with its energy deviation. Rounded to Float32 it would not.
+    a, b, start = _f32_solver_beams(), _f32_solver_beams(), _f32_solver_beams()
+    collided(GaussianPoissonSolver{Float32}(; slicing=sl), a, CPUThreadsBackend)
+    collided(GaussianPoissonSolver{Float64}(; slicing=sl), b, CPUThreadsBackend)
+    change = b[2].rep.pz .- start[2].rep.pz
+    @test maximum(abs, a[2].rep.pz .- b[2].rep.pz) < 1.0e-3 * maximum(abs, change)
+    @test maximum(abs, Float64.(Float32.(b[2].rep.pz)) .- b[2].rep.pz) > 1.0e-3 * maximum(abs, change)
+
+    backends = CUDA_TESTS_ACTIVE ? (CPUThreadsBackend, CUDABackend) : (CPUThreadsBackend,)
+    families = _f32_solver_families(Float32)    # on the device a mesh solver and the analytic one
+    for backend in backends, solver in (backend === CPUThreadsBackend ? families : (families[1], families[4]))
+        # A particle lost in one coordinate only is left as it was, and the others collide.
+        broken(k) = begin
+            beams = _f32_solver_beams()
+            coordinate_arrays(beams[1].rep)[k][37] = NaN
+            beams[2].rep.x[5] = Inf
+            map(b -> O._strong_strong_contract_beam(b, backend), beams)
+        end
+        for k in (1, 6)
+            beams = broken(k)
+            before = map(_f32_solver_coords, beams)
+            allow_lost_particles() do
+                collided(solver, beams, backend)
+            end
+            after = map(_f32_solver_coords, beams)
+            for (w, i) in ((1, 37), (2, 5))
+                @test all(isequal(after[w][j][i], before[w][j][i]) for j in 1:6)
+                @test count(after[w][2] .!= before[w][2]) == 399
+            end
+        end
+        # Outside that scope the refusal names the beam's own particle, also when the copy is stored by slice,
+        # and the beams have not moved.
+        beams = broken(2)
+        before = map(_f32_solver_coords, beams)
+        err = try; collided(solver, beams, backend); nothing; catch e; e; end
+        @test err isa ArgumentError && occursin("beam 1", err.msg) && occursin("first at index 37", err.msg)
+        @test isequal(map(_f32_solver_coords, beams), before)
+        # Finite beams that leave the range of Float32 in the copy: no particle is blamed, and nothing moves.
+        beams = _f32_solver_beams(backend)
+        beams[1].rep.x .*= 1.0e43
+        before = map(_f32_solver_coords, beams)
+        err = try; collided(solver, beams, backend); nothing; catch e; e; end
+        @test err isa ArgumentError && occursin("although both beams are finite", err.msg) &&
+              occursin("use a Float64 solver", err.msg)
+        @test map(_f32_solver_coords, beams) == before
+    end
+end
+
+@testset "Float64 beams on a Float32 solver: the CPU result does not depend on the thread count, and a device copy holds each slice in one piece (the owner's rule of 2026-12-24)" begin
+    O = Octopus
+    ip(s) = (StrongStrongCollision(:ip; poisson_solver=s),)
+    for k in 1:4
+        runs = map((1, 3, 4)) do threads
+            beams = _f32_solver_beams(; n=3000)
+            s = _f32_solver_families(Float32)[k]
+            with_logger(NullLogger()) do
+                execute!(StrongStrongTask(ip(s), ip(s); policy=CPUThreadsExecutionPolicy(; threads)), beams...; turns=2)
+            end
+            map(_f32_solver_coords, beams)
+        end
+        @test runs[1] == runs[2] == runs[3]
+    end
+    if CUDA_TESTS_ACTIVE
+        beam = first(_f32_solver_beams(CUDABackend; n=5000))
+        beam.rep.x[O.CUDA.CuArray([11, 4000])] .= NaN
+        host = O._strong_strong_contract_beam(beam, CPUThreadsBackend)
+        for method in (:normal_quantile, :equal_count, :equal_area, :equal_width), lost in (false, true)
+            slicing = LongitudinalSlicing(; nslices=7, method)
+            copy = O._new_collision_copy(Float32, beam.rep)
+            load() = O._load_collision_copy!(copy, beam.rep, slicing, false)
+            slices = lost ? allow_lost_particles(load) : load()
+            order = Int.(Array(copy.order))
+            @test sort(order) == 1:5000
+            # The slices the slicer finds in the beam's own order, now contiguous and one after the other.
+            natural = Beam(Phase6DRep((Float32.(a) for a in coordinate_arrays(beam.rep))...), CUDABackend)
+            found = (f = () -> O._cuda_longitudinal_slices(natural.rep, slicing); lost ? allow_lost_particles(f) : f())
+            stop = 0
+            for (mine, theirs) in zip(slices.indices, found.indices)
+                @test Array(mine) == stop+1:stop+length(theirs)
+                @test order[Array(mine)] == Array(theirs)
+                stop += length(theirs)
+            end
+            @test stop == (lost ? 4998 : 5000) && slices.center == found.center && slices.weight == found.weight
+            for (c, h) in zip(coordinate_arrays(copy.rep)[1:5], coordinate_arrays(host.rep)[1:5])
+                @test isequal(Array(c), Float32.(h[order]))
+            end
+            @test all(iszero, filter(isfinite, Array(copy.rep.pz)))
+        end
+        # The copy's two kernels take the policy's count, up to the device's 1024 (the red gate of 2026-12-24:
+        # they were launched past the cap), and the particles do not depend on it.
+        slicing = LongitudinalSlicing(; nslices=7)
+        moved = map((32, 1024)) do threads
+            target = first(_f32_solver_beams(CUDABackend; n=5000))
+            copy = O._new_collision_copy(Float32, target.rep)
+            audit = ExecutionAudit()
+            with_execution_audit(audit) do
+                O._with_solver_execution_configuration(PICPoissonSolver{Float32}(; slicing, grid=(32, 32)),
+                        O._resolve_execution_policy(CUDAExecutionPolicy(launch=CUDALaunchConfig(; threads)), target.rep)) do
+                    O._load_collision_copy!(copy, target.rep, slicing, false)
+                    copy.rep.px .+= 1.0f-4
+                    copy.rep.pz .+= 1.0f-6
+                    O._store_collision_copy!(target.rep, copy, false)
+                end
+            end
+            asked = [r.values.threads for r in execution_receipts(audit)
+                     if r.consumer === :cuda_pic_launch && r.values.family === :gather_scatter]
+            @test length(asked) >= 2 && all(==(threads), asked)
+            map(Array, coordinate_arrays(target.rep))
+        end
+        start = map(Array, coordinate_arrays(first(_f32_solver_beams(CUDABackend; n=5000)).rep))
+        @test moved[1] == moved[2]
+        @test moved[1][1] == start[1]
+        # px was added to in Float32: each particle within one rounding step of the largest.
+        @test maximum(abs, moved[1][2] .- start[2] .- Float64(1.0f-4)) <= eps(Float32(maximum(abs, start[2]) + 1e-4))
+        @test moved[1][6] == start[6] .+ Float64(1.0f-6)
+    else
+        @test_skip "CUDA device not available"
+    end
+end
+
+@testset "Float64 beams on a Float32 solver: the kick follows a station's local energy, and an overflowing luminosity names the solver (the owner's rule of 2026-12-24)" begin
+    line(s) = (ThinAcceleratingCavitySpec(5.0e8; voltage=1.0e9), StrongStrongCollision(:ip; poisson_solver=s))
+    sl = LongitudinalSlicing(nslices=3)
+    ref(i) = i == 1 ? ReferenceParticle(; charge=-1, mc2=EMASS_EV, E0=10.0e9) : ReferenceParticle(:proton; E0=275.0e9)
+    kicks = map((Float64, Float32)) do T
+        s = GaussianPoissonSolver{T}(; slicing=sl)
+        beams = map(b -> Beam(b.rep, CPUThreadsBackend; reference=ref(b === nothing ? 1 : 1), npart=1.0e11), _f32_solver_beams())
+        audit = with_execution_audit(() -> execute!(StrongStrongTask(line(s), line(s)), beams...))
+        r = only(r.values for r in execution_receipts(audit) if r.consumer === :strong_strong_collision)
+        (r.E0_1, copy(beams[1].rep.px))
+    end
+    @test kicks[1][1] == kicks[2][1] != 10.0e9
+    @test isapprox(kicks[1][2], kicks[2][2]; rtol=1.0e-5) && kicks[1][2] != kicks[2][2]
+    s = GaussianPoissonSolver{Float32}(; slicing=sl, luminosity_scale=3.0f38)
+    task = StrongStrongTask((StrongStrongCollision(:ip; poisson_solver=s),), (StrongStrongCollision(:ip; poisson_solver=s),);
+                            artifact=RunArtifact(; storage=:memory))
+    @test_logs (:warn, r"range ends at floatmax\(Float32\).*Use a Float64 solver for a luminosity") match_mode=:any execute!(
+        task, _f32_solver_beams()...)
+end
+
 @testset "A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow)" begin
     # The owner's answer 1.1 (iv): on Float32 beams the luminosity is Float32, so a scale times an overlap beyond
     # floatmax(Float32) = 3.4e38 is Inf. A stated luminosity_scale of 3e38 (representable in Float32, so the
@@ -9853,9 +10103,9 @@ end
         @test lum isa T && isfinite(lum) && lum > 0
     end
     # One-type pairs keep the typed-solver refusal's short form ("the beams are T"), which no longer names a promotion.
-    err = try; collide!(PICPoissonSolver{Float32}(slicing=sl), mkbeam(Float64), mkbeam(Float64), CPUThreadsBackend); nothing
+    err = try; collide!(PICPoissonSolver{Float64}(slicing=sl), mkbeam(Float32), mkbeam(Float32), CPUThreadsBackend); nothing
           catch e; e; end
-    @test err isa ArgumentError && occursin("and the beams are Float64:", err.msg) && !occursin("promotion", err.msg)
+    @test err isa ArgumentError && occursin("and the beams are Float32:", err.msg) && !occursin("promotion", err.msg)
     # The resolution itself refuses before it reads the solver's type (`_resolve_solver_type` calls
     # `_refuse_mixed_beam_pair` first; a user-defined solver, whose numeric type is `nothing`, is refused alike -- not
     # built here, since a concrete solver type defined by a test would join the solver registry the suite enumerates).
@@ -10107,7 +10357,7 @@ end
         @test_skip "CUDA device not available"
     end
 end
-@testset "One numeric type through a collision on CUDA: every CUDA collide! method refuses a typed solver of another type by name and runs an untyped one in the beams' type, its luminosity in it (the owner's rule of 2026-12-07)" begin
+@testset "One numeric type through a collision on CUDA: every CUDA collide! method refuses a solver wider than the beams by name, runs an untyped one in the beams' type, and collides Float64 beams through Float32 copies under a Float32 one (the owner's rules of 2026-12-07 and 2026-12-24)" begin
     # The CUDA twin of "One numeric type through a collision: every CPU collide! method ...": the sites are every
     # method of `collide!` taking an in-repo solver and `Type{CUDABackend}`, read from the methods table and each
     # invoked as itself. The CUDA deposits reorder float atomics, so the untyped and the typed Float32 runs agree at
@@ -10148,7 +10398,7 @@ end
         coords(b) = Array.(coordinate_arrays(b.rep))
         quiet(f) = with_logger(f, NullLogger())     # the spectral box clips this tiny fixture's charge, by design
         for site in sites, F in site.fams
-            for (S, B) in ((Float64, Float32), (Float32, Float64))
+            for (S, B) in ((Float64, Float32),)
                 b1, b2 = mkbeam(B), mkbeam(B)
                 before = (coords(b1), coords(b2))
                 err = try; quiet(() -> call(site, build(F, S), b1, b2)); nothing; catch e; e; end
@@ -10176,12 +10426,27 @@ end
                 @test eltype(first(coords(u1))) === Float32
             end
             @test quiet(() -> call(site, build(F, nothing), mkbeam(Float64), mkbeam(Float64))) isa Float64
+            # A Float32 solver on Float64 beams: the CPU's answer, particle by particle, though the copy is stored
+            # in slice order. The bound is of each coordinate's largest change (64 particles on a 16-cell mesh).
+            g1, g2, c1, c2 = mkbeam(Float64), mkbeam(Float64), mkbeam(Float64), mkbeam(Float64)
+            old = coords(c1)
+            hosts = map(b -> O._strong_strong_contract_beam(b, CPUThreadsBackend), (c1, c2))
+            lg = quiet(() -> call(site, build(F, Float32), g1, g2))
+            lc = quiet(() -> collide!(build(F, Float32), hosts..., CPUThreadsBackend))
+            @testset let solver = nameof(F), ctx = site.ctx
+                @test lg isa Float64 && isapprox(lg, lc; rtol=1.0e-3)
+                for (g, h) in ((g1, hosts[1]), (g2, hosts[2])), k in 1:6
+                    change = coords(h)[k] .- old[k]
+                    @test maximum(abs, coords(g)[k] .- coords(h)[k]) <= 1.0e-3 * maximum(abs, change) + 1.0e-10
+                end
+                @test coords(g1)[2] != old[2]
+            end
         end
     else
         @test_skip "CUDA device not available"
     end
 end
-@testset "The snapshot writes an untyped solver with numeric_type = derived and reads it back untyped; a typed solver keeps the lattice's type (the owner's rule of 2026-12-07)" begin
+@testset "The snapshot writes an untyped solver with numeric_type = derived and reads it back untyped; a typed solver keeps the lattice's type or says Float32 (the owner's rules of 2026-12-07 and 2026-12-24)" begin
     # Under the one-type rule the untyped solver takes the beams' type at compile, so a snapshot must say a solver
     # was untyped: `numeric_type = "derived"` beside its options, read back through the untyped constructor,
     # whatever the lattice's type (before the rule an untyped solver in a Float32 lattice was refused at write as a
@@ -10200,9 +10465,17 @@ end
         ttbl = O._toml_encode_object(typed, ctx)
         @test !haskey(ttbl, "numeric_type")
         @test solver_configuration(O._toml_decode_object(F, ttbl, ctx)).numeric_type == (type=T, source=:chosen)
-        other = T === Float32 ? Float64 : Float32
-        err = try; O._toml_encode_object(F{other}(; slicing=sl), ctx); nothing; catch e; e; end
-        @test err !== nothing && occursin("build the solver untyped, $(nameof(F))(; ...)", sprint(showerror, err))
+        if T === Float32
+            err = try; O._toml_encode_object(F{Float64}(; slicing=sl), ctx); nothing; catch e; e; end
+            @test err !== nothing && occursin("build the solver untyped, $(nameof(F))(; ...)", sprint(showerror, err))
+        else
+            # A Float32 solver of a Float64 lattice collides copies of its beams, and says so in the snapshot.
+            narrow = F{Float32}(; kbb1=1.0e-4, slicing=sl)
+            ntbl = O._toml_encode_object(narrow, ctx)
+            @test ntbl["numeric_type"] == "Float32"
+            nback = O._toml_decode_object(F, ntbl, ctx)
+            @test nback isa typeof(narrow) && solver_configuration(nback) == solver_configuration(narrow)
+        end
     end
     # A solver already rebuilt in the beams' type (`:derived`, which only a caller of the internal resolution
     # holds) is written as the typed solver of its type, so its read-back is the solver the task built, values
@@ -10223,9 +10496,11 @@ end
         end
     end
     bad = O._toml_encode_object(PICPoissonSolver(), O._TomlContext(numeric_type=Float64))
-    bad["numeric_type"] = "Float32"
-    err = try; O._toml_decode_object(PICPoissonSolver, bad, O._TomlContext(numeric_type=Float64)); nothing; catch e; e; end
-    @test err !== nothing && occursin("the only value is \"derived\"", sprint(showerror, err))
+    for (marker, T) in (("Float64", Float64), ("Float16", Float64), ("Float32", Float32))
+        bad["numeric_type"] = marker
+        err = try; O._toml_decode_object(PICPoissonSolver, bad, O._TomlContext(numeric_type=T)); nothing; catch e; e; end
+        @test err !== nothing && occursin("the values are \"derived\"", sprint(showerror, err))
+    end
 end
 @testset "Two lines whose collision solvers are of different types are refused naming the types, not a missing schema (plan step 7's review, lead R2-10)" begin
     # `_collision_solver` compares the two lines' solvers by configuration when they are of one type; two types
@@ -10235,8 +10510,8 @@ end
     # (`_resolved_collision_solver`), so an untyped solver beside a typed one of the beams' type with equal options
     # pairs and runs. Until then this testset pinned that pair's refusal ("... types in line1 and line2: F (untyped,
     # a Float64 placeholder until it meets beams) and F{Float32} (typed)") on every route; the pin is moved: the
-    # pair now runs on Float32 beams, is refused by the one-type rule first on Float64 beams, and two typed solvers
-    # of different types keep R2-10's message.
+    # pair now runs on Float32 beams. On Float64 beams the two resolve to different types and are refused as such,
+    # and two typed solvers of different types keep R2-10's message.
     O = Octopus
     sl = LongitudinalSlicing(nslices=2, method=:equal_count)
     mkbeams(T) = begin
@@ -10260,12 +10535,12 @@ end
                 r = O._resolved_collision_solver(task, task.line1[1], task.line2[1], b1, b2, "site")
                 @test O._solver_numeric_type(r) === Float32
             end
-            # (ii) the same pair on Float64 beams: the typed Float32 solver is refused by the one-type rule first
+            # (ii) the same pair on Float64 beams: one solver collides them in Float64, the other in Float32
             b1, b2 = mkbeams(Float64)
             err = try; configuration_report(task_of(F(; opts...), F{Float32}(; opts...)), b1, b2); nothing; catch e; e; end
             @test err isa ArgumentError &&
-                  occursin("the $(nameof(F)) was constructed with the numeric type Float32", err.msg) &&
-                  occursin("the beams are Float64", err.msg)
+                  occursin("collision ip specifies different Poisson solver types in line1 and line2", err.msg) &&
+                  occursin("$(nameof(F)){Float64} and $(nameof(F)){Float32}", err.msg)
             # (iii) two typed solvers of different types: R2-10's message, on the route and beam-less alike
             c1 = StrongStrongCollision(:ip; poisson_solver=F{Float64}(; opts...))
             c2 = StrongStrongCollision(:ip; poisson_solver=F{Float32}(; opts...))
