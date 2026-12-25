@@ -85,6 +85,7 @@ mutable struct TurnValuePlan{R,P,B,L,M}
     const fills::Base.RefValue{Int}
     const host_ns::Base.RefValue{UInt64}
     ramp_judged::Bool
+    const rounding::_RampScratch
 end
 mutable struct _TurnBuild
     reference::Union{Nothing,ReferenceParticle}
@@ -202,7 +203,7 @@ function _bind_turn_request(spec, request, op)
                 phi = _turn_nominal(_declared_param(spec,:phase))
                 entrance = last(ring.refs)
                 exit = _station_exit(entrance,voltage,a,phi)
-                base = _station_map(base,entrance,exit)
+                base = _station_map(base,entrance,exit,ring.rounding)
                 push!(ring.refs,exit)
             end
         end
@@ -267,7 +268,8 @@ function _finish_turn_plan(build, entries, circumference, spectra=nothing)
             _bind_ring!(build.ring, bindings)
     empty!(row.readers)
     row.spectra = nothing  # the plan keeps only the resolved input tables
-    return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)),false)
+    rounding = build.ring === nothing ? _RampScratch() : build.ring.rounding
+    return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)),false,rounding)
 end
 
 @inline _refresh_binding!(b::_TurnBinding, ref) = (b.cell.value = b.refresh(b.base,ref); nothing)
@@ -277,6 +279,10 @@ _restore_binding!(b::_TurnBinding{F,E,Nothing}) where {F,E} = _restore_turn!(b.r
 _restore_plan!(::Nothing) = nothing
 function _restore_plan!(plan::TurnValuePlan)
     _release_turn_buffer!(plan)
+    # The streams own the committed history. The cached plan must not pin
+    # a failed window's private copy, including on a preflight refusal.
+    plan.rounding.data = nothing
+    plan.rounding.n = 0
     _restore_turn_bindings!(plan)
 end
 function _restore_turn_bindings!(plan)
@@ -321,6 +327,8 @@ function _continue_turn_window!(plan, previous, turn, remaining)
     # one source roster in both the receipt and the artifact.
     _same_turn_layout(_turn_layout((previous,)), _turn_layout((plan,)), turn)
     _carry_turn_buffer!(plan,previous,turn)
+    plan.rounding.data = previous.rounding.data
+    plan.rounding.n = previous.rounding.n
     prior = Dict(b.placement => b.refresh for b in previous.bindings if !(b.cell isa _TurnFrameCell))
     for b in plan.bindings
         _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
@@ -457,7 +465,7 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing, task=n
         if state isa _ProgrammedRing
             _prepare_ring!(state,ref,_reference_at(reference,p.program,turn+1))
         elseif reference !== nothing
-            step = _boundary_ratio(reference,p.program,turn,ref,rep)
+            step = _boundary_ratio(reference,p.program,turn,ref,rep,p.rounding)
         end
         for i in eachindex(p.bindings)
             current = i
@@ -677,7 +685,10 @@ function _refresh_at!(b, ring::_ProgrammedRing)
     if op isa ThinAcceleratingCavity
         entrance = ring.refs[ring.station]
         ring.station += 1
-        b.cell.value = _station_map(op,entrance,ring.refs[ring.station])
+        b.cell.value = _station_map(op,entrance,ring.refs[ring.station],ring.rounding)
+        scale = b.cell.value.scale
+        scale !== nothing && ring.rounding.data !== nothing && _small_ramp_step(scale.delta) &&
+            _ramp_slots!(ring.rounding)
         ring.gamma = Float64(b.cell.value.gamma1)
     else
         ring.gamma = gamma

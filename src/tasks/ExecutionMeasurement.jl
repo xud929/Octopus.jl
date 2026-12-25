@@ -245,6 +245,22 @@ end
 _measure_beam_copy(beam::Beam, ::Type{B}) where {B} = _beam_with_rep(beam, _measure_rep_copy(beam.rep, B), B)
 _measure_beam_copy(rep::Phase6DRep, ::Type{B}) where {B} = _measure_rep_copy(rep, B)
 
+# A preview changes storage deliberately. Carry the rounding state only
+# from the actual particles being copied, and onto the variant's device.
+# Window admission still checks the cursor and program and makes a private
+# working copy, just as it does for the live task.
+function _measure_ramp_history!(copy_task, task, copies, beams)
+    for i in eachindex(beams)
+        prior = task.turn_streams.ramps[i]
+        prior === nothing && continue
+        _same_ramp_storage(prior,coordinate_arrays(_measure_rep(beams[i]))) || continue
+        storage = coordinate_arrays(_measure_rep(copies[i]))
+        data = copyto!(similar(first(storage),_RampError,length(prior.data)), prior.data)
+        copy_task.turn_streams.ramps[i] = merge(prior, (;data, owners=map(_coordinate_storage_owner,storage)))
+    end
+    return nothing
+end
+
 _measure_synchronize(::Type{CPUThreadsBackend}) = nothing
 _measure_synchronize(::Type{CUDABackend}) = (CUDA.synchronize(); nothing)
 
@@ -658,7 +674,9 @@ has one, replaced by a path-less in-memory one with the same options
 (`storage = :memory`, `append = false`), discarded with the copy. A beam copy
 carries every field of the beam (its current reference included).
 Each variant starts its generators from the caller's committed positions,
-with private iterator states and delayed history. A measurement cannot
+with private iterator states and delayed history. The copies of particles
+continuing a slow Float32 ramp carry their accumulated rounding corrections.
+A measurement cannot
 reserve a fresh generator or advance the caller's position.
 
 **The protocol**: every call -- a variant's first, its timed ones, the one
@@ -781,6 +799,7 @@ function _measure_call(task, beams::Tuple, label::String, policy, ::Type{B}, tur
     copies = _measure_on_device(() -> map(b -> _measure_beam_copy(b, B), beams), policy)
     timed = try
         _measure_on_device(policy) do
+            _measure_ramp_history!(copy_task,task,copies,beams)
             @timed begin
                 execute!(copy_task, copies...; turns=turns, start_turn=start)
                 _measure_synchronize(B)

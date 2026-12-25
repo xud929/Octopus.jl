@@ -4758,6 +4758,10 @@ planned for stage 1a.
 
 Closed with reasons; reopen only if the stated condition changes.
 
+- **Named turn-value outputs** — indexed selection (`v[i]`) is sufficient
+  for shared sources. The [owner's decision](history/turn_value_outputs_2026_12_25.md)
+  closes the proposal for `v.x` in D13.
+
 - **Soft-fringe solenoid** — only Elegant has one and it is a field-map
   integrator, not a portable analytic model. Revisit if a fringe-region study
   appears.
@@ -5176,3 +5180,22 @@ scaled transverse frame through the inverse separation. Applying this
 last step unconditionally lost symplectic accuracy on a close doublet.
 Keep the independent solve and test both regimes against the same
 residual limits.
+
+## Local memory pressure can change a collective's schedule (2026-12-25)
+
+A task can hold most of the automatic turn buffer on just one MPI rank.
+Sizing the next window independently then changes which turns vote on
+whole chunks. The [two-rank probe](history/audit_turn_buffer_2026_12_25.md)
+holds memory on the last rank only. Compare the requested policies and
+plan layouts first, choose the smallest local capacity, then allocate.
+A zero capacity still leaves the live row available for tracking.
+
+## A precise ratio can still lose the entire damping step (2026-12-25)
+
+At a relative momentum step of 7e−8, three initial momenta multiplied by
+the same Float32 scale gave 0.88 to 1.66 times the expected damping.
+The [slow-ramp study](history/audit_float32_ramps_2026_12_25.md) tracks
+the product's rounding error per particle as well as forming the small
+change of scale before conversion. Test several mantissas and split the
+run across windows. A preview must copy each particle's history, while
+an in-place replacement starts a fresh one.

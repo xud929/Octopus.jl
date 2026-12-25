@@ -9980,6 +9980,78 @@ end
     end
 end
 
+@testset "Same-precision CUDA collisions preserve the original particle indices" begin
+    O = Octopus
+    # Host storage must never enter CUDA's ordered-copy redispatch.
+    host = Beam(Phase6DRep(ntuple(_ -> zeros(Float32,1_000_000),6)...),CPUThreadsBackend)
+    many = GaussianPoissonSolver{Float32}(;slicing=LongitudinalSlicing(nslices=15))
+    @test !O._order_native_collision(many,host,host,CUDABackend)
+    @test !O._order_native_collision(many,host,host,CPUThreadsBackend)
+    if CUDA_TESTS_ACTIVE
+        # A permutation only. Subtracting and adding the input loses a tiny
+        # output, while applying the mixed pz rule loses the input itself.
+        for T in (Float32, Float64)
+            beams = map(_f32_solver_beams(CUDABackend; n=131)) do beam
+                O._beam_with_rep(beam,Phase6DRep(map(a -> T.(a),coordinate_arrays(beam.rep))...), CUDABackend)
+            end
+            sl = LongitudinalSlicing(nslices=7, method=:equal_count)
+            solver = GaussianPoissonSolver{T}(;slicing=sl)
+            beams[1].rep.py[O.CUDA.CuArray([13])] .= T(NaN)
+            before = map(_f32_solver_coords,beams)
+            cache = Dict{Any,Any}()
+            allow_lost_particles() do
+                O._collide_on_copies(cache,solver,beams...) do b1,b2
+                    for (i,b) in enumerate((b1,b2))
+                        order = Array(cache[(:collision_copies,T)][i].order)
+                        @test sort(order) == 1:131 && order != 1:131
+                        @test all(isequal(a,c[order]) for (a,c) in zip(_f32_solver_coords(b),before[i]))
+                        slices = O._cuda_longitudinal_slices(b.rep,sl)
+                        @test vcat(Array.(slices.indices)...) == 1:slices.live
+                        view(b.rep.pz,1:slices.live) .= T(1e-28)
+                    end
+                    zero(T)
+                end
+            end
+            for (i,b) in enumerate(beams)
+                after = _f32_solver_coords(b)
+                @test isequal(after[1:5],before[i][1:5])
+                @test after[6] == ifelse.(isfinite.(before[i][4]), T(1e-28), before[i][6])
+            end
+        end
+        # The task and bare collide! both take the large-beam route. The
+        # original, unsorted wavefront is an independent arithmetic reference.
+        policy = CUDAExecutionPolicy()
+        sl = LongitudinalSlicing(; nslices=15, method=:normal_quantile)
+        solver = GaussianPoissonSolver{Float32}(; slicing=sl, batch_mode=:wavefront)
+        line = (StrongStrongCollision(:ip; poisson_solver=solver),)
+        task = StrongStrongTask(line,line; policy)
+        beams = Tuple(Beam(1_000_000,policy,Float32; beta=(0.55,0.056,12.7),
+                           rng_id=i, cutoff=5.0, npart=1.0e10, charge=q, mc2=m, E0=e,
+                           emit=(106e-6,9.5e-6,7e-3).^2 ./ (0.55,0.056,12.7))
+                      for (i,q,m,e) in ((1,-1.0,EMASS_EV,10e9),(2,1.0,PMASS_EV,275e9)))
+        reference = map(b -> O._strong_strong_contract_beam(b,CUDABackend),beams)
+        shorter = GaussianPoissonSolver{Float32}(;slicing=LongitudinalSlicing(nslices=14))
+        @test !O._order_native_collision(shorter,beams...,CUDABackend)
+        same() = all(all(isequal.(a,b)) for (lhs,rhs) in zip(beams,reference)
+                     for (a,b) in zip(coordinate_arrays(lhs.rep),coordinate_arrays(rhs.rep)))
+        for turn in 1:2
+            lum = O._cuda_gaussian_collide_wavefront!(solver,reference...)
+            @test !same()
+            if turn == 1
+                audit = with_execution_audit(() -> execute!(task,beams...))
+                r = only(e.values for e in execution_receipts(audit) if e.consumer === :strong_strong_collision)
+                @test r.slice_ordered && r.numeric_type === r.beam_type === Float32
+                @test haskey(task.runtime_cache,(:collision_copies,Float32))
+            else
+                @test collide!(solver,beams...,CUDABackend) === lum
+            end
+            @test same()
+        end
+    else
+        @test_skip "CUDA device not available"
+    end
+end
+
 @testset "Float64 beams on a Float32 solver: the kick follows a station's local energy, and an overflowing luminosity names the solver (the owner's rule of 2026-12-24)" begin
     line(s) = (ThinAcceleratingCavitySpec(5.0e8; voltage=1.0e9), StrongStrongCollision(:ip; poisson_solver=s))
     sl = LongitudinalSlicing(nslices=3)
@@ -10947,5 +11019,72 @@ end
         @test norm(survivors) > 0
         # Same criterion as the unprogrammed solver-family control.
         @test isapprox(norm(masked)/norm(survivors),0.75;rtol=1.e-3)
+    end
+end
+@testset "Source-slice bounds distinguish empty field shards from invalid coordinates" begin
+    O = Octopus
+    source = (x=[1.0], px=[0.1], y=[2.0], py=[0.2])
+    particle = (;source..., z=[0.5])
+    vacant = map(empty, particle)
+    # No local field member leaves +/-Inf extrema. They are neutral for the
+    # distributed union. A global empty union still has no bounds.
+    @test O._pic_union_bounds(source, 0.0, vacant, [Int[]]) === nothing
+    @test O._pic_union_bounds(source, 0.0, [vacant], [Int[]]) === nothing
+    @test O._pic_union_bounds(source, 0.0, [vacant], [Int[]]; divided=true) === nothing
+    expected = O._pic_union_bounds(source, 0.0, particle, [[1]])
+    @test O._pic_union_bounds(source, 0.0, [vacant, particle], [Int[], [1]]) == expected
+    for bad in (merge(particle, (z=[Inf],)), merge(particle, (x=[NaN],)),
+                merge(particle, (px=[floatmax(Float64)], z=[4.0])))
+        @test_throws "source-slice union bounds" O._pic_union_bounds(source, 0.0, bad, [[1]])
+        @test_throws "source-slice union bounds" O._pic_union_bounds(source, 0.0, [bad], [[1]])
+    end
+end
+
+@testset "Typed solver scales reject range loss at construction" begin
+    for F in build_registry().solvers, key in (:kbb1, :kbb2, :luminosity_scale)
+        build(x) = F{Float32}(; NamedTuple{(key,)}((x,))...)
+        for (x, reason) in ((1.e40, "beyond its range"), (-1.e-50, "below its range"))
+            err = try
+                build(x)
+                nothing
+            catch e
+                e
+            end
+            @test err isa ArgumentError && occursin("$key = $x is $reason", err.msg) &&
+                  occursin("Float32", err.msg)
+        end
+        for x in (nothing, 0., -1., 1.e-40, Float64(floatmax(Float32)))
+            @test getproperty(solver_configuration(build(x)), key) === (x === nothing ? nothing : Float32(x))
+        end
+    end
+end
+
+@testset "Float32 lattice Green tables accept rounded integer offsets and reject displaced grids" begin
+    O = Octopus
+    nx = ny = 32
+    g = Matrix{Float32}(undef, 2nx, 2ny)
+    # The origin subtraction can lose several ulps of the offset. Even the
+    # larger-origin allowance must still catch a real fractional translation.
+    for origin in (0f0, -16f0, 65536f0), delta in (0.03125f0, 0.4f0)
+        @test_throws "integer number" O._pic_green_lattice!(
+            g, origin+delta, 0f0, origin, 0f0, 1f0, 1f0, nx, ny)
+    end
+    # An accurate small origin still has the original one-millionth-cell floor.
+    @test_throws "integer number" O._pic_green_lattice!(
+        g, 0f0, 1.00001f0, 0f0, 0f0, 1f0, 1f0, nx, ny)
+    # Reproduce the review's 32 x 32 collision on native and copied beams.
+    beta = (0.55, 0.056, 12.7)
+    emit = (106.e-6, 9.5e-6, 7.e-3).^2 ./ beta
+    for T in (Float32, Float64), cache in (false, true)
+        set_global_rng!(seed=77, method=:philox)
+        mk(i, q, m, e) = Beam(400, CPUThreadsBackend, T; beta, emit, rng_id=i, cutoff=5.0,
+                                charge=q, mc2=m, E0=e, npart=1.e11)
+        a, b = mk(1,-1.,EMASS_EV,10.e9), mk(2,1.,PMASS_EV,275.e9)
+        solver = PICPoissonSolver{Float32}(; grid=(nx, ny), green_type=:lattice,
+            green_cache=cache, slicing=LongitudinalSlicing(nslices=3))
+        old = copy(a.rep.px)
+        @test isfinite(collide!(solver, a, b, CPUThreadsBackend))
+        @test a.rep.px != old
+        @test all(x -> all(isfinite, x), (coordinate_arrays(a)..., coordinate_arrays(b)...))
     end
 end

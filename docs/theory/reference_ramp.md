@@ -145,8 +145,9 @@ left out (`_acc_kick` in `src/elements/rf_cavity.jl`: subtract the design
 gain, scale by $\rho$, convert back at the exit pair) -- and the two agree
 exactly, since $1+\delta' = \sqrt{(E/P_0'c)^2 - (mc^2/P_0'c)^2} = P/P_0'$.
 The convention-#3 form needs no square root and no pair, which is why the
-implementation should use it: three multiplications per particle, bitwise
-the same on every backend.
+ordinary implementation uses it. For [small Float32 steps](programmed_ring.md#small-float32-steps)
+the map forms the changes of all three momenta before adding them, and
+carries their rounding errors to the next step.
 
 The Jacobian is $\mathrm{diag}(1, \rho, 1, \rho, 1, \rho)$: determinant
 $\rho^3$, one factor per canonical pair, the same statement the accelerating

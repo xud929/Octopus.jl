@@ -398,6 +398,29 @@ construction.
 > bypasses the cache. Fixed by `_pic_realign_expanded_grids`; the parity and
 > alignment invariants are now both tested.
 
+**Checking integer separation in the lattice kernel (2026-12-25).**
+For each axis let $f$ and $s$ be the stored field and source origins, $h$
+the reconstructed cell size and $d=(f-s)/h$. The table index uses the
+nearest integer to $d$. To first order the change in the offset is
+$$
+\delta d = (\delta f-\delta s)/h - d\,\delta h/h + \delta_{\rm arithmetic}.
+$$
+Even with $d$ near zero the two origins can be many cells from zero.
+Consequently the scale in cells is $M=\max(1,|f/h|,|s/h|,|d|)$.
+With $e=\mathrm{eps}(T)$, the lattice builder accepts
+$$
+|d-\mathrm{round}(d)| \le \max(10^{-6}, \min(4eM,\sqrt e)).
+$$
+The $4eM$ allowance covers rounding in alignment, storage of both origins,
+reconstruction of $h$ and evaluation of $d$. It is an empirical margin.
+The [grid sweep](../history/audit_pic_and_solver_scales_2026_12_25.md)
+found at most $1.95eM$ over mesh sizes 16 to 2048. The cap limits the
+Float32 allowance to about $3.46\times10^{-4}$ cells even with very
+large translations. Float64 retains the original $10^{-6}$ cells. A
+displacement of 0.400 cells still fails in both precisions. This check
+acts on the final lattice grid, separately from the half-cell tie rule
+for `:standard` below.
+
 > **Correction (2026-10-19; comprehensive audit 2026-10-18, F-3).** The
 > realignment carried the sibling defect for `:standard`.
 > `_pic_align_grid_origins` chooses between the two half-cell separations

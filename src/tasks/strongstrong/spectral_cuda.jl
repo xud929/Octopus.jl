@@ -682,23 +682,17 @@ if _HAS_CUDA
 
         # --- collide! entry points --------------------------------------------
         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
             return _cuda_spectral_collide!(solver, beam1, beam2, nothing)
         end
         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::Nothing)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
         end
         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::TrackingContext)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
         end
@@ -730,7 +724,7 @@ if _HAS_CUDA
             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
             ws = lease.workspace::_SpectralCudaWS
             try
-                Lx, Ly = _cuda_spectral_box(solver, r1, r2)
+                Lx, Ly = _cuda_spectral_box(solver, _collision_input(r1), _collision_input(r2))
                 n1 = length(slices1.indices); n2 = length(slices2.indices)
                 threads = 256
                 luminosity = zero(T)
@@ -918,7 +912,7 @@ if _HAS_CUDA
             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
             ws = lease.workspace::_SpectralCudaWS
             try
-                Lx, Ly = _cuda_spectral_box_drifted(solver, r1, r2)
+                Lx, Ly = _cuda_spectral_box_drifted(solver, _collision_input(r1), _collision_input(r2))
                 luminosity = zero(T)
                 CUDA.fill!(ws.dropped, 0.0)
                 ndep = 0

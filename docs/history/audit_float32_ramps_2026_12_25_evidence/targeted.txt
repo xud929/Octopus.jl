@@ -1,0 +1,31 @@
+=== extracted: Slow Float32 ramps preserve per-particle damping across windows (reference_preparation.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Slow Float32 ramps preserve per-particle damping across windows |  144    144  59.6s
+=== extracted: A Float32 ring closes on its gains and follows a slow reference program (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total   Time
+A Float32 ring closes on its gains and follows a slow reference program |   23     23  13.9s
+=== extracted: A larger reference step clears the preceding small-step errors (reference_preparation.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+A larger reference step clears the preceding small-step errors |    8      8  3.0s
+=== extracted: Accelerating cavity changes the reference exactly (Scope B) (elements_tracking.jl) ===
+Test Summary:                                               | Pass  Total  Time
+Accelerating cavity changes the reference exactly (Scope B) |   17     17  4.8s
+=== extracted: Reference preparation: reference programs agree with numeric replay and split windows (reference_preparation.jl) ===
+Test Summary:                                                                         | Pass  Total   Time
+Reference preparation: reference programs agree with numeric replay and split windows |  148    148  32.5s
+=== extracted: Programmed rings scale a corrector between stations and close at the next entrance (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total   Time
+Programmed rings scale a corrector between stations and close at the next entrance |  192    192  19.9s
+=== extracted: Programmed ring matching uses momentum near rest (reference_preparation.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Programmed ring matching uses momentum near rest |    3      3  3.1s
+=== extracted: Programmed ring RF losses reject the negative energy branch (reference_preparation.jl) ===
+Test Summary:                                               | Pass  Total   Time
+Programmed ring RF losses reject the negative energy branch |   16     16  11.1s
+=== extracted: A programmed boundary checks the ratio in coordinate precision before tracking (reference_preparation.jl) ===
+Test Summary:                                                                  | Pass  Total  Time
+A programmed boundary checks the ratio in coordinate precision before tracking |   12     12  3.6s
+=== extracted: Programmed ring replay follows each station, finite cavity, harmonic and Gaussian (reference_preparation.jl) ===
+Test Summary:                                                                     | Pass  Total     Time
+Programmed ring replay follows each station, finite cavity, harmonic and Gaussian |  132    132  1m15.9s
+=== extracted run finished; failed blocks: 0 ===

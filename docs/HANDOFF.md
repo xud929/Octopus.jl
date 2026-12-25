@@ -1,15 +1,18 @@
-# Owner direction after the Float32 solver
+# Perlmutter comparison after the Float32 follow-ups
 
 **Status: awaiting approval.**
 
-Float64 beams now collide on a Float32 solver. The work is finished and
-pushed. No next task is approved. Verify the state, present it, and ask the
-owner for the next objective before changing anything.
+On 2026-12-25 the owner asked for parallel work on the remaining handoff
+items, kept indexed turn outputs, and approved the cleanup and a push
+after a passing gate. The local work is complete. The Perlmutter A100
+measurement needs an authenticated NERSC session and an allocation.
 
 ## 1. State and verification
 
-Expect a clean main at the commit carrying this handoff, and the owner's
-paper-cpc worktree, last seen at 800d7465. Preserve later work.
+Expect clean `main` at the commit carrying this handoff. The owner requested
+removal of the obsolete `tva-base` worktree and both `paper-cpc` branch refs.
+The detached paper checkout at `800d7465` retains four commits outside
+`main` and the paper results. Preserve it and later work.
 
 ```bash
 git status -sb
@@ -17,57 +20,74 @@ git worktree list
 git log --oneline f478730e..HEAD
 git log -1 --format=%B
 git rev-parse HEAD HEAD^{tree} origin/main
-git ls-remote origin refs/heads/main
+git ls-remote origin refs/heads/main refs/heads/paper-cpc
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
-cat result/f32/gate/full.receipt
-sha256sum result/f32/gate/full.log
+cat result/dec25/gate/full.receipt
+sha256sum result/dec25/gate/full.log
 ```
 
-The commit message names the gate and its tree. Compare it with the receipt.
-Then read the CI run of the pushed commit. CI has no GPU. The worktree
-`.claude/worktrees/tva-base` is left over from the turn-value audit and can be
-removed.
+Compare the commit tree and log digest with the receipt. Check the
+pushed commit's CI run separately. GitHub runs the CPU suite.
 
 ## 2. Completed work
 
-The [record](history/float32_solver_on_float64_beams_2026_12_24.md) and the
-[design](design/float32_solver_on_float64_beams.md) cover the new rule: a
-strong-strong collision runs in the solver's type and the beams keep their own.
-At 10 million particles per beam a PIC turn fell from 998 to 439 ms and a
-soft-Gaussian one from 1287 to 178 ms.
+The [Float32 solver](history/float32_solver_on_float64_beams_2026_12_24.md)
+landed in `9a5441b6` and the [coupled optics studies](history/audit_coupled_6d_2026_12_25.md)
+in `0fa7b482`. The follow-ups cover [CUDA slice ordering](history/audit_cuda_slice_order_2026_12_25.md),
+[slow Float32 ramps](history/audit_float32_ramps_2026_12_25.md),
+[concurrent automatic turn buffers](history/audit_turn_buffer_2026_12_25.md)
+and [three solver repairs](history/audit_pic_and_solver_scales_2026_12_25.md).
+The owner [closed the proposal for named outputs](history/turn_value_outputs_2026_12_25.md).
+The batch commit records the integrated gate.
 
 ## 3. Next task
 
-The owner's choice. Section 6 lists the open questions.
+Complete the Perlmutter comparison in the [ledger](todo.md) under
+“Float32 solver on Float64 beams”. Follow “Benchmark, profile, or optimize”
+and “Perform scientific validation or a numerical study” in `AGENTS.md`.
+Record the GPU identity, setup, kick errors and five-task turn timings in
+a new indexed history record, with the commands, output and digests.
+Use the full gate before pushing the study.
 
 ## 4. Recommended setup
 
-Julia 1.12.4, MPI.jl with MPICH, CUDA on the RTX 4500 Ada. Run one suite at a
-time. The full gate takes about 40 minutes.
+Use a quiet Perlmutter A100, Julia 1.12.4 and four threads. The
+[launcher](../profiling/float32_solver_a100.sh) exports `9a5441b6` so the
+comparison with the RTX 4500 Ada holds the source and manifest fixed.
+Run from a checkout containing that commit. On a login node prepare the
+depot, then run the second command inside the GPU allocation.
+
+```bash
+bash profiling/float32_solver_a100.sh --prepare
+srun -n 1 -c 4 --gpus-per-task=1 bash profiling/float32_solver_a100.sh
+```
+
+The scripts run in sequence. The launcher writes a new directory under
+`result/float32_a100/` and creates `SHA256SUMS` after both finish.
+Perlmutter runtime is unmeasured.
 
 ## 5. Reading list
 
-AGENTS.md, the [session guide](guides/session_handoff.md), the
-[ledger](todo.md) and [experiences](experiences.md). For solver work, the
-design above.
+Read `AGENTS.md`, the [session guide](guides/session_handoff.md), the
+[ledger](todo.md), [experiences](experiences.md), the
+[original measurements](history/float32_solver_on_float64_beams_2026_12_24.md)
+and the [evidence guide](history/float32_solver_on_float64_beams_2026_12_24_evidence/README.md).
 
 ## 6. Decisions and open questions
 
-- Run `probe.jl` and `repeat.jl` of the record's evidence on a Perlmutter A100?
-  Its Float64 arithmetic is much faster than this card's, so the gain may be
-  smaller there.
-- Order beams of one type by slice too? An all-Float32 run would gain.
-- From the turn-value audit, still open: compensated momentum scaling so that
-  Float32 lines can follow slow ramps, named outputs `v.x`, and a smaller
-  buffer for `turn_value_buffer=:auto` instead of a refusal.
+Identify the authorized allocation and authenticated session. The local
+attempt to log in noninteractively was refused. No job was submitted.
+Preparation succeeded locally, and the device check rejected the RTX
+4500 Ada as intended.
 
 ## 7. Risks
 
-The Float32 error of py grows with the mesh, and that of pz does not fall with
-the number of particles. Compare with a Float64 solver before using a mesh
-finer than 256 or about 100 million particles per beam. Under the soft-Gaussian
-`:chromatic` and `:exact` drifts the proton's change of pz is wrong by 22%.
+The archived `probe.jl` compares two single-type collisions. The
+`repeat.jl` timing keeps both beams in Float64 and varies the solver.
+The newer same-precision ordering changes the baseline. Keep measurements
+from different revisions separate. See the [design limits](design/float32_solver_on_float64_beams.md#limits)
+for fine meshes and longitudinal kicks.
 
 ## 8. Approval
 
-Record the owner's answer here before any change.
+Record the next session's scope, access and push decision here before changing files.

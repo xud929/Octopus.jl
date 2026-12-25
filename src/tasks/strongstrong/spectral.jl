@@ -206,8 +206,8 @@ function SpectralPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     field_precision in (:double, :single) ||
         throw(ArgumentError("field_precision must be :double or :single; got $(repr(field_precision))"))
     return SpectralPoissonSolver{T}(
-        _optional_solver_value(T, kbb1), _optional_solver_value(T, kbb2),
-        _optional_solver_value(T, luminosity_scale), (gx, gy), T(domain_factor),
+        _optional_solver_value(T, :kbb1, kbb1), _optional_solver_value(T, :kbb2, kbb2),
+        _optional_solver_value(T, :luminosity_scale, luminosity_scale), (gx, gy), T(domain_factor),
         min_halfwidth, method,
         Bool(longitudinal_kick), batch_mode, field_precision, luminosity_schedule,
         slicing, s1, s2, slicing1, slicing2, :chosen)

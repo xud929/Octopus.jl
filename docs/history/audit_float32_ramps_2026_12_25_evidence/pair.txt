@@ -1,0 +1,4 @@
+(device = false, beam = 1, slots = 5, error = 6.6468718550039e-12)
+(device = false, beam = 2, slots = 6, error = 3.393696391615353e-11)
+(device = true, beam = 1, slots = 5, error = 6.6468718550039e-12)
+(device = true, beam = 2, slots = 6, error = 3.393696391615353e-11)

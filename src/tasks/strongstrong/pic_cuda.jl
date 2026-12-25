@@ -115,9 +115,7 @@ if _HAS_CUDA
         end
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, nothing)
@@ -125,9 +123,7 @@ if _HAS_CUDA
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::Nothing)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             return _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
@@ -135,9 +131,7 @@ if _HAS_CUDA
 
         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
                           ctx::TrackingContext)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
             # Install the timing context, or every luminosity record this route
@@ -5379,9 +5373,7 @@ if _HAS_CUDA
 
         function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
             if _cuda_route(solver).batch_mode === :wavefront
                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)

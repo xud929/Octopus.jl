@@ -1571,6 +1571,44 @@ function _accelerating_exit_pair(strength, phase, beta0, gamma0)
     return beta1, gamma1
 end
 
+# The task attaches its window's rounding errors through one shared cell
+# per line. Adapt replaces the cell with just its device array. A bare
+# cavity and a Float64 line keep the ordinary scalar map.
+const _RampError = NTuple{3,Float32}
+mutable struct _RampScratch
+    data::Any
+    n::Int
+end
+_RampScratch() = _RampScratch(nothing,0)
+struct _RampScale{A}
+    delta::Float32
+    errors::A
+end
+@inline _ramp_array(s::_RampScratch) = s.data::Vector{_RampError}
+@inline _ramp_array(a) = a
+
+# Return a relative error for the next multiplication, so that a change
+# of sign or amplitude scales the correction too. An exactly zero momentum
+# stays zero. The subtract is exact for a finite normal slow step (Sterbenz).
+@inline function _ramp_product(p, d, e)
+    q = fma(d,e,d+e)
+    y = fma(q,p,p)
+    tail = isfinite(y) && abs(y) >= floatmin(Float32) ? fma(q,p,p-y)/y : 0f0
+    return y,tail
+end
+
+# Keep the addition's low part, including when a kick crosses zero.
+@inline function _ramp_add(p, step, e)
+    q = step + e
+    y = p + q
+    rem = abs(p) >= abs(q) ? (p-y)+q : (q-y)+p
+    return y, ifelse(isfinite(rem),rem,0f0)
+end
+
+# The old warning threshold, applied at each actual change of units.
+const _RAMP_STEP_EPS = 10
+@inline _small_ramp_step(d) = 0 < abs(d) <= _RAMP_STEP_EPS*eps(Float32)
+
 """
     ThinAcceleratingCavity{M,T}
 
@@ -1583,7 +1621,7 @@ stored on the spec — the exit pair and the damping ratio
 `rho = P0_in/P0_out` that the exit map applies to `px`, `py` and the
 longitudinal momentum (`det J = rho^3` exactly; adiabatic damping).
 """
-struct ThinAcceleratingCavity{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
+struct ThinAcceleratingCavity{M<:AbstractTrackingMethod,T<:Number,R} <: AbstractTrackOp
     method::M
     strength::T      # qV/(P0_in c), entry-normalized
     k::T             # 2*pi*frequency/c
@@ -1595,23 +1633,27 @@ struct ThinAcceleratingCavity{M<:AbstractTrackingMethod,T<:Number} <: AbstractTr
     gamma1::T
     rho::T           # P0_in/P0_out = (beta0*gamma0)/(beta1*gamma1)
     ds_turn::T       # distance since previous thin kick, zero outside a programmed ring
+    scale::R
 end
 
 # Carry the same physical boundary on both sides. In Float32 near
 # rest, computing the exit speed from a rounded gamma before the next
 # cavity computes it from the physical energy can lose percent-level
 # momentum. Round the ratio and the exit pair once, from the host.
-function _station_map(a::ThinAcceleratingCavity{M,T}, entrance, exit) where {M,T}
+function _station_map(a::ThinAcceleratingCavity{M,T}, entrance, exit, errors=nothing) where {M,T}
     b, g, rho = T(exit.beta0), T(exit.gamma0), T(entrance.p0c/exit.p0c)
     isfinite(g) && real(g) > 1 && isfinite(b) && real(b) > 0 && isfinite(rho) && real(rho) > 0 ||
         throw(ArgumentError("accelerating cavity exit reference cannot be represented above rest in $T"))
-    return ThinAcceleratingCavity{M,T}(a.method,a.strength,a.k,a.phase,a.L,
-        a.beta0,a.gamma0,b,g,rho,a.ds_turn)
+    # Form rho - 1 before narrowing, using the difference of the physical momenta.
+    scale = T === Float32 && errors !== nothing ?
+        _RampScale(Float32((entrance.p0c-exit.p0c)/exit.p0c), errors) : nothing
+    return ThinAcceleratingCavity(a.method,a.strength,a.k,a.phase,a.L,
+        a.beta0,a.gamma0,b,g,rho,a.ds_turn,scale)
 end
 
 _attach_survey(a::ThinAcceleratingCavity{M,T}, ds::Real) where {M,T} =
-    ThinAcceleratingCavity{M,T}(a.method,a.strength,a.k,a.phase,a.L,
-        a.beta0,a.gamma0,a.beta1,a.gamma1,a.rho,T(ds))
+    ThinAcceleratingCavity(a.method,a.strength,a.k,a.phase,a.L,
+        a.beta0,a.gamma0,a.beta1,a.gamma1,a.rho,T(ds),a.scale)
 
 function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
                   method::AbstractTrackingMethod=tracking_method(spec))
@@ -1629,7 +1671,7 @@ function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
     return _accelerating_map(method, f, strength, phase, T(getparam(spec, :L, 0)), beta0, gamma0)
 end
 
-function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0, ds=zero(T)) where T
+function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0, ds=zero(T), scale=nothing) where T
     # The construction path's checks, on the values the compile reads (a knob
     # strength resolves only here, the flexible form is checked only here):
     # the entry gamma0, then the exit pair, which must exist as a particle
@@ -1642,10 +1684,10 @@ function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0, ds=z
         "(the values at compile): gamma0 * (1 + strength*beta0*cos(phase)) = $(gamma0 * gE) <= 1 with " *
         "strength = $(strength), phase = $(phase), beta0 = $(beta0), gamma0 = $(gamma0)"))
     beta1, gamma1 = _accelerating_exit_pair(strength, phase, beta0, gamma0)
-    return ThinAcceleratingCavity{typeof(method),T}(
+    return ThinAcceleratingCavity{typeof(method),T,typeof(scale)}(
         method, strength, _rf_wave_number(T, f), phase, L,
         beta0, gamma0, beta1, gamma1,
-        (beta0 * gamma0) / (beta1 * gamma1), ds)
+        (beta0 * gamma0) / (beta1 * gamma1), ds, scale)
 end
 
 function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinAcceleratingCavity{M,T}, ref) where {R,A,F,P,H,V,M,T}
@@ -1654,7 +1696,7 @@ function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinAcceleratingCavity{M,T}, ref) w
     s = V ? _rf_strength_fold(amplitude, pair.e0, pair.charge, pair.beta0) : amplitude
     op = _accelerating_map(base.method, T(_turn_read(f.frequency)),
         _finite_turn_cavity_value(T(s), :strength), _turn_number(T,f.phase,:phase),
-        base.L, T(pair.beta0), T(pair.gamma0), base.ds_turn)
+        base.L, T(pair.beta0), T(pair.gamma0), base.ds_turn, base.scale)
     all(isfinite,(op.k,op.beta1,op.gamma1,op.rho)) ||
         throw(ArgumentError("nonfinite accelerating cavity wave number or exit reference"))
     return op
@@ -1675,7 +1717,7 @@ element is thin, so no time passes, and relative time (§7) needs no offset
 because the design particle defines the clock on both sides. The design
 particle `(z₁, p_t) = (0, 0)` maps to `(0, 0)` exactly.
 """
-@inline function _acc_kick(elem::ThinAcceleratingCavity, x, px, y, py, z, pz)
+@inline function _acc_kick(elem::ThinAcceleratingCavity, x, px, y, py, z, pz, slot)
     # The ring survey partitions the path over both thin kick kinds.
     # A switched-off station keeps its share, just as in _rf_kick.
     if !iszero(elem.ds_turn)
@@ -1688,6 +1730,14 @@ particle `(z₁, p_t) = (0, 0)` maps to `(0, 0)` exactly.
     iszero(elem.strength) && return (x, px, y, py, z, pz)
     z1, pt = convert_longitudinal(PATHLENGTH_DELTA => TIME_ENERGY, z, pz;
                                   beta0=elem.beta0, gamma0=elem.gamma0)
+    if slot !== nothing && elem.scale !== nothing && !iszero(elem.scale.delta)
+        errors = _ramp_array(elem.scale.errors)
+        if _small_ramp_step(elem.scale.delta)
+            return _small_station_kick(elem,slot,errors,x,px,y,py,z1,pt,pz)
+        end
+        # A larger rescaling ends the previous run of small steps.
+        isempty(errors) || (errors[slot] = (0f0,0f0,0f0))
+    end
     pt += elem.strength * cos(elem.k * z1 + elem.phase)
     pt = (pt - elem.strength * cos(elem.phase)) * elem.rho
     zn, pzn = convert_longitudinal(TIME_ENERGY => PATHLENGTH_DELTA, z1, pt;
@@ -1695,18 +1745,46 @@ particle `(z₁, p_t) = (0, 0)` maps to `(0, 0)` exactly.
     return x, px * elem.rho, y, py * elem.rho, zn, pzn
 end
 
-@inline function track_particle(::NonSymplectic6DMap, elem::ThinAcceleratingCavity{M,T},
-                                x, px, y, py, z, pz) where {M,T}
+# Subtract the two mass shells in time coordinates before rounding the
+# new delta. Repeated delta -> pt -> delta conversions would otherwise
+# round away the same small step we have just recovered. See programmed_ring.md.
+@inline function _small_station_kick(a,slot,errors,x,px,y,py,z1,pt,pz)
+    d = a.scale.delta
+    ex,ey,ez = errors[slot]
+    px,ex = _ramp_product(px,d,ex)
+    py,ey = _ramp_product(py,d,ey)
+    c = cos(a.phase)
+    kick = a.strength * (cos(a.k*z1 + a.phase) - c)
+    dp = fma(d,pt+kick,kick)
+    next = pt + dp
+    zn, raw = convert_longitudinal(TIME_ENERGY => PATHLENGTH_DELTA, z1, next;
+                                    beta0=a.beta1, gamma0=a.gamma1)
+    # 1/beta_out - 1/beta_in = d/beta_in + (1+d)*design_gain.
+    gain = a.strength*c
+    db = d/a.beta0 + fma(d,gain,gain)
+    change = (dp*(2f0/a.beta1 + next + pt) + 2f0*pt*db) / (2f0 + raw + pz)
+    pzn,ez = isfinite(change) && pz > -1f0 && raw > -1f0 ?
+        _ramp_add(pz,change,ez) : (raw,0f0)
+    errors[slot] = (ex,ey,ez)
+    return x,px,y,py,zn,pzn
+end
+
+@inline function _acc_track(elem::ThinAcceleratingCavity{M,T}, x, px, y, py, z, pz, slot) where {M,T}
     if iszero(elem.L)
-        return _acc_kick(elem, x, px, y, py, z, pz)
+        return _acc_kick(elem, x, px, y, py, z, pz, slot)
     end
     # Drift-kick-drift; the convention-#3 drift carries no reference factor,
     # so the same map serves both sides of the energy step.
     half = elem.L / 2
     x, px, y, py, z, pz = _lattice_drift(Val(false), zero(T), half, x, px, y, py, z, pz)
-    x, px, y, py, z, pz = _acc_kick(elem, x, px, y, py, z, pz)
+    x, px, y, py, z, pz = _acc_kick(elem, x, px, y, py, z, pz, slot)
     return _lattice_drift(Val(false), zero(T), half, x, px, y, py, z, pz)
 end
+
+@inline track_particle(::NonSymplectic6DMap, elem::ThinAcceleratingCavity, x, px, y, py, z, pz) =
+    _acc_track(elem,x,px,y,py,z,pz,nothing)
+@inline (elem::ThinAcceleratingCavity)(ctx::TrackingContext,id,x,px,y,py,z,pz) =
+    _acc_track(elem,x,px,y,py,z,pz,id-ctx.index_offset)
 
 @inline (elem::ThinAcceleratingCavity)(x, px, y, py, z, pz) =
     track_particle(elem.method, elem, x, px, y, py, z, pz)

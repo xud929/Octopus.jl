@@ -3948,8 +3948,7 @@ _tv_sequence(calls; stop=typemax(Int)) =
     TurnValue(_TVSequence(calls,stop); name="pair", nominal=(0.04,0.03))
 _tv_receipts(a) = [r.values for r in execution_receipts(a) if r.consumer === :turn_values]
 
-function _tv_check_buffer(r, k, n)
-    width = k === :auto ? n : min(k,n)
+function _tv_check_buffer(r, k, n, width = k === :auto ? n : min(k,n))
     @test r.active && r.requested_turn_value_buffer === k
     @test r.lookahead == r.turn_value_buffer == width
     @test r.rows == (n == 0 ? 0 : max(width,1))
@@ -3958,7 +3957,7 @@ function _tv_check_buffer(r, k, n)
     @test r.budget == 64*1024^2
 end
 
-function _tv_run_buffer(T, device, strong, k, recording)
+function _tv_run_buffer(T, device, strong, k, recording; available=nothing)
     set_global_rng!(seed=173,method=:philox)
     policy = device ? CUDAExecutionPolicy(turn_value_buffer=k) :
                       CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=k)
@@ -3985,8 +3984,12 @@ function _tv_run_buffer(T, device, strong, k, recording)
         rows = _tv_receipts(audit)
         @test length(rows) == length(beams)
         @test getproperty.(rows,:beam) == collect(eachindex(beams))
+        width = k === :auto ? n : min(k,n)
+        if available !== nothing && k === :auto
+            width = min(n, div(available, sum(r.row_bytes for r in rows)))
+        end
         for r in rows
-            _tv_check_buffer(r,k,n)
+            _tv_check_buffer(r,k,n,width)
             @test r.first_turn == start
         end
         @test sum(r.bytes for r in rows) <= first(rows).budget
@@ -4024,6 +4027,33 @@ function _tv_run_buffer(T, device, strong, k, recording)
             0.001*(n+1), want[3], walk, ou, n < 2 ? 0.0 : walks[n-1])
     end
     return coords,(values,fields)
+end
+
+@testset "Automatic turn buffers shrink to available rows and fall back to live registers" begin
+    O = Octopus
+    budget = O._TURN_VALUE_BUFFER_BUDGET
+    @test O._TURN_BUFFER_RESERVED[] == 0
+    for strong in (false,true)
+        reference = _tv_run_buffer(Float64,false,strong,0,true)
+        for available in (0, 1, 256)
+            holder = O._TurnStreams()
+            try
+                # Account for another live window without allocating its matrix.
+                @test O._reserve_turn_buffer!(holder,:auto,1,budget-available) == 1
+                actual = _tv_run_buffer(Float64,false,strong,:auto,true; available)
+                @test isequal(actual,reference)
+                @test O._TURN_BUFFER_RESERVED[] == holder.reserved == budget-available
+                if available == 0
+                    @test isequal(_tv_run_buffer(Float64,false,strong,7,true),reference)
+                    @test O._TURN_BUFFER_RESERVED[] == budget
+                end
+            finally
+                O._discard_turn_streams!(holder)
+            end
+            @test O._TURN_BUFFER_RESERVED[] == 0
+        end
+        @test isequal(_tv_run_buffer(Float64,false,strong,:auto,true),reference)
+    end
 end
 
 @testset "Turn buffers preserve every row across windows, tasks and precisions" begin
@@ -4200,7 +4230,8 @@ end
         @test O._reserve_turn_buffer!(a,:auto,7,8*1024^2) == 7
         @test O._reserve_turn_buffer!(b,:auto,12,4*1024^2) == 2
         @test O._TURN_BUFFER_RESERVED[] == O._TURN_VALUE_BUFFER_BUDGET
-        @test_throws "turn_value_buffer" O._reserve_turn_buffer!(O._TurnStreams(),:auto,1,8)
+        @test O._reserve_turn_buffer!(O._TurnStreams(),:auto,1,8) == 0
+        @test O._TURN_BUFFER_RESERVED[] == O._TURN_VALUE_BUFFER_BUDGET
     finally
         O._discard_turn_streams!(b)
         O._discard_turn_streams!(a)

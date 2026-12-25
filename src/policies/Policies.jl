@@ -221,7 +221,9 @@ const _TURN_VALUE_BUFFER_MEANING =
     "A positive integer K prepares up to K rows at a time in turn order, within the " *
     "current execution window. `:auto` sizes the chunk for a " *
     "$(div(_TURN_VALUE_BUFFER_BUDGET, 1024^2)) MiB host budget per process shared across " *
-    "the beam plans, with at least one row for a nonempty window. " *
+    "concurrent windows and both beam plans. If another window leaves less than one " *
+    "row free, `:auto` uses zero lookahead. A lone window can buffer one oversized row. " *
+    "MPI ranks use the smallest available automatic capacity. " *
     "Validation still runs before tracking each turn. The option is inactive without " *
     "a turn-value plan. The `:turn_values` receipt records the request, resolved " *
     "row count, bytes and actual fills."

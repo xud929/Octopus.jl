@@ -309,6 +309,21 @@ let rank = child_rank(), ranks = MPI.Comm_size(MPI.COMM_WORLD)
         execute!(trial(Float64,false,0,nothing),expected;turns=4)
         isequal(coordinate_arrays(expected),coordinate_arrays(b)) || fail("generator retry")
     end
+    # A rank indexes the local low parts with its own slot; the tracking
+    # context passes a global id. In particular the last rank's first
+    # particle can already have an id beyond the local array length.
+    smallstep = @knob mpi_program.slow = TurnProgram([1e12 + i*2.9e4 for i in 0:32])
+    slowref = ReferenceParticle(:proton;E0=smallstep)
+    for line in ((DriftSpec{Float32}(L=0.),), (ThinAcceleratingCavitySpec{Float32}(4e8;voltage=2.9e4),))
+        b = beam(Float32,policy(7);reference=slowref)
+        fill!(b.rep.px,1f-3)
+        p = b.reference.p0c
+        t = TrackingTask(line;policy=policy(7),reference_program=slowref,loss_report=false)
+        execute!(t,b;turns=13)
+        execute!(t,b;turns=19)
+        want = Float32(1f-3*p/b.reference.p0c)
+        all(y -> abs(y-want) <= eps(want), b.rep.px) || fail("lost slow ramp on rank $rank")
+    end
     println("MPI-PROGRAM rank=$rank nranks=$ranks refusals=$checked OK")
 end
 

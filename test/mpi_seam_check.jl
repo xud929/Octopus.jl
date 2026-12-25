@@ -446,7 +446,8 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     # One source supplies the body and its placement on both beams.
     line(T, x) = (ThinCrabCavitySpec{1,T}(394e6; strengthX=(1e-4,), phase=(x,),x_offset=x*1e-4),)
     make(x, k=0; artifact=nothing) = TrackingTask(line(Float64, x); policy=policy(k), loss_report=false, artifact)
-    function window(k, task, beams, first_turn, turns; start_turn=nothing)
+    function window(k, task, beams, first_turn, turns; start_turn=nothing,
+                    resolved=k === :auto ? turns : min(turns, k))
         audit = with_execution_audit(() -> execute!(task, beams...; turns, start_turn))
         comm = only(r.values for r in execution_receipts(audit) if r.consumer === :multi_process_communicator)
         comm.resolved_by === :mpi_communicator && comm.nranks == nranks && comm.rank == rank &&
@@ -454,8 +455,6 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
             fail("turn values did not run under the requested communicator")
         plans = [r.values for r in execution_receipts(audit) if r.consumer === :turn_values]
         getproperty.(plans, :beam) == collect(eachindex(beams)) || fail("missing turn-value plan")
-        # Each of these short windows fits the automatic budget in full.
-        resolved = k === :auto ? turns : min(turns, k)
         rows = max(1, resolved)
         if nranks > 1
             digests = count(r -> r.consumer === :multi_process_collective &&
@@ -469,6 +468,7 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
                 r.row_bytes > 0 && r.bytes == rows * r.row_bytes && r.budget == 64 * 1024^2 ||
                 fail("wrong turn-value receipt for buffer $k at turn $first_turn: $r")
         end
+        return sum(r.row_bytes for r in plans)
     end
 
     # Addressable input can jump. Replay the same turns with fresh numeric
@@ -496,6 +496,30 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
             [r.first_turn for r in records] == [0, 4] &&
                 all(r -> !r.recording && r.rows == 0 && r.values === r.fields === nothing, records) ||
                 fail("wrong provenance with recording off at buffer $k")
+        end
+    end
+
+    # An unrelated task can use a different fraction of each rank's
+    # process budget. Both beams still need identical fill boundaries.
+    let budget = Octopus._TURN_VALUE_BUFFER_BUDGET, holder = Octopus._TurnStreams()
+        pair() = StrongStrongTask(ntuple(_ -> line(Float64,0.1 * TURN),2)...;
+                                  policy=policy(:auto), loss_report=false)
+        beams() = ntuple(_ -> _mpi_check_build_beam(policy(:auto)),2)
+        reference = beams()
+        bytes = window(:auto,pair(),reference,0,5)
+        for width in (0,2)
+            actual = beams()
+            try
+                if rank == nranks-1
+                    Octopus._reserve_turn_buffer!(holder,:auto,1,budget-width*bytes)
+                end
+                window(:auto,pair(),actual,0,5; resolved=width)
+                Octopus._TURN_BUFFER_RESERVED[] == holder.reserved || fail("turn buffer leaked")
+                all(isequal(coordinate_arrays(x),coordinate_arrays(y)) for (x,y) in zip(actual,reference)) ||
+                    fail("automatic turn buffer changed coordinates at width $width")
+            finally
+                Octopus._discard_turn_streams!(holder)
+            end
         end
     end
 
@@ -1270,7 +1294,7 @@ end
 # some ranks hold no live particle while the beam does; every rank must
 # slice. Then every particle is killed, and every rank must refuse alike.
 let policy = mp_policy(threads=1)
-    b1, _ = _mpi_check_ss_beams(policy)
+    b1, b2 = _mpi_check_ss_beams(policy)
     resolved = Octopus._resolve_execution_policy(policy, b1.rep)
     slc = Octopus.LongitudinalSlicing(nslices=5, method=:equal_area)
     Octopus._with_execution_policy(resolved) do
@@ -1290,6 +1314,14 @@ let policy = mp_policy(threads=1)
                 a[local_i] = NaN
             end
         end
+        # One rank holds no live field particle of beam 1. Its local
+        # source-slice extrema must participate in the collective as neutral
+        # bounds. The parent compares the overlap with the undivided run.
+        solver = _mpi_check_pic_solver(interaction_grid=:source_slice)
+        overlap = allow_lost_particles() do
+            collide!(solver, b1, b2, CPUThreadsBackend)
+        end
+        Octopus._mp_is_root() && println("MPI-SOURCEEMPTY ", repr(overlap))
         Octopus._with_beam_shards(b1.rep) do
             sliced = allow_lost_particles() do
                 Octopus.longitudinal_slices(b1.rep, slc)

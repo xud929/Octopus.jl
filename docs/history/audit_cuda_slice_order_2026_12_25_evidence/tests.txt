@@ -1,0 +1,9 @@
+negative
+Test Summary:                                                         | Pass  Fail  Error  Total     Time
+Same-precision CUDA collisions preserve the original particle indices |   17     9      1     27  2m10.7s
+positive
+Test Summary:                                                         | Pass  Total     Time
+Same-precision CUDA collisions preserve the original particle indices |   27     27  1m57.8s
+final
+Test Summary:                                                         | Pass  Total     Time
+Same-precision CUDA collisions preserve the original particle indices |   30     30  2m15.9s

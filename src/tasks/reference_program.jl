@@ -134,6 +134,80 @@ function _ramp_rescale!(rep, rho::Float64)
     return nothing
 end
 
+# Broadcast one operation per local particle. Both layouts write their
+# own coordinates and the destination holds the new three low parts.
+struct _RampBoundary{P}
+    rep::P
+    delta::Float32
+end
+Adapt.adapt_structure(to, s::_RampScratch) = Adapt.adapt(to, s.data)
+Adapt.@adapt_structure _RampScale
+Adapt.@adapt_structure ThinAcceleratingCavity
+Adapt.@adapt_structure _RampBoundary
+@inline function (op::_RampBoundary)(errors,i)
+    ex,ey,ez = errors
+    _,px,_,py,_,pz = coordinate_arrays(op.rep)
+    d = op.delta
+    @inbounds begin
+        px[i],ex = _ramp_product(px[i],d,ex)
+        py[i],ey = _ramp_product(py[i],d,ey)
+        pz[i],ez = _ramp_add(pz[i],fma(d,pz[i],d),ez)
+    end
+    return ex,ey,ez
+end
+
+function _ramp_rescale!(rep, step::_RampScale)
+    errors = step.errors
+    broadcast!(_RampBoundary(rep,step.delta),errors,errors,eachindex(errors))
+    return nothing
+end
+
+# Keep an empty, correctly typed array for device preflight. Grow it on
+# the host before tracking the first actual small step, inside the same
+# admission vote as the refreshed maps. A large-step ramp needs no slots.
+function _ramp_slots!(s::_RampScratch)
+    a = s.data
+    isempty(a) && s.n > 0 && fill!(resize!(a,s.n),(0f0,0f0,0f0))
+    return a
+end
+
+_same_ramp_storage(prior, storage) =
+    prior !== nothing && length(prior.data) == length(first(storage)) &&
+    all(i -> prior.owners[i].value === storage[i], eachindex(storage))
+
+# A BeamSwapAction replaces the particles in place, including inside a
+# line segment. Clear only that destination's private window state.
+const _WINDOW_RAMP_STATES = Base.ScopedValues.ScopedValue{Any}(nothing)
+function _reset_swapped_ramp!(rep)
+    pending = _WINDOW_RAMP_STATES[]
+    pending === nothing && return
+    for state in pending
+        _same_ramp_storage(state,coordinate_arrays(rep)) || continue
+        fill!(state.data,(0f0,0f0,0f0))
+    end
+    return nothing
+end
+
+# The pending array is private to a window. Preserve the committed low
+# parts across recompilation, but never carry them to different particles,
+# a fresh program or a repositioned cursor. A failed run leaves the
+# previous copy available for retry with the original coordinates.
+function _prepare_ramp!(streams, beam, plan, rep, first_turn, turns)
+    (plan.program === nothing || _coordinate_eltype(rep) !== Float32 || turns == 0) && return
+    storage = coordinate_arrays(rep)
+    prior = streams.ramps[beam]
+    data = if _same_ramp_storage(prior,storage) && prior.next == first_turn && prior.program === plan.program
+        copy(prior.data)
+    else
+        similar(first(storage),_RampError,0)
+    end
+    plan.rounding.data = data
+    plan.rounding.n = length(rep)
+    streams.ramp_pending[beam] = (owners=map(_coordinate_storage_owner,storage),data=data,
+                                  program=plan.program,next=first_turn+turns)
+    return nothing
+end
+
 # The run: the checks before the first turn, the start of a window, the receipt.
 # ---------------------------------------------------------------------------
 
@@ -246,30 +320,32 @@ end
 # Prepare the exact scale before tracking, including its conversion to
 # the coordinate type. A positive Float64 ratio can round to zero in
 # Float32. Keep the old identity branch when the input did not move.
-function _boundary_ratio(ref, program, turn, entrance, rep)
+function _boundary_ratio(ref, program, turn, entrance, rep, rounding)
     a, b = _program_at(program,turn), _program_at(program,turn+1)
     a == b && return nothing
-    rho = entrance.p0c / _program_reference(ref,b).p0c
+    exit = _program_reference(ref,b)
+    rho = entrance.p0c / exit.p0c
     T = rep === nothing ? Float64 : _coordinate_eltype(rep)
     r = T(rho)
     isfinite(r) && real(r) > 0 || throw(ArgumentError(
         "reference_program momentum ratio $rho cannot be represented as a finite positive number in $T"))
+    if T === Float32
+        d = Float32((entrance.p0c-exit.p0c)/exit.p0c)
+        _small_ramp_step(d) && return _RampScale(d,_ramp_slots!(rounding))
+        iszero(d) || isempty(rounding.data) || fill!(rounding.data,(0f0,0f0,0f0))
+    end
     return rho
 end
 
-# Each turn multiplies the momenta by a ratio near one, rounded to the
-# coordinate type. A step near eps leaves only rounding, which does not
-# average out: Float32 loses a relative step of 3e-8 altogether. Judge the
-# mean step of the whole program, once, since a smooth ramp starts and ends
-# with harmless small ones and a window can hold just those.
-const _RAMP_STEP_EPS = 10
+# Non-Float32 types still round each step independently. Judge the mean
+# of the whole program once, since a window can hold only small steps.
 _warn_unresolved_ramp(::Nothing, plan, rep) = nothing
 function _warn_unresolved_ramp(ref::ReferenceParticle, plan, rep)
     plan.ramp_judged && return nothing
     plan.ramp_judged = true
     p = plan.program
     T = real(_coordinate_eltype(rep))
-    T <: AbstractFloat && _mp_rank() == 0 || return nothing
+    T <: AbstractFloat && T !== Float32 && _mp_rank() == 0 || return nothing
     total, steps = 0.0, 0
     before = _program_reference(ref,first(p.values)).p0c
     for value in p.values
@@ -386,8 +462,9 @@ mutable struct _ProgrammedRing
     station::Int
     gamma::Float64
     precision::Float64
+    const rounding::_RampScratch
 end
-_ProgrammedRing(ref) = _ProgrammedRing([ref],Float64[],Float64[],_RingGain[],0.,0.,1,ref.gamma0,eps(Float64))
+_ProgrammedRing(ref) = _ProgrammedRing([ref],Float64[],Float64[],_RingGain[],0.,0.,1,ref.gamma0,eps(Float64),_RampScratch())
 
 # As in _program_reference, keep the common numeric path independent
 # of the reference's input key and of the symbolic operator table.

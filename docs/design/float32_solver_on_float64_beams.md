@@ -98,6 +98,30 @@ every solver, and leaves the solvers in one type.
 - Two passes over the coordinates per collision.
 - The task keeps the copies between turns, one pair for all its collisions.
 
+## CUDA ordering at the beams' precision, 2026-12-25
+
+The [timings and neighbour audit](../history/audit_cuda_slice_order_2026_12_25.md)
+also cover a collision where both beams and the solver share a precision.
+With at least one million particles and 15 slices in each beam, CUDA uses
+the same slice layout for these collisions, except for the Float64
+soft-Gaussian solver. That solver took longer at one million and the
+timings overlapped at ten million. Shorter slice lists and smaller beams
+keep the original layout.
+
+The slicer visits the original beam so that its reductions, ties and
+particle losses are unchanged. Each slice's index list gives the order
+of its contiguous copy. The spectral solver still forms the Dirichlet
+box from the original beams. A same-precision copy holds the full
+coordinate, including pz, and the inverse permutation writes each result
+back directly. Computing a difference and adding it back could round a
+small result to zero.
+
+The two index arrays take 12 bytes per particle in the task cache
+(`Int32` for the original particle index and `Int` for the contiguous
+index on a 64-bit host). The six coordinates take another 24 bytes per
+particle in Float32 or 48 in Float64. A task that uses both solver
+precisions can retain a pair of copies in each.
+
 ## Limits
 
 - The Float32 error of py grows about four times when the mesh goes from

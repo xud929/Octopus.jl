@@ -1739,7 +1739,9 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 tune_state === nothing || (tune_state.running = true)
                 try
                     # The window's artifact in scope for a swap's `/beam_recipes` row (plan step 9 part (c)).
-                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact, _SPECTRAL_DRAWS => draws) do
+                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact,
+                                           _WINDOW_RAMP_STATES => task.turn_streams.ramp_pending,
+                                           _SPECTRAL_DRAWS => draws) do
                         _execute_tracking_task!(
                             task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
                             segment_plan=segment_plan)

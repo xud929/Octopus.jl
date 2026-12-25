@@ -1151,6 +1151,7 @@ function apply_action!(action::BeamSwapAction, ctx::TrackingContext, rep)
     # `/beam_recipes` row at the swap's turn (plan step 9 part (c)).
     pending = _ra_swap_recipe_entry(rep, replacement)
     _copy_rep!(rep, replacement_rep)
+    _reset_swapped_ramp!(rep)
     _ra_record_swap_recipe!(pending, ctx.turn)
     return nothing
 end

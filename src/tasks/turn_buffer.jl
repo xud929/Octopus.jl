@@ -17,9 +17,12 @@ mutable struct _TurnStreams
     read::IdDict{Any,_SourceSpan}
     reading::IdDict{Any,_SourceSpan}
     const claimed::Vector{Any}  # generators first taken by the running window
+    ramps::Vector{Any}         # committed Float32 momentum corrections by beam
+    ramp_pending::Vector{Any}
 end
 _TurnStreams(token=Ref(nothing), preview=false, committed=IdDict(), read=IdDict{Any,_SourceSpan}()) =
-    _TurnStreams(token, preview, committed, IdDict(), 0, (), _SpectralCache(), read, IdDict{Any,_SourceSpan}(), Any[])
+    _TurnStreams(token, preview, committed, IdDict(), 0, (), _SpectralCache(), read, IdDict{Any,_SourceSpan}(), Any[],
+                 Any[nothing,nothing], Any[nothing,nothing])
 
 # One ring per generator, including when a delayed view on the other
 # beam is the first reader. Do not allocate a long delay before it fills.
@@ -135,6 +138,7 @@ function _discard_turn_streams!(streams)
         p === nothing || _restore_plan!(p)
     end
     streams.plans = ()
+    fill!(streams.ramp_pending,nothing)
     empty!(streams.reading)
     isempty(streams.pending) && streams.reserved == 0 && return
     lock(_TURN_OWNER_LOCK) do
@@ -151,6 +155,7 @@ function _discard_turn_streams!(streams)
 end
 function _commit_turn_streams!(streams, turns)
     turns == 0 && return
+    streams.ramps, streams.ramp_pending = streams.ramp_pending, streams.ramps
     streams.read, streams.reading = streams.reading, streams.read
     empty!(streams.reading)
     isempty(streams.pending) && isempty(streams.committed) && return
@@ -186,28 +191,25 @@ function _reserve_turn_buffer!(streams,request,turns,bytes)
     request === :auto && turns > 0 || return _buffer_width(request,turns,bytes)
     lock(_TURN_OWNER_LOCK) do
         remaining = _TURN_VALUE_BUFFER_BUDGET - _TURN_BUFFER_RESERVED[]
-        # One oversized row is the documented minimum for a single
-        # window. A second call must not exceed the process allowance.
-        remaining < bytes && _TURN_BUFFER_RESERVED[] > 0 && throw(ArgumentError(
-            "turn_value_buffer=:auto has insufficient space for one row while another window is active"))
+        # A lone window can still buffer one oversized row. Under contention
+        # the working registers already hold the current row without a chunk.
+        remaining < bytes && _TURN_BUFFER_RESERVED[] > 0 && return 0
         width = _buffer_width(request,turns,bytes,remaining)
         streams.reserved = width * bytes
         _TURN_BUFFER_RESERVED[] += streams.reserved
         return width
     end
 end
-function _configure_turn_buffer!(streams, plan, first_turn, turns, width)
+
+function _configure_turn_buffer!(streams, plan, first_turn, turns)
     row, b = plan.row, plan.buffer
-    b.width = width
+    b.width = 0
     b.first = first_turn
     b.stop = first_turn + turns
     b.count = 0
     b.failure = nothing
     b.offsets = row.offsets
     b.replay = false
-    if width > 0
-        b.data = similar(row.values,length(row.values),width)
-    end
     empty!(row.generators)
     for (i,s) in pairs(row.inputs)
         _is_turn_generator(s) || continue
@@ -223,8 +225,8 @@ end
 # Equal-length collective on every rank, including a rank with no plan
 # or a locally refused owner. No rank starts recording before this vote.
 function _agree_turn_window!(task, plans, request, first_turn, turns, width, err)
-    _mp_nranks() > 1 || return
-    lo = Int64[err === nothing, first_turn, turns, request === :auto ? -1 : request, width]
+    _mp_nranks() > 1 || return width
+    lo = Int64[err === nothing, first_turn, turns, request === :auto ? -1 : request]
     for p in plans
         push!(lo, p === nothing ? -1 : length(p.row.values))
     end
@@ -251,14 +253,20 @@ function _agree_turn_window!(task, plans, request, first_turn, turns, width, err
                         reinterpret(Int64,_program_at(plan.program,first_turn))))
         end
     end
-    hi = copy(lo)
+    # Pair each entry with its complement to check min == max in one
+    # collective. Only automatic capacity can vary with local contention.
+    # The minimum gives every rank identical chunk boundaries.
+    n = length(lo)
+    append!(lo, .~lo)
+    push!(lo, width)
     _mp_allmin!(lo)
-    _mp_allmax!(hi)
-    if lo != hi || lo[1] == 0
+    if lo[1] == 0 || any(i -> lo[i] != ~lo[n+i], 1:n)
         detail = err === nothing ? "" : " " * sprint(showerror,err)
         throw(ArgumentError("turn values disagree across ranks or a rank refused the window at turn $first_turn.$detail"))
     end
+    return last(lo)
 end
+
 function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
     request = _turn_value_buffer(policy)
     width = 0
@@ -276,7 +284,10 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
             width = _reserve_turn_buffer!(task.turn_streams,request,turns,bytes)
             task.turn_streams.plans = plans
             for p in plans
-                p === nothing || _configure_turn_buffer!(task.turn_streams,p,first_turn,turns,width)
+                p === nothing || _configure_turn_buffer!(task.turn_streams,p,first_turn,turns)
+            end
+            for (i,p) in pairs(plans)
+                p === nothing || _prepare_ramp!(task.turn_streams,i,p,reps[i],first_turn,turns)
             end
             _reserve_generators!(task.turn_streams,turns)
             draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,lines,reps,
@@ -286,7 +297,26 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
         _agree_turn_window!(task,plans,request,first_turn,turns,width,err)
         rethrow()
     end
-    _agree_turn_window!(task,plans,request,first_turn,turns,width,nothing)
+    common = _agree_turn_window!(task,plans,request,first_turn,turns,width,nothing)
+    if common < width
+        # Return this rank's excess before allocating. No collective runs
+        # under the process lock, and another window keeps its reservation.
+        streams = task.turn_streams
+        saved = (width - common) * div(streams.reserved,width)
+        lock(_TURN_OWNER_LOCK) do
+            streams.reserved -= saved
+            _TURN_BUFFER_RESERVED[] -= saved
+        end
+    end
+    if common > 0
+        _agree_local("a rank could not allocate its turn buffer") do
+            for p in plans
+                p === nothing && continue
+                p.buffer.data = similar(p.row.values,length(p.row.values),common)
+                p.buffer.width = common
+            end
+        end
+    end
     refs = task isa TrackingTask ? (task.reference_program,) : task.reference_programs
     for (ref,plan,rep) in zip(refs,plans,reps)
         _warn_unresolved_ramp(ref,plan,rep)

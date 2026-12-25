@@ -2824,7 +2824,7 @@ end
     @test reach(:proton,0.2,2e5,identity;start=300,z=0.,n=300) > 0.1
 end
 
-@testset "A Float32 ring closes on its gains, and a ramp below its rounding warns" begin
+@testset "A Float32 ring closes on its gains and follows a slow reference program" begin
     p0(E) = sqrt((E-PMASS_EV)*(E+PMASS_EV))
     rep(T) = Phase6DRep(zeros(T,1),T[1e-3],(zeros(T,1) for _ in 1:4)...)
     ring(T,V,phi=0.) = (ThinAcceleratingCavitySpec{T}(4e8;voltage=V,phase=phi),)
@@ -2846,10 +2846,11 @@ end
         E = [E1+V*cos(phi)*i for i in 0:3]
         @test isapprox(run(Float32,E,ring(Float32,V,phi)),p0(E[1])/p0(E[end]);rtol=1e-5)
     end
-    program(T,E;hold=1) = @test_logs min_level=Logging.Warn match_mode=:any (:warn,r"eps\(Float32\)") run(T,E,(DriftSpec{T}(L=0),))
-    # LHC-like: 485 keV per turn at 7 TeV.
-    program(Float32,[7e12+4.85e5*i for i in 0:50])
     quiet(T,E) = @test_logs min_level=Logging.Warn run(T,E,(DriftSpec{T}(L=0),))
+    # LHC-like: 485 keV per turn at 7 TeV. Read the change, not just the
+    # final value: the original per-turn rounding error was coherent.
+    lhc = [7e12+4.85e5*i for i in 0:2000]
+    @test isapprox(1-quiet(Float32,lhc),1-p0(lhc[1])/p0(lhc[end]);rtol=5e-4)
     quiet(Float64,[7e12+4.85e5*i for i in 0:50])
     quiet(Float32,[2.5e9+1e5*i for i in 0:50])
     # The verdict is the program's. A smooth ramp cut into short windows
@@ -2868,7 +2869,185 @@ end
     steady = [1e12+2e6*i for i in 0:100]
     idle = Tuple(ThinAcceleratingCavitySpec{Float32}(4e8;voltage=0.) for _ in 1:7)
     @test windows(steady,(ring(Float32,2e6)...,idle...),100) == windows(steady,ring(Float32,2e6),100)
-    # The held steps the message recommends resolve the same ramp.
+    # The larger steps of a staircase still use the ordinary map.
     held = [7e12+4.85e7*div(i,100) for i in 0:2000]
     @test isapprox(1-quiet(Float32,held),1-p0(held[1])/p0(held[end]);rtol=0.02)
+end
+
+@testset "Slow Float32 ramps preserve per-particle damping across windows" begin
+    # U6-5. A single correction to the multiplier still leaves different
+    # relative errors at different mantissas, even in the same binade.
+    initial = Float32[0, 1e-3, 1.3e-3, 1.9e-3]
+    point() = (zeros(Float32,4), copy(initial), zeros(Float32,4),
+               -initial, zeros(Float32,4), copy(initial))
+    p(e) = sqrt((e-PMASS_EV)*(e+PMASS_EV))
+    n = 2000
+    E = 1e12
+    for voltage in (2.9e4,3.1e4,7e4,-2.9e4)
+        program = @knob rampslow.E = TurnProgram([E+voltage*i for i in 0:n])
+        ref = ReferenceParticle(:proton;E0=program)
+        ratio = p(E)/p(E+voltage*n)
+        for station in (false,true)
+            line = station ? (ThinAcceleratingCavitySpec{Float32}(4e8;voltage),) :
+                             (DriftSpec{Float32}(L=0.),)
+            baseline = nothing
+            for device in (false,true)
+                if device && !CUDA_TESTS_ACTIVE
+                    @test_skip "CUDA unavailable for slow reference programs"
+                    continue
+                end
+                policy = device ? CUDAExecutionPolicy(turn_value_buffer=7) :
+                                  CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=7)
+                fresh() = Phase6DRep(map(a->device ? Octopus.CUDA.CuArray(a) : a,point())...)
+                task = TrackingTask(line;policy,reference_program=ref,loss_report=false)
+                rep = fresh()
+                audit = with_execution_audit(()->execute!(task,rep;turns=n))
+                receipt = _rp_receipt(audit,:turn_values).reference_program
+                @test receipt.profile === (station ? :per_cavity : :boundary)
+                @test receipt.steps == n && receipt.E0_last == E+n*voltage
+                coords = map(Array,coordinate_arrays(rep))
+                baseline === nothing && (baseline = coords)
+                @test coords == baseline
+                # One final coordinate ulp for the accumulated damping.
+                for i in (2,4)
+                    want = (i == 2 ? ratio : -ratio).*initial
+                    @test all(abs.(coords[i].-want) .<= eps.(Float32.(want)))
+                end
+                # With zero z and on-crest acceleration each particle gains
+                # the same physical energy. A boundary changes only the units.
+                want = map(initial) do u
+                    momentum = (1+Float64(u))*p(E)
+                    after = station ? p(hypot(momentum,PMASS_EV)+voltage*n) : momentum
+                    after/p(E+voltage*n)-1
+                end
+                @test all(abs.(coords[6].-want) .<= 2eps(maximum(initial)))
+                @test !station || iszero(first(coords[6]))
+                split = fresh()
+                execute!(task,split;start_turn=0,turns=533)
+                execute!(task,split;turns=n-533)
+                @test map(Array,coordinate_arrays(split)) == coords
+                # Same task, different storage at an otherwise contiguous turn.
+                prior = fresh()
+                execute!(task,prior;start_turn=0,turns=1)
+                newrep, control = fresh(), fresh()
+                execute!(task,newrep;turns=3)
+                independent = TrackingTask(line;policy,reference_program=ref,loss_report=false)
+                execute!(independent,control;start_turn=1,turns=3)
+                @test map(Array,coordinate_arrays(newrep)) == map(Array,coordinate_arrays(control))
+            end
+        end
+    end
+end
+
+@testset "Execution measurement continues the live Float32 ramp on private coordinates" begin
+    O = Octopus
+    source = @knob rampmeasure.E = TurnProgram([1e12 + 2.9e4*n for n in 0:2])
+    ref = ReferenceParticle(:proton; E0=source)
+    task = TrackingTask((DriftSpec{Float32}(L=0.),); reference_program=ref,loss_report=false)
+    rep = Phase6DRep(ntuple(i -> Float32[i == 2 ? 1.3e-3 : 0], 6)...)
+    execute!(task,rep;turns=1)
+    first_row = map(copy,coordinate_arrays(rep))
+    saved = copy(task.turn_streams.ramps[1].data)
+    @test any(!iszero, only(saved))
+    preview(p,r) = only(O._measure_call(task,(r,),"ramp",p,backend_type(p),1,
+                                         task.next_turn[],O._measure_knob_state()).host)
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    live = preview(cpu,rep)
+    # A second storage with identical coordinates starts without the old
+    # residual. At this step size only the live particle moves on turn two.
+    independent = preview(cpu,Phase6DRep(map(copy,first_row)...))
+    @test independent[2] == first_row[2] != live[2]
+    if CUDA_TESTS_ACTIVE
+        @test preview(CUDAExecutionPolicy(),rep) == live
+    else
+        @test_skip "CUDA unavailable for the Float32 ramp preview"
+    end
+    @test task.next_turn[] == 1 && coordinate_arrays(rep) == first_row
+    @test task.turn_streams.ramps[1].data == saved
+    execute!(task,rep;turns=1)
+    @test live == coordinate_arrays(rep)
+end
+
+@testset "A larger reference step clears the preceding small-step errors" begin
+    small, large = 2.9e4, 1e8
+    E = 1e12
+    for gains in ([large,large], [small,large,small]), station in (false,true)
+        energy = @knob rampreset.E = TurnProgram([E; E .+ cumsum(gains)])
+        ref = ReferenceParticle(:proton;E0=energy)
+        line = station ? (ThinAcceleratingCavitySpec{Float32}(4e8;
+                            voltage=TurnValue(gains;name="ramp gains",nominal=first(gains))),) :
+                         (DriftSpec{Float32}(L=0.),)
+        rep = Phase6DRep(zeros(Float32,1),Float32[1e-3],(zeros(Float32,1) for _ in 1:4)...)
+        task = TrackingTask(line;reference_program=ref,policy=_RP_CPU,loss_report=false)
+        execute!(task,rep;turns=2)
+        saved = task.turn_streams.ramps[1]
+        if first(gains) == small
+            @test length(saved.data) == length(rep)
+            @test all(iszero,only(saved.data))
+            execute!(task,rep;turns=1)
+            @test !iszero(first(only(task.turn_streams.ramps[1].data)))
+        else
+            @test isempty(saved.data)
+        end
+    end
+end
+
+@testset "Replacing a beam discards only its own Float32 ramp corrections" begin
+    # Replacing a beam in place keeps all six storage identities. A swap
+    # starts a new rounding history, even at a contiguous turn number.
+    k = @knob rampswap.E = TurnProgram([1e12 + 2.9e4*n for n in 0:2])
+    ref = ReferenceParticle(:proton; E0=k)
+    line = (DriftSpec{Float32}(L=0.),)
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for ramped beam swaps"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=1)
+        fresh() = Phase6DRep(ntuple(6) do i
+            x = Float32[i == 2 ? 1.3e-3 : 0]
+            device ? Octopus.CUDA.CuArray(x) : x
+        end...)
+        swap = ScheduledAction(BeamSwapAction(fresh),AtTurns([1]))
+        expected = fresh()
+        execute!(TrackingTask(line;policy,reference_program=ref),expected;start_turn=1)
+        @test Array(expected.px) == Float32[1.3e-3]
+        for inline in (false,true)
+            t = TrackingTask(inline ? (swap,line...) : line; policy,reference_program=ref,
+                             hooks=inline ? () : (swap,), loss_report=false)
+            rep = fresh()
+            execute!(t,rep;turns=2)
+            @test map(Array,coordinate_arrays(rep)) == map(Array,coordinate_arrays(expected))
+        end
+        beams = ntuple(i -> Beam(5,policy,Float32;reference=ref,npart=1e9,
+                                  emit=(1e-8,1e-8,1e-7),rng_id=66270+i),2)
+        for b in beams
+            foreach(a -> fill!(a,0f0),coordinate_arrays(b))
+            fill!(b.rep.px,1.3f-3)
+        end
+        replacement = deepcopy(beams[1].rep)
+        replace1 = ScheduledAction(BeamSwapAction(() -> replacement),AtTurns([1]))
+        pair = StrongStrongTask((replace1,line...),line; policy,reference_programs=(ref,ref),
+                                loss_report=false)
+        execute!(pair,beams...;turns=2)
+        @test all(==(1.3f-3),Array(beams[1].rep.px))
+        @test all(==(prevfloat(1.3f-3)),Array(beams[2].rep.px))
+    end
+end
+
+@testset "A refused ramp continuation releases its uncommitted particle corrections" begin
+    k = @knob rampretry.E = TurnProgram([1e12 + 2.9e4*n for n in 0:2])
+    ref = ReferenceParticle(:proton; E0=k)
+    line = (DriftSpec{Float32}(L=0.),)
+    rep = Phase6DRep(ntuple(i -> Float32[i == 2 ? 1.3e-3 : 0], 6)...)
+    failure = ScheduledAction(BeamSwapAction(() -> error("refuse swap")),AtTurns([1]))
+    task = TrackingTask(line;reference_program=ref,policy=CPUThreadsExecutionPolicy(threads=1),
+                        hooks=(failure,), loss_report=false)
+    execute!(task,rep)
+    prior = task.turn_streams.ramps[1]
+    @test any(!iszero,only(prior.data))
+    @test_throws "refuse swap" execute!(task,rep)
+    @test task.next_turn[] == 1 && task.turn_streams.ramps[1] === prior
+    @test all(isnothing,task.turn_streams.ramp_pending)
+    @test Octopus._turn_plan(task).rounding.data === nothing
 end

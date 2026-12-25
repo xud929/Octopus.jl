@@ -1,0 +1,15 @@
+passes	testset
+20	The sliced pair's non-finite verdict is joint across its two directions
+13	A :lattice mesh whose aspect ratio its table cannot be built for is refused by name (plan step 5b)
+17	A :lattice table beyond the measured cell aspect ratio warns by name once, is silent at 25, and the construction bound still refuses (the owner's answer 4)
+36	Non-finite coordinates fail fast at solver chokepoints
+16	The luminosity of Float32 beams is a Float32 overlap on every CPU grid solver, the Float64 run's on the same coordinates widened at the Float32 class (the owner's rule of 2026-12-07, superseding plan step 6's R2-1)
+30059	PIC interaction_grid flag
+26	Strong-strong solver stack: one source per convention, no dead twin
+27	One explicit Float64 kick scale beside a derived Float32 one runs, both directions cached, on the CPU PIC and Gaussian-PIC collides (plan step 5b's review, lead R2-6)
+14	The lattice Green box is sized in physical units, not index units
+19	Green-cache expansion preserves the grid alignment its kernels require
+414	One numeric type through a collision: every CPU collide! method refuses a solver wider than the beams by name, runs an untyped one in the beams' type, and collides Float64 beams through Float32 copies under a Float32 one (the owner's rules of 2026-12-07 and 2026-12-24)
+10	Source-slice bounds distinguish empty field shards from invalid coordinates
+84	Typed solver scales reject range loss at construction
+19	Float32 lattice Green tables accept rounded integer offsets and reject displaced grids

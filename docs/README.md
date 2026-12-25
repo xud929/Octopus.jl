@@ -945,6 +945,24 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Concurrent automatic turn buffers](history/audit_turn_buffer_2026_12_25.md)
+  covers overlapping tasks, the [live overlap probe](history/turn_buffer_overlap_2026_12_25.jl)
+  and agreement on available capacity across MPI ranks.
+- [Slow Float32 reference ramps](history/audit_float32_ramps_2026_12_25.md)
+  covers momentum scaling at turn boundaries and accelerating stations.
+<!-- indexed-wholesale: history/audit_float32_ramps_2026_12_25_evidence -->
+- [CUDA slice ordering](history/audit_cuda_slice_order_2026_12_25.md)
+  compares direct and slice-ordered collisions at the beams' precision.
+<!-- indexed-wholesale: history/audit_cuda_slice_order_2026_12_25_evidence -->
+- [PIC meshes and solver scales](history/audit_pic_and_solver_scales_2026_12_25.md)
+  covers empty MPI shards, Float32 lattice alignment and scale conversion.
+  The [reproduction guide](history/audit_pic_and_solver_scales_2026_12_25_evidence/README.md)
+  links the probes and numerical results.
+<!-- indexed-wholesale: history/audit_pic_and_solver_scales_2026_12_25_evidence -->
+
+- [Indexed turn-value outputs](history/turn_value_outputs_2026_12_25.md)
+  records the decision to keep `v[i]` as the way to select an output.
+
 - [Coupled 6D optics study and neighbour audit](history/audit_coupled_6d_2026_12_25.md)
   records the commands, checked inputs, tolerances and results for all four studies.
 

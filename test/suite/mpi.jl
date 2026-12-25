@@ -2117,6 +2117,14 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # fails if no rank's shard lies within it).
             @test tagged(out3b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
             @test tagged(out2b, "MPI-SSPOISON ") == ["half_dead_sliced=true all_dead_refused=true"]
+            # The same half-dead beam collided on the :source_slice grid.
+            # Use the Float64 parity criterion of the PIC variants above.
+            source_overlap(out) = parse(Float64, only(tagged(out, "MPI-SOURCEEMPTY ")))
+            serial_overlap = source_overlap(out1)
+            @test isfinite(serial_overlap) && serial_overlap > 0
+            for out in (out2, out4, out2b, out3b)
+                @test isapprox(source_overlap(out), serial_overlap; rtol=1.e-12, atol=0.)
+            end
             # A mixed Float32/Float64 beam pair (the owner's answer 2 of 2026-12-08, plan step 8) is refused
             # by name on EVERY rank before any collective, for an untyped PIC, a soft-Gaussian and a typed
             # PIC solver (the typed arm since plan step 8's review, lead R2-8):

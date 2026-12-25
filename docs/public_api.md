@@ -995,9 +995,15 @@ at its local speed. See the [derivation](theory/programmed_ring.md).
 Keep geometry fixed within a window. Use a new window for a change of
 length. The external step requires a finite, positive momentum ratio
 in the coordinate precision. The host checks it before tracking that turn.
-Float32 cannot resolve the damping of a slow ramp. A program whose mean
-relative step is below ten Float32 roundings (1.2e-6 per turn) warns.
-Use Float64 coordinates there.
+For Float32 coordinates, a relative momentum step up to
+`10eps(Float32)` (about 1.2e-6) uses [compensated scaling](theory/programmed_ring.md#small-float32-steps)
+at the boundary or at the accelerating station. Continue with the same
+task, program and coordinate arrays in particle order to keep the residuals
+between windows. A fresh start, a new beam or a larger step clears them.
+`BeamSwapAction` clears the corrections for the replaced particles only.
+The first small step needs 12 bytes per local particle. A continued window
+can hold two copies until it commits. This corrects rescaling only. The
+rest of a Float32 line still rounds each element's coordinates.
 For two live beams, pass `reference_programs=(ref1, ref2)` to
 `StrongStrongTask`. Use `nothing` in either slot for a beam without a
 program. The default is `(nothing, nothing)`. Each programmed beam needs a
@@ -1195,12 +1201,13 @@ generators and restart from the reserved `state` group are unsupported.
 All three execution policies accept `turn_value_buffer`. The default 0
 evaluates each row at its turn. A positive integer prepares at most that
 many rows per fill, stopping at the end of the requested window.
-`:auto` divides the remaining share of 64 MiB by the combined register
-bytes of the beam plans, rounds down and clamps to one through the
-window length. Concurrent automatic windows share this process budget.
-If the other windows leave no room for a row, the new window is refused.
-A single window can always prepare one row. Explicit sizes bypass the
-automatic budget.
+`:auto` takes as many complete rows as fit in the remaining 64 MiB
+process budget, up to the window length. A row includes both beam plans.
+If other windows leave less than one row free, the new window evaluates
+each turn in its working registers with zero lookahead. The request in
+the receipt stays `:auto`. A lone window can buffer one oversized row.
+MPI ranks use the smallest automatic capacity available across ranks.
+The size stays fixed for that window. Explicit sizes bypass the budget.
 An empty window consumes no rows. A task with no dynamic fields reports
 a nondefault request as inactive. The `:turn_values` receipt gives the
 request, resolved `turn_value_buffer`, row capacity (`rows`), `row_bytes`,
@@ -1422,9 +1429,11 @@ it is constructed (the owner's rules of 2026-12-07 and 2026-12-24).
 
 A `Float32` solver takes `Float64` beams. The line stays in `Float64` and the
 collision runs on `Float32` copies of the beams, which receive the change of
-every coordinate. On an RTX 4500 Ada with 10 million particles per beam, 15
-slices and a 128 x 128 mesh this took the soft-Gaussian collision from 1287 to
-178 ms and the PIC one from 998 to 439 ms. The kicks then differ from a
+every coordinate. In the [original comparison](history/float32_solver_on_float64_beams_2026_12_24.md),
+before the Float64 PIC solver used slice ordering, switching to a Float32
+solver cut a soft-Gaussian turn from 1287 to 178 ms and a PIC turn from
+998 to 439 ms on an RTX 4500 Ada. The test used 10 million particles per
+beam, 15 slices and a 128 x 128 PIC mesh. The kicks then differed from a
 `Float64` solver's by about 3e-6 (px), 3e-5 (py) and 2e-4 (pz) of their rms with
 PIC, far below the sampling noise. Compare the two on your own mesh, since the
 error in py grew about four times from a 128 to a 256 mesh. With
@@ -1442,8 +1451,11 @@ A `Float64` solver on `Float32` beams is refused by name before anything moves,
 by `execute!`, `configuration_report(task, beam1, beam2)` and every `collide!`.
 The untyped
 `PICPoissonSolver(; ...)` takes the beams' type at compile, every value given
-converted to it (a value the beams' type cannot hold is refused by name). The
-two beams are of one type: a `Float32` beam colliding a `Float64` one is
+converted to it (a value the beams' type cannot hold is refused by name).
+A typed solver checks `kbb1`, `kbb2` and `luminosity_scale` at construction.
+It rejects a finite nonzero override that would become infinite or zero
+in the selected precision.
+The two beams are of one type: a `Float32` beam colliding a `Float64` one is
 refused by name on the same routes, whatever the solver, naming both beams'
 types and the remedy (both beams built in one type, `Beam(N, backend, T; ...)`;
 the owner's answer 2 of 2026-12-08, plan step 8).
@@ -1457,6 +1469,11 @@ beams is the remedy.
 `solver_configuration(solver).numeric_type` is `(type = T, source = :chosen |
 :derived)`; the solver's `configuration_report` entry `:numeric_type` and the
 `:strong_strong_collision` receipt say which type ran and where it came from.
+Its `slice_ordered` field reports whether CUDA grouped the working copies
+by slice. At matching precision this applies to beams with at least one
+million particles and 15 slices each, except for Float64 soft-Gaussian
+collisions. The original beams retain their particle order. See the
+[storage costs](design/float32_solver_on_float64_beams.md).
 An internal field workspace is the solver's own numerics, not judged by the
 rule (the owner's answer 3 of 2026-12-08) and recorded beside it: the report
 entry `:field_workspace_type` and the receipt's `field_workspace_type` name

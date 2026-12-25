@@ -570,6 +570,13 @@ reader of a program knob is a dynamic field. Under the per-cavity model the
 boundary map moves into the accelerating cavities, which re-reference the
 coordinates where the energy changes, and the refusal of a ramp beside an
 accelerating cavity is lifted by the theory note that stage writes.
+
+**D7 amendment, 2026-12-25.** The owner approved [compensated scaling](../theory/programmed_ring.md#small-float32-steps)
+for slow Float32 ramps on both routes. The task carries one rounding
+error per momentum per local particle across contiguous windows. Each
+beam has its own errors. The [verification record](../history/audit_float32_ramps_2026_12_25.md)
+covers the two profiles.
+
 *Rejected:* a `Beam` holding a knob-given reference (reverses stage 4's
 numeric record and every reader of `beam.reference`); keeping `ReferenceRamp`
 as the spelling (decision 8 and the standing rule).
@@ -635,13 +642,14 @@ generator).
 `turn_value_buffer`, an option of every execution policy (CPU threads,
 multi-process, CUDA; one meaning): `0` fills each row when its turn starts;
 an integer `K >= 1` fills `K` rows ahead, in turn order (so a generator
-advances in order), never past the window's last turn; `:auto` chooses `K =
-clamp(div(budget, row_bytes), 1, window_turns)` with a budget of 64 MiB per
-process, declared in the option's metadata and recorded in the receipt.
+advances in order), never past the window's last turn. For `:auto`, divide
+the free share of 64 MiB per process by the combined bytes of a row across
+the beam plans. Round down and cap the result at the window length.
 The default is **0**.
-Use integer division for the automatic row count, capped by the remaining
-window with a minimum of one row. The memory budget applies to rows across
-the process. Report the actual rows and bytes. **Require bitwise agreement
+For a nonempty window alone, keep the minimum of one buffered row. Under
+contention, if no complete row fits, use the existing working registers
+with zero lookahead. Take the minimum capacity across MPI ranks so the
+fill boundaries agree. Report the actual rows and bytes. **Require bitwise agreement
 for every K** because each row is computed on its own, in turn order, from the same values.
 The option lands as every public option does: its consumer (the plan),
 metadata, invalid and inactive behaviour (a negative or non-integer `K`
@@ -1226,8 +1234,8 @@ approved. These points were built otherwise.
 
 - **D9, section 4.2.** The plan shares sources by object identity. Two equal
   declarations stay two sources, which the stream check then compares.
-- **D13.** An output is read with `v[i]`. Named outputs, `v.x`, were
-  proposed and not built.
+- **D13.** The owner [closed the named-output proposal on 2026-12-25](../history/turn_value_outputs_2026_12_25.md).
+  Select an output by index with `v[i]`.
 - **D1.** Direct arithmetic and the macros give the same value and not
   always the same tree. Three or more terms nest in pairs directly and form
   one node in a macro. Numbers without a knob or source follow Julia's own

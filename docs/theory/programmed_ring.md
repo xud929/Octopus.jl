@@ -106,14 +106,51 @@ total energies can correspond to substantially different momenta.
 Use the shared physical exit reference to round the exit speed,
 Lorentz factor and momentum ratio once into the tracking type. A mismatch is a setup error. At a flat top the net design gain
 must vanish. The momentum ratios already telescope to the programmed
-ratio. Applying it again would double the damping. Each ratio is rounded
-once to the coordinate type and so is each scaled momentum. In Float32 a
-relative step of $3\times10^{-8}$ disappears and the damping at
-$7\times10^{-8}$ was measured between 0.88 and 1.66 of its exact value.
-A program with a mean step below $10\epsilon$ warns. An in-line observer
+ratio. Applying it again would double the damping. An in-line observer
 sees coordinates in its local units. The last station supplies the exit
 units for the task observers. The beam's public reference and task cursor
 advance on successful window completion.
+
+## Small Float32 steps
+
+When $0 < |d| \le 10\epsilon_{32}$ with $d=(P_i-P_{i+1})/P_{i+1}$,
+compute $d$ on the host before converting it to Float32. Rounding $1+d$
+alone can erase the change. Even with an accurate $d$, rounding the
+product every turn can produce a systematic error whose size depends on
+the particle's mantissa. The [10,000-turn checks](../history/audit_float32_ramps_2026_12_25.md)
+show both effects.
+
+For $p=p_x,p_y$, carry a relative error $e$ for this particle and plane.
+Form $q=d+e+de$, compute $y=\operatorname{fma}(q,p,p)$, then save
+$e'=\operatorname{fma}(q,p,p-y)/y$. The subtraction of nearby normal
+momenta is exact. Thus $y(1+e')$ recovers $p(1+e)(1+d)$ to the rounding
+of the small terms. The relative form follows changes in sign and amplitude.
+A zero or subnormal result starts the next scaling with no correction.
+
+For the longitudinal momentum, add the small change to $\delta$ with a
+compensated sum. At an external boundary the change is $d(1+\delta)$.
+At an accelerating station let $R=S\cos\phi$ and let
+$K=S(\cos(ku+\phi)-\cos\phi)$ be the kick relative to the design gain.
+The changes in time momentum and inverse speed are
+
+$$
+\Delta p_t=K+d(p_t+K),\qquad
+\Delta(1/\beta_0)=d/\beta_0+(1+d)R .
+$$
+
+Since $(1+\delta)^2=1+2p_t/\beta_0+p_t^2$, subtraction at the entry
+and exit gives
+
+$$
+\Delta\delta =
+\frac{\Delta p_t(2/\beta'_0+p'_t+p_t)+2p_t\Delta(1/\beta_0)}
+     {2+\delta'+\delta}.
+$$
+
+The ordinary exit conversion supplies $\delta'$ for the denominator and
+the new longitudinal position. This avoids repeatedly rounding a conversion
+back to nearly the same momentum. The ordinary loss check still applies.
+The correction covers reference scaling. Errors from other maps remain.
 
 ## Two live beams
 

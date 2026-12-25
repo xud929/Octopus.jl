@@ -23,25 +23,19 @@ if _HAS_CUDA
     @eval begin
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend})
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
             return _cuda_gpic_entry!(solver, beam1, beam2, nothing)
         end
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend}, ctx::Nothing)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             return _cuda_gpic_entry!(solver, beam1, beam2, ctx)
         end
         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                           ::Type{CUDABackend}, ctx::TrackingContext)
-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
-            _solver_in_beams_type(solver, beam1, beam2) ||
+            _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
             # Install the timing context exactly as the plain-PIC twin does
             # (pic_cuda.jl, U1-4): the CUDA per-pair luminosity sink and the

@@ -44,6 +44,10 @@ Shared by **all** solvers:
 - `longitudinal_kick::Bool`: apply the synchro-beam potential-difference `pz`
   kick and virtual-drift terms (`true`), or a transverse-only map (`false`).
 
+All three scale overrides (`kbb1`, `kbb2`, `luminosity_scale`) are checked
+when converted. A finite nonzero scale that overflows or rounds to zero
+in the solver's type is refused by name.
+
 Shared where the role applies:
 
 - `grid::Tuple{Int,Int}` — transverse mesh `(Nx, Ny)`, for the mesh-based solvers
@@ -800,10 +804,14 @@ function _check_solver_value_in_type(sname, name, value::Tuple, ::Type{T}, site)
     foreach(v -> _check_solver_value_in_type(sname, name, v, T, site), value)
     return nothing
 end
+function _solver_range_loss(value, converted::T) where {T<:AbstractFloat}
+    isfinite(value) && !isfinite(converted) && return "beyond its range (floatmax($(T)) = $(floatmax(T)))"
+    !iszero(value) && iszero(converted) && return "below its range (it rounds to zero)"
+    return nothing
+end
 function _check_solver_value_in_type(sname, name, value::AbstractFloat, ::Type{T}, site) where {T<:AbstractFloat}
     converted = T(value)
-    lost = (isfinite(value) && !isfinite(converted)) ? "beyond its range (floatmax($(T)) = $(floatmax(T)))" :
-           (!iszero(value) && iszero(converted)) ? "below its range (it rounds to zero)" : nothing
+    lost = _solver_range_loss(value, converted)
     lost === nothing && return nothing
     throw(ArgumentError(
         "$(site): the untyped $(sname) takes the beams' type $(T) at compile, and its option " *
@@ -1646,8 +1654,17 @@ struct GaussianPoissonSolver{T<:Real,D<:AbstractVirtualDrift,Coupled,Longitudina
     type_source::Symbol
 end
 
-_optional_solver_value(::Type{T}, value) where {T<:Real} =
-    value === nothing ? nothing : T(value)
+function _optional_solver_value(::Type{T}, name, value) where {T<:Real}
+    value === nothing && return nothing
+    converted = T(value)
+    if T <: AbstractFloat
+        lost = _solver_range_loss(value, converted)
+        lost === nothing || throw(ArgumentError(
+            "Solver option $(name) = $(value) is $(lost) in $(T). " *
+            "Give $(name) a value representable in $(T) or use a wider solver type."))
+    end
+    return converted
+end
 
 function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                                   luminosity_scale=nothing,
@@ -1679,9 +1696,9 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         "batch_mode must be :sequential or :wavefront"))
     drift = _virtual_drift(virtual_drift)
     return GaussianPoissonSolver{T,typeof(drift),include_sigma_xy,longitudinal_kick}(
-        _optional_solver_value(T, kbb1),
-        _optional_solver_value(T, kbb2),
-        _optional_solver_value(T, luminosity_scale),
+        _optional_solver_value(T, :kbb1, kbb1),
+        _optional_solver_value(T, :kbb2, kbb2),
+        _optional_solver_value(T, :luminosity_scale, luminosity_scale),
         slicing,
         s1,
         s2,
@@ -2285,9 +2302,9 @@ function PICPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     count(config -> config isa CUDAPICLaunchConfig, configs) <= 1 || throw(ArgumentError(
         "PICPoissonSolver accepts at most one CUDAPICLaunchConfig"))
     return PICPoissonSolver{T}(
-        _optional_solver_value(T, kbb1),
-        _optional_solver_value(T, kbb2),
-        _optional_solver_value(T, luminosity_scale),
+        _optional_solver_value(T, :kbb1, kbb1),
+        _optional_solver_value(T, :kbb2, kbb2),
+        _optional_solver_value(T, :luminosity_scale, luminosity_scale),
         grid_value,
         deposit_method,
         green_type,
@@ -4734,6 +4751,7 @@ function _execute_strong_strong_task!(
         ctx = TrackingContext()
         Base.ScopedValues.with(_ACTIVE_STRONG_STRONG_DIAGNOSTICS => task.diagnostics,
                                _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times,
+                               _WINDOW_RAMP_STATES => task.turn_streams.ramp_pending,
                                _SPECTRAL_DRAWS => draws) do
             try
                 _execute_strong_strong_turns!(
@@ -5406,12 +5424,14 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
         # bypassed it is a defect of the caller, refused rather than run.
         in_beams_type = _require_resolved_solver(solver, beam1, beam2)
         active = kicks === nothing ? solver : _with_collision_kicks(solver,kicks)
+        use_copies = !in_beams_type || _order_native_collision(active, beam1, beam2, backend_type(policy))
         if _ACTIVE_EXECUTION_AUDIT[] !== nothing
             kbb1, kbb2 = _solver_kick_scales(active, beam1, beam2)
             in_beams_type || ((kbb1, kbb2) = _solver_numeric_type(solver).((kbb1, kbb2)))
             values = (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
                       numeric_type=_solver_numeric_type(solver), type_source=_solver_type_source(solver),
                       beam_type=_collide_working_type(beam1, beam2),
+                      slice_ordered=use_copies && backend_type(policy) === CUDABackend,
                       field_workspace_type=_solver_field_workspace_type(
                           solver, backend_type(policy), _collision_type(solver, beam1, beam2)))
             _record_execution!(:strong_strong_collision, backend_type(policy), kicks === nothing ? values :
@@ -5419,7 +5439,7 @@ function _strong_strong_collide!(task::StrongStrongTask, label::Symbol,
         end
         _record_solver_configuration!(solver, backend_type(policy))
         _with_solver_execution_configuration(solver, policy) do
-            in_beams_type && return _strong_strong_collide_backend!(
+            !use_copies && return _strong_strong_collide_backend!(
                 task, label, active, beam1, beam2, backend_type(policy), ctx)
             return _collide_on_copies(task.runtime_cache, active, beam1, beam2) do copy1, copy2
                 _strong_strong_collide_backend!(task, label, active, copy1, copy2, backend_type(policy), ctx)

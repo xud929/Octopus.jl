@@ -1,0 +1,298 @@
+--- a/src/tasks/strongstrong/collision_copy.jl
++++ b/src/tasks/strongstrong/collision_copy.jl
+@@ -1,8 +1,9 @@
+-# Float64 beams on a Float32 solver (docs/design/float32_solver_on_float64_beams.md).
++# Slice ordering and Float64 beams on a Float32 solver
++# (docs/design/float32_solver_on_float64_beams.md).
+ #
+ # The collision runs on a copy of each beam in the solver's type, and the beam
+-# receives the change of each coordinate. A rounded coordinate never reaches
+-# the beam. Every solver runs here as it runs on beams of its own type.
++# receives the change of each coordinate in mixed precision. At the same
++# precision this is just a permutation, including pz in both directions.
+
+ # One beam's copy. `order[k]` is the beam's index of the copy's particle k. On
+ # a GPU the copy holds one slice after the other, so that a kernel over a slice
+@@ -43,6 +44,30 @@
+ _solver_slicings(solver) = (solver.slicing1, solver.slicing2)
+ _solver_slicings(solver::GaussianPICPoissonSolver) = _solver_slicings(solver.pic)
+
++# Copying both beams costs two passes and storage. Keep small collisions
++# and short slice lists on the direct path. The second dispatch (on the
++# prepared copies themselves) must enter the actual solver.
++function _order_native_collision(solver, beam1, beam2, backend)
++    backend === CUDABackend || return false
++    _solver_numeric_type(solver) in (Float32, Float64) || return false
++    min(length(beam1.rep), length(beam2.rep)) >= 1_000_000 || return false
++    s1, s2 = _solver_slicings(solver)
++    min(s1.nslices, s2.nslices) >= 8 || return false
++    return _prepared_slices(beam1.rep, s1) === nothing
++end
++
++_cuda_collision_ready(solver, beam1, beam2) =
++    _solver_in_beams_type(solver, beam1, beam2) &&
++    !_order_native_collision(solver, beam1, beam2, CUDABackend)
++
++# Whole-beam spectral box reductions follow the original lane order.
++function _collision_input(rep)
++    for p in _PREPARED_SLICES[]
++        p.rep === rep && return p.input
++    end
++    return rep
++end
++
+ """The type a resolved solver collides these beams in."""
+ _collision_type(solver, beam1, beam2) =
+     something(_solver_numeric_type(solver), _collide_working_type(beam1, beam2))
+@@ -129,6 +154,7 @@
+         coords = NamedTuple{names}(coordinate_arrays(beam.rep))
+         all(a -> all(isfinite, a), coords) || _nonfinite_coordinate_error(:beam, coords; context="beam $(which)")
+     end
++    T === eltype(beams[1].rep.x) && return nothing
+     throw(ArgumentError("a strong-strong collision of $(eltype(beams[1].rep.x)) beams in $(T) produced a value " *
+         "beyond the range of $(T) (floatmax $(floatmax(T))), although both beams are finite. Check the size of the " *
+         "coordinates and of the solver's kbb1 and kbb2, or use a $(eltype(beams[1].rep.x)) solver."))
+@@ -138,14 +164,15 @@
+     _collide_on_copies(f, cache, solver, beam1, beam2) -> luminosity
+
+ Run `f(copy1, copy2)`, one collision, on copies of the beams in the type of the
+-resolved `solver`, and add the change of every coordinate to the beams. If `f`
++resolved `solver`, then scatter their coordinates (in mixed precision, their changes). If `f`
+ throws, the beams are unchanged. The luminosity is returned in the beams' type.
+ """
+ function _collide_on_copies(f::F, cache, solver, beam1::Beam, beam2::Beam) where {F}
+     T = _solver_numeric_type(solver)
+     copies = _collision_copies!(cache, T, beam1, beam2)
+     beams = (beam1, beam2)
+-    reads_pz = _collision_reads_pz(solver)
++    native = T === eltype(beam1.rep.x)
++    reads_pz = native || _collision_reads_pz(solver)
+     slicings = _solver_slicings(solver)
+     shards = map(b -> _mp_current_shard(b.rep), beams)
+     work = map((b, c) -> _beam_with_rep(b, c.rep, _infer_backend(c.rep)), beams, copies)
+@@ -153,7 +180,8 @@
+         _with_shard(copies[2].rep, shards[2]) do
+             try
+                 slices = map((c, b, s) -> _load_collision_copy!(c, b.rep, s, reads_pz), copies, beams, slicings)
+-                prepared = Tuple((; rep=copies[i].rep, slicing=slicings[i], slices=slices[i])
++                prepared = Tuple((; rep=copies[i].rep, slicing=slicings[i], slices=slices[i],
++                                    input=native ? beams[i].rep : copies[i].rep)
+                                  for i in 1:2 if slices[i] !== nothing)
+                 Base.ScopedValues.with(() -> f(work...), _PREPARED_SLICES => prepared)
+             catch err
+@@ -163,6 +191,8 @@
+         end
+     end
+     foreach((b, c) -> _store_collision_copy!(b.rep, c, reads_pz), beams, copies)
++    # The next two tracking segments can run on independent streams.
++    _HAS_CUDA && copies[1].order !== nothing && CUDA.synchronize(CUDA.stream())
+     return convert(eltype(beam1.rep.x), luminosity)
+ end
+
+@@ -175,7 +205,7 @@
+ """
+ function _collide_resolved(solver, beam1, beam2, backend, ctx...)
+     resolved = _resolve_solver_type(solver, beam1, beam2, "collide!")
+-    _solver_in_beams_type(resolved, beam1, beam2) &&
++    _solver_in_beams_type(resolved, beam1, beam2) && !_order_native_collision(resolved, beam1, beam2, backend) &&
+         return collide!(resolved, beam1, beam2, backend, ctx...)
+     return _collide_on_copies(nothing, resolved, beam1, beam2) do copy1, copy2
+         collide!(resolved, copy1, copy2, backend, ctx...)
+@@ -208,12 +238,20 @@
+             stride = CUDA.gridDim().x * CUDA.blockDim().x
+             @inbounds while k <= length(order)
+                 i = order[k]
+-                dst[1][i] = _changed(dst[1][i], src[1][k])
+-                dst[2][i] = _changed(dst[2][i], src[2][k])
+-                dst[3][i] = _changed(dst[3][i], src[3][k])
+-                dst[4][i] = _changed(dst[4][i], src[4][k])
+-                dst[5][i] = _changed(dst[5][i], src[5][k])
+-                dst[6][i] = _changed_pz(dst[6][i], src[6][k], reads_pz)
++                if eltype(src[1]) === eltype(dst[1])
++                    # Direct assignment preserves even a tiny result after a
++                    # large kick cancels the original coordinate.
++                    for j in 1:6
++                        dst[j][i] = src[j][k]
++                    end
++                else
++                    dst[1][i] = _changed(dst[1][i], src[1][k])
++                    dst[2][i] = _changed(dst[2][i], src[2][k])
++                    dst[3][i] = _changed(dst[3][i], src[3][k])
++                    dst[4][i] = _changed(dst[4][i], src[4][k])
++                    dst[5][i] = _changed(dst[5][i], src[5][k])
++                    dst[6][i] = _changed_pz(dst[6][i], src[6][k], reads_pz)
++                end
+                 k += stride
+             end
+             return nothing
+@@ -246,9 +284,17 @@
+             dst, src = coordinate_arrays(c.rep), coordinate_arrays(rep)
+             # Slice in the beam's order first. The slicer reads z, and all six
+             # coordinates when lost particles are allowed.
+-            dst[5] .= src[5]
+-            allow_lost_particles() && foreach((d, s) -> d .= s, dst, src)
+-            found = _cuda_longitudinal_slices(c.rep, slicing)
++            input = if eltype(dst[1]) === eltype(src[1])
++                rep
++            else
++                if allow_lost_particles()
++                    foreach((d, s) -> d .= s, dst, src)
++                else
++                    dst[5] .= src[5]
++                end
++                c.rep
++            end
++            found = _cuda_longitudinal_slices(input, slicing)
+             _cuda_slice_order!(c.order, found.indices)
+             _cuda_launch_capped!(_cuda_collision_gather_kernel!, _cuda_copy_launch(length(c.order)), nothing,
+                                  dst, src, c.order, reads_pz)
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -5406,12 +5406,14 @@
+         # bypassed it is a defect of the caller, refused rather than run.
+         in_beams_type = _require_resolved_solver(solver, beam1, beam2)
+         active = kicks === nothing ? solver : _with_collision_kicks(solver,kicks)
++        use_copies = !in_beams_type || _order_native_collision(active, beam1, beam2, backend_type(policy))
+         if _ACTIVE_EXECUTION_AUDIT[] !== nothing
+             kbb1, kbb2 = _solver_kick_scales(active, beam1, beam2)
+             in_beams_type || ((kbb1, kbb2) = _solver_numeric_type(solver).((kbb1, kbb2)))
+             values = (solver=Symbol(nameof(typeof(solver))), turn=ctx.turn, kbb1=kbb1, kbb2=kbb2,
+                       numeric_type=_solver_numeric_type(solver), type_source=_solver_type_source(solver),
+                       beam_type=_collide_working_type(beam1, beam2),
++                      slice_ordered=use_copies && backend_type(policy) === CUDABackend,
+                       field_workspace_type=_solver_field_workspace_type(
+                           solver, backend_type(policy), _collision_type(solver, beam1, beam2)))
+             _record_execution!(:strong_strong_collision, backend_type(policy), kicks === nothing ? values :
+@@ -5419,7 +5421,7 @@
+         end
+         _record_solver_configuration!(solver, backend_type(policy))
+         _with_solver_execution_configuration(solver, policy) do
+-            in_beams_type && return _strong_strong_collide_backend!(
++            !use_copies && return _strong_strong_collide_backend!(
+                 task, label, active, beam1, beam2, backend_type(policy), ctx)
+             return _collide_on_copies(task.runtime_cache, active, beam1, beam2) do copy1, copy2
+                 _strong_strong_collide_backend!(task, label, active, copy1, copy2, backend_type(policy), ctx)
+--- a/src/tasks/strongstrong/pic_cuda.jl
++++ b/src/tasks/strongstrong/pic_cuda.jl
+@@ -115,9 +115,7 @@
+         end
+
+         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
+             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
+             return _cuda_pic_collide!(solver, beam1, beam2, workspace, nothing)
+@@ -125,9 +123,7 @@
+
+         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
+                           ctx::Nothing)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
+             return _cuda_pic_collide!(solver, beam1, beam2, workspace, ctx)
+@@ -135,9 +131,7 @@
+
+         function collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend},
+                           ctx::TrackingContext)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             workspace = _cuda_pic_workspace(solver, eltype(beam1.rep.x))
+             # Install the timing context, or every luminosity record this route
+@@ -5379,9 +5373,7 @@
+
+         function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam,
+                           ::Type{CUDABackend})
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
+             if _cuda_route(solver).batch_mode === :wavefront
+                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)
+--- a/src/tasks/strongstrong/gaussian_pic_cuda.jl
++++ b/src/tasks/strongstrong/gaussian_pic_cuda.jl
+@@ -23,25 +23,19 @@
+     @eval begin
+         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
+                           ::Type{CUDABackend})
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
+             return _cuda_gpic_entry!(solver, beam1, beam2, nothing)
+         end
+         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
+                           ::Type{CUDABackend}, ctx::Nothing)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             return _cuda_gpic_entry!(solver, beam1, beam2, ctx)
+         end
+         function collide!(solver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
+                           ::Type{CUDABackend}, ctx::TrackingContext)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             # Install the timing context exactly as the plain-PIC twin does
+             # (pic_cuda.jl, U1-4): the CUDA per-pair luminosity sink and the
+--- a/src/tasks/strongstrong/spectral_cuda.jl
++++ b/src/tasks/strongstrong/spectral_cuda.jl
+@@ -682,23 +682,17 @@
+
+         # --- collide! entry points --------------------------------------------
+         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend})
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
+             return _cuda_spectral_collide!(solver, beam1, beam2, nothing)
+         end
+         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::Nothing)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
+         end
+         function collide!(solver::SpectralPoissonSolver, beam1::Beam, beam2::Beam, ::Type{CUDABackend}, ctx::TrackingContext)
+-            # An untyped solver takes the beams' type. A Float32 one collides copies of Float64
+-            # beams (`_collide_resolved`, the owner's rule of 2026-12-24).
+-            _solver_in_beams_type(solver, beam1, beam2) ||
++            _cuda_collision_ready(solver, beam1, beam2) ||
+                 return _collide_resolved(solver, beam1, beam2, CUDABackend, ctx)
+             return _cuda_spectral_collide!(solver, beam1, beam2, ctx)
+         end
+@@ -730,7 +724,7 @@
+             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
+             ws = lease.workspace::_SpectralCudaWS
+             try
+-                Lx, Ly = _cuda_spectral_box(solver, r1, r2)
++                Lx, Ly = _cuda_spectral_box(solver, _collision_input(r1), _collision_input(r2))
+                 n1 = length(slices1.indices); n2 = length(slices2.indices)
+                 threads = 256
+                 luminosity = zero(T)
+@@ -918,7 +912,7 @@
+             lease = _acquire_spectral_cuda_ws(W, Nx, Ny)
+             ws = lease.workspace::_SpectralCudaWS
+             try
+-                Lx, Ly = _cuda_spectral_box_drifted(solver, r1, r2)
++                Lx, Ly = _cuda_spectral_box_drifted(solver, _collision_input(r1), _collision_input(r2))
+                 luminosity = zero(T)
+                 CUDA.fill!(ws.dropped, 0.0)
+                 ndep = 0

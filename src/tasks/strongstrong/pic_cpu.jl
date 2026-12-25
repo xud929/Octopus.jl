@@ -842,10 +842,8 @@ function _pic_union_bounds(source, center, rep, field_indices)
             fymin = min(fymin, yv); fymax = max(fymax, yv)
         end
     end
-    isnan(zmin) && _nonfinite_coordinate_error(:field, (z=rep.z,);
-                                               context="source-slice union bounds")
-    isfinite(zmin) || return nothing
-    all(isfinite, (fxmin, fxmax, fymin, fymax)) ||
+    all(isempty, field_indices) && return nothing
+    all(isfinite, (zmin, zmax, fxmin, fxmax, fymin, fymax)) ||
         _nonfinite_coordinate_error(:field,
             (x=rep.x, px=rep.px, y=rep.y, py=rep.py, z=rep.z);
             context="source-slice union bounds")
@@ -887,9 +885,11 @@ function _pic_union_bounds(source, center, states::AbstractVector, field_indices
             fymin = min(fymin, yv); fymax = max(fymax, yv)
         end
     end
-    # The NaN verdict on the LOCAL data, agreed across the ranks before the
-    # extrema are exchanged (step 4c): every rank throws or none does.
-    field_bad = isnan(zmin) || !all(isfinite, (fxmin, fxmax, fymin, fymax))
+    # An empty shard contributes the neutral (+Inf, -Inf) to each min/max.
+    # Judge only populated shards, but vote on every rank before consuming
+    # the global bounds. A whole shard can be lost while its peers stay live.
+    field_bad = !all(isempty, field_indices) &&
+                !all(isfinite, (zmin, zmax, fxmin, fxmax, fymin, fymax))
     if divided
         field_bad = _mp_global_count(field_bad ? 1 : 0) > 0
         zmin, zmax = _mp_allminmax(zmin, zmax)
@@ -3032,10 +3032,18 @@ const _PIC_LATTICE_GREEN_RHO_TOL = 0.005
 # a turn. This is the central reason :lattice is not recommended for production;
 # see docs/theory/pic_free_space_kernels.md Section 3.4.
 const _PIC_LATTICE_GREEN_CACHE_MAX = 384
-# Alignment is exact up to floating-point rounding of the origins; the measured
-# residual on an aligned pair is ~4e-15 cells, against 0.400 for a misaligned one,
-# so this threshold separates the two by nine orders of magnitude.
+# Keep the original Float64 floor in cells. In Float32, rounding the origins
+# can cost more than this even on a 32 x 32 mesh. Scale by their magnitudes
+# in cells as well as the offset: two nearby origins can both be far from
+# zero. Allow four eps for alignment, storage, recovered spacing and the
+# final subtraction/division. The sqrt(eps) cap keeps at least half the
+# significant bits of one cell even under a large common translation.
 const _PIC_LATTICE_ALIGNMENT_TOL = 1.0e-6
+function _pic_lattice_alignment_tol(field0, source0, h, offset)
+    u = eps(typeof(offset))
+    scale = max(abs(field0 / h), abs(source0 / h), abs(offset), one(offset))
+    return max(_PIC_LATTICE_ALIGNMENT_TOL, min(4u * scale, sqrt(u)))
+end
 const _PIC_LATTICE_GREEN_CACHE = Dict{Tuple{Int,Int,Int},Matrix{Float64}}()
 const _PIC_LATTICE_GREEN_LOCK = ReentrantLock()
 
@@ -3238,8 +3246,9 @@ function _pic_green_lattice!(green, field_x0, field_y0, source_x0, source_y0, hx
     fy = (field_y0 - source_y0) / hy
     dx = round(Int, fx)
     dy = round(Int, fy)
-    tol = _PIC_LATTICE_ALIGNMENT_TOL
-    (abs(fx - dx) <= tol && abs(fy - dy) <= tol) || throw(ArgumentError(
+    tolx = _pic_lattice_alignment_tol(field_x0, source_x0, hx, fx)
+    toly = _pic_lattice_alignment_tol(field_y0, source_y0, hy, fy)
+    (abs(fx - dx) <= tolx && abs(fy - dy) <= toly) || throw(ArgumentError(
         "green_type=:lattice requires the field and source grids to be an integer " *
         "number of cells apart; got ($(fx), $(fy)) cells. The table is indexed by " *
         "integer separation, so a fractional offset silently returns the field of a " *

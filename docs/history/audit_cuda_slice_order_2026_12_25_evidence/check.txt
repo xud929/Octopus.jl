@@ -1,0 +1,8 @@
+GaussianPoissonSolver Float32 N=1000000 selected=true relative_L2=0 direct_repeat=0 relative_lum=0 direct_repeat=0
+PICPoissonSolver Float32 N=1000000 selected=true relative_L2=2.12143e-05 direct_repeat=2.24325e-05 relative_lum=5.96046e-07 direct_repeat=7.15256e-07
+GaussianPICPoissonSolver Float32 N=1000000 selected=true relative_L2=7.07533e-07 direct_repeat=6.64961e-07 relative_lum=5.96046e-08 direct_repeat=0
+SpectralPoissonSolver Float32 N=1000000 selected=true relative_L2=1.43548e-07 direct_repeat=1.35638e-07 relative_lum=0 direct_repeat=0
+GaussianPoissonSolver Float64 N=1000000 selected=false relative_L2=0 direct_repeat=0 relative_lum=0 direct_repeat=0
+PICPoissonSolver Float64 N=1000000 selected=true relative_L2=3.82054e-14 direct_repeat=3.8471e-14 relative_lum=2.22045e-16 direct_repeat=4.44089e-16
+GaussianPICPoissonSolver Float64 N=1000000 selected=true relative_L2=1.2304e-15 direct_repeat=1.19438e-15 relative_lum=0 direct_repeat=0
+SpectralPoissonSolver Float64 N=1000000 selected=true relative_L2=2.8461e-16 direct_repeat=2.86601e-16 relative_lum=2.22045e-16 direct_repeat=0
