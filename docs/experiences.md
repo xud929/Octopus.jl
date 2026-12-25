@@ -5153,3 +5153,26 @@ In the first Float32 copy a proton's pz held its energy deviation, near 7e-4,
 and received changes near 1e-9. The result was off by 23% of the kick, although
 the kick itself was right to 1e-4. Let the narrow type carry the change alone,
 and add it once in the wide type.
+
+## A unique plane can survive a label tie (2026-12-25)
+
+A 45° transverse roll with distinct phase advances gave an x-area margin
+of 4.44e−16 and a z-area margin of 1. The combined tie flag nevertheless
+described the longitudinal selection as ambiguous. Check the competing
+assignments, the spectral group and the projection separately. An
+independent eigensolve after canonical separation can also reverse the
+transverse labels. Test the covariance with distinct mode emittances so
+the exchange is observable. See the
+[coupled optics study](history/audit_coupled_6d_2026_12_25.md).
+
+## Reconstruct against the input before blaming the eigenvectors (2026-12-25)
+
+In the [mode exchange scan](theory/coupled_6d_continuation.md) the
+continued longitudinal plane stayed isolated as its projected area
+approached zero. Conjugating the separated map back to obtain a reference
+for the full normalizer amplified roundoff twice. Use the stored input
+matrix for the residual. The selected 6D vectors can also recover a poorly
+scaled transverse frame through the inverse separation. Applying this
+last step unconditionally lost symplectic accuracy on a close doublet.
+Keep the independent solve and test both regimes against the same
+residual limits.

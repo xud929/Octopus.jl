@@ -2836,6 +2836,24 @@ is compiled; a missing table gives `:skipped` naming its generator. The twin
 rows, the nst ladders (TOL-E), the rolled-family anchors and the recorded
 rows stay in the three scripts of this README.
 
+## Coupled 6D mode assignment and continuation
+
+```bash
+julia --project=. validation/twiss_coupled_study.jl
+python validation/plot_twiss_coupled.py
+```
+
+The Julia driver checks signed sums against independent trace cofactors,
+sweeps controlled tune gaps and frame conditioning, follows a spectral
+group and an eight-cell double-bend ring, and compares a joint affine
+sphere against projections of real planes. Identity errors must be below
+`1e-11` on these scaled fixtures. The ring uses a Frobenius symplectic
+defect ceiling of `1e-10`. The study writes maps, per-case TSV tables
+and provenance to `result/twiss_coupled/`. The Python plotter requires
+NumPy and Matplotlib and produces a PDF and PNG from the ring table.
+The [study record](../docs/history/audit_coupled_6d_2026_12_25.md)
+links the derivations and [reference output](reference/coupled_6d/).
+
 ## Twiss and Dispersion Identities
 
 `twiss_dispersion_identities.jl` checks the tagged Twiss and dispersion

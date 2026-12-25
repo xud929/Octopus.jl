@@ -251,7 +251,7 @@ function _twiss_block(beta::Real, alpha::Real, mu::Real)
 end
 
 """
-    _twiss_from_block(Mbar) -> Determined{(beta, alpha, gamma, mu)}
+    _twiss_from_block(Mbar; longitudinal=false) -> Determined{(beta, alpha, gamma, mu)}
 
 (T15)/(T16) on a 2x2 normal block: `cos mu = tr/2`,
 `sin mu = sign(Mbar_12) sqrt(1 - cos^2 mu)`, `beta = Mbar_12 / sin mu`,
@@ -263,14 +263,27 @@ and with `:singular_coefficient` when `sin mu` vanishes with `|tr| < 2`, i.e.
 `|tr| < 2` forces `Mbar_12 != 0` (`Mbar_12 = 0` gives `tr = Mbar_11 + 1 / Mbar_11`),
 so that branch is reached only by a non-symplectic block; the ill-conditioned
 points `mu = 0` and `pi` have `|tr| = 2` and are answered by `:unstable_spectrum`
-(stage 9, U3b-1-1).
+(stage 9, U3b-1-1). For `longitudinal=true`, the equivalent determinant
+formula for the squared sine avoids subtracting two near-unit terms
+when its off-diagonal product and squared half-difference are smaller.
 """
-function _twiss_from_block(Mbar::AbstractMatrix{<:Real})
+function _twiss_from_block(Mbar::AbstractMatrix{<:Real}; longitudinal::Bool=false)
     size(Mbar) == (2, 2) || throw(ArgumentError("a normal block is 2x2, got $(size(Mbar))"))
     c = (Mbar[1, 1] + Mbar[2, 2]) / 2
     abs(c) < 1 || return Determined{_ET_TWISS_T}(:unstable_spectrum,
         "normal block trace $(2c) is not inside (-2, 2)")
-    s = sign(Mbar[1, 2]) * sqrt(1 - c^2)
+    sine2 = 1 - c^2
+    if longitudinal
+        # det(M)=1 gives sin²(mu) = -bc - ((a-d)/2)². Use this
+        # evaluation when its operands are smaller than the unit terms
+        # in 1-cos²(mu), especially at small synchrotron phase advance.
+        bc = Mbar[1, 2] * Mbar[2, 1]
+        halfdiff2 = ((Mbar[1, 1] - Mbar[2, 2]) / 2)^2
+        if abs(bc) + halfdiff2 < c^2 && -bc > halfdiff2
+            sine2 = -bc - halfdiff2
+        end
+    end
+    s = sign(Mbar[1, 2]) * sqrt(sine2)
     s == 0 && return Determined{_ET_TWISS_T}(:singular_coefficient,
         "sin mu = 0 (Mbar_12 = 0): (T15) divides by sin mu")
     beta = Mbar[1, 2] / s
@@ -807,7 +820,7 @@ end
 # `NormalModeFrame4D` of eigenmodes_4d.jl into the plain arguments above and
 # adds no arithmetic: the frame's oriented (E3) vectors, its (E6) normalizer,
 # its tunes, its projectors and covariances, and its (already scaled) matrix.
-# The frame's mode labels are kept as they are (mode 1 = larger kappa_jx);
+# The frame keeps its mode labels, including a prescribed 6D order;
 # form 2 is the theory's form 2 under those labels, not form 1 relabelled.
 
 """

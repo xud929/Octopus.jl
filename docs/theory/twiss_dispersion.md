@@ -9,6 +9,13 @@ requirements the implementation must satisfy. The architecture decided on
 2026-09-11 is recorded in [the design note](../design/twiss_dispersion_analysis.md);
 public API details live in the source docstrings, not here.
 
+The four coupled 6D studies extend this note with
+[signed-area assignment](coupled_6d_assignment.md),
+[degeneracy and threshold measurements](coupled_6d_degeneracy.md),
+[mode continuation and the ring scan](coupled_6d_continuation.md), and
+[joint dispersion ambiguity](coupled_6d_joint.md). Each links its numerical
+controls and the [reproduction record](../history/audit_coupled_6d_2026_12_25.md).
+
 Reading order: Sections 2–7 cover 4D extraction and parameterization conversion;
 Sections 8–9 cover direct and eigenbasis-based 6D decoupling; Section 10 covers
 transport and mode identity. Sections 11–12 specify future implementation
@@ -2724,7 +2731,9 @@ $$
 
 For two modes, $F_\eta$ has three columns. Rank three gives an ellipsoid
 **surface** in an affine three-dimensional subspace of the four dispersion
-coordinates; lower rank gives a filled ellipse, an interval, or a point. The
+coordinates; for this full four-coordinate readout the lower ranks give a filled
+ellipse or a point. The [rank argument](coupled_6d_degeneracy.md)
+excludes a rank-one interval except after further projection. The
 surface must not be replaced by its convex hull when listing actual mode
 solutions. For three coincident definite modes in six dimensions, $P_c=I_6$,
 $G_c$ is positive definite, $F_\eta$ has five columns and rank four, and the

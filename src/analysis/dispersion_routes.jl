@@ -538,31 +538,80 @@ const _ROUTE_RESIDUAL_T = NamedTuple{(:normalized, :raw), Tuple{Float64, Float64
 "One entry of `DispersionRoutes.agreement`: the two routes `first`, `second` and the infinity-norm differences `zeta`, `eta`, `h` (a file-local type alias)."
 const _AGREEMENT_T = NamedTuple{(:first, :second, :zeta, :eta, :h), Tuple{Symbol, Symbol, Float64, Float64, Float64}}
 
+# Permutations map physical (x,y,z) to rows of signed_areas, in cluster/mode
+# traversal order. Lexicographic enumeration makes exact ties reproducible.
+"All six assignments of three mode rows to x, y and z in lexicographic order."
+const _MODE_PERMUTATIONS = Tuple((i, j, 6-i-j) for i in 1:3 for j in 1:3 if i != j)
+"The supported labeling policies on three resolved modes."
+const _MODE_ASSIGNMENTS = (:sequential, :global_signed_area)
+
+"""
+    SignedAreaAssignment
+
+The six `scores` list each permutation, score and eligibility. The `winner`
+maps x, y, z to input rows. Its `cycle` is relative to that input order.
+The `score_gap` compares the top two eligible permutations. Within
+`tie_tolerance`, `longitudinal_tie` records a competing z row and
+`transverse_tie` an x/y exchange at the winning z row.
+"""
+struct SignedAreaAssignment
+    scores::Vector{NamedTuple{(:permutation, :score, :eligible),Tuple{NTuple{3,Int},Float64,Bool}}}
+    winner::NTuple{3,Int}
+    score_gap::Float64
+    tie_tolerance::Float64
+    longitudinal_tie::Bool
+    transverse_tie::Bool
+    cycle::Symbol
+end
+
+"Rank the six signed sums, optionally holding the longitudinal row fixed."
+function _global_signed_assignment(areas, fixed, tol)
+    scores = [(permutation=p, score=sum(areas[p[i], i] for i in 1:3),
+               eligible=fixed === nothing || p[3] == fixed) for p in _MODE_PERMUTATIONS]
+    ranked = sort(filter(row -> row.eligible, scores); by=row -> row.score, rev=true)
+    best = first(ranked)
+    winner = best.permutation
+    tied = filter(row -> best.score - row.score <= tol, ranked)
+    # A competing z choice changes the transverse *set*. A transverse tie
+    # means x and y can exchange places with the winning z held fixed.
+    ztie = any(row -> row.permutation[3] != winner[3], tied)
+    xytie = any(row -> row.permutation[3] == winner[3] && row.permutation != winner, tied)
+    fixed_points = count(i -> winner[i] == i, 1:3)
+    cycle = fixed_points == 3 ? :identity : fixed_points == 1 ? :swap : :three_cycle
+    return SignedAreaAssignment(scores, winner, best.score - ranked[2].score, tol, ztie, xytie, cycle)
+end
+
 """
     ModeLabels6D
 
-The physical labels of three resolved 6D modes (theory (K12), 10.4; design
-step 8): `signed_areas` (3x3, `[j, a] = -Im(conj(u_ja) u_j,pa)` for mode `j`
-in the order of the vectors given and plane `a`, `1 = x`, `2 = y`, `3 = z`);
-the `row_sums` (one per mode, (K12)) and `column_sums` (one per plane); the
-`longitudinal` mode index (largest signed z-area, or the explicit index the
-caller passed, `rule` says which: `:max_signed_z_area` or `:explicit`); the
-`transverse` pair `(mode 1, mode 2)` by stage 2's rule on the x column (mode 1
-has the larger x-area); `longitudinal_margin` (the winning z-area minus the
-runner-up) and `transverse_margin` (the x-area difference); `tie` when the
-transverse margin, or under `:max_signed_z_area` the longitudinal margin, is at or
-below `tie_tolerance`; an explicit selection has no z-area tie, stage 9 U5-1-2 (design: ties are
-declared and leave the modes unlabelled; a tie keeps the given order and is flagged).
+Labels for three resolved modes. Rows of `signed_areas` follow resolved modes
+in cluster traversal order, columns are x, y and z. Each entry is the signed
+determinant of the corresponding normalizer block (K12). The
+`row_sums` and `column_sums` each test unit area. The longitudinal
+`rule` is `:max_signed_z_area`, `:global_signed_area` or `:explicit`. `transverse` and
+`longitudinal` index these rows. The default sequential rule selects the
+largest z-area, then the largest remaining x-area. `longitudinal_margin`
+is the selected z-area minus the largest other z-area. `transverse_margin`
+is the absolute x-area difference at fixed z. These area differences are
+descriptive under global assignment. `longitudinal_tie` and `transverse_tie`
+refer to the active rule, `tie` is their union. An explicit z never ties.
 
-The default rule is a HEURISTIC, not a certification (theory 10.4, 13.5:
+With `mode_assignment=:global_signed_area`, `assignment` contains all six
+`scores` with eligibility, the winning row permutation for (x,y,z), its
+`cycle` relative to the input order, and the best minus second eligible
+`score_gap`. A longitudinal tie means near-winners disagree on z within
+`tie_tolerance`. A transverse tie exchanges x and y at the winning z.
+An exact tie picks the first maximizing permutation in lexicographic order.
+Sequential labels carry `assignment=nothing`.
+
+Each automatic rule is a HEURISTIC (theory 10.4, 13.5:
 "a small tune is not a universal longitudinal-mode identifier", and no
 endpoint-map rule is): by (K12) `kappa_sz = h`, the synchrotron mode's z-area
 IS `h` and the two betatron z-areas sum to `1 - h`, so a betatron mode can
-carry the larger z-area and be selected, and must for `h < 1/3` (the
+carry the larger z-area and be selected sequentially, and must for `h < 1/3` (the
 prescribed-h fixtures with `h = 0.05` and every negative `h`; the `h = 1/2`
 fixture, z-areas (1/2, 1/2, 0), is the declared tie; a negative betatron
-z-area lets it happen at larger `h`). Labelling never feeds
-a Twiss value; the caller's explicit index certifies the selection.
+z-area lets it happen at larger `h`). An explicit index identifies a mode only when it is resolved.
 """
 struct ModeLabels6D
     signed_areas::Matrix{Float64}
@@ -573,6 +622,9 @@ struct ModeLabels6D
     longitudinal_margin::Float64
     transverse_margin::Float64
     tie::Bool
+    longitudinal_tie::Bool
+    transverse_tie::Bool
+    assignment::Union{Nothing,SignedAreaAssignment}
     tie_tolerance::Float64
     rule::Symbol
 end
@@ -873,23 +925,15 @@ end
 # Labels, the coasting test, the five routes, the entry point (dossier E2-E10).
 
 """
-    _mode_labels_6d(vectors, tunes; longitudinal=nothing, kappa_frame=1.0, tie_multiplier=_LABEL_TIE_MULTIPLIER) -> ModeLabels6D
+    _mode_labels_6d(vectors, tunes; longitudinal=nothing, mode_assignment=:sequential, ...)
 
-Dossier E3. `vectors` are the three (E3)-normalized oriented 6-vectors of the
-resolved modes (any order), `tunes` their tunes. The 3x3 signed-area array
-`kappa[j, a] = -Im(conj(u_ja) u_j,pa)` (K12) over planes x, y, z; row and
-column sums reported; the longitudinal mode is the row with the largest
-z-area unless `longitudinal` (an index into `vectors`) is given (`rule`
-`:max_signed_z_area` or `:explicit`); the two transverse modes are ordered
-by stage 2's `_mode_label_order` on their x-areas (mode 1 = larger x-area).
-`tie` is set when the transverse margin, or under `:max_signed_z_area` the
-longitudinal margin, is at or below `tie_multiplier * eps * kappa_frame`; a
-tie keeps the given order. An explicit selection is never a longitudinal tie:
-its z-area margin may be negative (a certified mode with less z-area than a
-betatron mode, (K12)) and does not decide the transverse order.
+Apply (K12) to three normalized modes. See [`ModeLabels6D`](@ref).
+`longitudinal` fixes a row of the vector list, independent of the heuristic.
 """
 function _mode_labels_6d(vectors::AbstractVector{<:AbstractVector{<:Complex}}, tunes::AbstractVector{<:Real};
-                         longitudinal=nothing, kappa_frame::Real=1.0, tie_multiplier::Real=_LABEL_TIE_MULTIPLIER)
+                         longitudinal=nothing, mode_assignment=:sequential, kappa_frame::Real=1.0,
+                         tie_multiplier::Real=_LABEL_TIE_MULTIPLIER)
+    mode_assignment in _MODE_ASSIGNMENTS || throw(ArgumentError("unknown mode_assignment $(mode_assignment)"))
     length(vectors) == 3 || throw(ArgumentError("_mode_labels_6d takes exactly three mode vectors, got $(length(vectors))"))
     length(tunes) == 3 || throw(ArgumentError("_mode_labels_6d takes three tunes, got $(length(tunes))"))
     all(length(u) == 6 for u in vectors) || throw(ArgumentError("_mode_labels_6d: every mode vector must have length 6"))
@@ -903,28 +947,21 @@ function _mode_labels_6d(vectors::AbstractVector{<:AbstractVector{<:Complex}}, t
     end
     row_sums = vec(sum(kappa; dims=2))
     column_sums = vec(sum(kappa; dims=1))
-    # One assignment of `s` (the comprehensions below capture it; a variable assigned in two branches and
-    # captured would be a Core.Box, the suite's tripwire).
-    s, long_margin, rule = if longitudinal === nothing
-        zs = kappa[:, 3]
-        order = sortperm(zs; rev=true)
-        (order[1], zs[order[1]] - zs[order[2]], :max_signed_z_area)
-    else
-        si = Int(longitudinal)
-        1 <= si <= 3 || throw(ArgumentError("_mode_labels_6d: longitudinal index $(si) outside 1:3"))
-        (si, kappa[si, 3] - maximum(kappa[j, 3] for j in 1:3 if j != si), :explicit)
-    end
+    longitudinal === nothing || longitudinal in 1:3 || throw(ArgumentError("_mode_labels_6d: longitudinal index $(longitudinal) outside 1:3"))
+    tol = tie_multiplier * eps(Float64) * kappa_frame
+    global_rule = mode_assignment === :global_signed_area
+    assignment = global_rule ? _global_signed_assignment(kappa, longitudinal, tol) : nothing
+    rule = longitudinal !== nothing ? :explicit : global_rule ? :global_signed_area : :max_signed_z_area
+    s = global_rule ? assignment.winner[3] : longitudinal === nothing ? argmax(kappa[:, 3]) : Int(longitudinal)
     rest = [j for j in 1:3 if j != s]
+    long_margin = kappa[s, 3] - maximum(kappa[rest, 3])
     first_pos, second_pos, trans_margin = _mode_label_order(kappa[rest[1], 1], kappa[rest[2], 1])
-    transverse = (rest[first_pos], rest[second_pos])
-    tie_tolerance = tie_multiplier * eps(Float64) * kappa_frame
-    # the longitudinal margin is judged under the z-area rule only: an explicit selection with a negative z-area
-    # margin is not a tie and keeps the x-area order of its transverse modes (stage 9, U5-1-2)
-    tie = (rule === :max_signed_z_area && long_margin <= tie_tolerance) || trans_margin <= tie_tolerance
-    if tie
-        transverse = (rest[1], rest[2])   # a tie keeps the given order
-    end
-    return ModeLabels6D(kappa, row_sums, column_sums, s, transverse, long_margin, trans_margin, tie, tie_tolerance, rule)
+    ztie = global_rule ? assignment.longitudinal_tie : longitudinal === nothing && long_margin <= tol
+    xytie = global_rule ? assignment.transverse_tie : trans_margin <= tol
+    transverse = global_rule ? assignment.winner[1:2] :
+                 xytie ? (rest[1], rest[2]) : (rest[first_pos], rest[second_pos])
+    return ModeLabels6D(kappa, row_sums, column_sums, s, transverse, long_margin, trans_margin,
+                        ztie || xytie, ztie, xytie, assignment, tol, rule)
 end
 
 """
@@ -1694,15 +1731,19 @@ end
 "The argument contract `_dispersion_routes` quotes in every ArgumentError (one string, so every message names the same contract)."
 const _DISPERSION_ROUTES_ARGUMENT_HELP = "a real 6x6 matrix with finite entries, a ModeClusters report of the same matrix, routes a non-empty tuple of distinct members of DISPERSION_ROUTES, newton_max_iterations >= 1"
 
+"Resolved eigenmodes in the row order used by ModeLabels6D and the separated frame."
+_resolved_cluster_modes(clusters::ModeClusters) =
+    ClusterMode[m for c in clusters.clusters if c.resolved for m in determined_value(c.modes)]
+
 """
-    _dispersion_routes(M, clusters::ModeClusters; longitudinal=nothing, routes=DISPERSION_ROUTES, newton_max_iterations=50, fixed_point_max_iterations=_FIXED_POINT_MAX_ITERATIONS) -> DispersionRoutes
+    _dispersion_routes(M, clusters::ModeClusters; longitudinal=nothing, mode_assignment=:sequential, routes=DISPERSION_ROUTES, newton_max_iterations=50, fixed_point_max_iterations=_FIXED_POINT_MAX_ITERATIONS) -> DispersionRoutes
 
 Dossier E1, E8-E10 (design steps 3, 8, 9): the coasting test first (E2;
 when it holds every route carries `:coasting_structure` and the report's
 zeta = 0, eta, h = 1 and the (D7) graph `[0, eta]` come from it); otherwise
 the three resolved modes are collected from `clusters` (every cluster
-definite and resolved: `labels` by E3, the longitudinal mode by the largest
-signed z-area or the explicit `longitudinal` index into the canonical
+definite and resolved: `labels` by E3, the longitudinal mode by sequential or global
+signed areas or the explicit `longitudinal` index into the canonical
 eigenvalue list; the default rule is a heuristic and the unique `labels`
 says so in its `detail`, see [`ModeLabels6D`](@ref)), `tau_s = 2 cos mu_s`,
 the projector route's three traces are the resolved modes' own `Re(rho +
@@ -1732,7 +1773,7 @@ there; 2026-10-18 audit, F-178).
 The fixed point is linearly convergent (theory 8.6) and gets its own cap
 `fixed_point_max_iterations` (>= 1; the dense fixtures need up to 139 steps where Newton needs 5).
 """
-function _dispersion_routes(M::AbstractMatrix{<:Real}, clusters::ModeClusters; longitudinal=nothing,
+function _dispersion_routes(M::AbstractMatrix{<:Real}, clusters::ModeClusters; longitudinal=nothing, mode_assignment=:sequential,
                             routes=DISPERSION_ROUTES, newton_max_iterations::Integer=50,
                             fixed_point_max_iterations::Integer=_FIXED_POINT_MAX_ITERATIONS)
     size(M) == (6, 6) || throw(ArgumentError("_dispersion_routes: expected $(_DISPERSION_ROUTES_ARGUMENT_HELP); got a matrix of size $(size(M))"))
@@ -1770,7 +1811,7 @@ function _dispersion_routes(M::AbstractMatrix{<:Real}, clusters::ModeClusters; l
     end
     isempty(cluster_traces) && throw(ArgumentError("_dispersion_routes: the ModeClusters report has no cluster with eigenvalues; no trace to compare the (D17) cubic with"))
     cubic_residual = maximum(minimum(abs(r - t) for t in cluster_traces) for r in cubic)
-    resolved_modes = ClusterMode[m for c in clusters.clusters if c.resolved for m in determined_value(c.modes)]
+    resolved_modes = _resolved_cluster_modes(clusters)
     resolved_tunes = [m.tune for m in resolved_modes]
     if coasting.holds
         d_coast = "coasting structure holds (margin $(coasting.margin)): zeta = 0, h = 1, eta from (D24); no route runs (theory 8.7)"
@@ -1783,15 +1824,15 @@ function _dispersion_routes(M::AbstractMatrix{<:Real}, clusters::ModeClusters; l
                                 graph_c, Determined(zeros(4)), coasting.eta, Determined(1.0),
                                 _AGREEMENT_T[], coasting, Symbol[])
     end
-    cand = _longitudinal_candidate(clusters, longitudinal)
-    c_long = clusters.clusters[cand.cluster]
+    candidate = _longitudinal_candidate(clusters, longitudinal)
     # Labels (E3): exactly three resolved modes, else the blocking cluster's reason.
     labels = if length(resolved_modes) == 3
         kf = maximum((is_determined(c.kappa_frame) ? determined_value(c.kappa_frame) : 1.0) for c in clusters.clusters)
-        li = (longitudinal === nothing || cand.mode === nothing) ? nothing : findfirst(m -> m.index == cand.mode.index, resolved_modes)
-        lb = _mode_labels_6d([m.vector for m in resolved_modes], resolved_tunes; longitudinal=li, kappa_frame=max(1.0, kf))
-        d_lb = lb.rule === :explicit ? "longitudinal mode named by the caller (canonical index $(cand.index)); the transverse labels by the x-area rule are a heuristic" :
-            "uncertified heuristic: the longitudinal mode is the largest signed z-area, but by (K12) kappa_sz = h a betatron mode can carry more z-area (it must for h < 1/3) and the theory labels the synchrotron mode by continuation (10.4, 13.5), which no endpoint-map rule supplies; an explicit `longitudinal` index certifies the selection"
+        li = longitudinal === nothing ? nothing : findfirst(m -> m.index == candidate.index, resolved_modes)
+        lb = _mode_labels_6d([m.vector for m in resolved_modes], resolved_tunes;
+                             longitudinal=li, mode_assignment=mode_assignment, kappa_frame=max(1.0, kf))
+        d_lb = lb.rule === :explicit ? "longitudinal mode named by the caller (canonical index $(candidate.index))" :
+            "uncertified heuristic: $(lb.rule) labels the longitudinal mode by signed areas (kappa_sz = h) without continuation (theory 10.4, 13.5)"
         Determined{ModeLabels6D}(:unique, lb, nothing, :none, d_lb)
     else
         blocker = findfirst(c -> !c.resolved, clusters.clusters)
@@ -1799,6 +1840,15 @@ function _dispersion_routes(M::AbstractMatrix{<:Real}, clusters::ModeClusters; l
         reason = bc.reason === :none ? :cluster_unresolved : bc.reason
         Determined{ModeLabels6D}(reason, "cluster $(bc.members) is $(bc.classification) and not resolved into single modes" * (isempty(bc.detail) ? "" : "; " * bc.detail))
     end
+    # The winning row is authoritative for *every* dispersion route. A
+    # resolved multi-mode cluster can win by total area but lose by mode.
+    cand = if is_determined(labels)
+        chosen = resolved_modes[determined_value(labels).longitudinal]
+        _longitudinal_candidate(clusters, chosen.index)
+    else
+        candidate
+    end
+    c_long = clusters.clusters[cand.cluster]
     tunes = if is_determined(labels)
         lb = determined_value(labels)
         resolved_tunes[[lb.transverse[1], lb.transverse[2], lb.longitudinal]]

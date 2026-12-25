@@ -2235,6 +2235,27 @@ lm = one_turn_matrix(line; method=ComplexStepLinearization())
 configuration_report(result)                         # which option each branch read
 ```
 
+For three resolved modes the default is sequential. Request a joint
+signed-area ranking with the following analysis.
+
+```julia
+a = TwissDispersionAnalysis(mode_assignment=:global_signed_area)
+r = analyze(a, M6)
+if is_determined(r.dispersion.labels)
+    labels = determined_value(r.dispersion.labels)
+    labels.longitudinal_tie, labels.transverse_tie
+    labels.assignment.winner, labels.assignment.score_gap, labels.assignment.scores
+end
+```
+
+The winning permutation maps x, y and z to rows of `labels.signed_areas`.
+An explicit `longitudinal_mode` index or tune fixes the longitudinal plane
+when resolved. Automatic choices are heuristic. Check the spectral status,
+selected plane and projection conditioning independently in
+`r.diagnostics.longitudinal_selection`. The [assignment study](theory/coupled_6d_assignment.md)
+explains the two margins and the [continuation study](theory/coupled_6d_continuation.md)
+shows where local and continued labels disagree.
+
 Use Julia help:
 
 ```julia
@@ -2262,10 +2283,10 @@ the constructors: the periodic optics of the analysed 6x6 map as a
 dispersion, the longitudinal mode's Twiss), so that
 `Linear6DSpec(o, advance_phase(o, result.physical.tunes))` rebuilds a map with
 the analysed optics and `Beam(N, policy; optics=o, emit=...)` is matched to it.
-The analysis labels mode 1 as the x-dominant mode, so a point written in the
-other labelling (a form-2 point whose first mode is y-dominant) comes back as
-the equivalent form-1 point with the two transverse modes exchanged; the map it
-rebuilds is the same ((T4) of the theory note).
+A 6D assignment orders the physical eigenplanes before separation.
+In the separated frame the larger x-area can belong to either mode.
+The preferred Edwards–Teng form follows the admissible area weights.
+The 4D and coasting conventions are unchanged.
 
 A certified dispersion carries its stated error: `result.physical.graph_error`
 and `result.physical.eta_error` bound, component by component in the caller's

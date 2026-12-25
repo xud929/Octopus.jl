@@ -654,6 +654,14 @@ Procedures, one per task class, routed from the Task Routing table in
 Self-contained derivations behind the accelerator-physics methods. They are
 reference material, not API docs; the implementing code links back to them.
 
+- [Signed-area assignment](theory/coupled_6d_assignment.md) compares the
+  four labeling rules, with a three-cycle and a fixed-plane tune scan.
+- [Resolving a degeneracy](theory/coupled_6d_degeneracy.md) separates
+  uncertainty, group dispersion sets and path dependence.
+- [Continuation through a mode exchange](theory/coupled_6d_continuation.md)
+  gives the eight-cell ring, figure and unresolved-subspace controls.
+- [Joint dispersion ambiguity](theory/coupled_6d_joint.md) derives the
+  common rank-one selector and its attainable regular boundary.
 - [`twiss_dispersion.md`](theory/twiss_dispersion.md) — theory for the first
   concrete analysis: 4D eigenmode, Edwards–Teng, and Mais–Ripken
   extraction/conversion; closed-form and iterative 6D dispersion decoupling;
@@ -937,6 +945,9 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Coupled 6D optics study and neighbour audit](history/audit_coupled_6d_2026_12_25.md)
+  records the commands, checked inputs, tolerances and results for all four studies.
+
 <!--
 Directories whose files the index covers WHOLESALE, declared here EXPLICITLY
 because the alternative does not work. The suite's index check used to accept
@@ -948,6 +959,7 @@ names this directory as covered" from "the index links a file that happens to
 live in it"; only a declaration can. A marker naming a directory that no longer
 exists fails the suite, so these cannot rot silently.
 -->
+<!-- indexed-wholesale: history/audit_coupled_6d_2026_12_25_unit_reports -->
 <!-- indexed-wholesale: history/comprehensive_audit_2026_08_05_unit_reports -->
 <!-- indexed-wholesale: history/comprehensive_audit_2026_08_05_b_unit_reports -->
 <!-- indexed-wholesale: history/audit_crab_cavity_noise_neighbours_2026_10_16_unit_reports -->

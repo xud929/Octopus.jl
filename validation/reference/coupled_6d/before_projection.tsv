@@ -1,0 +1,114 @@
+id	strength	status	eta_error	failures
+ring_129	0.362	passed	1.0338928740249823e-17	none
+ring_130	0.36225	passed	2.1731015756604262e-17	none
+ring_131	0.3625	passed	1.157156962715491e-16	none
+ring_132	0.36275	passed	1.8771974848622085e-17	none
+ring_133	0.363	passed	1.6336502933335287e-17	none
+ring_134	0.36325	passed	4.087722494396436e-17	none
+ring_135	0.3635	passed	3.898344963926442e-17	none
+ring_136	0.36375	passed	3.2932965160754983e-17	none
+ring_137	0.364	passed	6.905204042733474e-17	none
+ring_138	0.36425	passed	5.2080231457981035e-17	none
+ring_139	0.3645	passed	2.2256867901970435e-17	none
+ring_140	0.36475	passed	1.6024695940692266e-17	none
+ring_141	0.365	passed	2.6708484725095815e-17	none
+ring_142	0.36525	passed	3.288240706719585e-17	none
+ring_143	0.3655	passed	4.238172041807033e-17	none
+ring_144	0.36575	passed	1.8609284338011968e-17	none
+ring_145	0.366	passed	3.1507407383708995e-17	none
+ring_146	0.36625	passed	6.172837678925467e-17	none
+ring_147	0.3665	passed	6.221778202319001e-17	none
+ring_148	0.36675	passed	3.798234512047544e-17	none
+ring_149	0.367	passed	5.994454322104767e-18	none
+ring_150	0.36725	passed	5.715627536048797e-17	none
+ring_151	0.3675	passed	3.91185206956026e-17	none
+ring_152	0.36775	passed	2.921712620219242e-17	none
+ring_153	0.368	passed	1.127697428846803e-17	none
+ring_154	0.36825	passed	1.7038561613603536e-17	none
+ring_155	0.3685	passed	4.7054221207653975e-18	none
+ring_156	0.36875	passed	7.997949459009668e-18	none
+ring_157	0.369	passed	1.229698086511635e-17	none
+ring_158	0.36925	passed	1.6530293140267596e-17	none
+ring_159	0.3695	passed	1.8882354094871418e-17	none
+ring_160	0.36975	passed	2.6733200192477344e-18	none
+ring_161	0.37	passed	1.1489877607702021e-17	none
+ring_162	0.37025	passed	1.7113981754125346e-17	none
+ring_163	0.3705	passed	1.1444647700266174e-17	none
+ring_164	0.37075	passed	8.349787351396027e-18	none
+ring_165	0.371	passed	1.768223728450581e-17	none
+ring_166	0.37125	passed	2.1706732612335595e-17	none
+ring_167	0.3715	passed	2.5002172861586167e-17	none
+ring_168	0.37175	passed	1.2357978620522447e-17	none
+ring_169	0.372	passed	2.7181929190423826e-17	none
+ring_170	0.37225	passed	9.66385814289629e-18	none
+ring_171	0.3725	passed	1.0589515408842984e-17	none
+ring_172	0.37275	passed	3.0789501213321623e-17	none
+ring_173	0.373	failed	2.5357336913702606e-17	frame reconstruction (I1) residual 2.183199356600957e-12 exceeds its acceptance 2.03747753460726e-12
+ring_174	0.37325	passed	2.499615404606272e-17	none
+ring_175	0.3735	passed	1.1289600533634315e-17	none
+ring_176	0.37375	failed	1.4146721402517438e-17	frame reconstruction (I1) residual 2.2032696608018644e-12 exceeds its acceptance 2.0374775346684025e-12
+ring_177	0.374	passed	8.242292898596676e-18	none
+ring_178	0.37425	failed	1.1047084493336927e-17	frame reconstruction (I1) residual 3.5013058374396523e-12 exceeds its acceptance 2.037477534709247e-12
+ring_179	0.3745	passed	3.778431337148424e-18	none
+ring_180	0.37475	failed	1.5454540010522023e-17	frame reconstruction (I1) residual 2.5888938272055734e-12 exceeds its acceptance 2.0374775347501565e-12
+ring_181	0.375	failed	8.675034224551794e-18	frame reconstruction (I1) residual 2.1665033523892555e-12 exceeds its acceptance 2.0374775347706353e-12
+ring_182	0.37525	passed	1.3555805247373766e-17	none
+ring_183	0.3755	passed	3.7029503141990145e-18	none
+ring_184	0.37575	failed	8.779319526302698e-18	frame reconstruction (I1) residual 3.2731581356800608e-12 exceeds its acceptance 2.0374775348321734e-12
+ring_185	0.376	passed	1.878617064746059e-18	none
+ring_186	0.37625	passed	1.1911206544173052e-17	none
+ring_187	0.3765	passed	1.4327572317972334e-18	none
+ring_188	0.37675	passed	2.2361351190311332e-18	none
+ring_189	0.377	failed	2.5785806061593872e-18	frame reconstruction (I1) residual 4.277380016724711e-12 exceeds its acceptance 2.0374775349350653e-12
+ring_190	0.37725	passed	1.0813069097601903e-17	none
+ring_191	0.3775	passed	6.3067678564767435e-18	none
+ring_192	0.37775	failed	1.81427489758592e-17	frame reconstruction (I1) residual 7.220890437161018e-12 exceeds its acceptance 2.0374775349969992e-12
+ring_193	0.378	failed	1.8563712156172754e-18	frame reconstruction (I1) residual 2.160498714343646e-12 exceeds its acceptance 2.0374775350176763e-12
+ring_194	0.37825	passed	1.4728129392436124e-17	none
+ring_195	0.3785	failed	6.0423968471544304e-18	frame reconstruction (I1) residual 5.907998886970263e-12 exceeds its acceptance 2.0374775350590822e-12
+ring_196	0.37875	failed	4.466995622210688e-18	frame reconstruction (I1) residual 3.128276613804906e-12 exceeds its acceptance 2.0374775350798078e-12
+ring_197	0.379	passed	1.1845896799238876e-17	none
+ring_198	0.37925	failed	9.870687428541084e-18	frame reconstruction (I1) residual 3.1100477554944672e-12 exceeds its acceptance 2.0374775351213126e-12
+ring_199	0.3795	failed	6.852869316149998e-18	frame reconstruction (I1) residual 7.729596773292067e-12 exceeds its acceptance 2.0374775351420895e-12 | U_6 reconstruction residual 4.050435033934246e-12 exceeds its acceptance 2.0374775351420895e-12
+ring_200	0.37975	failed	1.3911693597013686e-18	frame reconstruction (I1) residual 3.3096025575771455e-12 exceeds its acceptance 2.0374775351628813e-12
+ring_201	0.38	failed	7.890588169861724e-18	frame reconstruction (I1) residual 5.236172972313115e-12 exceeds its acceptance 2.037477535183691e-12
+ring_202	0.38025	failed	1.0491244590250277e-17	frame reconstruction (I1) residual 7.061326075305667e-12 exceeds its acceptance 2.0374775352045174e-12 | U_6 reconstruction residual 2.1633816472849264e-12 exceeds its acceptance 2.0374775352045174e-12
+ring_203	0.3805	failed	3.489855640995551e-18	frame reconstruction (I1) residual 1.0819107814004467e-11 exceeds its acceptance 2.03747753522536e-12 | U_6 reconstruction residual 4.423807751028134e-12 exceeds its acceptance 2.03747753522536e-12
+ring_204	0.38075	passed	1.085784542192538e-17	none
+ring_205	0.381	failed	6.86621894466709e-18	frame reconstruction (I1) residual 1.3824873113720426e-11 exceeds its acceptance 2.037477535267095e-12 | U_6 reconstruction residual 2.6268344938412306e-12 exceeds its acceptance 2.037477535267095e-12
+ring_206	0.38125	failed	1.4418505229716052e-17	frame reconstruction (I1) residual 2.6795336302966165e-12 exceeds its acceptance 2.0374775352879875e-12
+ring_207	0.3815	passed	5.2612754559652715e-18	none
+ring_208	0.38175	failed	9.340286945891842e-19	frame reconstruction (I1) residual 9.312045870867797e-12 exceeds its acceptance 2.0374775353298215e-12
+ring_209	0.382	failed	8.669317105323021e-18	frame reconstruction (I1) residual 3.590941843392358e-12 exceeds its acceptance 2.0374775353507635e-12
+ring_210	0.38225	failed	1.2439750697664202e-17	U_6 reconstruction residual 2.2695790571396846e-12 exceeds its acceptance 2.037477535371722e-12
+ring_211	0.3825	failed	4.898812125884994e-18	frame reconstruction (I1) residual 5.30325568058534e-12 exceeds its acceptance 2.0374775353926957e-12
+ring_212	0.38275	passed	1.637187657435649e-17	none
+ring_213	0.383	failed	1.2170532303008441e-17	frame reconstruction (I1) residual 1.7950067786610935e-11 exceeds its acceptance 2.037477535434696e-12 | U_6 reconstruction residual 7.263686747471512e-12 exceeds its acceptance 2.037477535434696e-12
+ring_214	0.38325	failed	2.3259541335455634e-18	frame reconstruction (I1) residual 4.2449639812817235e-12 exceeds its acceptance 2.03747753545572e-12
+ring_215	0.3835	failed	1.563752580258902e-17	frame reconstruction (I1) residual 5.8519721916184775e-12 exceeds its acceptance 2.0374775354767608e-12
+ring_216	0.38375	failed	1.917159886421212e-18	frame reconstruction (I1) residual 1.6733347136493344e-11 exceeds its acceptance 2.03747753549782e-12 | U_6 reconstruction residual 2.273677733173983e-12 exceeds its acceptance 2.03747753549782e-12
+ring_217	0.384	failed	1.0355193650083095e-18	frame reconstruction (I1) residual 2.1644127559679527e-11 exceeds its acceptance 2.037477535518893e-12 | U_6 reconstruction residual 5.996126372424185e-12 exceeds its acceptance 2.037477535518893e-12
+ring_218	0.38425	failed	2.5296473782363756e-18	frame reconstruction (I1) residual 5.849470621010076e-12 exceeds its acceptance 2.0374775355399843e-12 | U_6 reconstruction residual 2.5114600001007935e-12 exceeds its acceptance 2.0374775355399843e-12
+ring_219	0.3845	failed	9.396131988347314e-19	frame reconstruction (I1) residual 4.125377480093586e-11 exceeds its acceptance 2.0374775355610916e-12 | U_6 reconstruction residual 1.3899347548140945e-11 exceeds its acceptance 2.0374775355610916e-12
+ring_220	0.38475	failed	1.1693694736452989e-17	frame reconstruction (I1) residual 2.771502469549431e-12 exceeds its acceptance 2.0374775355822158e-12 | U_6 reconstruction residual 3.383028536620215e-12 exceeds its acceptance 2.0374775355822158e-12
+ring_221	0.385	failed	5.906777003963104e-18	frame reconstruction (I1) residual 1.0032109539615267e-11 exceeds its acceptance 2.037477535603356e-12 | U_6 reconstruction residual 3.384316502140672e-12 exceeds its acceptance 2.037477535603356e-12
+ring_222	0.38525	failed	5.806425473570729e-18	frame reconstruction (I1) residual 1.734343827594364e-11 exceeds its acceptance 2.037477535624512e-12 | U_6 reconstruction residual 3.6202183374329757e-12 exceeds its acceptance 2.037477535624512e-12
+ring_223	0.3855	failed	2.844483141129884e-18	frame reconstruction (I1) residual 5.4813017289893865e-12 exceeds its acceptance 2.037477535645686e-12 | U_6 reconstruction residual 2.114825209056094e-12 exceeds its acceptance 2.037477535645686e-12
+ring_224	0.38575	failed	2.1844482972300384e-18	frame reconstruction (I1) residual 1.118211426427472e-11 exceeds its acceptance 2.037477535666876e-12 | U_6 reconstruction residual 3.192709554784393e-12 exceeds its acceptance 2.037477535666876e-12
+ring_225	0.386	failed	5.284937404694057e-18	frame reconstruction (I1) residual 1.3953715649330018e-11 exceeds its acceptance 2.0374775356880836e-12
+ring_226	0.38625	failed	3.8745299734764176e-18	frame reconstruction (I1) residual 2.5077120693950716e-11 exceeds its acceptance 2.037477535709306e-12 | U_6 reconstruction residual 8.52631944164916e-12 exceeds its acceptance 2.037477535709306e-12
+ring_227	0.3865	failed	5.207800075788787e-18	frame reconstruction (I1) residual 7.680325883910349e-12 exceeds its acceptance 2.037477535730546e-12 | U_6 reconstruction residual 3.4849177487201003e-12 exceeds its acceptance 2.037477535730546e-12
+ring_228	0.38675	failed	8.276260184135474e-18	frame reconstruction (I1) residual 3.099981359349654e-11 exceeds its acceptance 2.0374775357518015e-12 | U_6 reconstruction residual 1.0821058462489938e-11 exceeds its acceptance 2.0374775357518015e-12
+ring_229	0.387	failed	8.375886479403694e-18	frame reconstruction (I1) residual 7.954870218411389e-12 exceeds its acceptance 2.0374775357730748e-12 | U_6 reconstruction residual 6.293714667113068e-12 exceeds its acceptance 2.0374775357730748e-12
+ring_230	0.38725	failed	4.58622700661313e-18	frame reconstruction (I1) residual 8.418316759152478e-12 exceeds its acceptance 2.0374775357943646e-12 | U_6 reconstruction residual 8.712056534629546e-12 exceeds its acceptance 2.0374775357943646e-12
+ring_231	0.3875	failed	3.3604380524218604e-18	frame reconstruction (I1) residual 2.2146554266681692e-12 exceeds its acceptance 2.0374775358156714e-12 | U_6 reconstruction residual 4.1530393676771274e-12 exceeds its acceptance 2.0374775358156714e-12
+ring_232	0.38775	failed	3.060556061707273e-18	frame reconstruction (I1) residual 1.7271923299637376e-11 exceeds its acceptance 2.0374775358369935e-12 | U_6 reconstruction residual 3.6847913998612094e-12 exceeds its acceptance 2.0374775358369935e-12
+ring_233	0.388	failed	6.769912937251823e-18	frame reconstruction (I1) residual 3.689828790234934e-11 exceeds its acceptance 2.0374775358583326e-12 | U_6 reconstruction residual 8.094634720583089e-12 exceeds its acceptance 2.0374775358583326e-12
+ring_234	0.38825	failed	9.274732751579629e-18	frame reconstruction (I1) residual 1.4928911202808842e-11 exceeds its acceptance 2.03747753587969e-12 | U_6 reconstruction residual 4.977158955636563e-12 exceeds its acceptance 2.03747753587969e-12
+ring_235	0.3885	failed	3.481550530604301e-18	frame reconstruction (I1) residual 9.051095660448767e-11 exceeds its acceptance 2.0374775359010624e-12 | U_6 reconstruction residual 1.964762615626145e-11 exceeds its acceptance 2.0374775359010624e-12
+ring_236	0.38875	failed	5.579110001839202e-18	frame reconstruction (I1) residual 6.9027036756837425e-12 exceeds its acceptance 2.0374775359224504e-12 | U_6 reconstruction residual 1.0247675127769074e-11 exceeds its acceptance 2.0374775359224504e-12
+ring_237	0.389	failed	4.902756046155112e-18	frame reconstruction (I1) residual 3.631499813334974e-11 exceeds its acceptance 2.037477535943856e-12 | U_6 reconstruction residual 1.5340961850758948e-11 exceeds its acceptance 2.037477535943856e-12
+ring_238	0.38925	failed	4.440947841660404e-18	frame reconstruction (I1) residual 1.3095380163843337e-11 exceeds its acceptance 2.0374775359652776e-12 | U_6 reconstruction residual 4.953950214149975e-12 exceeds its acceptance 2.0374775359652776e-12
+ring_239	0.3895	failed	3.5642591580028855e-18	frame reconstruction (I1) residual 4.191338215026422e-11 exceeds its acceptance 2.037477535986717e-12 | U_6 reconstruction residual 1.0205153457805898e-11 exceeds its acceptance 2.037477535986717e-12
+ring_240	0.38975	failed	4.197261379373416e-18	frame reconstruction (I1) residual 3.3983710667824085e-12 exceeds its acceptance 2.037477536008173e-12 | U_6 reconstruction residual 5.5916339526969036e-12 exceeds its acceptance 2.037477536008173e-12
+ring_241	0.39	failed	2.6096380786414045e-18	frame reconstruction (I1) residual 2.31025391751823e-11 exceeds its acceptance 2.0374775360296446e-12 | U_6 reconstruction residual 4.393828566836144e-12 exceeds its acceptance 2.0374775360296446e-12

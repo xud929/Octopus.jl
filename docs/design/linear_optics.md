@@ -170,14 +170,12 @@ per call.
   and is refused by name at compile ("lumped radiation parameters must be
   real floating-point values"), where before an `InexactError` fired inside
   the constructor.
-- **D13 `preferred_form = :auto` is form 1, and says so.** The rule "the
-  admissible form with the larger area weight, ties to form 1" is kept, but
-  the analysis labels mode 1 as the x-dominant mode, so form 1's weight
-  `1 - u` exceeds form 2's `u` and form 1 is admissible whenever the pair is
-  (`lambda^2 = 1 - u > 0`): `:auto` never presents form 2. The option's
-  description, the type docstring and the selection's docstring state this;
-  a tripwire asserts it on coupled fixtures, a form-2 point among them, and
-  that `2` still presents form 2.
+- **D13 and the 2026-12-25 labeling extension.** The rule for `:auto`
+  presents the admissible form with the larger area weight, ties to form 1.
+  The original x-dominant labeling in the separated frame implied form 1.
+  A resolved 6D assignment now follows the physical mode order into that
+  frame, where form 2 can have larger weight. The D13 fixtures still give
+  form 1. See [signed-area assignment](../theory/coupled_6d_assignment.md).
 
 ### Decision of the third batch (2026-11-21, the owner item 2 of section 4)
 

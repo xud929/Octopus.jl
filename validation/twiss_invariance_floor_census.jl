@@ -416,6 +416,7 @@ const _CENSUS_SUITE_TITLES = (
     "Scaling: :none, :auto and an explicit tuple give the same physical quantities row by row (F3 step 11, F13)",
     "Linearized inputs: the :linearized form, the closed-orbit options, the finite-difference rule, the tuple form (F2, F3 steps 3 and 5)",
     "Coasting maps: the stage 4a fixture and the DBA cell run the same separation path, not degraded, route options inactive (F3, F4, F6)",
+    "Coupled 6D assignment separates transverse ties and propagates the winning eigenplanes",
     "Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7)",
     "Stage 9 follow-up (the DBA-ring example check): the heuristic's degradation message is unconditional and names the index semantics",
     "Reason table: one fixture per reason the pipeline can emit, the set seen equals DETERMINATION_REASONS minus :none and the three kernel-level reasons (F13)",

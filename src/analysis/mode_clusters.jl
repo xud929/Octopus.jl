@@ -1043,7 +1043,9 @@ else the eigenvector estimate when each pair alone is orientable, else
 of a vanishing gap, by the SMALLER gap, the limit of `2 kappa rho_M1 / g` as
 kappa grows, so two copies of a repeated eigenvalue merge before either
 absorbs a distant isolated pair; a remaining tie keeps the canonical loop
-order; fix batch 3, 2026-10-21, F-195), recompute, repeat until none exceeds it (a chord of
+order, F-195). When a candidate has no condition estimate, its capped
+chord cannot rank it against finite chords. Merge the closest eligible
+pair in that round and recompute until none exceeds the threshold (a chord of
 `Inf` merges at `_DEFAULT_RESOLUTION_CHORD`: it forces the RESOLUTION of the
 clusters, D7e, not their absence). Every evaluated candidate goes into the
 receipt; the returned `chords` are the last round's between the final
@@ -1086,6 +1088,7 @@ function _agglomerate(M::AbstractMatrix{<:Real}, spec, rho::AbstractVector{<:Com
         n = length(components)
         chords = zeros(n, n)
         best = (0, 0); bestq = -Inf; bestg = Inf
+        closest = (0, 0); min_gap = Inf; unranked = false
         for a in 1:n, b in a+1:n
             r = evaluate(components[a], components[b])
             chords[a, b] = chords[b, a] = r.chord
@@ -1100,10 +1103,22 @@ function _agglomerate(M::AbstractMatrix{<:Real}, spec, rho::AbstractVector{<:Com
             # eigenvalue sorted first, ending in one six-member cluster and an eta set of multiplicity 3 where the
             # dispersion is unique (2026-10-18 audit, F-195); a remaining tie (mutually degenerate pairs) keeps the loop
             # order and ends in the same clusters whichever merges first.
+            # A close doublet can make either singleton unorientable
+            # against a distant spectator. Its own union still has a
+            # finite Gram condition. A missing estimate is no evidence
+            # that the spectator should merge before the doublet.
+            if do_merge
+                unranked |= r.kappa_source === :none
+                if r.gap < min_gap
+                    closest = (a,b)
+                    min_gap = r.gap
+                end
+            end
             if do_merge && (r.chord > bestq || (r.chord == bestq && r.gap < bestg))
                 best = (a, b); bestq = r.chord; bestg = r.gap
             end
         end
+        unranked && (best = closest)
         best == (0, 0) && break
         # Mark the winning candidate merged in the receipt (the last round's entry).
         for k in length(receipt):-1:1

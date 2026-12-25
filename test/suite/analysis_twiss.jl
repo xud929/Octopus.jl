@@ -1133,8 +1133,8 @@ end
     dnums = [parse(Int, match(r"^D(\d+)", row.name).captures[1]) for row in Octopus._identity_contract_diagnostics(c)]
     @test Set(dnums) == Set(1:maximum(dnums))
     # the highest design row of the table as a literal, on purpose: the contiguity pin alone cannot see the LAST row
-    # deleted (D14 today, 17 rows with D6, D10 and D11 twice); a row added to or removed from the end moves this number
-    @test maximum(dnums) == 14
+    # deleted (D18 includes both paths and multiple gaps); a row added to or removed from the end moves this number
+    @test maximum(dnums) == 18
     @test m[:diagnostics_expected] >= maximum(dnums)
     # the kind sweep (H9): the declaring count derived from the registry, every kind accounted for
     @test m[:kinds_declaring] == _st6_declaring_kinds()
@@ -6449,7 +6449,11 @@ end
     near = _st4_R(1e-7)                       # tr = 2 - 1e-14, inside the 64 eps band
     @test Octopus._longitudinal_normalizer(near).reason === :unit_eigenvalue
     @test is_determined(Octopus._longitudinal_normalizer(near; multiplier=0.0))
-    @test is_determined(Octopus._longitudinal_normalizer(_st4_R(1e-6)))
+    for mu in (1e-6, -1e-6, pi-1e-6, 0.005185214318267682)
+        t = determined_value(Octopus._longitudinal_normalizer(_st4_R(mu)))
+        @test abs(t.beta-1) < 1e-12 && abs(t.gamma-1) < 1e-12
+        @test abs(cis(t.tune)-cis(mu)) < 1e-12
+    end
     @test_throws ArgumentError Octopus._longitudinal_normalizer(zeros(3, 3))
     @test_throws ArgumentError Octopus._longitudinal_normalizer([1.0 0.3; 0.0 1.0]; multiplier=-1.0)
 end
@@ -6832,7 +6836,7 @@ end
     for (path, txt) in sources, m in eachmatch(r"^struct (\w+)"m, txt)
         push!(structs, Symbol(m.captures[1]))
     end
-    @test length(structs) == 8 && :DispersionRoutes in structs && :CanonicalSeparation in structs
+    @test length(structs) == 9 && :SignedAreaAssignment in structs && :DispersionRoutes in structs && :CanonicalSeparation in structs
     for s in structs
         T = getfield(Octopus, s)
         sdoc = string(Base.Docs.doc(Base.Docs.Binding(Octopus, s)))
@@ -6870,8 +6874,9 @@ end
         end
     end
     @test undocumented_consts == String[]
-    @test length(consts) == 19 && :_DISPERSION_ROUTES_ARGUMENT_HELP in consts && :_LONG_NORMALIZER_T in consts &&
-          :_INVARIANCE_RESIDUAL_CAP in consts                                # 19 = 18 + the stage 9 cap (S2b-1)
+    @test length(consts) == 21 && :_MODE_ASSIGNMENTS in consts && :_MODE_PERMUTATIONS in consts &&
+          :_DISPERSION_ROUTES_ARGUMENT_HELP in consts && :_LONG_NORMALIZER_T in consts &&
+          :_INVARIANCE_RESIDUAL_CAP in consts
     @test length(thresholds) == 13 && :_MAX_HALVINGS in thresholds && :_FIXED_POINT_MAX_ITERATIONS in thresholds
     for c in thresholds
         @test occursin("PROVISIONAL", string(Base.Docs.doc(Base.Docs.Binding(Octopus, c))))
@@ -7069,12 +7074,12 @@ function _st4b_b_fake_run(a::TwissDispersionAnalysis, input; defect::Symbol=:non
     lrule = a.longitudinal_mode isa Symbol ? :max_signed_z_area : :explicit
     # the selection the receipt REPORTS (the request) and the one the result CARRIES: equal unless the
     # verb drops the index and keeps the heuristic's 2 (the F-140 defect)
-    reported_sel = a.longitudinal_mode isa Int ? a.longitudinal_mode : 2
-    actual_sel = defect === :index_dropped ? 2 : reported_sel
+    reported_sel = a.longitudinal_mode isa Int ? a.longitudinal_mode : a.mode_assignment === :sequential ? 2 : 3
+    actual_sel = (defect === :index_dropped || (defect === :assignment_dropped && a.mode_assignment !== :sequential)) ? 2 : reported_sel
     if bunched6
         rec(defect === :wrong_consumer ? :analysis_scaling : :analysis_labels,
             (longitudinal_mode=a.longitudinal_mode, rule=lrule, certified=!(a.longitudinal_mode isa Symbol),
-             selected=reported_sel, weights=[0.03, 0.88, 0.08]))
+             selected=reported_sel, weights=[0.03, 0.88, 0.08], mode_assignment=a.mode_assignment))
         rec(:analysis_dispersion_routes, (dispersion_routes=a.dispersion_routes, executed=a.dispersion_routes))
         newton && rec(:analysis_newton, (newton_max_iterations=a.newton_max_iterations, used=min(4, a.newton_max_iterations)))
     end
@@ -7084,7 +7089,7 @@ function _st4b_b_fake_run(a::TwissDispersionAnalysis, input; defect::Symbol=:non
     status = failing ? :failed : (warned ? :degraded : :passed)
     rec(:analysis_strictness, (strict=a.strict, outcome=status))
     inactive(n) = (n in (:closed_orbit, :closed_orbit_atol) && form !== :linearized) ||
-        (n in (:longitudinal_mode, :dispersion_routes) && !bunched6) || (n === :newton_max_iterations && !newton) ||
+        (n in (:longitudinal_mode, :mode_assignment, :dispersion_routes) && !bunched6) || (n === :newton_max_iterations && !newton) ||
         (n === :emittances && a.emittances === nothing)
     st(n) = inactive(n) && !(defect === :report_resolved_inactive && n === :closed_orbit) ? :inactive_dependency : :resolved
     conf = [Octopus.ConfigurationEntry(n, getproperty(a, n), getproperty(a, n), st(n), "", m.consumer)
@@ -7134,7 +7139,7 @@ end
     @test a isa Octopus.AbstractAnalysis
     schema = analysis_option_schema(TwissDispersionAnalysis)
     @test schema === analysis_option_schema(a)
-    @test Set(keys(schema)) == Set(fieldnames(TwissDispersionAnalysis)) && length(schema) == 14
+    @test Set(keys(schema)) == Set(fieldnames(TwissDispersionAnalysis)) && length(schema) == 15
     for (name, meta) in pairs(schema)
         @test isequal(meta.default, getproperty(a, name))          # the validator block's logic (F8), in the suite too
         @test meta.consumer in Octopus._ANALYSIS_CONSUMERS
@@ -7174,6 +7179,8 @@ end
     @test_throws ArgumentError TwissDispersionAnalysis(clusters=[[1, 2], Int[]])
     @test_throws ArgumentError TwissDispersionAnalysis(clusters=[[0, 1]])
     @test_throws ArgumentError TwissDispersionAnalysis(clusters=Vector{Int}[])
+    @test_throws ArgumentError TwissDispersionAnalysis(mode_assignment=:greedy)
+    @test_throws ArgumentError TwissDispersionAnalysis(mode_assignment=true)
     @test_throws ArgumentError TwissDispersionAnalysis(longitudinal_mode=:min_signed_z_area)
     @test_throws ArgumentError TwissDispersionAnalysis(longitudinal_mode=0)
     @test_throws ArgumentError TwissDispersionAnalysis(longitudinal_mode=pi)
@@ -7196,7 +7203,7 @@ end
     @test TwissDispersionAnalysis(emittances=(1, 2)).emittances === (1.0, 2.0)
     # the static report: every option :unresolved until analysed
     rep = configuration_report(a)
-    @test length(rep) == 14 && all(e.status === :unresolved for e in rep)
+    @test length(rep) == length(fieldnames(TwissDispersionAnalysis)) && all(e.status === :unresolved for e in rep)
     @test all(e.status in Octopus.CONFIGURATION_STATUSES for e in rep)
     # the verb refuses the wrong size and non-finite entries before any result exists
     @test_throws ArgumentError analyze(a, zeros(5, 5))
@@ -7213,7 +7220,7 @@ end
     # one reset to its default (the review of 2026-09-14; the first fixture set four of the thirteen)
     a = TwissDispersionAnalysis(scaling=:none, symplectic_rtol=1e-9, nonsymplectic=:flag, closed_orbit=:warn,
                                 closed_orbit_atol=1e-7, map_uncertainty=1e-10, resolution_chord=Inf,
-                                clusters=[[1, 2], [3, 4], [5, 6]], preferred_form=2, dispersion_routes=(:eigenplane,),
+                                clusters=[[1, 2], [3, 4], [5, 6]], mode_assignment=:global_signed_area, preferred_form=2, dispersion_routes=(:eigenplane,),
                                 newton_max_iterations=7, emittances=(1e-9, 2e-9, 3e-9), strict=false)
     default = TwissDispersionAnalysis()
     b = Octopus._with_longitudinal_mode(a, 3)
@@ -7422,7 +7429,7 @@ end
     @test r.diagnostics.longitudinal_selection.reason === :not_requested && r.diagnostics.projection.reason === :not_requested
     @test isempty(r.diagnostics.routes) && length(r.physical.tunes) == 2
     @test Set(first.(r.diagnostics.residuals)) == Set(["frame reconstruction (I1)", "frame symplecticity (E7)"])
-    for name in (:longitudinal_mode, :dispersion_routes, :newton_max_iterations, :closed_orbit, :closed_orbit_atol, :emittances)
+    for name in (:longitudinal_mode, :mode_assignment, :dispersion_routes, :newton_max_iterations, :closed_orbit, :closed_orbit_atol, :emittances)
         @test _st4b_a_entry(r, name).status === :inactive_dependency
     end
     for name in (:scaling, :symplectic_rtol, :nonsymplectic, :map_uncertainty, :resolution_chord, :clusters, :preferred_form, :strict)
@@ -7652,7 +7659,7 @@ end
         @test _st4b_a_val(r.physical.eta) == Octopus._unscale_momentum_dispersion(r.scaling, sep.eta)
         @test length(r.physical.tunes) == 2                                  # the transverse frame's tunes
         @test r.diagnostics.longitudinal_selection.reason === :coasting_structure
-        for opt in (:longitudinal_mode, :dispersion_routes, :newton_max_iterations)
+        for opt in (:longitudinal_mode, :mode_assignment, :dispersion_routes, :newton_max_iterations)
             @test _st4b_a_entry(r, opt).status === :inactive_dependency
         end
         @test _st4b_a_entry(r, :preferred_form).status === :resolved       # the frame on M_rr presents a pair
@@ -7681,6 +7688,105 @@ end
     # batch 4b, probes/TS/logs/measure_*.log), so c >= 1159, 2048; the former 256 sat 2.2x above the native value
     # inside the window that rule forbids (2026-10-18 audit F-159/U30-6)
     @test norm(_st4b_a_val(r.physical.eta) - cst.eta) <= 2048 * eps() * kappa
+end
+@testset "Coupled 6D assignment separates transverse ties and propagates the winning eigenplanes" begin
+    U = kron([1 -1 0; 1 1 0; 0 0 sqrt(2)] / sqrt(2), I(2))
+    M = U * _st4b_a_blockrot(0.73, 1.41, 0.27) * U'
+    for policy in (:sequential, :global_signed_area), lm in (:max_signed_z_area, 0.27)
+        r = analyze(TwissDispersionAnalysis(mode_assignment=policy, longitudinal_mode=lm), M)
+        sel = determined_value(r.diagnostics.longitudinal_selection)
+        lb = determined_value(r.dispersion.labels)
+        @test !sel.tie && !sel.longitudinal_tie && sel.transverse_tie
+        @test lb.tie && lb.transverse_tie && !lb.longitudinal_tie
+        @test sel.certified == (lm isa Float64)
+        @test sel.spectral_status === :all_resolved && sel.selected_resolved && sel.projection_regular
+        @test abs(determined_value(sel.projection_condition) - 1) < 1e-12
+        @test !any(occursin("longitudinal label tie", d) for d in r.degradations)
+        @test norm(determined_value(r.physical.eta)) < 1e-12
+    end
+    f = Octopus._analysis_contract_fixtures(UInt64(20260911))
+    @test analyze(TwissDispersionAnalysis(), f.assignment).dispersion.longitudinal == 2
+    em = (1., 3., 7.)
+    for lm in (:max_signed_z_area, 2, 5, 0.81)
+        a = TwissDispersionAnalysis(mode_assignment=:global_signed_area, longitudinal_mode=lm, emittances=em)
+        r = analyze(a, f.assignment)
+        lb = determined_value(r.dispersion.labels)
+        g = lb.assignment
+        @test length(unique(row.permutation for row in g.scores)) == factorial(3)
+        @test all(sort(collect(row.permutation)) == [1,2,3] for row in g.scores)
+        @test all(row.score ≈ sum(lb.signed_areas[row.permutation[i], i] for i in 1:3) for row in g.scores)
+        ranked = sort(filter(row -> row.eligible, g.scores); by=row -> -row.score)
+        @test length(ranked) == (lm isa Symbol ? 6 : 2)
+        @test g.winner == ranked[1].permutation == (lb.transverse..., lb.longitudinal)
+        @test g.cycle === (lm isa Symbol ? :identity : :swap)
+        @test g.score_gap ≈ ranked[1].score - ranked[2].score
+        @test g.score_gap > g.tie_tolerance && !lb.tie
+        @test r.dispersion.longitudinal == (lm isa Symbol ? 3 : 2)
+        @test determined_value(r.diagnostics.longitudinal_selection).certified == !(lm isa Symbol)
+        @test r.physical.tunes ≈ r.dispersion.tunes atol=1e-12
+        modes = [normal_mode(r,i) for i in 1:3]
+        @test all(norm(modes[i].signed_area - lb.signed_areas[g.winner[i],:]) < 1e-12 for i in 1:3)
+        @test modes[3].projector[1:4,6] ≈ determined_value(r.dispersion.eta) atol=1e-12
+        @test sum(em[i]*modes[i].covariance for i in 1:3) ≈ determined_value(r.covariance) atol=1e-12
+    end
+    a = TwissDispersionAnalysis(mode_assignment=:global_signed_area)
+    for X in (f.coasting, f.matrix4, f.repeated)
+        r = analyze(a, X)
+        @test _st4b_a_entry(r, :mode_assignment).status === :inactive_dependency
+        @test r.dispersion === nothing || !is_determined(r.dispersion.labels)
+    end
+    # The barred frame's larger x-area can belong to the other
+    # physical mode. Unequal emittances must follow the assigned rows.
+    function mix(i,j,t)
+        A = Matrix(1.0I,3,3)
+        A[[i,j],[i,j]] = _st4b_a_rot(-t)
+        return kron(A,I(2))
+    end
+    for (angles, options, order) in (
+        ((0.5,-0.8,1.4), (;), (3,2,1)),
+        ((0.9,-0.2,1.1), (;mode_assignment=:global_signed_area,longitudinal_mode=1.27), (2,1,3)),
+        ((0.1,-0.5,0.7), (;clusters=[[1,2,5,6],[3,4]]), (1,2,3)))
+        W = mix(1,2,angles[1])*mix(1,3,angles[2])*mix(2,3,angles[3])
+        mu = [0.37,0.81,1.27]
+        r = analyze(TwissDispersionAnalysis(;options..., emittances=em, scaling=:none), W*_st4b_a_blockrot(mu...)*W')
+        @test r.physical.tunes ≈ mu[collect(order)] atol=1e-12
+        @test r.physical.tunes ≈ r.dispersion.tunes atol=1e-12
+        @test r.dispersion.longitudinal == order[3]
+        expected = sum(em[i] * (W[:,2j-1:2j] * W[:,2j-1:2j]') for (i,j) in enumerate(order))
+        @test determined_value(r.covariance) ≈ expected atol=1e-11
+    end
+    repeated = _st4b_a_blockrot(0.73,1.41,0.73)
+    for lm in (:max_signed_z_area, 0.73, 1)
+        r = analyze(TwissDispersionAnalysis(mode_assignment=:global_signed_area, longitudinal_mode=lm), repeated)
+        @test !is_determined(r.dispersion.labels) && is_ambiguous(r.physical.eta)
+        @test !determined_value(r.diagnostics.longitudinal_selection).certified
+    end
+    for opts in ((;resolution_chord=Inf), (;resolution_chord=2.), (;clusters=[[1,6],[2,5],[3,4]]))
+        @test_throws ArgumentError analyze(TwissDispersionAnalysis(;mode_assignment=:global_signed_area,opts...), repeated)
+    end
+    # The spectator at 1.41 stays outside a close unresolved doublet.
+    W = mix(2,3,0.06)*mix(1,3,0.3)
+    nearby = W * _st4b_a_blockrot(0.73-1e-13,1.41,0.73) * W'
+    doublet = analyze(TwissDispersionAnalysis(scaling=:none,mode_assignment=:global_signed_area),nearby)
+    @test ambiguity_set(doublet.physical.eta).multiplicity == 2
+    @test length(doublet.clusters.clusters) == 2
+    # RF scan point where the separated frame lost accuracy at small h.
+    # The acceptance checks must still use the original 6D input map.
+    path = joinpath(pkgdir(Octopus),"validation","reference","coupled_6d","maps.tsv")
+    row = only(filter(line -> startswith(line,"ring_235\t"),readlines(path)))
+    ring = reshape(parse.(Float64,split(last(split(row,'\t')),',')),6,6)
+    for policy in (:sequential, :global_signed_area)
+        r = analyze(TwissDispersionAnalysis(mode_assignment=policy, longitudinal_mode=1, scaling=:none,
+                    symplectic_rtol=1e-10, dispersion_routes=(:eigenplane,)), ring)
+        @test r.status === :passed
+        @test 0.001 < determined_value(r.physical.h) < 0.002
+        o = determined_value(r.projected_optics)
+        R = _st4b_a_blockrot(o.tunes...)
+        @test o.reconstruction == Octopus._invariance_residual(ring,o.normalizer,R)
+    end
+    tie = analyze(a, _st4b_a_prescribed(0.5).M)
+    @test determined_value(tie.dispersion.labels).assignment.longitudinal_tie
+    @test determined_value(tie.diagnostics.longitudinal_selection).tie
 end
 @testset "Prescribed h = 0.05: the heuristic is uncertified and degraded, the tune certifies and recovers the analytic triple (F4 amendment, row 7)" begin
     p = _st4b_a_prescribed(0.05)
@@ -8040,7 +8146,7 @@ end
     # the receipt's NamedTuple keys are exactly the fixed fields of F5
     fields = Dict(:analysis_scaling => (:scaling, :mode, :factors), :analysis_symplectic_check => (:symplectic_rtol, :nonsymplectic, :rule, :defect, :action),
                   :analysis_cluster_resolution => (:resolution_chord, :map_uncertainty, :clusters, :rho_M0, :rho_M1, :forced),
-                  :analysis_labels => (:longitudinal_mode, :rule, :certified, :selected, :weights), :analysis_edwards_teng => (:preferred_form, :reported, :admissible),
+                  :analysis_labels => (:longitudinal_mode, :rule, :certified, :selected, :weights, :mode_assignment), :analysis_edwards_teng => (:preferred_form, :reported, :admissible),
                   :analysis_dispersion_routes => (:dispersion_routes, :executed), :analysis_newton => (:newton_max_iterations, :used),
                   :analysis_covariance => (:emittances,), :analysis_strictness => (:strict, :outcome))
     for r in rs; @test keys(r.values) == fields[r.consumer]; end
@@ -8056,11 +8162,11 @@ end
     always = (:scaling, :symplectic_rtol, :nonsymplectic, :map_uncertainty, :resolution_chord, :clusters, :strict)
     inactive = Dict(:matrix => Set([:closed_orbit, :closed_orbit_atol, :emittances]),
                     :linearized => Set([:emittances]),
-                    :matrix4 => Set([:closed_orbit, :closed_orbit_atol, :longitudinal_mode, :dispersion_routes, :newton_max_iterations, :emittances]),
-                    :coasting => Set([:closed_orbit, :closed_orbit_atol, :longitudinal_mode, :dispersion_routes, :newton_max_iterations, :emittances]))
+                    :matrix4 => Set([:closed_orbit, :closed_orbit_atol, :longitudinal_mode, :mode_assignment, :dispersion_routes, :newton_max_iterations, :emittances]),
+                    :coasting => Set([:closed_orbit, :closed_orbit_atol, :longitudinal_mode, :mode_assignment, :dispersion_routes, :newton_max_iterations, :emittances]))
     for (form, r) in pairs(forms)
         rep = configuration_report(r)
-        @test rep === r.configuration && length(rep) == 14
+        @test rep === r.configuration && length(rep) == length(fieldnames(TwissDispersionAnalysis))
         @test Set(e.name for e in rep) == Set(fieldnames(TwissDispersionAnalysis))
         @test all(e.status in Octopus.CONFIGURATION_STATUSES for e in rep)
         @test all(e.status !== :inactive for e in rep)
@@ -8394,7 +8500,7 @@ end
     default = TwissDispersionAnalysis()
     @test isempty(_st4b_b_block_errors(schema, default, TwissDispersionAnalysis))
     @test Set(keys(schema)) == Set(fieldnames(TwissDispersionAnalysis))
-    @test length(schema) == 14
+    @test length(schema) == 15
     for (name, meta) in pairs(schema)
         @test isequal(getproperty(default, name), meta.default)
         @test meta.consumer in Octopus._ANALYSIS_CONSUMERS
@@ -8446,10 +8552,11 @@ end
     @test alt[:clusters] == [[1, 6], [2, 5], [3, 4]]
     @test alt[:longitudinal_mode] === Octopus._ANALYSIS_CONTRACT_LONGITUDINAL_INDEX
     # every F6 inactivity is declared with a non-empty reason
-    @test length(ina) == 16   # every inactive pair of the receipt is named below (stage 9, U11b-2-4)
+    @test length(ina) == 18   # every inactive pair of the receipt is named below (stage 9, U11b-2-4)
     for pair in ((:matrix, :closed_orbit), (:matrix, :closed_orbit_atol), (:matrix4, :closed_orbit), (:matrix4, :closed_orbit_atol),
                  (:coasting, :closed_orbit), (:coasting, :closed_orbit_atol), (:matrix4, :longitudinal_mode), (:matrix4, :dispersion_routes),
                  (:matrix4, :newton_max_iterations), (:coasting, :longitudinal_mode),
+                 (:matrix4, :mode_assignment), (:coasting, :mode_assignment),
                  (:coasting, :dispersion_routes), (:coasting, :newton_max_iterations),
                  (:matrix, :emittances), (:linearized, :emittances), (:matrix4, :emittances), (:coasting, :emittances))
         @test haskey(ina, pair) && !isempty(ina[pair])
@@ -8479,7 +8586,7 @@ end
     @test Octopus._ANALYSIS_CONTRACT_FIXED_MULTIPLIER == 1024.0   # D1: window [884, 1.9e13] (measurement_table_4b.md, c_contract_fixed); was 64, below the window
     # the recorded value IS the requested value for every option (F5); the clusters receipt carries the partition
     @test Octopus._analysis_contract_recorded(:clusters, [[1, 6], [2, 5], [3, 4]]) == [[1, 6], [2, 5], [3, 4]]
-    @test Octopus._ANALYSIS_CONTRACT_PROBE_FORMS == Dict(:resolution_chord => :repeated)
+    @test Octopus._ANALYSIS_CONTRACT_PROBE_FORMS == Dict(:resolution_chord => :repeated, :mode_assignment => :assignment)
     @test Octopus._analysis_contract_recorded(:clusters, :auto) === :auto
     @test Octopus._analysis_contract_recorded(:scaling, :none) === :none
     @test Octopus._analysis_contract_recorded(:emittances, (1e-6, 2e-6, 3e-6)) == (1e-6, 2e-6, 3e-6)
@@ -8487,7 +8594,7 @@ end
 @testset "4b-B probe fixtures: forms, determinism, coasting structure, exact provenance" begin
     f = Octopus._analysis_contract_fixtures(UInt64(20260911))
     g = Octopus._analysis_contract_fixtures(UInt64(20260911))
-    @test keys(f) == (:matrix, :linearized, :matrix4, :coasting, :failing, :repeated, :displaced)
+    @test keys(f) == (:assignment, :matrix, :linearized, :matrix4, :coasting, :failing, :repeated, :displaced)
     @test f.matrix == g.matrix && f.matrix4 == g.matrix4 && f.coasting == g.coasting && f.failing == g.failing && f.repeated == g.repeated
     # the repeated input: a repeated betatron pair the default chord leaves unresolved and Inf forces
     @test size(f.repeated) == (6, 6) && Octopus._symplectic_defect(f.repeated).row_ratio <= 1
@@ -8576,12 +8683,14 @@ end
     r = probe(_st4b_b_fake_run)
     @test r.passed && r.status === :passed
     m = r.metrics
-    @test m[:checked] == 19                    # 14 options + 4 branch probes + the strict failing-fixture probe
-    @test m[:inactive_declared] == 16 && m[:inactive_applied] == 16 && m[:stale_exemptions] == 0
+    @test m[:checked] == 20                    # 15 options + 4 branch probes + the strict failing-fixture probe
+    @test m[:inactive_declared] == 18 && m[:inactive_applied] == 18 && m[:stale_exemptions] == 0
     @test m[:observables_fixed] == 4           # scaling, nonsymplectic, closed_orbit, strict
-    @test m[:observables_moved] == 15          # 10 numerical/physics options + 4 branch probes + strict on the failing fixture
-    @test m[:receipts_checked] == 32           # 14 alternatives + 13 defaults (emittances has no default receipt) + 3 branch + 2 strict
-    @test occursin("19 probes", r.message)
+    @test m[:observables_moved] == 16          # 11 numerical/physics options + 4 branch probes + strict on the failing fixture
+    @test m[:receipts_checked] == 34           # 15 alternatives + 14 defaults (emittances has no default receipt) + 3 branch + 2 strict
+    @test occursin("20 probes", r.message)
+    dropped = probe((a, input) -> _st4b_b_fake_run(a, input; defect=:assignment_dropped))
+    @test !dropped.passed && occursin("mode_assignment", dropped.message)
     # stale exemption: an option declared inactive that the report calls :resolved
     ina = copy(c.inactive); ina[(:matrix, :scaling)] = "stale"
     r = probe(_st4b_b_fake_run; inactive=ina)
@@ -8671,12 +8780,12 @@ end
     @test_throws ArgumentError validate(c; bogus=1)
     r = validate(c)
     @test r isa Octopus.ContractResult
-    @test r.metrics[:inactive_declared] == 16
+    @test r.metrics[:inactive_declared] == 18
     # with analyze landed (stage 4b integration) the real validate PASSES; Part B's worktree
     # accepted a FAILED probe carrying the stub's message, the integrator pinned the pass
     @test r.passed
-    @test r.metrics[:checked] == 19 && r.metrics[:stale_exemptions] == 0
-    @test r.metrics[:inactive_applied] == 16 && r.metrics[:receipts_checked] == 32 && r.metrics[:observables_moved] == 15
+    @test r.metrics[:checked] == 20 && r.metrics[:stale_exemptions] == 0
+    @test r.metrics[:inactive_applied] == 18 && r.metrics[:receipts_checked] == 34 && r.metrics[:observables_moved] == 16
     # the strict probe's second half on the scratch verb: metrics
     m = Dict{Symbol,Any}(:checked => 0, :receipts_checked => 0, :observables_moved => 0)
     f = Octopus._analysis_contract_fixtures(c.seed)

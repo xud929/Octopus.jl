@@ -29,6 +29,7 @@ function _default_analysis_option_alternatives()
         :resolution_chord => Inf,
         :clusters => [[1, 6], [2, 5], [3, 4]],
         :longitudinal_mode => _ANALYSIS_CONTRACT_LONGITUDINAL_INDEX,
+        :mode_assignment => :global_signed_area,
         :preferred_form => 2,
         :dispersion_routes => (:eigenplane, :polynomial),
         :newton_max_iterations => 3,
@@ -87,9 +88,11 @@ function _default_analysis_inactive_options()
         (:coasting, :closed_orbit) => bare,
         (:coasting, :closed_orbit_atol) => bare,
         (:matrix4, :longitudinal_mode) => no_longitudinal_4,
+        (:matrix4, :mode_assignment) => no_longitudinal_4,
         (:matrix4, :dispersion_routes) => no_longitudinal_4,
         (:matrix4, :newton_max_iterations) => newton,
         (:coasting, :longitudinal_mode) => coasting,
+        (:coasting, :mode_assignment) => coasting,
         (:coasting, :dispersion_routes) => coasting,
         (:coasting, :newton_max_iterations) => newton,
         (:matrix, :emittances) => "emittances = nothing: no matched covariance is requested",
@@ -184,7 +187,12 @@ function _analysis_contract_fixtures(seed::UInt64)
     dr = compile_runtime(DriftSpec(L=1.2))
     sx = compile_runtime(SextupoleSpec(L=0.2, kn=(0.0, 0.0, 8.0), nst=4, integrator_order=4))
     displaced = one_turn_matrix((qf, dr, qd, dr, sx); point=(1e-3, 0.0, 0.0, 0.0, 0.0, 0.0))
-    return (matrix=M6, linearized=linearized, matrix4=M4, coasting=coasting, failing=failing, repeated=repeated, displaced=displaced)
+    # On this orthogonal symplectic map the z-areas are (0.243, 0.415,
+    # 0.342). The global optimum is the identity with score 1.565.
+    mix(i, j, t) = (A = Matrix(1.0I, 3, 3); A[[i,j], [i,j]] = rot(-t); A)
+    U = kron(mix(1,2,0.1) * mix(2,3,0.7) * mix(1,3,0.7), I(2))
+    assignment = U * cat(rot(0.37), rot(0.81), rot(1.27); dims=(1,2)) * U'
+    return (assignment=assignment, matrix=M6, linearized=linearized, matrix4=M4, coasting=coasting, failing=failing, repeated=repeated, displaced=displaced)
 end
 
 """
@@ -344,10 +352,11 @@ Options whose alternative is probed on an input OTHER than the first active
 form of `_ANALYSIS_CONTRACT_FORMS`, because the observable never fires on the
 dense map: `resolution_chord` runs on `fixtures.repeated` (the repeated
 betatron pair, which `Inf` forces and the default chord leaves unresolved;
-on the dense map `Inf` forces nothing, so an ignored chord would pass). The
+on the dense map `Inf` forces nothing, so an ignored chord would pass).
+`mode_assignment` uses `fixtures.assignment` where the policies select different planes. The
 inactivity checks still run on the four forms.
 """
-const _ANALYSIS_CONTRACT_PROBE_FORMS = Dict{Symbol,Symbol}(:resolution_chord => :repeated)
+const _ANALYSIS_CONTRACT_PROBE_FORMS = Dict{Symbol,Symbol}(:resolution_chord => :repeated, :mode_assignment => :assignment)
 
 """
     _analysis_contract_run(run, analysis, input) -> (result, receipts, error)
@@ -531,6 +540,14 @@ function _analysis_contract_observable(name::Symbol, meta::ConfigurationOptionMe
             field(ap, :certified) === true && isequal(field(ap, :selected), alternative) && field(dp, :certified) === false &&
             field(ap, :rule) === :explicit && field(dp, :rule) === :max_signed_z_area &&
             sel.status === :unique && sel.value.rule === :explicit && sel.value.certified
+    elseif name === :mode_assignment
+        # An echo-only receipt cannot pass. Both the selected mode and
+        # its canonical dispersion have to move on this fixture.
+        ed = _analysis_contract_physics(dp[1]).eta
+        ea = _analysis_contract_physics(ap[1]).eta
+        field(dp, :mode_assignment) === :sequential && field(ap, :mode_assignment) === :global_signed_area &&
+            dp[1].dispersion.longitudinal == 2 && ap[1].dispersion.longitudinal == 3 &&
+            ed !== nothing && ea !== nothing && norm(ea - ed) > 0.1
     elseif name === :preferred_form
         pf = ap[1].transverse.status === :unique ? ap[1].transverse.value.preferred_form : nothing
         pf !== nothing && pf.status === :unique && pf.value == alternative &&

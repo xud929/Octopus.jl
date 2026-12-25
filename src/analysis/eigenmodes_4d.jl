@@ -80,7 +80,7 @@ end
 
 The normal-mode frame of a resolved, stable real 4x4 symplectic matrix with
 two distinct conjugate eigenvalue pairs (theory Section 3), built by
-[`_eigenmodes_4d`](@ref). Mode 1 is the mode with the larger signed area in
+[`_eigenmodes_4d`](@ref). With no 6D target order, mode 1 has the larger signed area in
 the `x` plane (`label_margin` is the difference of the two `kappa_jx`; a
 zero margin leaves the eigensolver order, see the design's label step, which
 calls labelling a heuristic that never feeds a Twiss value). Fields, `j` the
@@ -111,7 +111,7 @@ mode and `a` the plane (`1 = x`, `2 = y`):
     `(1 + alpha^2) / beta`, because `beta gamma - alpha^2 = kappa^2` (M5).
   * `u_evaluations`: `(kappa[1, 2], kappa[2, 1])`, the two evaluations of `u`
     in (M4); `u_difference` is their difference.
-  * `label_margin`: `kappa[1, 1] - kappa[2, 1]`, non-negative by the rule.
+  * `label_margin`: `abs(kappa[1, 1] - kappa[2, 1])` in this frame.
 """
 struct NormalModeFrame4D
     matrix::Matrix{Float64}
@@ -334,7 +334,7 @@ function _frame_availability(clusters::ModeClusters)
 end
 
 """
-    _eigenmodes_4d(M; rho_M0, resolution_chord=_DEFAULT_RESOLUTION_CHORD) -> Eigenmodes4D
+    _eigenmodes_4d(M; target_tunes=nothing, transported=nothing, rho_M0, resolution_chord=_DEFAULT_RESOLUTION_CHORD) -> Eigenmodes4D
 
 The 4D eigenmode route (theory (E1)-(E8), (N20)-(N22); design pipeline
 steps 4-8 and 10) for a real 4x4 matrix `M` the caller has already scaled.
@@ -365,7 +365,8 @@ Gram-floor sub-reasons; the word defective is never asserted). The detail is
 the deciding cluster's.
 
 In the available case the two oriented vectors are labelled by
-[`_mode_label_order`](@ref), and every field of [`NormalModeFrame4D`](@ref)
+[`_mode_label_order`](@ref) or matched by unit-circle distance to
+`target_tunes`. A `transported` 6D pair already has this order. Every field of [`NormalModeFrame4D`](@ref)
 is formed: the (E6) normalizer, its (E7) residual, the (I1) reconstruction
 residual against `diag(R(mu_1), R(mu_2))` (`_rotation2`, `_invariance_residual`),
 `P_j`, `G_j`, the (M1) array and Twiss projections, the (M2)/(M3) sums and
@@ -375,7 +376,7 @@ acceptance threshold on the normalized (I1) value belongs to the analysis
 a non-finite entry here; a negative or non-finite `rho_M0` or a
 `resolution_chord` outside `(0, 2]` and not `Inf` from `_mode_clusters`.
 """
-function _eigenmodes_4d(M::AbstractMatrix{<:Real}; rho_M0::Real, resolution_chord::Real=_DEFAULT_RESOLUTION_CHORD)
+function _eigenmodes_4d(M::AbstractMatrix{<:Real}; target_tunes=nothing, transported=nothing, rho_M0::Real, resolution_chord::Real=_DEFAULT_RESOLUTION_CHORD)
     _check_eigenmode_arguments(M)
     Mf = Matrix{Float64}(M)
     S = _symplectic_form(4)
@@ -392,11 +393,19 @@ function _eigenmodes_4d(M::AbstractMatrix{<:Real}; rho_M0::Real, resolution_chor
     # an invariant violation of _mode_clusters, not a reason.
     modes = reduce(vcat, (determined_value(c.modes) for c in clusters.clusters); init=ClusterMode[])
     length(modes) == 2 || error("_eigenmodes_4d: the resolved clusters carry $(length(modes)) modes, not two")
-    us = [m.vector for m in modes]
-    rhos = [m.eigenvalue for m in modes]
-    tw = [_projected_twiss(u) for u in us]
-    first, second, margin = _mode_label_order(tw[1].kappa[1], tw[2].kappa[1])
-    order = (first, second)
+    # The alternate reconstruction inherits the selected full-map pair.
+    # The independent 4D solve above still decides frame availability.
+    source = transported === nothing ? modes : transported
+    us = [m.vector for m in source]
+    rhos = [m.eigenvalue for m in source]
+    order = if transported !== nothing
+        (1, 2)
+    elseif target_tunes === nothing
+        _mode_label_order(_projected_twiss(us[1]).kappa[1], _projected_twiss(us[2]).kappa[1])[1:2]
+    else
+        t1, t2 = cis(-target_tunes[1]), cis(-target_tunes[2])
+        abs(rhos[1]-t1) + abs(rhos[2]-t2) <= abs(rhos[2]-t1) + abs(rhos[1]-t2) ? (1,2) : (2,1)
+    end
     # Theory 6.2 phase convention (stage 4b fix): u_{1,x} > 0 and u_{2,y} > 0 real, the multiplier
     # conj(u_jb) / |u_jb| with no angle evaluated; when the reference position component vanishes the
     # (E14) pivot (the largest |component|) is made real and positive instead. The convention is covariant

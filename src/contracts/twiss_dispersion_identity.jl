@@ -404,6 +404,41 @@ function _identity_contract_fixtures(contract::TwissDispersionIdentityContract)
     return fixtures
 end
 
+# Direct (N10) samples and the extremal eigenvalues of its Hermitian
+# readout are independent of the implementation of (N11)-(N14).
+function _identity_dispersion_set(set, W, m, expected_rank)
+    cols = m == 2 ? [1,5] : [1,3,5]
+    U = W[:,cols] - im * W[:,cols .+ 1]
+    set.kind === :exact_set && set.multiplicity == m && rank(set.shape; atol=1e-12) == expected_rank || return false
+    Ainv = pinv(set.shape; atol=1e-12)
+    rng = MersenneTwister(730)
+    for _ in 1:24
+        u = U * normalize(randn(rng, ComplexF64, m))
+        d = -imag.(conj(u[5]) .* u[1:4]) - set.center
+        norm(d - set.shape * Ainv * d) <= 1e-12 || return false
+        q = dot(d, Ainv * d)
+        q <= 1 + 1e-12 && (expected_rank != 3 || abs(q-1) <= 1e-12) || return false
+        a = normalize(randn(rng, 4))
+        B = U[5:5,:]' * (a' * U[1:4,:])
+        bounds = extrema(eigvals(Hermitian((B' - B)/(2im))))
+        maximum(abs.(bounds .- dispersion_interval(set, a))) <= 1e-12 || return false
+    end
+    return true
+end
+
+# (N15) is an unbounded family for one fixed indefinite map. Check both
+# the eigenvector and its normalization before using its growing readout.
+function _identity_indefinite_family(M)
+    S = _symplectic_form(6)
+    for t in (0., 1., 2., 4.)
+        u = ComplexF64[im*sinh(t), -sinh(t), 0, 0, cosh(t), -im*cosh(t)]
+        norm(M*u - cis(0.73)*u) <= 1e-12 && abs(dot(u,S*u)+2im) <= 1e-12 || return false
+        P = -imag(u*u')*S
+        abs(P[1,6]+sinh(t)*cosh(t)) <= 1e-12 && abs(P[5,5]-cosh(t)^2) <= 1e-12 || return false
+    end
+    return true
+end
+
 """
     _identity_contract_diagnostics(contract) -> Vector{NamedTuple}
 
@@ -416,8 +451,8 @@ diagnostic and fails the contract. Rows assert REASON SYMBOLS and statuses
 two exceptions that look for one word each: D10 finds `nonsymplectic = :flag`
 in a degradation and D11 finds `closed_orbit` in an error message (stage 9,
 U9-1-3).
-Rows (17, every predicate probed before it was written; the probe outputs are
-in the stage 6 history section): the unstable 4x4 map; the exact symmetric FODO
+D15 to D18 add ties, repeated transverse modes, definite sets and distinct path limits.
+The original diagnostic rows (stage 6 history) cover the unstable 4x4 map; the exact symmetric FODO
 (`:cluster_unresolved`); the rolled equal-tune FODO (`:cluster_unresolved`
 with the theory pins, run with `scaling = :none` because the Gram
 eigenvalues are basis dependent and the pins are in the canonical basis);
@@ -477,7 +512,7 @@ function _identity_contract_diagnostics(contract::TwissDispersionIdentityContrac
                          abs(lo + 0.5) <= 1e-12 && abs(hi - 0.5) <= 1e-12
                      end))
     push!(rows, (name="D5 indefinite degenerate diag(R(0.73), R(1.41), R(-0.73))", input=bd(rot(0.73), rot(1.41), rot(-0.73)), analysis=a6(),
-                 expect=(r, err) -> isres(r, err) && :indefinite_cluster in (dr(r), sr(r), fr(r)) && !is_determined(r.physical.covariance) && r.status !== :failed))
+                 expect=(r, err) -> isres(r, err) && _identity_indefinite_family(r.matrix) && :indefinite_cluster in (dr(r), sr(r), fr(r)) && !is_determined(r.physical.covariance) && r.status !== :failed))
     # D6 (design row 461): M_cal(e_x, e_px) is symplectic with det 1 for every h ((K1)), so the conjugation is a
     # similarity of blockrot(0.73, 1.41, -0.9) with h = 0. Probed through analyze (stage 6 fixer, both arms): naming
     # the synchrotron mode (tune 0.9) gives :singular_longitudinal_projection on the separation with the mode
@@ -488,7 +523,9 @@ function _identity_contract_diagnostics(contract::TwissDispersionIdentityContrac
     push!(rows, (name="D6 h = 0 map M_cal(e_x, e_px) blockrot M_cal^-1 with the synchrotron mode named (singular projection, mode retained)",
                  input=singular, analysis=a6(longitudinal_mode=0.9),
                  expect=(r, err) -> isres(r, err) && sr(r) === :singular_longitudinal_projection && r.status === :degraded &&
-                     r.clusters.degeneracy_status === :all_resolved && length(r.dispersion.tunes) == 3))
+                     r.clusters.degeneracy_status === :all_resolved && length(r.dispersion.tunes) == 3 &&
+                     determined_value(r.diagnostics.longitudinal_selection).projection_regular === false &&
+                     !is_determined(r.dispersion.graph) && r.dispersion.longitudinal != 0))
     push!(rows, (name="D6 h = 0 map under the default heuristic (the (K12) mislabel stays uncertified and :degraded)", input=singular, analysis=a6(),
                  expect=(r, err) -> isres(r, err) && r.status === :degraded && r.dispersion.longitudinal == 1 &&
                      is_determined(r.diagnostics.longitudinal_selection) && !determined_value(r.diagnostics.longitudinal_selection).certified))
@@ -554,6 +591,43 @@ function _identity_contract_diagnostics(contract::TwissDispersionIdentityContrac
                  expect=(r, err) -> isres(r, err) && r.ohmi !== nothing && !is_determined(r.ohmi) && r.ohmi.reason === :form_inadmissible &&
                      r.separation !== nothing && is_determined(r.separation) && is_determined(r.physical.h) &&
                      determined_value(r.physical.h) < 0 && r.status !== :failed))
+    valid(r, err) = isres(r, err) && r.status !== :failed
+    # The 45 degree tie is transverse only. The z-pair remains isolated.
+    roll = kron([1 -1 0; 1 1 0; 0 0 sqrt(2)] / sqrt(2), I(2))
+    push!(rows, (name="D15 distinct tunes and equal x areas", analysis=a6(),
+        input=roll * bd(rot(0.73), rot(1.41), rot(0.27)) * roll',
+        expect=(r, err) -> valid(r, err) && is_determined(r.physical.eta) && begin
+            sel = determined_value(r.diagnostics.longitudinal_selection)
+            sel.transverse_tie && !sel.longitudinal_tie && sel.projection_regular &&
+                sel.spectral_status === :all_resolved && norm(determined_value(r.physical.eta)) <= 1e-12
+        end))
+    push!(rows, (name="D16 repeated betatron pair with an isolated longitudinal plane",
+        analysis=a6(mode_assignment=:global_signed_area), input=bd(rot(0.73), rot(0.73), rot(1.41)),
+        expect=(r, err) -> valid(r, err) && !is_determined(r.dispersion.labels) &&
+            !is_determined(r.physical.normalizer) && is_determined(r.physical.eta) &&
+            norm(determined_value(r.physical.eta)) <= 1e-12 && abs(determined_value(r.physical.h)-1) <= 1e-12))
+    # Compare the set in the caller's units to independent planes in the
+    # manufacturing basis. Mixing y and z lifts the disk to a rank-three shell.
+    t = 0.4
+    tilt = kron([1 0 0; 0 cos(t) -sin(t); 0 sin(t) cos(t)], I(2))
+    for (W, m, expected_rank) in ((Matrix(1.0I,6,6),2,2), (tilt,2,3), (Matrix(1.0I,6,6),3,4))
+        T = W * bd(rot(0.73), rot(m == 2 ? 1.41 : 0.73), rot(0.73)) * W'
+        push!(rows, (name="D17 definite group of $m, rank $expected_rank", analysis=a6(mode_assignment=:global_signed_area),
+            input=T, expect=(r, err) -> valid(r, err) && is_ambiguous(r.physical.eta) &&
+                !is_determined(r.dispersion.labels) && !determined_value(r.diagnostics.longitudinal_selection).certified &&
+                _identity_dispersion_set(ambiguity_set(r.physical.eta), W, m, expected_rank)))
+    end
+    # Two rotations within the same repeated subspace give the same endpoint
+    # and the same positive z margin, but opposite nonzero limits of eta_px.
+    for theta in (-0.3, 0.3), gap in (1e-3, 1e-6, 1e-8)
+        W = kron([cos(theta) 0 -sin(theta); 0 1 0; sin(theta) 0 cos(theta)], I(2))
+        limit = bd(rot(0.73), rot(1.41), rot(0.73))
+        T = W * bd(rot(0.73+gap), rot(1.41), rot(0.73)) * W'
+        push!(rows, (name="D18 path theta=$theta, splitting=$gap", input=T, analysis=a6(),
+            expect=(r, err) -> valid(r, err) && norm(r.matrix-limit) <= 2gap && is_determined(r.dispersion.labels) &&
+                determined_value(r.dispersion.labels).longitudinal_margin > 0.8 &&
+                abs(determined_value(r.physical.eta)[2] + sin(theta)*cos(theta)) <= 1e-12/gap))
+    end
     return rows
 end
 

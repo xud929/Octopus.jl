@@ -1,0 +1,61 @@
+identity	max_ratio	max_value	multiplier	argmax
+c_caller_symplecticity	8.83853017e-02	1.10591241e-15	8	F6a dense 6x6 map 174
+c_covariance_closure_caller	2.63379334e-01	2.32664707e-12	64	F6b dense 4x4 map 7
+c_covariance_symmetry_caller	5.75951857e-02	7.56256674e-15	8	F6a dense 6x6 map 17
+c_d14_graph_invariance	8.14498371e-02	1.24956820e-15	16	F6a dense 6x6 map 64
+c_d24_coasting_caller	1.22628175e-02	5.73246715e-17	8	F8 coasting map
+c_d3_determinant	9.09970239e-04	4.44089210e-16	8	F6a dense 6x6 map 51
+c_d3_symplecticity	3.08188722e-02	3.36972712e-16	8	F6a dense 6x6 map 93
+c_d8_round_trip	1.70104515e-01	4.71027738e-16	8	F6a dense 6x6 map 83
+c_e8_reconstruction_caller	3.41966927e-02	2.61484778e-15	32	F1 DBA cell (tuple)
+c_k4_block_diagonality	6.11943451e-02	3.87290049e-13	512	F6a dense 6x6 map 70
+c_line_equals_matrix	0.00000000e+00	0.00000000e+00	8	F2 DBA cell (BeamLine)
+c_m1_twiss_from_normalizer	1.20466781e-01	7.10542736e-15	8	F6a dense 6x6 map 111
+c_matched_covariance_accessor	1.06127617e-02	1.44608876e-16	8	F6b dense 4x4 map 16
+c_normal_mode_kappa	1.23958692e-02	1.13686838e-13	8	F6b dense 4x4 map 11
+c_normal_mode_tunes	8.50362166e-02	1.12648808e-14	16	F6a dense 6x6 map 106
+c_physical_normalizer_symplecticity	7.50678001e-02	3.21526005e-14	64	F6a dense 6x6 map 115
+c_projector_idempotence	5.39828674e-02	2.44785347e-14	8	F6a dense 6x6 map 115
+c_projector_sum	8.01516325e-02	3.43300778e-14	64	F6a dense 6x6 map 115
+c_scaling_invariance	7.39746511e-02	6.13369031e-14	8	F6b dense 4x4 map 4
+c_tune_consistency	8.50262429e-02	1.12635595e-14	16	F6a dense 6x6 map 106
+c_x2_graph_readout	4.73251376e-02	1.43794241e-15	8	F6a dense 6x6 map 54
+k_coasting_solve_residual	3.66779641e-03	1.73472348e-17	8	F8 coasting map
+k_coasting_symplectic_consistency	2.54273917e-03	2.77555756e-16	8	F1 DBA cell (tuple)
+k_covariance_decomposition	6.61128734e-02	7.60523031e-15	16	F6a dense 6x6 map 111
+k_covariance_psd	0.00000000e+00	0.00000000e+00	8	F4 DBA + RF
+k_covariance_symmetry	0.00000000e+00	0.00000000e+00	8	F4 DBA + RF
+k_frame_column_sums	1.67774020e-01	1.06581410e-14	16	F6a dense 6x6 map 184
+k_frame_normalization	7.36136852e-02	1.33226763e-15	16	F6a dense 6x6 map 32
+k_frame_row_sums	6.13447376e-02	5.55111512e-16	8	F6a dense 6x6 map 32
+k_frame_u_difference	2.95597477e-01	1.16018306e-14	8	F6a dense 6x6 map 173
+k_k13_residual	4.27535372e-02	4.18359304e-14	32	F6a dense 6x6 map 50
+k_k7_difference	5.15681048e-01	1.27638463e-12	64	F6a dense 6x6 map 70
+k_k8_residual	9.52395915e-02	1.15097078e-15	8	F6a dense 6x6 map 193
+k_kappa_sz_minus_h	2.65067600e-02	4.44089210e-16	8	F6a dense 6x6 map 194
+k_longitudinal_block_symplecticity	1.32247683e-01	9.42055475e-16	16	F6a dense 6x6 map 103
+k_m5_residual_6d	1.96454767e-02	1.04916076e-14	8	F6a dense 6x6 map 57
+k_mais_ripken_m5	2.24458503e-02	1.05804254e-13	8	F6a dense 6x6 map 39
+k_ohmi_chart_change_block_symplecticity	9.46635235e-02	1.02339162e-15	8	F6a dense 6x6 map 5
+k_ohmi_chart_change_off_diagonal	4.71169763e-02	8.00710752e-16	8	F6a dense 6x6 map 96
+k_ohmi_graph_difference	4.34744594e-02	1.11022302e-16	8	F6a dense 6x6 map 83
+k_ohmi_separated_off_diagonal	7.45609749e-02	3.22369198e-13	512	F6a dense 6x6 map 70
+k_ohmi_symplecticity	6.14926975e-02	7.38383115e-16	8	F6a dense 6x6 map 167
+k_route_agreement	8.05473896e-02	1.11022302e-14	8	F6a dense 6x6 map 139
+k_separation_inverse	3.17855239e-02	4.40856325e-16	8	F6a dense 6x6 map 23
+k_separation_symplecticity	3.06995218e-02	4.25793780e-16	8	F6a dense 6x6 map 23
+k_trace_cubic	9.06778541e-02	2.71649370e-12	512	F6a dense 6x6 map 11
+k_transverse_block_symplecticity	1.12170015e-01	1.71049337e-15	16	F6a dense 6x6 map 156
+k_u6_column_sums	1.57449765e-01	9.76996262e-15	8	F6a dense 6x6 map 173
+k_u6_row_sums	8.55556860e-02	7.54951657e-15	8	F6a dense 6x6 map 50
+r_covariance_closure	6.34285002e-02	1.09241180e-14	8	F6a dense 6x6 map 23
+r_frame_reconstruction_i1	1.08279534e-01	1.12126722e-14	64	F6b dense 4x4 map 7
+r_frame_symplecticity_e7	8.60654496e-02	2.97309286e-14	64	F6a dense 6x6 map 190
+r_k14_zz_identity	4.93546351e-03	2.22044605e-16	8	F6a dense 6x6 map 115
+r_primary_route_invariance_i1	8.62023816e-02	3.30807264e-15	32	F6a dense 6x6 map 90
+r_separation_off_diagonal_k5	2.19158807e-01	5.49735978e-13	128	F6a dense 6x6 map 70
+r_triple_consistency_k7	6.38286981e-03	2.22044605e-16	8	F6a dense 6x6 map 190
+r_u6_reconstruction	1.08690586e-01	1.84087871e-14	64	F6a dense 6x6 map 70
+r_u6_symplecticity	1.81356820e-01	3.21986074e-14	32	F6a dense 6x6 map 115
+normalizer_u6_reconstruction	6.95619753e+00	NaN	64	analysis normalizer
+normalizer_u6_symplecticity	5.80341824e+00	NaN	32	analysis normalizer

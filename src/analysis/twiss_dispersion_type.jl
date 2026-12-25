@@ -14,7 +14,8 @@
     TwissDispersionAnalysis(; scaling=:auto, symplectic_rtol=nothing, nonsymplectic=:error,
                               closed_orbit=:require, closed_orbit_atol=nothing, map_uncertainty=0.0,
                               resolution_chord=_DEFAULT_RESOLUTION_CHORD, clusters=:auto,
-                              longitudinal_mode=:max_signed_z_area, preferred_form=:auto,
+                              longitudinal_mode=:max_signed_z_area, mode_assignment=:sequential,
+                              preferred_form=:auto,
                               dispersion_routes=DISPERSION_ROUTES, newton_max_iterations=50,
                               emittances=nothing, strict=true)
 
@@ -60,15 +61,18 @@ listed in the result's configuration report ([`configuration_report`](@ref)).
     `Float64` synchrotron tune `mu_s` in `(0, 2pi)` other than `pi` (radians
     per turn; tunes are reported mod `2pi`, `mu` and `2pi - mu` name the same
     mode, so the result's own `tunes[3]` is accepted).
-  * `preferred_form`: `:auto`, `1` or `2`. Both forms are always computed;
-    this selects the one PRESENTED. `:auto` is the admissible form with the
-    larger area weight, ties to form 1 -- which is form 1 whenever the pair is
-    determined: the analysis labels mode 1 as the x-dominant mode, so form 1's
-    weight `1 - u` exceeds form 2's `u` and form 1 is admissible (`lambda^2 =
-    1 - u > 0`). `:auto` therefore never presents form 2 (design
-    `docs/design/linear_optics.md`, D13); `2` presents the same normalizer with
-    the two transverse modes exchanged, the spelling a form-2 `LinearOptics`
-    point round-trips under.
+  * `mode_assignment`: `:sequential` uses signed z-area then x-area.
+    `:global_signed_area` maximizes the sum of the three assigned signed
+    areas. An explicit longitudinal index or tune restricts the ranking.
+    Both automatic rules are heuristic. Read `determined_value(result.dispersion.labels)`
+    for separate longitudinal and transverse ties and the global scores.
+    Inactive on 4D, coasting and unresolved inputs. Global ranking refuses
+    a partition that splits a numerically coincident group or a looser
+    resolution chord on such a group. Use automatic clustering at the
+    default chord to keep the group quantities.
+  * `preferred_form`: `:auto`, `1` or `2`. Both forms are computed. The
+    automatic presentation chooses the admissible form of larger area
+    weight, ties to form 1. A global assignment can prefer form 2.
   * `dispersion_routes`: a non-empty tuple of distinct members of
     `DISPERSION_ROUTES` that includes `:eigenplane`, the primary route (an
     `ArgumentError` without it).
@@ -99,6 +103,7 @@ struct TwissDispersionAnalysis <: AbstractAnalysis
     resolution_chord::Float64
     clusters::Union{Symbol,Vector{Vector{Int}}}
     longitudinal_mode::Union{Symbol,Int,Float64}
+    mode_assignment::Symbol
     preferred_form::Union{Symbol,Int}
     dispersion_routes::Tuple{Vararg{Symbol}}
     newton_max_iterations::Int

@@ -287,7 +287,7 @@ end
 function TwissDispersionAnalysis(; scaling=:auto, symplectic_rtol=nothing, nonsymplectic=:error,
                                  closed_orbit=:require, closed_orbit_atol=nothing, map_uncertainty=0.0,
                                  resolution_chord=_DEFAULT_RESOLUTION_CHORD, clusters=:auto,
-                                 longitudinal_mode=:max_signed_z_area, preferred_form=:auto,
+                                 longitudinal_mode=:max_signed_z_area, mode_assignment=:sequential, preferred_form=:auto,
                                  dispersion_routes=DISPERSION_ROUTES, newton_max_iterations=50,
                                  emittances=nothing, strict=true)
     # every rejected keyword is an ArgumentError naming it (stage 9; fix batch 3, 2026-10-21, F-199): no keyword is
@@ -321,6 +321,8 @@ function TwissDispersionAnalysis(; scaling=:auto, symplectic_rtol=nothing, nonsy
     else
         throw(ArgumentError("TwissDispersionAnalysis: clusters must be :auto or a non-empty vector of non-empty vectors of positive integers, got $(clusters)"))
     end
+    mode_assignment isa Symbol && mode_assignment in _MODE_ASSIGNMENTS || throw(ArgumentError(
+        "TwissDispersionAnalysis: mode_assignment must be one of $(_MODE_ASSIGNMENTS), got $(repr(mode_assignment))"))
     longitudinal_mode isa Bool && throw(ArgumentError("TwissDispersionAnalysis: longitudinal_mode must be a rule symbol, an eigenvalue index or a synchrotron tune, got $(longitudinal_mode)"))
     if longitudinal_mode isa Symbol
         longitudinal_mode in _LONGITUDINAL_RULES || throw(ArgumentError("TwissDispersionAnalysis: longitudinal_mode must be one of $(_LONGITUDINAL_RULES), an eigenvalue index or a synchrotron tune, got :$(longitudinal_mode)"))
@@ -363,7 +365,7 @@ function TwissDispersionAnalysis(; scaling=:auto, symplectic_rtol=nothing, nonsy
     else
         throw(ArgumentError("TwissDispersionAnalysis: emittances must be nothing or a tuple of 2 or 3 finite non-negative rms emittances, got $(emittances)"))
     end
-    return TwissDispersionAnalysis(sc, rtol, nonsymplectic, closed_orbit, co_atol, unc, chord, cl, lm, pf,
+    return TwissDispersionAnalysis(sc, rtol, nonsymplectic, closed_orbit, co_atol, unc, chord, cl, lm, mode_assignment, pf,
                                    Tuple(dispersion_routes), Int(newton_max_iterations), em, strict)
 end
 
@@ -412,8 +414,11 @@ const _TWISS_DISPERSION_OPTION_SCHEMA = (
     longitudinal_mode=ConfigurationOptionMeta(Union{Symbol,Int,Float64}, :max_signed_z_area,
         "Which mode is the synchrotron mode of a 6x6 map. :max_signed_z_area is stage 4a's heuristic (UNCERTIFIED: by (K12) kappa_sz = h and kappa_1z + kappa_2z = 1 - h, so a betatron mode CAN carry more z-area and the 3x3 array cannot distinguish a row permutation); an Int names a canonical eigenvalue index; a Float64 is the synchrotron tune mu_s in (0, 2pi) other than pi (tunes are reported mod 2pi; mu and 2pi - mu name the same mode), selecting the mode whose eigenvalue pair contains the one nearest exp(-i mu_s) (the chord must be below max(half the chord to the runner-up, _TUNE_CHORD_FLOOR_MULTIPLIER rho_M1), else an ArgumentError). Inactive on 4x4 input and on a coasting map.";
         category=:physics, supported_backends=(CPUThreadsBackend,), consumer=:analysis_labels),
+    mode_assignment=ConfigurationOptionMeta(Symbol, :sequential,
+        "Order three resolved modes by :sequential (z then x) or :global_signed_area (best total signed area, constrained by any explicit longitudinal mode). Heuristics only. Inactive on 4D, coasting or unresolved inputs.";
+        category=:physics, supported_backends=(CPUThreadsBackend,), dependencies=(:longitudinal_mode,), consumer=:analysis_labels),
     preferred_form=ConfigurationOptionMeta(Union{Symbol,Int}, :auto,
-        "Which Edwards-Teng form the result PRESENTS as preferred (both are always computed): :auto takes the admissible form with the larger area weight (ties to form 1), which under the x-dominant labelling of mode 1 is always form 1, so :auto never presents form 2 (design D13); 1 or 2 name a form. Inactive when the transverse optics are unavailable.";
+        "Which Edwards-Teng form the result PRESENTS as preferred (both are always computed): :auto takes the admissible form with the larger area weight (ties to form 1); 1 or 2 name a form. Inactive when the transverse optics are unavailable.";
         category=:physics, supported_backends=(CPUThreadsBackend,), consumer=:analysis_edwards_teng),
     dispersion_routes=ConfigurationOptionMeta(Tuple{Vararg{Symbol}}, DISPERSION_ROUTES,
         "The dispersion routes to execute on a 6x6 map, a non-empty tuple of distinct members of DISPERSION_ROUTES that includes :eigenplane, the primary route (an ArgumentError without it). Inactive on 4x4 input and on a coasting map (no synchrotron mode); on a bunched map whose longitudinal cluster is blocked the requested tuple is still read (receipt :analysis_dispersion_routes), so the option stays resolved.";
@@ -603,8 +608,12 @@ const _ROUTE_DIAGNOSTIC_T = NamedTuple{(:route, :status, :normalized_residual, :
                                        Tuple{Symbol, Symbol, Determined{Float64}, Determined{Float64}, Determined{Float64}, Int, Bool, String}}
 const _CLOSED_ORBIT_DIAGNOSTIC_T = NamedTuple{(:residual, :tolerance, :tolerance_source, :action),
                                               Tuple{Float64, Float64, Symbol, Symbol}}
-const _LONGITUDINAL_SELECTION_T = NamedTuple{(:rule, :certified, :selected, :cluster, :weights, :tie, :tune_chords, :detail),
-                                             Tuple{Symbol, Bool, Int, Int, Vector{Float64}, Bool, Union{Nothing,NTuple{2,Float64}}, String}}
+const _LONGITUDINAL_SELECTION_T = NamedTuple{
+    (:rule, :certified, :selected, :cluster, :weights, :tie, :longitudinal_tie, :transverse_tie,
+     :spectral_status, :selected_resolved, :projection_regular, :projection_condition,
+     :projection_singular_values, :tune_chords, :detail),
+    Tuple{Symbol, Bool, Int, Int, Vector{Float64}, Bool, Bool, Bool, Symbol, Bool, Union{Nothing,Bool},
+          Determined{Float64}, Vector{Float64}, Union{Nothing,NTuple{2,Float64}}, String}}
 const _EDWARDS_TENG_DIAGNOSTIC_T = NamedTuple{(:requested, :reported, :admissible, :area_weights, :route),
                                               Tuple{Union{Symbol,Int}, Int, NTuple{2,Bool}, NTuple{2,Float64}, Symbol}}
 const _PROJECTION_DIAGNOSTIC_T = NamedTuple{(:h_report, :h_separation, :h_difference, :graph_singular_value,
@@ -636,7 +645,12 @@ per bullet of theory Section 11.2, everything in SCALED coordinates:
     multiplied by the `"scaling gain"` row, `_scaling_gain`), `rho_M1`, the
     inter-cluster chords, `forced` flags) as `(name, value)` pairs.
   * `longitudinal_selection`: rule, certified flag, selected eigenvalue
-    index and cluster, the signed z-areas (the weights), the tie flag,
+    index and cluster, signed z-areas, `longitudinal_tie` (also `tie`) and
+    `transverse_tie`, `spectral_status`, `selected_resolved`, and the scaled
+    longitudinal block's `projection_singular_values`, `projection_condition`
+    and `projection_regular` (`nothing` if the plane was unavailable).
+    These describe the selected plane independently of the label margins.
+    The diagnostics also include
     `tune_chords` (for a tune `mu_s`: the chord `|lambda - exp(-i mu_s)|`
     of the nearest eigenvalue and of the runner-up outside its conjugate
     pair, the margin the acceptance read; `nothing` for the other rules).
@@ -911,7 +925,7 @@ function linear_optics(result::TwissDispersionResult; frame=nothing, s=nothing)
     b2, a2, _ = _unscale_twiss(result.scaling, p2, tw[2].beta, tw[2].alpha, tw[2].gamma)
     sep = result.separation
     is_determined(sep) || throw(UndeterminedQuantityError(sep.status, sep.reason, "linear_optics: no canonical separation: " * sep.detail))
-    lt = _twiss_from_block(determined_value(sep).longitudinal_map)
+    lt = _twiss_from_block(determined_value(sep).longitudinal_map; longitudinal=true)
     is_determined(lt) || throw(UndeterminedQuantityError(lt.status, lt.reason, "linear_optics: the longitudinal mode has no Courant-Snyder Twiss: " * lt.detail))
     l = determined_value(lt)
     bs, as, _ = _unscale_twiss(result.scaling, 3, l.beta, l.alpha, l.gamma)
@@ -1100,6 +1114,23 @@ ignored partition to the effectiveness contract, stage 4b repo review).
 """
 function _analysis_clusters(analysis::TwissDispersionAnalysis, Ms::AbstractMatrix{<:Real}, rho_M0::Real)
     partition = analysis.clusters === :auto ? nothing : analysis.clusters
+    # A user can force a frame or split a repeated pair into singletons.
+    # Neither operation provides the missing individual plane. Reject a
+    # conflicting global ranking before LAPACK tries to separate equal roots.
+    if size(Ms,1) == 6 && analysis.mode_assignment === :global_signed_area &&
+       (analysis.resolution_chord > _DEFAULT_RESOLUTION_CHORD || partition !== nothing) &&
+       !_coasting_structure(Ms; rho_M1=rho_M0).holds
+        natural = _mode_clusters(Ms; rho_M0=rho_M0)
+        for c in natural.clusters
+            length(c.half_members) >= 2 && !c.resolved || continue
+            _ambiguity_kind(c.internal_gap,c.rho_M1) === :exact_set || continue
+            split = partition !== nothing && !any(b -> issubset(c.members,b), partition)
+            if split || analysis.resolution_chord > _DEFAULT_RESOLUTION_CHORD
+                throw(ArgumentError("mode_assignment=:global_signed_area cannot rank an imposed split of a repeated group " *
+                    "$(c.members). Use clusters=:auto and the default resolution_chord to retain group quantities."))
+            end
+        end
+    end
     clusters = _mode_clusters(Ms; rho_M0=rho_M0, resolution_chord=analysis.resolution_chord, partition=partition)
     forced = any(c.forced for c in clusters.clusters)
     _record_execution!(:analysis_cluster_resolution, CPUThreadsBackend,
@@ -1161,11 +1192,9 @@ end
     _analysis_preferred_form(analysis, pair::Determined{EdwardsTengPair}) -> (form::Determined{Int}, diagnostic::Determined{_EDWARDS_TENG_DIAGNOSTIC_T})
 
 Step 9: both forms are in the pair; `:auto` presents the admissible form
-with the larger `area_weight` (ties to form 1) -- under the x-dominant
-labelling of mode 1 always form 1, since `1 - u > u` and `lambda^2 = 1 - u > 0`,
-so `:auto` never presents form 2 (docs/design/linear_optics.md, D13; the rule
-is kept as written in case the labelling changes) -- an Int presents that form
-(unavailable `:form_inadmissible` with the form's detail when it is not
+with the larger `area_weight` (ties to form 1). A 6D assignment may
+order the transverse modes differently from the separated x-area rule.
+An Int requests that form (unavailable `:form_inadmissible` if it is not
 admissible). Receipt `:analysis_edwards_teng (preferred_form, reported,
 admissible)` in the branch that read the option (none when the pair is
 unavailable: the report then says `:inactive_dependency`).
@@ -1290,19 +1319,25 @@ function _analysis_6d(analysis::TwissDispersionAnalysis, Ms::AbstractMatrix{<:Re
         longitudinal = nearest
         certified = true
     end
-    routes = _dispersion_routes(Ms, clusters; longitudinal=longitudinal, routes=analysis.dispersion_routes,
+    routes = _dispersion_routes(Ms, clusters; longitudinal=longitudinal, mode_assignment=analysis.mode_assignment,
+                                routes=analysis.dispersion_routes,
                                 newton_max_iterations=analysis.newton_max_iterations)
     coasting = routes.coasting.holds
     degradations = String[]
     labels = routes.labels
     weights = is_determined(labels) ? Vector{Float64}(determined_value(labels).signed_areas[:, 3]) : Float64[]
-    tie = is_determined(labels) && determined_value(labels).tie
+    tie = is_determined(labels) && determined_value(labels).longitudinal_tie
+    xy_tie = is_determined(labels) && determined_value(labels).transverse_tie
     if coasting
         selection = Determined{_LONGITUDINAL_SELECTION_T}(:coasting_structure,
             "the map has the coasting structure (unit longitudinal block): no synchrotron mode to select")
     else
         rule = is_determined(labels) ? determined_value(labels).rule : (longitudinal === nothing ? :max_signed_z_area : :explicit)
-        detail = if routes.longitudinal == 0
+        resolved = routes.longitudinal != 0 && clusters.clusters[routes.longitudinal_cluster].resolved
+        certified &= resolved
+        ep = only(r for r in routes.routes if r.route === routes.primary)
+        regular = isempty(ep.singular_values) ? nothing : ep.status !== :singular_longitudinal_projection
+        detail = if !resolved
             "no longitudinal mode could be selected"
         elseif certified
             "longitudinal_mode = $(lm): certified selection of canonical eigenvalue $(routes.longitudinal)"
@@ -1312,16 +1347,21 @@ function _analysis_6d(analysis::TwissDispersionAnalysis, Ms::AbstractMatrix{<:Re
             # one member (fix batch 2026-10-19, F-177)
             zarea_text = isempty(weights) ? "the signed z-areas are unavailable: $(labels.reason), $(labels.detail)" :
                 "signed z-area $(weights[determined_value(labels).longitudinal])"
-            "the :max_signed_z_area heuristic selected canonical eigenvalue $(routes.longitudinal) (cluster $(routes.longitudinal_cluster); $(zarea_text)); the heuristic is never certified on its own, whatever h (by (K12) kappa_sz = h and the three signed z-areas sum to 1, so a betatron mode can carry more z-area than the synchrotron mode, and must for h < 1/3; the theory labels the synchrotron mode by continuation, 10.4, 13.5, which no endpoint-map rule supplies): pass longitudinal_mode = <canonical eigenvalue index, the position in result.clusters.eigenvalues, not the normal_mode number; either member of the mode's conjugate pair names it> or the synchrotron tune mu_s to certify it"
+            "the :$(rule) heuristic selected canonical eigenvalue $(routes.longitudinal) (cluster $(routes.longitudinal_cluster); $(zarea_text)); the heuristic is never certified on its own, whatever h (by (K12) kappa_sz = h and the three signed z-areas sum to 1, so a betatron mode can carry more z-area than the synchrotron mode, and must for h < 1/3; the theory labels the synchrotron mode by continuation, 10.4, 13.5, which no endpoint-map rule supplies): pass longitudinal_mode = <canonical eigenvalue index, the position in result.clusters.eigenvalues, not the normal_mode number; either member of the mode's conjugate pair names it> or the synchrotron tune mu_s to certify it"
         end
         selection = Determined(_LONGITUDINAL_SELECTION_T((rule, certified, routes.longitudinal, routes.longitudinal_cluster,
-                                                          weights, tie, tune_chords, detail)))
-        _record_execution!(:analysis_labels, CPUThreadsBackend,
-                           (longitudinal_mode=lm, rule=rule, certified=certified, selected=routes.longitudinal, weights=weights))
-        # a tie limits the HEURISTIC selection; a certified index or tune is not chosen by the z-areas (the flag stays in the diagnostics)
-        (tie && !certified) && push!(degradations, "label tie: the signed z-areas of two modes agree within the tie tolerance; the heuristic longitudinal selection is not unique")
+            weights, tie, tie, xy_tie, clusters.degeneracy_status, resolved, regular, ep.coefficient_condition,
+            ep.singular_values, tune_chords, detail)))
+        values = (longitudinal_mode=lm, rule=rule, certified=certified, selected=routes.longitudinal, weights=weights)
+        if is_determined(labels)
+            applied = determined_value(labels).assignment === nothing ? :sequential : :global_signed_area
+            values = merge(values, (mode_assignment=applied,))
+        end
+        _record_execution!(:analysis_labels, CPUThreadsBackend, values)
+        tie && push!(degradations, "longitudinal label tie: competing assignments select different longitudinal modes within tolerance")
+        xy_tie && push!(degradations, "transverse label tie: x and y can exchange labels at fixed longitudinal mode")
         # nothing to certify when no mode was selected: the unavailable dispersion carries that reason below
-        (certified || routes.longitudinal == 0) || push!(degradations, "uncertified longitudinal selection: " * detail)
+        (certified || !resolved) || push!(degradations, "uncertified longitudinal selection: " * detail)
     end
     # On a coasting map the route options are inactive (dossier F6): every
     # route is `:coasting_structure` without reading the selection, no receipt.
@@ -1342,7 +1382,13 @@ function _analysis_6d(analysis::TwissDispersionAnalysis, Ms::AbstractMatrix{<:Re
     if all(is_determined, triple)
         sep = _canonical_separation(Ms, routes)
         M4 = sep.transverse_map
-        t6 = _transverse_optics_6d(sep; rho_M1=rho_M1, resolution_chord=analysis.resolution_chord,
+        # The full eigenplanes already fix the order and normalization.
+        # Match the separated pairs before weighting the emittances.
+        assigned = if is_determined(labels)
+            modes = _resolved_cluster_modes(clusters)
+            map(j -> modes[j], determined_value(labels).transverse)
+        end
+        t6 = _transverse_optics_6d(sep; assigned=assigned, matrix=Ms, rho_M1=rho_M1, resolution_chord=analysis.resolution_chord,
                                    min_trace_gap=_TRACE_GAP_MULTIPLIER * rho_M1 * max(1.0, norm(M4)),
                                    stability_atol=_STABILITY_ATOL_MULTIPLIER * rho_M1)
         transverse = Determined(_analysis_transverse_from_6d(analysis, t6))
@@ -1742,7 +1788,7 @@ cap, and `newton_block` names the block in the reason (fix batch 3,
 2026-10-21, F-198).
 """
 function _analysis_configuration(analysis::TwissDispersionAnalysis, input::_ANALYSIS_INPUT_T, coasting_holds::Bool,
-                                 transverse_available::Bool, newton_executed::Bool, newton_block::String="")
+                                 transverse_available::Bool, newton_executed::Bool, newton_block::String=""; labels_available::Bool=true)
     entries = ConfigurationEntry[]
     matrix_input = input.form === :matrix
     four = input.dimension == 4
@@ -1754,6 +1800,8 @@ function _analysis_configuration(analysis::TwissDispersionAnalysis, input::_ANAL
             "a 4x4 map has no longitudinal mode"
         elseif name in (:longitudinal_mode, :dispersion_routes) && coasting_holds
             "the map has the coasting structure: no synchrotron mode and a single (coasting) dispersion"
+        elseif name === :mode_assignment && !labels_available
+            "mode assignment requires three resolved modes of a bunched 6D map"
         elseif name === :newton_max_iterations && !newton_executed
             "the :newton route did not execute" * (four ? " (4x4 input)" : isempty(newton_block) ? "" : " ($(newton_block))")
         elseif name === :preferred_form && !transverse_available
@@ -1846,7 +1894,8 @@ function _analyze_matrix(analysis::TwissDispersionAnalysis, M::AbstractMatrix{<:
     separation_status = (separation !== nothing && is_determined(separation)) ? determined_value(separation).status : :none
     status, failures = _analysis_verdict(analysis, diagnostics, degradations;
                                          primary_status=primary_status, separation_status=separation_status)
-    configuration = _analysis_configuration(analysis, input, coasting_holds, is_determined(pair), newton_executed, newton_block)
+    configuration = _analysis_configuration(analysis, input, coasting_holds, is_determined(pair), newton_executed, newton_block;
+                                            labels_available=dispersion !== nothing && is_determined(dispersion.labels))
     result = TwissDispersionResult(analysis, input, rec, Mf, Ms, defect, rho_M0, closed_orbit, coasting, clusters,
                                    transverse, dispersion, separation, projected, ohmi, covariance_6d, covariance,
                                    physical, diagnostics, configuration, status, degradations, failures)

@@ -442,7 +442,7 @@ function _longitudinal_normalizer(Mbar_s::AbstractMatrix{<:Real}; multiplier::Re
     margin = 2 - multiplier * eps() * max(1.0, norm(Ms))
     abs(tr_s) < margin || return Determined{_LONG_NORMALIZER_T}(:unit_eigenvalue,
         "|tr Mbar_s| = $(abs(tr_s)) is not below $(margin): a shear or a hyperbolic longitudinal block")
-    tw = _twiss_from_block(Ms)
+    tw = _twiss_from_block(Ms; longitudinal=true)
     is_determined(tw) || return Determined{_LONG_NORMALIZER_T}(tw.reason, tw.detail)
     t = tw.value
     B = _courant_snyder_B(t.beta, t.alpha)
@@ -453,8 +453,10 @@ function _longitudinal_normalizer(Mbar_s::AbstractMatrix{<:Real}; multiplier::Re
 end
 
 """
-    _full_normalizer_6d(sep::CanonicalSeparation, Ubar_beta, Ubar_s, tunes) -> ProjectedOptics6D
+    _full_normalizer_6d(sep::CanonicalSeparation, Ubar_beta, Ubar_s, tunes; matrix=nothing) -> ProjectedOptics6D
 
+Use the original input `matrix` for (I1) and (K13) when available.
+Without it the kernel reconstructs the input by undoing the separation.
 Dossier E12, theory 9.3: `U_6 = M_cal diag(Ubar_beta, Ubar_s)` (K9), its
 symplecticity, the (I1) reconstruction against `diag(R(mu_1), R(mu_2),
 R(mu_s))`; the three oriented vectors `u_j = U_6[:, 2j-1] - i U_6[:, 2j]`
@@ -463,7 +465,7 @@ sums, `kappa_sz - h`, the (M5) residual, the (K13) block residual, `P_j`,
 `G_j`.
 """
 function _full_normalizer_6d(sep::CanonicalSeparation, Ubar_beta::AbstractMatrix{<:Real}, Ubar_s::AbstractMatrix{<:Real},
-                             tunes::NTuple{3,<:Real})
+                             tunes::NTuple{3,<:Real}; matrix=nothing)
     size(Ubar_beta) == (4, 4) || throw(ArgumentError("_full_normalizer_6d: Ubar_beta is 4x4, got $(size(Ubar_beta))"))
     size(Ubar_s) == (2, 2) || throw(ArgumentError("_full_normalizer_6d: Ubar_s is 2x2, got $(size(Ubar_s))"))
     all(isfinite, Ubar_beta) && all(isfinite, Ubar_s) && all(isfinite, tunes) ||
@@ -477,7 +479,9 @@ function _full_normalizer_6d(sep::CanonicalSeparation, Ubar_beta::AbstractMatrix
     for j in 1:3
         Rot[2j-1:2j, 2j-1:2j] .= _rotation2(mus[j])
     end
-    M = sep.transformation * sep.separated * sep.inverse                      # the physical map, M_cal Mbar M_cal^-1
+    # Judge the physical reconstruction on the original input. Forming
+    # M_cal Mbar M_cal^-1 can lose accuracy twice at a small h.
+    M = matrix === nothing ? sep.transformation * sep.separated * sep.inverse : matrix
     rec = _invariance_residual(M, U6, Rot)
     vectors = ntuple(j -> ComplexF64.(U6[:, 2j-1]) .- im .* U6[:, 2j], 3)    # (E6) inverted
     beta = zeros(3, 3); alpha = zeros(3, 3); gamma = zeros(3, 3); kappa = zeros(3, 3)
@@ -645,7 +649,12 @@ const _TRANSVERSE_OPTICS_6D_T = NamedTuple{(:rho_M0_bar, :eigenmodes, :frame, :c
                                                  Determined{ProjectedOptics6D}}}
 
 """
-    _transverse_optics_6d(sep::CanonicalSeparation; rho_M1, resolution_chord=_DEFAULT_RESOLUTION_CHORD, min_trace_gap, stability_atol) -> NamedTuple
+    _transverse_optics_6d(sep::CanonicalSeparation; assigned=nothing, matrix=nothing, rho_M1, resolution_chord=_DEFAULT_RESOLUTION_CHORD, min_trace_gap, stability_atol) -> NamedTuple
+
+With two `assigned` modes the 4D eigensolve follows the 6D order. If
+its normalized reconstruction misses the (I1) limit, use (K9) in reverse
+on those same modes. The final frame faces the same (I1) and (E7)
+checks. Supply `matrix` for the full-map residual.
 
 Dossier E12(a)-(c), the integrator's chaining on a separation: the 4D
 pipeline on `Mbar_beta = sep.transverse_map` through stage 3's
@@ -670,12 +679,24 @@ itself did not hold (`sep.status`), everything else still computed on the
 reported blocks. `min_trace_gap` and `stability_atol` are the stage 2
 guards and have no default there, hence none here.
 """
-function _transverse_optics_6d(sep::CanonicalSeparation; rho_M1::Real, resolution_chord::Real=_DEFAULT_RESOLUTION_CHORD,
+function _transverse_optics_6d(sep::CanonicalSeparation; assigned=nothing, matrix=nothing, rho_M1::Real, resolution_chord::Real=_DEFAULT_RESOLUTION_CHORD,
                                min_trace_gap::Real, stability_atol::Real)
     (isfinite(rho_M1) && rho_M1 >= 0) || throw(ArgumentError("_transverse_optics_6d: rho_M1 must be a finite non-negative number, got $(rho_M1)"))
     Mb = sep.transverse_map
     rho_bar = _perturbation_scale(Mb, _symplectic_defect(Mb).frobenius; user_uncertainty=rho_M1).scale
-    e4 = _eigenmodes_4d(Mb; rho_M0=rho_bar, resolution_chord=resolution_chord)
+    targets = assigned === nothing ? nothing : map(m -> m.tune, assigned)
+    e4 = _eigenmodes_4d(Mb; rho_M0=rho_bar, resolution_chord=resolution_chord, target_tunes=targets)
+    if assigned !== nothing && is_determined(e4.frame)
+        f0 = determined_value(e4.frame)
+        if f0.reconstruction_residual.normalized > _FRAME_ACCEPTANCE_MULTIPLIER * rho_M1
+            # Near a small longitudinal projection, Mbar_beta can be much
+            # worse conditioned than the original map. Avoid a second
+            # extraction of the eigenvectors from that block.
+            rows = sep.inverse[1:4, :]
+            transported = map(m -> (vector=rows * m.vector, eigenvalue=m.eigenvalue), assigned)
+            e4 = _eigenmodes_4d(Mb; rho_M0=rho_bar, resolution_chord=resolution_chord, transported=transported)
+        end
+    end
     fr = e4.frame
     lon = _longitudinal_normalizer(sep.longitudinal_map)
     if is_determined(fr)
@@ -689,7 +710,7 @@ function _transverse_optics_6d(sep::CanonicalSeparation; rho_M1::Real, resolutio
             Determined{ProjectedOptics6D}(sep.status, "the separation did not hold (off-diagonal residual $(sep.off_diagonal_residual)): no U_6")
         elseif is_determined(lon)
             l = determined_value(lon)
-            Determined(_full_normalizer_6d(sep, f.normalizer, l.normalizer, (f.tunes[1], f.tunes[2], l.tune)))
+            Determined(_full_normalizer_6d(sep, f.normalizer, l.normalizer, (f.tunes[1], f.tunes[2], l.tune); matrix=matrix))
         else
             Determined{ProjectedOptics6D}(lon.reason, lon.detail)
         end
