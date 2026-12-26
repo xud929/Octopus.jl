@@ -1,93 +1,143 @@
-# Perlmutter comparison after the Float32 follow-ups
+# Perlmutter runs for the Float32 solver and the MPI lock heartbeat
 
 **Status: awaiting approval.**
 
-On 2026-12-25 the owner asked for parallel work on the remaining handoff
-items, kept indexed turn outputs, and approved the cleanup and a push
-after a passing gate. The local work is complete. The Perlmutter A100
-measurement needs an authenticated NERSC session and an allocation.
+Two [ledger items](todo.md) need Perlmutter. Use separate Slurm jobs
+for the A100 comparison and the two-node CPU test. Neither job has
+been submitted. Bring back both sets of results for one review.
 
 ## 1. State and verification
 
-Expect clean `main` at the commit carrying this handoff. The owner requested
-removal of the obsolete `tva-base` worktree and both `paper-cpc` branch refs.
-The detached paper checkout at `800d7465` retains four commits outside
-`main` and the paper results. Preserve it and later work.
+Start Codex CLI in the Octopus checkout on Perlmutter. Expect clean `main` at
+the commit carrying this handoff. Check the actual checkout and queue
+before submitting anything. Preserve later work and avoid duplicate jobs.
 
 ```bash
 git status -sb
 git worktree list
-git log --oneline f478730e..HEAD
+git log --oneline 0fa7b482..HEAD
 git log -1 --format=%B
 git rev-parse HEAD HEAD^{tree} origin/main
-git ls-remote origin refs/heads/main refs/heads/paper-cpc
-nvidia-smi --query-compute-apps=pid,process_name --format=csv
-cat result/dec25/gate/full.receipt
-sha256sum result/dec25/gate/full.log
+git ls-remote origin refs/heads/main
+git cat-file -e '9a5441b6^{commit}'
+squeue --me
 ```
 
-Compare the commit tree and log digest with the receipt. Check the
-pushed commit's CI run separately. GitHub runs the CPU suite.
+The detached paper checkout at `800d7465` and the local gate logs belong
+to the development machine. They need not exist on Perlmutter. The
+obsolete `tva-base` worktree and both `paper-cpc` branch refs were removed.
+Check GitHub CI for the pushed handoff commit. On the development host,
+compare its commit message against `result/handoff/perlmutter_pair/fast.receipt`
+and `sha256sum result/handoff/perlmutter_pair/fast.log`.
 
 ## 2. Completed work
 
-The [Float32 solver](history/float32_solver_on_float64_beams_2026_12_24.md)
-landed in `9a5441b6` and the [coupled optics studies](history/audit_coupled_6d_2026_12_25.md)
-in `0fa7b482`. The follow-ups cover [CUDA slice ordering](history/audit_cuda_slice_order_2026_12_25.md),
-[slow Float32 ramps](history/audit_float32_ramps_2026_12_25.md),
-[concurrent automatic turn buffers](history/audit_turn_buffer_2026_12_25.md)
-and [three solver repairs](history/audit_pic_and_solver_scales_2026_12_25.md).
-The owner [closed the proposal for named outputs](history/turn_value_outputs_2026_12_25.md).
-The batch commit records the integrated gate.
+Commit `45d586f4` passed the local full CUDA gate and
+[CPU CI](https://github.com/xud929/Octopus.jl/actions/runs/51848867996).
+It includes the [CUDA ordering measurements](history/audit_cuda_slice_order_2026_12_25.md)
+and an A100 launcher. The launcher prepared the archived environment
+locally and correctly refused the RTX 4500 Ada. The
+[earlier heartbeat tests](history/machine_description_items_2026_12_09.md)
+in section 2.1 ran on one host. Both Perlmutter measurements remain open.
 
-## 3. Next task
+## 3. Next tasks and deliverables
 
-Complete the Perlmutter comparison in the [ledger](todo.md) under
-“Float32 solver on Float64 beams”. Follow “Benchmark, profile, or optimize”
-and “Perform scientific validation or a numerical study” in `AGENTS.md`.
-Record the GPU identity, setup, kick errors and five-task turn timings in
-a new indexed history record, with the commands, output and digests.
-Use the full gate before pushing the study.
+1. **Float32 solver on Float64 beams.** Measure the A100 speedup and
+   kick errors against the [original RTX 4500 Ada study](history/float32_solver_on_float64_beams_2026_12_24.md).
+   Keep the archived implementation and measurement points fixed.
+2. **The lock's heartbeat under MPI.** Measure whether rank 0 can start,
+   refresh and stop the artifact-lock watcher on Slingshot/CXI without
+   changing particle results, adding measurable overhead or provoking
+   fabric warnings. Leave `_RA_MPI_HEARTBEAT` off outside the harness.
+   Enabling it requires a later owner decision.
+
+Follow “Benchmark, profile, or optimize” and “Perform scientific
+validation or a numerical study” in `AGENTS.md`. Record each job ID,
+source revision, environment, commands, actual allocation, exit status,
+measurements, warnings and digests. Keep the two verdicts independent.
+Return the MPI summary even if inconclusive. Preserve the logs, add
+indexed history records with the evidence, and update the relevant
+ledger rows. Run the full gate before pushing the study results.
 
 ## 4. Recommended setup
 
-Use a quiet Perlmutter A100, Julia 1.12.4 and four threads. The
-[launcher](../profiling/float32_solver_a100.sh) exports `9a5441b6` so the
-comparison with the RTX 4500 Ada holds the source and manifest fixed.
-Run from a checkout containing that commit. On a login node prepare the
-depot, then run the second command inside the GPU allocation.
+Use Julia 1.12.4. One session can submit and monitor both jobs. Use
+`sbatch` with the approved account and wall time for each allocation,
+then check `squeue`, `sacct` and the job logs. The commands below run
+from the checkout root inside the respective allocations. Keep the
+GPU and MPI environments separate. Perlmutter timings are unmeasured.
+
+### A100 job
+
+Prepare the depot once with `bash profiling/float32_solver_a100.sh --prepare`.
+Request one quiet A100 on a GPU node (`-C gpu`), one task and four CPUs. Run the
+[launcher](../profiling/float32_solver_a100.sh) in the GPU job.
 
 ```bash
-bash profiling/float32_solver_a100.sh --prepare
 srun -n 1 -c 4 --gpus-per-task=1 bash profiling/float32_solver_a100.sh
 ```
 
-The scripts run in sequence. The launcher writes a new directory under
-`result/float32_a100/` and creates `SHA256SUMS` after both finish.
-Perlmutter runtime is unmeasured.
+The launcher exports `9a5441b6`, verifies the loaded checkout, device
+and thread count, then runs `probe.jl` and `repeat.jl`. In the output
+directory printed under `result/float32_a100/`, run `sha256sum -c SHA256SUMS`.
+Retain `environment.txt`, `probe.log`, `repeat.log` and the checksums.
+Report both solvers at both particle counts, including the five task
+timings and medians.
+
+### MPI heartbeat job
+
+Use the current checkout and a Julia environment containing this Octopus
+and MPI.jl bound to system Cray MPICH via MPIPreferences. Set `MPI_ENV`
+to its absolute path. Verify `pathof(Octopus)` and the MPI library.
+Request two CPU nodes (`-C cpu`), eight ranks, four ranks per node, 32 logical CPUs
+per rank and eight Julia threads per rank. The
+[harness](../profiling/mpi_lock_heartbeat.jl) suggests 30 minutes.
+
+```bash
+set -eu
+OCTOPUS_HB_OUT=$(mktemp -d "${SCRATCH:?}/octopus_hb_${SLURM_JOB_ID:?}.XXXXXXXX")
+export OCTOPUS_HB_OUT
+printf 'Heartbeat output %s\n' "$OCTOPUS_HB_OUT"
+srun -N 2 -n 8 --ntasks-per-node=4 -c 32 --cpu-bind=cores \
+    julia --project="${MPI_ENV:?}" --startup-file=no --threads=8 \
+    profiling/mpi_lock_heartbeat.jl
+cat "$OCTOPUS_HB_OUT/summary.txt"
+```
+
+Use the harness defaults for three interleaved OFF/ON pairs. Check
+`HB-HARNESS` for eight ranks on two distinct hosts and `HB-ENV` for
+the MPI library and fabric. Retain `summary.txt`, all eight rank reports
+and their stderr files. Inspect watcher refresh and cleanup, identical
+digests, the median ON/OFF time ratio against OFF spread, and fabric
+warnings. Report `HB-VERDICT` verbatim as `CLEAN`, `NOT CLEAN` or
+`NOT JUDGED`. A zero process exit alone cannot establish a clean result.
 
 ## 5. Reading list
 
-Read `AGENTS.md`, the [session guide](guides/session_handoff.md), the
-[ledger](todo.md), [experiences](experiences.md), the
-[original measurements](history/float32_solver_on_float64_beams_2026_12_24.md)
-and the [evidence guide](history/float32_solver_on_float64_beams_2026_12_24_evidence/README.md).
+Read `AGENTS.md`, the [session guide](guides/session_handoff.md), both
+[ledger rows](todo.md) and [experiences](experiences.md). For the GPU
+job read the [evidence guide](history/float32_solver_on_float64_beams_2026_12_24_evidence/README.md)
+and launcher. For MPI read the harness header and the
+[run artifact decision](design/run_artifact.md) on the MPI heartbeat.
 
 ## 6. Decisions and open questions
 
-Identify the authorized allocation and authenticated session. The local
-attempt to log in noninteractively was refused. No job was submitted.
-Preparation succeeded locally, and the device check rejected the RTX
-4500 Ada as intended.
+Confirm the Slurm account for each job, queue and time limits, the MPI environment
+and any authorization to commit and push the records in one interview.
+The owner decides whether to enable the watcher after reviewing the
+multi-node evidence. Its period stays a whole number of seconds.
 
 ## 7. Risks
 
-The archived `probe.jl` compares two single-type collisions. The
-`repeat.jl` timing keeps both beams in Float64 and varies the solver.
-The newer same-precision ordering changes the baseline. Keep measurements
-from different revisions separate. See the [design limits](design/float32_solver_on_float64_beams.md#limits)
-for fine meshes and longitudinal kicks.
+- `probe.jl` compares single-type collisions. `repeat.jl` keeps Float64
+  beams and varies solver precision. Newer CUDA ordering changes the
+  baseline. Keep results from different revisions separate.
+- A local MPI run cannot establish fork safety on Slingshot. Use a fresh
+  shared scratch directory for every attempt. Check each rank's files
+  after exit because merged output can lose lines. If ON arms are too
+  short to observe a refresh, preserve the first verdict and increase
+  `OCTOPUS_HB_TURNS` for a repeat within the approved budget.
 
 ## 8. Approval
 
-Record the next session's scope, access and push decision here before changing files.
+Record the owner's scope and approvals here before changing files.
