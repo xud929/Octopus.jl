@@ -1,8 +1,9 @@
 # Float32 solver on Float64 beams
 
 Status: approved by the owner on 2026-12-24 and implemented the same day.
-The [record](../history/float32_solver_on_float64_beams_2026_12_24.md) holds
-the measurements.
+The [original study](../history/float32_solver_on_float64_beams_2026_12_24.md)
+and [Perlmutter A100 comparison](../history/perlmutter_a100_2026_12_26.md)
+measure the same revision, before the matching-precision ordering below.
 
 ## The rule
 

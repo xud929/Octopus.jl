@@ -5199,3 +5199,19 @@ the product's rounding error per particle as well as forming the small
 change of scale before conversion. Test several mantissas and split the
 run across windows. A preview must copy each particle's history, while
 an in-place replacement starts a fresh one.
+
+## A clean heartbeat verdict still needs its timing spread (2026-12-26)
+
+In the [two-node Perlmutter run](history/perlmutter_heartbeat_2026_12_26.md)
+the watcher refreshed once in each enabled run. The median turn time
+rose 6.62% while the disabled runs spanned 24.20% of their median.
+The harness accepted that ratio. Report both numbers and the number of
+refreshes when deciding whether the evidence supports a default change.
+
+## Preserve the solver revision in a hardware comparison (2026-12-26)
+
+The [A100 repeat](history/perlmutter_a100_2026_12_26.md) kept the
+original Float64 PIC baseline by exporting the old solver. Matching
+precision CUDA ordering had since sped up that baseline on the RTX.
+The timing driver keeps Float64 beams while the kick probe changes
+both beams and solver. Each result needs its own precision labels.

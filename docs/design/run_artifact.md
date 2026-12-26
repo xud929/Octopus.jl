@@ -961,8 +961,7 @@ continuation (a refused writer is not registered as live). Record:
 > table. Readers pass the open's own error through, unretried, for a missing or
 > non-HDF5 file whatever the verdict. No watcher is started for a
 > `save_run_artifact` lock (it lives milliseconds) or under
-> `MultiProcessExecutionPolicy` (a fork from an MPI rank is unmeasured on the
-> production fabric, a ledger row): their lines say `heartbeat=0`, and a lock
+> `MultiProcessExecutionPolicy` by default. Their lines say `heartbeat=0`, and a lock
 > from another host without a heartbeat is unjudged, refused as before. The
 > watcher's libuv process handle is unreferenced: a referenced child kept the
 > event loop alive and slowed every threaded turn by 3.8 % at a 30 s period and
@@ -986,12 +985,10 @@ continuation (a refused writer is not registered as live). Record:
 > the same way. Shown under a launcher at two and three ranks, each rank's
 > verdict in its own file, with a caller that catches the refusal and then
 > enters a collective. **The heartbeat under MPI stays off** (`heartbeat=0`)
-> until the owner has measured it on the production fabric: an internal switch
-> (not an option) starts rank 0's watcher as a single-process run does, for the
-> opt-in harness under `profiling/` that the owner runs on Perlmutter (the
-> watcher's refresh seen, the results' digest and the turn time with and
-> without it, any fabric warning, per rank); enabling it is decided from that
-> measurement at a later interview.
+> pending the owner's decision. An internal switch starts rank 0's watcher
+> for the opt-in harness under `profiling/`. The [Perlmutter run](../history/perlmutter_heartbeat_2026_12_26.md)
+> met the harness criteria on two nodes. Each enabled run observed just
+> one refresh. The timing spread leaves the sustained cost uncertain.
 >
 > *As landed (plan step 9 part (c) session, 2026-12-09; units SM and AP, fix unit FX1):* rank 0 runs
 > `_ra_prepare_root!` (the lock, the open, every `_RA_PREPARE_CHECKS` entry, the ledger row) and

@@ -945,6 +945,14 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Perlmutter A100 solver comparison](history/perlmutter_a100_2026_12_26.md)
+  compares the archived solver on two GPUs, with separate timing and kick probes.
+- [Perlmutter MPI heartbeat](history/perlmutter_heartbeat_2026_12_26.md)
+  records the two-node Cray MPICH run and its limits. The
+  [shared evidence and verification guide](history/perlmutter_2026_12_26_evidence/README.md)
+  links the job records, per-rank times, digests and offline checks for both jobs.
+<!-- indexed-wholesale: history/perlmutter_2026_12_26_evidence -->
+
 - [Concurrent automatic turn buffers](history/audit_turn_buffer_2026_12_25.md)
   covers overlapping tasks, the [live overlap probe](history/turn_buffer_overlap_2026_12_25.jl)
   and agreement on available capacity across MPI ranks.
