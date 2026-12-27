@@ -945,6 +945,14 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Whole CUDA trajectories and compensated sector momentum](history/audit_trajectory_2026_12_27.md)
+  measures the cost and charge bias of integer deposition, tests both
+  luminosity and field deposits, and compares displaced and coupled
+  Jacobians. The [reproduction guide](history/trajectory_2026_12_27_evidence/README.md)
+  covers the two independent processes and high-precision controls.
+<!-- indexed-wholesale: history/audit_trajectory_2026_12_27_unit_reports -->
+<!-- indexed-wholesale: history/trajectory_2026_12_27_evidence -->
+
 - [CUDA trajectories and sector momentum study plan](history/trajectory_plan_2026_12_27.md)
   records the approved scope and the independent controls.
 

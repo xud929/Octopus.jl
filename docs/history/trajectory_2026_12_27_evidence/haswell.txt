@@ -1,0 +1,14 @@
+Precompiling packages...
+  37646.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+haswell 1.12.4 Julia workers=4 BLAS workers=1 BLAS config=LBTConfig([ILP64] libopenblas64_.so)
+OpenBLAS core=Haswell
+lattice_magnets.jl 688bf62bc77dedcd681bab455447b2cfbea875f6ce723d92b02682587b315c60
+Julia 1.12.4 threads 4 BLAS 1 target sapphirerapids precision 256
+step 1 signed lengths (0.6756035959798289, -0.17560359597982889) cosine tails (-4.012671819600874e-17, -1.018564965335139e-17)
+step 2 signed lengths (0.33780179798991444, -0.08780179798991444) cosine tails (-5.4814623057885745e-17, 5.191823573146606e-17)
+step 4 signed lengths (0.16890089899495722, -0.04390089899495722) cosine tails (2.575519380496865e-17, 7.68095267758536e-18)
+step 8 signed lengths (0.08445044949747861, -0.02195044949747861) cosine tails (3.357400807751079e-17, 5.2896757600029e-17)
+step 16 signed lengths (0.042225224748739305, -0.010975224748739305) cosine tails (-3.537594500313537e-17, 4.382842054841113e-18)
+step 32 signed lengths (0.021112612374369653, -0.005487612374369653) cosine tails (-4.0585266354082714e-17, -3.694138894060103e-17)
+complete

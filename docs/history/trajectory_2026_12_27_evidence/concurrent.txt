@@ -1,0 +1,19 @@
+Precompiling packages...
+  39347.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+Precompiling packages...
+   6866.0 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+  12728.3 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 4698
+└ @ Octopus ~/Library/Julia/Octopus/src/tasks/strongstrong/pic_cpu.jl:645
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.5s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total     Time
+CPU solver stack is thread-count invariant |  118    118  1m16.7s
+=== extracted run finished; failed blocks: 0 ===

@@ -1,0 +1,12 @@
+substeps
+abs_px maxima 4.131062962279453e-20 4.0202847056124986e-20 lower/equal/higher 4 32 0
+jac_max maxima 4.137207526787871e-16 1.9167614775375577e-16 lower/equal/higher 7 26 3
+row_ratio6 maxima 0.027827496691401877 0.0377916782934536 lower/equal/higher 6 24 6
+meeting limit 36 36
+ring
+jac_error maxima 7.483582566898434e-14 2.766528399141849e-14 lower/equal/higher 17 2 5
+ratio4 maxima 4.915435284878052 0.3481547279322156 lower/equal/higher 21 0 3
+meeting limit 17 24
+ratio6 maxima 3.137484934024944 0.21761077424668235 lower/equal/higher 23 0 1
+meeting limit 20 24
+ref_defect maxima 1.1007800393854603e-49 1.1007800393854603e-49 lower/equal/higher 0 24 0

@@ -1,0 +1,7 @@
+Float32 exact geometry 48 reject 2
+Float32 limits 90 coincident 15
+Float64 exact geometry 48 reject 2
+Float64 limits 90 coincident 15
+Y 4.0 units 0 mass error 0.0 peak error 1.2126619708396902e-9
+Y 2.007782101167315 units -170667 mass error -2.4344899429706857e-9 peak error 1.20322491270086e-9
+n 511 and 512, same sources at (2,2) 1.4183099139586375e-14 0.0

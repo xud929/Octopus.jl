@@ -1,0 +1,4 @@
+wrong_index ERROR: LoadError: AssertionError: bins.q == UInt64.(units) .<< (scale_bits(n) - 12)
+reused_tail ERROR: LoadError: AssertionError: loss == (2.0 + n) - sum(units) / 4096
+signed ERROR: LoadError: AssertionError: loss == 2 && rho[4, 4] == sum(rho) == n
+truncation ERROR: LoadError: AssertionError: raw == if y0 == 0

@@ -1,0 +1,4 @@
+turn_value_preservation.api_record rejected incomplete list
+device_floors=False status=different coordinates=[{'stage': 'all', 'exact': False, 'beams': [2, 1]}] accepted=False
+device_floors=True status=within_device_floors coordinates=[{'stage': 'all', 'exact': False, 'beams': [2, 1]}] accepted=True
+truncated whole control 3 to 0 exact floor 3.1741556133719e-13 8.286723053357783e-14

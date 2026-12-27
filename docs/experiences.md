@@ -5306,3 +5306,31 @@ Their errors had the same sign at eight steps. Widening the composition
 after forming one Float64 cell kept the error. Form individual
 coefficients in high precision and round them one at a time to test
 which error is already sufficient to cross the limit.
+
+## A field solve can repeat while luminosity varies (2026-12-27)
+
+The [trajectory study](history/audit_trajectory_2026_12_27.md#full-trajectories)
+made both field directions repeat. Two explicit Float32 luminosities
+still varied. The overlap uses two separate deposits from the same
+particles. Count all four launch sites, capture both beams at every
+turn and judge the overlap separately. A fixed-point accumulator also
+needs a charge check before normalization. At 511 versus 512 sources
+one node moved solely because the resolution changed.
+
+## A symplectic map can still have the wrong derivative (2026-12-27)
+
+In the [sector control](history/audit_trajectory_2026_12_27.md#compensated-momentum-in-the-eight-cell-reference)
+reversing the skew sign kept the kick canonical and passed the
+symplecticity rule in all 12 cases. A Jacobian entry missed by at
+least 0.12470 in each. Check a derivative against independent dynamics
+as well as the symplectic form. Compensation lowered a scaled residual
+while increasing an entry error even without a planted defect.
+
+## A maximum needs a complete comparison set (2026-12-27)
+
+The [reader injections](history/audit_trajectory_2026_12_27.md#reader-defects-confirmed-outside-the-experiment)
+lost a beam comparison before taking a maximum with default zero,
+and lost one measured repeat when its length mismatch became an
+infinite distance. Check the expected beam, stage and turn identities
+before taking a maximum. For a split execution verify each window
+before the next one replaces it.

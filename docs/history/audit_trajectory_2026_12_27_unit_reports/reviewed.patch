@@ -1,0 +1,33 @@
+--- sector.jl
++++ reviewed.jl
+@@ -97 +97 @@
+-function tour(step::S,r,coupling,v) where S
++function tour(step,r,coupling,v)
+@@ -115,2 +115 @@
+-    refinement = maximum(abs,M-SC.jacobian(f,a,BigFloat(2)^(-76),true))
+-    f(a),M,Float64(defect),Float64(refinement)
++    f(a),M,Float64(defect)
+@@ -124,2 +123,2 @@
+-    exact,J,refdef,refinement = reference(r,k,p)
+-    @assert max(refdef,refinement)<1e-36
++    exact,J,refdef = reference(r,k,p)
++    @assert refdef<1e-36
+@@ -141 +140 @@
+-             b.row_residual,b.row_tolerance,cross,Float64(dx),refdef,refinement,err...)
++             b.row_residual,b.row_tolerance,cross,Float64(dx),refdef,err...)
+@@ -148 +147 @@
+-function window(step::S,r,reps) where S
++function window(step,r,reps)
+@@ -156,3 +154,0 @@
+-function timed_window(step::S,r) where S
+-    @timed window(step,r,128)
+-end
+@@ -162 +158 @@
+-        timed_window(step,r)
++        window(step,r,4)
+@@ -165 +161 @@
+-        t = timed_window(steps[i],r)
++        t = @timed window(steps[i],r,128)
+@@ -180 +176 @@
+-        println(io,"nst\tskew\tpoint\tarm\tratio4\tratio6\tres4\ttol4\tres6\ttol6\tcross\tjac_error\tref_defect\tref_refinement\tx\tpx\ty\tpy\tz\tpz")
++        println(io,"nst\tskew\tpoint\tarm\tratio4\tratio6\tres4\ttol4\tres6\ttol6\tcross\tjac_error\tref_defect\tx\tpx\ty\tpy\tz\tpz")
