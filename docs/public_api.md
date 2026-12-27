@@ -478,6 +478,8 @@ Use Julia help:
 ?diagnostics_option_schema
 ?diagnostics_help
 ?turn_timings
+?run_communicator
+?max_turn_timings
 ?tracking_task_option_schema
 ?pic_phase_timings
 ?diagnostic_summary
@@ -569,8 +571,7 @@ environment variables) live in `test/examples/`.
 
 A task's outputs land in ONE run artifact — an HDF5 file the task carries
 (`artifact = RunArtifact(path)` or `artifact = path` on `TrackingTask` and
-`StrongStrongTask`; its options `append`, `capacity` and
-`record_turn_values` are described by `run_artifact_option_schema()`;
+`StrongStrongTask`; see `run_artifact_option_schema()` for all options and the
 design note `docs/design/run_artifact.md`). Probes are
 named views into it: `MomentObserver(; name = ...)`,
 `CoordinateSnapshotObserver(; name = ...)`, `BPMObserver(...; artifact =
@@ -724,17 +725,25 @@ yours. A lock from another host is refreshed by a small watcher process
 every 60 s while its holder lives, and one not refreshed for ten minutes is
 reported in the refusal as probably stale, with its host, job, pid and the
 heartbeat's age — removing it stays your decision, as does removing a lock
-whose line is an older writer's (no start time or boot id). No watcher runs
-for the lock `save_run_artifact` holds for its one write, nor for any lock
-under `MultiProcessExecutionPolicy` (no process is forked from an MPI rank
-until that spawn is measured on the production fabric): their lines say
-`heartbeat=0`, so a writer on another host is refused them as not judged
-rather than told their age. The measurement is the opt-in harness
-`profiling/mpi_lock_heartbeat.jl` (launched by hand, for example with
-`srun` across two Perlmutter nodes): it runs one fixed point with rank 0's
-watcher off and on through an internal switch that is not an option and is
-off by default, and whether to enable the watcher under MPI is decided from
-its record. Under `MultiProcessExecutionPolicy` the artifact's preparation
+whose line is an older writer's (no start time or boot id).
+
+File-backed runs use one heartbeat watcher by default on CPU, CUDA and
+MPI. Only rank zero starts it for a divided run. Use
+`RunArtifact(path; heartbeat=false)` to disable refresh, for example if
+the MPI fabric restricts child processes. The writer still holds its
+exclusive lock. Other hosts cannot judge its age. The
+`:run_artifact_output` receipt records the request as `heartbeat` and
+the period on the actual lock as `heartbeat_seconds`. Zero means no
+watcher. A rank without a lock records `nothing`. Memory artifacts and
+brief save locks never start watchers.
+
+`save_run_artifact` on a divided memory artifact writes on rank zero
+only, both during tracking and after it. Other ranks return `nothing`.
+It is a local call. If a save fails, the caller must share the writer's
+outcome before the next collective. Read the live image on rank zero
+or open the saved path after the writer finishes.
+
+Under `MultiProcessExecutionPolicy` the artifact's preparation
 is one decision for every rank: rank 0 takes the lock and judges the file,
 and its refusal (the lock's, a continued file's) is raised on every rank,
 of the same type with the same message, so a caller that catches it leaves
@@ -1056,10 +1065,22 @@ using MPI
 policy = MultiProcessExecutionPolicy(ranks=2, turn_value_buffer=7)
 beam = Beam(129, policy, Float64; reference=ref, npart=1e10,
             emit=(1e-8, 1e-8, 1e-4), rng_id=13)
-task = TrackingTask(cells; policy, reference_program=ref)
+task = TrackingTask(cells; policy, reference_program=ref, record_turn_times=true)
 execute!(task, beam; turns=2)
 @assert beam.reference.E0 == 2.5002e9
+info = run_communicator(task)
+local_seconds = turn_timings(task)
+slowest_seconds = max_turn_timings(task)  # all ranks participate
 ```
+
+For both task types, `run_communicator(task)` reads the completed
+multi-process window's `rank`, `nranks`, `resolved_by` and `threads`
+locally without an audit. It returns `nothing` for ordinary CPU and
+CUDA runs. `turn_timings(task)` returns a local copy in seconds. To
+get each turn's maximum, every rank calls `max_turn_timings(task)`
+in the same order on the same completed window, on the main thread
+before `MPI.Finalize()`. Timing is opt-in. With timing disabled on
+all ranks the result is empty.
 
 The 129 slots are global. Use identical line and observer definitions,
 species, precision, turn window, program, seed and output settings on
@@ -2372,6 +2393,8 @@ Use Julia help:
 ?CoherentModePhysicsContract
 ?validate
 ?turn_timings
+?run_communicator
+?max_turn_timings
 ```
 
 After public element metadata changes:

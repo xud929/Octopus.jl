@@ -131,7 +131,7 @@ _measure_copy_rules(::Type{<:TrackingTask}) = (
     elements=:deepcopy, policy=:variant, actions=:deepcopy, observers=:deepcopy,
     contracts=:deepcopy, analyses=:deepcopy, next_turn=:position, turn_streams=:preview, runtime_entries_cache=:fresh,
     plan_cache=:fresh, loss_report=:share, loss_record=:fresh, artifact=:artifact,
-    loss_owner=:fresh_owner, record_turn_times=:share, turn_times=:fresh,
+    loss_owner=:fresh_owner, record_turn_times=:share, turn_times=:fresh, completed_window=:fresh,
     luminosity_tracking=:share, reported_sharing=:deepcopy, phase_space_reset=:fresh,
     particle_tunes=:fresh, execution_guard=:fresh, machine=:share,
     description_boundaries=:deepcopy, machine_snapshot_cache=:fresh,
@@ -139,7 +139,7 @@ _measure_copy_rules(::Type{<:TrackingTask}) = (
 
 _measure_copy_rules(::Type{<:StrongStrongTask}) = (
     line1=:deepcopy, line2=:deepcopy, policy=:variant, default_poisson_solver=:deepcopy,
-    artifact=:artifact, diagnostics=:deepcopy, loss_report=:share, turn_times=:fresh,
+    artifact=:artifact, diagnostics=:deepcopy, loss_report=:share, turn_times=:fresh, completed_window=:fresh,
     pic_phase_times=:fresh, next_turn=:position, turn_streams=:preview, runtime_entries_cache1=:fresh,
     runtime_entries_cache2=:fresh, plan_cache1=:fresh, plan_cache2=:fresh, runtime_cache=:fresh,
     loss_records=:fresh, loss_owners=:fresh_owner, reported_sharing=:deepcopy, machine=:share,
@@ -155,6 +155,7 @@ function _measure_copy_rule_gaps(::Type{T}, rules::NamedTuple=_measure_copy_rule
             unknown=Symbol[k for k in keys(rules) if !(rules[k] in _MEASURE_COPY_RULE_KINDS)])
 end
 
+_measure_fresh(::_WindowRecord) = _window_record()
 _measure_fresh(::Base.RefValue{Any}) = Ref{Any}(nothing)
 _measure_fresh(d::AbstractDict) = empty(d)
 _measure_fresh(v::AbstractVector) = empty(v)
@@ -179,7 +180,8 @@ file this copy never reads).
 _measure_throwaway_artifact(::Nothing) = nothing
 _measure_throwaway_artifact(art::RunArtifact) =
     RunArtifact(; storage=:memory, append=false, capacity=art.capacity,
-                record_turn_values=art.record_turn_values, machine_snapshot=art.machine_snapshot)
+                record_turn_values=art.record_turn_values, machine_snapshot=art.machine_snapshot,
+                heartbeat=art.heartbeat)
 
 """
     _measure_task_copy(task, policy) -> task copy

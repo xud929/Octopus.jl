@@ -1,0 +1,5 @@
+seen[] = 0
+reader = "ArgumentError: the in-memory RunArtifact <memory> is held on rank 0. Read it there or open a saved file."
+length(E._MP_ALLSUM_BUFFERS) = 0
+bytes = 0
+returned = false

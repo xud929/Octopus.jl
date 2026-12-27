@@ -482,9 +482,9 @@ end
     cmd = addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(pkgdir(Octopus)) -e $prog`,
                  "JULIA_DEPOT_PATH" => join([probe_depot; DEPOT_PATH], Sys.iswindows() ? ';' : ':'))
     p = run(pipeline(cmd, stderr=err, stdout=devnull); wait=false)
-    wait(p)
+    stopped = wait_or_kill(p, 600; label="precompile probe", out=err)
     text = String(take!(err))
-    @test success(p)
+    @test stopped.ok
     @test !occursin("Method overwriting is not permitted", text)
     @test !occursin(r"Method definition .* overwritten", text)
     @test any(c -> endswith(c[1], ".ji"), caches([cachedir(probe_depot)]))   # it compiled, into its own depot
@@ -909,18 +909,6 @@ end
         (file=joinpath("test", "suite", "core.jl"),
          unit="The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own",
          reason="the control arm: it shows the old SIGTERM leaving the wait unbounded, then SIGKILLs the launcher and its child by pid before its `wait`, so the wait cannot block"),
-        (file=joinpath("test", "suite", "artifact_observers.jl"),
-         unit="Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields",
-         reason="a `sleep` and a watcher shell with no output pipe (devnull) and no descendant once SIGKILLed: nothing can hold their output open"),
-        (file=joinpath("test", "suite", "artifact_observers.jl"),
-         unit="Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits",
-         reason="single Julia children whose one descendant, the lock's watcher, writes to devnull, and fixture sleeps: the SIGTERM and SIGKILL are the subject, and no other process holds their output"),
-        (file=joinpath("test", "suite", "artifact_observers.jl"),
-         unit="Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole",
-         reason="one Julia child under `unshare` (which execs it), its watcher writing to devnull: SIGKILL ends the only holder of its output"),
-        (file=joinpath("test", "suite", "artifact_observers.jl"),
-         unit="A run artifact's release stops its lock's heartbeat watcher and waits for it: neither the watcher nor its sleep is left in the process group (plan step 9 part (c), todo small observations item 7)",
-         reason="the watcher shell's own SIGTERM trap is the subject; its output is devnull, so its wait is its exit"),
     ]
     root = pkgdir(Octopus)
     files = [joinpath(d, f) for top in ("src", "ext", "test", "validation", "profiling", "examples")

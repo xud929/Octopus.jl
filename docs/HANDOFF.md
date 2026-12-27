@@ -1,6 +1,6 @@
 # Run artifacts and MPI reliability
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 Start with the local heartbeat measurement. The owner selected the
 [common default and manual override](history/mpi_heartbeat_decision_2026_12_26.md)
@@ -141,4 +141,8 @@ solver optimization and physics kernel rewrites for other batches.
 
 ## 8. Approval
 
-Record the next session's approval here before starting implementation.
+On 2026-12-26 the owner approved the full batch in this checkout, the
+API choices including `RunArtifact(path; heartbeat=false)`, local commits,
+the neighbour audit and the four-thread CUDA gate. The owner authorized
+a fast-forward push of the two planning commits and this batch to
+`origin/main` after the full gate passes if authenticated access is available.

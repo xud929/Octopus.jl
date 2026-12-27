@@ -708,6 +708,7 @@ loaded. `OctopusMPIExt` defines the `::MPIBackendTag` method; this fallback
 is what a process without `MPI` sees.
 """
 _mp_open_communicator(::Any) = nothing
+_mp_finalized(::Nothing) = false
 
 """Size of and this process's rank in a communicator; the extension owns both."""
 _mp_communicator_size(comm) = error("no method to size $(typeof(comm)); OctopusMPIExt supplies it")
@@ -803,7 +804,7 @@ _mp_reset_collective_times!() = _mp_reset_collective_times_impl!(MPIBackendTag()
 _mp_collective_times_impl(::Any) = nothing
 _mp_reset_collective_times_impl!(::Any) = nothing
 
-function _record_collective!(kind::Symbol, count::Integer, bytes::Integer)
+function _check_collective_thread(kind::Symbol)
     # MPI is initialised at `:funneled`: only the main thread may issue a
     # collective. Every seam function records BEFORE it communicates, so this
     # is the one tripwire the design promised (step 4b lands it): a collective
@@ -828,6 +829,11 @@ function _record_collective!(kind::Symbol, count::Integer, bytes::Integer)
             "task driver on the main thread only, never from inside " *
             "_run_logical_workers."))
     end
+    return nothing
+end
+
+function _record_collective!(kind::Symbol, count::Integer, bytes::Integer)
+    _check_collective_thread(kind)
     # The `audit === nothing` check inside `_record_execution!` runs before
     # anything is built, and this NamedTuple is small and concrete, so an
     # unaudited collective pays a load and a branch.

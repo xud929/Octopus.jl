@@ -5215,3 +5215,15 @@ original Float64 PIC baseline by exporting the old solver. Matching
 precision CUDA ordering had since sped up that baseline on the RTX.
 The timing driver keeps Float64 beams while the kick probe changes
 both beams and solver. Each result needs its own precision labels.
+
+## A saved image and a timing series outlive policy scope (2026-12-26)
+
+The [artifact and MPI review](history/audit_artifact_mpi_2026_12_26.md)
+called the same save from both ranks in an observer and after execution.
+Rank one returned `nothing` during tracking but tried to access the
+absent image later. Record the writing role when the artifact is prepared.
+Keep the activated communicator with the completed timing window and
+test the accessors outside the scope using the launcher's actual rank.
+A reduction on a defensive copy can use its storage directly. Caching
+three scratch vectors for each distinct length from 1 through 1000
+retained 12,012,000 bytes per process.

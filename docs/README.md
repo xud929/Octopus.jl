@@ -945,12 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
-- [Run artifacts and MPI reliability](history/artifact_mpi_batch_2026_12_26.md)
-  records the expanded scope of the next heartbeat batch.
-
-- [Artifact lock heartbeat decision](history/mpi_heartbeat_decision_2026_12_26.md)
-  sets the next task of testing locally, enabling the same default on all
-  execution policies and providing a manual override.
+- [Artifact and MPI neighbour audit](history/audit_artifact_mpi_2026_12_26.md)
+  covers the [approved scope](history/artifact_mpi_batch_2026_12_26.md)
+  and [heartbeat decision](history/mpi_heartbeat_decision_2026_12_26.md).
+  It includes the local comparison, concurrent readers, MPI ownership
+  and timing checks, and the subprocess review.
+<!-- indexed-wholesale: history/audit_artifact_mpi_2026_12_26_unit_reports -->
+<!-- indexed-wholesale: history/artifact_mpi_2026_12_26_evidence -->
 
 - [Perlmutter A100 solver comparison](history/perlmutter_a100_2026_12_26.md)
   compares the archived solver on two GPUs, with separate timing and kick probes.

@@ -77,6 +77,24 @@ it records, `:multi_process_communicator`, carries the count it read, not the
 count the policy asked for: a configuration you set is not a configuration
 the code read.
 
+## Completed windows
+
+Both task types retain the activated multi-process policy and absolute
+turn window when they commit the cursor. Starting a new timing series
+clears the previous association. A failed partial series cannot be
+reduced as a completed one. Execution measurement copies start with
+empty records. `run_communicator(task)` returns just the recorded rank,
+size, resolution source and logical worker count without activating MPI.
+
+`turn_timings(task)` keeps its local meaning. With timing enabled,
+`max_turn_timings(task)` gives the pointwise maximum in seconds on all
+ranks. After execution the driver on each rank must request it for
+the same task and window in the same order before MPI finalization.
+The operation uses the recorded communicator and checks the first turn,
+turn count and vector length before reducing a copy. This avoids adding
+a synchronization point to each turn. The collective cannot detect
+a missing participant.
+
 ## The seam
 
 The seam's operations, each a core function with a serial passthrough and an
@@ -1329,6 +1347,11 @@ The divided PIC collide depends on that: it forces `pool_workers = 1` when
 divided so its per-pair collectives run one at a time on the main thread. A flag
 meaning "lexically inside a worker body" would refuse that legitimate path, and
 the first draft of this change did.
+
+Rank 0 owns the file lock and, by default, the only heartbeat watcher.
+`RunArtifact(path; heartbeat=false)` keeps the lock without refreshing
+it. Memory mode retains the writer role on the artifact so a later save
+can honour it even after the execution scope closes.
 
 Rank 0 owns the artifact and the console summaries — the run artifact is
 serial HDF5 and two ranks opening one path is corruption. Step 3c implemented

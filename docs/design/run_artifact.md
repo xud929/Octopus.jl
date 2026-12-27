@@ -409,11 +409,22 @@ gives the column convention and recovery procedure.
 ### Artifact options
 
 `RunArtifact(path; append=false, capacity=64, record_turn_values=false,
-storage=:file)`, and the path-less `RunArtifact(; storage=:memory, ...)` --
+storage=:file, machine_snapshot=true, heartbeat=true)`, and the path-less `RunArtifact(; storage=:memory, ...)` --
 the sink's options, each documented in full in `?RunArtifact`; everything
 else about a run's output is decided on the producers ("What each party
 owns" above).
 
+- `heartbeat` defaults to `true` for a file writer on every backend.
+  Rank zero owns the watcher in a divided run. Turning refresh off
+  retains writer exclusion and disables remote ageing. Memory storage
+  and explicit save locks never start a watcher. The output receipt
+  pairs `heartbeat` with the acquired lock's `heartbeat_seconds` (zero
+  if disabled or unavailable, `nothing` without a lock on this rank).
+  The [MPI harness](../../profiling/mpi_lock_heartbeat.jl) sets the
+  public option per artifact and uses a whole-second measurement period.
+  A memory artifact records whether the writing rank is remote when
+  preparation succeeds. This keeps non-writer saves local no-ops after
+  the window, without treating a fresh, unused artifact as a non-writer.
 - `append`: `false` recreates the file per `execute!`; `true` continues it
   across `execute!` calls and process restarts under the replay idempotence
   rule (rows at or beyond the incoming window's first turn are dropped per
@@ -820,16 +831,13 @@ refusal); the prepare's own refusals, the one close that does not run
 through finalize, release it themselves, as does an open that fails. A
 second writer finding the lock is refused with an `ArgumentError` naming the
 lock path, the line it holds (who, where, since when) and the remedy: if
-that process is gone, remove the lock. There is NO automatic stale-lock
-takeover -- the holder may be alive on another host, and a pid test or an
-age test would be a guess -- so a lock left by a killed run is removed by
-hand, and the refusal says which file. READERS do not take the lock: a
-second process may read while the first writes and sees the last flushed
-state (the measurement behind this was a 2026-10-16 audit probe that was not
-committed and survives only in prose,
-`../history/crab_cavity_noise_audit_fixes_2026_10_16.md` section 1 item 1;
-its number is struck here, 2026-10-22, until a committed concurrent-reader
-harness reproduces it -- owed). The public readers are
+that process is gone, remove the lock. The liveness checks below handle confirmed local deaths.
+Readers leave the lock in place. The
+[eight-reader harness](../../profiling/artifact_readers.jl) checks every
+column of flushed moment rows against a control while the next batch
+is buffered. It coordinates reads between flushes. Independent reads
+that overlap a flush can see different committed prefixes or fail.
+The public readers are
 lock-aware instead: `TaskOutput`, `turn_value_provenance` and the
 `MomentOutput` HDF5 reads open through one `_ra_open`, which, when a live
 lock exists for the path, emits one `@info` per writer and process naming
@@ -960,8 +968,8 @@ continuation (a refused writer is not registered as live). Record:
 > tuple. `read(out, :lock_events)` on a file without the group returns the empty
 > table. Readers pass the open's own error through, unretried, for a missing or
 > non-HDF5 file whatever the verdict. No watcher is started for a
-> `save_run_artifact` lock (it lives milliseconds) or under
-> `MultiProcessExecutionPolicy` by default. Their lines say `heartbeat=0`, and a lock
+> `save_run_artifact` lock or when refresh is disabled. Their lines say
+> `heartbeat=0`, and a lock
 > from another host without a heartbeat is unjudged, refused as before. The
 > watcher's libuv process handle is unreferenced: a referenced child kept the
 > event loop alive and slowed every threaded turn by 3.8 % at a 30 s period and
@@ -984,9 +992,8 @@ continuation (a refused writer is not registered as live). Record:
 > moved ahead of the first write where it can be, and is otherwise broadcast
 > the same way. Shown under a launcher at two and three ranks, each rank's
 > verdict in its own file, with a caller that catches the refusal and then
-> enters a collective. **The heartbeat under MPI stays off** (`heartbeat=0`)
-> pending the owner's decision. An internal switch starts rank 0's watcher
-> for the opt-in harness under `profiling/`. The [Perlmutter run](../history/perlmutter_heartbeat_2026_12_26.md)
+> enters a collective. The common heartbeat default supersedes
+> the original MPI exception. The [Perlmutter run](../history/perlmutter_heartbeat_2026_12_26.md)
 > met the harness criteria on two nodes. Each enabled run observed just
 > one refresh. The timing spread leaves the sustained cost uncertain.
 >
@@ -1009,8 +1016,8 @@ continuation (a refused writer is not registered as live). Record:
 > tear split the verdicts, all present on `362b5f2`); a parser-derived tripwire classifies every reader of a row
 > cursor and tears every dataset both judges read. The delete of a consumed `.lock.cancelled` warns instead of
 > throwing. One rank-0-only refusal remains, outside the prepare: a continued file's probe group (`_ra_bind_probe!`,
-> in the observers' prepare; a `todo.md` row). The heartbeat: the internal switch `_RA_MPI_HEARTBEAT` (default off, pinned
-> under the launcher) and `profiling/mpi_lock_heartbeat.jl`, whose verdict judges the five criteria its header
+> in the observers' prepare; a `todo.md` row). The heartbeat harness
+> `profiling/mpi_lock_heartbeat.jl` judges the five criteria its header
 > lists (the watcher started and refreshed, the digests identical, the turn-time ratio within the measured OFF
 > spread, no fabric warning) as CLEAN, NOT CLEAN or NOT JUDGED (the spread not measurable, fewer than two pairs;
 > fix unit FX1, R1-6), its period whole seconds (the lock's period is an integer); locally at two and four ranks

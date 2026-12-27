@@ -1,0 +1,2 @@
+MPI-SAVE rank=0 during="partial.h5" after="memory.h5"
+MPI-SAVE rank=1 during=nothing after="ArgumentError: save_run_artifact: the in-memory RunArtifact memory.h5 holds no image yet; nothing has executed with it, so there is nothing to save"

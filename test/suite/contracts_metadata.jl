@@ -883,10 +883,10 @@ end
         buf = IOBuffer()
         cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(root) -e $(script)`
         proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-        wait(proc)
+        waited = wait_or_kill(proc, 600; label="policy-default child", out=buf)
         text = String(take!(buf))
-        success(proc) || @info "the policy-default child failed" out=last(text, 3000)
-        @test success(proc)
+        waited.ok || @info "the policy-default child failed" out=last(text, 3000)
+        @test waited.ok
         @test occursin("CLEAN true", text)
         @test occursin("CPU-DRIFT-REFUSED true", text)
         @test occursin("BUFFER-DRIFT-REFUSED true", text)
@@ -981,10 +981,10 @@ end
     buf = IOBuffer()
     cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(root) -e $(script)`
     proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-    wait(proc)
+    waited = wait_or_kill(proc, 600; label="perturbs_timing child", out=buf)
     text = String(take!(buf))
-    success(proc) || @info "the perturbs_timing child failed" out=last(text, 2000)
-    @test success(proc)
+    waited.ok || @info "the perturbs_timing child failed" out=last(text, 2000)
+    @test waited.ok
     @test occursin("DISAGREEMENT-REFUSED true", text)
 end
 @testset "A solver hidden under an abstract intermediate fails the validator" begin
@@ -1024,10 +1024,10 @@ end
     buf = IOBuffer()
     cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(root) -e $(script)`
     proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-    wait(proc)
+    waited = wait_or_kill(proc, 600; label="hidden-solver child", out=buf)
     text = String(take!(buf))
-    success(proc) || @info "the hidden-solver child failed" out=last(text, 2000)
-    @test success(proc)
+    waited.ok || @info "the hidden-solver child failed" out=last(text, 2000)
+    @test waited.ok
     @test occursin("HIDDEN-FROM-DIRECT true", text)
     @test occursin("FOUND-BY-WALK true", text)
     @test occursin("VALIDATOR-REFUSED true", text)

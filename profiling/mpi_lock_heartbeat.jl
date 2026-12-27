@@ -4,20 +4,12 @@ the production fabric (plan step 9 (c), the owner's answer 1 of 2026-12-09).
 
 Why. The run artifact's sidecar lock is refreshed by a small `sh` watcher the
 lock's holder forks (`_ra_start_heartbeat`, src/tasks/RunArtifact.jl), so a
-writer on another host can tell a live holder from a stale one. Under
-`MultiProcessExecutionPolicy` no watcher is started (`heartbeat=0` on the line;
-plan step 9, fix unit FX2, review lead R2-6): rank 0 would fork it from a
-process whose memory the fabric may have registered, and fork safety on
-Slingshot/CXI (libfabric's copy-on-write of registered pages) is untested.
-This harness runs one fixed point with the watcher OFF and ON, interleaved, and
-records what the owner needs to decide whether to enable it. THE DECISION TO
-ENABLE IS THE OWNER'S, at a later interview; nothing here changes a default.
-
-The switch. `Octopus._RA_MPI_HEARTBEAT[]`, an internal measurement probe (not
-an option, no schema, not exported, default `false`, pinned by the suite). An
-ON arm sets it, so rank 0 -- the only rank that takes the lock -- starts the
-watcher exactly as a single-process run does (the same period rule, the same
-`uv_unref`) with the period `OCTOPUS_HB_PERIOD`; an OFF arm is today's MPI run.
+writer on another host can tell a live holder from a stale one. Only the file writer
+(rank 0 under MPI) starts a watcher by default. Use the public per-artifact
+`heartbeat` option to interleave disabled and enabled windows. On fabrics
+with registered memory, check the MPI implementation's fork behaviour on
+the target system. The measurement period is set in whole seconds for
+this dedicated process only.
 
 The fixed point (copied here, per the fixed-measurement-point convention of
 benchmark_collide_cpu.jl and benchmark_track_cpu.jl, so a demo default cannot
@@ -42,8 +34,8 @@ script under the suite's launcher (MPICH_jll):
 
     mpiexec -n 2 julia --project=<env> --startup-file=no --threads=2 profiling/mpi_lock_heartbeat.jl
 
-Env (all optional): OCTOPUS_HB_OUT (output directory; default
-./mpi_lock_heartbeat_<job id or time>), OCTOPUS_HB_N_MACRO (262144),
+Env (all optional): OCTOPUS_HB_OUT (output directory, use a fresh shared path; default
+./mpi_lock_heartbeat_<job id or rank-zero timestamp>), OCTOPUS_HB_N_MACRO (262144),
 OCTOPUS_HB_TURNS (turns per arm, 200), OCTOPUS_HB_PAIRS (OFF/ON pairs, 3,
 ordered OFF ON, ON OFF, OFF ON, ... so neither arm always runs first),
 OCTOPUS_HB_PERIOD (the watcher's period in seconds in an ON arm, 2; read as a
@@ -53,7 +45,7 @@ arm should last several periods: the verdict says when one was too short).
 
 What it records. Every rank, to its own files in OCTOPUS_HB_OUT (never through
 the launcher's merged stdout, which drops bytes under load:
-docs/experiences.md): `rank<r>.txt` (host, pid, per arm the mode, wall time and
+docs/experiences.md): `rank<r>.txt` (host, pid, per arm the mode, wall time, Julia allocated bytes and
 coordinate digest) and `rank<r>.stderr` (the process's own standard error,
 redirected at the file-descriptor level before MPI starts, so libfabric's and
 MPICH's warnings land there). Rank 0, per arm: the lock line's `heartbeat`, the
@@ -99,23 +91,24 @@ const N_MACRO = env_int("OCTOPUS_HB_N_MACRO", 262_144)
 const TURNS = env_int("OCTOPUS_HB_TURNS", 200)
 const PAIRS = env_int("OCTOPUS_HB_PAIRS", 3)
 const PERIOD = env_period("OCTOPUS_HB_PERIOD", 2)
-const OUT = get(ENV, "OCTOPUS_HB_OUT",
-                joinpath(pwd(), "mpi_lock_heartbeat_" * get(ENV, "SLURM_JOB_ID", string(round(Int, time())))))
-
-# Each rank's standard error into a file of its own, at the descriptor level and
-# BEFORE MPI starts, so the fabric's warnings at initialisation are kept too. The
-# rank is read from the launcher's environment (Slurm, PMI, PMIx); a launcher
-# that sets none gives a pid-named file, mapped to the rank in rank<r>.txt.
+# Capture MPI initialization itself. Each process starts with its own
+# temporary file. Only rank zero chooses the timestamp, so slow-starting
+# peers cannot silently send warnings to a different output directory.
+const REQUESTED_OUT = get(ENV, "OCTOPUS_HB_OUT", "")
+const STAGING = isempty(REQUESTED_OUT) ? pwd() : mkpath(REQUESTED_OUT)
 const PRE_RANK = something((get(ENV, k, nothing) for k in ("SLURM_PROCID", "PMI_RANK", "PMIX_RANK",
                                                          "OMPI_COMM_WORLD_RANK"))..., "pid" * string(getpid()))
-mkpath(OUT)
-const STDERR_FILE = joinpath(OUT, "rank" * PRE_RANK * ".stderr")
-const STDERR_IO = open(STDERR_FILE, "w")
+const STDERR_TEMP, STDERR_IO = mktemp(STAGING; cleanup=false)
 redirect_stderr(STDERR_IO)
-
 MPI.Initialized() || MPI.Init(threadlevel=:funneled)
 const COMM = MPI.COMM_WORLD
 const RANK = MPI.Comm_rank(COMM)
+const OUT = MPI.bcast(isempty(REQUESTED_OUT) ?
+    joinpath(pwd(), "mpi_lock_heartbeat_" * get(ENV, "SLURM_JOB_ID", string(round(Int, time())))) :
+    abspath(REQUESTED_OUT), 0, COMM)
+mkpath(OUT)
+const STDERR_FILE = joinpath(OUT, "rank$(RANK).stderr")
+Base.Filesystem.rename(STDERR_TEMP, STDERR_FILE)
 const NRANKS = MPI.Comm_size(COMM)
 
 # The fixed point (benchmark_track_cpu.jl's weak beam and strong beam).
@@ -182,20 +175,23 @@ function wait_gone(pid; within = 5.0)
 end
 
 function run_arm(index, on::Bool, turns)
-    Octopus._RA_MPI_HEARTBEAT[] = on
     Octopus._RA_HEARTBEAT_PERIOD[] = Int(PERIOD)
     path = joinpath(OUT, @sprintf("arm%02d_%s.h5", index, on ? "on" : "off"))
-    RANK == 0 && (rm(path; force = true); rm(path * ".lock"; force = true))
+    # Use ordinary writer exclusion even when the requested directory
+    # already contains files. Never remove another writer's lock.
+    MPI.Allreduce(Int(ispath(path) || ispath(path * ".lock")), +, COMM) == 0 ||
+        error("choose a fresh OCTOPUS_HB_OUT directory, path already in use: $path")
     MPI.Barrier(COMM)
     beam = make_beam()
-    art = RunArtifact(path)
+    art = RunArtifact(path; heartbeat=on)
     sampler = LockSampler(art, Ref(""), Ref(0), Float64[])
     task = TrackingTask((one_turn, chrom, gsb, radiation, ScheduledObserver(sampler)); policy = policy, artifact = art)
     MPI.Barrier(COMM)
+    b0 = Base.gc_bytes()
     t0 = time()
     execute!(task, beam; turns = turns)
     wall = time() - t0
-    Octopus._RA_MPI_HEARTBEAT[] = false
+    bytes = Base.gc_bytes() - b0
     digest = coordinate_digest(beam)
     pid = sampler.watcher_pid[]
     gone = pid == 0 ? true : wait_gone(pid)
@@ -206,7 +202,7 @@ function run_arm(index, on::Bool, turns)
     wall_max = MPI.Allreduce(wall, MPI.MAX, COMM)
     digests = MPI.Allgather(digest, COMM)
     open(joinpath(OUT, "rank$(RANK).txt"), "a") do io
-        @printf(io, "arm=%d mode=%s turns=%d wall_s=%.6f digest=0x%016x\n", index, on ? "on" : "off", turns, wall, digest)
+        @printf(io, "arm=%d mode=%s turns=%d wall_s=%.6f digest=0x%016x bytes=%d\n", index, on ? "on" : "off", turns, wall, digest, bytes)
     end
     return (index = index, on = on, turns = turns, hb = hb, pid = pid, refreshes = refreshes,
             samples = length(m), gone = gone, released = released, wall = wall_max, digests = digests)
@@ -228,7 +224,6 @@ let k = 0
         end
     end
 end
-Octopus._RA_MPI_HEARTBEAT[] = false
 hosts = MPI.gather(gethostname(), COMM; root = 0)
 flush(STDERR_IO)
 MPI.Barrier(COMM)
@@ -275,7 +270,12 @@ if RANK == 0
          timing_ok ? "|ratio - 1| within the spread" : "|ratio - 1| OUTSIDE the spread"))
     pattern = r"(?i)libfabric|\bfi_|cxi|mpich|fork|error|warn"
     flagged = String[]
-    for f in sort!(filter(f -> endswith(f, ".stderr"), readdir(OUT)))
+    for r in 0:NRANKS-1
+        f = "rank$r.stderr"
+        if !isfile(joinpath(OUT, f))
+            push!(flagged, "$f: missing rank stderr")
+            continue
+        end
         for l in eachline(joinpath(OUT, f))
             occursin(pattern, l) && push!(flagged, "$(f): $(l)")
         end
@@ -294,7 +294,7 @@ if RANK == 0
         (timing_ok === nothing ? " (not judged: fewer than two OFF arms, or a spread that is not finite)" :
          @sprintf(" (%s the OFF arms' spread %.2f %%)", timing_ok ? "within" : "OUTSIDE", 100 * spread)) *
         "; " * (isempty(flagged) ? "no fabric warning" : "$(length(flagged)) stderr line(s) to read") *
-        ". Whether to enable the heartbeat under MPI is the owner's decision.")
+        ".")
     write(joinpath(OUT, "summary.txt"), join(lines, "\n") * "\n")
 end
 MPI.Barrier(COMM)

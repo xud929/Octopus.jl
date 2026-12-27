@@ -2670,10 +2670,10 @@ end
     buf = IOBuffer()
     cmd = `$(Base.julia_cmd()) --startup-file=no --threads=4,0 --project=$(root) -e $(script)`
     proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-    wait(proc)
+    waited = wait_or_kill(proc, 600; label="no-interactive-thread child", out=buf)
     text = String(take!(buf))
-    success(proc) || @info "the no-interactive-thread child failed" out=last(text, 2000)
-    @test success(proc)
+    waited.ok || @info "the no-interactive-thread child failed" out=last(text, 2000)
+    @test waited.ok
     # If this first one ever fails the premise is gone and the rest is vacuous,
     # so it is asserted rather than assumed.
     @test occursin("ON-DRIVER-THREAD true", text)
@@ -2773,10 +2773,10 @@ end
     buf = IOBuffer()
     cmd = `$(Base.julia_cmd()) --startup-file=no --threads=1 --project=$(root) -e $(script)`
     proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-    wait(proc)
+    waited = wait_or_kill(proc, 600; label="one-thread worker child", out=buf)
     text = String(take!(buf))
-    success(proc) || @info "the one-thread worker child failed" out=last(text, 2000)
-    @test success(proc)
+    waited.ok || @info "the one-thread worker child failed" out=last(text, 2000)
+    @test waited.ok
     @test occursin("INLINE-GRID true", text)
     @test occursin("INLINE-UNFLAGGED true", text)
 end

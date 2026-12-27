@@ -273,7 +273,10 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   harnesses take `_subprocess_slots()` from the same count; every watchdog bounds its launch with
   `Octopus._wait_or_kill` (SIGKILL to the launched process and its descendants past the bound, a bounded
   wait for the output copy), never SIGTERM, held by a parser tripwire in `core.jl`; each launch prints a
-  line as it ends.
+  line as it ends. The six MPI launches share a 5400 s deadline with
+  at most 1800 s per launch plus bounded cleanup. A timeout fails the
+  test and cancels any queued launches. The subsequent PIC contract
+  legs retain their own watchdogs.
 - **Equivalence, repeats and time.** On `ac447de`, CUDA active: the sequential full gate in
   92.7 min and three parallel full gates in 52.1 to 55.5 (`legacy.jl` the critical path), each
   parallel log equivalent to the sequential one, 693 rows against 693 with 167,763 passes and 3

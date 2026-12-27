@@ -44,7 +44,7 @@ end
 
 """
     RunArtifact(path; append=false, capacity=64, record_turn_values=false, storage=:file,
-                machine_snapshot=true)
+                machine_snapshot=true, heartbeat=true)
 
 The one-output-file-per-task sink (docs/design/run_artifact.md): an HDF5 file
 with one group per producer, owned by the task that carries it. With
@@ -160,10 +160,12 @@ one (a container on this host), on a same-named machine (a boot id that is
 not this boot's, its holder started after this boot), or whose pid exists
 but is hidden (`/proc` mounted with `hidepid`) is refused with that evidence,
 never taken over (FX2 of plan step 9: before it, a live holder in a
-container was taken over). A `save_run_artifact`'s lock, held for one write,
-and every lock under `MultiProcessExecutionPolicy` start no watcher and say
-`heartbeat=0` (no process is forked from an MPI rank until that spawn is
-measured on the production fabric), so another host reads them unjudged.
+container was taken over). By default the file writer starts one
+watcher on CPU, CUDA and MPI (rank zero only). Set `heartbeat=false`
+to disable refresh for this artifact. Writer exclusion still applies.
+An unrefreshed lock says `heartbeat=0` and another host cannot judge
+its age. Memory storage never starts a watcher, even for the brief
+lock taken by `save_run_artifact`.
 Nothing removes a lock from another host, nor
 one whose line is an older writer's (no start time and boot id): its holder
 may be alive where this process cannot see (the mount is NFS, where HDF5's
@@ -258,7 +260,9 @@ last refusal: `task` (the carrying task's kind), `artifact` (the path),
 `append` (the request) beside `continued` (what happened: an existing file
 was continued, or the file was created fresh), `capacity` (the batching every
 row producer and recorder uses), `record_turn_values` (the request)
-beside `recording` (whether a recorder was built), `machine_snapshot` (the request) beside
+beside `recording` (whether a recorder was built), `heartbeat` beside
+`heartbeat_seconds` (the period on this rank's lock or `nothing` without
+a lock), `machine_snapshot` (the request) beside
 `machine_recorded` (`:snapshot`, `:disabled`, `:none` for a task without a
 machine, `:refused` for a machine the codec refused), `machine` (the name of
 the machine the task records, `nothing` without one: the consumer of the
@@ -318,6 +322,7 @@ mutable struct RunArtifact <: AbstractRunArtifact
     # column reads `_RA_MACHINE_SNAPSHOT_DISABLED`, so the machine readers
     # refuse by name saying the artifact was written without one.
     machine_snapshot::Bool
+    heartbeat::Bool
     # execute!-scoped state
     file::Union{Nothing,HDF5.File}
     # Memory storage only: the image the last `execute!` left, kept between
@@ -328,6 +333,9 @@ mutable struct RunArtifact <: AbstractRunArtifact
     # `_path_writer_is_live`, the finalize, the reset-trials bind) and keeps
     # meaning exactly that in both storages.
     image::Union{Nothing,HDF5.File}
+    # The last successful prepare ran here as a non-writer. The active
+    # policy alone cannot answer this once execute! has returned.
+    remote_image::Bool
     # Present on the writing rank during a recorded window only.
     turn_value_recorder::Union{Nothing,TurnValueRecorder}
     pending_turns::Dict{String,Vector{Int64}}
@@ -380,16 +388,16 @@ mutable struct RunArtifact <: AbstractRunArtifact
 end
 
 function RunArtifact(path::AbstractString; append=false, capacity=64,
-                     record_turn_values=false, storage=:file, machine_snapshot=true,
+                     record_turn_values=false, storage=:file, machine_snapshot=true, heartbeat=true,
                      record_turn_modulation=_NOT_GIVEN)
     _given(record_turn_modulation) && _ra_removed_recording()
     return _run_artifact(String(path), append, capacity, record_turn_values, storage,
-                         machine_snapshot)
+                         machine_snapshot, heartbeat)
 end
 
 """
     RunArtifact(; storage=:memory, append=false, capacity=64, record_turn_values=false,
-                machine_snapshot=true)
+                machine_snapshot=true, heartbeat=true)
 
 The path-less form, in-memory storage only (`storage = :file` needs a path and
 is refused by name): the artifact's label is `"<memory>"`, `append = true`
@@ -397,17 +405,17 @@ continues the image within the process only, and `save_run_artifact(artifact,
 path)` needs its path spelled out.
 """
 function RunArtifact(; append=false, capacity=64, record_turn_values=false, storage=:file,
-                     machine_snapshot=true, record_turn_modulation=_NOT_GIVEN)
+                     machine_snapshot=true, heartbeat=true, record_turn_modulation=_NOT_GIVEN)
     _given(record_turn_modulation) && _ra_removed_recording()
     return _run_artifact(nothing, append, capacity, record_turn_values, storage,
-                         machine_snapshot)
+                         machine_snapshot, heartbeat)
 end
 
 _ra_removed_recording() = throw(ArgumentError(
     "RunArtifact: record_turn_modulation was removed. Use record_turn_values to store source outputs and physical inputs."))
 
 function _run_artifact(path::Union{Nothing,String}, append, capacity, record_turn_values, storage,
-                       machine_snapshot)
+                       machine_snapshot, heartbeat)
     # Refused BY NAME (2026-10-16 neighbour audit, S4-6): `append=1` used to
     # die in a TypeError that named no keyword, and `capacity=true` was
     # accepted as 1 because `Integer` admits `Bool`.
@@ -428,6 +436,7 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
     # Refused BY NAME, as the others (R9, 2026-11-26): `machine_snapshot = 1`
     # is not a request this option understands.
     _require_bool("RunArtifact", :machine_snapshot, machine_snapshot)
+    _require_bool("RunArtifact", :heartbeat, heartbeat)
     if path === nothing
         storage === :memory || throw(ArgumentError(
             "RunArtifact storage=:file needs a path: construct RunArtifact(path; ...) for a " *
@@ -438,8 +447,8 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
             "RunArtifact: the path $(repr(_RA_MEMORY_LABEL)) is reserved as the label of an " *
             "in-memory artifact constructed without a path."))
     end
-    return RunArtifact(path, Bool(append), cap, record_turn_values, storage, machine_snapshot,
-                       nothing, nothing, nothing,
+    return RunArtifact(path, Bool(append), cap, record_turn_values, storage, machine_snapshot, heartbeat,
+                       nothing, nothing, false, nothing,
                        Dict{String,Vector{Int64}}(), Dict{String,Vector{Float64}}(),
                        Dict{String,NamedTuple}(), Any[],
                        0, UInt64(0), false, Int64(0), Set{String}(), nothing, false, :none,
@@ -487,12 +496,12 @@ end
     run_artifact_option_schema() -> NamedTuple
 
 Public configuration options of [`RunArtifact`](@ref) -- `append`, `capacity`,
-`record_turn_values`, `storage` and `machine_snapshot` -- as
+`record_turn_values`, `storage`, `machine_snapshot` and `heartbeat` -- as
 `ConfigurationOptionMeta`, the
 twin of `tracking_task_option_schema()`. Checked by
 `validate_configuration_metadata()`: every key is a field of the type, every
 declared default equals what the constructor builds, and every option names
-the runtime boundary that applies it. All five name the `:run_artifact_output`
+the runtime boundary that applies it. All name the `:run_artifact_output`
 receipt, which
 `prepare_run_artifact!` -- the one boundary that applies them, reached from
 both task kinds -- records once per `execute!` after its last refusal, with
@@ -505,7 +514,9 @@ image a memory run keeps reaches disk only through `save_run_artifact`),
 `:snapshot`, the text under `/machine_snapshots` and its digest in the row;
 `:disabled`; `:none`, the task carries no machine; `:refused`, the codec
 refused it and the prepare warned), and
-the ledger row `execution`. Read the actual series with [`turn_value_provenance`](@ref).
+the ledger row `execution`. The `heartbeat` request is paired with
+`heartbeat_seconds` from the acquired lock (zero when disabled or unavailable,
+`nothing` without a lock on this rank). Read the actual series with [`turn_value_provenance`](@ref).
 """
 run_artifact_option_schema() = (
     append=ConfigurationOptionMeta(Bool, false,
@@ -558,6 +569,12 @@ run_artifact_option_schema() = (
         "than :file or :memory is refused by name. Carried as applied by the " *
         ":run_artifact_output receipt's `storage`.";
         category=:output, consumer=:run_artifact_output),
+    heartbeat=ConfigurationOptionMeta(Bool, true,
+        "Refresh a file writer's sidecar lock every 60 seconds on CPU, CUDA and MPI (rank zero only). " *
+        "Disabling refresh preserves writer exclusion. Inactive in memory, including explicit saves. " *
+        "The receipt reports the lock's actual heartbeat_seconds, zero without a watcher, " *
+        "nothing on ranks without a lock.";
+        category=:output, dependencies=(:storage,), consumer=:run_artifact_output),
     machine_snapshot=ConfigurationOptionMeta(Bool, true,
         "Embed the TOML snapshot of the machine a task built from a Lattice or a Machine " *
         "was given (design D14; the layout of R9, docs/design/machine_description_followups.md, " *
@@ -619,7 +636,9 @@ function _ra_output_receipt(art::RunArtifact, task_kind::AbstractString, turn_va
             append=art.append, continued=root ? art.continued : nothing,
             capacity=art.capacity,
             record_turn_values=art.record_turn_values, recording=recording,
-            storage=art.storage,
+            storage=art.storage, heartbeat=art.heartbeat,
+            heartbeat_seconds=art.lock_line === nothing ? nothing :
+                parse(Int, _ra_parse_lock_line(art.lock_line)["heartbeat"]),
             machine_snapshot=art.machine_snapshot,
             machine_recorded=root ? art.machine_recorded : nothing,
             machine=machine === nothing ? nothing : String(getfield(machine, :name)),
@@ -685,6 +704,8 @@ function _ra_artifact_entry(art::Union{Nothing,RunArtifact}, consumer::Symbol)
                               " (" * art.path * " is the file append=true loads and save_run_artifact writes)" : "") :
                "at " * art.path
     reason = (art.append ? "continuing" : "rewriting") * " the run artifact " * location *
+             (_ra_in_memory(art) ? " (heartbeat inactive)" :
+              art.heartbeat ? " (heartbeat requested)" : " (heartbeat disabled)") *
              (art.append ? " (whether an existing file is continued is decided at prepare: " *
                            "the :run_artifact_output receipt's `continued`)" : "") *
              (art.record_turn_values ?
@@ -1129,7 +1150,7 @@ end
 #      from another host not refreshed for `_RA_STALE_PERIODS` periods is
 #      REPORTED as probably stale, never removed: the holder may be alive on a
 #      host this process cannot see, and removing it stays the user's decision.
-#      No watcher for a save's lock nor under the multi-process policy
+#      No watcher for a save or a file writer with heartbeat disabled
 #      (`_ra_heartbeat_period`, FX2).
 # One verdict (`_ra_lock_verdict`) serves the writer's take, the refusal's text
 # and the readers. A line without `start` and `boot` (an older writer's, or a
@@ -1147,17 +1168,6 @@ _ra_lock_path(path::AbstractString) = String(path) * ".lock"
 # bitwise and timing comparison of plan step 9 reads.
 const _RA_HEARTBEAT_PERIOD = Ref(60)
 const _RA_STALE_PERIODS = 10
-# The heartbeat under the multi-process policy: OFF (`false`), the default and
-# the behaviour of plan step 9 (no `sh` forked from an MPI rank, `heartbeat=0`
-# on the line). An internal MEASUREMENT PROBE, not an option (no schema, not
-# exported; plan step 9 (c), the owner's answer 1): the opt-in harness
-# `profiling/mpi_lock_heartbeat.jl` sets it so rank 0 of a
-# `MultiProcessExecutionPolicy` run starts the watcher as a single-process run
-# does (`_ra_heartbeat_period`, the same period rule, the same `uv_unref`),
-# for the owner to measure the fork on the production fabric (Slingshot/CXI)
-# and decide at a later interview whether to enable it. The suite pins the
-# default.
-const _RA_MPI_HEARTBEAT = Ref(false)
 # The scheduler job-id variables, in the order read: the first one set names
 # the job on the lock's line, `none` when none is.
 const _RA_JOB_ID_VARIABLES = ("SLURM_JOB_ID", "PBS_JOBID", "LSB_JOBID", "FLUX_JOB_ID", "JOB_ID")
@@ -2025,25 +2035,18 @@ end
 
 The heartbeat period of a lock about to be taken, in seconds, 0 for none (no
 watcher process is started, and the line says `heartbeat=0`):
-- 0 when the take asks for none (`watcher=false`): `save_run_artifact`, whose
-  lock lives for the milliseconds of one write (before FX2 every save forked a
-  watcher `sh`, 1.1 ms against 0.4 ms per save on a small image; review lead
-  R2-6);
-- 0 under the multi-process policy (`MultiProcessExecutionPolicy`, any rank
-  count): no `sh` is forked from an MPI rank, a process with registered
-  network memory, until that spawn is measured on the production fabric
-  (Slingshot/CXI); the lock's other layers stand, and a reader on another host
-  reads the lock as unjudged rather than aged (FX2, review lead R2-6). The
-  internal measurement switch `_RA_MPI_HEARTBEAT` (default off; plan step 9
-  (c)) lifts this rule for the opt-in harness `profiling/mpi_lock_heartbeat.jl`:
-  rank 0, the only rank that takes the lock, then starts the watcher;
+- 0 for a save or a file run with `heartbeat=false`;
 - 0 when `_RA_HEARTBEAT_PERIOD[]` is 0 or there is no `sh`;
 - `_RA_HEARTBEAT_PERIOD[]` otherwise.
 """
 function _ra_heartbeat_period(watcher::Bool)
     period = _RA_HEARTBEAT_PERIOD[]
-    (watcher && period > 0 && (_RA_MPI_HEARTBEAT[] || !_mp_multi_process_active())) || return 0
-    return Sys.which("sh") === nothing ? 0 : Int(period)
+    (watcher && period > 0) || return 0
+    if Sys.which("sh") === nothing
+        @warn "RunArtifact heartbeat unavailable because sh was not found. Writer exclusion remains active." maxlog=1
+        return 0
+    end
+    return Int(period)
 end
 
 """
@@ -2053,7 +2056,7 @@ Take the sidecar lock of `art.path` (`_ra_create_lock`) and remember its line
 in `art.lock_line` for the release.
 """
 function _ra_take_lock!(art::RunArtifact, task_kind::AbstractString)
-    art.lock_line = _ra_create_lock(art.path, task_kind)
+    art.lock_line = _ra_create_lock(art.path, task_kind; watcher=art.heartbeat)
     return nothing
 end
 
@@ -2073,8 +2076,7 @@ for the exit hook, with the events the take found -- the takeover, and the
 releases in a `<path>.lock.cancelled` -- for the prepare to record and consume
 (`_ra_consume_lock_events!`), and the heartbeat watcher starts with the
 period `_ra_heartbeat_period(watcher)` decides, the line's `heartbeat` (none,
-`heartbeat=0`, for `watcher=false`, a save's lock, and under the
-multi-process policy; a watcher that cannot start is warned about and the
+`heartbeat=0`, for `watcher=false`, including a save's lock; a watcher that cannot start is warned about and the
 line rewritten with `heartbeat=0`). A failure after the lock is created
 removes it again before the error propagates, so a failed take leaves no
 lock.
@@ -2417,6 +2419,11 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         # A recorder outlives nothing (a non-root rank never holds one either).
         art.turn_value_recorder = nothing
         _ra_share_prepare_outcome(nothing)
+        if _ra_in_memory(art)
+            # Do not retain a stale image from an earlier independent run.
+            _ra_discard_image!(art)
+            art.remote_image = true
+        end
         _record_execution!(:run_artifact_output, _observer_backend(),
                            _ra_output_receipt(art, task_kind, turn_values, machine))
         return nothing
@@ -2678,6 +2685,7 @@ function _ra_prepare_root!(art::RunArtifact, labels::Vector{String},
         art.registered = true
     end
     art.file = file
+    art.remote_image = false
     art.continued = !fresh
     art.machine_recorded = machine_recorded
     empty!(art.pending_turns)
@@ -3743,8 +3751,8 @@ function finalize_run_artifact!(art::RunArtifact)
 end
 
 """
-    save_run_artifact(artifact) -> path
-    save_run_artifact(artifact, path) -> path
+    save_run_artifact(artifact) -> path or nothing
+    save_run_artifact(artifact, path) -> path or nothing
 
 Write an in-memory run artifact (`RunArtifact(...; storage=:memory)`) to
 disk: the HDF5 image as it stands, byte for byte (`H5Fget_file_image` after
@@ -3793,7 +3801,10 @@ is present with `completed = 0` and its prepare-time values. Outside a live
 window there is nothing pending and the save writes the image as it stands. Before any `execute!`
 there is no image and the call is refused by name; so is a `storage=:file`
 artifact, whose file is already on disk. Under the multi-process policy rank 0
-holds the image, flushes and writes; every other rank returns `nothing`.
+holds the image, flushes and writes. Every other participating rank returns
+`nothing`, including after `execute!` returns. Saving is local, with no
+collective. A caller needing coordinated failure handling must share
+the writer's outcome before entering its next collective.
 """
 function save_run_artifact(art::RunArtifact)
     _ra_has_path(art) || throw(ArgumentError(
@@ -3807,7 +3818,7 @@ function save_run_artifact(art::RunArtifact, path::AbstractString)
         "save_run_artifact applies to storage=:memory; RunArtifact at $(art.path) is a " *
         "storage=:file artifact and is already on disk, written at every flush -- copy the " *
         "file to keep another copy"))
-    _mp_is_root() || return nothing
+    art.remote_image && return nothing
     h = _ra_image(art)
     h === nothing && throw(ArgumentError(
         "save_run_artifact: the in-memory RunArtifact $(art.path) holds no image yet; " *
@@ -4383,6 +4394,8 @@ image and is refused by name.
 function _ra_open(f::Function, out::TaskOutput)
     art = out.artifact
     (art === nothing || !_ra_in_memory(art)) && return _ra_open(f, out.path)
+    art.remote_image && throw(ArgumentError(
+        "the in-memory RunArtifact $(art.path) is held on rank 0. Read it there or open a saved file."))
     h = _ra_image(art)
     h === nothing && throw(ArgumentError(
         "the in-memory RunArtifact $(art.path) holds no image yet: nothing has executed " *

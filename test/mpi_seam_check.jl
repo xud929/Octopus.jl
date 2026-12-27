@@ -1448,5 +1448,12 @@ let policy = mp_policy(threads=1)
     println("MPI-WSCHAN rank=", child_rank(), " clash=", repr(clashed), " warnings=", counter.n[],
             " renamed=", repr(renamed))
 end
+
+# Keep the other fixtures' buffer counts and stream setup independent.
+if MPI.Comm_size(MPI.COMM_WORLD) <= 2
+    include(joinpath(@__DIR__, "mpi_artifact_check.jl"))
+    _check_completed_runs(_ARTIFACT_DIR, mp_policy(threads=Threads.nthreads()))
+end
+
 flush(stdout)
 _RECEIPT_IO === nothing || flush(_RECEIPT_IO)

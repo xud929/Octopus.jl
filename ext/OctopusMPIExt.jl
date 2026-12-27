@@ -29,11 +29,8 @@ call it the same number of times.
 const _OCTOPUS_COMM = Ref{Any}(nothing)
 
 function Octopus._mp_open_communicator(::Octopus.MPIBackendTag)
+    MPI.Finalized() && error("MPI has been finalized. Run Octopus before MPI.Finalize().")
     if _OCTOPUS_COMM[] === nothing
-        if MPI.Finalized()
-            error("MPI has been finalized; a MultiProcessExecutionPolicy cannot \
-                   open a communicator. Run Octopus before MPI.Finalize().")
-        end
         # `:funneled`: Octopus issues every collective from the task driver on
         # the main thread, never from inside a worker task. Requesting a
         # weaker level than the code needs is the only safe direction, and a
@@ -44,6 +41,7 @@ function Octopus._mp_open_communicator(::Octopus.MPIBackendTag)
     return _OCTOPUS_COMM[]
 end
 
+Octopus._mp_finalized(::MPI.Comm) = MPI.Finalized()
 Octopus._mp_communicator_size(comm::MPI.Comm) = Int(MPI.Comm_size(comm))
 Octopus._mp_communicator_rank(comm::MPI.Comm) = Int(MPI.Comm_rank(comm))
 
@@ -210,6 +208,14 @@ Octopus._mp_test_all_impl(requests::Vector{MPI.Request}, ::MPI.Comm) =
 Octopus._mp_wait_any_impl(requests::Vector{MPI.Request}, stage::Symbol, ::MPI.Comm) =
     _mp_timed(() -> (MPI.Waitany(requests); nothing), stage)
 Octopus._mp_requests_impl(::MPI.Comm) = MPI.Request[]
+
+# A contiguous vector can be reduced directly. In particular, caching
+# three work vectors per distinct turn count would retain every timing
+# window length for the lifetime of this process.
+function _mp_minmax_through_buffer!(A::Vector{Float64}, op, comm::MPI.Comm)
+    MPI.Allreduce!(A, op, comm)
+    return A
+end
 
 """The cached vector `A`'s elements are copied through for a min/max
 all-reduce, so a view can cross the seam (see `_mp_allsum_impl!`)."""

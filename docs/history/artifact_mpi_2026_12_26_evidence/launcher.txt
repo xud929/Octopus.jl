@@ -1,0 +1,5 @@
+affinity=4 CPUs, Julia threads=4
+(i = 1, n = 1, limit = 4.0, seconds = 1.2825779914855957, ok = true, timed_out = false, ended = true, stopped = 0)
+(i = 2, n = 2, limit = 3.9605668339999998, seconds = 1.2662708759307861, ok = true, timed_out = false, ended = true, stopped = 0)
+(i = 3, n = 4, limit = 2.6933334249999996, seconds = 2.7510550022125244, ok = false, timed_out = true, ended = true, stopped = 6)
+MPI-BUDGET OK

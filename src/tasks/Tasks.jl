@@ -16,6 +16,21 @@ luminosity(elem::Union{ThinStrongBeam,GaussianStrongBeam}, ctx::TrackingContext,
 const ReportedSharing = Set{String}
 include("turn_buffer.jl")
 
+# A successfully committed window. Keep only the activated multi-process
+# policy for later collectives, never a CUDA plan or the beam storage.
+struct _CompletedWindow
+    policy::Union{Nothing,ResolvedCPUExecutionPolicy}
+    first_turn::Int64
+    turns::Int
+end
+const _WindowRecord = Base.RefValue{Union{Nothing,_CompletedWindow}}
+_window_record() = _WindowRecord(nothing)
+function _record_window!(task, active, first_turn, turns)
+    divided = active isa ResolvedCPUExecutionPolicy && active.multi_process isa MultiProcessContext
+    task.completed_window[] = _CompletedWindow(divided ? active : nothing, first_turn, turns)
+    return nothing
+end
+
 # Mutable storage has a stable object identity and can be held weakly.
 # Immutable array wrappers (notably SubArray) may be boxed afresh when passed
 # to WeakRef; that otherwise-unowned box vanishes at GC although the beam is
@@ -87,6 +102,7 @@ struct TrackingTask <: AbstractTask
     # non-default request AGENTS.md names first.
     record_turn_times::Bool
     turn_times::Vector{Float64}
+    completed_window::_WindowRecord
     # Which route produces the per-element luminosity (2026-09-08).
     # `:isolated` lifts the strong beam out of the fused traversal into its own
     # segment, which is the only way it was ever measured; `:fused` folds it
@@ -387,7 +403,7 @@ function TrackingTask(elements;
     return TrackingTask(element_tuple, policy, action_tuple, observer_tuple, contracts, analyses,
                         Ref{Int64}(0), _TurnStreams(), Ref{Any}(nothing), Dict{Any,Any}(),
                         loss_report, Ref{Any}(nothing), art, Ref{Any}(WeakRef(nothing)),
-                        record_turn_times, Float64[], luminosity_tracking, reported_sharing,
+                        record_turn_times, Float64[], _window_record(), luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
                         provenance, _description_boundaries(elements), Ref{Any}(nothing),
                         _has_accelerating_cavity(element_tuple), _task_source_lattice(elements), reference_program,
@@ -526,7 +542,8 @@ tracking_task_option_schema() = (
     turn_timings(task::TrackingTask) -> Vector{Float64}
 
 Complete-turn wall-clock seconds for the window most recently executed, or an
-empty vector when `record_turn_times=false`. A defensive copy.
+empty vector when `record_turn_times=false`. A defensive copy local to this
+rank. For the collective maximum see [`max_turn_timings`](@ref).
 
 The `StrongStrongTask` method of this same accessor is in
 `src/tasks/strongstrong/interface.jl`; one accessor, one meaning, two tasks.
@@ -1717,6 +1734,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     # appended vector's index would map to no turn at all after a reposition;
     # cleared, index i is turn `first_turn + i - 1` for the window just run.
     # Matches the strong-strong facility, which empties at the same point.
+    task.completed_window[] = nothing
     if task.record_turn_times
         empty!(task.turn_times)
     end
@@ -1883,6 +1901,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     end
     _commit_turn_streams!(task.turn_streams,nturns)
     task.next_turn[] = next_turn
+    _record_window!(task, active, first_turn, nturns)
     return result
 end
 

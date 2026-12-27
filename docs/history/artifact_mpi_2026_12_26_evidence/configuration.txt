@@ -1,0 +1,17 @@
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus src/math/counter_rng.jl:317
+snapshot regenerated
+pathof(Octopus) = "src/Octopus.jl"
+VERSION = v"1.12.4"
+Threads.nthreads() = 4
+Octopus.CUDA.functional() = true
+Octopus.CUDA.device() = CUDACore.CuDevice(0)
+(run_artifact_option_schema()).heartbeat = ConfigurationOptionMeta(Bool, true, "Refresh a file writer's sidecar lock every 60 seconds on CPU, CUDA and MPI (rank zero only). Disabling refresh preserves writer exclusion. Inactive in memory, including explicit saves. The receipt reports the lock's actual heartbeat_seconds, zero without a watcher, nothing on ranks without a lock.", :output, (), (:storage,), :run_artifact_output, false)
+Octopus._RA_KINDS = (:luminosity, :moments, :snapshot, :bpm, :reset_trials, :reset_losses, :losses, :execution, :turn_values, :beam_references, :pic_mesh_cells, :lock_events, :beam_recipes)
+reader doc all entries present
+r.passed = true
+r.message = "Public configuration reached CPU, fused CUDA, and CUDA PIC consumers."
+r.metrics[:output_receipt_pairs_checked] = 65
+r.metrics[:output_receipt_resolution] = (heartbeat_resolved = true, storage_resolved = true, memory_continued = true, memory_on_disk_only_when_saved = true, memory_rows_equal_saved = true, append_resolved = true, recording_resolved = true, recorded_turn_series = true, capacity_carried = true, execution_rows = true, task_kinds = true, tracking_output = true, strong_strong_output = true)

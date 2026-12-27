@@ -1,0 +1,59 @@
+Extracted run target
+Weak-strong luminosity is thread-count invariant |   10     10  6.6s
+Serial MPI launches share a deadline and stop on a timeout |    4      4  5.3s
+Completed window queries are local outside a divided run |   12     12  11.2s
+RunArtifact stores the shared source outputs and physical construction inputs |  161    161  1m33.3s
+The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched |   90     90  17.6s
+RunArtifact heartbeat at the live CPU and CUDA lock |   43     43  2.8s
+Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields |  216    216  54.2s
+Expression: length(g1) == 1 && (occursin("RunArtifact.record_turn_values", g1[1]) && occursin("no field named record_turn_values", g1[1]))
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals |  167     1    168  1m05.1s
+A mid-run save_run_artifact flushes every producer first: the checkpoint holds every product through its turn and the run's own artifact is unchanged (plan step 9, owner decision 17 (i)) |   37     37  18.8s
+CPU solver stack is thread-count invariant |  118    118  34.5s
+Public keywords: every Bool keyword refuses a wrong type by name, every removed keyword a given nothing (plan step 5b, items (f) and (o)) |   34     34  23.2s
+every public configuration schema is exported |   22     22  0.1s
+No method grows a Core.Box outside the argued allowlist |    5      5  2.0s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |    8      8  3.2s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  12.5s
+Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's |   57     57  11.2s
+=== extracted run finished; failed blocks: 1 ===
+FAILED: Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals
+Extracted run nogpu
+RunArtifact heartbeat at the live CPU and CUDA lock |   27       1     28  30.4s
+Serial MPI launches share a deadline and stop on a timeout |    7      7  2.9s
+Completed window queries are local outside a divided run |   12     12  1.8s
+=== extracted run finished; failed blocks: 0 ===
+Extracted run target2
+The multi-process PIC contract's timeout bounds a leg whose launcher ignores SIGTERM, and the leg fails by the watchdog's line (plan step 9b) |    5      5  56.5s
+MethodError: no method matching _clock_callee(::GlobalRef)
+Every collective the MPI extension implements is clocked under its receipt kind |     1      1  1.1s
+Side-by-side launches keep the running weight within the CPU budget, one at a time when each fills it |    8      8  1.8s
+Serial MPI launches share a deadline and stop on a timeout |    7      7  2.6s
+Completed window queries are local outside a divided run |   12     12  7.5s
+MPI wait SIGTERM: rank 0's release 0.2 s after the signal
+A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher |   10     10  49.3s
+MPI heartbeat switch: the lock's mtime advanced 2.05 s during rank 0's 2.5 s spin
+With the public heartbeat option rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1) |   12     12  51.9s
+Architecture integrity |   49     49  2m09.7s
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+Every export is documented |    1      1  1.3s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |    8      8  2.9s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  12.5s
+No docstring is detached by comment lines |   11     11  0.3s
+Every exported API name appears in the registry snapshot |   17     17  0.8s
+Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns |   60     60  52.8s
+RunArtifact heartbeat at the live CPU and CUDA lock |   43     43  12.8s
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals |  168    168  1m09.4s
+=== extracted run finished; failed blocks: 1 ===
+FAILED: Every collective the MPI extension implements is clocked under its receipt kind
+Extracted run target3
+A spawned worker on the driver's own thread is still refused |    4      4  7.6s
+The pool-of-one inline worker path agrees with the spawning one |    3      3  6.4s
+Every collective the MPI extension implements is clocked under its receipt kind |   36     36  1.5s
+Serial MPI launches share a deadline and stop on a timeout |    7      7  2.8s
+Completed window queries are local outside a divided run |   14     14  24.4s
+The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies |  639    639  2m47.3s
+A perturbs_timing disagreement fails the validator |    2      2  20.4s
+A solver hidden under an abstract intermediate fails the validator |    4      4  19.8s
+The module precompiles without overwriting its own methods |    5      5  39.8s
+=== extracted run finished; failed blocks: 0 ===

@@ -7,7 +7,7 @@ export AbstractPoissonSolver, LongitudinalSlicing, longitudinal_slices,
        StrongStrongGaussianPoissonSolver, StrongStrongCollision,
        StrongStrongDiagnostics, DiagnosticsOptionMeta, diagnostics_option_schema,
        diagnostics_help, StrongStrongTask, strong_strong_task_option_schema,
-       turn_timings,
+       turn_timings, max_turn_timings, run_communicator,
        pic_phase_timings, diagnostic_summary, collide!
 
 """
@@ -3570,6 +3570,7 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     # reads it; the `:strong_strong_output` receipt carries it.
     loss_report::Bool
     turn_times::Vector{Float64}
+    completed_window::_WindowRecord
     pic_phase_times::Vector{Any}
     next_turn::Base.RefValue{Int64}
     turn_streams::_TurnStreams
@@ -3823,6 +3824,7 @@ function _strong_strong_task(line1, line2;
         diagnostics,
         loss_report,
         Float64[],
+        _window_record(),
         Any[],
         Ref{Int64}(0),
         _TurnStreams(),
@@ -3926,8 +3928,59 @@ _strong_strong_machine_refusal(machine::Machine, spelling::AbstractString) =
     "TrackingTask(machine[:NAME]; machine = machine) for one line. API migration stage 7 removed the Machine-taking " *
     "StrongStrongTask forms (deprecated spellings since stage 5)"
 
-"""Return complete-turn timings in seconds from the most recent task execution."""
+"""Return a copy of this rank's complete-turn timings in seconds. See [`max_turn_timings`](@ref)."""
 turn_timings(task::StrongStrongTask) = copy(task.turn_times)
+
+"""
+    run_communicator(task::Union{TrackingTask,StrongStrongTask})
+
+Read the completed multi-process window's zero-based `rank`, communicator
+size `nranks`, `resolved_by` (`:mpi_communicator` or `:serial_passthrough`)
+and resolved worker count `threads` on this rank. This local query needs
+no audit and makes no MPI calls. Returns `nothing` for ordinary CPU or
+CUDA policies, before execution and while the timing buffer belongs to
+an unfinished window.
+"""
+function run_communicator(task::Union{TrackingTask,StrongStrongTask})
+    window = task.completed_window[]
+    (window === nothing || window.policy === nothing) && return nothing
+    policy = window.policy
+    context = policy.multi_process::MultiProcessContext
+    return (rank=context.rank, nranks=context.nranks,
+            resolved_by=context.resolved_by, threads=policy.threads)
+end
+
+"""
+    max_turn_timings(task::Union{TrackingTask,StrongStrongTask}) -> Vector{Float64}
+
+Return the largest complete-turn time in seconds at each turn of the
+completed window. With MPI every rank must call this collective on the
+same window in the same order from the main thread after `execute!`
+and before `MPI.Finalize()`. No reduction occurs inside the turn loop.
+The series is empty when timing was disabled on every rank. A single
+process gets a copy. [`turn_timings`](@ref) stays local and unchanged.
+"""
+function max_turn_timings(task::Union{TrackingTask,StrongStrongTask})
+    window = task.completed_window[]
+    window === nothing && throw(ArgumentError("max_turn_timings requires a completed execution window"))
+    series = turn_timings(task)
+    policy = window.policy
+    (policy === nothing || policy.multi_process.nranks == 1) && return series
+    return _with_resolved_policy(policy) do
+        _check_collective_thread(:max_turn_timings)
+        _mp_finalized(_mp_comm()) && throw(ArgumentError("call max_turn_timings before MPI.Finalize()"))
+        # Vote on the absolute window and count before any variable-size
+        # transfer. A missing series on just one rank must fail everywhere.
+        for value in (window.first_turn, window.turns, length(series))
+            lo, hi = _mp_allminmax(value, value)
+            lo == hi || throw(ArgumentError("max_turn_timings: window or timing count differs across ranks"))
+        end
+        isempty(series) && return series
+        _mp_allmax!(series)
+        return series
+    end
+end
+
 """Return structured CUDA PIC phase records from the most recent execution."""
 pic_phase_timings(task::StrongStrongTask) = copy(task.pic_phase_times)
 """Return explicit diagnostic configuration and collected timing results."""
@@ -4254,6 +4307,7 @@ function _run_strong_strong_window!(task,beam1,beam2,policy,nturns,first_turn,ne
     # previous run (this task's or another's sharing the schedule object)
     # memoised at the same turn is handed to this one (F-6; the memo's comment).
     _LUM_SCHEDULE_EPOCH[] += 1
+    task.completed_window[] = nothing
     empty!(task.turn_times)
     empty!(task.pic_phase_times)
     result = try
@@ -4279,6 +4333,7 @@ function _run_strong_strong_window!(task,beam1,beam2,policy,nturns,first_turn,ne
     end
     _commit_turn_streams!(task.turn_streams,nturns)
     task.next_turn[] = next_turn
+    _record_window!(task, _ACTIVE_RESOLVED_POLICY[], first_turn, nturns)
     return result
 end
 

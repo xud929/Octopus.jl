@@ -1771,7 +1771,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test RunArtifact(tempname() * ".h5").record_turn_values === false
     @test RunArtifact(tempname() * ".h5"; record_turn_values=true).record_turn_values === true
     schema = run_artifact_option_schema()
-    @test Set(keys(schema)) == Set((:append, :capacity, :record_turn_values, :storage, :machine_snapshot))   # :storage since 2026-11-03, :machine_snapshot since 2026-11-26 (R9)
+    @test Set(keys(schema)) == Set((:append, :capacity, :record_turn_values, :storage, :machine_snapshot, :heartbeat))   # :storage since 2026-11-03, :machine_snapshot since 2026-11-26 (R9)
     @test Set(keys(schema)) ⊆ Set(fieldnames(RunArtifact))
     @test schema.record_turn_values.option_type === Bool
     @test schema.record_turn_values.default === false
@@ -2239,62 +2239,67 @@ end
         buf = IOBuffer()
         cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(root) -e $(holder_script) $(p_held) $(marker)`
         holder = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-        t0 = time()
-        while !isfile(marker * ".ready") && process_running(holder) && time() - t0 < 300
-            sleep(0.2)
-        end
-        @test isfile(marker * ".ready")
-        held_line = isfile(lockof(p_held)) ? strip(read(lockof(p_held), String)) : ""
-        @test occursin("host=$(gethostname())", held_line)
-        @test occursin(r"pid=\d+", held_line) && !occursin("pid=$(getpid())", held_line)
-        @test occursin(r"since=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", held_line)
-        @test occursin("task=TrackingTask", held_line)
-        @test count('\n', read(lockof(p_held), String)) == 1          # one line
-        # A second writer from this process, with either `append`, is refused
-        # by name -- the lock path, the holder's line, the remedy -- and the
-        # holder's lock and file are untouched; the refused artifact holds
-        # neither a file nor a lock.
-        for append in (false, true)
-            art2 = RunArtifact(p_held; append=append)
-            err = try
-                execute!(TrackingTask(drift; artifact=art2), rep; turns=2)
-                "did not throw"
-            catch e
-                sprint(showerror, e)
+        local held_line
+        try
+            t0 = time()
+            while !isfile(marker * ".ready") && process_running(holder) && time() - t0 < 300
+                sleep(0.2)
             end
-            @testset let append = append
-                @test occursin("holds its lock", err) && occursin(lockof(p_held), err)
-                @test occursin(held_line, err)
-                # The remedy by the lock's verdict (plan step 9): the holder is
-                # alive on this host, so the refusal says so and to wait for or
-                # stop it; "remove the lock" is the remedy of a lock nothing can
-                # judge (the next testset), no longer of every lock.
-                @test occursin("Its holder is alive: pid", err) && occursin("is running on this host", err)
-                @test art2.file === nothing && art2.lock_line === nothing
+            isfile(marker * ".ready") || error("artifact holder never became ready")
+            held_line = isfile(lockof(p_held)) ? strip(read(lockof(p_held), String)) : ""
+            @test occursin("host=$(gethostname())", held_line)
+            @test occursin(r"pid=\d+", held_line) && !occursin("pid=$(getpid())", held_line)
+            @test occursin(r"since=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", held_line)
+            @test occursin("task=TrackingTask", held_line)
+            @test count('\n', read(lockof(p_held), String)) == 1          # one line
+            # A second writer from this process, with either `append`, is refused
+            # by name -- the lock path, the holder's line, the remedy -- and the
+            # holder's lock and file are untouched; the refused artifact holds
+            # neither a file nor a lock.
+            for append in (false, true)
+                art2 = RunArtifact(p_held; append=append)
+                err = try
+                    execute!(TrackingTask(drift; artifact=art2), rep; turns=2)
+                    "did not throw"
+                catch e
+                    sprint(showerror, e)
+                end
+                @testset let append = append
+                    @test occursin("holds its lock", err) && occursin(lockof(p_held), err)
+                    @test occursin(held_line, err)
+                    # The remedy by the lock's verdict (plan step 9): the holder is
+                    # alive on this host, so the refusal says so and to wait for or
+                    # stop it; "remove the lock" is the remedy of a lock nothing can
+                    # judge (the next testset), no longer of every lock.
+                    @test occursin("Its holder is alive: pid", err) && occursin("is running on this host", err)
+                    @test art2.file === nothing && art2.lock_line === nothing
+                end
             end
-        end
-        @test isfile(lockof(p_held)) && strip(read(lockof(p_held), String)) == held_line
-        # A reader in this process while the child writes: the rows as of the
-        # last flush, the seed and method the CHILD's execute! began with, one
-        # @info naming the writer's line -- on the TaskOutput route and on the
-        # MomentOutput route, which reads the same file.
-        @testset "a reader while the writer holds the file" begin
-            logs, (ex_held, m_held) = Test.collect_test_logs() do
-                (read(TaskOutput(p_held), :execution), read(MomentOutput(p_held; name="m")))
+            @test isfile(lockof(p_held)) && strip(read(lockof(p_held), String)) == held_line
+            # A reader in this process while the child writes: the rows as of the
+            # last flush, the seed and method the CHILD's execute! began with, one
+            # @info naming the writer's line -- on the TaskOutput route and on the
+            # MomentOutput route, which reads the same file.
+            @testset "a reader while the writer holds the file" begin
+                logs, (ex_held, m_held) = Test.collect_test_logs() do
+                    (read(TaskOutput(p_held), :execution), read(MomentOutput(p_held; name="m")))
+                end
+                @test ex_held.start_turn == [0] && ex_held.turns == [3]
+                @test ex_held.rng_seed == UInt64[77] && ex_held.rng_method == ["splitmix"]
+                @test m_held isa AbstractMatrix && size(m_held, 1) >= 1 && m_held[1, 1] == 0.0
+                infos = [l for l in logs if l.level == Base.CoreLogging.Info &&
+                         occursin("holds the run artifact's lock", string(l.message))]
+                @test !isempty(infos) && all(l -> l.kwargs[:writer] == held_line, infos)
+                @test all(l -> occursin("rows_valid_through_turn", string(l.message)), infos)
             end
-            @test ex_held.start_turn == [0] && ex_held.turns == [3]
-            @test ex_held.rng_seed == UInt64[77] && ex_held.rng_method == ["splitmix"]
-            @test m_held isa AbstractMatrix && size(m_held, 1) >= 1 && m_held[1, 1] == 0.0
-            infos = [l for l in logs if l.level == Base.CoreLogging.Info &&
-                     occursin("holds the run artifact's lock", string(l.message))]
-            @test !isempty(infos) && all(l -> l.kwargs[:writer] == held_line, infos)
-            @test all(l -> occursin("rows_valid_through_turn", string(l.message)), infos)
+            # Release: the child finishes, its lock leaves with its file, and the
+            # refused writer now continues the file -- the lock was the only
+            # reason -- recording this process's seed beside the child's.
+            touch(marker)
+            @test wait_or_kill(holder, 180; label="artifact writer", out=buf).ok
+        finally
+            process_running(holder) && (@test Octopus._kill_and_wait(holder).ended)
         end
-        # Release: the child finishes, its lock leaves with its file, and the
-        # refused writer now continues the file -- the lock was the only
-        # reason -- recording this process's seed beside the child's.
-        touch(marker)
-        wait(holder)
         text = String(take!(buf))
         @test occursin("HOLDER-DONE lock_after=false", text)
         @test !isfile(lockof(p_held))
@@ -2471,6 +2476,48 @@ function Octopus.observe!(o::_LockHeartbeatPeek, ctx::Octopus.TrackingContext, r
     push!(o.seen, (running=running, line=line, before=Float64(old), after=mtime(lockfile), spun=time() - t0, s=s))
     return nothing
 end
+
+@testset "RunArtifact heartbeat at the live CPU and CUDA lock" begin
+    schema = run_artifact_option_schema().heartbeat
+    @test schema.default === true && schema.dependencies == (:storage,)
+    for invalid in (0, 1, nothing, :on, "true")
+        @test_throws "heartbeat" RunArtifact("unused.h5"; heartbeat=invalid)
+        @test_throws "heartbeat" RunArtifact(; storage=:memory, heartbeat=invalid)
+    end
+    mktempdir() do dir
+        for gpu in (false, true)
+            if gpu && !CUDA_TESTS_ACTIVE
+                @test_skip "CUDA unavailable for the file heartbeat overrides"
+                continue
+            end
+            outputs = Any[]
+            for (k, options) in enumerate(((;), (;heartbeat=false), (;heartbeat=true)))
+                art = RunArtifact(joinpath(dir, "lock-$gpu-$k.h5"); options...)
+                peek = _LockHeartbeatPeek(art, 0, 0.0, Any[])
+                policy = gpu ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy()
+                task = TrackingTask((DriftSpec(L=0.3),); policy, artifact=art,
+                                    hooks=(ScheduledObserver(peek),))
+                initial = ([0.1], [0.01], [0.2], [-0.01], [0.0], [0.0])
+                rep = Phase6DRep((gpu ? map(Octopus.CUDA.CuArray, initial) : initial)...)
+                audit = ExecutionAudit()
+                with_execution_audit(audit) do
+                    execute!(task, rep; turns=3)
+                end
+                r = only(filter(r -> r.consumer === :run_artifact_output, execution_receipts(audit))).values
+                enabled = k != 2
+                seen = only(peek.seen)
+                @test r.heartbeat === enabled && seen.running === enabled
+                @test r.heartbeat_seconds == (enabled ? 60 : 0)
+                @test occursin(" heartbeat=$(r.heartbeat_seconds) ", seen.line)
+                @test !ispath(art.path * ".lock") && Octopus._ra_held_entry(art.path, seen.line) === nothing
+                @test run_communicator(task) === nothing && isempty(max_turn_timings(task))
+                push!(outputs, map(Array, coordinate_arrays(rep)))
+            end
+            @test outputs[1] == outputs[2] == outputs[3]
+        end
+    end
+end
+
 # An observer that holds its turn, bounded, until the spy `sh` of the heartbeat
 # testset has logged `n` watcher starts: a watcher started for a one-turn run is
 # killed at its release, and under load its spy can be killed before it logs
@@ -2536,7 +2583,7 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
         one(rs, c) = only(filter(r -> r.consumer === c, rs)).values
         quiet(f) = Test.collect_test_logs(f)[2]      # the U7-10 registry warning of sequential reuse, not under test
         litter(p) = filter(f -> startswith(f, basename(p) * ".lock."), readdir(dirname(p)))
-        dead_pid() = (pr = run(`sleep 0.1`; wait=false); pid = getpid(pr); wait(pr); pid)
+        dead_pid() = (pr = run(`sleep 0.1`; wait=false); pid = getpid(pr); (@test wait_or_kill(pr, 30; label="dead pid fixture").ok); pid)
         quoted(s) = Regex("\\Q" * s * "\\E")
         old = time() - 3600
 
@@ -2917,18 +2964,9 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
             @test isempty(@atomic Octopus._RA_HELD.entries)
         end
 
-        @testset "no watcher for a save's lock nor under the multi-process policy (FX2, R2-6)" begin
-            # A spy `sh` first on the PATH logs each watcher start (its fourth
-            # argument, the lock path) and execs the real one. On 470ff31 every
-            # save forked a watcher for the milliseconds its lock lives (the
-            # reviewer's p2x_misc section E), and an MPI rank forked one per
-            # execute! and per save, untested on the production fabric; both now
-            # say heartbeat=0 and start none. A save's watcher can be killed by
-            # the save's own release before the spy logs it, so the save is
-            # judged while it holds the lock: at its warning about a cancelled
-            # release it found, the table entry of its lock is read (no
-            # watcher, heartbeat=0). The MPI launcher's own line is pinned in
-            # mpi.jl.
+        @testset "the save takes a brief lock and the file writer uses its own heartbeat option" begin
+            # Observe save's lock directly in the cancellation logger. A short
+            # run's watcher could otherwise exit before a spy logs its start.
             realsh = Sys.which("sh")
             spydir = mkpath(joinpath(dir, "spy"))
             starts = joinpath(spydir, "starts")
@@ -2964,41 +3002,28 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
                     @test during[] !== nothing && length(during[]) == 1
                     @test during[] !== nothing && only(during[]).watcher === nothing && occursin(" heartbeat=0 ", only(during[]).line)
                     @test !(pS2 * ".lock" in started()) && !isfile(pS2 * ".lock") && !isfile(pS2 * ".lock.cancelled")
-                    # The multi-process policy (one rank, the serial passthrough): none.
-                    pP = joinpath(dir, "divided.h5")
-                    artP = RunArtifact(pP)
-                    pk = _LockHeartbeatPeek(artP, 0, 0.0, Any[])
-                    execute!(TrackingTask((drift..., ScheduledObserver(pk)); policy=MultiProcessExecutionPolicy(threads=1),
-                                          artifact=artP), rep; turns=1)
-                    @test !(pP * ".lock" in started())
-                    @test !only(pk.seen).running && occursin(" heartbeat=0 ", only(pk.seen).line)
-                    @test !isfile(pP * ".lock")
-                    # The decision, outside a policy: the period, or none when asked for none.
+                    # Each file writer chooses independently. A disabled
+                    # heartbeat still holds the lock against either writer.
                     @test Octopus._ra_heartbeat_period(true) == 1 && Octopus._ra_heartbeat_period(false) == 0
-                    @test started() == [pW * ".lock"]                  # the control's start, and only it
-                    # The internal measurement switch of the opt-in MPI harness (plan step 9 (c), the
-                    # owner's answer 1; profiling/mpi_lock_heartbeat.jl): OFF by default, which the two
-                    # pins above rely on (red if the default flips); on, rank 0 of the same divided run
-                    # starts the watcher with the single-process period and line, and its release stops it.
-                    @test Octopus._RA_MPI_HEARTBEAT[] === false
-                    watchers_of(lockfile) = [pid for pid in filter(f -> all(isdigit, f), readdir("/proc"))
-                                             if (try; occursin(lockfile, read("/proc/$(pid)/cmdline", String)); catch; false; end)]
-                    Octopus._RA_MPI_HEARTBEAT[] = true
+                    disabled = RunArtifact(joinpath(dir, "disabled.h5"); heartbeat=false)
+                    Octopus.prepare_run_artifact!(disabled, String[], 0, 1)
                     try
-                        pQ = joinpath(dir, "divided_switch.h5")
+                        @test occursin(" heartbeat=0 ", disabled.lock_line)
+                        @test Octopus._ra_held_entry(disabled.path, disabled.lock_line).watcher === nothing
+                        for option in (true, false)
+                            other = RunArtifact(disabled.path; heartbeat=option)
+                            @test_throws "holds its lock" Octopus.prepare_run_artifact!(other, String[], 0, 1)
+                        end
+                        pQ = joinpath(dir, "divided.h5")
                         artQ = RunArtifact(pQ)
                         pq = _LockHeartbeatPeek(artQ, 0, 0.0, Any[])
                         execute!(TrackingTask((drift..., ScheduledObserver(pq), ScheduledObserver(_SpyStartsWait(starts, 2)));
                                               policy=MultiProcessExecutionPolicy(threads=1), artifact=artQ), rep; turns=1)
                         @test started_n(2) == [pW * ".lock", pQ * ".lock"]
                         @test only(pq.seen).running && occursin(" heartbeat=1 ", only(pq.seen).line)
-                        t0 = time()
-                        while !isempty(watchers_of(pQ * ".lock")) && time() - t0 < 10
-                            sleep(0.1)
-                        end
-                        @test !isfile(pQ * ".lock") && isempty(watchers_of(pQ * ".lock"))
+                        @test !isfile(pQ * ".lock") && isfile(disabled.path * ".lock")
                     finally
-                        Octopus._RA_MPI_HEARTBEAT[] = false
+                        Octopus.finalize_run_artifact!(disabled)
                     end
                 end
             finally
@@ -3067,12 +3092,13 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
                     @test refreshed_within(lockW, old)
                     @test process_running(watcher)
                     kill(holder, Base.SIGKILL)
-                    wait(holder)
+                    stopped = wait_or_kill(holder, 30; label="killed lock holder")
+                    @test stopped.ended && !stopped.timed_out
                     @test exits_within(watcher)
                     @test read(lockW, String) == lineW * "\n"                  # left for the next writer to judge
                 finally
                     for pr in (holder, watcher)
-                        pr === nothing || !process_running(pr) || (kill(pr, Base.SIGKILL); wait(pr))
+                        pr === nothing || !process_running(pr) || (@test Octopus._kill_and_wait(pr).ended)
                     end
                 end
             finally
@@ -3235,13 +3261,9 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
             isfile(marker)
         end
         bounded_wait(proc; limit=180) = begin
-            t0 = time()
-            while process_running(proc) && time() - t0 < limit
-                sleep(0.1)
-            end
-            process_running(proc) && kill(proc, Base.SIGKILL)
-            wait(proc)
-            time() - t0
+            w = wait_or_kill(proc, limit; label="SIGTERM writer")
+            @test w.ended && !w.timed_out
+            w.seconds
         end
         pA, pB, pC = joinpath(dir, "sigterm.h5"), joinpath(dir, "sigkill.h5"), joinpath(dir, "cuda.h5")
         mA, mB, mC = joinpath(dir, "a.ready"), joinpath(dir, "b.ready"), joinpath(dir, "c.ready")
@@ -3275,7 +3297,8 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
 
             @testset "SIGKILL: the lock stays, its watcher exits within a period, the next writer takes it over" begin
                 kill(procB, Base.SIGKILL)
-                wait(procB)
+                stopped = wait_or_kill(procB, 30; label="SIGKILL writer", out=bufB)
+                @test stopped.ended && !stopped.timed_out
                 t0 = time()
                 while !isempty(watchers(pB * ".lock")) && time() - t0 < 20
                     sleep(0.05)
@@ -3339,7 +3362,7 @@ if _lane_gate("Run artifact lock layers across processes: a SIGTERM in a busy CP
             end
         finally
             for pr in (procA, procB, procC)
-                pr === nothing || !process_running(pr) || (kill(pr, Base.SIGKILL); wait(pr))
+                pr === nothing || !process_running(pr) || (@test Octopus._kill_and_wait(pr).ended)
             end
         end
     end
@@ -3425,19 +3448,16 @@ if _lane_gate("Run artifact lock across pid namespaces: a live holder in another
                     @test occursin("holds its lock $(p).lock ($(line))", err) && occursin("pid 1 there is not pid 1 here", err)
                     @test String(strip(read(p * ".lock", String))) == line            # the holder's lock untouched
                     touch(marker * ".stop")
-                    t1 = time()
-                    while process_running(proc) && time() - t1 < 120
-                        sleep(0.2)
-                    end
+                    waited = wait_or_kill(proc, 120; label="pid namespace writer", out=buf)
                     out = String(take!(buf))
-                    done = !process_running(proc) && success(proc) && occursin("HOLDER-DONE rows=3", out)
+                    done = waited.ok && occursin("HOLDER-DONE rows=3", out)
                     done || @info "the holder in its own pid namespace did not finish whole" out
                     @test done && !occursin("lock file was removed", out)
                     @test !isfile(p * ".lock") && !isfile(p * ".lock.cancelled")
                     @test read(TaskOutput(p), :execution).start_turn == [0]           # its window only: no second writer
                 end
             finally
-                process_running(proc) && (kill(proc, Base.SIGKILL); wait(proc))
+                process_running(proc) && (@test Octopus._kill_and_wait(proc).ended)
             end
         end
     end
@@ -3528,7 +3548,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         # a receipt under a TrackingTask before.
         pA = joinpath(dir, "A.h5")
         tA = TrackingTask((disp(), crab(), hooks()...); loss_report=false,
-                          artifact=RunArtifact(pA; append=true, capacity=3, record_turn_values=true))
+                          artifact=RunArtifact(pA; append=true, capacity=3, record_turn_values=true, heartbeat=false))
         # The memory sibling (2026-11-03): `storage=:memory` is the one option
         # the file fixture must leave at its default (every reader and lock
         # check below opens pA on disk), so the carries-every-option rule is
@@ -3547,13 +3567,13 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         @test isempty(Octopus._output_receipt_gaps(rsA, tracking_schemas))
         ra = one(rsA, :run_artifact_output)
         @test propertynames(ra) == (:task, :artifact, :append, :continued, :capacity,
-                                    :record_turn_values, :recording, :storage,
+                                    :record_turn_values, :recording, :storage, :heartbeat, :heartbeat_seconds,
                                     :machine_snapshot, :machine_recorded, :machine, :execution,
                                     :lock_event)   # :storage since 2026-11-03; the machine pair since 2026-11-26 (R9); :machine since API migration stage 5 (the tasks' provenance option, ruling 30); :lock_event since plan step 9 (owner decision 21)
         @test ra.lock_event === nothing                                               # a fresh path: no lock event
         @test ra.machine_snapshot === true && ra.machine_recorded === :none           # a tuple-built task has no machine to embed
         @test ra.machine === nothing                                                  # ... and names none
-        @test ra.storage === :file
+        @test ra.storage === :file && !ra.heartbeat && ra.heartbeat_seconds == 0
         @test ra.task === :TrackingTask && ra.artifact == pA && ra.execution == 1
         @test ra.append === true && ra.continued === false
         @test ra.capacity == 3
@@ -3573,6 +3593,7 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         rsM = audited(() -> execute!(tM, mkp(); turns=2))
         @test isempty(Octopus._output_receipt_gaps(rsM, tracking_schemas))
         raM = one(rsM, :run_artifact_output)
+        @test raM.heartbeat && raM.heartbeat_seconds === nothing
         @test raM.storage === :memory && raM.artifact == pM && raM.continued === false && raM.execution == 1
         @test raM.append === true && raM.capacity == 3 && raM.record_turn_values === true && raM.recording === false
         @test !isfile(pM) && !isfile(pM * ".lock") && !haskey(Octopus._OBSERVER_PATH_REGISTRY, abspath(pM))
@@ -3743,10 +3764,10 @@ end # _lane_gate("Run artifact lock across pid namespaces: a live holder in anot
         # field, no receipt at all, and another observer's receipt standing in
         # for the owner's are each a named gap.
         fake(c, v) = ExecutionAuditReceipt(c, CPUThreadsBackend, v)
-        g1 = Octopus._output_receipt_gaps([fake(:run_artifact_output, (task=:TrackingTask, artifact="x", append=true,
-                                                                       continued=false, capacity=1, recording=false,
-                                                                       storage=:file, machine_snapshot=true,
-                                                                       machine_recorded=:none, execution=1))], [art_schema])   # one field missing: storage carried since 2026-11-03, machine_snapshot since 2026-11-26
+        # Remove exactly one key from the actual receipt so this control
+        # keeps testing one omission when the option set grows.
+        incomplete = Base.structdiff(ra, NamedTuple{(:record_turn_values,)})
+        g1 = Octopus._output_receipt_gaps([fake(:run_artifact_output, incomplete)], [art_schema])
         @test length(g1) == 1 && occursin("RunArtifact.record_turn_values", g1[1]) &&
               occursin("no field named record_turn_values", g1[1])
         @test Octopus._output_receipt_gaps(ExecutionAuditReceipt[], [art_schema]) ==
@@ -6311,7 +6332,8 @@ end
             Libc.systemsleep(rand() * 0.02)
             t0 = time()
             kill(w)
-            wait(w)
+            stop = wait_or_kill(w, 10; label="watcher trap")
+            @test stop.ended && !stop.timed_out
             slowest = max(slowest, time() - t0)
         end
         left = orphans()

@@ -1555,7 +1555,7 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                  ScheduledObserver(BPMObserver("b"; artifact=true,
                                                rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))))
         task = TrackingTask((line..., modulated, hooks...); policy=cpu, loss_report=false,
-                            artifact=RunArtifact(joinpath(dir, "output.h5"); append=true,
+                            artifact=RunArtifact(joinpath(dir, "output.h5"); append=true, heartbeat=false,
                                                  capacity=2, record_turn_values=true))
         rep = _contract_rep_for_backend(base, CPUThreadsBackend)
         audit_fresh, audit_continued = ExecutionAudit(), ExecutionAudit()
@@ -1658,6 +1658,9 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
             # records with the modulated element; disk holds nothing until the
             # save, which writes the artifact's own path; the saved file's
             # moments equal the live image's (2026-11-03).
+            heartbeat_resolved=all(r -> !r.heartbeat && r.heartbeat_seconds == 0, (ra_fresh, ra_continued)) &&
+                               ra_ss.heartbeat && ra_ss.heartbeat_seconds == _ra_heartbeat_period(true) &&
+                               all(r -> r.heartbeat && r.heartbeat_seconds === nothing, (ra_mem_fresh, ra_mem_continued)),
             storage_resolved=ra_fresh.storage === :file && ra_ss.storage === :file &&
                              ra_mem_fresh.storage === :memory && ra_mem_continued.storage === :memory,
             memory_continued=ra_mem_fresh.continued === false && ra_mem_continued.continued === true &&

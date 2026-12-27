@@ -714,8 +714,10 @@ statistics, and NVTX ranges. Read structured results with `turn_timings`,
 complete-turn timing half of that under the SAME keyword and the same accessor
 -- `TrackingTask(line; record_turn_times=true)`, read back with
 `turn_timings(task)` -- rather than a second spelling for one idea; it is
-per-rank under MPI (no collective is issued inside a turn loop, so a reader
-takes the max across ranks) and cleared at the top of every `execute!`. Detailed PIC phase timing inserts
+per-rank under MPI and cleared for each window. After execution,
+`run_communicator(task)` reports the multi-process configuration locally.
+All ranks can call `max_turn_timings(task)` to obtain each turn's maximum
+without changing the local series. Detailed PIC phase timing inserts
 synchronization and is not a production throughput measurement. Environment
 variables in the shell example are convenience adapters; library runtime code
 does not read them.

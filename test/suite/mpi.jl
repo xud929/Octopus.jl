@@ -1243,12 +1243,14 @@ end
 # Derivations for the clock tripwire below: the top-level method definitions
 # of a parsed file (docstring wrappers unwrapped), as `name => body`, and every
 # call expression inside a body.
-_clock_callee(x::Symbol) = x
-_clock_callee(x::GlobalRef) = x.name
-_clock_callee(x::Expr) =
-    x.head === :. && length(x.args) == 2 && x.args[2] isa QuoteNode ? x.args[2].value :
-    x.head === :curly ? _clock_callee(x.args[1]) : nothing
-_clock_callee(x) = nothing
+# The extracted runner loads a file-local definition once per name.
+function _clock_callee(x)
+    x isa Symbol && return x
+    x isa GlobalRef && return x.name
+    x isa Expr || return nothing
+    x.head === :. && length(x.args) == 2 && x.args[2] isa QuoteNode && return x.args[2].value
+    return x.head === :curly ? _clock_callee(x.args[1]) : nothing
+end
 function _clock_defs!(out, ex)
     ex isa Expr || return out
     if ex.head === :macrocall && !isempty(ex.args) && _clock_callee(ex.args[1]) === Symbol("@doc")
@@ -1398,6 +1400,77 @@ end
     @test_throws ArgumentError _side_by_side(identity, [1], [0]; budget=4)
     @test 1 <= _available_cpus() <= Sys.CPU_THREADS
 end
+# Six serial launches on a four-CPU runner used to have six separate
+# 1800 s budgets. Give them one monotonic deadline, and stop admitting
+# launches after a timeout. Already running siblings finish under their
+# own bounds. Each wait also allows the watchdog's bounded cleanup.
+function _bounded_seam(f, launches, weights; budget, total=5400, per_launch=1800)
+    start = time_ns()
+    failed = Ref(false)
+    results = _side_by_side(launches, weights; budget) do item
+        failed[] && return nothing
+        remaining = total - (time_ns() - start) * 1e-9
+        if remaining <= 0
+            failed[] = true
+            error("MPI seam exhausted its $(total) s budget before launch $item")
+        end
+        try
+            f(item, min(per_launch, remaining))
+        catch
+            failed[] = true
+            rethrow()
+        end
+    end
+    return results
+end
+
+@testset "Serial MPI launches share a deadline and stop on a timeout" begin
+    limits = Float64[]
+    calls = Int[]
+    verdicts = NamedTuple[]
+    # Four available CPUs, every launch filling them. This also exercises
+    # the path where a real launcher hangs before reporting any receipt.
+    @test_throws CompositeException _bounded_seam([1,2,3], [4,4,4]; budget=4, total=60, per_launch=2) do k, limit
+        push!(calls, k)
+        push!(limits, limit)
+        command = k == 1 ? `sleep 0.2` : `sleep 60`
+        w = Octopus._wait_or_kill(run(command; wait=false), limit)
+        push!(verdicts, w)
+        w.timed_out && error("bounded timeout")
+        w.ok
+    end
+    @test calls == [1,2]
+    @test length(verdicts) == 2 && first(verdicts).ok
+    @test last(verdicts).timed_out && last(verdicts).ended && last(verdicts).killed
+    @test limits == [2.0, 2.0]   # the timeout alone, long before the total budget
+    available = _bounded_seam([1,2], [4,4]; budget=4, total=5, per_launch=30) do k, limit
+        sleep(0.01)
+        limit
+    end
+    @test 0 < available[2] < available[1] <= 5
+    @test_throws CompositeException _bounded_seam((_, _) -> nothing, [1], [4]; budget=4, total=0)
+end
+
+@testset "Completed window queries are local outside a divided run" begin
+    for policy in (CPUThreadsExecutionPolicy(), MultiProcessExecutionPolicy(threads=1))
+        t = TrackingTask((DriftSpec(L=1.0),); policy, record_turn_times=true)
+        @test run_communicator(t) === nothing
+        @test_throws ArgumentError max_turn_timings(t)
+        beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1e-9, 1e-9, 1e-6))
+        execute!(t, beam; turns=2)
+        @test all(a -> all(isfinite, a), coordinate_arrays(beam))
+        expected = policy isa MultiProcessExecutionPolicy ?
+                   (rank=0, nranks=1, resolved_by=:serial_passthrough, threads=1) : nothing
+        @test run_communicator(t) === expected
+        times = max_turn_timings(t)
+        @test length(times) == 2 && times == turn_timings(t)
+        times[1] = -1.0
+        @test turn_timings(t)[1] >= 0
+        execute!(t, beam; turns=0)
+        @test isempty(max_turn_timings(t)) && run_communicator(t) === expected
+    end
+end
+
 if _lane_gate("The multi-process seam runs under an MPI launcher")
 @testset "The multi-process seam runs under an MPI launcher" begin
     # The only place the MPI half of the seam executes. Everything above this
@@ -1434,7 +1507,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
     # joined in rank order; the raw merged stream is kept as `rawN` for saying
     # what happened when a rank dies, which is what it is good for.
     threads_per_rank = 2                            # each rank's --threads, and its weight on the CPUs below
-    run_ranks(n; shard=nothing) = begin
+    run_ranks(n, limit; shard=nothing) = begin
         # `Pkg.test` runs this process with JULIA_LOAD_PATH emptied and
         # `Base.julia_cmd()` inherits the environment, so the child is given
         # its load path explicitly -- this process's, entry for entry, as the
@@ -1462,8 +1535,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
         # launcher and its ranks (`wait_or_kill`): the SIGTERM this sent until
         # plan step 9b is a graceful exit in each rank, which can stall.
         proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
-        waited = wait_or_kill(proc, 1800; label=string("MPI seam launch at ", n, " rank(s)",
+        waited = wait_or_kill(proc, limit; label=string("MPI seam launch at ", n, " rank(s)",
                                                    shard === nothing ? "" : ", shard = :$(shard)"), out=out)
+        waited.timed_out && error("MPI seam at $n ranks: $(waited.message)")
         # Rank order, so a fold printed rank by rank still reads in rank order
         # downstream. A rank that wrote nothing leaves no file and is counted,
         # not silently skipped: `delivered` is asserted against `n` below,
@@ -1485,7 +1559,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
     @test any(l -> startswith(l, "mp_policy(; kw...) = MultiProcessExecutionPolicy(; shard=_CHECK_SHARD"),
               child_source)
     @test count(l -> occursin("_mp_shard_range(", l), child_source) >= 4
-    for file in ("mpi_seam_check.jl", "mpi_seam_check_fixture.jl", "mpi_program_check.jl",
+    for file in ("mpi_seam_check.jl", "mpi_seam_check_fixture.jl", "mpi_artifact_check.jl", "mpi_program_check.jl",
                  "particle_tunes_probe.jl", "phase_space_reset_probe.jl")
         source = readlines(joinpath(root, "test", file))
         file == "mpi_seam_check.jl" ||
@@ -1526,9 +1600,9 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                        " CPUs available to this process (Sys.CPU_THREADS = ", Sys.CPU_THREADS,
                        "): at most ", cpus, " rank threads at once, a launch heavier than that alone"))
         t_seam = time()
-        seam = _side_by_side(launches, weights; budget=cpus) do (n, shard)
+        seam = _bounded_seam(launches, weights; budget=cpus) do (n, shard), limit
             t = time()
-            r = run_ranks(n; shard=shard)
+            r = run_ranks(n, limit; shard=shard)
             println(string("    MPI seam launch at ", n, n == 1 ? " rank" : " ranks",
                            shard === nothing ? "" : ", shard = :$(shard)", " ended after ",
                            round(time() - t; digits=1), " s (", round(time() - t_seam; digits=1), " s into the seam)"))
@@ -1568,6 +1642,19 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             @test got4 == 4
             @test got3b == 3
             @test got2b == 2
+            for (out, n) in ((out1, 1), (out2, 2), (out2b, 2))
+                for r in 0:n-1
+                    @test count(==("MPI-ARTIFACT rank=$r OK"), split(out, '\n')) == 1
+                end
+                for kind in ("TrackingTask", "StrongStrongTask")
+                    rows = filter(l -> startswith(l, "MPI-TIMES $kind "), split(out, '\n'))
+                    @test length(rows) == n
+                    @test [split(l)[3] for l in rows] == ["rank=$r" for r in 0:n-1]
+                    column(l, i) = parse.(Float64, split(last(split(split(l)[i], '=')), ','))
+                    records = [column(l, 4) for l in rows]
+                    @test all(l -> column(l, 5) == reduce((a,b) -> max.(a,b), records), rows)
+                end
+            end
             # The default rule at three ranks: the launch FAILS, by the rule's
             # own message in the merged stream, with the three receipt files
             # delivered (the child opens them first) carrying its FAIL line
@@ -2682,7 +2769,10 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # tracked shards, the strong beam's luminosity, the chunked
             # strong-strong pair -- are pinned by name as well, so a reader
             # finds them without diffing.
-            comparable(out) = [line for line in split(out, '\n')
+            # Preserve the task and rank tags. The two wall-clock series
+            # have their own per-launch checks against every rank above.
+            stable(line) = startswith(line, "MPI-TIMES ") ? first(split(line, " local=")) : line
+            comparable(out) = [stable(line) for line in split(out, '\n')
                                if !startswith(line, "MPI-SHARD ") && !startswith(line, "MPI-PICFLOW ")]
             @test length(comparable(out2b)) == length(comparable(out2)) > 100     # anti-vacuity
             differing = [(a, b) for (a, b) in zip(comparable(out2), comparable(out2b)) if a != b]
@@ -2846,6 +2936,7 @@ if _lane_gate("The developer harnesses run divided under an MPI launcher")
             # SIGKILL to the launcher and its ranks past the bound (`wait_or_kill`).
             waited = wait_or_kill(proc, 1800; label=string("MPI harness ", harness), out=buf)
             text = String(take!(buf))
+            @test !waited.timed_out
             ok = waited.ok
             # Did the child RUN, or can this environment not launch one at all?
             # The seam-check testset above already draws that line -- "the
@@ -2910,7 +3001,7 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
     # `<path>.lock` and the next writer was refused. The ranks' pids come back
     # through per-rank files, never the launcher's merged stdout (docs/experiences.md,
     # "A launcher's merged stdout is not a data channel"); the launch is bounded,
-    # and every rank and the launcher are killed at the end whatever happened.
+    # and the parent stops the launch tree even on a malformed result.
     launcher = try
         MPICH_jll.mpiexec()
     catch err
@@ -2931,10 +3022,12 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
                 end
                 function Octopus.observe!(o::HoldBack, ctx, rep)
                     ctx.turn == 0 || return nothing
-                    write(joinpath(o.dir, string("rank", RANK, ".pid")), string(getpid()))
-                    if RANK == 0
-                        touch(joinpath(o.dir, "rank0.ready"))      # next: the moment reduction, a collective
-                    else
+                    entry = @atomic Octopus._RA_HELD.entries
+                    watcher = isempty(entry) ? 0 : only(entry).watcher_pid
+                    file = joinpath(o.dir, string("rank", RANK, ".pid"))
+                    write(file * ".tmp", string(getpid(), " ", watcher))
+                    mv(file * ".tmp", file)
+                    if RANK != 0
                         t0 = time()
                         while !isfile(joinpath(o.dir, "go")) && time() - t0 < 300
                             sleep(0.1)
@@ -2956,51 +3049,46 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
                          "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
             out = IOBuffer()
             proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
-            ready_file = joinpath(dir, "rank0.ready")
+            pid_files = [joinpath(dir, "rank$r.pid") for r in 0:1]
             t0 = time()
-            while !isfile(ready_file) && process_running(proc) && time() - t0 < 1200
+            while !all(isfile, pid_files) && process_running(proc) && time() - t0 < 1200
                 sleep(0.2)
             end
-            rank_pids() = [parse(Int, read(joinpath(dir, "rank$(r).pid"), String)) for r in 0:1
-                           if isfile(joinpath(dir, "rank$(r).pid"))]
             stop_launch() = begin
                 touch(joinpath(dir, "go"))
                 sleep(1.0)
-                foreach(pid -> ccall(:kill, Cint, (Cint, Cint), pid, 9), rank_pids())
                 # SIGKILL to the launcher, its tree and any holder of its output, then a bounded wait
                 # (`Octopus._kill_and_wait`; a bare `wait` here leaned on hydra's proxy taking the ranks).
                 stopped = Octopus._kill_and_wait(proc)
-                stopped.ended || @info "the launch's output was still open after its stop" stopped.message
+                @test stopped.ended
             end
-            if !isfile(ready_file)
+            reached = all(isfile, pid_files)
+            if !reached
                 stop_launch()
                 # The environment could not run an MPI child at all: loud, and NOT a pass.
                 @info "the MPI child never reached its collective; the lock's release in an MPI wait was NOT exercised" out = last(String(take!(out)), 4000)
-                @test_broken false
+                @test reached
             else
-                sleep(2.0)                                   # rank 0 in the reduction, rank 1 holding back
-                line0 = isfile(p * ".lock") ? String(strip(read(p * ".lock", String))) : ""
-                pid0 = parse(Int, read(joinpath(dir, "rank0.pid"), String))
-                @test occursin("pid=$(pid0) ", line0) && length(rank_pids()) == 2
-                # No watcher under the multi-process policy, though the child
-                # set the period to 1 s: no `sh` is forked from an MPI rank
-                # until that spawn is measured on the production fabric (FX2 of
-                # plan step 9, review lead R2-6; 470ff31 wrote heartbeat=1).
-                @test occursin(" heartbeat=0 ", line0)
-                # ... and no watcher process exists (the internal switch of the opt-in
-                # harness, `_RA_MPI_HEARTBEAT`, is off by default: plan step 9 (c)).
-                watchers = [pid for pid in filter(f -> all(isdigit, f), readdir("/proc"))
-                            if (try; occursin("octopus-lock-heartbeat", read("/proc/$(pid)/cmdline", String)) &&
-                                     occursin(p * ".lock", read("/proc/$(pid)/cmdline", String)); catch; false; end)]
-                @test isempty(watchers)
-                ccall(:kill, Cint, (Cint, Cint), pid0, 15)  # SIGTERM to rank 0 alone, mid-collective
-                t_sig = time()
-                while !isfile(p * ".lock.cancelled") && time() - t_sig < 60
-                    sleep(0.05)
+                local watcher, line0, t_rel, text
+                try
+                    sleep(2.0)                                   # rank 0 in the reduction, rank 1 holding back
+                    line0 = isfile(p * ".lock") ? String(strip(read(p * ".lock", String))) : ""
+                    pid0, watcher = parse.(Int, split(read(first(pid_files), String)))
+                    pid1, other = parse.(Int, split(read(last(pid_files), String)))
+                    @test occursin("pid=$(pid0) ", line0) && pid0 != pid1
+                    @test occursin(" heartbeat=1 ", line0) && other == 0
+                    @test watcher > 0 && isdir("/proc/$watcher")
+                    ccall(:kill, Cint, (Cint, Cint), pid0, 15)  # SIGTERM to rank 0 alone, mid-collective
+                    t_sig = time()
+                    while !isfile(p * ".lock.cancelled") && time() - t_sig < 60
+                        sleep(0.05)
+                    end
+                    t_rel = time() - t_sig
+                    text = isfile(p * ".lock.cancelled") ? read(p * ".lock.cancelled", String) : ""
+                finally
+                    stop_launch()
                 end
-                t_rel = time() - t_sig
-                text = isfile(p * ".lock.cancelled") ? read(p * ".lock.cancelled", String) : ""
-                stop_launch()
+                @test !isdir("/proc/$watcher")
                 println("    MPI wait SIGTERM: rank 0's release ", round(t_rel; digits=2), " s after the signal")
                 isempty(text) && @info "rank 0 left no cancelled release" lock = isfile(p * ".lock") out = last(String(take!(out)), 4000)
                 @test !isempty(line0) && startswith(text, line0 * "\nended=")
@@ -3195,18 +3283,10 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
     end
 end
 end # _lane_gate("A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)")
-if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
-@testset "Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)" begin
-    # The opt-in harness profiling/mpi_lock_heartbeat.jl measures the watcher's
-    # fork on the production fabric; this holds the switch it sets
-    # (`Octopus._RA_MPI_HEARTBEAT`, internal, default off: the default is
-    # pinned by the SIGTERM block above and by the in-process lock layers) to
-    # what it promises, at two ranks under the suite's launcher. The child runs
-    # three windows of one line (a linear map, the radiation excitation drawing
-    # per particle, a moment reduction): OFF; ON with a 1 s period, rank 0
-    # spinning 2.5 s inside turn 1 so the lock's modification time must advance
-    # by the watcher alone; ON again, rank 0 holding in turn 1 until this
-    # process sends it SIGTERM. Each rank reports through files of its own.
+if _lane_gate("With the public heartbeat option rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
+@testset "With the public heartbeat option rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)" begin
+    # Compare the default and both overrides on the same seeded beam.
+    # Observe the lock inside the turn, and cancel the final window.
     launcher = try
         MPICH_jll.mpiexec()
     catch err
@@ -3228,13 +3308,21 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                     hold::Bool
                 end
                 function Octopus.observe!(o::Peek, ctx, rep)
-                    (ctx.turn == 1 && RANK == 0) || return nothing
+                    ctx.turn == 1 || return nothing
+                    if RANK != 0
+                        @assert o.art.lock_line === nothing && isempty(@atomic Octopus._RA_HELD.entries)
+                        return nothing
+                    end
                     line = o.art.lock_line
                     e = Octopus._ra_held_entry(o.art.path, line)
                     pid = (e === nothing || e.watcher === nothing) ? 0 : Int(e.watcher_pid)
                     m0 = mtime(o.art.path * ".lock")
                     name = basename(o.art.path)
-                    o.hold && write(joinpath(dir, name * ".ready"), string(getpid(), " ", pid))
+                    if o.hold
+                        marker = joinpath(dir, name * ".ready")
+                        write(marker * ".tmp", string(getpid(), " ", pid))
+                        mv(marker * ".tmp", marker)
+                    end
                     t0 = time(); s = 0.0
                     while time() - t0 < (o.hold ? 300.0 : o.spin)
                         s += sin(s + 1.0e-9)
@@ -3248,15 +3336,14 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                                              is_excitation=true, rng_id=31)
                 l6 = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=(0.31, 0.27, 0.02))
                 function window(name, on, spin, hold)
-                    Octopus._RA_MPI_HEARTBEAT[] = on
                     Octopus._RA_HEARTBEAT_PERIOD[] = 1
                     set_global_rng!(seed=7, method=:philox)
                     beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
-                    art = RunArtifact(joinpath(dir, name * ".h5"))
+                    path = joinpath(dir, name * ".h5")
+                    art = on === nothing ? RunArtifact(path) : RunArtifact(path; heartbeat=on)
                     execute!(TrackingTask((l6, rad, ScheduledObserver(Peek(art, spin, hold)),
                                            ScheduledObserver(MomentObserver(; name="m", orders=1)));
                                           policy=policy, artifact=art), beam; turns=3)
-                    Octopus._RA_MPI_HEARTBEAT[] = false
                     h = UInt64(0)
                     for a in coordinate_arrays(beam), v in a
                         h = (h << 1) | (h >> 63); h ⊻= reinterpret(UInt64, Float64(v))
@@ -3265,7 +3352,8 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                 end
                 window("off", false, 0.0, false)
                 window("on", true, 2.5, false)
-                window("cancel", true, 0.0, true)
+                window("default", nothing, 0.0, false)
+                window("cancel", nothing, 0.0, true)
                 """
             cmd = addenv(`$(launcher) -n 2 $(Base.julia_cmd()) --startup-file=no --threads=1 -e $(child) $(dir)`,
                          "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
@@ -3284,28 +3372,35 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                 end
                 return !alive(pid)
             end
-            if !isfile(ready)
-                Octopus._kill_and_wait(proc)                    # bounded, the launcher's tree and any holder
+            reached = isfile(ready)
+            if !reached
+                @test Octopus._kill_and_wait(proc).ended
                 @info "the MPI child never reached its cancellation window; the switch was NOT exercised" out = last(String(take!(out)), 4000)
-                @test_broken false
+                @test reached
             else
-                rank0, watcher = parse.(Int, split(read(ready, String)))
-                @test watcher > 0 && alive(watcher)                        # ON: rank 0 forked its watcher
-                ccall(:kill, Cint, (Cint, Cint), rank0, 15)                # SIGTERM to rank 0, mid-turn
-                t_sig = time()
-                cancelled = joinpath(dir, "cancel.h5.lock.cancelled")
-                while !isfile(cancelled) && time() - t_sig < 60
-                    sleep(0.05)
+                try
+                    rank0, watcher = parse.(Int, split(read(ready, String)))
+                    @test watcher > 0 && alive(watcher)                        # ON: rank 0 forked its watcher
+                    ccall(:kill, Cint, (Cint, Cint), rank0, 15)                # SIGTERM to rank 0, mid-turn
+                    t_sig = time()
+                    cancelled = joinpath(dir, "cancel.h5.lock.cancelled")
+                    while !isfile(cancelled) && time() - t_sig < 60
+                        sleep(0.05)
+                    end
+                    @test isfile(cancelled) && occursin(" heartbeat=1 ", read(cancelled, String))
+                    @test gone_within(watcher, 10)                             # the cancellation stopped it
+                    sleep(1.0)
+                finally
+                    @test Octopus._kill_and_wait(proc).ended
                 end
-                @test isfile(cancelled) && occursin(" heartbeat=1 ", read(cancelled, String))
-                @test gone_within(watcher, 10)                             # the cancellation stopped it
-                sleep(1.0)
-                Octopus._kill_and_wait(proc)                    # bounded, the launcher's tree and any holder
                 seen(name) = (s = split(read(joinpath(dir, name * ".h5.seen"), String), '\n'; limit=2);
                               (parse.(Float64, split(s[1])[1:3])..., s[2]))
                 pid_off, _, _, line_off = seen("off")
                 pid_on, m0, m1, line_on = seen("on")
-                @test pid_off == 0 && occursin(" heartbeat=0 ", line_off)   # OFF: today's MPI run
+                pid_default, _, _, line_default = seen("default")
+                @test pid_default > 0 && occursin(" heartbeat=1 ", line_default)
+                @test gone_within(Int(pid_default), 10) && !isfile(joinpath(dir, "default.h5.lock"))
+                @test pid_off == 0 && occursin(" heartbeat=0 ", line_off) && !isfile(joinpath(dir, "off.h5.lock"))
                 @test pid_on > 0 && occursin(" heartbeat=1 ", line_on)      # ON: the single-process rule
                 @test m1 > m0 + 0.5                                         # refreshed during a turn that never yields
                 println("    MPI heartbeat switch: the lock's mtime advanced ", round(m1 - m0; digits=2),
@@ -3313,13 +3408,13 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                 @test gone_within(Int(pid_on), 10) && !isfile(joinpath(dir, "on.h5.lock"))   # the release stopped it
                 for r in 0:1
                     d(name) = read(joinpath(dir, string(name, ".rank", r, ".digest")), String)
-                    @test d("off") == d("on")                               # the switch moves no bit
+                    @test d("off") == d("on") == d("default")                               # the switch moves no bit
                 end
             end
         end
     end
 end
-end # _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
+end # _lane_gate("With the public heartbeat option rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)")
 @testset "A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)" begin
     # Under `MultiProcessExecutionPolicy` the one-type refusal (`_refuse_strong_strong_solver_types`) runs in
     # `execute!` before the per-task guard, the storage admission, the policy's activation and its shard

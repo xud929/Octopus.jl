@@ -1,0 +1,11 @@
+output=readers julia=1.12.4 threads=4 turns=523 capacity=32
+reader=1 batches=16 exit=0
+reader=2 batches=16 exit=0
+reader=3 batches=16 exit=0
+reader=4 batches=16 exit=0
+reader=5 batches=16 exit=0
+reader=6 batches=16 exit=0
+reader=7 batches=16 exit=0
+reader=8 batches=16 exit=0
+READERS OK rows=523 digest=6b8c9c9693b3158c7e543a34e8ed6e35fc172238bd4fef0d2d702eee43c2c9e2
+reader 1: second writer refused
