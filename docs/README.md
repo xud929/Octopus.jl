@@ -945,6 +945,9 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [CUDA trajectories and sector momentum study plan](history/trajectory_plan_2026_12_27.md)
+  records the approved scope and the independent controls.
+
 - [Mesh repeatability, spectral deposition and ring rounding](history/audit_diagnostics_2026_12_27.md)
   covers the CPU mesh recorder, the cost of ordering CUDA deposits and
   the eight-cell derivative. The [reproduction guide](history/diagnostics_2026_12_27_evidence/README.md)

@@ -1,6 +1,6 @@
 # CPU mesh and numerical diagnostics delivery
 
-**Status: awaiting approval.**
+**Status: approved, 2026-12-27.**
 
 ## 1. State and verification
 
@@ -85,3 +85,15 @@ tune. Keep the existing thresholds. Different rank counts still
 group partial sums differently.
 
 ## 8. Approval
+
+The owner approved all five items in this session on 2026-12-27.
+Keep the sorted diagnostic and measure a cheaper deterministic CUDA
+deposit over complete trajectories. Compare a compensated sector
+momentum update with the existing formula, including off-axis and
+coupled cases. Both studies are isolated. Keep production kernels,
+public options, thresholds and per-turn captures intact. Record the
+evidence, targeted neighbour audit, ledger and handoff. Fast-forward
+main only after CPU CI 554 and the new four-thread CUDA gate pass.
+Use this checkout, private first depots and one suite at a time on
+the quiet RTX 4500 Ada. Preserve the detached paper checkout. The
+previous session and its completed subagents may be archived together.
