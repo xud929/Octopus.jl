@@ -945,6 +945,8 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Three closure decisions](history/closure_plan_2026_12_27.md) records the approved reader fixes, numerical criteria and diagnostic fallback.
+
 - [Whole CUDA trajectories and compensated sector momentum](history/audit_trajectory_2026_12_27.md)
   measures the cost and charge bias of integer deposition, tests both
   luminosity and field deposits, and compares displaced and coupled

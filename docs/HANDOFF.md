@@ -1,6 +1,6 @@
 # Close three TODOs on comparison records, CUDA deposition and sector momentum
 
-**Status: awaiting approval.**
+**Status: approved, 2026-12-27.**
 
 ## 1. State and verification
 
@@ -134,3 +134,12 @@ a canonical map can have the wrong derivative. Keep independent
 references and per-turn captures.
 
 ## 8. Approval
+
+The owner replied “Approved as proposed.” in the new session at
+2edf9fd2. Apply the [approved scope and acceptance criteria](history/closure_plan_2026_12_27.md)
+in order. The owner authorized both reader fixes, conditional production
+adoption for each numerical study, and diagnostic closure with documented
+limitations after a completed negative investigation. Incomplete evidence
+keeps a row open. Both cost ceilings are 10%. Append only dated closures
+to the TODO archive and fast-forward main after CPU CI 555 and the new
+full four-thread CUDA gate pass. Verify the push workflow.
