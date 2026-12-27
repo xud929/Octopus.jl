@@ -1,153 +1,89 @@
-# Numerical validation and reproducibility
+# Numerical validation delivery
 
-**Status: approved.**
-
-First check [GitHub CI #552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
-for `ec4b8251`. The owner left its result for this next batch. The
-[plan and previous closures](history/numerical_validation_plan_2026_12_26.md)
-and [open ledger](todo.md) define the work below.
+**Status: awaiting approval.**
 
 ## 1. State and verification
 
-Expect clean `main` one local Markdown planning commit ahead of
-`origin/main` at `ec4b8251`. Preserve any later work and the detached
-paper checkout at `800d7465`.
+Check the live branch and the closing commit. The preceding local plan
+was ae4ecf99. Its parent ec4b8251 passed the previous local CUDA gate.
+The [numerical audit](history/audit_numerical_2026_12_27.md) records
+CI 552 and the batch's measurements. The [wrapper review](history/audit_ring_wrapper_2026_12_27.md)
+records the first local gate failure and its fix. Preserve the paper worktree at
+800d7465 and any newer work.
 
 ```bash
 git status -sb
 git worktree list
-git log --oneline -5
-git diff --name-only origin/main..HEAD
-git rev-parse HEAD origin/main ec4b8251^{tree}
+git log --oneline -4
+git rev-parse HEAD HEAD^{tree} origin/main
 git ls-remote origin refs/heads/main
-git log -1 --format=%B ec4b8251
-cat result/artifact_mpi_20261226/full1/full.receipt
-sha256sum result/artifact_mpi_20261226/full1/full.log
+git log -1 --format=%B
+cat result/numerical_20261226/full2/full.receipt
+sha256sum result/numerical_20261226/full2/full.log
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
 ```
 
-Use the run link or the GitHub connector for `xud929/Octopus.jl`, push
-SHA `ec4b82510f0d3340f94504764144b675cb5e640c`, run ID `52051354534`.
-If still running, monitor to completion while doing independent work.
-Check every CPU shard and the accounting join against
-[`ci.yml`](../.github/workflows/ci.yml). Record the conclusion, skipped
-checks and any failures in the next batch's dated record. For a failure,
-identify the job, first failing test and any unrun units. Reproduce it
-on the pushed revision before attributing it to new changes.
+The closing message names the actual gate and receipt. If remote and
+local heads agree, check the push run on that SHA in GitHub Actions
+for xud929/Octopus.jl. Verify every shard and the join. If the tip
+has moved, locate the numerical closing commit in the log first.
+If the push is still owed, establish why before asking for a new push.
+The [SSH agent note](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26)
+applies when the shell has no agent variables.
 
-## 2. Completed work
+## 2. Done
 
-The [artifact and MPI audit](history/audit_artifact_mpi_2026_12_26.md)
-covers all six tasks. The heartbeat and post-run rank/timing rows closed,
-as did the MPI memory-save test, eight-reader harness, subprocess waits
-and launch deadline, and the reader's product list. The suite checks
-task keywords in both directions. Runtime schema coverage, memory sizing
-and a live text mirror remain open.
-
-The four-commit push through `ec4b8251` was verified over SSH. Its local
-full gate passed with four threads and CUDA active. All 30 workers
-finished, 1,057 units ran exactly once and accounting passed 94/94.
-The closing message lists the exclusions. That receipt covers
-`ec4b8251`. This handoff's Markdown-only commit remains local and owes
-its gate before push. The next batch's integrated full gate can cover it.
+CI 552 exhausted the shared deadline in the balanced two-rank launch.
+The corrected scheduler gives the fifth launch its full watchdog after
+the measured four-CPU prefix. Check the new run on the closing SHA,
+especially shard 1 and the join. The runner, wrapper-only declaration
+and matched ring comparison are implemented. Both diagnostics were investigated at their
+existing
+thresholds. The [record and probes](history/numerical_2026_12_26_evidence/README.md)
+give the evidence for the remaining decisions. Consult the closing
+commit for the integrated gate's verdict and exclusions.
 
 ## 3. Next task
 
-Follow “Start or end a session of a multi-session plan” in `AGENTS.md`.
-After the startup interview, record approval here before implementation.
+Start under “Start or end a session of a multi-session plan” in
+`AGENTS.md`. Verify delivery, including the CPU-only CI result.
+If anything failed, name the first failure and all unrun units,
+and reproduce on that revision. Follow “Diagnose or fix a defect”
+and “Audit, correctness review, or post-campaign neighbour audit”
+for any approved fix. No further implementation scope is preapproved.
+The four-thread full gate with CUDA active applies to numerical,
+test or concurrency changes. Any newly chosen study follows
+“Perform scientific validation or a numerical study”.
 
-1. **Restore validation on misaligned lines.** Reproduce RV4-9 with the
-   two-bend girder in Float32 and Float64. When the misalignment wrapper
-   is the only operation with a declared bound, apply that bound only
-   to the coordinates it names. Retain the 256-bit reference and
-   unchanged-coordinate checks wherever applicable. Inject an error
-   on an unaffected coordinate and show that the check catches it.
-   Cover a line with a separately declared member as a control.
-2. **Check integration accuracy around a ring.** Reproduce the three
-   silent losses and three false alarms reported at order 2. Compare
-   tunes and survival at orders 2 and 4 against matched `:exact` rings,
-   varying the step count. Include rectangular bends. Distinguish
-   physical instability from numerical loss and report unavailable
-   tunes explicitly. Establish the evidence for a ring-level analysis
-   before fixing acceptance criteria or publishing an interface.
-3. **Investigate diagnostic reproducibility.** Repeat the affected CPU
-   mesh and CUDA spectral moment cases on unchanged source first. Check
-   recorded inputs, seeds, precision, thread settings and coordinate
-   endpoints. Isolate accumulation order and other causes separately.
-   Keep the original thresholds and report every discrepancy, including
-   any that remain unexplained.
-4. **Repair the extracted-test runner.** Do this early enough to use
-   the runner for the checks above. Reproduce the missing second
-   `_sbs_scales` method, load each required definition once, and
-   compare the extracted results with the suite file. Add a regression
-   with two methods of one helper and repeated testset selection.
+## 4. Setup
 
-Apply “Diagnose or fix a defect”, “Perform scientific validation or a
-numerical study” and “Audit, correctness review, or post-campaign
-neighbour audit”. For analysis, concurrency or API changes also follow
-“Add or modify a contract or analysis”, “Change CUDA-reachable or
-concurrent code” and “Change public documentation or APIs”.
-
-Show failing controls before fixes. Run targeted checks, including the
-runner's layout and skip reporting, both rounding suites and applicable
-backend comparisons. Finish with a targeted neighbour audit, indexed
-evidence and updated ledger. Follow “Finish and commit any change”.
-Test infrastructure and validation require the full gate on the final
-tree before any approved push, with CUDA active on this machine.
-
-```bash
-julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
-```
-
-## 4. Recommended setup
-
-Use Julia 1.12.4, four threads and the local RTX 4500 Ada. Allow several
-hours including the gate. Use high reasoning effort for the coordinator
-and independent numerical reviews. Keep fixes in the development
-checkout. Divide read-only reviews by the three physics questions.
-Run one suite at a time and leave the gate's source and depot untouched.
+Use Julia 1.12.4 and four threads on a quiet machine with the RTX
+4500 Ada. Keep one suite at a time and its first depot private.
+Use the development checkout for any approved changes. Allow several
+hours for a numerical batch and independent read-only review.
 
 ## 5. Reading list
 
-- Read `AGENTS.md`, the [session guide](guides/session_handoff.md),
-  [ledger](todo.md) and [lessons](experiences.md) before editing.
-- For RV4-9, read the [review](history/faces_offset_horner_2026_12_13.md#3-the-review)
-  and [rounding policy](design/rounding_policy.md). Trace
-  `_rounding_declared_of` and `_rounding_read` in `src/contracts/rounding_reader.jl`.
-- For the ring comparison, start with the [U7 probe](history/simplification_batch_s2_2026_12_11_evidence/U7/probes/lattices2.jl)
-  and its [results](history/simplification_batch_s2_2026_12_11_evidence/U7/out/lattices2.out).
-- For diagnostics, use [stage 8 preservation](history/turn_values_stage8_2026_12_22.md#preservation),
-  the [reproduction guide](history/turn_values_stage8_2026_12_22_evidence/README.md)
-  and [original observable bounds](history/turn_values_stage0_2026_12_20_evidence/observables.tsv).
-- For extraction, compare `test/run_extracted_testsets.jl` with
-  `test/suite_structure.jl` and `test/suite/strong_beam_scales.jl`.
+Read `AGENTS.md`, the [session guide](guides/session_handoff.md),
+[ledger](todo.md), [lessons](experiences.md) and the numerical audit,
+then only the sources for the selected work.
 
-## 6. Decisions and open questions
+## 6. Decisions for the next interview
 
-At startup confirm scope, whether the ring work should include a public
-analysis in this batch, and authorization for a fast-forward push after
-the gate. The previous push authorization covered the previous batch.
-Keep near-axis Gaussian kick accuracy, the PIC grid and particle-count
-study, CUDA optimization and generator restart for later decisions.
+Confirm scope and push authorization together. Ask whether to make
+the CPU mesh diagnostic fold deterministic, whether a deterministic
+CUDA spectral deposit is worth investigating, and whether to address
+the eight-cell reference's symplecticity test. Keep current thresholds
+unless a new decision and measurements support changing them.
+Near-axis Gaussian accuracy, PIC grid and particle-count convergence,
+CUDA optimization and generator restart remain separate choices.
 
 ## 7. Risks
 
-CPU/CUDA agreement can conceal a shared rounding error. A ring that
-loses particles may have no meaningful tune. A change between versions
-can be smaller than the spread on one version. Preserve negative controls
-and same-source repeats. If SSH cannot reach the owner's running agent,
-check [the socket and configured key](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26).
+A changed coordinate can change a moment computed in a fixed order.
+The historical intermediate coordinates cannot be reconstructed.
+Retain the per-turn captures. A passing comparison against the exact
+dipole does not measure convergence of a gradient or guarantee survival.
+Do not infer a tune shift from ambiguous labels.
 
 ## 8. Approval
-
-On 2026-12-26 the owner approved all four tasks in section 3 and
-local commits in the development checkout. Preserve the detached
-paper worktree. Keep the diagnostic thresholds unchanged.
-
-The owner chose B for the ring study. Include a public analysis and
-its tests if the measurements support the interface. Establish the
-evidence first.
-
-The owner authorized a fast-forward push of the planning commit
-and this batch to `origin/main` after CI #552 is resolved and the
-final four-thread full gate passes with CUDA active.
