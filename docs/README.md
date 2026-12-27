@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Artifact lock heartbeat decision](history/mpi_heartbeat_decision_2026_12_26.md)
+  sets the next task of testing locally, enabling the same default on all
+  execution policies and providing a manual override.
+
 - [Perlmutter A100 solver comparison](history/perlmutter_a100_2026_12_26.md)
   compares the archived solver on two GPUs, with separate timing and kick probes.
 - [Perlmutter MPI heartbeat](history/perlmutter_heartbeat_2026_12_26.md)
