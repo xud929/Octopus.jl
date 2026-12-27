@@ -5277,3 +5277,13 @@ for a two-rank child when the earlier two-rank child had needed
 918.3 seconds. The concurrent local gate could never measure that
 margin. Replay the cumulative clock at admission as well as testing
 a hung child. Retain a cap per launch and stop the queue on timeout.
+
+## A static analysis still has to recognize dynamic wrappers (2026-12-27)
+
+The [ring analysis review](history/audit_ring_wrapper_2026_12_27.md)
+found that a line with a programmed cavity reached the compiled
+reference walk, where the generic fallback refused it. A neighbouring
+RF detector returned false on the same object. Exercise each walk
+directly, including both frame wrappers around the programmed element.
+Keep numeric admission inside the wrapper method so the ownership
+census can see the full wrapper family.

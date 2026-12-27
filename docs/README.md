@@ -945,6 +945,11 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Ring analysis wrapper review](history/audit_ring_wrapper_2026_12_27.md)
+  records the first gate failure, the static-line guard and the controls
+  through a design roll and a misalignment.
+<!-- indexed-wholesale: history/ring_wrapper_2026_12_27_evidence -->
+
 - [Numerical validation and reproducibility](history/audit_numerical_2026_12_27.md)
   records the misalignment checks, ring analysis, diagnostic repeats
   and extracted runner review. The

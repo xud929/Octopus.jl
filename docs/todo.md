@@ -42,7 +42,8 @@ checks, and subprocess safeguards. The remaining task schema and
 memory-storage questions are below.
 
 The [numerical validation audit](history/audit_numerical_2026_12_27.md)
-closes the runner, girder and ring comparison items. The owner approved
+and its [wrapper follow-up](history/audit_ring_wrapper_2026_12_27.md)
+close the runner, girder and ring comparison items. The owner approved
 the public ring analysis subject to the study and a gated fast-forward
 push. The diagnostic decision below retains the original bounds.
 

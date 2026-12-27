@@ -40,12 +40,20 @@ configuration_report(r::RingIntegrationResult) = r.configuration
 
 # Build from effective compiled placements. The warning and this comparison
 # share the exact twin, including its curved potential, faces and fringe.
+_ring_requires_static() = throw(ArgumentError("RingIntegrationAnalysis requires a static line without turn values"))
+_ring_twin(::TurnModulated, bends) = _ring_requires_static()
 _ring_twin(m, bends) = throw(ArgumentError(
     "RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got $(nameof(typeof(m)))"))
 _ring_twin(m::Union{Marker{Symplectic6DMap,Float64},ThinMultipole{Symplectic6DMap,Float64},
                     ThinRFCavity{Symplectic6DMap,Float64}}, bends) = m
-_ring_twin(m::RefTilted{E,Float64}, bends) where {E} = _with_roll_inner(m, _ring_twin(m.inner, bends))
-_ring_twin(m::MisalignedElement{E,Float64}, bends) where {E} = _with_alignment_inner(m, _ring_twin(m.inner, bends))
+function _ring_twin(m::RefTilted{E,T}, bends) where {E,T}
+    T === Float64 || throw(ArgumentError("RingIntegrationAnalysis requires a Float64 design roll"))
+    return _with_roll_inner(m, _ring_twin(m.inner, bends))
+end
+function _ring_twin(m::MisalignedElement{E,T}, bends) where {E,T}
+    T === Float64 || throw(ArgumentError("RingIntegrationAnalysis requires a Float64 alignment frame"))
+    return _with_alignment_inner(m, _ring_twin(m.inner, bends))
+end
 _ring_twin(m::CompositeLine, bends) = CompositeLine(Tuple(_ring_twin(op, bends) for op in m.ops))
 function _ring_twin(m::LatticeMagnet{Symplectic6DMap,Float64,N,ORDER,F}, bends) where {N,ORDER,F}
     (iszero(m.h) || isempty(m.kn) || iszero(m.kn[1])) && return m
@@ -63,6 +71,7 @@ end
 # With these static maps only an active cavity can change pz or feed z
 # back into the transverse map. In a coasting ring the free z slip is
 # reported and the periodic conditions are the four transverse ones.
+_ring_rf(::TurnModulated) = _ring_requires_static()
 _ring_rf(m::ThinRFCavity) = !iszero(m.strength)
 _ring_rf(m::Union{RefTilted,MisalignedElement}) = _ring_rf(m.inner)
 _ring_rf(m::CompositeLine) = any(_ring_rf, m.ops)
@@ -169,7 +178,7 @@ function analyze(a::RingIntegrationAnalysis, line::ElementSpec{:line}, initial::
         "RingIntegrationAnalysis particles must be Float64 host vectors"))
     length(initial) > 0 && count_live(initial) == length(initial) || throw(ArgumentError(
         "RingIntegrationAnalysis needs a nonempty set of finite particles"))
-    _has_turn_value(line) && throw(ArgumentError("RingIntegrationAnalysis requires a static line without turn values"))
+    _has_turn_value(line) && _ring_requires_static()
     op = compile_runtime(line)
     bends = NamedTuple[]
     twin = _ring_twin(op, bends)

@@ -1,0 +1,70 @@
+8 testset Elements and scripts follow-ups: the crab cavity's realize and update at forty harmonics, the drift's z update, the catalogue in the snapshot, the harness's readbacks and device, the derived default seed, the ownership tripwire by forwarding
+9 testset Spectral turn table: exact spectrum, rms, phases and refusals
+10 testset Turn modulation: white and pink spectra
+11 testset Turn noise identities, counter cells, schemas and nominal delay
+14 testset Turn generators advance by Julia iteration or keyed Gaussian increments
+15 testset CorrelatedNoise reproduces the joint draw and covariance
+16 testset Turn modulation: the RF cavity by the same wrap
+17 testset Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam
+18 testset Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds
+19 testset Turn modulation: the one-particle probe verifies the loop per harmonic
+20 testset Turn modulation: the strong-strong window and receipt
+21 testset Turn modulation: CPU/CUDA identity and the device conversion
+26 testset Turn values refresh long lines in place with device-ready segments
+27 testset Turn values share one row per strong-strong beam across collisions
+28 testset Turn values track live Gaussian covariance with mixed CUDA segments
+29 testset Lifted CUDA frames refresh cavities alongside strong beams
+30 testset A task rejects an unbound runtime turn cell
+31 testset Wrapped Gaussian covariance and preflight matrix
+32 testset Turn source receipts and field guards follow the consumer
+40 testset Turn realisers reproduce every registered physical field after task binding
+41 testset A moving aperture keeps its task record and placement through turn refresh
+42 testset Invalid turn inputs stop before tracking and leave a nominal cell
+43 testset Survey inputs remain fixed while physical offsets and kicks can move
+44 testset Turn values in shared placements, folded strengths and machine overrides
+45 testset Aperture nominal limits are checked in the element precision
+46 testset The rounding reader sees the nominal magnet in its placement
+47 testset Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments
+48 testset A turn source cannot select a radiation flag or claim a stream
+49 testset Placement paths and actual source consumers survive a nested compile
+50 testset Physical noise inputs preserve derivatives on static parameters
+51 testset Spectral counter intersections use actual particle ids, turns and BPM occurrences
+52 testset The measured CUDA split point includes the actual turn inputs
+53 testset Joint and delayed source columns are recorded once at their working precision
+60 testset Automatic turn buffers shrink to available rows and fall back to live registers
+61 testset Turn buffers preserve every row across windows, tasks and precisions
+62 testset Turn generators commit on success and reject a competing owner
+63 testset Buffered functions reposition, prepare bounded chunks and validate one turn at a time
+64 testset Turn generators survive rebinds and measurement copies
+65 testset Generator validation, delayed history and buffer reservations respect ownership
+66 testset Scheduled segments share one generator and concurrent tasks admit one owner
+67 testset Live design rolls reach the girder in their construction precision
+68 testset Moving frames and shared placement overrides retain their recorded paths
+71 testset Placement refresh keeps mixed frame bindings unboxed
+72 testset Live frames follow fresh numeric maps through a curved assembly and task binds
+73 testset Long CPU assemblies refresh both faces and their contents
+75 testset A moving Gaussian keeps its handle, nominal fields and luminosity
+76 testset Invalid placement leaves the previous window and both beams intact
+77 testset Placement alone retains static magnet warnings
+78 testset Bare and prepared frames cross zero without applying an identity patch
+81 testset The selected placement segment consumes its schedule decision once
+82 testset A generator rebind cannot manufacture missing delay history
+83 testset Spectral admission checks the result before warning and keeps valid provenance
+84 testset Spectral DC uses one real coefficient and one weight
+85 testset Joint spectral noise follows complex coherence in each frequency band
+86 testset Spectral inputs reject impossible densities without warning or stream claims
+87 testset A task reuses spectra across retunes and validates the sampled shape
+88 testset Joint spectral sources reach both task kinds, both beams and the writer
+89 testset Spectral cache and admission distinguish shape and storage
+90 testset Spectral overlaps include the second lane and actual DC draws
+91 testset Execution measurement keeps spectral tables and generator positions private
+92 testset Spectral keys include matrix powers before square-root rounding
+93 testset A spectral band given in hertz keeps the bins on its edges
+94 testset A stream overlap is reported alike in one window and in several
+95 testset The recorded line index counts observers, markers and assembly members
+96 testset A named thin strength survives beside a live field
+99 testset Knob expressions share, switch, refuse and recover by name
+100 testset A refusal names the turn value, its fields, the element and a bad nominal
+101 testset A Float32 linear map with a Float64 override refreshes as it compiles
+102 testset A refused window leaves the owner of a generator as it was
+105 testset Removed names, table types and inert inputs answer when they are used

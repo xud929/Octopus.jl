@@ -1,0 +1,13 @@
+Julia 1.12.4, four threads, bounds checked, extracted runner
+The Twiss census's suite selection names every block of the suite that calls a route, in every gate |   11     11  11.4s
+4b-B registry, description, snapshot lines, the real validate |   17     17  1m45.0s
+Ring integration compares matched dipoles and separates beam loss from periodic optics |   50     50  45.5s
+Ring integration refuses a changing cavity through either placement wrapper |   20     20  2.6s
+Turn modulation: rules, wrapper and the pure hook |  237    237  2m56.4s
+No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted run finished; failed blocks: 0 ===
+Compared equal e8dde4ab177ed72092acff9b6387b9c435642b266210945272cf78ce3562d4d7 grid.tsv
+Compared equal b00ec7eb9b312c811c97f0aca2f57879ef7430d608b655ba3eaf7f5dafffb895 twiss.tsv
+Compared equal 85295bde30e4a0ff40783a779531ea6348eaed2be7ab28d4b915bf49df10c2ac example.txt
+Interrupted attempts, exit 143 each. No extracted verdict, partial grid of 36 rows.

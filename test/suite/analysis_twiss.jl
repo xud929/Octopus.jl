@@ -9538,3 +9538,22 @@ end
     particles.x[1] = NaN
     @test_throws "finite particles" analyze(a, line, particles)
 end
+
+@testset "Ring integration refuses a changing cavity through either placement wrapper" begin
+    O = Octopus
+    ref = ReferenceParticle(:proton; E0=3e9)
+    bend = SBendSpec(L=1.0, angle=0.2, bend_model=:drift_kick)
+    a = RingIntegrationAnalysis(turns=2)
+    p = O._contract_default_initial_rep(4)
+    for placement in ((;), (; x_offset=1e-4), (; ref_tilt=0.3), (; x_offset=1e-4, ref_tilt=0.3))
+        cavity(phase) = ThinRFCavitySpec(400e6; strength=0.02, reference=ref, phase=phase, placement...)
+        dynamic = cavity(TurnValue([0.0, 0.001]; name="rf_phase"))
+        @test_throws "static line" analyze(a, BeamLine("moving", bend, dynamic), p)
+        op = compile_runtime(dynamic)
+        @test_throws "static line" O._ring_rf(op)
+        @test_throws "static line" O._ring_twin(op, NamedTuple[])
+        fixed = compile_runtime(cavity(0.0))
+        @test O._ring_rf(fixed)
+        @test O._ring_twin(fixed, NamedTuple[]) === fixed
+    end
+end

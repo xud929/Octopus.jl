@@ -1,0 +1,65 @@
+2026-12-27T00:55:24-05:00
+lane full, four threads
+head 7d9935097736209e33b2d3b45ea1ef770ceb7244
+tree 623e13055c4a33166e27f638c044dfeddec8b031
+julia version 1.12.4
+name
+NVIDIA RTX 4500 Ada Generation
+pid, process_name
+2026-12-27T01:40:08-05:00
+exit 1
+5e08be1bdade0fb11fda1dc5a7f7d2bdb5e8ac535d115207abf105536657454a  /home/cfsd/dxu/Library/Julia/Octopus/result/numerical_20261226/full1/full.log
+tree after 623e13055c4a33166e27f638c044dfeddec8b031
+worktree equals index
+
+Turn modulation: rules, wrapper and the pure hook: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/turn_modulation.jl:387
+  Expression: owns_wrapper_method(f, pos, W)
+     Context: wrapper = TurnModulated
+              walk = _ring_rf
+Turn modulation: rules, wrapper and the pure hook |  232     1    233  3m14.0s
+    MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 128 CPUs available to this process (Sys.CPU_THREADS = 128): at most 128 rank threads at once, a launch heavier than that alone
+    MPI seam launch at 3 ranks ended after 13.4 s (14.4 s into the seam)
+    MPI seam launch at 1 rank ended after 834.5 s (834.7 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 963.5 s (964.2 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 975.8 s (976.8 s into the seam)
+    MPI seam launch at 4 ranks ended after 979.3 s (979.9 s into the seam)
+    MPI seam launch at 2 ranks ended after 997.8 s (998.4 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 834.5 s
+    MPI seam launch at 2 ranks: exited 0, 997.8 s
+    MPI seam launch at 4 ranks: exited 0, 979.3 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 963.5 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 975.8 s
+    MPI seam launch at 3 ranks: exited non-zero, 13.4 s
+    MPI seam: 6 launches, 128 CPUs, 998.5 s wall
+=== PARALLEL GATE SUMMARY: 30 workers, at most 11 at a time, wall 43.2 min ===
+  core.jl                     ok          6.2 min    26     0     0      403       0        0       0
+  analysis_twiss.jl           ok          8.3 min   123     0     0   111220       0        0       0
+  lattice_machine.jl          ok         24.5 min    93     0     0     5112       0        0       1
+  elements_tracking.jl        ok         34.5 min   143     0     0    12728       0        0       0
+  beam_core.jl                ok         13.3 min    49     0     0     2997       0        0       0
+  strong_strong.jl            ok         40.1 min   145     0     0    37836       0        0       0
+  cuda.jl                     ok         16.5 min    26     0     0      935       0        0       0
+  turn_modulation.jl          failed      4.4 min     1     0     1      305       1        0       0
+  contracts_metadata.jl       ok         24.8 min    22     0     0     1464       0        0       0
+  artifact_observers.jl       ok         18.8 min    49     0     0     4502       0        0       0
+  strong_beam_scales.jl       ok          5.3 min    21     0     0      503       0        0       0
+  machine_composition.jl      ok          3.9 min    21     0     0      206       0        0       0
+  madx_geometry.jl            ok          0.6 min     2     0     0       46       0        0       0
+  madx_expressions.jl         ok          0.8 min     2     0     0       59       0        0       0
+  ptc_elements.jl             ok          2.5 min    11     0     0      469       0        0       0
+  madx_translator.jl          ok          1.3 min    18     0     0      251       0        0       0
+  madx_reference.jl           ok          1.4 min     6     0     0       81       0        0       0
+  madx_ptc.jl                 ok          2.4 min     2     0     0      161       0        0       0
+  large_lattice_execution.jl  ok          2.6 min    16     0     0      111       0        0       0
+  element_constructors.jl     ok          3.2 min    10     0     0      829       0        0       0
+  lattice_identity.jl         ok          4.5 min    15     0     0      282       0        0       0
+  emittance_interface.jl      ok          7.0 min    19     0     0      436       0        0       0
+  beam_reference.jl           ok          2.8 min    19     0     0      573       0        0       0
+  task_selection.jl           ok          7.9 min    36     0     0      579       0        0       0
+  reference_preparation.jl    ok         18.5 min    64     0     0     2002       0        0       0
+  mpi.jl                      ok         43.2 min    25     0     0     4339       0        0       0
+  examples_validation.jl      ok          9.8 min     4     0     0      170       0        0       0
+  cuda_validation.jl          ok         40.4 min     1     0     0      298       0        0       0
+  rounding_float64.jl         ok         36.4 min    14     0     0     3913       0        0       0
+  rounding_float32.jl         ok         31.4 min     7     0     0     3675       0        0       0
+  testset units expected: 1061; exactly-once violations: 70

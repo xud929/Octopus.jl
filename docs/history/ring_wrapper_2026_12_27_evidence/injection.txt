@@ -1,0 +1,38 @@
+ERROR: LoadError: Some tests did not pass: 8 passed, 12 failed, 0 errored, 0 broken.
+  Expression: analyze(a, BeamLine("moving", bend, dynamic), p)
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: O._ring_rf(op)
+    Expected: static line
+  No exception thrown
+  Expression: O._ring_twin(op, NamedTuple[])
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: analyze(a, BeamLine("moving", bend, dynamic), p)
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: O._ring_rf(op)
+    Expected: static line
+  No exception thrown
+  Expression: O._ring_twin(op, NamedTuple[])
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: analyze(a, BeamLine("moving", bend, dynamic), p)
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: O._ring_rf(op)
+    Expected: static line
+  No exception thrown
+  Expression: O._ring_twin(op, NamedTuple[])
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: analyze(a, BeamLine("moving", bend, dynamic), p)
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+  Expression: O._ring_rf(op)
+    Expected: static line
+  No exception thrown
+  Expression: O._ring_twin(op, NamedTuple[])
+    Expected: "static line"
+     Message: "ArgumentError: RingIntegrationAnalysis needs static Float64 lattice magnets, markers, thin multipoles or thin RF cavities, got TurnModulated"
+Ring integration refuses a changing cavity through either placement wrapper |    8    12     20  24.2s
