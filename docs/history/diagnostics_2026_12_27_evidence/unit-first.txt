@@ -1,0 +1,24 @@
+(v"1.12.4", v"6.3.1", v"13.3.0", v"13.0.0", "NVIDIA RTX 4500 Ada Generation")
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+filter((r->begin
+            #= /tmp/octopus-ro-U3-20261227/first.jl:12 =#
+            r.consumer in (:spectral_pair_schedule, :cuda_device)
+        end), receipts) = NamedTuple{(:consumer, :backend, :values)}[(consumer = :cuda_device, backend = CUDABackend, values = (device = 0,)), (consumer = :spectral_pair_schedule, backend = CUDABackend, values = (batch_mode = :sequential, requested = :wavefront, pairs = 9, batches = 0, widest_batch = 0, ranks = 1, exchange = :none, schedule = :none))]
+(route, typeof(solves[route]), digest_arrays(first(solves[route]))) = (:indexed, Tuple{Tuple{Vector{Float32}, Vector{Float32}, Vector{Float32}, Vector{Float32}, Vector{Int64}}, Float32, Float64, Float64, DataType, Int64, Int64}, "d38728490dc3779f142400c4e00e1ccf8e644b43f5aaa99acc8265842940df28")
+deposit	Float32	indexed	31	47	333	0.006832062	0.006832384038716555	0.006832384038716555	16	16	1.9073486328125e-6	0.000244140625	32
+(route, typeof(solves[route]), digest_arrays(first(solves[route]))) = (:gathered, Tuple{NTuple{4, Vector{Float32}}, Float32, Float64, Float64, DataType, Int64, Int64}, "e6afa9e8b02e22d7b73a27a836f26eca10a695e5b0836cd8cf41079c6c51615b")
+deposit	Float32	gathered	31	47	384	0.0009498063	0.006832384038716555	0.006832384038716555	8	8	1.1444091796875e-5	0.00048828125	32
+beam 1: loss summary: 55 of 1025 particles lost (970 live)
+  scraper                 55
+filter((r->begin
+            #= /tmp/octopus-ro-U3-20261227/first.jl:12 =#
+            r.consumer in (:spectral_pair_schedule, :cuda_device)
+        end), receipts) = NamedTuple{(:consumer, :backend, :values)}[(consumer = :cuda_device, backend = CUDABackend, values = (device = 0,)), (consumer = :spectral_pair_schedule, backend = CUDABackend, values = (batch_mode = :sequential, requested = :wavefront, pairs = 9, batches = 0, widest_batch = 0, ranks = 1, exchange = :none, schedule = :none))]
+(route, typeof(solves[route]), digest_arrays(first(solves[route]))) = (:indexed, Tuple{Tuple{Vector{Float64}, Vector{Float64}, Vector{Float64}, Vector{Float64}, Vector{Int64}}, Float64, Float64, Float64, DataType, Int64, Int64}, "8dd8ad0fc6045c211809b82c7fc869e9d39119bff23985751ba4a376bb947d09")
+deposit	Float64	indexed	31	47	333	0.006832057481459382	0.00683238311355813	0.00683238311355813	7	7	1.7763568394002505e-15	4.547473508864641e-13	32
+(route, typeof(solves[route]), digest_arrays(first(solves[route]))) = (:gathered, Tuple{NTuple{4, Vector{Float64}}, Float64, Float64, Float64, DataType, Int64, Int64}, "b6f4425e36e2dfa9c97513d7fa30ed60e57ea867bd96ecfbe69294e2a3ecc414")
+deposit	Float64	gathered	31	47	384	0.0009498081343807083	0.00683238311355813	0.00683238311355813	1	1	0.0	0.0	32
+Precompiling packages...
+  34588.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.

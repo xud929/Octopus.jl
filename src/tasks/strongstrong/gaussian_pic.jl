@@ -1139,6 +1139,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
     # so the resident slice states this function gathered are stale the
     # moment it returns and must NOT be scattered over the kicked beams.
     sliced = _mp_multi_process_active()
+    mesh_record = _pic_begin_mesh_pairs!(pic, pair_pos)
     if sliced
         _sliced_collide!(gsolver, beam1, beam2, slices1, slices2, order, npairs, pair_pos,
                          lum_parts, ran, divided_plan1, divided_plan2, workspaces,
@@ -1197,6 +1198,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
         end
     end
 
+    _pic_finish_mesh_pairs!(mesh_record)
     luminosity = LT(NaN)
     if compute_luminosity
         luminosity = zero(LT)

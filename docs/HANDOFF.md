@@ -1,15 +1,15 @@
-# Numerical validation delivery
+# CPU mesh and numerical diagnostics delivery
 
-**Status: approved.**
+**Status: awaiting approval.**
 
 ## 1. State and verification
 
-Check the live branch and the closing commit. The preceding local plan
-was ae4ecf99. Its parent ec4b8251 passed the previous local CUDA gate.
-The [numerical audit](history/audit_numerical_2026_12_27.md) records
-CI 552 and the batch's measurements. The [wrapper review](history/audit_ring_wrapper_2026_12_27.md)
-records the first local gate failure and its fix. Preserve the paper worktree at
-800d7465 and any newer work.
+Locate the closing diagnostics commit after 48daacec, the approved
+plan on 041e4dd4. The [plan](history/diagnostics_plan_2026_12_27.md)
+records the successful incoming CPU run 553. The closing message
+names the local gate, the exact tree and any exclusions. Check the
+actual delivery and preserve any later work. The detached paper
+checkout was clean at 800d7465.
 
 ```bash
 git status -sb
@@ -18,82 +18,70 @@ git log --oneline -4
 git rev-parse HEAD HEAD^{tree} origin/main
 git ls-remote origin refs/heads/main
 git log -1 --format=%B
-cat result/numerical_20261226/full2/full.receipt
-sha256sum result/numerical_20261226/full2/full.log
+cat result/diagnostics_20261227/full/full.receipt
+sha256sum result/diagnostics_20261227/full/full.log
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
 ```
 
-The closing message names the actual gate and receipt. If remote and
-local heads agree, check the push run on that SHA in GitHub Actions
-for xud929/Octopus.jl. Verify every shard and the join. If the tip
-has moved, locate the numerical closing commit in the log first.
-If the push is still owed, establish why before asking for a new push.
-The [SSH agent note](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26)
-applies when the shell has no agent variables.
+If needed follow the [SSH agent note](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26).
+For the closing push to xud929/Octopus.jl, check GitHub Actions by
+SHA and event. Verify all CPU shards, shard 1's MPI launches and
+the joined accounting. If a push is missing, establish why before
+proposing one. No cluster job belongs to this batch.
 
-## 2. Done
+## 2. Completed work
 
-CI 552 exhausted the shared deadline in the balanced two-rank launch.
-The corrected scheduler gives the fifth launch its full watchdog after
-the measured four-CPU prefix. Check the new run on the closing SHA,
-especially shard 1 and the join. The runner, wrapper-only declaration
-and matched ring comparison are implemented. Both diagnostics were investigated at their
-existing
-thresholds. The [record and probes](history/numerical_2026_12_26_evidence/README.md)
-give the evidence for the remaining decisions. Consult the closing
-commit for the integrated gate's verdict and exclusions.
+The [audit](history/audit_diagnostics_2026_12_27.md) records the one
+production fix and both isolated studies. The CPU comparator accepted
+40 of 40 records. Only the six mesh means changed relative to old
+data. The CUDA prototype repeated the same charge and fields on each
+fixed input but took 2.72–4.89 times the per-plane time on the large
+slice. In the eight-cell reference, rounding the momentum cosine alone
+can cross the existing symplecticity limit. Neither production kernel
+nor any threshold was changed.
 
 ## 3. Next task
 
 Start under “Start or end a session of a multi-session plan” in
-`AGENTS.md`. Verify delivery, including the CPU-only CI result.
-If anything failed, name the first failure and all unrun units,
-and reproduce on that revision. Follow “Diagnose or fix a defect”
-and “Audit, correctness review, or post-campaign neighbour audit”
-for any approved fix. No further implementation scope is preapproved.
-The four-thread full gate with CUDA active applies to numerical,
-test or concurrency changes. Any newly chosen study follows
-“Perform scientific validation or a numerical study”.
+`AGENTS.md`. Verify the closing delivery and CI, recording any first
+failure and unrun units. Reproduce a failure on its own revision before
+proposing a fix. There is no advance approval for more implementation.
+An approved fix follows “Diagnose or fix a defect” and “Audit,
+correctness review, or post-campaign neighbour audit”. A new numerical
+study follows “Perform scientific validation or a numerical study”.
+Numerical changes require the full four-thread gate with CUDA active.
 
 ## 4. Setup
 
-Use Julia 1.12.4 and four threads on a quiet machine with the RTX
-4500 Ada. Keep one suite at a time and its first depot private.
-Use the development checkout for any approved changes. Allow several
-hours for a numerical batch and independent read-only review.
+Use Julia 1.12.4 with four threads, a private first depot and a quiet
+RTX 4500 Ada. Keep one suite on the machine at a time. Allow several
+hours for another study, its independent review and verification.
+Work in the development checkout and preserve the paper checkout.
 
 ## 5. Reading list
 
 Read `AGENTS.md`, the [session guide](guides/session_handoff.md),
-[ledger](todo.md), [lessons](experiences.md) and the numerical audit,
-then only the sources for the selected work.
+[open work](todo.md), [lessons](experiences.md), the
+[diagnostics audit](history/audit_diagnostics_2026_12_27.md) and
+[reproduction guide](history/diagnostics_2026_12_27_evidence/README.md).
+Then follow only the routes for the chosen scope.
 
-## 6. Decisions for the next interview
+## 6. Decisions
 
-Confirm scope and push authorization together. Ask whether to make
-the CPU mesh diagnostic fold deterministic, whether a deterministic
-CUDA spectral deposit is worth investigating, and whether to address
-the eight-cell reference's symplecticity test. Keep current thresholds
-unless a new decision and measurements support changing them.
-Near-axis Gaussian accuracy, PIC grid and particle-count convergence,
-CUDA optimization and generator restart remain separate choices.
+Agree the next scope and gated push together. Decide whether to
+keep ordered deposition only as an investigative tool or measure
+a cheaper approach through whole CUDA trajectories. Separately,
+decide whether to study a compensated momentum update against the
+existing sector formula. Ask for explicit scope before changing a
+kernel or proposing a public option. The Gaussian, grid convergence,
+restart and general optimization items stay separate.
 
 ## 7. Risks
 
-A changed coordinate can change a moment computed in a fixed order.
-The historical intermediate coordinates cannot be reconstructed.
-Retain the per-turn captures. A passing comparison against the exact
-dipole does not measure convergence of a gradient or guarantee survival.
-Do not infer a tune shift from ambiguous labels.
+A sorted charge grid at fixed input cannot establish whole-turn
+repeatability. Preserve the [per-turn captures](history/numerical_2026_12_26_evidence/README.md#diagnostic-repeats).
+The cosine control is an on-axis diagnostic and supplies no production
+tune. Keep the existing thresholds. Different rank counts still
+group partial sums differently.
 
 ## 8. Approval
-
-On 2026-12-27 the owner approved the CPU mesh diagnostic fix and
-repeatability tests at the existing thresholds. Investigate the cost
-and repeatability of deterministic CUDA spectral deposition and isolate
-rounding in the eight-cell reference derivative. Leave both production
-kernels and all thresholds unchanged and keep the failed tune unavailable.
-Use the development checkout, preserve the paper worktree, commit locally
-and push by fast-forward to main after the four-thread CUDA gate passes.
-The incoming push at 041e4dd4 passed all six CPU shards and their join
-in [CI 553](https://github.com/xud929/Octopus.jl/actions/runs/52077615129).

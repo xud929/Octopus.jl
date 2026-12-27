@@ -464,7 +464,9 @@ strongly asymmetric beams the two directions' meshes differ). Written as one
 `/pic_mesh_cells` row per collision label and direction at the window's end
 (`_record_strong_strong_mesh_cells!`). The lock guards concurrent pair
 workers; the record is task state, kept in `task.runtime_cache` under
-`(:pic_mesh_cells, label)` and replaced at every window's start.
+`(:pic_mesh_cells, label)` and replaced at every window's start. CPU slice
+pairs stage their six summands by collision position. The lock alone cannot
+make floating-point addition independent of the order workers finish.
 """
 mutable struct _PICMeshCellRecord
     lock::ReentrantLock
@@ -474,9 +476,12 @@ mutable struct _PICMeshCellRecord
     sums::Matrix{Float64}
     ratio_min::Matrix{Float64}    # rows: axis x, y -- columns: source beam 1, 2
     ratio_max::Matrix{Float64}
+    pair_pos::Union{Nothing,Dict{Tuple{Int,Int},Int}}
+    pending::Vector{Union{Nothing,NTuple{6,Float64}}}
 end
 _PICMeshCellRecord() = _PICMeshCellRecord(ReentrantLock(), zeros(Int, 2), zeros(Int, 2), zeros(6, 2),
-                                          fill(Inf, 2, 2), fill(-Inf, 2, 2))
+                                          fill(Inf, 2, 2), fill(-Inf, 2, 2), nothing,
+                                          Union{Nothing,NTuple{6,Float64}}[])
 
 """The window's mesh-cell record of collision `label` (`_PICMeshCellRecord`), read by
 `_strong_strong_collide!` into `_ACTIVE_PIC_MESH_CELL_SINK`; `nothing` when the task
@@ -489,8 +494,40 @@ the collision's `_PICMeshCellRecord` inside a task's collide with an artifact, e
 `nothing` (one scoped read per settlement, nothing recorded)."""
 const _ACTIVE_PIC_MESH_CELL_SINK = Base.ScopedValues.ScopedValue{Any}(nothing)
 
+# Borrow the luminosity loop's pair order for one collision. Each direction
+# has its own slot. Empty pairs and meshes owned by another rank leave holes.
+function _pic_begin_mesh_pairs!(solver, pair_pos)
+    sink = _ACTIVE_PIC_MESH_CELL_SINK[]
+    sink === nothing && return nothing
+    # Node meshes are recorded during serial prebuild. Source-slice meshes
+    # reuse a key across pairs and always run sequentially, as does the
+    # unbatched reference. Only wavefront slice pairs can finish out of order.
+    (_pic_batching_requested(solver) && !_pic_node_grid_mode(solver)) || return nothing
+    rec = sink::_PICMeshCellRecord
+    rec.pair_pos = pair_pos
+    fill!(resize!(rec.pending, 2 * length(pair_pos)), nothing)
+    return rec
+end
+
+@inline function _pic_add_mesh_cells!(sums, d, cells)
+    for i in eachindex(cells)
+        sums[i, d] += cells[i]
+    end
+end
+
+_pic_finish_mesh_pairs!(::Nothing) = nothing
+function _pic_finish_mesh_pairs!(rec::_PICMeshCellRecord)
+    # All workers have joined. Fold directly into the running window sums,
+    # so crossing a turn boundary leaves the serial addition order intact.
+    for (slot, cells) in pairs(rec.pending)
+        cells === nothing || _pic_add_mesh_cells!(rec.sums, isodd(slot) ? 1 : 2, cells)
+    end
+    rec.pair_pos = nothing
+    return nothing
+end
+
 """
-    _pic_record_mesh_cell!(solver, source_beam, requested_grid, used_grid, cached::Bool)
+    _pic_record_mesh_cell!(solver, source_beam, requested_grid, used_grid, cached::Bool, key=nothing)
 
 Record one settled mesh into the active `_PICMeshCellRecord`, under its
 direction `source_beam` (1: the mesh is solved from beam 1's charge and kicks
@@ -510,7 +547,7 @@ A mesh every rank settles alike is counted once, on rank 0
 run's at every rank count (plan step 7's review, lead R2-7; until then the
 per-pair MPI routes recorded `P` times the solves of the same physics).
 """
-function _pic_record_mesh_cell!(solver, source_beam::Integer, requested, used, cached::Bool)
+function _pic_record_mesh_cell!(solver, source_beam::Integer, requested, used, cached::Bool, key=nothing)
     sink = _ACTIVE_PIC_MESH_CELL_SINK[]
     sink === nothing && return nothing
     (source_beam == 1 || source_beam == 2) || error(
@@ -526,10 +563,17 @@ function _pic_record_mesh_cell!(solver, source_beam::Integer, requested, used, c
     d = Int(source_beam)
     lock(rec.lock)
     try
+        cells = (rx, ry, ex, ey, qx, qy)
+        positions = rec.pair_pos
+        if positions === nothing
+            _pic_add_mesh_cells!(rec.sums, d, cells)
+        else
+            slot = 2 * (positions[(key[1], key[2])] - 1) + d
+            rec.pending[slot] === nothing || error("duplicate PIC mesh settlement for pair $key")
+            rec.pending[slot] = cells
+        end
         rec.solves[d] += 1
         rec.cached[d] += cached
-        s = rec.sums
-        s[1, d] += rx; s[2, d] += ry; s[3, d] += ex; s[4, d] += ey; s[5, d] += qx; s[6, d] += qy
         rec.ratio_min[1, d] = min(rec.ratio_min[1, d], qx); rec.ratio_min[2, d] = min(rec.ratio_min[2, d], qy)
         rec.ratio_max[1, d] = max(rec.ratio_max[1, d], qx); rec.ratio_max[2, d] = max(rec.ratio_max[2, d], qy)
     finally

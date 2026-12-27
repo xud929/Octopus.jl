@@ -1,0 +1,30 @@
+┌ Warning: non-default CUDA-only solver options are inactive on CPU storage
+│   options =
+│    1-element Vector{Symbol}:
+│     :cuda_indexed_wavefront
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:4977
+┌ Warning: non-default CUDA-only solver options are inactive on CPU storage
+│   options =
+│    1-element Vector{Symbol}:
+│     :cuda_indexed_wavefront
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:4977
+┌ Warning: non-default CUDA-only solver options are inactive on CPU storage
+│   options =
+│    1-element Vector{Symbol}:
+│     :cuda_indexed_wavefront
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:4977
+┌ Warning: non-default CUDA-only solver options are inactive on CPU storage
+│   options =
+│    1-element Vector{Symbol}:
+│     :cuda_indexed_wavefront
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/interface.jl:4977
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 8736
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/pic_cpu.jl:645
+=== extracted: The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) (cuda.jl) ===
+Test Summary:                                                                                    | Pass  Total     Time
+The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) |  189    189  4m26.6s
+=== extracted: batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU (strong_strong.jl) ===
+Test Summary:                                                            | Pass  Total   Time
+batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU |   76     76  58.1s
+=== extracted run finished; failed blocks: 0 ===

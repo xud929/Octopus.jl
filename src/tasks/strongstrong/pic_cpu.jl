@@ -268,6 +268,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
     # The node and source-slice meshes keep the per-pair paths below.
     requested = Symbol(_sliced_pic(solver).batch_mode)
     sliced = _mp_multi_process_active() && !node_grid && !share_grid
+    mesh_record = _pic_begin_mesh_pairs!(solver, pair_pos)
     if sliced
         _sliced_collide!(solver, beam1, beam2, slices1, slices2, order, npairs, pair_pos,
                          lum_parts, ran, plan1, plan2, workspaces, green_cache,
@@ -422,6 +423,7 @@ function _pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam, ctx,
         _pic_store_slice_states!(beam1.rep, slices1.indices, state1)
         _pic_store_slice_states!(beam2.rep, slices2.indices, state2)
     end
+    _pic_finish_mesh_pairs!(mesh_record)
 
     luminosity = LT(NaN)
     if compute_luminosity
@@ -2233,7 +2235,7 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         entry, usable = _pic_green_cache_probe!(cache, solver, cache_key, source_grid, field_grid,
                                                 source_bounds, field_bounds)
         if usable
-            _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, entry.source_grid, true)
+            _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, entry.source_grid, true, cache_key)
             return entry.source_grid, entry.field_grid, entry.green_fft
         end
         # Rebuilt OUTSIDE the lock, into this worker's own workspace: the Green
@@ -2243,12 +2245,12 @@ function _pic_cached_green!(workspace::_PICCPUWorkspace, solver::PICPoissonSolve
         expanded_source, expanded_field = _pic_green_cache_grids(solver, T, source_grid, field_grid)
         green_fft = copy(_pic_green_fft!(workspace, solver, T, expanded_source, expanded_field))
         _pic_green_cache_store!(cache, cache_key, entry, expanded_source, expanded_field, green_fft)
-        _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, expanded_source, true)
+        _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, expanded_source, true, cache_key)
         return expanded_source, expanded_field, green_fft
     end
     # No cache decided: the solve runs on the request (the run artifact's mesh-cell
     # record, `_pic_record_mesh_cell!`, the owner's answer 14).
-    _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, source_grid, false)
+    _pic_record_mesh_cell!(solver, _pic_cache_key_direction(cache_key), source_grid, source_grid, false, cache_key)
     return source_grid, field_grid, _pic_green_fft!(workspace, solver, T, source_grid, field_grid)
 end
 

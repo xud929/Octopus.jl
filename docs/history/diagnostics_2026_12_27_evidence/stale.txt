@@ -1,0 +1,26 @@
+=== prelude: /home/cfsd/dxu/Library/Julia/Octopus/docs/history/diagnostics_2026_12_27_evidence/retain_direction.jl ===
+=== extracted: CPU PIC mesh sums skip unowned directions when slots are reused (artifact_observers.jl) ===
+CPU PIC mesh sums skip unowned directions when slots are reused: Test Failed at artifact_observers.jl[CPU PIC mesh sums skip unowned directions when slots are reused]:27
+  Expression: record.sums[1, :] == [2 ^ 53 + 52, 61]
+   Evaluated: [9.007199254741044e15, 183.0] == [9007199254741044, 61]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{var"#settle#settle##0"{PICPoissonSolver{Float64}}, Dict{Tuple{Int64, Int64}, Int64}, Octopus._PICMeshCellRecord, PICPoissonSolver{Float64}})()
+   @ Main ./artifact_observers.jl[CPU PIC mesh sums skip unowned directions when slots are reused]:27
+CPU PIC mesh sums skip unowned directions when slots are reused: Test Failed at artifact_observers.jl[CPU PIC mesh sums skip unowned directions when slots are reused]:28
+  Expression: record.sums[2, :] == record.solves
+   Evaluated: [6.0, 9.0] == [6, 3]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{var"#settle#settle##0"{PICPoissonSolver{Float64}}, Dict{Tuple{Int64, Int64}, Int64}, Octopus._PICMeshCellRecord, PICPoissonSolver{Float64}})()
+   @ Main ./artifact_observers.jl[CPU PIC mesh sums skip unowned directions when slots are reused]:28
+Test Summary:                                                   | Pass  Fail  Total  Time
+CPU PIC mesh sums skip unowned directions when slots are reused |    1     2      3  3.1s
+RNG of the outermost testset: Xoshiro(0x7b7ebd6d4308c427, 0x0892f06ec1437af3, 0x7b0b1524704ccb09, 0x30a843c68d8fbb18, 0x5108d2dd974149d5)
+!!! block failed: CPU PIC mesh sums skip unowned directions when slots are reused -- Some tests did not pass: 1 passed, 2 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: CPU PIC mesh sums skip unowned directions when slots are reused

@@ -1,0 +1,4 @@
+=== extracted: CPU PIC mesh sums skip unowned directions when slots are reused (artifact_observers.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+CPU PIC mesh sums skip unowned directions when slots are reused |    3      3  1.5s
+=== extracted run finished; failed blocks: 0 ===

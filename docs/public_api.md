@@ -843,7 +843,11 @@ writes no row and a crashed window none. A file written before the
 `source_beam` column (plan step 7) reads with `source_beam = 0` on its rows
 (both directions merged, as they were recorded), and `RunArtifact(path;
 append = true)` on such a file adds the column, 0 on its old rows, before its
-new rows (1 and 2).
+new rows (1 and 2). For CPU slice pairs, each rank adds the six
+quantities used for the means in collision order within each turn.
+Changing the order in which workers finish therefore leaves the sums
+unchanged for identical meshes. Different MPI rank counts can still
+group the additions differently.
 `tracking_task_option_schema()` and `strong_strong_task_option_schema()`
 each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
 (`configuration_report(task, beam1, beam2)` for a strong-strong task)

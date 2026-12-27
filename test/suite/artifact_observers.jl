@@ -5380,6 +5380,72 @@ Base.@propagate_inbounds Base.getindex(v::_FixGCountingVec, i::Int) = (v.reads[]
     end
     @test occursin("must be prepared", err) && !occursin("predictable", err)
 end
+@testset "CPU PIC mesh means follow collision order across worker counts and schedules" begin
+    # Give the two beams different bunch lengths. Even on one worker the
+    # wavefront then visits the pairs in a different order from the serial loop.
+    function cells(kind, mode, workers, cache)
+        set_global_rng!(seed=11, method=:philox)
+        beams = ntuple(2) do i
+            Beam(1024 + 128i, CPUThreadsBackend, Float64; rng_id=i,
+                 beta=(1.0, 1.0, 1.0), emit=(1e-8, 1e-9, i == 1 ? 1e-6 : 1e-4), npart=1e11)
+        end
+        solver = kind(; kbb1=1e-10, kbb2=1e-10, luminosity_scale=1.0,
+                      grid=(16, 16), slicing=LongitudinalSlicing(nslices=5, method=:equal_count),
+                      green_cache=cache, batch_mode=mode)
+        ip = StrongStrongCollision(:ip; poisson_solver=solver)
+        task = StrongStrongTask((ip,), (ip,); policy=CPUThreadsExecutionPolicy(threads=workers),
+                                artifact=RunArtifact(; storage=:memory))
+        audit = Octopus.with_execution_audit() do
+            execute!(task, beams...; turns=3)
+        end
+        schedules = [r.values for r in Octopus.execution_receipts(audit) if r.consumer === :pic_pair_schedule]
+        @test length(schedules) == 3
+        @test all(r -> r.batch_mode === mode && r.pair_workers == workers && r.pairs == 25 &&
+                  (mode === :sequential ? r.widest_batch == 0 : r.widest_batch >= workers), schedules)
+        rows = read(TaskOutput(task.artifact), :pic_mesh_cells)
+        @test rows.source_beam == [1, 2] && rows.solves == [75, 75]
+        @test rows.cached_solves == (cache ? rows.solves : [0, 0])
+        return rows, map(b -> coordinate_arrays(b.rep), beams)
+    end
+    for kind in (PICPoissonSolver, GaussianPICPoissonSolver), cache in (true, false)
+        expected, coordinates = cells(kind, :sequential, 1, cache)
+        for workers in unique((1, min(4, Threads.nthreads(:default))))
+            actual, tracked = cells(kind, :wavefront, workers, cache)
+            @test isequal(tracked, coordinates)
+            @test isequal(actual, expected)
+        end
+    end
+end
+@testset "CPU PIC mesh sums skip unowned directions when slots are reused" begin
+    # A rank can own only one direction, or no meshes at all on a later turn.
+    solver = PICPoissonSolver(; grid=(16, 16), batch_mode=:wavefront)
+    record = Octopus._PICMeshCellRecord()
+    positions = Dict((1, j) => j for j in 1:3)
+    function settle(j, d, cell)
+        grid = (width=15.0 * cell, height=15.0)
+        Octopus._pic_record_mesh_cell!(solver, d, grid, grid, false, (1, j, d))
+    end
+    Base.ScopedValues.with(Octopus._ACTIVE_PIC_MESH_CELL_SINK => record) do
+        Octopus._pic_begin_mesh_pairs!(solver, positions)
+        for j in 1:3
+            settle(j, 1, (11, 17, 24)[j])
+            settle(j, 2, (13, 19, 29)[j])
+        end
+        Octopus._pic_finish_mesh_pairs!(record)
+        Octopus._pic_begin_mesh_pairs!(solver, positions)
+        # Each unit increment separately rounds away after 2^53 + 52.
+        # Summing in arrival order would add both units before the large term.
+        for j in 3:-1:1
+            settle(j, 1, (2^53, 1, 1)[j])
+        end
+        Octopus._pic_finish_mesh_pairs!(record)
+        Octopus._pic_begin_mesh_pairs!(solver, positions)
+        Octopus._pic_finish_mesh_pairs!(record)
+        @test record.solves == [6, 3]
+        @test record.sums[1, :] == [2^53 + 52, 61]
+        @test record.sums[2, :] == record.solves
+    end
+end
 @testset "The run artifact records the cells the PIC solves ran on: the Green cache's grown mesh against the request (the owner's answer 14)" begin
     # Plan step 7, the owner's answer 14 of 2026-12-07: the cross-turn Green cache solves on a mesh grown by
     # `green_cache_growth` (cells about 1.35x the request at the default 0.25, plan step 6's study), and the

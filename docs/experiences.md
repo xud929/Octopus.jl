@@ -5287,3 +5287,22 @@ RF detector returned false on the same object. Exercise each walk
 directly, including both frame wrappers around the programmed element.
 Keep numeric admission inside the wrapper method so the ownership
 census can see the full wrapper family.
+
+## A lock orders writes by arrival (2026-12-27)
+
+The [CPU mesh check](history/audit_diagnostics_2026_12_27.md) found
+different sums even with one worker. A wavefront visits independent
+pairs in a different order from the serial loop when bunch lengths
+differ. Reuse the collision positions already computed for luminosity
+and test the order separately from the worker count. On the next turn
+a rank may own only the opposite direction of a pair. Clear both slots
+before any worker writes.
+
+## A stored rotation coefficient repeats its rounding (2026-12-27)
+
+In the [eight-cell replay](history/audit_diagnostics_2026_12_27.md#eight-cell-reference)
+the two sector substeps each used the same rounded cosine 256 times.
+Their errors had the same sign at eight steps. Widening the composition
+after forming one Float64 cell kept the error. Form individual
+coefficients in high precision and round them one at a time to test
+which error is already sufficient to cross the limit.

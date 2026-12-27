@@ -945,6 +945,12 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Mesh repeatability, spectral deposition and ring rounding](history/audit_diagnostics_2026_12_27.md)
+  covers the CPU mesh recorder, the cost of ordering CUDA deposits and
+  the eight-cell derivative. The [reproduction guide](history/diagnostics_2026_12_27_evidence/README.md)
+  describes the controls and measurements.
+<!-- indexed-wholesale: history/audit_diagnostics_2026_12_27_unit_reports -->
+
 - [Diagnostic repeatability plan](history/diagnostics_plan_2026_12_27.md)
   checks CI 553 and records the scope of the CPU correction and two studies.
 <!-- indexed-wholesale: history/diagnostics_2026_12_27_evidence -->

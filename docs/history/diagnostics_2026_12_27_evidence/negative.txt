@@ -1,0 +1,111 @@
+=== extracted: CPU PIC mesh means follow collision order across worker counts and schedules (artifact_observers.jl) ===
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [4.861581762234663e-5, 4.8591878718247535e-5], requested_cell_y = [1.5742935393327522e-5, 1.5736701640191886e-5], effective_cell_x = [6.077036139053122e-5, 6.0740246931289324e-5], effective_cell_y = [1.9679239655285362e-5, 1.9671273636596582e-5], ratio_x_min = [1.2499955576952202, 1.2499941590613808], ratio_x_mean = [1.2500131454012875, 1.2500086489360975], ratio_x_max = [1.2501594661251272, 1.25006402689996], ratio_y_min = [1.2499805045930075, 1.2499553157928207], ratio_y_mean = [1.2500389467942945, 1.2500273163564801], ratio_y_max = [1.250731409345582, 1.2502914178106461]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [4.861581762234663e-5, 4.859187871824753e-5], requested_cell_y = [1.5742935393327522e-5, 1.5736701640191886e-5], effective_cell_x = [6.077036139053122e-5, 6.074024693128934e-5], effective_cell_y = [1.9679239655285362e-5, 1.9671273636596582e-5], ratio_x_min = [1.2499955576952202, 1.2499941590613808], ratio_x_mean = [1.2500131454012875, 1.2500086489360975], ratio_x_max = [1.2501594661251272, 1.25006402689996], ratio_y_min = [1.2499805045930075, 1.2499553157928207], ratio_y_mean = [1.2500389467942947, 1.2500273163564801], ratio_y_max = [1.250731409345582, 1.2502914178106461]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [4.861581762234663e-5, 4.859187871824753e-5], requested_cell_y = [1.574293539332752e-5, 1.5736701640191886e-5], effective_cell_x = [6.077036139053122e-5, 6.0740246931289324e-5], effective_cell_y = [1.9679239655285362e-5, 1.9671273636596585e-5], ratio_x_min = [1.2499955576952202, 1.2499941590613808], ratio_x_mean = [1.2500131454012875, 1.2500086489360975], ratio_x_max = [1.2501594661251272, 1.25006402689996], ratio_y_min = [1.2499805045930075, 1.2499553157928207], ratio_y_mean = [1.2500389467942945, 1.2500273163564801], ratio_y_max = [1.250731409345582, 1.2502914178106461]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [4.861581762234663e-5, 4.859187871824753e-5], requested_cell_y = [1.5742935393327522e-5, 1.5736701640191886e-5], effective_cell_x = [6.077036139053122e-5, 6.074024693128934e-5], effective_cell_y = [1.9679239655285362e-5, 1.9671273636596582e-5], ratio_x_min = [1.2499955576952202, 1.2499941590613808], ratio_x_mean = [1.2500131454012875, 1.2500086489360975], ratio_x_max = [1.2501594661251272, 1.25006402689996], ratio_y_min = [1.2499805045930075, 1.2499553157928207], ratio_y_mean = [1.2500389467942947, 1.2500273163564801], ratio_y_max = [1.250731409345582, 1.2502914178106461]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [4.861581830212154e-5, 4.859187975344972e-5], requested_cell_y = [1.5742930776498518e-5, 1.573669703197755e-5], effective_cell_x = [4.861581830212154e-5, 4.859187975344972e-5], effective_cell_y = [1.5742930776498518e-5, 1.573669703197755e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [4.861581830212155e-5, 4.859187975344973e-5], requested_cell_y = [1.5742930776498515e-5, 1.5736697031977543e-5], effective_cell_x = [4.861581830212155e-5, 4.859187975344973e-5], effective_cell_y = [1.5742930776498515e-5, 1.5736697031977543e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [4.861581830212154e-5, 4.859187975344972e-5], requested_cell_y = [1.5742930776498518e-5, 1.5736697031977543e-5], effective_cell_x = [4.861581830212154e-5, 4.859187975344972e-5], effective_cell_y = [1.5742930776498518e-5, 1.5736697031977543e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [4.861581830212155e-5, 4.859187975344973e-5], requested_cell_y = [1.5742930776498515e-5, 1.5736697031977543e-5], effective_cell_x = [4.861581830212155e-5, 4.859187975344973e-5], effective_cell_y = [1.5742930776498515e-5, 1.5736697031977543e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [8.323325879369158e-5, 8.323976447706449e-5], requested_cell_y = [2.6328249174150652e-5, 2.6339097937766204e-5], effective_cell_x = [0.00010404255405041016, 0.00010404974067408972], effective_cell_y = [3.290852870418042e-5, 3.292358396916339e-5], ratio_x_min = [1.2497020572484998, 1.2499676553951866], ratio_x_mean = [1.2500116576946148, 1.250000514690445], ratio_x_max = [1.2503498458630535, 1.2500333754401536], ratio_y_min = [1.2490864433548108, 1.249882610813031], ratio_y_mean = [1.249932258410114, 1.2499890636212616], ratio_y_max = [1.250701437112904, 1.2500548365089963]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [8.323325879369156e-5, 8.323976447706448e-5], requested_cell_y = [2.6328249174150652e-5, 2.63390979377662e-5], effective_cell_x = [0.00010404255405041014, 0.00010404974067408971], effective_cell_y = [3.2908528704180416e-5, 3.2923583969163393e-5], ratio_x_min = [1.2497020572484998, 1.2499676553951866], ratio_x_mean = [1.2500116576946148, 1.250000514690445], ratio_x_max = [1.2503498458630535, 1.2500333754401536], ratio_y_min = [1.2490864433548108, 1.249882610813031], ratio_y_mean = [1.249932258410114, 1.2499890636212616], ratio_y_max = [1.250701437112904, 1.2500548365089963]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [8.323325879369158e-5, 8.323976447706449e-5], requested_cell_y = [2.6328249174150652e-5, 2.63390979377662e-5], effective_cell_x = [0.00010404255405041016, 0.00010404974067408971], effective_cell_y = [3.290852870418042e-5, 3.2923583969163393e-5], ratio_x_min = [1.2497020572484998, 1.2499676553951866], ratio_x_mean = [1.2500116576946148, 1.250000514690445], ratio_x_max = [1.2503498458630535, 1.2500333754401536], ratio_y_min = [1.2490864433548108, 1.249882610813031], ratio_y_mean = [1.249932258410114, 1.2499890636212618], ratio_y_max = [1.250701437112904, 1.2500548365089963]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [75, 75], requested_cell_x = [8.323325879369156e-5, 8.323976447706448e-5], requested_cell_y = [2.6328249174150652e-5, 2.63390979377662e-5], effective_cell_x = [0.00010404255405041014, 0.00010404974067408971], effective_cell_y = [3.2908528704180416e-5, 3.2923583969163393e-5], ratio_x_min = [1.2497020572484998, 1.2499676553951866], ratio_x_mean = [1.2500116576946148, 1.250000514690445], ratio_x_max = [1.2503498458630535, 1.2500333754401536], ratio_y_min = [1.2490864433548108, 1.249882610813031], ratio_y_mean = [1.249932258410114, 1.2499890636212616], ratio_y_max = [1.250701437112904, 1.2500548365089963]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [8.323323108996306e-5, 8.323976334267365e-5], requested_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], effective_cell_x = [8.323323108996306e-5, 8.323976334267365e-5], effective_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [8.323323108996305e-5, 8.323976334267362e-5], requested_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], effective_cell_x = [8.323323108996305e-5, 8.323976334267362e-5], effective_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU PIC mesh means follow collision order across worker counts and schedules: Test Failed at artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33
+  Expression: isequal(actual, expected)
+   Evaluated: isequal((slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [8.323323108996306e-5, 8.323976334267366e-5], requested_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], effective_cell_x = [8.323323108996306e-5, 8.323976334267366e-5], effective_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]), (slot = [1, 1], label = ["ip", "ip"], source_beam = [1, 2], solves = [75, 75], cached_solves = [0, 0], requested_cell_x = [8.323323108996305e-5, 8.323976334267362e-5], requested_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], effective_cell_x = [8.323323108996305e-5, 8.323976334267362e-5], effective_cell_y = [2.632823525803722e-5, 2.6339097671583413e-5], ratio_x_min = [1.0, 1.0], ratio_x_mean = [1.0, 1.0], ratio_x_max = [1.0, 1.0], ratio_y_min = [1.0, 1.0], ratio_y_mean = [1.0, 1.0], ratio_y_max = [1.0, 1.0]))
+
+Stacktrace:
+ [1] top-level scope
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:4
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ artifact_observers.jl[CPU PIC mesh means follow collision order across worker counts and schedules]:33 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                | Pass  Fail  Total     Time
+CPU PIC mesh means follow collision order across worker counts and schedules |   56     8     64  1m13.5s
+RNG of the outermost testset: Xoshiro(0xe041ab6c04b537b2, 0x81207dd0431d4673, 0xd4ac81ee61138b5e, 0xbc2b2a6b52d318df, 0xb02fd773f73471fa)
+!!! block failed: CPU PIC mesh means follow collision order across worker counts and schedules -- Some tests did not pass: 56 passed, 8 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: CPU PIC mesh means follow collision order across worker counts and schedules

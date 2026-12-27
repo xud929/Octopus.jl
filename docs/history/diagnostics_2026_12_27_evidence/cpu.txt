@@ -1,0 +1,5 @@
+original cpu 35 of 40 accepted
+fixed cpu 40 of 40 accepted
+across cpu 32 of 40 accepted
+Only mesh means moved relative to the old CPU capture.
+All endpoint differences zero. Compiled projections and receipts agree.
