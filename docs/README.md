@@ -945,6 +945,9 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Run artifacts and MPI reliability](history/artifact_mpi_batch_2026_12_26.md)
+  records the expanded scope of the next heartbeat batch.
+
 - [Artifact lock heartbeat decision](history/mpi_heartbeat_decision_2026_12_26.md)
   sets the next task of testing locally, enabling the same default on all
   execution policies and providing a manual override.
