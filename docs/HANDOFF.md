@@ -1,15 +1,13 @@
-# CUDA trajectories and sector momentum study
+# Close three TODOs on comparison records, CUDA deposition and sector momentum
 
 **Status: awaiting approval.**
 
 ## 1. State and verification
 
-The development branch started at 0e66dad0. Locate the delivery after
-the approved plan 33b7e47e. The closing message gives the integrated
-gate's exact tree, log hash, exclusions and result. The receipt may
-name the parent while the complete delivery was staged. Verify the
-trees before and after, and preserve any later work. The detached
-paper checkout was clean at 800d7465.
+The delivered revision is 1932631e, after the approved plan 33b7e47e.
+Expect one local Markdown commit updating this handoff on top of
+1932631e. Verify the delivery against its own commit and preserve any
+later work. The detached paper checkout was clean at 800d7465.
 
 ```bash
 git status -sb
@@ -17,18 +15,20 @@ git worktree list
 git log --oneline -4
 git rev-parse HEAD HEAD^{tree} origin/main
 git ls-remote origin refs/heads/main
-git log -1 --format=%B
+git diff --name-only 1932631e HEAD
+git rev-parse 1932631e^{tree}
+git log -1 --format=%B 1932631e
 cat result/trajectory_20261227/full/full.receipt
 sha256sum result/trajectory_20261227/full/full.log
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
 ```
 
 If necessary use the [SSH agent note](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26).
-Find the GitHub Actions `push` run for the delivery SHA on
-xud929/Octopus.jl. Verify all CPU shards, shard 1's six MPI launches
-and the joined accounting. Report anything pending as pending. If
-the push is missing, establish why before proposing one. No cluster
-job belongs to this batch.
+Check [CPU CI 555](https://github.com/xud929/Octopus.jl/actions/runs/52164357604)
+for the push of 1932631e. It was still running at handoff. Verify all
+six shards, shard 1's six MPI launches and the joined accounting.
+Report pending checks as pending. Reproduce any failure on its own
+revision before considering a fix. No cluster job belongs to this batch.
 
 ## 2. Completed work
 
@@ -41,31 +41,67 @@ three-turn windows. An interior charge bias and a change in resolution
 at a source-count boundary remain. Compensating one cosine product
 met the 4D and 6D symplecticity limits in all 24 comparisons. Five
 Jacobian entry errors increased. The production solver, lattice maps,
-options, tune status and thresholds are unchanged. The new CPU push
-run remains to be recorded.
+options, tune status and thresholds are unchanged.
 
-## 3. Proposed next task
+The first local gate was interrupted. The fresh full CUDA run passed
+on the staged tree of 1932631e, with 1,064 units exactly once and
+94/94 accounting. The receipt names parent 33b7e47e. Check both tree
+hashes and the exclusions in the closing message. The local handoff
+commit rides the gate of the next authorized push.
 
-Start with “Start or end a session of a multi-session plan” in
-`AGENTS.md`. Check delivery first. The proposed next work is the
-[incomplete device comparison records row](todo.md) only. With
-approval, reproduce [both reader defects](history/audit_trajectory_2026_12_27.md#reader-defects-confirmed-outside-the-experiment)
-at this revision, find every caller and acceptance test, then
-reject incomplete comparisons and malformed whole-window controls.
-Preserve intentional split-window suffixes and the current numerical
-criteria. Follow “Diagnose or fix a defect” and “Audit, correctness
-review, or post-campaign neighbour audit”. Require negative controls,
-valid archives, neighbouring readers, the audit and ledger, and the
-full four-thread gate before an authorized push. Reproduce any CI
-failure on its own revision before considering a fix.
+## 3. Next task — close all three items
+
+The owner requested closure of these three [open rows](todo.md#open-most-actionable-first)
+in the next session. Start with “Start or end a session of a multi-session
+plan” in `AGENTS.md`. Verify delivery and obtain the decisions in section 6
+before editing. Work in this order.
+
+1. **Incomplete device comparison records.** Reproduce
+   [U2-1 and U2-2](history/audit_trajectory_2026_12_27.md#reader-defects-confirmed-outside-the-experiment).
+   Find every caller and test of the existing acceptance rules. Show
+   the regressions failing before the fix. Reject missing beam or stage
+   comparisons and incomplete or nonfinite whole-window series before
+   computing maxima. Verify both injections, neighbouring readers, valid
+   archived records and intentional split-window suffixes. Preserve the
+   numerical thresholds. Both defects must be fixed to close this row.
+2. **Deterministic CUDA spectral deposition.** Resolve the
+   [charge bias and count boundary](history/audit_trajectory_2026_12_27.md#spectral-charge-grid)
+   before adopting a production method. Test charge and clipping on
+   both routes, including 511 versus 512 sources. Repeat the whole
+   trajectories in both precisions, checking coordinates, moments,
+   luminosity and cost against the atomic and sorted controls. Record
+   the production decision and its evidence.
+3. **Eight-cell exact-dipole reference at order 4.** Extend the
+   [compensated product comparison](history/audit_trajectory_2026_12_27.md#ring-comparison)
+   to Float32, GPU cost and parameter derivatives. Recheck the signed
+   steps, displaced and coupled maps against independent high-precision
+   references. Investigate the five increased Jacobian errors alongside
+   the 4D and 6D symplecticity results. Record the production decision.
+   Keep the failed reference tune unavailable without separate approval
+   and validation.
+
+For each numerical row, close with a validated, authorized implementation
+or an explicit owner decision to retain the method as a diagnostic and
+accept the documented limitations. If neither condition holds, leave
+the row open with the precise blocker and continue the other work.
+
+Apply “Diagnose or fix a defect”, “Perform scientific validation or a
+numerical study”, “Benchmark, profile, or optimize” and “Audit,
+correctness review, or post-campaign neighbour audit”. For a production
+change also apply its element, solver and CUDA routes. Finish with the
+targeted neighbour audit, reproducible evidence, indexed dated record
+and ledger updates in the same commit as the work. Move each resolved
+row and its measurements to the dated archive with approval. Report
+closed, remaining and newly opened items separately. Run the full
+four-thread gate with CUDA active on the final tree before a push.
 
 ## 4. Setup
 
 Use Julia 1.12.4, four threads, a private first depot, Python 3.11,
 NumPy, h5py and the RTX 4500 Ada. Work in the development checkout.
 Keep one suite on the machine at a time and preserve the paper
-checkout. Allow several hours for the reader work, review and gate.
-A targeted independent review can cover the two readers separately.
+checkout. Allow several hours for the fixes, both studies, independent
+review and gate. Keep GPU timing runs separate from other GPU work.
 
 ## 5. Reading list
 
@@ -77,12 +113,16 @@ for the reproduction commands. Follow the routes for the chosen scope.
 
 ## 6. Decisions
 
-Agree the scope and gated push together. Decide whether to fix
-both reader issues. Separately decide whether to extend either
-numerical study or retain the probes for investigation only. A
-production kernel, public option, physics threshold or new reference
-tune needs an explicit owner decision. No further implementation
-or push is pre-approved.
+In one opening interview, confirm the two reader fixes and obtain a
+decision for each numerical item. Ask which production changes are
+authorized, what evidence would justify adoption and whether the owner
+accepts diagnostic-only closure if the limitations remain. Ask together
+for permission to append dated closures to the frozen
+[TODO archive](history/todo_ledger_archive.md) without rewriting prior
+entries and to fast-forward main after the gate passes. Include any
+proposed public option, threshold change or new tune explicitly.
+This handoff sets the goal. Implementation, archive changes and the
+push still need the next session's approval.
 
 ## 7. Risks
 
