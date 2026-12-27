@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Diagnostic repeatability plan](history/diagnostics_plan_2026_12_27.md)
+  checks CI 553 and records the scope of the CPU correction and two studies.
+<!-- indexed-wholesale: history/diagnostics_2026_12_27_evidence -->
+
 - [Ring analysis wrapper review](history/audit_ring_wrapper_2026_12_27.md)
   records the first gate failure, the static-line guard and the controls
   through a design roll and a misalignment.

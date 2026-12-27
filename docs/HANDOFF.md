@@ -1,6 +1,6 @@
 # Numerical validation delivery
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 ## 1. State and verification
 
@@ -87,3 +87,13 @@ dipole does not measure convergence of a gradient or guarantee survival.
 Do not infer a tune shift from ambiguous labels.
 
 ## 8. Approval
+
+On 2026-12-27 the owner approved the CPU mesh diagnostic fix and
+repeatability tests at the existing thresholds. Investigate the cost
+and repeatability of deterministic CUDA spectral deposition and isolate
+rounding in the eight-cell reference derivative. Leave both production
+kernels and all thresholds unchanged and keep the failed tune unavailable.
+Use the development checkout, preserve the paper worktree, commit locally
+and push by fast-forward to main after the four-thread CUDA gate passes.
+The incoming push at 041e4dd4 passed all six CPU shards and their join
+in [CI 553](https://github.com/xud929/Octopus.jl/actions/runs/52077615129).
