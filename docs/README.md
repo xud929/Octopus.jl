@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Numerical validation and reproducibility plan](history/numerical_validation_plan_2026_12_26.md)
+  records the artifact and MPI ledger closures, the CI result to check
+  and the next validation priorities.
+
 - [Artifact and MPI neighbour audit](history/audit_artifact_mpi_2026_12_26.md)
   covers the [approved scope](history/artifact_mpi_batch_2026_12_26.md)
   and [heartbeat decision](history/mpi_heartbeat_decision_2026_12_26.md).

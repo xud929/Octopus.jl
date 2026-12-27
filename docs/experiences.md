@@ -5227,3 +5227,12 @@ test the accessors outside the scope using the launcher's actual rank.
 A reduction on a defensive copy can use its storage directly. Caching
 three scratch vectors for each distinct length from 1 through 1000
 retained 12,012,000 bytes per process.
+
+## A shell can miss a running SSH agent (2026-12-26)
+
+During [delivery of the artifact and MPI batch](history/numerical_validation_plan_2026_12_26.md)
+the shell lacked both SSH agent variables. The owner already had a running
+agent. Its PID identifies the process, while SSH connects through
+`SSH_AUTH_SOCK`. Verify the owner's socket against the configured public
+key and check the remote tip with `git ls-remote`. Agent PIDs and socket
+paths can change between sessions.
