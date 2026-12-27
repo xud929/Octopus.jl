@@ -24,7 +24,6 @@ function _rp_compiled_cavities(task)
     end
     return out
 end
-# One method with branches (the extracted runner keeps a helper's first method only; docs/todo.md).
 function _rp_collect_cavities!(out, op)
     if op isa Union{Octopus.ThinRFCavity,Octopus.ThinAcceleratingCavity}
         push!(out, op)

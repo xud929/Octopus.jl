@@ -1,0 +1,13 @@
+Julia=1.12.7 CPUs=4 threads=4 CUDA=false source=/home/cfsd/dxu/Library/Julia/Octopus/result/numerical_20261226/pushbase/src/Octopus.jl bounds=1
+case=2 ranks balanced threads=2
+seconds=963.7313380241394 ok=true timed_out=false
+rank=0 lines=264
+rank=1 lines=120
+a7fbb6607b7e58a5e6540e9e4134e7c52a24fb4cb1bfd1293558a5b8f9ca0650  rank_0.txt
+9503813ba9464367e7664b78e696e846d699f0a44dff89ebb27604535fcb8d84  rank_1.txt
+MPI-CHECK rank=1 nranks=2 resolved_by=mpi_communicator OK
+MPI-SHARD rank=1 nranks=2 shard=balanced chunk_aligned=true OK
+MPI-ARTIFACT rank=1 OK
+MPI-CHECK rank=0 nranks=2 resolved_by=mpi_communicator OK
+MPI-SHARD rank=0 nranks=2 shard=balanced chunk_aligned=true OK
+MPI-ARTIFACT rank=0 OK

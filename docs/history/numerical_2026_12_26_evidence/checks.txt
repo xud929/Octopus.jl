@@ -1,0 +1,16 @@
+u7-f6465de4.txt silent, warned successes [3, 3]
+u7-df4f7f0a.txt silent, warned successes [3, 3]
+u7-ae4ecf99.txt silent, warned successes [0, 10]
+lattices2.out silent, warned successes [3, 3]
+Changed rows between original and pre-cutoff revision [14]
+Girder turn and coordinate rows compared 36
+cpu passed 35 of 40 nonidentical endpoint values 0 max 0.0 misses 11
+baseline cpu 1.12.4 inactive 64 1 8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29
+repeat cpu 1.12.4 inactive 64 1 8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29
+cuda passed 39 of 40 nonidentical endpoint values 24 max 9.313225746154785e-10 misses 2
+baseline cuda 1.12.4 NVIDIA RTX 4500 Ada Generation 64 1 8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29
+repeat cuda 1.12.4 NVIDIA RTX 4500 Ada Generation 64 1 8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29
+CPU recorded means varying 31 of 96 max spread 4.440892098500626e-16
+spectral turn 0 of 8 coordinate sets varying 6 moment sets varying 6
+spectral turn 1 of 8 coordinate sets varying 8 moment sets varying 7
+spectral turn 2 of 8 coordinate sets varying 8 moment sets varying 7

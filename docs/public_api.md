@@ -2256,6 +2256,31 @@ Implementation details that are expected to evolve are summarized in
 
 ## Analyses
 
+### Ring integration accuracy
+
+Use [the ring example](../examples/ring_integration.jl) to compare a
+static Float64 line with a copy whose curved magnets carry their normal
+dipole kicks in the exact sector map. Supply a finite host `Phase6DRep`.
+The analysis preserves the particles and the original line.
+
+```julia
+result = analyze(RingIntegrationAnalysis(turns=1000), line, particles)
+result.survival, result.candidate.first_loss, result.reference.first_loss
+result.candidate.tune_status, result.reference.tune_status
+result.tune_shift === nothing || println(result.tune_shift ./ (2pi))
+```
+
+Check both arms. A loss in the reference leaves the cause of a loss in
+the candidate open. A gradient still needs a step-count scan on the
+reference. Tunes are local to each periodic orbit and use Twiss mode
+ordering. The difference is wrapped in radians per turn. Inspect
+`result.candidate.optics` for heuristic RF labels. Tracking and optics
+use the same bare compiled line, so RF cavities omit the velocity slip
+of a survey-bound tracking task. See `?RingIntegrationAnalysis` and
+`?RingIntegrationResult` for the supported maps and unavailable results.
+
+### Twiss and dispersion
+
 The first analysis: coupled Twiss and canonical dispersion from a one-turn
 matrix (design note in `docs/design/twiss_dispersion_analysis.md`, theory in
 `docs/theory/twiss_dispersion.md`). The analysis object carries the public

@@ -16,9 +16,7 @@
 # Two stored parameter values are the same value of the same type: numbers by
 # `===` (a Float32 where a Float64 was is a difference), tuples and arrays entry
 # by entry, nested specs by kind and parameters, anything else (rule objects,
-# tracking methods, types) by identity or `isequal`. One method with branches,
-# not one method per type: the extracted-testset runner evaluates a helper's
-# first definition only.
+# tracking methods, types) by identity or `isequal`.
 function _ec_same(a, b)
     a isa Number && b isa Number && return a === b
     a isa Tuple && b isa Tuple && return length(a) == length(b) && all(map(_ec_same, a, b))

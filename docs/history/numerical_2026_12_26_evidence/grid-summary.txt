@@ -1,0 +1,31 @@
+72 matched pairs, all survivor counts and first losses reproduced, comparable tune vectors 102
+order 2 survival {'candidate_loss': 4, 'both_survive': 24, 'both_lose': 8}
+candidate tune status {'particle_loss': 12, 'available': 24}
+reference tune status {'available': 28, 'particle_loss': 8}
+nst 1 usable 3 max fractional difference 0.07655595281514971 cf 8
+nst 2 usable 7 max fractional difference 0.07274430919008024 dba 1.2
+nst 4 usable 7 max fractional difference 0.016796379044851234 dba 1.2
+nst 8 usable 7 max fractional difference 0.004146083949287104 dba 1.2
+order 4 survival {'both_survive': 23, 'candidate_loss': 5, 'both_lose': 8}
+candidate tune status {'available': 23, 'particle_loss': 13}
+reference tune status {'available': 27, 'nonsymplectic': 1, 'particle_loss': 8}
+nst 1 usable 3 max fractional difference 0.11385666927396564 dba 0.6
+nst 2 usable 6 max fractional difference 0.06693110245399439 cf 6
+nst 4 usable 7 max fractional difference 0.0054338583141394625 dba 1.2
+nst 8 usable 6 max fractional difference 0.0002834168952404951 dba 1.2
+DBA 0.6 2 1 14 unavailable
+DBA 0.6 2 2 0 0.003663258320832771,-0.0012626135317627138,0.00030109195314594186
+DBA 0.6 2 4 0 0.0008738768774206653,-0.0003148961023177023,7.486897632866986e-5
+DBA 0.6 2 8 0 0.00021597980998007847,-7.86773417705544e-5,1.869168878132277e-5
+DBA 0.6 4 1 0 -0.11385666927396564,0.0018399410381082103,-0.0049786400064662974
+DBA 0.6 4 2 0 -0.0022058621709056276,0.00015291678034712184,-9.375240416691239e-5
+DBA 0.6 4 4 0 -0.00011531616429099913,9.24948660959804e-6,-5.049486993529079e-6
+DBA 0.6 4 8 0 -6.906803439916896e-6,5.73109226303213e-7,-3.0510115883242975e-7
+eight cells 2 1 0.0479608673152811 0.4763812767896525
+eight cells 2 2 0.93789209799287 0.4763812767896525
+eight cells 2 4 0.6318157123778363 0.4763812767896525
+eight cells 2 8 0.5174831610725676 0.4763812767896525
+eight cells 4 1 -0.3115238250382373 0.4763812767896525
+eight cells 4 2 0.45005295952353136 0.4763812767896525
+eight cells 4 4 0.475009220101015 0.4763812767896525
+eight cells 4 8 0.47629961178492264 0.4763812767896525

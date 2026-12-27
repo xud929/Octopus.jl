@@ -214,8 +214,6 @@ struct _TSGate <: Octopus.AbstractBeamObserver
     arrived::Channel{Nothing}
     release::Channel{Nothing}
 end
-# A function, not a second constructor method: the extracted runner keeps only a name's first method unit
-# (docs/todo.md, "The extracted runner skips a second method of a helper that is already defined").
 _ts_gate() = _TSGate(Channel{Nothing}(8), Channel{Nothing}(8))
 Octopus.observe!(g::_TSGate, ctx, rep) = (put!(g.arrived, nothing); take!(g.release); nothing)
 struct _TSFail <: Octopus.AbstractBeamObserver end

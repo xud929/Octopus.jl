@@ -3298,17 +3298,19 @@ function validate_configuration_metadata()
     end
     # ---- Stage 4b: the analysis block and the AbstractAnalysis tree guard
     # (LongitudinalSlicing form; design "Certification", campaign record 4b).
-    Set(keys(analysis_option_schema(TwissDispersionAnalysis))) == Set(fieldnames(TwissDispersionAnalysis)) ||
-        push!(errors, "TwissDispersionAnalysis fields and metadata keys disagree")
-    default_analysis = TwissDispersionAnalysis()
-    for (name, meta) in pairs(analysis_option_schema(TwissDispersionAnalysis))
-        meta.consumer === :unspecified && push!(errors,
-            "TwissDispersionAnalysis.$(name) has no runtime consumer")
-        hasfield(TwissDispersionAnalysis, name) || continue
-        isequal(getproperty(default_analysis, name), meta.default) || push!(errors,
-            "TwissDispersionAnalysis.$(name) metadata default disagrees with constructor")
+    _analysis_types = (TwissDispersionAnalysis, RingIntegrationAnalysis, PlaceholderAnalysis)
+    for T in _analysis_types
+        schema = analysis_option_schema(T)
+        Set(keys(schema)) == Set(fieldnames(T)) ||
+            push!(errors, "$(T) fields and metadata keys disagree")
+        default = T()
+        for (name, meta) in pairs(schema)
+            meta.consumer === :unspecified && push!(errors, "$(T).$(name) has no runtime consumer")
+            hasfield(T, name) || continue
+            isequal(getproperty(default, name), meta.default) ||
+                push!(errors, "$(T).$(name) metadata default disagrees with constructor")
+        end
     end
-    _analysis_types = (TwissDispersionAnalysis, PlaceholderAnalysis)
     for T in _concrete_octopus_subtypes(AbstractAnalysis)
         T in _analysis_types || push!(errors,
             "$(T) is a concrete Octopus analysis with no block in " *

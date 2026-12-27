@@ -118,10 +118,20 @@ function _rounding_declared_members(ops, ::Type{T}; turns::Integer=_DECLARED_SUR
     end
     return found
 end
+# A design roll and a turn wrapper forward their subject's declaration.
+# Descend through the forwarding layers to find the girder, without
+# counting the forwarded declaration a second time.
+function _rounding_frame(op)
+    while op isa Union{RefTilted,TurnModulated}
+        op = op isa TurnModulated ? _turn_numeric(op.base) : op.inner
+    end
+    return op
+end
 function _rounding_declared_walk!(found, op, ::Type{T}, turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
     d = _declared_for(_declared_class(op, turns), T)   # the causes that bound something in T (review lead RV-13)
     d !== nothing && push!(found, (op, d))
-    inner = op isa Union{MisalignedElement,RefTilted,TurnModulated} ? getfield(op, :inner) : nothing
+    frame = _rounding_frame(op)
+    inner = frame isa MisalignedElement ? _rounding_frame(frame.inner) : frame
     if inner isa CompositeLine
         for m in _element_boundary_plan(inner)
             _rounding_declared_walk!(found, m, T, turns)
@@ -136,14 +146,16 @@ end
 THE member rule (the note's section 1, items 3 and 5), read by G (`_rounding_g`) and X
 (`_rounding_read`) alike: the ops' declarations in `T` at the `turns` judged
 (`_rounding_declared_members`; a lattice magnet's declaration is gated on its survival over
-them, review lead RV2-10); an instance of one element spec (`nspecs`) compiled to one op
-that is the only declared op found is a declared instance (`declared`, its two bounds
-replacing G's and X's on its coordinates); otherwise every declared op found is a member of
+them, review lead RV2-10). A single op with the only declaration is a declared
+instance if it represents one spec or the misalignment of an entire composite line.
+Its bounds replace G and X only on the named coordinates. The line keeps its full
+spec count for the generic bound. Otherwise every declared op found is a member of
 a line (`members`): X not judged, G NOT JUDGED where a member bounds CPU against CUDA in `T`.
 """
 function _rounding_declared_of(ops, ::Type{T}, nspecs::Integer=length(ops); turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
     found = _rounding_declared_members(ops, T; turns=turns)
-    single = nspecs == 1 && length(ops) == 1 && length(found) == 1 && found[1][1] === ops[1]
+    single = length(ops) == 1 && length(found) == 1 && found[1][1] === ops[1] &&
+             (nspecs == 1 || _rounding_frame(ops[1]) isa MisalignedElement{<:CompositeLine})
     return single ? (declared=found[1][2], members=Tuple{Any,DeclaredClass}[]) : (declared=nothing, members=found)
 end
 
@@ -805,8 +817,9 @@ arm was tracked, its RNG state set inside, and returns it.
 Declared classes (`DeclaredClass`, `_declared_class`; the rule `_rounding_declared_of`, given
 the `nspecs` element specs the ops stand for, the ops' declarations at `declared_turns`, the
 turns the caller judges: the reader passes its read's, judging one turn at a time): a declared instance whose declaration bounds
-CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its `turns`,
-NOT JUDGED above them; a line holding a member whose declaration bounds CPU against CUDA in
+CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its `turns`.
+Above them a multi-spec girder falls back to the line rule and a single element
+is NOT JUDGED. A line holding a member whose declaration bounds CPU against CUDA in
 `T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's answer 15 of
 2026-12-11), unless each of the member's causes bounding CPU against CUDA floors a line's G
 (`DeclaredClass`'s `cpu_cuda_line_floor`, the pitched frame): then the line is judged, each
@@ -856,6 +869,12 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
     both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
     both_finite == 0 && return unjudged("no particle is finite on both arms")
     dec = _rounding_declared_of(ops, T, nspecs; turns=declared_turns)
+    # Once the frame's direct bound expires, preserve the line's G check.
+    # In particular a pitched frame still supplies a floor only on the
+    # coordinates it names. It must not suppress a discrepancy on pz.
+    if nspecs > 1 && dec.declared !== nothing && turns > dec.declared.turns
+        dec = (declared=nothing, members=[(only(ops), dec.declared)])
+    end
     # a line's declared members: one whose CPU-against-CUDA causes all floor a line's G (`cpu_cuda_line_floor`, the
     # pitched frame's quantum) leaves the line judged, each coordinate its causes name within the larger of G's bound
     # and that floor; any other bounding CPU against CUDA in T leaves the line NOT JUDGED (the note's section 1, item 5)
@@ -1734,8 +1753,8 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
     A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-3", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=2.0e-3))
     # a misaligned beam line holding bends (review lead RV4-4 of the faces' offset session): its composed axes round as a
     # curved body's, x and px 47 of C_A max(envX, 1) in Float64 with an offset alone (RV4's reading), undeclared before
-    # (Float32 red; Float64 read only through the faces' offset's z-only cause); declared by the curved cause since, a
-    # line whose member is declared, so G judges it and X does not
+    # (Float32 red; Float64 read only through the faces' offset's z-only cause). The wrapper alone declares,
+    # so the curved bound covers its coordinates while the remaining coordinates retain X (RV4-9).
     A("girder of two bends, 3 m, x_offset 1e-4 (RV4-4)", BeamLine("G", SBendSpec(L=1.0, angle=0.05, nst=4), DriftSpec(L=0.5),
                                                                    SBendSpec(L=1.5, angle=0.1, nst=4); x_offset=1.0e-4))
     # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (32 steps in

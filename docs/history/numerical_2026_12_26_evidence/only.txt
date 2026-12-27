@@ -1,0 +1,53 @@
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.2s
+=== PARALLEL GATE: 6 suite files, at most 6 workers at a time, lane=fast ===
+┌ Info: NO CUDA DEVICE: the GPU half of this suite did NOT run.
+Ring integration compares matched dipoles and separates beam loss from periodic optics |   50     50  39.2s
+Extraction loads both scale methods once even when a block is requested twice |    4      4  45.4s
+[ Info: CUDA inactive: the physics form's CUDA arm was NOT exercised
+LANE SKIP [fast]: Every example script runs against the current interface
+rounding reader, Float64: 313 instances, 2 on the CPU arm alone, CUDA inactive
+rounding reader, Float64: 17.05 min for the set
+  declared bound in Float64: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" cpu_cuda 32768 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" cpu_cuda 16384 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+A misaligned girder reads the wrapper bound only on its declared coordinates |   32     32  35.2s
+rounding reader, Float32: 313 instances, 2 on the CPU arm alone, CUDA inactive
+rounding reader, Float32: 17.29 min for the set
+  declared bound in Float32: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" cpu_cuda 4096 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float32: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" cpu_cuda 32768 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" cpu_cuda 16384 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+=== PARALLEL GATE SUMMARY: 6 workers, at most 6 at a time, wall 27.7 min ===
+  core.jl                     ok          5.3 min    26     0     0      402       0        0       1
+  analysis_twiss.jl           ok          6.8 min   123     0     0   111220       0        0       0
+  strong_beam_scales.jl       ok          4.5 min    21     0     0      501       0        0       0
+  examples_validation.jl      ok          0.6 min     3     1     0      141       0        0       0
+  rounding_float64.jl         ok         27.7 min    14     0     0     3911       0        0       3
+  rounding_float32.jl         ok         22.8 min     7     0     0     3672       0        0       4
+  testset units expected: 195; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.6s
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+=== ONLY rounding_float64,rounding_float32,strong_beam_scales,analysis_twiss,examples_validation: 24 suite files NOT RUN ===
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: cuda_validation.jl
+An only= run is a development checkpoint, not a finish line: the full-suite

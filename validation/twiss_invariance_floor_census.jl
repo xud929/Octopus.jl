@@ -385,6 +385,8 @@ const _CENSUS_ROUTE_CALLEES = (:analyze, :_dispersion_routes, :_route_from_graph
                                :_projector_route, :_newton_route, :_fixed_point_route)
 const _CENSUS_SUITE_TITLES = (
     # analysis_twiss.jl
+    "Ring integration compares matched dipoles and separates beam loss from periodic optics",
+    "4b-B contract plumbing through an injected run: metrics count, every negative is red",
     "Stage 5: every kind that declares the analysis analyzes its own example, or refuses it for the documented reason",
     "Stage 6: the identity contract passes on the tree with pinned metrics, and every negative is red",
     "LinearOptics: the shared optics object feeds every consumer by one flattening rule",

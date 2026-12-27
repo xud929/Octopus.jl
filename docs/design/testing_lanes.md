@@ -273,8 +273,11 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   harnesses take `_subprocess_slots()` from the same count; every watchdog bounds its launch with
   `Octopus._wait_or_kill` (SIGKILL to the launched process and its descendants past the bound, a bounded
   wait for the output copy), never SIGTERM, held by a parser tripwire in `core.jl`; each launch prints a
-  line as it ends. The six MPI launches share a 5400 s deadline with
-  at most 1800 s per launch plus bounded cleanup. A timeout fails the
+  line as it ends. The six MPI launches share a 7200 s deadline with
+  at most 1800 s per launch plus bounded cleanup. In CI 552 the first four
+  serial launches used 4511.2 s, leaving only 888.8 s under the former
+  5400 s deadline. The new budget allows a full fifth launch and at
+  least 888 s for the final refusal test after that prefix. A timeout fails the
   test and cancels any queued launches. The subsequent PIC contract
   legs retain their own watchdogs.
 - **Equivalence, repeats and time.** On `ac447de`, CUDA active: the sequential full gate in

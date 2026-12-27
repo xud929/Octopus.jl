@@ -440,8 +440,9 @@ const _TWISS_DISPERSION_OPTION_SCHEMA = (
 
 The public option schema of an analysis: a NamedTuple of
 `ConfigurationOptionMeta`, one per option, keyed by the option's field name,
-each naming its runtime consumer. [`TwissDispersionAnalysis`](@ref) has
-fourteen options; `PlaceholderAnalysis` has none (an empty NamedTuple).
+each naming its runtime consumer. Both [`TwissDispersionAnalysis`](@ref)
+and [`RingIntegrationAnalysis`](@ref) declare their options here.
+`PlaceholderAnalysis` returns an empty NamedTuple.
 Certified by `validate_configuration_metadata()` (keys == fields, defaults ==
 constructor defaults, every consumer named) and probed by the
 `AnalysisOptionEffectivenessContract`.

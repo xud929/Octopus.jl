@@ -1,0 +1,7 @@
+Steps per bend = 1, turns = 1000
+  drift-kick survivors = 0/2, first loss = 15, tunes = particle_loss
+  exact dipole survivors = 2/2, first loss = none, tunes = available
+Steps per bend = 4, turns = 1000
+  drift-kick survivors = 2/2, first loss = none, tunes = available
+  exact dipole survivors = 2/2, first loss = none, tunes = available
+  Fractional tune shifts (heuristic RF labels) = [0.0008738768774206653, -0.0003148961023177023, 7.486897632866986e-5]

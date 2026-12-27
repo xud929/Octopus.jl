@@ -89,7 +89,10 @@ the seam, or the layout rule, run it at the rank counts you can launch -- under
 
 ## Analyses
 
-Analyses define post-processing. The first concrete analysis is
+Analyses define post-processing. `RingIntegrationAnalysis` is declared
+only on `:line`. Its turn horizon reaches both survival loops, checked
+by `_ring_horizon_probe` in the analysis effectiveness contract.
+The first concrete analysis is
 `TwissDispersionAnalysis` (the type in `src/analysis/twiss_dispersion_type.jl`,
 its constructor, option schema and `analyze` method in
 `src/analysis/twiss_dispersion_analysis.jl`): a
@@ -101,7 +104,7 @@ line, an element spec), returning a `TwissDispersionResult`; its option probe ta
 `AnalysisOptionEffectivenessContract`. The element declaration is a mixed
 state: every element kind whose `tracking_methods` contain `Symplectic6DMap`
 by exact identity and not `NonSymplectic6DMap`, plus `:line`, declares
-`analyses = [TwissDispersionAnalysis]`; the kinds without an analysis keep
+`TwissDispersionAnalysis` in `analyses`. The kinds without an analysis keep
 `analyses = [PlaceholderAnalysis]` (today the aperture, both Lorentz boosts,
 the patch, the thin accelerating cavity, the lumped radiation and both strong
 beams; `../registry_snapshot.md` is the source per kind, and the stage 5

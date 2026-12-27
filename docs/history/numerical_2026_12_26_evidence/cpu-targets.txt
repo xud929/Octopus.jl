@@ -1,0 +1,4 @@
+native 1.12.4 Julia workers=4 BLAS workers=1 BLAS config=LBTConfig([ILP64] libopenblas64_.so)
+OpenBLAS core=SapphireRapids
+haswell 1.12.4 Julia workers=4 BLAS workers=1 BLAS config=LBTConfig([ILP64] libopenblas64_.so)
+OpenBLAS core=Haswell

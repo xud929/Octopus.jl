@@ -1,0 +1,13 @@
+No method grows a Core.Box outside the argued allowlist | 5 5
+Every export is documented | 1 1
+Metadata queries and the validator check declarations, not themselves | 27 27
+The U12-8 probe leaves the drift's class form as it found it | 2 2
+No docstring is detached by comment lines | 11 11
+No tracked source or document holds a control character other than newline and tab | 3 3
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext | 8 8
+Every registry type describes itself | 12 12
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder | 14 14
+Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task | 8 8
+Every collective the MPI extension implements is clocked under its receipt kind | 36 36
+Reference preparation: the reference chain is validated on the compiled values, so knob-built cavities compose and a broken chain is still refused by name | 22 22
+Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry | 422 422

@@ -5236,3 +5236,44 @@ agent. Its PID identifies the process, while SSH connects through
 `SSH_AUTH_SOCK`. Verify the owner's socket against the configured public
 key and check the remote tip with `git ls-remote`. Agent PIDs and socket
 paths can change between sessions.
+
+## A whole-ring check needs two different controls (2026-12-26)
+
+In the [integration study](history/audit_numerical_2026_12_27.md)
+the order-2 reference's vertical half-trace moved from 0.048 to
+0.938 between one and two steps. An exact dipole still splits a
+gradient. Match order and step count to isolate the dipole split,
+then refine both for convergence. A stable orbit can also lie far
+from the beam. Check the fate of off-axis particles before quoting
+a tune shift. A 45° roll needs a label-tie check even when the two
+frequencies are distinct.
+
+## Replay what the diagnostic consumed (2026-12-26)
+
+The [repeatability controls](history/audit_numerical_2026_12_27.md#diagnostic-reproducibility)
+recovered every recorded CPU mesh mean in lock order. The same
+contributions sorted into a common order gave a repeatable mean.
+On CUDA, a fixed reduction order reproduced both moment discrepancies
+because the coordinates had already moved. Capture the input at the
+turn of the discrepancy. A final snapshot cannot recover an earlier
+maximum.
+
+## One name can have many defining expressions (2026-12-26)
+
+The [scale test](history/audit_numerical_2026_12_27.md#extraction-and-girder-checks)
+used a helper with methods on tasks and runtime maps. Loading by
+name left just the first method. Track definitions by file and parsed
+unit, and select a test twice to check that neither method is redefined.
+A related counting mistake hid a girder's checks. Keep its three spec
+passes for the error budget, and inspect which operation actually
+declares the bound, even through a design roll.
+
+## A shared deadline needs the serial schedule (2026-12-27)
+
+In [CI 552](history/audit_numerical_2026_12_27.md#incoming-ci-failure-and-regression)
+the six independent MPI launches ran serially on four CPUs. Four
+completed launches consumed 4,511.2 seconds. Only 888.8 remained
+for a two-rank child when the earlier two-rank child had needed
+918.3 seconds. The concurrent local gate could never measure that
+margin. Replay the cumulative clock at admission as well as testing
+a hung child. Retain a cap per launch and stop the queue on timeout.

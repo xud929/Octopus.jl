@@ -494,8 +494,6 @@ end
 # The U12-8 control's scratch friendly constructor (owner decision 10, 2026-12-05): a type of its own that
 # BUILDS THE WRONG ELEMENT (a drift), so the control no longer claims `DriftSpec`, which
 # `register_element_meta!` now refuses before anything changes.
-# One definition (an inner constructor), so the extracted runner, which takes a definition by its name
-# once, carries the constructor with the type.
 struct _U12_8ProbeSpec
     _U12_8ProbeSpec(; kwargs...) = DriftSpec(; kwargs...)
 end

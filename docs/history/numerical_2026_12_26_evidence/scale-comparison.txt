@@ -1,0 +1,21 @@
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once | GPU extraction 3 3 | CPU extraction 3 3 | CPU suite 3 3
+Extraction loads both scale methods once even when a block is requested twice | GPU extraction 4 4 | CPU extraction 4 4 | CPU suite 4 4
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before | GPU extraction 14 14 | CPU extraction 14 14 | CPU suite 14 14
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity | GPU extraction 6 6 | CPU extraction 4 4 | CPU suite 4 4
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam | GPU extraction 4 4 | CPU extraction 4 4 | CPU suite 4 4
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute! | GPU extraction 8 8 | CPU extraction 8 8 | CPU suite 8 8
+with_overrides reaches npart and charge on the physics form, and the derived scales follow | GPU extraction 3 3 | CPU extraction 3 3 | CPU suite 3 3
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels | GPU extraction 13 13 | CPU extraction 13 13 | CPU suite 13 13
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale | GPU extraction 4 4 | CPU extraction 4 4 | CPU suite 4 4
+The weak-strong examples and the machine snapshot spell the strong beam in its physics form | GPU extraction 8 8 | CPU extraction 8 8 | CPU suite 8 8
+A Gaussian kick reads the current beam energy at compile and at each turn | GPU extraction 12 12 | CPU extraction 12 12 | CPU suite 12 12
+Gaussian turn fields, slices and moments replay exactly and restore in place | GPU extraction 266 266 | CPU extraction 266 266 | CPU suite 266 266
+Moving a static beam reference invalidates the derived scale and records the new energy | GPU extraction 5 5 | CPU extraction 5 5 | CPU suite 5 5
+Gaussian covariance crosses zero coupling, validates each turn and preserves the kernel | GPU extraction 44 44 | CPU extraction 44 44 | CPU suite 44 44
+A programmed Gaussian kick matches explicit live scales across a split window | GPU extraction 8 8 | CPU extraction 8 8 | CPU suite 8 8
+A bad Gaussian turn restores the nominal moments and cannot track the upstream drift | GPU extraction 8 8 | CPU extraction 8 8 | CPU suite 8 8
+Gaussian turn inputs follow effective overrides and cannot hide in a raw kernel | GPU extraction 12 12 | CPU extraction 12 12 | CPU suite 12 12
+Gaussian dispersive optics use the original covariance before placement overrides | GPU extraction 18 18 | CPU extraction 18 18 | CPU suite 18 18
+A changed static knob reaches the nominal Gaussian covariance inside a turn expression | GPU extraction 3 3 | CPU extraction 3 3 | CPU suite 3 3
+Gaussian slice widths and slice entries must produce finite active slices | GPU extraction 18 18 | CPU extraction 18 18 | CPU suite 18 18
+A Gaussian after a station on a single pass kicks at its own energy | GPU extraction 42 42 | CPU extraction 42 42 | CPU suite 42 42

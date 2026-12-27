@@ -165,6 +165,11 @@ function example_catalog()
             # (2026-10-18 audit F-190/U27-7).
             Type[TrackingTask, ElementSpec, BeamLine]),
         ReferenceExample(
+            "examples/ring_integration.jl",
+            "Compare particle survival and periodic tunes at two bend step counts " *
+            "against the matching exact-dipole ring.",
+            Type[RingIntegrationAnalysis, BeamLine, Phase6DRep, SBendSpec]),
+        ReferenceExample(
             "examples/twiss_dispersion_dba_ring.jl",
             "The coupled Twiss and canonical dispersion analysis of a DBA ring with " *
             "a thin RF cavity, declared in a module through @elements with the " *

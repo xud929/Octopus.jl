@@ -1,0 +1,233 @@
+Job logs for xud929/Octopus.jl CI #552 at ec4b82510f0d3340f94504764144b675cb5e640c
+https://github.com/xud929/Octopus.jl/actions/runs/52051354534
+
+Julia 1.12 CPU full gate, shard 2 | 160942920563 | success
+julia version 1.12.7
+  shard 2/6 of the suite files (pw_shards, the cpu minutes): elements_tracking.jl, machine_composition.jl, madx_translator.jl, element_constructors.jl, reference_preparation.jl
+  testset units expected: 256; exactly-once violations: 0
+     Testing Octopus tests passed
+  Broken 1 | The CUDA LumpedRad route draws from the counter RNG
+  Broken 1 | The strong beam's removed spellings are refused by name with their replacement, nothing built, no warning (API cleanup, owner decision 6, 2026-12-05); ns = 1 is the one-slice kernel bit for bit
+  Broken 1 | Aperture ids thread through the frame wrappers and kept-whole lines
+  Broken 1 | A straight lattice magnet compiles with no bend map (plan step 7 (a))
+  Broken 2 | One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form
+  Broken 6 | A Float32 magnet with every fringe computes in Float32 on both backends
+  Broken 1 | The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+  Broken 1 | The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)
+  Broken 1 | The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends
+  Broken 1 | The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b)
+  Broken 1 | An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends
+  Broken 1 | A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends
+  Broken 1 | A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)
+  Broken 1 | The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)
+  Broken 1 | The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)
+  Broken 1 | A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD)
+  Broken 1 | The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF)
+  Broken 1 | A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB)
+  Broken 1 | The luminosity tree reduction's power-of-two guard is enforced
+  Broken 1 | A task re-run on the other backend reallocates its loss record
+  Broken 3 | Lattice cells track and stay symplectic
+  Broken 1 | The straight drift's radicand is the source's fusion on both backends (fix batch 3b)
+  Broken 1 | A Float32 beam with an artifact reuses its loss record across execute! calls
+  Broken 1 | CUDA preflight covers the magnetic maps selected after a zero crossing
+  Broken 1 | Machine composition: structural nesting preserves available CUDA consumers
+  Broken 4 | Programmed ring stations agree with Xtrack through acceleration and deceleration
+  Broken 2 | Programmed rings scale a corrector between stations and close at the next entrance
+  Broken 2 | Programmed ring replay follows each station, finite cavity, harmonic and Gaussian
+  Broken 2 | Programmed ring observation positions and aperture losses use the surveyed arc
+  Broken 2 | Programmed ring RF losses reject the negative energy branch
+  Broken 1 | Programmed ring luminosity cannot reuse a previous beam on an empty turn
+  Broken 2 | A programmed boundary checks the ratio in coordinate precision before tracking
+  Broken 8 | Slow Float32 ramps preserve per-particle damping across windows
+  Broken 1 | Execution measurement continues the live Float32 ramp on private coordinates
+  Broken 1 | Replacing a beam discards only its own Float32 ramp corrections
+elements_tracking.jl units=143 skip=0 fail=0 pass=12297 failed=0 errored=0 broken=32
+machine_composition.jl units=21 skip=0 fail=0 pass=203 failed=0 errored=0 broken=1
+madx_translator.jl units=18 skip=0 fail=0 pass=251 failed=0 errored=0 broken=0
+element_constructors.jl units=10 skip=0 fail=0 pass=829 failed=0 errored=0 broken=0
+reference_preparation.jl units=64 skip=0 fail=0 pass=1722 failed=0 errored=0 broken=25
+
+Julia 1.12 CPU full gate, shard 3 | 160942920649 | success
+julia version 1.12.7
+  shard 3/6 of the suite files (pw_shards, the cpu minutes): artifact_observers.jl, madx_geometry.jl, lattice_identity.jl, emittance_interface.jl, beam_reference.jl, rounding_float64.jl
+  testset units expected: 117; exactly-once violations: 0
+     Testing Octopus tests passed
+  Broken 1 | Observer finalizers, BPM noise keys, and the schedule planner
+  Broken 1 | RunArtifact stores the shared source outputs and physical construction inputs
+  Broken 1 | RunArtifact heartbeat at the live CPU and CUDA lock
+  Broken 1 | Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits
+  Broken 1 | Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole
+  Broken 1 | A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does
+  Broken 1 | The coordinate snapshot copies npart particles, not the beam
+  Broken 1 | Fused CUDA moment row matches the CPU fold on every liveness path
+  Broken 1 | Composition holes: TrackingTask runs every holed spelling as the hole-free one, on CPU and CUDA
+  Broken 1 | Composition holes: StrongStrongTask runs holed lines as the hole-free pair, on CPU and CUDA
+  Broken 1 | Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G
+  Broken 1 | The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  Broken 2 | The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)
+artifact_observers.jl units=49 skip=0 fail=0 pass=4441 failed=0 errored=0 broken=8
+madx_geometry.jl units=2 skip=0 fail=0 pass=46 failed=0 errored=0 broken=0
+lattice_identity.jl units=15 skip=0 fail=0 pass=256 failed=0 errored=0 broken=2
+emittance_interface.jl units=19 skip=0 fail=0 pass=416 failed=0 errored=0 broken=1
+beam_reference.jl units=19 skip=0 fail=0 pass=569 failed=0 errored=0 broken=0
+rounding_float64.jl units=13 skip=0 fail=0 pass=3879 failed=0 errored=0 broken=3
+
+Julia 1.12 CPU full gate, shard 4 | 160942920296 | success
+julia version 1.12.7
+  shard 4/6 of the suite files (pw_shards, the cpu minutes): core.jl, lattice_machine.jl, turn_modulation.jl, strong_beam_scales.jl, madx_reference.jl, task_selection.jl
+  testset units expected: 253; exactly-once violations: 0
+     Testing Octopus tests passed
+  Broken 1 | CUDA coverage status
+  Broken 1 | Machine description: every registered kind expands through @elements, derived from the registry
+  Broken 1 | Turn modulation: the RF cavity by the same wrap
+  Broken 2 | Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam
+  Broken 1 | Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds
+  Broken 1 | Turn modulation: the one-particle probe verifies the loop per harmonic
+  Broken 1 | Turn modulation: CPU/CUDA identity and the device conversion
+  Broken 1 | Turn values refresh long lines in place with device-ready segments
+  Broken 1 | Turn values track live Gaussian covariance with mixed CUDA segments
+  Broken 1 | Lifted CUDA frames refresh cavities alongside strong beams
+  Broken 1 | Wrapped Gaussian covariance and preflight matrix
+  Broken 1 | A moving aperture keeps its task record and placement through turn refresh
+  Broken 1 | Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments
+  Broken 1 | Turn buffers preserve every row across windows, tasks and precisions
+  Broken 1 | A moving Gaussian keeps its handle, nominal fields and luminosity
+  Broken 1 | Bare and prepared frames cross zero without applying an identity patch
+  Broken 1 | The selected placement segment consumes its schedule decision once
+  Broken 1 | Joint spectral sources reach both task kinds, both beams and the writer
+  Broken 1 | Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows
+  Broken 1 | Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9)
+  Broken 1 | Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13)
+  Broken 1 | Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage
+core.jl units=26 skip=0 fail=0 pass=402 failed=0 errored=0 broken=1
+lattice_machine.jl units=93 skip=0 fail=0 pass=5104 failed=0 errored=0 broken=1
+turn_modulation.jl units=72 skip=0 fail=0 pass=8754 failed=0 errored=0 broken=17
+strong_beam_scales.jl units=20 skip=0 fail=0 pass=497 failed=0 errored=0 broken=0
+madx_reference.jl units=6 skip=0 fail=0 pass=81 failed=0 errored=0 broken=0
+task_selection.jl units=36 skip=0 fail=0 pass=554 failed=0 errored=0 broken=4
+
+Julia 1.12 CPU full gate, shard 5 | 160942920574 | success
+julia version 1.12.7
+  shard 5/6 of the suite files (pw_shards, the cpu minutes): analysis_twiss.jl, cuda.jl, contracts_metadata.jl, madx_ptc.jl, large_lattice_execution.jl, examples_validation.jl
+  testset units expected: 192; exactly-once violations: 0
+     Testing Octopus tests passed
+  Broken 1 | The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104)
+  Broken 1 | Every coverage-capped block count in src/ comes from one function (plan step 5b)
+  Broken 1 | CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched
+  Broken 1 | CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G
+  Broken 1 | Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling
+  Broken 1 | A launch the device accepts but the kernel cannot run
+  Broken 1 | The wavefront bounds reduction is exact at every block size, warp multiple or not
+  Broken 1 | Offset beams see the same CUDA PIC kick at field_threads=100 and 128
+  Broken 1 | A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal
+  Broken 1 | count_live on a device beam is a device reduction: the host count, one integer back, no host copy
+  Broken 1 | Lost-particle masking agrees between CPU and CUDA
+  Broken 1 | Aperture losses are identical on CPU and CUDA
+  Broken 1 | Solenoid agrees on CPU and CUDA
+  Broken 1 | The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14)
+  Broken 1 | GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer
+  Broken 1 | GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class
+  Broken 1 | GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked
+  Broken 1 | GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note
+  Broken 1 | A CUDA placement checks the first nonempty beam and each loss mask before actions
+  Broken 2 | Solver option effectiveness
+  Broken 2 | Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts
+  Broken 1 | The PIC backend contract takes interaction_grid, and :node is contracted on both backends (plan step 5b)
+  Broken 1 | Turn-value buffering preserves the request through policy resolution and measurement
+analysis_twiss.jl units=122 skip=0 fail=0 pass=111165 failed=0 errored=0 broken=0
+cuda.jl units=26 skip=0 fail=0 pass=388 failed=0 errored=0 broken=19
+contracts_metadata.jl units=22 skip=0 fail=0 pass=1383 failed=0 errored=0 broken=6
+madx_ptc.jl units=2 skip=0 fail=0 pass=161 failed=0 errored=0 broken=0
+large_lattice_execution.jl units=16 skip=0 fail=0 pass=111 failed=0 errored=0 broken=0
+examples_validation.jl units=4 skip=0 fail=0 pass=161 failed=0 errored=0 broken=0
+
+Julia 1.12 CPU full gate, shard 6 | 160942920736 | success
+julia version 1.12.7
+  shard 6/6 of the suite files (pw_shards, the cpu minutes): beam_core.jl, strong_strong.jl, madx_expressions.jl, ptc_elements.jl, cuda_validation.jl, rounding_float32.jl
+  testset units expected: 215; exactly-once violations: 0
+     Testing Octopus tests passed
+  Broken 1 | A CUDA beam is the CPU beam of the same seed and stream, bit for bit
+  Broken 4 | Bounded Beam preserves backend and policy semantics and the Gaussian default
+  Broken 2 | Uniform and grid beams track through a sliced weak-strong collision on CPU and CUDA
+  Broken 1 | Particle tunes: independent dense maps, runtime variants and backend precision
+  Broken 1 | Phase-space reset: independent one-turn oracle on CPU and CUDA
+  Broken 1 | Beam(recipe, policy_or_backend) rebuilds a reproducible beam bit for bit, both precisions and backends, without moving the global RNG settings
+  Broken 1 | A launch config a bare collide! cannot apply is not discarded silently
+  Broken 1 | Slicing degenerate conventions and the spectral charge tripwire
+  Broken 1 | Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28)
+  Broken 1 | CUDA equal_area histogram matches the CPU membership rule
+  Broken 1 | Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does
+  Broken 1 | The hybrid's inert PIC options are one table its refusals and its report both read (F-44)
+  Broken 1 | A finite extent whose Green table its type cannot represent is refused by name
+  Broken 1 | The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34)
+  Broken 1 | Slice moments are a function of the beam, not of the launch geometry
+  Broken 1 | CUDA :equal_count is equal-count even when z has ties
+  Broken 1 | The CUDA spectral Dirichlet box honours allow_lost_particles
+  Broken 1 | Gathered CUDA PIC routes carry pz; :node refuses silent degradation
+  Broken 1 | CUDA last_luminosity is the final turn's value, as on CPU
+  Broken 1 | CUDA luminosity reduces on the device and honors the live mask
+  Broken 1 | CUDA GaussianPIC coupled subtraction matches CPU
+  Broken 1 | domain_factor is finite at construction and an overflowed box names it (F-38)
+  Broken 1 | Dropped spectral charge is recorded in a receipt, not only in a warning (F-36)
+  Broken 1 | The CUDA spectral luminosity allocates no per-pair device temporaries (F-40)
+  Broken 1 | CUDA routes record the pair schedule for every solver
+  Broken 1 | The spectral pair-schedule receipt has one shape on every route and backend (F-39)
+  Broken 1 | The PIC pair-schedule receipt has one shape on every route and backend
+  Broken 1 | CUDA GPU-only block
+  Broken 1 | CUDA GaussianPIC honours green_cache=true
+  Broken 1 | CUDA GaussianPIC emits PIC phase timing records
+  Broken 1 | CUDA PIC parity across every execution route
+  Broken 1 | PIC :standard alignment tie is resolved by rule, not by rounding noise
+  Broken 1 | PIC green_type=:lattice
+  Broken 1 | Dropped PIC charge reaches a reader
+  Broken 1 | Slice moments choose the solver's working precision on both backends
+  Broken 1 | The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29)
+  Broken 1 | PIC-family luminosity returns the beams' type on every backend and precision
+  Broken 1 | Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27)
+  Broken 1 | Flipping gaussian_when_luminosity moves luminosity and nothing else
+  Broken 1 | The spectral rms and Dirichlet box are bit-identical across backends
+  Broken 1 | The gpic direct collide! stamps real turns on CUDA
+  Broken 1 | The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19)
+  Broken 1 | CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19)
+  Broken 1 | Slice geometry is bit-identical across backends
+  Broken 1 | Float64 beams on a Float32 solver: the task records both types, keeps one pair of copies and agrees with the Float64 solver at the Float32 level (the owner's rule of 2026-12-24)
+  Broken 1 | Float64 beams on a Float32 solver: the CPU result does not depend on the thread count, and a device copy holds each slice in one piece (the owner's rule of 2026-12-24)
+  Broken 1 | Same-precision CUDA collisions preserve the original particle indices
+  Broken 1 | A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow)
+  Broken 1 | Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08)
+  Broken 1 | The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07)
+  Broken 1 | One numeric type through a collision on CUDA: every CUDA collide! method refuses a solver wider than the beams by name, runs an untyped one in the beams' type, and collides Float64 beams through Float32 copies under a Float32 one (the owner's rules of 2026-12-07 and 2026-12-24)
+  Broken 2 | Collision scales follow both local station sequences on every solver
+  Broken 1 | CUDA-requiring validation scripts run in the gate's CUDA arm
+  Broken 1 | The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  Broken 3 | The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)
+beam_core.jl units=49 skip=0 fail=0 pass=2521 failed=0 errored=0 broken=10
+strong_strong.jl units=145 skip=0 fail=0 pass=34744 failed=0 errored=0 broken=47
+madx_expressions.jl units=2 skip=0 fail=0 pass=59 failed=0 errored=0 broken=0
+ptc_elements.jl units=11 skip=0 fail=0 pass=469 failed=0 errored=0 broken=0
+cuda_validation.jl units=1 skip=0 fail=0 pass=229 failed=0 errored=0 broken=1
+rounding_float32.jl units=7 skip=0 fail=0 pass=3672 failed=0 errored=0 broken=4
+
+Shard 1 | 160942920630 | failure
+julia version 1.12.7
+    MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 4 CPUs available to this process (Sys.CPU_THREADS = 4): at most 4 rank threads at once, a launch heavier than that alone
+    MPI seam launch at 1 rank ended after 767.2 s (767.4 s into the seam)
+    MPI seam launch at 2 ranks ended after 918.3 s (1685.8 s into the seam)
+    MPI seam launch at 4 ranks ended after 1512.5 s (3198.3 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 1312.8 s (4511.2 s into the seam)
+    WATCHDOG: MPI seam launch at 2 rank(s), shard = :balanced: killed by the watchdog after 888.8240378709997 s: the launcher (pid 12733) was running, SIGKILL to it and 3 descendant(s)
+The multi-process seam runs under an MPI launcher: Error During Test at /home/runner/work/Octopus.jl/Octopus.jl/test/suite/mpi.jl:1475
+      nested task error: MPI seam at 2 ranks: killed by the watchdog after 888.8240378709997 s: the launcher (pid 12733) was running, SIGKILL to it and 3 descendant(s)
+  mpi.jl                      failed     98.1 min    18     0     1     1186       0        1       0
+  testset units expected: 24; exactly-once violations: 5
+      nested task error: MPI seam at 2 ranks: killed by the watchdog after 888.8240378709997 s: the launcher (pid 12733) was running, SIGKILL to it and 3 descendant(s)
+
+Join | 160978354237 | failure
+=== SHARD JOIN: 6 reports for 6 shards; this checkout (ec4b82510f0d3340f94504764144b675cb5e640c): 30 files, 1057 testset units, suite digest 18da795cc88fd91c334206e699b17e5efe8d9946ea7bfed65b25d65ce0e0c399 ===
+SHARD JOIN: RED: 6 violations
+  shard 1/6: mpi.jl ended failed
+  not run: mpi.jl unit 25 "The developer harnesses run divided under an MPI launcher"
+  not run: mpi.jl unit 26 "A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher"
+  not run: mpi.jl unit 27 "A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)"
+  not run: mpi.jl unit 28 "With the public heartbeat option rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1)"
+  not run: mpi.jl unit 29 "A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07)"

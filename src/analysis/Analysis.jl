@@ -343,3 +343,26 @@ function Base.show(io::IO, d::Determined{T}) where {T}
         print(io, "Determined{", T, "}(:unavailable, :", d.reason, ")")
     end
 end
+
+export RingIntegrationAnalysis
+
+"""
+    RingIntegrationAnalysis(; turns=1000)
+
+Compare a static ring with its matched exact-dipole reference over a positive
+integer number of turns. Call `analyze(analysis, line, particles)` on a
+`BeamLine` or `Lattice` and a finite host `Phase6DRep` in Float64. Each arm
+tracks a private copy. See [`RingIntegrationResult`](@ref) for the distinction
+between survival, linear stability and tune availability.
+"""
+struct RingIntegrationAnalysis <: AbstractAnalysis
+    turns::Int
+    function RingIntegrationAnalysis(; turns=1000)
+        turns isa Integer && !(turns isa Bool) && 0 < turns <= typemax(Int) ||
+            throw(ArgumentError("RingIntegrationAnalysis turns must be a positive integer representable as Int"))
+        new(Int(turns))
+    end
+end
+
+description(::Type{RingIntegrationAnalysis}) =
+    "Compare ring survival and periodic tunes against a matched exact-dipole ring."

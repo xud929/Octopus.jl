@@ -80,6 +80,25 @@ _sbs_lattice(spec; name="GSB") =
     @test kbb == _sbs_kbb() && klum == _SBS_NS * _SBS_N / _SBS_N
 end
 
+@testset "Extraction loads both scale methods once even when a block is requested twice" begin
+    # Exercise the real runner in a fresh Main. The first scale test calls
+    # the TrackingTask method, which in turn needs the runtime method.
+    file = "strong_beam_scales.jl"
+    units = suite_units(read(joinpath(_suite_dir(), file), String); filename=file)
+    title = first(u.name for u in units if u.kind === :testset && Symbol("_sbs_scales") in unit_symbols(u))
+    runner = joinpath(_suite_dir(), "..", "run_extracted_testsets.jl")
+    cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(dirname(Base.active_project())) --threads=4 --warn-overwrite=yes $runner $title $title`
+    buf = IOBuffer()
+    proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
+    result = wait_or_kill(proc, 600; label="repeated extraction", out=buf)
+    log = String(take!(buf))
+    result.ok || println(log)
+    @test result.ok
+    @test count("=== extracted: $title ($file) ===", log) == 2
+    @test occursin("failed blocks: 0", log)
+    @test !occursin(r"Method definition .* overwritten", log)
+end
+
 @testset "The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before" begin
     g = _sbs_physics()
     @test getparam(g, :charge) == -1.0 && getparam(g, :npart) == _SBS_NS

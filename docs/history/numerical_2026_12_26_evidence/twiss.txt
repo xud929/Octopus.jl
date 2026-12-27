@@ -1,0 +1,69 @@
+TW-IDENT c_caller_symplecticity                   max=1.103541e-15 ratio=8.819580e-02 c=8 argmax=F6a dense 6x6 map 174
+TW-IDENT c_covariance_closure_caller              max=2.326500e-12 ratio=2.633627e-01 c=64 argmax=F6b dense 4x4 map 7
+TW-IDENT c_covariance_symmetry_caller             max=2.246933e-14 ratio=6.146081e-02 c=8 argmax=F8 coasting map
+TW-IDENT c_d14_graph_invariance                   max=1.560619e-15 ratio=1.193692e-01 c=16 argmax=F6a dense 6x6 map 93
+TW-IDENT c_d24_coasting_caller                    max=6.041721e-17 ratio=1.292437e-02 c=8 argmax=F8 coasting map
+TW-IDENT c_d3_determinant                         max=4.440892e-16 ratio=9.099702e-04 c=8 argmax=F6a dense 6x6 map 51
+TW-IDENT c_d3_symplecticity                       max=3.254241e-16 ratio=2.756886e-02 c=8 argmax=F6a dense 6x6 map 20
+TW-IDENT c_d8_round_trip                          max=4.578095e-16 ratio=1.983289e-01 c=8 argmax=F6a dense 6x6 map 156
+TW-IDENT c_e8_reconstruction_caller               max=2.614848e-15 ratio=3.419669e-02 c=32 argmax=F1 DBA cell (tuple)
+TW-IDENT c_k4_block_diagonality                   max=4.629834e-13 ratio=7.315438e-02 c=512 argmax=F6a dense 6x6 map 70
+TW-IDENT c_line_equals_matrix                     max=0.000000e+00 ratio=0.000000e+00 c=8 argmax=F2 DBA cell (BeamLine)
+TW-IDENT c_m1_twiss_from_normalizer               max=1.421085e-14 ratio=1.126946e-01 c=8 argmax=F6a dense 6x6 map 174
+TW-IDENT c_matched_covariance_accessor            max=2.328650e-16 ratio=1.684293e-02 c=8 argmax=F6b dense 4x4 map 19
+TW-IDENT c_normal_mode_kappa                      max=2.273737e-13 ratio=1.738437e-02 c=8 argmax=F6a dense 6x6 map 147
+TW-IDENT c_normal_mode_tunes                      max=7.716849e-15 ratio=8.733083e-02 c=16 argmax=F6a dense 6x6 map 146
+TW-IDENT c_physical_normalizer_symplecticity      max=2.736550e-14 ratio=9.452424e-02 c=64 argmax=F6b dense 4x4 map 18
+TW-IDENT c_projector_idempotence                  max=2.548406e-14 ratio=1.206313e-01 c=8 argmax=F6b dense 4x4 map 18
+TW-IDENT c_projector_sum                          max=3.429663e-14 ratio=1.184653e-01 c=64 argmax=F6b dense 4x4 map 18
+TW-IDENT c_scaling_invariance                     max=2.898302e-10 ratio=8.238407e-02 c=8 argmax=F6a dense 6x6 map 34
+TW-IDENT c_tune_consistency                       max=7.712581e-15 ratio=8.728253e-02 c=16 argmax=F6a dense 6x6 map 146
+TW-IDENT c_x2_graph_readout                       max=1.454985e-15 ratio=4.788605e-02 c=8 argmax=F6a dense 6x6 map 54
+TW-IDENT k_coasting_solve_residual                max=1.589900e-17 ratio=3.361591e-03 c=8 argmax=F8 coasting map
+TW-IDENT k_coasting_symplectic_consistency        max=3.417009e-17 ratio=2.713478e-03 c=8 argmax=F8 coasting map
+TW-IDENT k_covariance_decomposition               max=7.154003e-15 ratio=8.157568e-02 c=16 argmax=F6a dense 6x6 map 153
+TW-IDENT k_covariance_psd                         max=0.000000e+00 ratio=0.000000e+00 c=8 argmax=F4 DBA + RF
+TW-IDENT k_covariance_symmetry                    max=0.000000e+00 ratio=0.000000e+00 c=8 argmax=F4 DBA + RF
+TW-IDENT k_frame_column_sums                      max=2.642331e-14 ratio=2.873530e-01 c=16 argmax=F6a dense 6x6 map 71
+TW-IDENT k_frame_normalization                    max=1.332344e-15 ratio=8.445007e-02 c=16 argmax=F6a dense 6x6 map 171
+TW-IDENT k_frame_row_sums                         max=6.661338e-16 ratio=8.444522e-02 c=8 argmax=F6a dense 6x6 map 171
+TW-IDENT k_frame_u_difference                     max=6.772360e-15 ratio=2.607534e-01 c=8 argmax=F6b dense 4x4 map 18
+TW-IDENT k_k13_residual                           max=7.858263e-15 ratio=2.587466e-02 c=32 argmax=F6a dense 6x6 map 146
+TW-IDENT k_k7_difference                          max=1.536950e-12 ratio=6.209541e-01 c=64 argmax=F6a dense 6x6 map 70
+TW-IDENT k_k8_residual                            max=1.147968e-15 ratio=9.499114e-02 c=8 argmax=F6a dense 6x6 map 193
+TW-IDENT k_kappa_sz_minus_h                       max=3.330669e-16 ratio=1.687448e-02 c=8 argmax=F6a dense 6x6 map 101
+TW-IDENT k_longitudinal_block_symplecticity       max=9.420555e-16 ratio=1.316420e-01 c=16 argmax=F6a dense 6x6 map 83
+TW-IDENT k_m5_residual_6d                         max=1.951772e-13 ratio=1.654876e-02 c=8 argmax=F6a dense 6x6 map 131
+TW-IDENT k_mais_ripken_m5                         max=1.519895e-13 ratio=8.194824e-03 c=8 argmax=F6a dense 6x6 map 147
+TW-IDENT k_ohmi_chart_change_block_symplecticity  max=1.021634e-15 ratio=9.209763e-02 c=8 argmax=F6a dense 6x6 map 159
+TW-IDENT k_ohmi_chart_change_off_diagonal         max=4.682286e-16 ratio=4.025470e-02 c=8 argmax=F6a dense 6x6 map 21
+TW-IDENT k_ohmi_graph_difference                  max=1.359740e-16 ratio=6.601213e-02 c=8 argmax=F6a dense 6x6 map 97
+TW-IDENT k_ohmi_separated_off_diagonal            max=4.765210e-13 ratio=1.102148e-01 c=512 argmax=F6a dense 6x6 map 70
+TW-IDENT k_ohmi_symplecticity                     max=6.640763e-16 ratio=5.620975e-02 c=8 argmax=F6a dense 6x6 map 6
+TW-IDENT k_route_agreement                        max=1.043610e-14 ratio=7.571455e-02 c=8 argmax=F6a dense 6x6 map 139
+TW-IDENT k_separation_inverse                     max=3.855115e-16 ratio=2.871459e-02 c=8 argmax=F6a dense 6x6 map 38
+TW-IDENT k_separation_symplecticity               max=5.335352e-16 ratio=2.733216e-02 c=8 argmax=F6a dense 6x6 map 142
+TW-IDENT k_trace_cubic                            max=2.716494e-12 ratio=9.067785e-02 c=512 argmax=F6a dense 6x6 map 11
+TW-IDENT k_transverse_block_symplecticity         max=1.572989e-15 ratio=9.880390e-02 c=16 argmax=F6a dense 6x6 map 108
+TW-IDENT k_u6_column_sums                         max=2.653433e-14 ratio=3.698238e-01 c=8 argmax=F6a dense 6x6 map 71
+TW-IDENT k_u6_row_sums                            max=5.995204e-15 ratio=6.794128e-02 c=8 argmax=F6a dense 6x6 map 50
+TW-IDENT r_covariance_closure                     max=2.654760e-15 ratio=8.806241e-02 c=8 argmax=F6b dense 4x4 map 16
+TW-IDENT r_frame_reconstruction_i1                max=1.121267e-14 ratio=1.082795e-01 c=64 argmax=F6b dense 4x4 map 7
+TW-IDENT r_frame_symplecticity_e7                 max=2.738925e-14 ratio=1.014636e-01 c=64 argmax=F6b dense 4x4 map 18
+TW-IDENT r_k14_zz_identity                        max=1.110223e-15 ratio=5.214932e-03 c=8 argmax=F6a dense 6x6 map 114
+TW-IDENT r_primary_route_invariance_i1            max=2.656022e-15 ratio=8.387206e-02 c=32 argmax=F6a dense 6x6 map 179
+TW-IDENT r_separation_off_diagonal_k5             max=6.569824e-13 ratio=2.619139e-01 c=128 argmax=F6a dense 6x6 map 70
+TW-IDENT r_triple_consistency_k7                  max=2.220446e-16 ratio=6.811677e-03 c=8 argmax=F6a dense 6x6 map 17
+TW-IDENT r_u6_reconstruction                      max=1.177640e-14 ratio=8.307962e-02 c=64 argmax=F6a dense 6x6 map 131
+TW-IDENT r_u6_symplecticity                       max=3.016698e-14 ratio=1.699138e-01 c=32 argmax=F6a dense 6x6 map 115
+TW-NORMALIZER u6_reconstruction ratio=5.317096e+00 c=64
+TW-NORMALIZER u6_symplecticity  ratio=5.437241e+00 c=32
+TW-TENTH above_tenth=16 above_quarter=6 above_half=1 above_one=0 of 58 [c_covariance_closure_caller, c_d14_graph_invariance, c_d8_round_trip, c_m1_twiss_from_normalizer, c_projector_idempotence, c_projector_sum, k_frame_column_sums, k_frame_u_difference, k_k7_difference, k_longitudinal_block_symplecticity, k_ohmi_separated_off_diagonal, k_u6_column_sums, r_frame_reconstruction_i1, r_frame_symplecticity_e7, r_separation_off_diagonal_k5, r_u6_symplecticity]
+TW-DIAG expected=28 silent=0 []
+TW-KINDS declaring=26 analyzed=19 refused=7 failed_example=0 without_result=0 without_example=0
+TW-PINS dense6_unresolved=0 dense4_skipped=0 verdicts_consistent=252 verdicts_inconsistent=0 absolute_pins_checked=3
+TW-DIGEST 0x5596d4baea9400a5  (58 identities, seed 20260911, maps 200 + 20)
+status = passed
+message = twiss identities certified: 58 identities on 941 fixture runs (39 of the 226 judged results :degraded), worst ratio 0.6209540590776402 (k_k7_difference); 28 expected diagnostics fired; 19 kinds analyzed, 7 refused for the documented closed-orbit reason
+TSV written to result/twiss_dispersion_identities.tsv (60 rows: 58 identities + 2 normalizer)
+twiss identities: 58 identities certified on 941 fixture runs; worst ratio 0.6209540590776402

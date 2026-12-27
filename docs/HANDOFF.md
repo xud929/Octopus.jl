@@ -1,6 +1,6 @@
 # Numerical validation and reproducibility
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 First check [GitHub CI #552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
 for `ec4b8251`. The owner left its result for this next batch. The
@@ -139,3 +139,15 @@ and same-source repeats. If SSH cannot reach the owner's running agent,
 check [the socket and configured key](experiences.md#a-shell-can-miss-a-running-ssh-agent-2026-12-26).
 
 ## 8. Approval
+
+On 2026-12-26 the owner approved all four tasks in section 3 and
+local commits in the development checkout. Preserve the detached
+paper worktree. Keep the diagnostic thresholds unchanged.
+
+The owner chose B for the ring study. Include a public analysis and
+its tests if the measurements support the interface. Establish the
+evidence first.
+
+The owner authorized a fast-forward push of the planning commit
+and this batch to `origin/main` after CI #552 is resolved and the
+final four-thread full gate passes with CUDA active.

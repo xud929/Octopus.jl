@@ -1243,7 +1243,6 @@ end
 # Derivations for the clock tripwire below: the top-level method definitions
 # of a parsed file (docstring wrappers unwrapped), as `name => body`, and every
 # call expression inside a body.
-# The extracted runner loads a file-local definition once per name.
 function _clock_callee(x)
     x isa Symbol && return x
     x isa GlobalRef && return x.name
@@ -1404,12 +1403,14 @@ end
 # 1800 s budgets. Give them one monotonic deadline, and stop admitting
 # launches after a timeout. Already running siblings finish under their
 # own bounds. Each wait also allows the watchdog's bounded cleanup.
-function _bounded_seam(f, launches, weights; budget, total=5400, per_launch=1800)
-    start = time_ns()
+# The four-CPU serial schedule needs room for the last two launches
+# after the measured 4511 s prefix (CI 552). Keep the per-process cap.
+function _bounded_seam(f, launches, weights; budget, total=7200, per_launch=1800, clock=time_ns)
+    start = clock()
     failed = Ref(false)
     results = _side_by_side(launches, weights; budget) do item
         failed[] && return nothing
-        remaining = total - (time_ns() - start) * 1e-9
+        remaining = total - (clock() - start) * 1e-9
         if remaining <= 0
             failed[] = true
             error("MPI seam exhausted its $(total) s budget before launch $item")
@@ -1422,6 +1423,21 @@ function _bounded_seam(f, launches, weights; budget, total=5400, per_launch=1800
         end
     end
     return results
+end
+
+@testset "The MPI launch deadline accommodates the serial prefix measured on four CPUs" begin
+    # CI 552 spent 4511.2 s on four completed launches. The fifth
+    # needs its normal watchdog, with a finite remainder for the last.
+    elapsed = Ref(UInt64(0))
+    # Replay the cumulative timestamps, then charge the fifth launch its
+    # full allowance. No wall-clock sleep or additional MPI jobs.
+    ends = [767.4, 1685.8, 3198.3, 4511.2, 4511.2 + 1800, 4511.2 + 1800 + 60]
+    limits = _bounded_seam(ends, fill(4, length(ends)); budget=4, clock=() -> elapsed[]) do stop, limit
+        elapsed[] = round(UInt64, stop * 1e9)
+        limit
+    end
+    @test all(==(1800.0), limits[1:5])
+    @test 60 <= limits[6] < limits[5]
 end
 
 @testset "Serial MPI launches share a deadline and stop on a timeout" begin

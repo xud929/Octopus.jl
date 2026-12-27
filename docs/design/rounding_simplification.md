@@ -487,6 +487,12 @@ which would silently empty the violations, and `validation/lattice_cells.jl:259`
   table of measured lines is needed: `_MEASURED_LINES`, `_measured_lines`, `_LINE_RECORDER`, `_LINE_FRAME` and
   `_in_line_frame` (`Track.jl:716-862`; callers `misalignment.jl:304-305`, `ref_tilt.jl:71-72`) go; `_line_key`
   (`Track.jl:803-815`) stays for the split class (`Track.jl:1153`) with its tripwire (`elements_tracking.jl:5666`).
+- A misaligned line with a declaration on the frame alone is judged as
+  one declared instance. Apply each bound to its named coordinates and
+  retain the full spec count for X elsewhere. A design roll forwards
+  the frame declaration. Check the enclosed members separately.
+  Above the frame's turn limit, report X as unavailable. A multi-spec
+  girder keeps the line's G comparison with the pitched frame's floor.
 - **A line holding a declared member:** X not judged, named; G judged unless the member's declaration bounds CPU
   against CUDA in that precision, then NOT JUDGED and named the same way (section 1, item 5; review lead R-3).
 - **The fingerprint harness** (`validation/lattice_magnet_fingerprint.jl`) keeps its CPU arrays bitwise between two

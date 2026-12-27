@@ -1395,7 +1395,7 @@ end
     keywords = [:beam_line, :thick_element]
     tracking_methods = DataType[]
     contracts = DataType[]
-    analyses = [TwissDispersionAnalysis]
+    analyses = [TwissDispersionAnalysis, RingIntegrationAnalysis]
     parameters = (
         name=ParamMeta(type=AbstractString, default="", meaning="line name; becomes the leading path segment of every placement it contains"),
         entries=ParamMeta(type=Union{Tuple,AbstractVector}, default=(), meaning="the stored placements. BeamLine(name, children...; expand=true) expands structural children by default; expand=false retains child lines. The keyword form takes placements ready-made"),

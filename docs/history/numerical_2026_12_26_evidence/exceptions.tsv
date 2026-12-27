@@ -1,0 +1,14 @@
+arm	backend	record	output	max_abs	first_floor	second_floor	bound
+current	cpu	GaussianPICPoissonSolver_Float32_artifact_rank0.toml	/pic_mesh_cells/effective_cell_y	2.710505431213761e-20	2.710505431213761e-20	2.710505431213761e-20	0.0
+current	cpu	GaussianPICPoissonSolver_Float64_artifact_rank0.toml	/pic_mesh_cells/ratio_x_mean	2.220446049250313e-16	2.220446049250313e-16	0.0	0.0
+current	cpu	GaussianPICPoissonSolver_Float64_artifact_rank0.toml	/pic_mesh_cells/requested_cell_y	2.710505431213761e-20	2.710505431213761e-20	2.710505431213761e-20	0.0
+current	cpu	PICPoissonSolver_Float32_artifact_rank0.toml	/pic_mesh_cells/effective_cell_y	2.710505431213761e-20	0.0	2.710505431213761e-20	0.0
+current	cpu	PICPoissonSolver_Float32_artifact_rank0.toml	/pic_mesh_cells/ratio_x_mean	4.440892098500626e-16	4.440892098500626e-16	4.440892098500626e-16	0.0
+current	cpu	PICPoissonSolver_Float32_artifact_rank0.toml	/pic_mesh_cells/requested_cell_x	2.710505431213761e-20	2.710505431213761e-20	2.710505431213761e-20	0.0
+current	cpu	PICPoissonSolver_Float64_artifact_rank0.toml	/pic_mesh_cells/effective_cell_y	2.710505431213761e-20	2.710505431213761e-20	5.421010862427522e-20	0.0
+current	cpu	PICPoissonSolver_explicit_Float32_artifact_rank0.toml	/pic_mesh_cells/effective_cell_x	2.710505431213761e-20	0.0	2.710505431213761e-20	0.0
+current	cpu	PICPoissonSolver_explicit_Float32_artifact_rank0.toml	/pic_mesh_cells/effective_cell_y	2.710505431213761e-20	2.710505431213761e-20	2.710505431213761e-20	0.0
+current	cpu	PICPoissonSolver_explicit_Float32_artifact_rank0.toml	/pic_mesh_cells/ratio_x_mean	4.440892098500626e-16	4.440892098500626e-16	4.440892098500626e-16	0.0
+current	cpu	PICPoissonSolver_explicit_Float32_artifact_rank0.toml	/pic_mesh_cells/ratio_y_mean	2.220446049250313e-16	0.0	2.220446049250313e-16	0.0
+current	cuda	SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml	/moments/beam1/m001100	5.971172427726885e-16	2.635674697365395e-16	2.0996091727192394e-16	5.27134939473079e-16
+current	cuda	SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml	/moments/beam2/m020000	4.3019223674599285e-15	1.9875688193721853e-15	1.485330400646421e-15	3.975137638744371e-15

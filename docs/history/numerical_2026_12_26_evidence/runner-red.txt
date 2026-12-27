@@ -1,0 +1,9 @@
+=== extracted: A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once (strong_beam_scales.jl) ===
+  FieldError: type TrackingTask has no field `thin`, available fields: `elements`, `policy`, `actions`, `observers`, `contracts`, `analyses`, `next_turn`, `turn_streams`, `runtime_entries_cache`, `plan_cache`, `loss_report`, `loss_record`, `artifact`, `loss_owner`, `record_turn_times`, `turn_times`, `completed_window`, `luminosity_tracking`, `reported_sharing`, `phase_space_reset`, `particle_tunes`, `execution_guard`, `machine`, `description_boundaries`, `machine_snapshot_cache`, `has_accelerating_cavity`, `source_lattice`, `reference_program`, `reported_channel_clash`
+    [2] _sbs_scales(rt::TrackingTask)
+!!! block failed: A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once -- Some tests did not pass: 2 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once (strong_beam_scales.jl) ===
+  FieldError: type TrackingTask has no field `thin`, available fields: `elements`, `policy`, `actions`, `observers`, `contracts`, `analyses`, `next_turn`, `turn_streams`, `runtime_entries_cache`, `plan_cache`, `loss_report`, `loss_record`, `artifact`, `loss_owner`, `record_turn_times`, `turn_times`, `completed_window`, `luminosity_tracking`, `reported_sharing`, `phase_space_reset`, `particle_tunes`, `execution_guard`, `machine`, `description_boundaries`, `machine_snapshot_cache`, `has_accelerating_cavity`, `source_lattice`, `reference_program`, `reported_channel_clash`
+    [2] _sbs_scales(rt::TrackingTask)
+!!! block failed: A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once -- Some tests did not pass: 2 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===

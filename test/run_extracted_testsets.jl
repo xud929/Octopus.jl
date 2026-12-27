@@ -28,7 +28,8 @@ Main with `_lane_full()` and `_lane_gate(...)` answering true, after
 `test/suite/common.jl` (what every suite file may reach for) and the
 file-level definitions of the block's own file that the block mentions,
 transitively (a helper's helpers, a test observer's `Octopus.` methods), in
-source order. That resolution is what the single-file runner lacked: it
+source order. Each definition runs once per source unit, even when several
+methods share a name or the same testset is selected twice. That resolution is what the single-file runner lacked: it
 evaluated the test observers only, and a block naming another helper errored
 with `UndefVarError` here and was left to the gate.
 
@@ -92,7 +93,7 @@ function find_block(title)
     return hits[1]
 end
 # the file-level definitions of `f` the block reaches, transitively, in source order
-function needed_units(f, block::SuiteUnit)
+function needed_unit_indices(f, block::SuiteUnit)
     units = SUITE[f].units
     frontier = unit_symbols(block)
     chosen = Set{Int}()
@@ -109,15 +110,18 @@ function needed_units(f, block::SuiteUnit)
         end
         length(chosen) == before && break
     end
-    return [units[k] for k in sort!(collect(chosen))]
+    return sort!(collect(chosen))
 end
+const LOADED_UNITS = Set{Tuple{String,Int}}()
 const FAILED = String[]
 for title in ARGS
     f, block = find_block(title)
     lines = SUITE[f].lines
-    for u in needed_units(f, block)
-        u.kind === :def && all(isdefined(Main, Symbol(n)) for n in unit_names(u)) && continue
+    for k in needed_unit_indices(f, block)
+        (f, k) in LOADED_UNITS && continue
+        u = SUITE[f].units[k]
         Core.eval(Main, Meta.parseall(unit_text(lines, u); filename="$(f)[def $(u.name)]"))
+        push!(LOADED_UNITS, (f, k))
     end
     println("=== extracted: ", title, " (", f, ") ===")
     saved = _suite_rng_save()            # the driver's bracket, as both forms of the suite run a unit

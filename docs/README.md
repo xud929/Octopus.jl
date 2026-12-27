@@ -945,6 +945,14 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Numerical validation and reproducibility](history/audit_numerical_2026_12_27.md)
+  records the misalignment checks, ring analysis, diagnostic repeats
+  and extracted runner review. The
+  [reproduction guide](history/numerical_2026_12_26_evidence/README.md)
+  describes the fixtures, controls and archived data.
+<!-- indexed-wholesale: history/audit_numerical_2026_12_27_unit_reports -->
+<!-- indexed-wholesale: history/numerical_2026_12_26_evidence -->
+
 - [Numerical validation and reproducibility plan](history/numerical_validation_plan_2026_12_26.md)
   records the artifact and MPI ledger closures, the CI result to check
   and the next validation priorities.

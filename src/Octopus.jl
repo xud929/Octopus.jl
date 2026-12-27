@@ -146,6 +146,7 @@ include("analysis/one_turn_matrix.jl")
 # (dispatches on LinearizedMap and calls one_turn_matrix; before Tasks). The struct
 # itself is in analysis/twiss_dispersion_type.jl above (stage 5).
 include("analysis/twiss_dispersion_analysis.jl")
+include("analysis/ring_integration.jl")
 
 # Workflow composition, schedules, observers, and actions. The run artifact
 # loads first so the task structs can carry a typed RunArtifact field; its

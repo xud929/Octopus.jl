@@ -654,7 +654,7 @@ end
     @test_throws ArgumentError Determined{Vector{Float64}}(set, :none)
     @test occursin("multiplicity=2", sprint(show, d)) && occursin("exact_set", sprint(show, d))
 end
-@testset "Stage 5 declares the analysis: the placeholder and TwissDispersionAnalysis are the analyses, analyze exists, and the declared kind set is the derived set plus :line" begin
+@testset "Analysis discovery matches the linear map rule and reserves ring integration for lines" begin
     # Stage 4b landed `analyze` and the analysis type (design "Staging" item
     # 4); stage 5 declared it on the element kinds the design's rule selects
     # (item 5). The placeholder remains the declaration of the eight kinds
@@ -663,7 +663,7 @@ end
     @test PlaceholderAnalysis <: AbstractAnalysis
     @test TwissDispersionAnalysis <: AbstractAnalysis
     @test Octopus.description(PlaceholderAnalysis) == "Placeholder for element analyses not yet implemented."
-    @test Set(Octopus._subtypes_recursive(AbstractAnalysis)) == Set([PlaceholderAnalysis, TwissDispersionAnalysis])
+    @test Set(Octopus._subtypes_recursive(AbstractAnalysis)) == Set([PlaceholderAnalysis, TwissDispersionAnalysis, RingIntegrationAnalysis])
     @test isdefined(Octopus, :analyze) && isdefined(Octopus, :TwissDispersionAnalysis)
     @test TwissDispersionResult <: AbstractAnalysisResult
     @test Octopus.description(TwissDispersionAnalysis) isa String && !isempty(Octopus.description(TwissDispersionAnalysis))
@@ -695,9 +695,8 @@ end
             a = Octopus.supported_analyses(T)
             if TwissDispersionAnalysis in a
                 push!(declared, meta.kind)
-                # One analysis per kind today; a second analysis on a kind is
-                # a deliberate future change of this line, not a drift.
-                @test a == [TwissDispersionAnalysis]
+                expected = meta.kind === :line ? [TwissDispersionAnalysis, RingIntegrationAnalysis] : [TwissDispersionAnalysis]
+                @test a == expected
             else
                 push!(keepers, meta.kind)
                 # A kind without an analysis declares the placeholder alone.
@@ -8525,7 +8524,7 @@ end
     @test length(e3) == 1 && occursin("fields and metadata keys disagree", e3[1])
     # the tree guard: the hand list equals the derived concrete set
     derived = Set(Octopus._concrete_octopus_subtypes(AbstractAnalysis))
-    @test derived == Set([TwissDispersionAnalysis, PlaceholderAnalysis])
+    @test derived == Set([TwissDispersionAnalysis, RingIntegrationAnalysis, PlaceholderAnalysis])
     @test all(T -> parentmodule(T) === Octopus && isconcretetype(T), derived)
     @test analysis_option_schema(PlaceholderAnalysis) === NamedTuple()
     # The tree guard's refusal has NO executed negative control here, and this testset no longer pretends to one
@@ -8537,15 +8536,19 @@ end
     src = read(String(first(methods(Octopus.validate_configuration_metadata)).file), String)
     @test occursin("_concrete_octopus_subtypes(AbstractAnalysis)", src)
     @test occursin("is a concrete Octopus analysis with no block in", src)
-    @test occursin("TwissDispersionAnalysis fields and metadata keys disagree", src)
+    @test occursin("fields and metadata keys disagree", src)
+    for T in derived
+        @test Set(keys(analysis_option_schema(T))) == Set(fieldnames(T))
+    end
 end
 @testset "4b-B probe tables: valid non-default alternatives, F6 inactive pairs, F8 tripwire" begin
     alt = Octopus._default_analysis_option_alternatives()
     ina = Octopus._default_analysis_inactive_options()
     schema = analysis_option_schema(TwissDispersionAnalysis)
     default = TwissDispersionAnalysis()
-    @test Set(keys(alt)) == Set(keys(schema))
-    for (name, value) in alt
+    @test Set(keys(alt)) == union(Set(keys(schema)), keys(analysis_option_schema(RingIntegrationAnalysis)))
+    for name in keys(schema)
+        value = alt[name]
         @test !isequal(value, getproperty(default, name))            # non-default
         @test getproperty(TwissDispersionAnalysis(; name => value), name) == value   # valid
     end
@@ -8576,7 +8579,7 @@ end
     # F8 tripwire: every option of every concrete analysis with a non-empty schema
     # has an alternative or an inactive entry in the default tables
     types = Octopus._analysis_contract_types()
-    @test collect(types) == [TwissDispersionAnalysis]
+    @test Set(types) == Set((TwissDispersionAnalysis, RingIntegrationAnalysis))
     @test Set(types) == Set(T for T in Octopus._concrete_octopus_subtypes(AbstractAnalysis) if !isempty(analysis_option_schema(T)))
     for T in types, name in keys(analysis_option_schema(T))
         @test haskey(c.alternatives, name) || any(k -> k[2] === name, keys(c.inactive))
@@ -8683,12 +8686,15 @@ end
     r = probe(_st4b_b_fake_run)
     @test r.passed && r.status === :passed
     m = r.metrics
-    @test m[:checked] == 20                    # 15 options + 4 branch probes + the strict failing-fixture probe
+    @test m[:checked] == length(c.alternatives) + 5  # four branch probes and strict on a failing fixture
     @test m[:inactive_declared] == 18 && m[:inactive_applied] == 18 && m[:stale_exemptions] == 0
     @test m[:observables_fixed] == 4           # scaling, nonsymplectic, closed_orbit, strict
-    @test m[:observables_moved] == 16          # 11 numerical/physics options + 4 branch probes + strict on the failing fixture
-    @test m[:receipts_checked] == 34           # 15 alternatives + 14 defaults (emittances has no default receipt) + 3 branch + 2 strict
-    @test occursin("20 probes", r.message)
+    @test m[:observables_moved] == m[:checked] - m[:observables_fixed]
+    @test m[:receipts_checked] == 34 + 4      # Twiss probes plus both ring arms at both horizons
+    @test occursin("$(m[:checked]) probes", r.message)
+    dropped_turns = Octopus._analysis_contract_probe(c, f, _st4b_b_fake_run;
+        ring_run=(_, line, inputs) -> analyze(RingIntegrationAnalysis(), line, inputs))
+    @test !dropped_turns.passed && occursin("turns", dropped_turns.message)
     dropped = probe((a, input) -> _st4b_b_fake_run(a, input; defect=:assignment_dropped))
     @test !dropped.passed && occursin("mode_assignment", dropped.message)
     # stale exemption: an option declared inactive that the report calls :resolved
@@ -8759,7 +8765,7 @@ end
     reg = summarize_registry()
     @test :AnalysisOptionEffectivenessContract in reg.contracts
     @test :TwissDispersionAnalysis in reg.analyses && :PlaceholderAnalysis in reg.analyses
-    @test Set(reg.analyses) == Set([:PlaceholderAnalysis, :TwissDispersionAnalysis])
+    @test Set(reg.analyses) == Set([:PlaceholderAnalysis, :TwissDispersionAnalysis, :RingIntegrationAnalysis])
     md = Octopus.registry_snapshot_markdown()
     @test occursin("AnalysisOptionEffectivenessContract", md) && occursin("TwissDispersionAnalysis", md)
     # the snapshot on disk differs from the live one at most in the Analyses and Contracts lines
@@ -8784,8 +8790,8 @@ end
     # with analyze landed (stage 4b integration) the real validate PASSES; Part B's worktree
     # accepted a FAILED probe carrying the stub's message, the integrator pinned the pass
     @test r.passed
-    @test r.metrics[:checked] == 20 && r.metrics[:stale_exemptions] == 0
-    @test r.metrics[:inactive_applied] == 18 && r.metrics[:receipts_checked] == 34 && r.metrics[:observables_moved] == 16
+    @test r.metrics[:checked] == length(AnalysisOptionEffectivenessContract().alternatives) + 5 && r.metrics[:stale_exemptions] == 0
+    @test r.metrics[:inactive_applied] == 18 && r.metrics[:receipts_checked] == 38 && r.metrics[:observables_moved] == 17
     # the strict probe's second half on the scratch verb: metrics
     m = Dict{Symbol,Any}(:checked => 0, :receipts_checked => 0, :observables_moved => 0)
     f = Octopus._analysis_contract_fixtures(c.seed)
@@ -9426,4 +9432,109 @@ end
     @test r == ntuple(i -> tracked[i] - u0[i], 6)
     # The residual is the map's, not the method's: identical across methods.
     @test one_turn_matrix(fodo; method=FiniteDifferenceLinearization(), point=u0).provenance.fixed_point_residual == r
+end
+
+@testset "Ring integration compares matched dipoles and separates beam loss from periodic optics" begin
+    O = Octopus
+    @test RingIntegrationAnalysis <: AbstractAnalysis
+    @test RingIntegrationResult <: AbstractAnalysisResult
+    @test analysis_option_schema(RingIntegrationAnalysis()).turns.default == RingIntegrationAnalysis().turns
+    @test only(configuration_report(RingIntegrationAnalysis())).status === :unresolved
+    for bad in (0, -1, true, 1.5, big(typemax(Int)) + 1)
+        @test_throws "turns" RingIntegrationAnalysis(; turns=bad)
+    end
+
+    function dba(h, n, model; voltage=0.02, face=0.0)
+        qd = QuadrupoleSpec(L=0.25, k1=-1.1, nst=4, integrator_order=4)
+        qf = QuadrupoleSpec(L=0.35, k1=1.5, nst=4, integrator_order=4)
+        d = DriftSpec(L=0.6)
+        b = SBendSpec(L=1.0, angle=h, nst=n, integrator_order=2, bend_model=model, e1=face, e2=face)
+        rf = ThinRFCavitySpec(400e6; strength=voltage, reference=ReferenceParticle(:proton; E0=3e9))
+        BeamLine("DBA", qd, d, b, d, qf, d, b, d, qd, rf)
+    end
+    particles = O._contract_default_initial_rep(400)
+    saved = deepcopy(particles)
+    a = RingIntegrationAnalysis(turns=20)
+    line = dba(0.6, 1, :drift_kick)
+    r = analyze(a, line, particles)
+    @test r.survival === :candidate_loss && r.candidate.first_loss == 14
+    @test r.reference.first_loss === nothing && r.reference.survivors == r.particles == 400
+    @test r.candidate.tune_status === :particle_loss && r.candidate.tunes === r.tune_shift === nothing
+    @test r.candidate.spectrum === :all_resolved && abs(r.candidate.orbit[1]) > 0.03
+    @test r.reference.tune_status === :available && length(r.reference.tunes) == 3
+    @test only(configuration_report(r)).resolved == 20
+    @test analyze(RingIntegrationAnalysis(turns=10), line, particles).survival === :both_survive
+    lost = analyze(a, dba(1.2, 1, :drift_kick), particles)
+    @test lost.candidate.first_loss == 1 && lost.candidate.linear_status === :nonfinite_orbit
+    @test lost.candidate.optics === nothing && lost.tune_shift === nothing
+    unstable = analyze(a, dba(0.8, 2, :drift_kick), particles)
+    @test unstable.survival === :both_lose && unstable.reference.spectrum === :unstable
+    @test unstable.tune_shift === nothing
+
+    # Override both rectangular bends at placement level. Their base specs
+    # still say :exact. Independently compile that reference at the same faces.
+    rect = dba(0.4,1,:exact; face=0.2)
+    exact = compile_runtime(rect)
+    for i in find_entries(rect, SBendSpec)
+        O.line_entries(rect)[i].bend_model = :drift_kick
+    end
+    @test length(find_entries(rect, SBendSpec)) == 2
+    rect_result = analyze(a, Lattice(rect), particles)
+    @test rect_result.survival === :both_survive && length(rect_result.bends) == 2
+    @test all(b -> b.integrator_order == 2 && b.nst == 1 && b.reference_b0 == 0.4, rect_result.bends)
+    @test rect_result.reference.optics.matrix == one_turn_matrix(exact).matrix
+    @test all(isfinite, rect_result.tune_shift) && maximum(abs, rect_result.tune_shift) > 1e-3
+    @test maximum(abs, rect_result.candidate.residual) <= 64eps()
+    @test rect_result.candidate.optics.status === :degraded
+    @test any(s -> occursin("uncertified longitudinal selection",s), rect_result.candidate.optics.degradations)
+
+    # A gradient is split even by the exact-dipole model. The reference
+    # must retain the candidate's order and count on every occurrence.
+    function cell(model)
+        bf = SBendSpec(L=1.0,angle=pi/4,k1=0.4,nst=4,integrator_order=4,bend_model=model)
+        bd = SBendSpec(L=1.0,angle=pi/4,k1=-0.4,nst=4,integrator_order=4,bend_model=model)
+        d = DriftSpec(L=0.25)
+        BeamLine("CF", ntuple(i -> (bf,d,bd,d)[mod1(i,4)],16)...)
+    end
+    coasting = analyze(a, cell(:drift_kick), particles)
+    @test coasting.survival === :both_survive && length(coasting.tune_shift) == 2
+    @test length(coasting.bends) == 8 && all(b -> b.nst == b.integrator_order == 4, coasting.bends)
+    @test coasting.reference.optics.matrix == one_turn_matrix(cell(:exact)).matrix[1:4,1:4]
+    @test !iszero(coasting.candidate.residual[5]) && iszero(coasting.candidate.residual[6])
+    # The 45 degree design roll leaves two stable modes but no x/y labels.
+    dba4 = O._identity_contract_dba_line()
+    for i in find_entries(dba4, SBendSpec)
+        O.line_entries(dba4)[i].bend_model = :drift_kick
+    end
+    rolled = analyze(a, BeamLine("tie", dba4; ref_tilt=pi/4), particles)
+    @test rolled.survival === :both_survive && rolled.tune_shift === nothing
+    @test rolled.candidate.tune_status === rolled.reference.tune_status === :ambiguous_labels
+    @test analyze(a, BeamLine("clear", dba4; ref_tilt=0.3), particles).tune_shift !== nothing
+    @test_throws "Float64" analyze(a, BeamLine("wide", dba4; ref_tilt=big"0.1"), particles)
+    @test_throws "Float64" analyze(a, BeamLine("wide", dba4; x_offset=big"0.0001"), particles)
+    function fringed(bend_fringe, kill1, kill2)
+        return compile_runtime(SBendSpec(L=1.0, angle=0.2, k1=0.3, bend_model=:drift_kick,
+            bend_fringe=bend_fringe, fringe=:multipole, highest_fringe=1,
+            kill_ent_fringe=kill1, kill_exi_fringe=kill2))
+    end
+    for (k1,k2) in ((false,false), (true,false), (false,true))
+        @test_throws "multipole fringe" O._ring_twin(fringed(false,k1,k2), NamedTuple[])
+    end
+    for m in (fringed(true,false,false), fringed(false,true,true))
+        twin = O._ring_twin(m, NamedTuple[])
+        @test O._entrance(m,0.01,0.,0.,0.,0.,0.) == O._entrance(twin,0.01,0.,0.,0.,0.,0.)
+    end
+    partial = O._contract_default_initial_rep(2)
+    partial.px[1] = 2.0
+    lost_one = analyze(a, dba4, partial)
+    @test all(arm -> arm.survivors == arm.first_loss == 1 && arm.tracked == a.turns &&
+                     arm.tune_status === :particle_loss, (lost_one.candidate, lost_one.reference))
+    @test lost_one.tune_shift === nothing
+    @test coordinate_arrays(saved) == coordinate_arrays(particles)
+    @test_throws "no curved magnet" analyze(a, cell(:exact), particles)
+    @test_throws "Float64" analyze(a, line, O._contract_default_initial_rep(4,Float32))
+    @test_throws "nonempty" analyze(a, line, Phase6DRep(ntuple(_ -> Float64[],6)...))
+    @test_throws "static Float64" analyze(a, BeamLine("ap", ApertureSpec(x_limit=1.,y_limit=1.), line), particles)
+    particles.x[1] = NaN
+    @test_throws "finite particles" analyze(a, line, particles)
 end

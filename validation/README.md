@@ -2854,6 +2854,19 @@ NumPy and Matplotlib and produces a PDF and PNG from the ring table.
 The [study record](../docs/history/audit_coupled_6d_2026_12_25.md)
 links the derivations and [reference output](reference/coupled_6d/).
 
+## Ring integration accuracy
+
+Run `julia --project=. --threads=4 validation/ring_integration.jl` for a
+TSV table of 1,000-turn survival and local tune shifts. The Float64
+scan uses the same 400 particles for both orders, varying the steps per
+bend in double-bend achromats with sector or rectangular faces and in
+combined-function rings. The exact-dipole twin retains the order and
+step count. An independently compiled reference checks the one-turn
+matrix. A vertical split-map control allows an absolute half-trace
+error of `1e-12`. The continuum column shows the remaining gradient
+error. The script reports missing tunes explicitly. It applies no
+acceptance threshold to a physical tune shift.
+
 ## Twiss and Dispersion Identities
 
 `twiss_dispersion_identities.jl` checks the tagged Twiss and dispersion

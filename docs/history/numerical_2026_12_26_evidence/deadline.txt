@@ -1,0 +1,39 @@
+ec4b8251 serial prefix replay (exit 1)
+item=(1, nothing) at=0.0 limit=1800.0 replay=767.4
+item=(2, nothing) at=767.4000000000001 limit=1800.0 replay=918.4
+item=(4, nothing) at=1685.8000000000002 limit=1800.0 replay=1512.5000000000002
+item=(3, :balanced) at=3198.3 limit=1800.0 replay=1312.8999999999996
+item=(2, :balanced) at=4511.200000000001 limit=888.7999999999993 replay=918.3
+    nested task error: shared deadline interrupted launch 5
+Regression on original 5400 s cap (exit 1)
+      nested task error: MPI seam exhausted its 5400 s budget before launch 6371.2
+The MPI launch deadline accommodates the serial prefix measured on four CPUs |     1      1  1.5s
+Repaired scheduler (exit 0)
+item=(1, nothing) at=0.0 limit=1800.0 replay=767.4
+item=(2, nothing) at=767.4000000000001 limit=1800.0 replay=918.4
+item=(4, nothing) at=1685.8000000000002 limit=1800.0 replay=1512.5000000000002
+item=(3, :balanced) at=3198.3 limit=1800.0 replay=1312.8999999999996
+item=(2, :balanced) at=4511.200000000001 limit=1800.0 replay=918.3
+item=(3, nothing) at=5429.5 limit=1770.5 replay=60.0
+Extracted controls, Julia 1.12.4, 4 threads pinned 0,1,64,65 (exit 0)
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  5.2s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |    8      8  4.5s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.7s
+Side-by-side launches keep the running weight within the CPU budget, one at a time when each fills it |    8      8  2.0s
+The MPI launch deadline accommodates the serial prefix measured on four CPUs |    2      2  0.3s
+Serial MPI launches share a deadline and stop on a timeout |    7      7  2.8s
+=== extracted run finished; failed blocks: 0 ===
+Original scheduler, measured local child (exit 1)
+item=(1, nothing) at=0.0 limit=1800.0 replay=767.4
+item=(2, nothing) at=767.4000000000001 limit=1800.0 replay=918.4
+item=(4, nothing) at=1685.8000000000002 limit=1800.0 replay=1512.5000000000002
+item=(3, :balanced) at=3198.3 limit=1800.0 replay=1312.8999999999996
+item=(2, :balanced) at=4511.200000000001 limit=888.7999999999993 replay=963.7313380241394
+    nested task error: shared deadline interrupted launch 5
+Repaired scheduler, measured local child (exit 0)
+item=(1, nothing) at=0.0 limit=1800.0 replay=767.4
+item=(2, nothing) at=767.4000000000001 limit=1800.0 replay=918.4
+item=(4, nothing) at=1685.8000000000002 limit=1800.0 replay=1512.5000000000002
+item=(3, :balanced) at=3198.3 limit=1800.0 replay=1312.8999999999996
+item=(2, :balanced) at=4511.200000000001 limit=1800.0 replay=963.7313380241394
+item=(3, nothing) at=5474.931338024 limit=1725.068661976 replay=60.0

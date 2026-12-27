@@ -1,0 +1,3 @@
+=== extracted: A misaligned girder reads the wrapper bound only on its declared coordinates (rounding_float64.jl) ===
+A misaligned girder reads the wrapper bound only on its declared coordinates |   28     28  1m46.4s
+=== extracted run finished; failed blocks: 0 ===

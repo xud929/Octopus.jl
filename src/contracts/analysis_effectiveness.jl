@@ -13,7 +13,7 @@ export AnalysisOptionEffectivenessContract
 """
     _default_analysis_option_alternatives() -> Dict{Symbol,Any}
 
-One VALID NON-DEFAULT value per option of `analysis_option_schema(TwissDispersionAnalysis)`
+One valid non-default value per analysis option, including the ring horizon,
 on the contract's probe inputs (the dense 6D map, its `LinearizedMap`, the 4x4
 map, the coasting map). An option missing here and not declared in
 [`_default_analysis_inactive_options`](@ref) FAILS the contract.
@@ -35,6 +35,7 @@ function _default_analysis_option_alternatives()
         :newton_max_iterations => 3,
         :emittances => (1e-6, 2e-6, 3e-6),
         :strict => false,
+        :turns => 1,
     )
 end
 
@@ -578,13 +579,48 @@ function _analysis_contract_observable(name::Symbol, meta::ConfigurationOptionMe
     return (moved, :moved, "$(name): the controlled observable " * (moved ? "moved" : "did NOT move"))
 end
 
+# A one-turn horizon must change what both arms actually tracked. The
+# existing DBA fixture with overridden bend placements checks the compiled
+# settings and exercises a stable reference over the full default window.
+function _ring_horizon_probe(contract, run, metrics)
+    schema = analysis_option_schema(RingIntegrationAnalysis)
+    keys(schema) == (:turns,) || return "uncovered RingIntegrationAnalysis options"
+    alt = get(contract.alternatives, :turns, nothing)
+    meta = schema.turns
+    isequal(alt, meta.default) && return "RingIntegrationAnalysis.turns alternative equals the default"
+    alt isa Integer && !(alt isa Bool) && alt > 0 || return "invalid RingIntegrationAnalysis.turns alternative"
+    line = _identity_contract_dba_line()
+    for index in find_entries(line, SBendSpec)
+        line_entries(line)[index].bend_model = :drift_kick
+    end
+    particles = _contract_default_initial_rep(4)
+    for n in (meta.default, alt)
+        a = n == meta.default ? RingIntegrationAnalysis() : RingIntegrationAnalysis(; turns=n)
+        res, rec, err = _analysis_contract_run((x, y) -> run(x, y, particles), a, line)
+        err === nothing || return "RingIntegrationAnalysis.turns threw: " * sprint(showerror, err)
+        any(e -> e.name === :turns && e.status === :resolved && e.requested == e.resolved == n &&
+                 e.consumer === meta.consumer, configuration_report(res)) ||
+            return "RingIntegrationAnalysis.turns has no matching resolved report"
+        for arm in (:candidate, :reference)
+            observed = [r.values for r in rec if r.consumer === meta.consumer && r.values.arm === arm]
+            length(observed) == 1 && only(observed).turns == only(observed).tracked == n &&
+                getproperty(res, arm).tracked == n ||
+                return "RingIntegrationAnalysis.turns did not reach the $arm tracking loop"
+            metrics[:receipts_checked] += 1
+        end
+    end
+    metrics[:checked] += 1
+    metrics[:observables_moved] += 1
+    return nothing
+end
+
 """
-    _analysis_contract_probe(contract, fixtures, run; metrics=Dict{Symbol,Any}()) -> ContractResult
+    _analysis_contract_probe(contract, fixtures, run; metrics=Dict{Symbol,Any}(), ring_run=analyze) -> ContractResult
 
 The probe loop of `validate(::AnalysisOptionEffectivenessContract)` with the
 verb injected: `run(analysis, input)` is `analyze` in `validate` and a
 scratch function in the plumbing tests. For every type of
-`_analysis_contract_types()` (only `TwissDispersionAnalysis` has fixtures;
+`_analysis_contract_types()` (the Twiss and ring probes have separate fixtures;
 another type FAILS until it brings its own) and every schema option: every
 `(form, option)` declared inactive is checked on the DEFAULT run of that form
 (report `:inactive_dependency`, no receipt of the consumer carrying the
@@ -598,7 +634,7 @@ report must say `:resolved`, and `_analysis_contract_observable` must hold.
 verdict is counted in `metrics`; the first failure returns immediately.
 """
 function _analysis_contract_probe(contract::AnalysisOptionEffectivenessContract, fixtures, run;
-                                  metrics::Dict{Symbol,Any}=Dict{Symbol,Any}())
+                                  metrics::Dict{Symbol,Any}=Dict{Symbol,Any}(), ring_run=analyze)
     for k in (:checked, :inactive_applied, :stale_exemptions, :observables_moved, :observables_fixed, :receipts_checked)
         get!(metrics, k, 0)
     end
@@ -614,6 +650,11 @@ function _analysis_contract_probe(contract::AnalysisOptionEffectivenessContract,
     end
     seen = Set{Tuple{Symbol,Symbol}}()
     for T in types
+        if T === RingIntegrationAnalysis
+            problem = _ring_horizon_probe(contract, ring_run, metrics)
+            problem === nothing || return fail(problem)
+            continue
+        end
         T === TwissDispersionAnalysis || return fail("$(T) has a non-empty option schema but the analysis " *
             "contract has no fixtures or observables for it; extend the contract")
         schema = analysis_option_schema(T)

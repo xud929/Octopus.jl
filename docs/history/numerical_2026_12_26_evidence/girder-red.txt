@@ -1,0 +1,35 @@
+=== extracted: A misaligned girder reads the wrapper bound only on its declared coordinates (rounding_float64.jl) ===
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:14
+  Expression: isempty(clean.members) && clean.declared !== nothing
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:15
+  Expression: isempty(clean.named)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:16
+  Expression: all((c->begin
+                        occursin("CPU $(c) ", s) && occursin("within its declared class", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:30
+  Expression: any((s->begin
+            occursin("CUDA x ", s) && occursin("exceeds its declared class", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:31
+  Expression: any((s->begin
+            occursin("CUDA y ", s) && occursin("exceeds C_A(3)", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:32
+  Expression: any((s->begin
+            occursin("CUDA moved pz", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:14
+  Expression: isempty(clean.members) && clean.declared !== nothing
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:15
+  Expression: isempty(clean.named)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:16
+  Expression: all((c->begin
+                        occursin("CPU $(c) ", s) && occursin("within its declared class", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:30
+  Expression: any((s->begin
+            occursin("CUDA x ", s) && occursin("exceeds its declared class", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:31
+  Expression: any((s->begin
+            occursin("CUDA y ", s) && occursin("exceeds C_A(3)", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates: Test Failed at rounding_float64.jl[A misaligned girder reads the wrapper bound only on its declared coordinates]:32
+  Expression: any((s->begin
+            occursin("CUDA moved pz", s)
+A misaligned girder reads the wrapper bound only on its declared coordinates |   12    12     24  1m47.9s
+=== extracted run finished; failed blocks: 1 ===

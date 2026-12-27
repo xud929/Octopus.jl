@@ -676,3 +676,65 @@ end
 @testset "The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)" begin
     rounding_suite_turns(Float64)
 end
+
+@testset "A misaligned girder reads the wrapper bound only on its declared coordinates" begin
+    O = Octopus
+    label = "added: girder of two bends, 3 m, x_offset 1e-4 (RV4-4)"
+    for T in (Float32, Float64)
+        row = only(O._rounding_instances(T; labels=[label]))
+        # Use the actual precision-specific line, including its three spec passes.
+        line = row.element
+        ops = O._rounding_compiled_ops(line)
+        @test only(ops) isa O.MisalignedElement{<:O.CompositeLine}
+        @test O._rounding_spec_count(line) == 3
+        clean = O._rounding_read(label, line, T; turns=row.turns, cuda_series=deepcopy)
+        @test clean.verified && clean.reference === :big256 && isempty(clean.violations)
+        @test clean.judged_turns == [1, 2, 3] && all(r -> r.P == 3r.t, clean.rows)
+        @test isempty(clean.members) && clean.declared !== nothing
+        @test isempty(clean.named)
+        @test all(c -> any(s -> occursin("CPU $c ", s) && occursin("within its declared class", s),
+                           clean.notes), (:x, :px, :z))
+        # Deliberately break each judge separately on one synthetic device snapshot.
+        # CPU/CUDA disagreement by itself must not satisfy the exact-reference tests.
+        function inject(series)
+            copies = deepcopy(series)
+            r = copies[1]
+            scale(c) = T(only(v.scale for v in clean.rows if v.t == 1 && v.c === c))
+            r.x[1] += 65536 * eps(scale(:x))
+            r.y[2] += 2048 * eps(scale(:y))
+            r.pz[3] = nextfloat(r.pz[3])
+            return copies
+        end
+        bad = O._rounding_read(label, line, T; turns=1, cuda_series=inject)
+        @test any(s -> occursin("CUDA x ", s) && occursin("exceeds its declared class", s), bad.violations)
+        @test any(s -> occursin("CUDA y ", s) && occursin("exceeds C_A(3)", s), bad.violations)
+        @test any(s -> occursin("CUDA moved pz", s), bad.violations)
+
+        # The same wrapper holding an independently declared magnet is still a line.
+        other = O._cross_backend_in_precision(BeamLine("members", DriftSpec(L=0.1),
+            SBendSpec(L=1.0, h=2.5, b0=2.5); x_pitch=1e-7), T)
+        control = O._rounding_read("declared member", other, T; turns=1, cuda_series=deepcopy)
+        @test control.verified && control.declared === nothing && length(control.members) == 2
+        @test any(s -> occursin("the line holds a declared member", s), control.named)
+        # A design roll forwards the misalignment declaration and cannot
+        # hide or double-count the distinct declaration inside the girder.
+        rolled = O._cross_backend_in_precision(BeamLine("rolled", DriftSpec(L=0.1),
+            SBendSpec(L=1.0, h=2.5, b0=2.5); x_pitch=1e-7, ref_tilt=0.01), T)
+        dec = O._rounding_declared_of(O._rounding_compiled_ops(rolled), T, 2; turns=1)
+        @test dec.declared === nothing && length(dec.members) == 2
+        @test any(pair -> first(pair) isa O.LatticeMagnet, dec.members)
+
+        # At turn four a pitched line has outlived the direct three-turn
+        # bound. The line's G check must still catch a difference on pz.
+        pitched = O._cross_backend_in_precision(BeamLine("P", DriftSpec(L=0.1),
+            DriftSpec(L=0.2); x_pitch=1e-3), T)
+        function late_error(series)
+            x = deepcopy(series)
+            x[4].pz[1] += 4096 * eps(maximum(abs, x[4].pz))
+            return x
+        end
+        late = O._rounding_read("pitch", pitched, T; turns=4, cuda_series=late_error)
+        @test any(s -> occursin("4 turns", s) && occursin("CPU against CUDA pz", s), late.violations)
+        @test !any(s -> occursin("G NOT JUDGED", s), late.named)
+    end
+end

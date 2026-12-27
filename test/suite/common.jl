@@ -530,7 +530,8 @@ function rounding_declared_causes(element, turns::Integer=Octopus._DECLARED_SURV
     function walk(op)
         d = O._declared_class(op, turns)
         d === nothing || append!(out, O._declared_causes(d))
-        inner = op isa Union{O.MisalignedElement,O.RefTilted,O.TurnModulated} ? getfield(op, :inner) : nothing
+        frame = O._rounding_frame(op)
+        inner = frame isa O.MisalignedElement ? O._rounding_frame(frame.inner) : frame
         inner isa O.CompositeLine && foreach(walk, O._element_boundary_plan(inner))
         return nothing
     end
