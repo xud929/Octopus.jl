@@ -22,8 +22,7 @@ followed on the same day. The [ramp](history/audit_float32_ramps_2026_12_25.md)
 and [buffer](history/audit_turn_buffer_2026_12_25.md) work addresses two
 of its owner questions. Its smaller observations remain below. Keep the
 [survey restrictions](history/turn_values_stage4_2026_12_21.md#what-the-existing-rebind-costs)
-until the cost decision. The CUDA diagnostic and generator restart
-rows remain open.
+until the cost decision. Generator restart remains open.
 
 The [coupled 6D study and neighbour audit](history/audit_coupled_6d_2026_12_25.md)
 covers the owner-approved assignment, degeneracy, continuation and joint
@@ -46,14 +45,22 @@ and its [wrapper follow-up](history/audit_ring_wrapper_2026_12_27.md)
 close the runner, girder and ring comparison items. The owner approved
 the public ring analysis subject to the study and a gated fast-forward
 push. The [CPU mesh fix and repeatability study](history/audit_diagnostics_2026_12_27.md)
-closed the CPU diagnostic item with 40 of 40 exact repeats. The CUDA
-production decision below retains the original bounds. The
+closed the CPU diagnostic item with 40 of 40 exact repeats. The
+[closure audit](history/audit_closure_2026_12_27.md) fixed both reader
+defects. Deterministic CUDA deposition and sector compensation remain
+diagnostics. The
 [trajectory and sector study](history/audit_trajectory_2026_12_27.md)
 tested two isolated alternatives. Its incoming delivery section
 corrects the clock in 0e66dad0. The MPI worker took 46.2 min and
 the parallel gate took 46.3 min.
 
 ## Open, most actionable first
+
+**Approved for the next session, 2026-12-28.** Follow the
+[correctness and validation plan](history/correctness_plan_2026_12_28.md)
+for `survey`, static input guards, typed `BigFloat` conversions, runtime-map
+inputs and concurrent `BeamSwapAction`, then reconcile the full ledger.
+Keep each row open until its evidence supports closure.
 
 | item | state | notes |
 |---|---|---|

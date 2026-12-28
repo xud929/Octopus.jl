@@ -5360,3 +5360,12 @@ The public optics entry takes a Float64 point and differentiates with
 ComplexF64. Even after recomputing with those inputs, Float32 coefficients
 remained visible and no case met either optics limit. Test the actual
 linearization as well as the native map.
+
+## A GPU census at launch covers only that instant (2026-12-28)
+
+The [closure gate](https://github.com/xud929/Octopus.jl/commit/d21f202e2c165abb7de51af359022748bef2d565)
+hit the 1,800 s tracking watchdog on a shared host. A retry on the same
+tree finished that script in 1,605.6 s after both the worker count and
+CPU placement changed. The initial GPU process list cannot establish
+whether another job used the GPU later. Record host load, CPU affinity
+and GPU processes during the timed interval before attributing a timeout.

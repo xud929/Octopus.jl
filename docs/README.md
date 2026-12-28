@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Correctness and validation closure plan](history/correctness_plan_2026_12_28.md)
+  records the owner's five targets, their verification criteria and the
+  approved TODO ledger cleanup.
+
 - [Comparison records, deterministic deposition and sector accuracy](history/audit_closure_2026_12_27.md)
   covers both reader defects and the two production decisions.
   The [reproduction guide](history/closure_2026_12_27_evidence/README.md)
