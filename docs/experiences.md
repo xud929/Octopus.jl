@@ -5415,3 +5415,13 @@ calls `analyze` with invalid inputs. No dispersion graph should form,
 yet the census selects blocks by their calls. Run its by-title selection
 check when adding any such test. The first gate caught the missing title
 after 38 targeted blocks had passed.
+
+## Replacing coordinates and replacing a beam (2026-12-28)
+
+The [window comparison](history/audit_correctness_2026_12_28.md#boundaries-of-equivalence)
+matched all six coordinates at the turn boundary while the supplied
+reference could still differ. Verify the active reference and recorded
+beam history separately from particle coordinates. The [owner decision](history/beam_lifecycle_plan_2026_12_28.md)
+retires the in-place action in the next campaign. Its MPI tests also
+exercise generic callback admission. Keep that evidence with an action
+that counts calls after the concrete provider goes away.

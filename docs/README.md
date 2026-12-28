@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Beam lifecycle and public API consistency](history/beam_lifecycle_plan_2026_12_28.md)
+  records the eleven approved items, the decision to retire the swap
+  action without backward compatibility, and the closure criteria.
+
 - [Input validation, runtime maps and beam replacement](history/audit_correctness_2026_12_28.md)
   covers the five fixes, ledger review and the comparison of scheduled
   replacements with consecutive executions. The [reproduction guide](history/correctness_2026_12_28_evidence/README.md)
