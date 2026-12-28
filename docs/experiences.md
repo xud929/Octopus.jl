@@ -5458,3 +5458,23 @@ begins with a local handoff above the beam campaign. The running
 belongs to the push of `377fe2e1`. Follow its run ID and delivered SHA
 across a session boundary. Verify the MPI verdicts and the join separately.
 A partial set of successful shards cannot certify the push.
+
+## Widen constants before cancellation (2026-12-28)
+
+In the [Gaussian comparison](history/audit_gaussian_2026_12_28.md)
+256 and 512 bits reproduced the same error of 0.065 in a covariance
+derivative. Both runs widened the same rounded factors before dividing
+by a difference of variances. Form the roots at the working precision
+and select that precision from the primal. Check the scalar, the dual
+and an independent integral on the same rounded inputs.
+
+## Measure the worker and both sides of a switch (2026-12-28)
+
+The [fused luminosity worker](history/audit_gaussian_2026_12_28.md)
+allocated 64 bytes per particle while the outer method looked clean.
+Its closure call was missing from the module-binding scan. Eliminating
+the box still left 16 bytes per particle until the accumulator's length
+was carried by its type. Compare at two particle counts on the same
+chunk grid. On the device, sort by both field arguments and time
+homogeneous inputs too. A change to the Horner code moved the cost of
+the unchanged continued fraction.

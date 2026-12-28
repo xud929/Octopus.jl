@@ -9,8 +9,8 @@ Two execution modes reuse the PIC CUDA machinery:
   (via the `gpic_subtract` argument threaded into
   `_cuda_pic_solve_wavefront_fields_batched_fft!`) -- and the kick kernel adds the
   analytic Bassetti-Erskine transverse field plus the covariance/centroid
-  longitudinal term. Because it uses the same batched primitives, it inherits the
-  wavefront path's CPU/CUDA bit-parity and throughput.
+  longitudinal term. CPU and CUDA can differ in deposit order, reduction
+  order and normalization. See the solver docstring in gaussian_pic.jl.
 - `batch_mode=:sequential`: a simpler reference path (one slice pair at a time).
 
 The erf node profiles are built on the host (they need only scalar drifted

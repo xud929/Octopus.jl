@@ -1,0 +1,20 @@
+installed: variant tree
+[tree] (1) host against the tree: bitwise at 400008 of 400008 points
+[tree] (2) the strong beam's kernel: 171 registers; PTX 4483 lines: fma.rn.f64 669, mul.rn.f64 0, mul.f64 766, selp.f64 61, selp.b64 1, selp.b32 16, ld.global 27, ld.const 0, ld.local 0, bra.uni 131, @%p 158, .func 2, call 27
+[tree]     SASS 16301 lines: DFMA 3336, DMUL 1088, DADD 363, SEL  141, FSEL 118, BSSY 377, BSYNC 377, BRA 500, LDG 175, LDC 56, LDL 0, STL 9, WARPSYNC 0
+[tree] (3) px hash after 10 turns: 735cf7d8a58e0aeb
+installed: variant q
+[q] (1) host against the tree: bitwise at 400008 of 400008 points
+[q] (2) the strong beam's kernel: 166 registers; PTX 4322 lines: fma.rn.f64 637, mul.rn.f64 0, mul.f64 750, selp.f64 69, selp.b64 1, selp.b32 16, ld.global 27, ld.const 0, ld.local 0, bra.uni 131, @%p 150, .func 2, call 27
+[q]     SASS 16846 lines: DFMA 3304, DMUL 1072, DADD 367, SEL  461, FSEL 438, BSSY 377, BSYNC 377, BRA 492, LDG 323, LDC 43, LDL 0, STL 9, WARPSYNC 0
+[q] (3) px hash after 10 turns: 735cf7d8a58e0aeb
+installed: variant tu
+[tu] (1) host against the tree: bitwise at 400008 of 400008 points
+[tu] (2) the strong beam's kernel: 167 registers; PTX 5677 lines: fma.rn.f64 1573, mul.rn.f64 0, mul.f64 1062, selp.f64 61, selp.b64 1, selp.b32 16, ld.global 11, ld.const 0, ld.local 0, bra.uni 111, @%p 138, .func 2, call 27
+[tu]     SASS 16755 lines: DFMA 3780, DMUL 1236, DADD 363, SEL  141, FSEL 118, BSSY 373, BSYNC 373, BRA 492, LDG 11, LDC 39, LDL 0, STL 9, WARPSYNC 0
+[tu] (3) px hash after 10 turns: 735cf7d8a58e0aeb
+installed: variant uq
+[uq] (1) host against the tree: bitwise at 400008 of 400008 points
+[uq] (2) the strong beam's kernel: 185 registers; PTX 5249 lines: fma.rn.f64 1093, mul.rn.f64 0, mul.f64 902, selp.f64 61, selp.b64 1, selp.b32 16, ld.global 11, ld.const 0, ld.local 0, bra.uni 119, @%p 142, .func 2, call 27
+[uq]     SASS 16637 lines: DFMA 3304, DMUL 1072, DADD 367, SEL  141, FSEL 118, BSSY 377, BSYNC 377, BRA 496, LDG 11, LDC 39, LDL 0, STL 9, WARPSYNC 0
+[uq] (3) px hash after 10 turns: 735cf7d8a58e0aeb

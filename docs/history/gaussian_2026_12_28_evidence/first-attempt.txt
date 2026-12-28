@@ -1,0 +1,34 @@
+2026-12-28T16:00:43-05:00
+full lane, four threads, parallel=8
+head 375cab072a1eeb2d243bbeb88f1994526bd6d0bc
+tree 6065d7e83ddb9e247d5d5d39756f1f8c054a2772
+julia version 1.12.4
+name
+NVIDIA RTX 4500 Ada Generation
+pid, process_name
+2026-12-28T17:24:04-05:00
+exit 1
+7715a237918841203f118ca275c97f27bf69258256e55774ae639b27da77d234  /home/cfsd/dxu/Library/Julia/Octopus/result/gaussian_20261228/full/full.log
+tree after 6065d7e83ddb9e247d5d5d39756f1f8c054a2772
+worktree equals index
+
+Relocated to result/gaussian_20261228/first after exit.
+167 one-minute load samples, range 55.88 to 103.32.
+
+=== PARALLEL GATE: 30 suite files, at most 8 workers at a time, lane=full ===
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/core.jl:773
+   Evaluated: @NamedTuple{file::String, expr::String, in_helper::Bool}[(file = "elements_tracking.jl", expr = "call()", in_helper = 0)] == Any[]
+    MPI seam launch at 1 rank: exited 0, 1316.3 s
+    MPI seam launch at 2 ranks: exited 0, 1524.9 s
+    MPI seam launch at 4 ranks: exited 0, 1536.9 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 1531.9 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 1235.2 s
+    MPI seam launch at 3 ranks: exited non-zero, 18.1 s
+    WATCHDOG: validation/tracking_backend_consistency.jl: killed by the watchdog after 1800 s: the launcher (pid 3829223) was running, SIGKILL to it and 1 descendant(s)
+    validation/tracking_backend_consistency.jl: killed by the watchdog, 1800.6 s
+CUDA-requiring validation scripts run in the gate's CUDA arm: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/cuda_validation.jl:224
+CUDA-requiring validation scripts run in the gate's CUDA arm: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/cuda_validation.jl:227
+=== PARALLEL GATE SUMMARY: 30 workers, at most 8 at a time, wall 80.7 min ===
+  core.jl                     failed      5.6 min    12     0     1      151       1        0       0
+  cuda_validation.jl          failed     53.0 min     0     0     1      296       2        0       0
+  testset units expected: 1081; exactly-once violations: 13

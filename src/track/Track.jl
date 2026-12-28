@@ -497,8 +497,8 @@ _cuda_split_point_beam(::Type{T}) where {T<:AbstractFloat} = _contract_default_i
 
 The CUDA split class's bound in precision `T` (`_CUDA_SPLIT_BOUNDS`), `nothing`
 in a precision it was not measured in. The number a comparison of a segmented
-CUDA run against its one-kernel run reads (`measure_execution`'s variant
-comparison, docs/design/gpu_line_segments.md D15), with `_cuda_split_at_point`.
+CUDA run against its one-kernel run reads in the calibration test at
+`_cuda_split_at_point`. Actual measurement windows use G.
 """
 _cuda_split_bound(::Type{Float64}) = _CUDA_SPLIT_BOUNDS.Float64
 _cuda_split_bound(::Type{Float32}) = _CUDA_SPLIT_BOUNDS.Float32
@@ -506,7 +506,7 @@ _cuda_split_bound(::Type) = nothing
 
 # A line's key for the class's point: its elements compiled without a task's binding (`_line_key`).
 # A line by the ops a task compiles from it (`_line_key`): compiled ops as given; a `TrackingTask` by its
-# cached runtime entries (a task that has run is read, never recompiled: `measure_execution` keys a copy);
+# cached runtime entries (a task that has run is read, never recompiled);
 # any other line form through the task it builds. The point's lines and a measured task are keyed the same
 # way, so a task built from a point line is at the point.
 function _cuda_split_line_key(elements)
@@ -601,7 +601,7 @@ answer a reader acts on: `:match` (bitwise, or within the bound at the point),
 `:violation` (beyond the bound at the point, or a particle lost on one side
 only, anywhere: that is no rounding difference) or `:not_judged` (off the point,
 whatever the size; reviewer R3's lead R3-10: a reader must not count it as a
-match). `measure_execution` reads it (D15, `_measure_judge_split`).
+match). This calibration remains separate from execution measurements.
 """
 function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::NamedTuple{(:seed, :method)})
     worst = maximum(getfield(agreement, k).bitwise ? 0.0 : getfield(agreement, k).ulps_of_scale for k in _COORDINATE_NAMES)
@@ -627,20 +627,6 @@ function _cuda_split_judgement(agreement; elements, turns::Integer, beam, rng::N
             note="NOT JUDGED (" * join(point.reasons, "; ") * "); the split differs from the one kernel by " *
                  "$(round(worst; digits=2)) ulps of a coordinate's scale, a diagnostic, never a pass of the class")
 end
-
-"""
-    _cuda_split_guide(worst, P) -> NamedTuple{(:within, :bound)}
-
-The CUDA split class's bound in precision `P` read as a GUIDE off the class's
-point (the coordinator's default of 2026-12-08 for the owner's question Q6,
-reviewer R3's lead R3b-3): `measure_execution` keeps a NOT JUDGED segment
-variant in `best`'s ranking only while its size, `worst` ulps of a coordinate's
-scale, is within that bound (`judged_by = :split_class_not_judged`); beyond it,
-or in a precision with no bound, the variant is excluded with its size and the
-bound. Never a judgement: off the point nothing was measured.
-"""
-_cuda_split_guide(worst::Real, ::Type{P}) where {P} =
-    (b = _cuda_split_bound(P); (within=b !== nothing && worst <= b, bound=b))
 
 # ---------------------------------------------------------------------------
 # The rounding reader's constants, its declared classes and the element-boundary scale

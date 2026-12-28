@@ -212,6 +212,27 @@ end
         @test Octopus._hidden_strong_beam_count(wrapper) == 1
     end
 end
+@testset "CPU fused luminosity allocates per chunk independently of particle count" begin
+    line = (DriftSpec(L=0.5), GaussianStrongBeamSpec(kbb=-9e-10, klum=1.0, beta=(0.55,0.056),
+            sigma=(95e-6,8.5e-6), ns=7, sigz=0.007), DriftSpec(L=0.5))
+    ops = map(compile_runtime, line)
+    beams = Octopus._strong_beams_of(ops)
+    function cost(n)
+        r = Phase6DRep(ntuple(_ -> zeros(n), 6)...)
+        ctx = TrackingContext()
+        policy = Octopus._resolve_execution_policy(CPUThreadsExecutionPolicy(threads=1), r)
+        Octopus._with_execution_policy(policy) do
+            call() = Octopus._track_fused_luminous!(r, ops, beams, policy, ctx)
+            call()
+            least_allocated(call; readings=5)
+        end
+    end
+    # A boxed accumulator cost 64 bytes per particle. Allow 4 KiB of
+    # measurement noise for the identical fixed chunk grid.
+    small, large = cost(512), cost(4096)
+    @test large <= small + 4096
+    @test only(beams).last_luminosity > 0
+end
 @testset "luminosity_tracking selects the route and both give the same number" begin
     # 2026-09-08. The per-element luminosity was obtainable only by lifting the
     # strong beam OUT of the fused traversal into its own plan segment
@@ -873,10 +894,9 @@ end
 # Hoisted out of the "Near-round Gaussian transition" testset so the
 # drift tripwire against validation/near_round_gaussian_transition.jl's own copy
 # can reach it (2026-08-05_b audit, U23-13). One definition here, used by both.
-let beta = [k / sqrt(4k^2 - 1) for k in 1:95]
+const (TRANSITION_NODES, TRANSITION_WEIGHTS) = let beta = [k / sqrt(4k^2 - 1) for k in 1:95]
     quadrature = eigen(SymTridiagonal(zeros(96), beta))
-    global const TRANSITION_NODES = (quadrature.values .+ 1) ./ 2
-    global const TRANSITION_WEIGHTS = quadrature.vectors[1, :] .^ 2
+    (quadrature.values .+ 1) ./ 2, quadrature.vectors[1, :] .^ 2
 end
 function transition_reference(sig1, sig2, x, y)
     nodes, weights = TRANSITION_NODES, TRANSITION_WEIGHTS
@@ -903,6 +923,13 @@ function transition_reference(sig1, sig2, x, y)
     )
 end
 @testset "Near-round Gaussian transition" begin
+    # The extractor must find both constants through the helper, even in isolation.
+    units = suite_units(read(joinpath(_suite_dir(), "elements_tracking.jl"), String))
+    for name in ("TRANSITION_NODES", "TRANSITION_WEIGHTS")
+        @test count(u -> u.kind === :def && name in unit_names(u), units) == 1
+    end
+    @test length(TRANSITION_NODES) == length(TRANSITION_WEIGHTS) == 96
+    @test sum(TRANSITION_WEIGHTS) ≈ 1.0 atol=8eps(Float64) rtol=0
     for T in (Float32, Float64)
         inner, outer = Octopus._near_round_eta_bounds(zero(T))
         @test inner == outer / T(2)
@@ -6659,6 +6686,42 @@ end
             @test map(ForwardDiff.value, O._forest_ruth_coefficients(D)) === c64
             @test map(real, O._forest_ruth_coefficients(ComplexF32)) === c32
         end
+    end
+end
+@testset "Gaussian reference keeps the small variance difference and higher moments at working precision" begin
+    for bits in (256, 512)
+        setprecision(BigFloat, bits) do
+            q = BigFloat(2)
+            m = Octopus._near_round_moments_3_11(q)
+            oracle = setprecision(BigFloat, 2bits) do
+                z = BigFloat(2)
+                a = -expm1(-z)/z
+                [begin
+                    a = (i*a - exp(-z))/z
+                    a
+                end for i in 1:11][3:end]
+            end
+            @test all(i -> abs(m[i]-oracle[i]) < 256eps(BigFloat)*oracle[i], eachindex(m))
+            # At a one-Float64-ulp split, the response is within O(eta)
+            # of the analytic round limit. A rounded normalization leaves
+            # O(eps(Float64)/eta) in the Hessian even at 512 bits.
+            x, y = BigFloat(0.75), BigFloat(0.5)
+            q0 = (x*x + y*y)/2
+            f = -expm1(-q0)/q0
+            g = (f - exp(-q0))/q0
+            limit = (x*f,y*f,x*x*g-f,y*y*g-f,-x*y*g)
+            value = Octopus._gaussian_beambeam_kick_response_principal(
+                one(x), BigFloat(nextfloat(1.0)), one(x), x, y)
+            @test maximum(abs.(value .- limit)) < 4eps(Float64)
+        end
+    end
+end
+@testset "Gaussian reference normalizations also apply to BigFloat dual values" begin
+    setprecision(BigFloat, 256) do
+        args = BigFloat.((1.0, nextfloat(1.0), 1.0, 0.75, 0.5))
+        dual = ntuple(i -> ForwardDiff.Dual{Nothing}(args[i], BigFloat(i == 4)), 5)
+        f = Octopus._gaussian_beambeam_kick_response_principal
+        @test maximum(abs.(ForwardDiff.value.(f(dual...)) .- f(args...))) < 1e-40
     end
 end
 @testset "The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6))" begin

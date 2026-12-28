@@ -454,25 +454,14 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
   against 8m21s-8m46s). Its first build also exposed the key defect of section 5 (`_line_key`), which stays
   fixed. The refusal probe's record stays as the before.
 
-- **D15 What `measure_execution` reads (unit ME; wired as landed, section 8).** A variant is compared with
-  the first bitwise first (ME's rule, M10): `matches` is true when every coordinate is bitwise, which is what
-  `threads` and `blocks` variants give (the grid-stride kernel tracks each particle alone; ME measured 64,
-  128 and 256 threads bitwise on case L). With no `match_rule`, a not-bitwise CUDA variant of a
-  `TrackingTask` whose policy differs from the reference's ONLY in `segments` (every other field of the
-  policy and of its launch compared, read from the types: `_measure_same_fields`) is the split class's
-  question (`_measure_split_variant`), judged by `_cuda_split_judgement` (`_measure_judge_split`, in
-  `src/tasks/ExecutionMeasurement.jl`): at the class's point within its bound a match, beyond it excluded
-  from `best` with the reason; off the point (another line, more than 20 turns, another beam or RNG, a window
-  that does not start at turn 0, or a reference that is itself cut) NOT JUDGED with its size, and NOT a
-  match (`matches == false`, since the fix unit FX-SG: reviewer R3's lead R3-10 found the earlier "kept a
-  match" made the check unable to fail off the point). `best` ranks it, with the reason as the note on its
-  entry and in its display, only while its size is within the class's bound for its precision, the bound
-  taken as a guide and not a judgement (`_cuda_split_guide`; `judged_by = :split_class_not_judged`, which
-  `best` reads, never the reason's text); beyond that bound it is excluded with its size and the bound in the
-  reason (the fix unit FX-SG2: reviewer R3's lead R3b-3 found an off-point variant of any size ranked first;
-  the coordinator's engineering default of 2026-12-08, recorded beside Q6 for the owner). A value finite on
-  one side only is no rounding difference and is excluded wherever it happens. A caller's `match_rule` is applied as given, and a CPU variant against a CUDA one keeps ME's rule
-  (bitwise unless a rule is given; the cross-backend classes are a rule a caller may pass).
+- **D15, updated 2026-12-28.** The historical calibration above still
+  checks the pinned fixtures. For a measurement, changing CUDA segments
+  invokes the same generic G rule as changing CPU to CUDA. Geometry can
+  change alongside the cut. Compare the two actual outputs and center the
+  envelope on a CPU replay of the original beam at the same turn. Report
+  unavailable comparisons as unjudged and exclude them. An explicit
+  `match_rule` still decides. See the [measurement guide](../public_api.md)
+  and the [study](../history/audit_gaussian_2026_12_28.md).
 
 ## 5. Implementation and verification (phase 2, as landed)
 
@@ -607,6 +596,12 @@ triage of few-ulp divergences; Q6 `best` keeps a NOT JUDGED split variant in its
   split class's bound for its precision, taken as a guide; beyond it, excluded with its size and the bound.
 
 ## 8. Measuring execution policies: `measure_execution` and `best` (unit ME; owner decision 3 of 2026-12-05)
+
+The following section records the **original December 8 protocol** and
+its review. The [December 28 study](../history/audit_gaussian_2026_12_28.md)
+supersedes M8–M12 and M15 on failure handling, timing fits, default
+comparisons and ranking. See `?measure_execution` and `?best` for current
+behavior.
 
 Unit ME's design, implemented in `src/tasks/ExecutionMeasurement.jl` and tested in `test/suite/task_selection.jl` (merged here from its report by the coordinator's word; M10, M12 and the last
 item adjusted to D15 as wired by unit SG).

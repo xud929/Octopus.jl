@@ -2002,13 +2002,7 @@ Octopus.apply_action!(::_SegmentsTestKick, ctx::TrackingContext, rep) = (coordin
     end
 end
 
-@testset "GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note" begin
-    # docs/design/gpu_line_segments.md, D15 (unit SG, plan step 8; ME's `measure_execution`): with no
-    # match_rule, a CUDA variant differing from the reference only in `segments` is judged by
-    # `_cuda_split_judgement`. On the mixed line (a line of the class's point) cut before its patch, one turn,
-    # the point's beam and RNG: not bitwise, a match within the class. Above the point's 20 turns: NOT JUDGED,
-    # not a match, its size in the reason, and `best` ranks it with the note while its size is within the class's
-    # bound, taken as a guide (the coordinator's default for Q6, reviewer R3's lead R3b-3).
+@testset "GPU line segments: measure_execution judges actual windows by G on both sides of the old calibration" begin
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
         rng = Octopus._cross_backend_point_rng()
@@ -2021,23 +2015,14 @@ end
         at = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=1, repeats=1)
         v = at.variants[2]
         @test !all(r -> r.bitwise, v.comparison)                                  # the cut moves (anti-vacuity)
-        @test v.matches && occursin("within the CUDA split class", v.match_reason)
+        @test v.matches && v.judged_by === :generic
+        @test v.fit.other_turns == 2 && length(v.fit.other_calls) == 1
         turns_off = Octopus._CUDA_SPLIT_TURNS + 1
-        set_global_rng!(seed=rng.seed, method=rng.method)
         off = measure_execution(TrackingTask(mixed; loss_report=false), beam(); variants=variants, turns=turns_off, repeats=1)
         w = off.variants[2]
         @test !all(r -> r.bitwise, w.comparison)
-        # NOT JUDGED is not a match (reviewer R3's lead R3-10): the variant's size is reported and `best` ranks
-        # it with the note (Q6), but `matches` stays false, so a check reading `matches` can fail off the point
-        @test !w.matches && startswith(w.match_reason, "the CUDA split class (D15): NOT JUDGED")
-        @test occursin("above the measurement point", w.match_reason) &&
-              occursin(r"differs from the one kernel by [0-9.]+ ulps of a coordinate's scale", w.match_reason)
-        # ranked only within the class's bound as a guide, read from `judged_by` (reviewer R3's lead R3b-3; the
-        # cut reads a few hundred ulps of scale at 21 turns, under the Float64 bound)
-        @test w.judged_by === :split_class_not_judged && occursin("taken as a guide", w.match_reason)
-        ranked = best(off; planned_turns=10).ranked
-        @test only(r for r in ranked if r.label == "cut before the patch").note == w.match_reason
-        @test only(r for r in ranked if r.label == "one kernel").note == ""
+        @test w.judged_by === :generic && occursin("CPU perturbations", w.match_reason)
+        @test w.matches == any(r -> r.label == w.label, best(off; planned_turns=10).ranked)
     else
         @test_skip "CUDA device not available: measure_execution's segment variants (D15) are not judged"
     end

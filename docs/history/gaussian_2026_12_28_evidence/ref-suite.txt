@@ -1,0 +1,29 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total   Time
+Near-round Gaussian transition |  137    137  19.2s
+=== extracted: The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                    | Pass  Total  Time
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   46     46  6.3s
+=== extracted: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                | Pass  Total  Time
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |   42     42  0.8s
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  228    228  21.2s
+=== extracted: The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) |   15     15  47.9s
+=== extracted: Gaussian reference keeps the small variance difference and higher moments at working precision (elements_tracking.jl) ===
+Test Summary:                                                                                  | Pass  Total  Time
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  1.0s
+=== extracted: The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                         | Pass  Total  Time
+The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) |   14     14  0.3s
+=== extracted: The near-round Gauss-Legendre reference has not drifted from its twin (elements_tracking.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+The near-round Gauss-Legendre reference has not drifted from its twin |    2      2  0.5s
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  137    137  0.3s
+=== extracted run finished; failed blocks: 0 ===

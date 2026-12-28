@@ -1,0 +1,155 @@
+symplectic candidate eta=0.0 residual=4.1633372409457165e-12
+symplectic candidate eta=0.00013117308738080347 residual=6.690578646662004e-12
+symplectic candidate eta=0.00026234617476160693 residual=1.66410080160162e-11
+symplectic candidate eta=0.0003 residual=6.318473522171075e-12
+symplectic candidate eta=0.005 residual=2.4506230378307237e-12
+symplectic candidate eta=0.1 residual=3.6243924528278626e-12
+symplectic candidate eta=0.199999 residual=5.362287003318755e-12
+symplectic candidate eta=0.200001 residual=2.22044600392564e-11
+symplectic candidate eta=0.98 residual=9.56347334657437e-10
+case candidate strong beam round at IP, alpha (F-118) R=1.2712934601651977 turns=3 verified=true violations=String[]
+candidate	strong beam round at IP, alpha (F-118)	x	0.9809717483829958	1.7308401555732709	1.0	nothing
+candidate	strong beam round at IP, alpha (F-118)	px	4.135085471474853	4.198277586200866	3.0	1024
+candidate	strong beam round at IP, alpha (F-118)	y	0.9497002326683398	0.9497002326683398	1.0	nothing
+candidate	strong beam round at IP, alpha (F-118)	py	3.2214650867988746	3.0424127275357744	3.0	1024
+candidate	strong beam round at IP, alpha (F-118)	z	0.0	0.0	0.0	nothing
+candidate	strong beam round at IP, alpha (F-118)	pz	1.9897252308265205	1.9897252308265205	0.00390625	nothing
+case candidate strong beam round at IP, beta (F-118) R=1.271332988931827 turns=3 verified=true violations=String[]
+candidate	strong beam round at IP, beta (F-118)	x	1.7658165026146624	1.7658165026146624	1.0	nothing
+candidate	strong beam round at IP, beta (F-118)	px	3.9885100291036	4.069535844449467	3.0	1024
+candidate	strong beam round at IP, beta (F-118)	y	0.9814903816231478	0.9814903816231478	1.0	nothing
+candidate	strong beam round at IP, beta (F-118)	py	2.8379372315840876	2.5156913908706775	2.0	1024
+candidate	strong beam round at IP, beta (F-118)	z	0.0	0.0	0.0	nothing
+candidate	strong beam round at IP, beta (F-118)	pz	2.046931227703446	2.046931227703446	0.0	nothing
+case candidate strong beam round at IP, x-py (F-118) R=1.2744753377896636 turns=3 verified=true violations=String[]
+candidate	strong beam round at IP, x-py (F-118)	x	0.9815207299794291	0.9815207299794291	1.0	nothing
+candidate	strong beam round at IP, x-py (F-118)	px	4.740359865506768	4.107124218978415	4.0	1024
+candidate	strong beam round at IP, x-py (F-118)	y	0.9048940872473127	0.9048940872473127	1.0	nothing
+candidate	strong beam round at IP, x-py (F-118)	py	3.522729713039018	3.9086242859958347	3.0	1024
+candidate	strong beam round at IP, x-py (F-118)	z	0.0	0.0	0.0	nothing
+candidate	strong beam round at IP, x-py (F-118)	pz	2.0493358536978454	2.0493358536978454	0.0	nothing
+case candidate strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core R=0.1268086950002931 turns=3 verified=true violations=String[]
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	x	3.432714905167471	2.840340054065683	4.0	2048
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	px	4.693322016599942	4.540320026735729	4.0	2048
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	y	2.9505388593370756	2.9505388593370756	4.0	2048
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	py	4.365683230246721	4.365683230246721	3.0	2048
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	z	0.0	0.0	0.0	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core	pz	3.4947343100498096	3.1285959054891563	2.0	2048
+case candidate strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range R=0.0901190153806087 turns=3 verified=true violations=String[]
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	x	2.4486455588184715	2.5306620438883853	2.0	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	px	6.744076436639456	6.744076436639456	3.0	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	y	15.795090388226372	14.795090388226372	11.0	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	py	40.955464296007776	30.35236941025035	23.5	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	z	0.0	0.0	0.0	nothing
+candidate	strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range	pz	7.756069250625101	6.900159863258087	4.0	nothing
+case candidate strong beam round at IP, 3 slices (F-118) R=1.26902919967683 turns=3 verified=true violations=String[]
+candidate	strong beam round at IP, 3 slices (F-118)	x	4.040212475708124	4.040212475708124	1.0	nothing
+candidate	strong beam round at IP, 3 slices (F-118)	px	3.4721905842093426	3.4721905842093426	2.0	1024
+candidate	strong beam round at IP, 3 slices (F-118)	y	4.057159467635087	4.057159467635087	2.0	nothing
+candidate	strong beam round at IP, 3 slices (F-118)	py	2.7113243993200267	2.7113243993200267	2.0	1024
+candidate	strong beam round at IP, 3 slices (F-118)	z	0.0	0.0	0.0	nothing
+candidate	strong beam round at IP, 3 slices (F-118)	pz	2.3024060794522323	2.3024060794522323	0.0	nothing
+case candidate width=0.002 eta=0.005 R=0.06356425783608478 turns=3 verified=true violations=String[]
+candidate	width=0.002 eta=0.005	x	1.6838730788711551	1.0811621992202922	2.0	2048
+candidate	width=0.002 eta=0.005	px	4.899325111930859	4.899325111930859	3.0	2048
+candidate	width=0.002 eta=0.005	y	2.63363316919591	1.63363316919591	2.0	2048
+candidate	width=0.002 eta=0.005	py	3.6825357815159157	4.844684381913996	4.0	2048
+candidate	width=0.002 eta=0.005	z	0.0	0.0	0.0	nothing
+candidate	width=0.002 eta=0.005	pz	1.7107596174784228	1.7107596174784228	0.75	2048
+case candidate width=0.001 eta=0.005 R=0.12712851567216957 turns=3 verified=true violations=String[]
+candidate	width=0.001 eta=0.005	x	3.555635635360015	2.7913527826202738	3.0	2048
+candidate	width=0.001 eta=0.005	px	4.3770580519263635	4.929330576119835	4.0	2048
+candidate	width=0.001 eta=0.005	y	2.9161633710355614	2.9161633710355614	3.0	2048
+candidate	width=0.001 eta=0.005	py	3.443984800513113	3.5032228447275173	3.0	2048
+candidate	width=0.001 eta=0.005	z	0.0	0.0	0.0	nothing
+candidate	width=0.001 eta=0.005	pz	2.6232719716998094	2.602330828931453	1.75	2048
+case candidate width=0.000125 eta=0.005 R=1.0170281253773565 turns=3 verified=true violations=String[]
+candidate	width=0.000125 eta=0.005	x	23.31743321205894	20.07095592928409	29.0	nothing
+candidate	width=0.000125 eta=0.005	px	18.124015031191835	15.733942478192938	23.0	1024
+candidate	width=0.000125 eta=0.005	y	23.710662828865814	20.7558541587583	24.0	nothing
+candidate	width=0.000125 eta=0.005	py	17.912440563617256	16.04743126968406	19.0	1024
+candidate	width=0.000125 eta=0.005	z	0.0	0.0	0.0	nothing
+candidate	width=0.000125 eta=0.005	pz	22.365878974769586	23.433732453680204	27.0	nothing
+case candidate width=0.00013 eta=0.005 R=0.9779116590166893 turns=3 verified=true violations=String[]
+candidate	width=0.00013 eta=0.005	x	21.351174582434684	21.351174582434684	22.0	2048
+candidate	width=0.00013 eta=0.005	px	16.818392076789543	16.818392076789543	16.0	2048
+candidate	width=0.00013 eta=0.005	y	14.817321916447774	15.933033210190716	15.0	2048
+candidate	width=0.00013 eta=0.005	py	11.399565664993855	11.897504704325101	12.0	2048
+candidate	width=0.00013 eta=0.005	z	0.0	0.0	0.0	nothing
+candidate	width=0.00013 eta=0.005	pz	17.604550464013247	19.82842755800939	23.0	2048
+case candidate width=0.0001 eta=0.1 R=1.2090734667383405 turns=3 verified=true violations=String[]
+candidate	width=0.0001 eta=0.1	x	14.040757661476885	14.040757661476885	19.0	nothing
+candidate	width=0.0001 eta=0.1	px	22.563056288639345	22.563056288639345	31.0	1024
+candidate	width=0.0001 eta=0.1	y	13.706584238575864	15.587563527575794	19.0	nothing
+candidate	width=0.0001 eta=0.1	py	23.775415450536542	25.280571603556993	31.0	1024
+candidate	width=0.0001 eta=0.1	z	0.0	0.0	0.0	nothing
+candidate	width=0.0001 eta=0.1	pz	24.92950436643662	24.92950436643662	28.0	nothing
+case candidate width=0.0001 eta=0.199999 R=1.1399261088310277 turns=3 verified=true violations=String[]
+candidate	width=0.0001 eta=0.199999	x	13.202655297623751	14.139860975450299	14.5	nothing
+candidate	width=0.0001 eta=0.199999	px	20.822058690921637	21.493758547171055	24.0	1024
+candidate	width=0.0001 eta=0.199999	y	16.906202963299982	16.906202963299982	16.0	nothing
+candidate	width=0.0001 eta=0.199999	py	24.436411302398376	24.436411302398376	27.0	1024
+candidate	width=0.0001 eta=0.199999	z	0.0	0.0	0.0	nothing
+candidate	width=0.0001 eta=0.199999	pz	16.591592227012516	17.091592227012516	21.0	nothing
+case candidate width=0.0001 eta=0.200001 R=1.1399246839242823 turns=3 verified=true violations=String[]
+candidate	width=0.0001 eta=0.200001	x	15.26576249771	16.95254699068628	16.0	nothing
+candidate	width=0.0001 eta=0.200001	px	24.89799300161349	26.23474989678488	25.0	nothing
+candidate	width=0.0001 eta=0.200001	y	17.215932019573007	15.882780082058401	18.5	nothing
+candidate	width=0.0001 eta=0.200001	py	29.496180306441136	25.250739144535146	31.0	nothing
+candidate	width=0.0001 eta=0.200001	z	0.0	0.0	0.0	nothing
+candidate	width=0.0001 eta=0.200001	pz	23.76107254807619	25.76107254807619	20.5	nothing
+case candidate width=0.0001 eta=0.98 R=0.18023803076121742 turns=3 verified=true violations=String[]
+candidate	width=0.0001 eta=0.98	x	5.4476104740243	4.167070133770019	3.0	nothing
+candidate	width=0.0001 eta=0.98	px	6.843772942867374	5.558776316952057	2.0	nothing
+candidate	width=0.0001 eta=0.98	y	4.9982375715789695	4.589060253915971	5.0	nothing
+candidate	width=0.0001 eta=0.98	py	7.3339256668947295	7.4257212846427025	9.0	nothing
+candidate	width=0.0001 eta=0.98	z	0.0	0.0	0.0	nothing
+candidate	width=0.0001 eta=0.98	pz	11.149403919492153	12.129948495026584	14.0	nothing
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 2
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus ./src/elements/lattice_magnets.jl:3175
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus ./src/elements/lattice_magnets.jl:3175
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000011999999998
+│   b0 = 0.0
+│   K0 = 1.2000011999999998
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus ./src/elements/lattice_magnets.jl:3175
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   b0 = 0.0
+│   K0 = 0.3
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 10
+│   nst_needed = 2
+└ @ Octopus ./src/elements/lattice_magnets.jl:3175

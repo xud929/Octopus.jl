@@ -1,0 +1,23 @@
+Float64 bareP1=-6.06275636788012884e-01 dualP1=-6.06275636788012884e-01 refP1=-6.06275636788012835e-01 delta=0.00000000e+00
+BigFloat bareP1=-6.06275636788012835e-01 dualP1=-6.06275636788012835e-01 refP1=-6.06275636788012835e-01 delta=0.00000000e+00
+Julia 1.12.4 threads=4
+n=512 fused=false bytes=[40224, 40224, 40224] lum=7.085524094004482e10
+n=512 fused=true bytes=[59520, 59520, 59520] lum=7.085524094004482e10
+n=1024 fused=false bytes=[40224, 40224, 40224] lum=1.4179228736752286e11
+n=1024 fused=true bytes=[59520, 59520, 59520] lum=1.4179228736752286e11
+profile ("Octopus.var\"#_run_logical_workers##2#_run_logical_workers##3\"{Int64, Octopus.var\"#_track_fused_luminous!##0#_track_ count=64 bytes=34816
+profile ("Task", "_track_fused_luminous!:4641") count=64 bytes=14336
+profile ("Base.IntrusiveLinkedList{Task}", "_track_fused_luminous!:4641") count=67 bytes=2144
+profile ("Base.GenericCondition{Base.Threads.SpinLock}", "_track_fused_luminous!:4641") count=64 bytes=2048
+profile ("Memory{Any}", "_track_fused_luminous!:4641") count=4 bytes=1504
+profile ("Base.Threads.SpinLock", "_track_fused_luminous!:4641") count=65 bytes=1040
+profile ("Memory{Float64}", "_track_fused_luminous!:4640") count=1 bytes=528
+profile ("Octopus.var\"#_track_fused_luminous!##0#_track_fused_luminous!##1\"{Phase6DRep{Vector{Float64}}, Tuple{LorentzBoost{No count=1 bytes=512
+profile ("Tuple{LorentzBoost{NonSymplectic6DMap, Float64}, GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMo count=1 bytes=368
+profile ("Channel{Any}", "_track_fused_luminous!:4641") count=1 bytes=96
+profile ("Tuple{Octopus.ResolvedCPUExecutionPolicy}", "_track_fused_luminous!:4638") count=4 bytes=96
+profile ("Octopus.ResolvedCPUExecutionPolicy", "_track_fused_luminous!:4638") count=4 bytes=96
+n=2048 fused=false bytes=[40224, 40224, 40224] lum=2.8366631094648047e11
+n=2048 fused=true bytes=[59520, 59520, 59520] lum=2.8366631094648047e11
+n=4096 fused=false bytes=[40224, 40224, 40224] lum=5.674143235256251e11
+n=4096 fused=true bytes=[59520, 59520, 59520] lum=5.674143235256251e11

@@ -1,0 +1,56 @@
+ExecutionMeasurement of a TrackingTask: 8 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise, G across backends and CUDA splits
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | setup ms | slope ms [range] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 17530.0 | 17500.0 | 17480.0 | 4.871 [4.785, 4.819, 5.297, 8.049] | 7.858 | 3.889 [3.592, 11.25] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 39.7 | 11.38 | 32.46 | 3.539 [2.614, 3.081, 3.971, 4.929] | -0.03504 | 3.544 [-0.7386, 7.345] uncertain | 50896 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [68.77, 71.11, 69.37] before, [69.43, 71.13, 69.41] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.01492 s = compile 0.01138 s (jit 0.0325 s) + setup 0.0 ms + 1 x 3.539 ms [nonphysical fit, using measured amortized rate; uncertain slope, range (-0.0007386210000000001, 0.00734455375) s/turn]
+  2. single: score 17.51 s = compile 17.5 s (jit 17.5 s) + setup 7.858 ms + 1 x 3.889 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 353.9 s = compile 0.01138 s (jit 0.0325 s) + setup 0.0 ms + 100000 x 3.539 ms [nonphysical fit, using measured amortized rate; uncertain slope, range (-0.0007386210000000001, 0.00734455375) s/turn]
+  2. single: score 406.4 s = compile 17.5 s (jit 17.5 s) + setup 7.858 ms + 100000 x 3.889 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.045518479, 0.039235778, 0.038801305, 0.064389148, 0.03896656, 0.03828393, 0.038296625]
+v.fit = (other_turns = 4, other_calls = [0.023876023, 0.0239177, 0.023373512, 0.019408728, 0.023415636, 0.023412141, 0.019404405], setup_seconds = 0.007857722000000004, slope_seconds = 0.003888604749999999, slope_range = (0.0035915575, 0.011246185749999998), resolved = true)
+v.call_seconds = [0.03259282, 0.030949709, 0.025255882, 0.02404415, 0.028313297, 0.020908701, 0.039429789]
+v.fit = (other_turns = 4, other_calls = [0.014542294, 0.023863185, 0.012069059, 0.012230582, 0.023252181, 0.01413913, 0.010051574], setup_seconds = -3.503700000000165e-5, slope_seconds = 0.0035435417500000004, slope_range = (-0.0007386210000000001, 0.00734455375), resolved = false)
+rng == copy(Random.default_rng()) = true
+ExecutionMeasurement of a TrackingTask: 4 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise, G across backends and CUDA splits
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | setup ms | slope ms [range] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 19.78 | 0.1028 | 0.0 | 4.919 [4.886, 4.893, 5.416, 5.891] | 0.1986 | 4.869 [2.81, 6.848] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 10.94 | 0.3975 | 0.0 | 2.636 [2.533, 2.552, 2.691, 2.701] | -0.06483 | 2.652 [2.337, 2.786] | 38416 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [69.43, 71.13, 69.41] before, [69.87, 71.2, 69.44] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.003033 s = compile 0.0003975 s (jit 0.0 s) + setup 0.0 ms + 1 x 2.636 ms [nonphysical fit, using measured amortized rate]
+  2. single: score 0.005171 s = compile 0.0001028 s (jit 0.0 s) + setup 0.1986 ms + 1 x 4.869 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 263.6 s = compile 0.0003975 s (jit 0.0 s) + setup 0.0 ms + 100000 x 2.636 ms [nonphysical fit, using measured amortized rate]
+  2. single: score 486.9 s = compile 0.0001028 s (jit 0.0 s) + setup 0.1986 ms + 100000 x 4.869 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.01955975, 0.023529902, 0.019675942, 0.019801588, 0.019587159, 0.023564491, 0.019544903]
+v.fit = (other_turns = 2, other_calls = [0.013924642, 0.009957662, 0.009920873, 0.009869131, 0.010023374, 0.009937286, 0.009893537], setup_seconds = 0.00019863000000000172, slope_seconds = 0.004869327999999999, slope_range = (0.0028101305, 0.00684768), resolved = true)
+v.call_seconds = [0.010805201, 0.01020869, 0.010741662, 0.010210637, 0.010786039, 0.010131255, 0.010542962]
+v.fit = (other_turns = 2, other_calls = [0.005239067, 0.005353365, 0.005380385, 0.005233585, 0.005457118, 0.005236697, 0.005238895], setup_seconds = -6.482799999999941e-5, slope_seconds = 0.0026519474999999997, slope_range = (0.0023370685, 0.0027858080000000003), resolved = true)
+rng == copy(Random.default_rng()) = true
+ExecutionMeasurement of a TrackingTask: 6 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise, G across backends and CUDA splits
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | setup ms | slope ms [range] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 33.3 | 4.088 | 0.0 | 4.869 [4.817, 4.837, 5.499, 5.551] | -0.03459 | 4.875 [4.724, 6.268] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 16.05 | -3.239 | 0.0 | 3.215 [2.478, 3.156, 4.999, 6.875] | -1.575 | 3.478 [-4.215, 11.22] uncertain | 44656 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [69.87, 71.2, 69.44] before, [69.87, 71.2, 69.44] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.003215 s = compile 0.0 s (jit 0.0 s) + setup 0.0 ms + 1 x 3.215 ms [nonphysical fit, using measured amortized rate; uncertain slope, range (-0.004214523666666667, 0.011219814666666668) s/turn]
+  2. single: score 0.008957 s = compile 0.004088 s (jit 0.0 s) + setup 0.0 ms + 1 x 4.869 ms [nonphysical fit, using measured amortized rate]
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 321.5 s = compile 0.0 s (jit 0.0 s) + setup 0.0 ms + 100000 x 3.215 ms [nonphysical fit, using measured amortized rate; uncertain slope, range (-0.004214523666666667, 0.011219814666666668) s/turn]
+  2. single: score 486.9 s = compile 0.004088 s (jit 0.0 s) + setup 0.0 ms + 100000 x 4.869 ms [nonphysical fit, using measured amortized rate]
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.033305438, 0.03307116, 0.029212673, 0.028902393, 0.029067368, 0.032915227, 0.028979266]
+v.fit = (other_turns = 3, other_calls = [0.014730138, 0.014668209, 0.014509331, 0.014589042, 0.01450117, 0.01451264, 0.014643871], setup_seconds = -3.4589000000001535e-5, slope_seconds = 0.0048745436666666675, slope_range = (0.004724084999999999, 0.006268089333333333), resolved = true)
+v.call_seconds = [0.01914724, 0.014868257, 0.019289929, 0.037331314, 0.02265505, 0.018721601, 0.041252729]
+v.fit = (other_turns = 3, other_calls = [0.007783629, 0.007593285, 0.027511828, 0.008236154, 0.008857293, 0.009094024, 0.010056871], setup_seconds = -0.0015753429999999999, slope_seconds = 0.0034775453333333334, slope_range = (-0.004214523666666667, 0.011219814666666668), resolved = false)
+rng == copy(Random.default_rng()) = true
+start = "34f900e13be04fbc044ce2f54b797123d3e15e547420bcf462944602363d6570"
+digest(X) = "35137c0ef16b719b497355d3694923f299edbfc90db2ef05f6722b6e643e76e3"

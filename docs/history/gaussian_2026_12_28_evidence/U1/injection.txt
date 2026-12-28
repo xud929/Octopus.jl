@@ -1,0 +1,62 @@
+OCTOPUS_NEAR_ROUND_DEFECT=none exit=0
+Float32
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  observed outer conditioning factor = 2.945426005400283
+Float64
+  max force relative error = 1.4149933728376402e-12
+  max response relative error = 5.123292260378314e-9
+  observed outer conditioning factor = 3.315626292012799
+  6D symplectic residual = 3.0918813342939444e-10
+CUDA parity Float32: skipped (no CUDA device)
+CUDA parity Float64: skipped (no CUDA device)
+Phase 12: the recorded x1.1 evaluator defect, re-fed
+  force relative error, x1.1 over t in [0.30, 0.40] = 0.10000000000000941
+  inner endpoint force value gap, x1.1 over t in [0.01, 0.04] = 0.10000013119924318
+  force relative error under the same edge injection (the sampling's blind spot, reported) = 1.4149933728376402e-12
+  outer endpoint force value gap, x1.1 over t in [0.96, 0.99] = 0.10000000000010158
+
+OCTOPUS_NEAR_ROUND_DEFECT=mid exit=1
+ERROR: LoadError: Float64 near-round force error regressed: 0.10000000000000941
+DEFECT INJECTED (OCTOPUS_NEAR_ROUND_DEFECT=mid): x1.1 over t in (0.3, 0.4); the gate that sees it must fail below
+Float32
+  max force relative error = 0.1000009696774707
+  max response relative error = 0.10096600435011399
+  observed outer conditioning factor = 2.945426005400283
+Float64
+  max force relative error = 0.10000000000000941
+  max response relative error = 0.10000000018901023
+  observed outer conditioning factor = 3.315626292012799
+  6D symplectic residual = 3.0918813342939444e-10
+CUDA parity Float32: skipped (no CUDA device)
+CUDA parity Float64: skipped (no CUDA device)
+
+OCTOPUS_NEAR_ROUND_DEFECT=inner_edge exit=1
+ERROR: LoadError: Float64 inner endpoint force value gap regressed: 0.10000013119924318
+DEFECT INJECTED (OCTOPUS_NEAR_ROUND_DEFECT=inner_edge): x1.1 over t in (0.01, 0.04); the gate that sees it must fail below
+Float32
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  observed outer conditioning factor = 2.945426005400283
+Float64
+  max force relative error = 1.4149933728376402e-12
+  max response relative error = 5.123292260378314e-9
+  observed outer conditioning factor = 3.315626292012799
+  6D symplectic residual = 3.0918813342939444e-10
+CUDA parity Float32: skipped (no CUDA device)
+CUDA parity Float64: skipped (no CUDA device)
+
+OCTOPUS_NEAR_ROUND_DEFECT=outer_edge exit=1
+ERROR: LoadError: Float64 outer endpoint force value gap regressed: 0.10000000000010158
+DEFECT INJECTED (OCTOPUS_NEAR_ROUND_DEFECT=outer_edge): x1.1 over t in (0.96, 0.99); the gate that sees it must fail below
+Float32
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  observed outer conditioning factor = 2.945426005400283
+Float64
+  max force relative error = 1.4149933728376402e-12
+  max response relative error = 5.123292260378314e-9
+  observed outer conditioning factor = 3.315626292012799
+  6D symplectic residual = 3.0918813342939444e-10
+CUDA parity Float32: skipped (no CUDA device)
+CUDA parity Float64: skipped (no CUDA device)

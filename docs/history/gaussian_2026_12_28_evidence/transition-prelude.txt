@@ -1,0 +1,6 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /home/cfsd/dxu/Library/Julia/Octopus/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/prelude_transition.jl ===
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total   Time
+Near-round Gaussian transition |  133    133  12.7s
+=== extracted run finished; failed blocks: 0 ===

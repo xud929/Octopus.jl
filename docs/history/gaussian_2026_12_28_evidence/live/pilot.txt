@@ -1,0 +1,21 @@
+initial (kind = :gaussian, regime = :flat) efabd03fabd640a4a88957f1a48db09b3f40eb5f8dc31a8be0df4794eae7a63b
+receipt CPUThreadsBackend (solver = :GaussianPoissonSolver, turn = 0, kbb1 = -7.199822734412712e-9, kbb2 = -2.6181173579682585e-10, numeric_type = Float64, type_source = :chosen, beam_type = Float64, slice_ordered = false, field_workspace_type = nothing) (batch_mode = :wavefront, requested = :wavefront, pairs = 9, batches = 5, widest_batch = 3) solver=(kbb1 = nothing, kbb2 = nothing, luminosity_scale = nothing, slicing = Main.Standard.Octopus.LongitudinalSlicing(3, :normal_quantile, 100, :centroid, Float64[]), slicing1 = nothing, slicing2 = nothing, min_sigma = 0.0, gaussian_when_luminosity = 2, ignore_centroid1 = false, ignore_centroid2 = false, longitudinal_kick = true, virtual_drift = Main.Standard.Octopus.HirataParaxialDrift(), include_sigma_xy = false, batch_mode = :wavefront, luminosity_schedule = nothing, numeric_type = (type = Float64, source = :chosen), resolved_slicing1 = Main.Standard.Octopus.LongitudinalSlicing(3, :normal_quantile, 100, :centroid, Float64[]), resolved_slicing2 = Main.Standard.Octopus.LongitudinalSlicing(3, :normal_quantile, 100, :centroid, Float64[]))
+WARNING: Detected access to binding `Main.differences` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.run_case` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+WARNING: Detected access to binding `Main.main` in a world prior to its definition world.
+  Julia 1.12 has introduced more strict world age semantics for global bindings.
+  !!! This code may malfunction under Revise.
+  !!! This code will error in future versions of Julia.
+Hint: Add an appropriate `invokelatest` around the access to this binding.
+To make this warning an error, and hence obtain a stack trace, use `julia --depwarn=error`.
+LoadError: AssertionError: maximum(abs, steps) < 0.45

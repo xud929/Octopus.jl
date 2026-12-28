@@ -1,0 +1,50 @@
+ExecutionMeasurement of a TrackingTask: 8 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 15650.0 | 15610.0 | 15610.0 | 4.548 [4.451, 4.488, 5.211, 6.399] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 73.12 | 49.83 | 71.6 | 2.91 [2.736, 2.769, 3.308, 3.723] | 51920 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [69.03, 60.59, 57.67] before, [68.59, 61.06, 57.89] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.05274 s = compile 0.04983 s (jit 0.0716 s) + 1 x 2.91 ms
+  2. single: score 15.62 s = compile 15.61 s (jit 15.6 s) + 1 x 4.548 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 291.1 s = compile 0.04983 s (jit 0.0716 s) + 100000 x 2.91 ms
+  2. single: score 470.4 s = compile 15.61 s (jit 15.6 s) + 100000 x 4.548 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.035835365, 0.041698582, 0.03561162, 0.051190426, 0.036384065, 0.041684842, 0.035977458]
+v.call_seconds = [0.029787984, 0.028628754, 0.024301615, 0.023282107, 0.021962892, 0.02189197, 0.022348673]
+rng == copy(Random.default_rng()) = false
+ExecutionMeasurement of a TrackingTask: 4 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 18.11 | -3.906 | 0.0 | 5.503 [4.567, 4.677, 5.681, 6.605] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 12.41 | -2.647 | 0.0 | 3.765 [3.715, 3.751, 3.859, 4.068] | 38928 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [68.59, 61.06, 57.89] before, [68.59, 61.06, 57.89] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.003765 s = compile 0.0 s (jit 0.0 s) + 1 x 3.765 ms
+  2. single: score 0.005503 s = compile 0.0 s (jit 0.0 s) + 1 x 5.503 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 376.5 s = compile 0.0 s (jit 0.0 s) + 100000 x 3.765 ms
+  2. single: score 550.3 s = compile 0.0 s (jit 0.0 s) + 100000 x 5.503 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.018429336, 0.018987082, 0.018269008, 0.022780459, 0.022663947, 0.026419887, 0.022011461]
+v.call_seconds = [0.015078571, 0.014860191, 0.014997788, 0.015058577, 0.015009609, 0.015790763, 0.016273443]
+rng == copy(Random.default_rng()) = false
+ExecutionMeasurement of a TrackingTask: 6 turn(s) from turn 0, 7 repeat(s), 16384 particle(s) of Float64, match rule bitwise, or within 4x the larger of the two runs' spreads when either run does not repeat bitwise
+  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | alloc bytes | own spread ulps | matches (judged by)
+  single | CPUThreadsBackend | 34.35 | -2.822 | 0.0 | 6.195 [4.597, 5.615, 7.805, 8.071] | 25936 | 0.0 (bitwise) | true (reference)
+  four | CPUThreadsBackend | 24.29 | -0.008648 | 0.0 | 4.051 [3.793, 3.996, 4.158, 4.31] | 45424 | 0.0 (bitwise) | true (bitwise)
+  environment: 4 Julia threads, load average [68.59, 61.06, 57.89] before, [68.59, 61.06, 57.89] after
+ExecutionRanking for 1 planned turns: best "four"
+  1. four: score 0.004051 s = compile 0.0 s (jit 0.0 s) + 1 x 4.051 ms
+  2. single: score 0.006195 s = compile 0.0 s (jit 0.0 s) + 1 x 6.195 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+ExecutionRanking for 100000 planned turns: best "four"
+  1. four: score 405.1 s = compile 0.0 s (jit 0.0 s) + 100000 x 4.051 ms
+  2. single: score 619.5 s = compile 0.0 s (jit 0.0 s) + 100000 x 6.195 ms
+  (compile is what this process generated on the variant's first call: the first variant to need code pays for every later one; compare cold compile costs in a fresh process per variant)
+v.call_seconds = [0.037167469, 0.046469071, 0.033817677, 0.047189043, 0.027582966, 0.048426936, 0.033564749]
+v.call_seconds = [0.024303506, 0.025547125, 0.022756833, 0.025858369, 0.023999859, 0.024350336, 0.023950759]
+rng == copy(Random.default_rng()) = false
+start = "34f900e13be04fbc044ce2f54b797123d3e15e547420bcf462944602363d6570"
+digest(X) = "35137c0ef16b719b497355d3694923f299edbfc90db2ef05f6722b6e643e76e3"

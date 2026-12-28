@@ -1,0 +1,36 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: CPU fused luminosity allocates per chunk independently of particle count (elements_tracking.jl) ===
+CPU fused luminosity allocates per chunk independently of particle count: Test Failed at elements_tracking.jl[CPU fused luminosity allocates per chunk independently of particle count]:19
+  Expression: large <= small + 4096
+   Evaluated: 320464 <= 95184
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[CPU fused luminosity allocates per chunk independently of particle count]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[CPU fused luminosity allocates per chunk independently of particle count]:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                            | Pass  Fail  Total   Time
+CPU fused luminosity allocates per chunk independently of particle count |    1     1      2  15.7s
+RNG of the outermost testset: Xoshiro(0xb04a76bc429f6823, 0xc61f746b4ab14d15, 0x6327ef8a0a49e048, 0x62ee95647b20b19e, 0xa6f6976fb4098c1c)
+!!! block failed: CPU fused luminosity allocates per chunk independently of particle count -- Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Gaussian reference normalizations also apply to BigFloat dual values (elements_tracking.jl) ===
+Gaussian reference normalizations also apply to BigFloat dual values: Test Failed at elements_tracking.jl[Gaussian reference normalizations also apply to BigFloat dual values]:6
+  Expression: maximum(abs.(ForwardDiff.value.(f(dual...)) .- f(args...))) < 1.0e-40
+   Evaluated: 0.06503491400986391838066861757179836529688453078306248571403844422042213812469165 < 1.0e-40
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#231#232")()
+   @ Main ./elements_tracking.jl[Gaussian reference normalizations also apply to BigFloat dual values]:6
+Test Summary:                                                        | Fail  Total  Time
+Gaussian reference normalizations also apply to BigFloat dual values |    1      1  7.3s
+RNG of the outermost testset: Xoshiro(0xb04a76bc429f6823, 0xc61f746b4ab14d15, 0x6327ef8a0a49e048, 0x62ee95647b20b19e, 0xa6f6976fb4098c1c)
+!!! block failed: Gaussian reference normalizations also apply to BigFloat dual values -- Some tests did not pass: 0 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: CPU fused luminosity allocates per chunk independently of particle count
+  FAILED: Gaussian reference normalizations also apply to BigFloat dual values

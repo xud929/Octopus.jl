@@ -1,0 +1,167 @@
+2026-12-28T15:30:05-05:00
+ 15:30:05 up 375 days,  4:42,  6 users,  load average: 68.26, 72.60, 67.77
+pid 3781242's current affinity list: 0-127
+3774995, julia, 332 MiB
+3778438, julia, 246 MiB
+2026-12-28T15:30:35-05:00
+ 15:30:35 up 375 days,  4:42,  6 users,  load average: 69.65, 72.54, 67.90
+pid 3781242's current affinity list: 0-127
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 194 MiB
+2026-12-28T15:31:05-05:00
+ 15:31:05 up 375 days,  4:43,  6 users,  load average: 68.09, 71.88, 67.83
+pid 3781242's current affinity list: 0-127
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 226 MiB
+2026-12-28T15:31:35-05:00
+ 15:31:35 up 375 days,  4:43,  6 users,  load average: 66.92, 71.21, 67.74
+pid 3781242's current affinity list: 0-127
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 278 MiB
+2026-12-28T15:32:06-05:00
+ 15:32:06 up 375 days,  4:44,  6 users,  load average: 70.63, 71.90, 68.09
+pid 3781242's current affinity list: 0-127
+3774995, julia, 548 MiB
+3778438, julia, 492 MiB
+3780928, julia, 278 MiB
+2026-12-28T15:32:36-05:00
+ 15:32:36 up 375 days,  4:44,  6 users,  load average: 68.66, 71.29, 68.00
+pid 3781242's current affinity list: 0-127
+3774995, julia, 668 MiB
+3778438, julia, 492 MiB
+3780928, julia, 310 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:33:06-05:00
+ 15:33:06 up 375 days,  4:45,  6 users,  load average: 67.37, 70.74, 67.92
+pid 3781242's current affinity list: 0-127
+3778438, julia, 492 MiB
+3780928, julia, 342 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:33:36-05:00
+ 15:33:36 up 375 days,  4:45,  6 users,  load average: 64.54, 69.74, 67.68
+pid 3781242's current affinity list: 0-127
+3778438, julia, 494 MiB
+3780928, julia, 374 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:34:06-05:00
+ 15:34:06 up 375 days,  4:46,  6 users,  load average: 62.80, 68.74, 67.42
+pid 3781242's current affinity list: 0-127
+3778438, julia, 494 MiB
+3780928, julia, 374 MiB
+2026-12-28T15:34:36-05:00
+ 15:34:36 up 375 days,  4:46,  6 users,  load average: 62.25, 68.03, 67.23
+pid 3781242's current affinity list: 0-127
+3778438, julia, 494 MiB
+3780928, julia, 438 MiB
+3783675, julia, 226 MiB
+2026-12-28T15:35:06-05:00
+ 15:35:06 up 375 days,  4:47,  6 users,  load average: 61.65, 67.34, 67.02
+pid 3781242's current affinity list: 0-127
+3778438, julia, 494 MiB
+3780928, julia, 502 MiB
+3781247, julia, 226 MiB
+3783675, julia, 226 MiB
+2026-12-28T15:35:36-05:00
+ 15:35:36 up 375 days,  4:47,  6 users,  load average: 61.61, 66.77, 66.84
+pid 3781242's current affinity list: 0-127
+3778438, julia, 494 MiB
+3780928, julia, 534 MiB
+3781247, julia, 246 MiB
+3783675, julia, 448 MiB
+3784313, julia, 630 MiB
+2026-12-28T15:36:06-05:00
+ 15:36:06 up 375 days,  4:48,  6 users,  load average: 61.80, 66.31, 66.68
+pid 3781242's current affinity list: 0-127
+3778438, julia, 496 MiB
+3780928, julia, 534 MiB
+3781247, julia, 246 MiB
+3783675, julia, 448 MiB
+3784313, julia, 632 MiB
+2026-12-28T15:36:36-05:00
+ 15:36:36 up 375 days,  4:48,  6 users,  load average: 61.52, 65.80, 66.50
+pid 3781242's current affinity list: 0-127
+3778438, julia, 496 MiB
+3780928, julia, 536 MiB
+3781247, julia, 246 MiB
+3783675, julia, 448 MiB
+2026-12-28T15:37:06-05:00
+ 15:37:06 up 375 days,  4:49,  6 users,  load average: 61.73, 65.44, 66.36
+pid 3781242's current affinity list: 0-127
+3778438, julia, 496 MiB
+3780928, julia, 568 MiB
+3783675, julia, 448 MiB
+2026-12-28T15:37:36-05:00
+ 15:37:36 up 375 days,  4:49,  6 users,  load average: 61.65, 65.06, 66.20
+pid 3781242's current affinity list: 0-127
+3778438, julia, 498 MiB
+3780928, julia, 568 MiB
+3783675, julia, 448 MiB
+3785224, julia, 342 MiB
+2026-12-28T15:38:06-05:00
+ 15:38:06 up 375 days,  4:50,  6 users,  load average: 61.75, 64.77, 66.07
+pid 3781242's current affinity list: 0-127
+3778438, julia, 498 MiB
+3780928, julia, 600 MiB
+3783675, julia, 448 MiB
+2026-12-28T15:38:36-05:00
+ 15:38:36 up 375 days,  4:50,  6 users,  load average: 61.36, 64.38, 65.89
+pid 3781242's current affinity list: 0-127
+3778438, julia, 498 MiB
+3780928, julia, 600 MiB
+3783675, julia, 454 MiB
+2026-12-28T15:39:06-05:00
+ 15:39:06 up 375 days,  4:51,  6 users,  load average: 62.12, 64.27, 65.81
+pid 3781242's current affinity list: 0-127
+3778438, julia, 500 MiB
+3780928, julia, 600 MiB
+3783675, julia, 610 MiB
+2026-12-28T15:39:36-05:00
+ 15:39:36 up 375 days,  4:51,  6 users,  load average: 67.05, 65.18, 66.06
+pid 3781242's current affinity list: 0-127
+3778438, julia, 500 MiB
+3780928, julia, 600 MiB
+2026-12-28T15:40:06-05:00
+ 15:40:06 up 375 days,  4:52,  6 users,  load average: 65.49, 64.97, 65.96
+pid 3781242's current affinity list: 0-127
+3778438, julia, 500 MiB
+3780928, julia, 600 MiB
+3786258, julia, 194 MiB
+2026-12-28T15:40:36-05:00
+ 15:40:36 up 375 days,  4:52,  6 users,  load average: 74.90, 67.65, 66.84
+pid 3781242's current affinity list: 0-127
+3778438, julia, 502 MiB
+3780928, julia, 600 MiB
+3785104, julia, 226 MiB
+3786258, julia, 194 MiB
+3786632, julia, 194 MiB
+2026-12-28T15:41:06-05:00
+ 15:41:06 up 375 days,  4:53,  6 users,  load average: 71.18, 67.40, 66.78
+pid 3781242's current affinity list: 0-127
+3778438, julia, 502 MiB
+3785104, julia, 246 MiB
+3786258, julia, 194 MiB
+3786632, julia, 226 MiB
+2026-12-28T15:41:36-05:00
+ 15:41:36 up 375 days,  4:53,  6 users,  load average: 70.21, 67.48, 66.82
+pid 3781242's current affinity list: 0-127
+3778438, julia, 502 MiB
+3785104, julia, 246 MiB
+3786258, julia, 194 MiB
+3786632, julia, 278 MiB
+2026-12-28T15:42:06-05:00
+ 15:42:06 up 375 days,  4:54,  6 users,  load average: 73.01, 68.45, 67.17
+pid 3781242's current affinity list: 0-127
+3778438, julia, 502 MiB
+3785104, julia, 246 MiB
+3786258, julia, 194 MiB
+3786632, julia, 278 MiB
+2026-12-28T15:42:36-05:00
+ 15:42:36 up 375 days,  4:54,  6 users,  load average: 71.68, 68.61, 67.27
+pid 3781242's current affinity list: 0-127
+3778438, julia, 502 MiB
+3785104, julia, 246 MiB
+3786258, julia, 194 MiB
+3786632, julia, 278 MiB

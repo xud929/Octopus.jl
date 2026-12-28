@@ -1,0 +1,7 @@
+ERROR: LoadError: AssertionError: abs(ForwardDiff.value(dual[3]) - bare[3]) <= if T === BigFloat
+        1.0e-40
+    else
+        8 * eps(T)
+    end
+Float64 bareP1=-6.06275636788012884e-01 dualP1=-6.06275636788012884e-01 refP1=-6.06275636788012835e-01 delta=0.00000000e+00
+BigFloat bareP1=-6.06275636788012835e-01 dualP1=-5.41240722778148916e-01 refP1=-6.06275636788012835e-01 delta=6.50349140e-02

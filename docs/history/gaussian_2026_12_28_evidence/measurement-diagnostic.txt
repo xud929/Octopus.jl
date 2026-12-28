@@ -1,0 +1,31 @@
+GPU line segments: measure_execution judges actual windows by G on both sides of the old calibration |    6      6  2m15.3s
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:7
+   Evaluated: isempty([:_placement_frames, :toplevel, :toplevel, :toplevel, :_configure_turn_buffer!, :_store_turn!, :_store_turn!, :_store_turn!, :_begin_chunk!, :_begin_chunk!, :_load_turn!, :_carry_turn_buffer!, :_agree_turn!])
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:15
+   Evaluated: [:_placement_frames, :toplevel, :toplevel, :toplevel, :_configure_turn_buffer!, :_store_turn!, :_store_turn!, :_store_turn!, :_begin_chunk!, :_begin_chunk!, :_load_turn!, :_carry_turn_buffer!, :_agree_turn!, :execute!, :execute!, :execute!, :_ts_me_probe] == [:execute!, :execute!, :execute!, :_ts_me_probe]
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:19
+   Evaluated: [:_placement_frames, :toplevel, :toplevel, :toplevel, :_configure_turn_buffer!, :_store_turn!, :_store_turn!, :_store_turn!, :_begin_chunk!, :_begin_chunk!, :_load_turn!, :_carry_turn_buffer!, :_agree_turn!, :execute!] == [:execute!]
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition |    2     3      5  9.7s
+Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's |   57     57  1m07.2s
+Execution measurement: CPU thread variants of a TrackingTask run on copies, report every variant, agree bitwise as independent runs do, and leave the caller's task, hooks, beam and artifact path as they were |   45     45  4.4s
+Execution measurement: the default beam is resolved and refused as execute!(task) resolves it, read as found and released |    5      5  6.1s
+Execution measurement: every invalid argument is refused by name before anything is copied or run: Test Failed at task_selection.jl[Execution measurement: every invalid argument is refused by name before anything is copied or run]:36
+Execution measurement: every invalid argument is refused by name before anything is copied or run |   17     1     18  3.8s
+Execution measurement: isolate failures and RNG even when the reference fails |   24     24  9.8s
+Execution measurement: two lengths predict held-out turns and flag unresolved slopes |    5      5  0.0s
+Execution measurement: G uses the same input and a lazy CPU envelope |    7      7  1.5s
+Execution measurement: the comparison counts ulps of the coordinate's scale, the differing fraction and finiteness mismatches, and matches is bitwise unless a rule is given |   10     10  1.3s
+Execution measurement: best ranks by compile, setup and slope, ties share a rank in report order, and a non-matching variant is excluded with its reason |   15     15  1.0s
+Execution measurement: a CUDA segment change selects G unless the caller supplies a match rule |    9      9  0.4s
+Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were |    8      8  6.0s
+Execution measurement: reference programs leave the caller's knobs, turn and coordinates intact |    7      7  13.4s
+Execution measurement: every timed call runs on a fresh copy, so a PIC StrongStrongTask with the default Green cache repeats its first call bitwise, while one task run twice over the window does not (R2-2) |    3      3  38.8s
+Execution measurement: when either run does not repeat bitwise, a variant is judged within four times the larger of the two runs' own spreads, the verdict is the same in either order, and the report names the rule that judged it (R2-9, R2-11) |   11     11  1.5s
+Execution measurement: a run's own spread is recorded by the path the measurement takes, and the same two policies get the same verdict in either order (R2-11, R2-15) |    8      8  5.8s
+Execution measurement: best says what its compile term is, the code this process generated on a variant's first call, charged to the first variant that needed it (R2-7) |    3      3  0.4s
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |    4      4  1m24.2s
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by G with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |    7      7  9.1s
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |   12     12  13.4s
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition
+  FAILED: Execution measurement: every invalid argument is refused by name before anything is copied or run

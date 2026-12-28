@@ -1,0 +1,48 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Gaussian reference keeps the small variance difference and higher moments at working precision (elements_tracking.jl) ===
+Gaussian reference keeps the small variance difference and higher moments at working precision: Test Failed at elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14
+  Expression: all((i->begin
+            #= elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14 =#
+            abs(m[i] - oracle[i]) < (256 * eps(BigFloat)) * oracle[i]
+        end), eachindex(m))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{Int64})()
+   @ Main ./elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14
+Gaussian reference keeps the small variance difference and higher moments at working precision: Test Failed at elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:25
+  Expression: maximum(abs.(value .- limit)) < 4 * eps(Float64)
+   Evaluated: 0.06503491400986400155744803688950331201301880580517620703120219310535374741439296 < 8.881784197001252e-16
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{Int64})()
+   @ Main ./elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:25
+Gaussian reference keeps the small variance difference and higher moments at working precision: Test Failed at elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14
+  Expression: all((i->begin
+            #= elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14 =#
+            abs(m[i] - oracle[i]) < (256 * eps(BigFloat)) * oracle[i]
+        end), eachindex(m))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{Int64})()
+   @ Main ./elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:14
+Gaussian reference keeps the small variance difference and higher moments at working precision: Test Failed at elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:25
+  Expression: maximum(abs.(value .- limit)) < 4 * eps(Float64)
+   Evaluated: 0.0650349140098640015574480368895033120130188058051762070312021813186990210534788778687527100186915738932717914940257558829526232232446825270563716618118167581 < 8.881784197001252e-16
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#230#231"{Int64})()
+   @ Main ./elements_tracking.jl[Gaussian reference keeps the small variance difference and higher moments at working precision]:25
+Test Summary:                                                                                  | Fail  Total  Time
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  5.0s
+RNG of the outermost testset: Xoshiro(0xd0f964946d0fd3c6, 0x558e9f078fb12522, 0x939251bc054427f6, 0x69fac5ce2fb84683, 0x995c42fa8481f88f)
+!!! block failed: Gaussian reference keeps the small variance difference and higher moments at working precision -- Some tests did not pass: 0 passed, 4 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Gaussian reference keeps the small variance difference and higher moments at working precision

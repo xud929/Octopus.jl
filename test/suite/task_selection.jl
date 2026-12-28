@@ -941,6 +941,16 @@ function _ts_me_callers!(out, ex, where_::Symbol, watched, own=watched, locals=S
     ex isa QuoteNode && (ex.value isa Symbol && ex.value in watched && push!(out, where_); return out)
     ex isa Expr || return out
     ex.head === :export && return out
+    if ex.head === :struct
+        # An outer constructor puts the type name on the watch list.
+        # Its declaration and typed fields are not calls. Still walk
+        # methods, initializers and other expressions inside the body.
+        for field in ex.args[end].args
+            field isa Expr && field.head === :(::) && continue
+            _ts_me_callers!(out, field, where_, watched, own, locals)
+        end
+        return out
+    end
     if _ts_me_is_def(ex)
         name = _ts_me_def_name(ex.args[1])
         name !== nothing && name in own && return out
@@ -972,6 +982,9 @@ end
     @test issubset((:measure_execution, :best, :_measure, :_measure_call, :_measure_task_copy), watched)
     @test !(:execute! in watched) && !any(n -> occursin('.', string(n)), watched)
     @test isempty(_ts_me_src_callers(; watched=watched))
+    @test :ExecutionVariantMeasurement in watched
+    witness = Meta.parse("struct TestRecord; rows::Vector{ExecutionVariantMeasurement}; TestRecord() = new([ExecutionVariantMeasurement()]); end")
+    @test _ts_me_callers!(Symbol[], witness, :toplevel, watched) == [:TestRecord]
     # The synthetic omissions: an execute! method calling it bare, one calling it qualified, one calling an
     # internal, and a function passing an internal on as a value; each is named (R2-5: the qualified and the
     # internal forms were invisible to the first walker).
@@ -1074,6 +1087,8 @@ end
             @test v.policy == CPUThreadsExecutionPolicy(threads=t) && v.backend === CPUThreadsBackend && !v.storage_moved
             @test only(e for e in v.configuration if e.name === :threads).resolved == t
             @test length(v.call_seconds) == 2 && all(>(0), v.call_seconds) && v.first_call_seconds > 0
+            @test v.error === nothing && v.fit.other_turns == 1 && length(v.fit.other_calls) == 2
+            @test v.fit.setup_seconds + 3v.fit.slope_seconds ≈ v.turn_seconds.median * 3
             ts = v.turn_seconds
             @test 0 < ts.min <= ts.q25 <= ts.median <= ts.q75 <= ts.max
             @test v.compile_seconds ≈ v.first_call_seconds - ts.median * 3 && v.allocated_bytes >= 0
@@ -1142,7 +1157,7 @@ end
         ("zero turns", (variants=ok, turns=0), "turns must be an integer of at least 1; got 0"),
         ("a Bool for turns", (variants=ok, turns=true), "turns must be an integer of at least 1; got true"),
         ("zero repeats", (variants=ok, repeats=0), "repeats must be an integer of at least 1; got 0"),
-        ("a match rule that is no function of a row", (variants=ok, match_rule=3), "match_rule must be nothing (bitwise) or a function"),
+        ("a match rule that is no function of a row", (variants=ok, match_rule=3), "match_rule must be nothing (default) or a function"),
         cuda_case,
     )
     # The default label reads every field of the launch configuration (unit SG's `segments` among them).
@@ -1164,24 +1179,80 @@ end
     @test _ts_same_state(state, _ts_state(task, beam)) && _ts_empty_admission()
 end
 
-@testset "Execution measurement: a call that fails on a copy stops the measurement with its own error, logs the variant, and leaves the caller's task and representation as they were" begin
-    # A 5-turn table asked for 6 turns: execute!'s window refusal, raised on the first variant's copy.
-    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(TurnValue(fill(0.02,5);name="five"),))
-    task = TrackingTask((crab,))
+struct _TSFailAtTwoWorkers <: Octopus.AbstractBeamAction end
+function Octopus.apply_action!(::_TSFailAtTwoWorkers, ctx, rep)
+    rand()
+    Octopus._cpu_worker_count() == 2 && error("injected second-worker failure")
+    return nothing
+end
+
+@testset "Execution measurement: isolate failures and RNG even when the reference fails" begin
+    task = TrackingTask((DriftSpec(L=0.1),);
+        hooks=(ScheduledAction(_TSFailAtTwoWorkers(), AlwaysSchedule()),))
     rep = _ts_rep(32)
     keep = _ts_bytes(rep)
-    err = nothing
-    @test_logs (:error, r"measure_execution: variant \"t1\" \(cpu threads=1\) failed") match_mode=:any begin
-        err = try
-            measure_execution(task, rep; variants=_ts_me_cpu(1, 2), turns=6)
-            nothing
-        catch e
-            e
+    for workers in ((1, 2, 4), (2, 1, 4))
+        saved = copy(Random.default_rng())
+        report = @test_logs (:warn, r"measure_execution: variant .*t2.*failed") measure_execution(
+            task, rep; variants=_ts_me_cpu(workers...), turns=3, repeats=2)
+        @test saved == copy(Random.default_rng())
+        @test [v.label for v in report.variants] == ["t$t" for t in workers]
+        failed = only(v for v in report.variants if v.label == "t2")
+        @test failed.judged_by === :failed && !failed.matches
+        @test occursin("injected second-worker failure", failed.error)
+        @test isempty(failed.comparison) && isempty(failed.call_seconds) && failed.fit === nothing
+        @test occursin("injected second-worker failure", sprint(show, MIME"text/plain"(), report))
+        if first(workers) == 2
+            @test all(v -> !v.matches, report.variants)
+            @test report.variants[2].judged_by === :no_reference
+            @test_throws ArgumentError best(report; planned_turns=1)
+        else
+            rank = best(report; planned_turns=1)
+            @test Set(r.label for r in rank.ranked) == Set(["t1", "t4"])
+            @test only(rank.excluded).label == "t2"
         end
     end
-    @test err isa ArgumentError && occursin("insufficient", sprint(showerror, err))
+    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(TurnValue(fill(0.02,5);name="five"),))
+    short = TrackingTask((crab,))
+    report = @test_logs (:warn, r"t1.*failed") (:warn, r"t2.*failed") measure_execution(
+        short, rep; variants=_ts_me_cpu(1, 2), turns=6)
+    @test all(v -> !v.matches && occursin("insufficient", v.error), report.variants)
+    @test_throws ArgumentError best(report; planned_turns=5)
+    # The first call succeeds and the calibration length fails. Never
+    # publish a partial fit or rank a row with a late error.
+    one_turn = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),
+        phase=(TurnValue([0.02];name="single"),))
+    late = @test_logs (:warn, r"t1.*failed at 2 turns") measure_execution(
+        TrackingTask((one_turn,)), rep; variants=_ts_me_cpu(1), turns=1)
+    @test only(late.variants).fit === nothing && only(late.variants).judged_by === :failed
     @test _ts_bytes(rep) == keep && task.next_turn[] == 0 && task.runtime_entries_cache[] === nothing
     @test _ts_empty_admission()
+end
+
+@testset "Execution measurement: two lengths predict held-out turns and flag unresolved slopes" begin
+    fit = Octopus._measure_fit(10, [13.0, 13.0, 14.0], 2, [5.0, 5.0, 5.0])
+    @test fit.setup_seconds == 3 && fit.slope_seconds == 1
+    @test fit.setup_seconds + 6fit.slope_seconds == 9
+    @test fit.resolved
+    noisy = Octopus._measure_fit(1, [4.0, 6.0], 2, [3.0, 4.0])
+    @test !noisy.resolved && noisy.slope_seconds < 0
+    @test noisy.slope_range[1] <= noisy.slope_seconds <= noisy.slope_range[2]
+end
+
+@testset "Execution measurement: G uses the same input and a lazy CPU envelope" begin
+    T = Float64
+    input = (ntuple(_ -> T[1.0], 6),)
+    moved(n) = (ntuple(_ -> T[nextfloat(1.0,n)], 6),)
+    calls = Int[]
+    member(m) = (push!(calls,m); moved(2))
+    @test Octopus._measure_g(input, input, moved(32), () -> input, member)[1]
+    @test isempty(calls)
+    @test Octopus._measure_g(input, input, moved(64), () -> input, member)[1]
+    @test calls == collect(1:Octopus._ROUNDING_MEMBERS)
+    @test !Octopus._measure_g(input, input, moved(65), () -> input, member)[1]
+    lost = (ntuple(_ -> T[NaN], 6),)
+    @test !Octopus._measure_g(input, input, lost, () -> input, member)[1]
+    @test Octopus._measure_g(input, lost, lost, () -> input, member)[3] === :not_judged
 end
 
 @testset "Execution measurement: the comparison counts ulps of the coordinate's scale, the differing fraction and finiteness mismatches, and matches is bitwise unless a rule is given" begin
@@ -1205,18 +1276,28 @@ end
 end
 
 # A synthetic variant row for the ranking tests: `compile` seconds, `per_turn` seconds per turn.
-_ts_me_row(label, compile, per_turn; matches=true, reason="", judged_by=:bitwise) = ExecutionVariantMeasurement(
+_ts_me_row(label, compile, per_turn; matches=true, reason="", judged_by=:bitwise, fit=nothing) = ExecutionVariantMeasurement(
     label, CPUThreadsExecutionPolicy(threads=1), CPUThreadsBackend, false, (), Octopus.ExecutionAuditReceipt[],
     compile + per_turn, compile, 0.0, [per_turn], (median=per_turn, min=per_turn, q25=per_turn, q75=per_turn, max=per_turn),
-    0, Any[], Any[], matches, reason, judged_by)
+    0, Any[], Any[], matches, reason, judged_by, fit, nothing)
 _ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64, "bitwise", collect(rows),
     (julia_threads=1, load_average_before=[0.0, 0.0, 0.0], load_average_after=[0.0, 0.0, 0.0], cuda_device=nothing))
 
-@testset "Execution measurement: best ranks by compile time plus planned turns times the median turn, ties share a rank in report order, and a non-matching variant is excluded with its reason" begin
+@testset "Execution measurement: best ranks by compile, setup and slope, ties share a rank in report order, and a non-matching variant is excluded with its reason" begin
     report = _ts_me_report((_ts_me_row("A", 10.0, 1.0), _ts_me_row("B", 1.0, 1.5), _ts_me_row("C", -0.25, 2.0),
                             _ts_me_row("D", 0.0, 0.1; matches=false, reason="not bitwise equal")))
+    setup = Octopus._measure_fit(2, [12.,12.], 1, [11.,11.])
+    slope = Octopus._measure_fit(2, [4.,4.], 1, [2.,2.])
+    fitted = _ts_me_report((_ts_me_row("setup", 0., 6.; fit=setup), _ts_me_row("slope", 0., 2.; fit=slope)))
+    @test best(fitted; planned_turns=1).label == "slope"
+    long = best(fitted; planned_turns=100)
+    @test long.label == "setup" && long.ranked[1].score_seconds == 110
     r18 = best(report; planned_turns=18)       # A = 10 + 18, B = 1 + 27: a tie; C = 0 + 36 (compile clamped at 0)
     @test [(r.rank, r.label, r.score_seconds) for r in r18.ranked] == [(1, "A", 28.0), (1, "B", 28.0), (3, "C", 36.0)]
+    original = first(report.variants)
+    legacy = ExecutionVariantMeasurement(ntuple(i -> getfield(original, i), 17)...)
+    @test legacy.fit === nothing && legacy.error === nothing
+    @test best(_ts_me_report((legacy,)); planned_turns=18).ranked[1].score_seconds == 28.0
     @test r18.label == "A" && r18.policy === report.variants[1].policy && r18.planned_turns == 18
     @test r18.excluded == [(label="D", reason="not bitwise equal")]
     @test [r.label for r in best(report; planned_turns=1).ranked] == ["C", "B", "A"]
@@ -1232,61 +1313,24 @@ _ts_me_report(rows) = ExecutionMeasurement(:TrackingTask, 1, 1, 0, [1], Float64,
                    _ts_msg(() -> best(none; planned_turns=5)))
 end
 
-@testset "Execution measurement: a CUDA variant differing from the reference only in its segments is the split class's question (D15), and best ranks a NOT JUDGED one with its note" begin
-    # docs/design/gpu_line_segments.md, D15 (unit SG, plan step 8): with no match_rule, a not-bitwise CUDA
-    # variant of a TrackingTask whose policy differs from the reference's ONLY in `CUDALaunchConfig.segments`
-    # goes to `_cuda_split_judgement` instead of the bitwise rule, and so does one that changes the launch
-    # geometry (threads, blocks) beside the segments (reviewer R2's lead R2-12: the geometry taken as
-    # bitwise-neutral and named in the reason); any other difference, a caller's rule, a bitwise result, a
-    # strong-strong task or a CPU policy keeps ME's rule. The fields compared are read from the types. On CUDA
-    # the end-to-end cases are in test/suite/cuda.jl and the R2-12/R2-13 CUDA testset of this file.
-    row(bitwise) = (beam=1, coordinate=:x, bitwise=bitwise, max_ulps=bitwise ? 0.0 : 3.0,
-                    fraction_differing=bitwise ? 0.0 : 0.1, nonfinite_mismatch=0)
-    differ, same = [row(false)], [row(true)]
+@testset "Execution measurement: a CUDA segment change selects G unless the caller supplies a match rule" begin
     task = TrackingTask((DriftSpec(L=1.0), MarkerSpec()); loss_report=false)
     auto = CUDAExecutionPolicy()
     cut = CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(2)))
-    is_split(t, a, b, rule, rows) = Octopus._measure_split_variant(t, a, b, rule, rows)
-    @test is_split(task, auto, cut, nothing, differ)
-    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=MaxSegment(elements=1))), nothing, differ)
-    @test !is_split(task, auto, cut, nothing, same)                                              # bitwise: ME's rule
-    @test !is_split(task, auto, cut, r -> true, differ)                                          # the caller's rule
-    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2))), nothing, differ)
-    @test is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(blocks=4, segments=SegmentCuts(2))), nothing, differ)
-    @test !is_split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)), nothing, differ)   # no segments
-    @test Octopus._MEASURE_GEOMETRY_FIELDS == (:threads, :blocks) &&
-          all(f -> f in fieldnames(CUDALaunchConfig), Octopus._MEASURE_GEOMETRY_FIELDS)
-    @test occursin("launch geometry (threads: threads 128 against 256)", Octopus._measure_geometry_note(auto,
-                   CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2)))))
+    both = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128, segments=SegmentCuts(2)))
+    split = Octopus._measure_split_variant
+    @test split(task, auto, cut, nothing) && split(task, auto, both, nothing)
+    @test !split(task, auto, cut, r -> true)
+    @test !split(task, auto, CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=128)), nothing)
+    @test !split(task, CPUThreadsExecutionPolicy(threads=1), cut, nothing)
+    @test !split(nothing, auto, cut, nothing)
+    @test occursin("threads 128 against 256", Octopus._measure_geometry_note(auto, both))
     @test Octopus._measure_geometry_note(auto, cut) == ""
-    @test !is_split(task, auto, CUDAExecutionPolicy(device=0, launch=CUDALaunchConfig(segments=SegmentCuts(2))), nothing, differ)
-    @test !is_split(task, auto, auto, nothing, differ)                                           # no segments differ
-    @test !is_split(task, CPUThreadsExecutionPolicy(threads=1), cut, nothing, differ)
-    @test !is_split(nothing, auto, cut, nothing, differ)                                         # not a TrackingTask
-    # every field but `segments` is compared, so a field added to either type is compared with no edit
-    @test Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(segments=SegmentCuts(2)), (:segments,))
-    @test !Octopus._measure_same_fields(CUDALaunchConfig(), CUDALaunchConfig(blocks=3), (:segments,))
-    # NOT JUDGED is not a match (reviewer R3's lead R3-10). `best` ranks an off-point segment variant with its note
-    # only within the split class's bound for its precision, the bound taken as a guide (the coordinator's default
-    # of 2026-12-08 for the owner's question Q6, reviewer R3's lead R3b-3); beyond it the variant is excluded with
-    # its size and the bound. The decision is read from `judged_by`, never from the reason's text: a beyond-guide
-    # variant whose reason still begins "NOT JUDGED" is excluded.
-    @test Octopus._cuda_split_guide(3.0, Float64) == (within=true, bound=Octopus._cuda_split_bound(Float64))
-    @test !Octopus._cuda_split_guide(Octopus._cuda_split_bound(Float32) + 0.5, Float32).within
-    @test !Octopus._cuda_split_guide(3.0, Float16).within          # no bound in that precision: no guide
-    within = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from " *
-             "the one kernel by 3.0 ulps of a coordinate's scale, a diagnostic; within the class's bound, ranked"
-    beyond = "the CUDA split class (D15): NOT JUDGED (a line the class was not measured on); the split differs from " *
-             "the one kernel by 1.0e6 ulps of a coordinate's scale, beyond the class's bound: excluded"
     report = _ts_me_report((_ts_me_row("A", 0.0, 1.0),
-                            _ts_me_row("B", 0.0, 0.5; matches=false, reason=within, judged_by=:split_class_not_judged),
-                            _ts_me_row("C", 0.0, 0.1; matches=false, reason="the CUDA split class (D15): violated",
-                                       judged_by=:split_class),
-                            _ts_me_row("D", 0.0, 0.05; matches=false, reason=beyond, judged_by=:split_class)))
+                            _ts_me_row("B", 0.0, 0.5; matches=false, reason="NOT JUDGED", judged_by=:not_judged)))
     ranking = best(report; planned_turns=10)
-    @test [(r.label, r.note) for r in ranking.ranked] == [("B", within), ("A", "")]
-    @test ranking.excluded == [(label="C", reason="the CUDA split class (D15): violated"), (label="D", reason=beyond)]
-    @test occursin("[" * within * "]", sprint(show, MIME"text/plain"(), ranking))
+    @test only(ranking.ranked).label == "A"
+    @test only(ranking.excluded) == (label="B", reason="NOT JUDGED")
 end
 
 @testset "Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were" begin
@@ -1474,7 +1518,7 @@ end
     end
 end
 
-@testset "Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13)" begin
+@testset "Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by G with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13)" begin
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
         rng = Octopus._cross_backend_point_rng()
@@ -1489,8 +1533,8 @@ end
         geometry, both = report.variants[2], report.variants[3]
         @test all(r -> r.bitwise, geometry.comparison) && geometry.judged_by === :bitwise   # the geometry alone: bitwise
         @test !all(r -> r.bitwise, both.comparison)                                          # the cut moves (anti-vacuity)
-        # R2-12: the split class judges the segments, the geometry named beside them (it was excluded as not bitwise).
-        @test both.judged_by === :split_class && both.matches
+        # R2-12: G judges the segments, the geometry named beside them (it was excluded as not bitwise).
+        @test both.judged_by === :generic && both.matches
         @test occursin("also differs from the reference in its launch geometry (threads: threads 128 against 256)", both.match_reason)
         # R2-13: a `SegmentCuts` variant of a StrongStrongTask is refused by the task's own policy check before any
         # variant runs (it was refused at its own first call, after the reference had run): no variant fails, so
@@ -1536,8 +1580,10 @@ end
         end
         @test [r.bitwise for r in report.variants[2].comparison] == [_ts_me_bitwise(finals[2][k], finals[1][k]) for k in 1:6]
         @test report.variants[2].matches == all(r -> r.bitwise, report.variants[2].comparison)
-        # The moved CPU copy is compared like any variant; it matches only when bitwise, as no rule was given.
-        @test report.variants[3].matches == all(r -> r.bitwise, report.variants[3].comparison)
+        @test report.variants[3].judged_by === :generic && report.variants[3].matches
+        strict = measure_execution(task, beam; variants=reverse(variants[2:3]), turns=2, repeats=1,
+                                   match_rule=r -> false)
+        @test !strict.variants[2].matches && strict.variants[2].judged_by === :match_rule
         @test all(r -> r.nonfinite_mismatch == 0, report.variants[3].comparison)
         @test _ts_empty_admission()
     else

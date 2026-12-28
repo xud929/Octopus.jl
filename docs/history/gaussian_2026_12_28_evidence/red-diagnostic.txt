@@ -1,0 +1,39 @@
+Near-round Gaussian transition: Test Failed at elements_tracking.jl[Near-round Gaussian transition]:5
+   Evaluated: 0 == 1
+Near-round Gaussian transition: Test Failed at elements_tracking.jl[Near-round Gaussian transition]:5
+   Evaluated: 0 == 1
+Near-round Gaussian transition: Error During Test at elements_tracking.jl[Near-round Gaussian transition]:7
+  UndefVarError: `TRANSITION_NODES` not defined in `Main`
+Near-round Gaussian transition: Error During Test at elements_tracking.jl[Near-round Gaussian transition]:8
+  UndefVarError: `TRANSITION_WEIGHTS` not defined in `Main`
+Near-round Gaussian transition: Error During Test at elements_tracking.jl[Near-round Gaussian transition]:1
+  UndefVarError: `TRANSITION_NODES` not defined in `Main`
+Near-round Gaussian transition |    8     2      3     13  14.9s
+Execution measurement: isolate failures and RNG even when the reference fails: Error During Test at task_selection.jl[Execution measurement: isolate failures and RNG even when the reference fails]:8
+  injected second-worker failure
+Execution measurement: isolate failures and RNG even when the reference fails: Test Failed at task_selection.jl[Execution measurement: isolate failures and RNG even when the reference fails]:10
+   Evaluated: Xoshiro(0x7e9d609911862731, 0xdfe96c123b8e8152, 0x949a638fed0d2a96, 0x845850cc3ac809ed, 0xa3c7cc3500ebc590) == Xoshiro(0x8ec4e7b798f11d16, 0x86de377e9d68bf40, 0xde9853266c95d0e6, 0x7191548d788aae39, 0xa3c7cc3500ebc590)
+Execution measurement: isolate failures and RNG even when the reference fails: Error During Test at task_selection.jl[Execution measurement: isolate failures and RNG even when the reference fails]:11
+Execution measurement: isolate failures and RNG even when the reference fails: Error During Test at task_selection.jl[Execution measurement: isolate failures and RNG even when the reference fails]:1
+Execution measurement: isolate failures and RNG even when the reference fails |    1      3      4  43.3s
+Execution measurement: two lengths predict held-out turns and flag unresolved slopes: Error During Test at task_selection.jl[Execution measurement: two lengths predict held-out turns and flag unresolved slopes]:1
+  UndefVarError: `_measure_fit` not defined in `Octopus`
+Execution measurement: two lengths predict held-out turns and flag unresolved slopes |     1      1  0.0s
+Execution measurement: G uses the same input and a lazy CPU envelope: Error During Test at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:7
+  UndefVarError: `_measure_g` not defined in `Octopus`
+Execution measurement: G uses the same input and a lazy CPU envelope: Error During Test at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:9
+  UndefVarError: `_measure_g` not defined in `Octopus`
+Execution measurement: G uses the same input and a lazy CPU envelope: Test Failed at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:10
+   Evaluated: Int64[] == [1, 2, 3, 4, 5, 6, 7, 8]
+Execution measurement: G uses the same input and a lazy CPU envelope: Error During Test at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:11
+  UndefVarError: `_measure_g` not defined in `Octopus`
+Execution measurement: G uses the same input and a lazy CPU envelope: Error During Test at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:13
+  UndefVarError: `_measure_g` not defined in `Octopus`
+Execution measurement: G uses the same input and a lazy CPU envelope: Error During Test at task_selection.jl[Execution measurement: G uses the same input and a lazy CPU envelope]:14
+  UndefVarError: `_measure_g` not defined in `Octopus`
+Execution measurement: G uses the same input and a lazy CPU envelope |    1     1      5      7  0.4s
+=== extracted run finished; failed blocks: 4 ===
+  FAILED: Near-round Gaussian transition
+  FAILED: Execution measurement: isolate failures and RNG even when the reference fails
+  FAILED: Execution measurement: two lengths predict held-out turns and flag unresolved slopes
+  FAILED: Execution measurement: G uses the same input and a lazy CPU envelope

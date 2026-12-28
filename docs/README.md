@@ -945,6 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Gaussian field results and neighbor audit](history/audit_gaussian_2026_12_28.md)
+  reports the reference fixes, CPU and CUDA comparisons, luminosity
+  allocations and execution measurements. The [evidence guide](history/gaussian_2026_12_28_evidence/README.md)
+  gives the reproduction commands and limitations.
+<!-- indexed-wholesale: history/audit_gaussian_2026_12_28_unit_reports -->
+<!-- indexed-wholesale: history/gaussian_2026_12_28_evidence -->
+
 - [Gaussian field accuracy and speed](history/gaussian_accuracy_speed_plan_2026_12_28.md)
   maps the approved study, execution measurement, fusion trials and
   conditional evaluator choices to the opening ledger and evidence.

@@ -1,0 +1,21 @@
+Julia 1.12.4 threads=1
+n=512 fused=false bytes=[1040, 1040, 1040] lum=7.085524094004482e10
+n=512 fused=true bytes=[36864, 36864, 36864] lum=7.085524094004482e10
+n=1024 fused=false bytes=[1040, 1040, 1040] lum=1.4179228736752286e11
+n=1024 fused=true bytes=[69632, 69632, 69632] lum=1.4179228736752286e11
+profile ("Float64", "#_track_fused_luminous!##4:4649") count=3072 bytes=40960
+profile ("Tuple{Float64}", "#_track_fused_luminous!##0:4649") count=1024 bytes=8192
+profile ("Core.Box", "#_track_fused_luminous!##0:4642") count=64 bytes=1024
+profile ("Memory{Float64}", "_track_fused_luminous!:4640") count=1 bytes=528
+profile ("Float64", "#_track_fused_luminous!##0:4653") count=64 bytes=512
+profile ("Octopus.var\"#_track_fused_luminous!##0#_track_fused_luminous!##1\"{Phase6DRep{Vector{Float64}}, Tuple{LorentzBoost{No count=1 bytes=504
+profile ("Tuple{LorentzBoost{NonSymplectic6DMap, Float64}, GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMo count=1 bytes=368
+profile ("Tuple{Octopus.ResolvedCPUExecutionPolicy}", "_track_fused_luminous!:4638") count=4 bytes=96
+profile ("Octopus.ResolvedCPUExecutionPolicy", "_track_fused_luminous!:4638") count=4 bytes=96
+profile ("Octopus._MPChunkGrid", "_track_fused_luminous!:4641") count=1 bytes=64
+profile ("Phase6DRep{Vector{Float64}}", "_track_fused_luminous!:4641") count=1 bytes=64
+profile ("TrackingContext", "_track_fused_luminous!:4641") count=1 bytes=48
+n=2048 fused=false bytes=[1040, 1040, 1040] lum=2.8366631094648047e11
+n=2048 fused=true bytes=[135168, 135168, 135168] lum=2.8366631094648047e11
+n=4096 fused=false bytes=[1040, 1040, 1040] lum=5.674143235256251e11
+n=4096 fused=true bytes=[266240, 266240, 266240] lum=5.674143235256251e11

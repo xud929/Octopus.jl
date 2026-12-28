@@ -1,0 +1,87 @@
+Precompiling packages...
+  48830.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 51 seconds. 156 already precompiled.
+Precompiling packages...
+  12517.4 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+┌ Warning: reference_program "tsme1" steps nothing in this window: turns 0 to 4 reach no change of its program
+└ @ Octopus ./src/tasks/reference_program.jl:429
+[ Info: measure_execution, CUDA PIC: reference spread (max ulps) 1954.5, t256 against it 1943.0, judged by run_spread: within 4x the larger of the two runs' own run-to-run spreads on every coordinate: the larger of the two runs' own spreads over their timed calls reaches 1950.0 ulps at beam 1 px
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: GPU line segments: measure_execution judges actual windows by G on both sides of the old calibration (cuda.jl) ===
+Test Summary:                                                                                        | Pass  Total     Time
+GPU line segments: measure_execution judges actual windows by G on both sides of the old calibration |    6      6  1m35.0s
+=== extracted: Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition (task_selection.jl) ===
+Test Summary:                                                                                                     | Pass  Total  Time
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition |    7      7  4.4s
+=== extracted: Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's (task_selection.jl) ===
+Test Summary:                                                                                                                                              | Pass  Total   Time
+Execution measurement: the copy rules cover every field of both task kinds, a field without a rule is named, and a copy's fresh state is the constructor's |   57     57  45.0s
+=== extracted: Execution measurement: CPU thread variants of a TrackingTask run on copies, report every variant, agree bitwise as independent runs do, and leave the caller's task, hooks, beam and artifact path as they were (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                   | Pass  Total  Time
+Execution measurement: CPU thread variants of a TrackingTask run on copies, report every variant, agree bitwise as independent runs do, and leave the caller's task, hooks, beam and artifact path as they were |   45     45  3.3s
+=== extracted: Execution measurement: the default beam is resolved and refused as execute!(task) resolves it, read as found and released (task_selection.jl) ===
+Test Summary:                                                                                                             | Pass  Total  Time
+Execution measurement: the default beam is resolved and refused as execute!(task) resolves it, read as found and released |    5      5  4.4s
+=== extracted: Execution measurement: every invalid argument is refused by name before anything is copied or run (task_selection.jl) ===
+Test Summary:                                                                                     | Pass  Total  Time
+Execution measurement: every invalid argument is refused by name before anything is copied or run |   18     18  2.6s
+=== extracted: Execution measurement: isolate failures and RNG even when the reference fails (task_selection.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+Execution measurement: isolate failures and RNG even when the reference fails |   26     26  9.3s
+=== extracted: Execution measurement: two lengths predict held-out turns and flag unresolved slopes (task_selection.jl) ===
+Test Summary:                                                                        | Pass  Total  Time
+Execution measurement: two lengths predict held-out turns and flag unresolved slopes |    5      5  0.0s
+=== extracted: Execution measurement: G uses the same input and a lazy CPU envelope (task_selection.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Execution measurement: G uses the same input and a lazy CPU envelope |    7      7  1.0s
+=== extracted: Execution measurement: the comparison counts ulps of the coordinate's scale, the differing fraction and finiteness mismatches, and matches is bitwise unless a rule is given (task_selection.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total  Time
+Execution measurement: the comparison counts ulps of the coordinate's scale, the differing fraction and finiteness mismatches, and matches is bitwise unless a rule is given |   10     10  0.9s
+=== extracted: Execution measurement: best ranks by compile, setup and slope, ties share a rank in report order, and a non-matching variant is excluded with its reason (task_selection.jl) ===
+Test Summary:                                                                                                                                            | Pass  Total  Time
+Execution measurement: best ranks by compile, setup and slope, ties share a rank in report order, and a non-matching variant is excluded with its reason |   17     17  1.0s
+=== extracted: Execution measurement: a CUDA segment change selects G unless the caller supplies a match rule (task_selection.jl) ===
+Test Summary:                                                                                  | Pass  Total  Time
+Execution measurement: a CUDA segment change selects G unless the caller supplies a match rule |    9      9  0.3s
+=== extracted: Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were (task_selection.jl) ===
+Test Summary:                                                                                                                                                                 | Pass  Total  Time
+Execution measurement: a StrongStrongTask's CPU variants run on copies of both beams, compare both beams as independent runs do, and leave the pair and the task as they were |    8      8  4.7s
+=== extracted: Execution measurement: reference programs leave the caller's knobs, turn and coordinates intact (task_selection.jl) ===
+Test Summary:                                                                                   | Pass  Total  Time
+Execution measurement: reference programs leave the caller's knobs, turn and coordinates intact |    7      7  9.0s
+=== extracted: Execution measurement: every timed call runs on a fresh copy, so a PIC StrongStrongTask with the default Green cache repeats its first call bitwise, while one task run twice over the window does not (R2-2) (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total   Time
+Execution measurement: every timed call runs on a fresh copy, so a PIC StrongStrongTask with the default Green cache repeats its first call bitwise, while one task run twice over the window does not (R2-2) |    3      3  25.9s
+=== extracted: Execution measurement: when either run does not repeat bitwise, a variant is judged within four times the larger of the two runs' own spreads, the verdict is the same in either order, and the report names the rule that judged it (R2-9, R2-11) (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                                                      | Pass  Total  Time
+Execution measurement: when either run does not repeat bitwise, a variant is judged within four times the larger of the two runs' own spreads, the verdict is the same in either order, and the report names the rule that judged it (R2-9, R2-11) |   11     11  1.3s
+=== extracted: Execution measurement: a run's own spread is recorded by the path the measurement takes, and the same two policies get the same verdict in either order (R2-11, R2-15) (task_selection.jl) ===
+Test Summary:                                                                                                                                                          | Pass  Total  Time
+Execution measurement: a run's own spread is recorded by the path the measurement takes, and the same two policies get the same verdict in either order (R2-11, R2-15) |    8      8  4.5s
+=== extracted: Execution measurement: best says what its compile term is, the code this process generated on a variant's first call, charged to the first variant that needed it (R2-7) (task_selection.jl) ===
+Test Summary:                                                                                                                                                            | Pass  Total  Time
+Execution measurement: best says what its compile term is, the code this process generated on a variant's first call, charged to the first variant that needed it (R2-7) |    3      3  0.2s
+=== extracted: Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) (task_selection.jl) ===
+Test Summary:                                                                                                                                                             | Pass  Total   Time
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |    4      4  58.7s
+=== extracted: Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by G with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                                          | Pass  Total  Time
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by G with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |    7      7  9.1s
+=== extracted: Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage (task_selection.jl) ===
+Test Summary:                                                                                                                                                | Pass  Total  Time
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |   12     12  9.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  3.4s
+=== extracted run finished; failed blocks: 0 ===

@@ -1,0 +1,146 @@
+2026-12-28T15:46:18-05:00
+ 15:46:18 up 375 days,  4:58,  6 users,  load average: 72.88, 69.87, 68.02
+pid 3791169's current affinity list: 25-28
+3778438, julia, 504 MiB
+3786258, julia, 246 MiB
+3789086, julia, 226 MiB
+2026-12-28T15:46:48-05:00
+ 15:46:48 up 375 days,  4:58,  6 users,  load average: 71.90, 69.92, 68.09
+pid 3791169's current affinity list: 25-28
+3778438, julia, 504 MiB
+3786258, julia, 302 MiB
+3789086, julia, 246 MiB
+3789920, julia, 226 MiB
+2026-12-28T15:47:18-05:00
+ 15:47:18 up 375 days,  4:59,  6 users,  load average: 72.25, 70.18, 68.24
+pid 3791169's current affinity list: 25-28
+3778438, julia, 504 MiB
+3786258, julia, 302 MiB
+3789086, julia, 246 MiB
+3789920, julia, 226 MiB
+2026-12-28T15:47:48-05:00
+ 15:47:48 up 375 days,  4:59,  6 users,  load average: 80.13, 72.29, 69.00
+pid 3791169's current affinity list: 25-28
+3778438, julia, 504 MiB
+3786258, julia, 308 MiB
+3789086, julia, 254 MiB
+3789920, julia, 226 MiB
+3791544, julia, 822 MiB
+3791218, julia, 226 MiB
+2026-12-28T15:48:18-05:00
+ 15:48:18 up 375 days,  5:00,  6 users,  load average: 76.80, 72.24, 69.09
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 264 MiB
+3789920, julia, 448 MiB
+3791544, julia, 824 MiB
+3791218, julia, 246 MiB
+2026-12-28T15:48:48-05:00
+ 15:48:48 up 375 days,  5:00,  6 users,  load average: 74.75, 72.14, 69.15
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 266 MiB
+3789920, julia, 448 MiB
+2026-12-28T15:49:19-05:00
+ 15:49:19 up 375 days,  5:01,  6 users,  load average: 74.45, 72.33, 69.31
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 266 MiB
+3789920, julia, 448 MiB
+3792383, julia, 226 MiB
+2026-12-28T15:49:49-05:00
+ 15:49:49 up 375 days,  5:01,  6 users,  load average: 71.66, 71.86, 69.26
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 460 MiB
+3789920, julia, 448 MiB
+3792383, julia, 246 MiB
+2026-12-28T15:50:19-05:00
+ 15:50:19 up 375 days,  5:02,  6 users,  load average: 72.18, 71.96, 69.37
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 460 MiB
+3789920, julia, 448 MiB
+3792383, julia, 246 MiB
+3792357, julia, 226 MiB
+2026-12-28T15:50:49-05:00
+ 15:50:49 up 375 days,  5:02,  6 users,  load average: 72.33, 72.04, 69.48
+pid 3791169's current affinity list: 25-28
+3778438, julia, 506 MiB
+3786258, julia, 322 MiB
+3789086, julia, 462 MiB
+3789920, julia, 448 MiB
+3792357, julia, 246 MiB
+2026-12-28T15:51:19-05:00
+ 15:51:19 up 375 days,  5:03,  6 users,  load average: 71.06, 71.72, 69.46
+pid 3791169's current affinity list: 25-28
+3778438, julia, 508 MiB
+3786258, julia, 322 MiB
+3789086, julia, 462 MiB
+3789920, julia, 614 MiB
+3792357, julia, 248 MiB
+2026-12-28T15:51:49-05:00
+ 15:51:49 up 375 days,  5:03,  6 users,  load average: 70.99, 71.64, 69.50
+pid 3791169's current affinity list: 25-28
+3778438, julia, 508 MiB
+3789086, julia, 462 MiB
+3792357, julia, 248 MiB
+2026-12-28T15:52:19-05:00
+ 15:52:19 up 375 days,  5:04,  6 users,  load average: 69.12, 71.10, 69.39
+pid 3791169's current affinity list: 25-28
+3778438, julia, 508 MiB
+3789086, julia, 462 MiB
+3792357, julia, 248 MiB
+2026-12-28T15:52:49-05:00
+ 15:52:49 up 375 days,  5:04,  6 users,  load average: 70.32, 71.22, 69.48
+pid 3791169's current affinity list: 25-28
+3778438, julia, 510 MiB
+3792357, julia, 248 MiB
+2026-12-28T15:53:19-05:00
+ 15:53:19 up 375 days,  5:05,  6 users,  load average: 68.41, 70.71, 69.37
+pid 3791169's current affinity list: 25-28
+3778438, julia, 510 MiB
+3792357, julia, 280 MiB
+2026-12-28T15:53:49-05:00
+ 15:53:49 up 375 days,  5:05,  6 users,  load average: 68.28, 70.44, 69.32
+pid 3791169's current affinity list: 25-28
+3778438, julia, 510 MiB
+3792357, julia, 280 MiB
+2026-12-28T15:54:19-05:00
+ 15:54:19 up 375 days,  5:06,  6 users,  load average: 68.85, 70.38, 69.34
+pid 3791169's current affinity list: 25-28
+3778438, julia, 512 MiB
+3792357, julia, 348 MiB
+2026-12-28T15:54:49-05:00
+ 15:54:49 up 375 days,  5:06,  6 users,  load average: 68.22, 70.08, 69.27
+pid 3791169's current affinity list: 25-28
+3792357, julia, 364 MiB
+2026-12-28T15:55:19-05:00
+ 15:55:19 up 375 days,  5:07,  6 users,  load average: 67.53, 69.75, 69.19
+pid 3791169's current affinity list: 25-28
+3792357, julia, 364 MiB
+2026-12-28T15:55:49-05:00
+ 15:55:49 up 375 days,  5:07,  6 users,  load average: 67.23, 69.47, 69.11
+pid 3791169's current affinity list: 25-28
+3792357, julia, 562 MiB
+2026-12-28T15:56:19-05:00
+ 15:56:19 up 375 days,  5:08,  6 users,  load average: 66.84, 69.19, 69.03
+pid 3791169's current affinity list: 25-28
+3792357, julia, 562 MiB
+2026-12-28T15:56:49-05:00
+ 15:56:49 up 375 days,  5:08,  6 users,  load average: 66.90, 68.92, 68.94
+pid 3791169's current affinity list: 25-28
+3792357, julia, 578 MiB
+2026-12-28T15:57:19-05:00
+ 15:57:19 up 375 days,  5:09,  6 users,  load average: 67.89, 68.95, 68.95
+pid 3791169's current affinity list: 25-28
+3792357, julia, 588 MiB
+2026-12-28T15:57:49-05:00
+ 15:57:49 up 375 days,  5:09,  6 users,  load average: 67.66, 68.78, 68.89
+pid 3791169's current affinity list: 25-28
+3792357, julia, 678 MiB

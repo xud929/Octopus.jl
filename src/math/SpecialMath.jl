@@ -70,14 +70,10 @@ switch). Cost at 256 bits: 0.1 to 1.4 ms on the Dawson form and 0.4
 to 0.8 ms on the continued fraction (measured 2026-12-11), against `w_big`'s 0.14 to 4.0 ms
 (the validation script measures both).
 
-What this method does NOT make exact (the floors of the strong beam's
-reference, `docs/experiences.md`, "A 256-bit reference is as exact as the
-series inside the kernel"): the kick's `SQRTPI` and `SQRT2`
-(`src/constants/Constants.jl`) are Float64 literals, so the 256-bit kick
-multiplies by the Float64 values (a Float32 arm rounds them to `T`, the
-reference widens the Float64 ones), and the round Gaussian's 7-term series
-below `u = 0.01` (`_round_gaussian_force_scale`) is Float64-grade in BigFloat.
-A 512-bit run shares both, so the reference's check cannot see them.
+The BigFloat elliptical kick also forms √π and √2 at working precision.
+Widening a Float64 normalization leaves a residual that the covariance
+response amplifies by the inverse variance difference. The round force
+uses `expm1` at the input precision.
 
 The kernels' form is untouched: the host kick and the CUDA kernel evaluate
 `faddeeva_w_upper_reim` with `Float32` or `Float64` arguments, and this method
@@ -348,7 +344,9 @@ this function: the series to the bit, the device against the host within 2.6
 eps of `|w|` on a grid of `|z|` from 1e-4 to 1e9 (the PTX backend contracts a
 multiply feeding an add in Weideman's form and the fraction) and 4.47 at the
 fraction's `x + y > 2e8` shortcut on a wider one (RV3-6), each within 5.0 eps
-of the 256-bit w (`W/out/w_device64.out`, `w_series_check.out`). Host cost 66
+of the 256-bit w (`W/out/w_device64.out`, `w_series_check.out`). These are
+grid measurements. Other kick arguments and points a few ulps from the
+unit circle can have larger host-device differences. Host cost 66
 ns per call in Float64 where the kick evaluates it (`x, y` in [0, 6]), against
 `erfcx`'s 135 ns; 49 ns in the series (Weideman's form 62 there); 13 to 26 ns
 in the continued fraction's region (26 in the zone `20 <= |z| < 160`, 1.7 ns

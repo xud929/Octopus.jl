@@ -945,32 +945,31 @@ report = measure_execution(task, beam;
 best(report; planned_turns = 100_000).policy
 ```
 
-The beams are the ones `execute!` would track for the same arguments (the
-task's default beams, resolved and refused as `execute!(task)` does, or those
-given). Every call runs on a fresh copy of the task and fresh beam copies, from
-the caller's turn, so no state a run grows (a Green cache) passes from one call
-to the next, and the process-wide knob table (which user actions can write) is
-put back after every call. Each variant reports its first call; its compile
-time (the first call minus the median timed call: the code this process
-generated for the variant -- the first variant to need code pays for every
-later one, so compare cold costs in a fresh process per variant); its time per
-turn (median, min, quartiles, max over `repeats` calls, the variants
-interleaved round by round; a call is a whole run of `turns` turns, its per-run
-setup included); its least host allocation; its own run-to-run spread
-(`repeat_spread`, per beam and coordinate); and, per beam and coordinate, how
-its final coordinates compare with the first variant's (`bitwise`, `max_ulps`
-of the coordinate's scale, the fraction of particles differing, finiteness
-mismatches). `matches` and the rule that decided it (`judged_by`): a given
-`match_rule` (a function of one comparison row); else bitwise when both runs
-repeat bitwise, and within four times the larger of their two spreads
-per coordinate when either does not (a CUDA strong-strong PIC or spectral task);
-a CUDA segment variant by the split class. `best` excludes a variant that does
-not match, naming its reason, and ranks the rest by compile time plus
-`planned_turns` times the median time per turn. A variant on another backend
-than the caller's storage tracks copies moved to its storage
-(`storage_moved`); the caller's task, beams, files and knobs are left as they
-were. A `MultiProcessExecutionPolicy` variant is refused by name (one launch per
-rank count). `execute!` never calls the measurement.
+Each call starts from the caller's turn on fresh copies. The task and beam
+selection follow `execute!`. Copies use the policy's storage, with
+`storage_moved` recording a change. The caller keeps the original task,
+beam, artifact, knobs and RNG state. Multi-process policies require separate
+launches. External side effects of user callbacks remain the caller's
+responsibility.
+
+Read `v.fit` for setup, per-turn slope, slope range and the second set of
+samples. The measurement compares the requested length with half as many
+turns rounded down. A one-turn measurement also runs two turns, which a
+finite program must support. The original `v.turn_seconds` distribution
+includes amortized setup. `best` charges compile cost and setup once, then
+projects the slope. It flags uncertain slopes and falls back to the
+amortized rate for a negative setup or nonpositive slope. Compare cold
+compile costs in separate processes because the first call can compile
+code shared by other variants.
+
+The first policy is the reference. A call failure warns once and leaves
+an excluded row with `v.error`. A failed reference leaves the other
+results unjudged. `best` requires at least one eligible match. Explicit
+`match_rule` functions take precedence. CPU versus CUDA and CUDA segment
+changes use the [generic rounding rule](design/rounding_policy.md) at the
+end of the same window. Other comparisons require bitwise agreement for
+repeatable runs or use the measured repeat spreads. See `?measure_execution`
+for the detailed rules and `?ExecutionVariantMeasurement` for the fields.
 
 ## Knob Control
 

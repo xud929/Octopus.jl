@@ -38,10 +38,12 @@ beam and coordinate against the first variant (`beam`, `coordinate`,
 in units of `eps` at the reference coordinate's largest finite magnitude, in
 the coordinate's own type -- `fraction_differing` and `nonfinite_mismatch`, the
 particles finite in one and not the other); `matches`, `match_reason` and
-`judged_by`, the judgement and the rule that made it (`:reference`,
-`:bitwise`, `:run_spread`, `:match_rule`, `:split_class`,
-`:split_class_not_judged`; see
-[`measure_execution`](@ref)).
+`judged_by`, the judgement and its rule (see
+[`measure_execution`](@ref)). `fit` stores the second length and its raw calls,
+the unconstrained `setup_seconds` and `slope_seconds`, the range of slopes
+from all pairs and whether the slope is resolved. On failure `error` holds
+the diagnostic, `fit` is nothing, times are NaN, call and comparison vectors
+are empty and allocation is unavailable (-1). On success `error` is nothing.
 """
 struct ExecutionVariantMeasurement
     label::String
@@ -61,7 +63,12 @@ struct ExecutionVariantMeasurement
     matches::Bool
     match_reason::String
     judged_by::Symbol
+    fit::Union{Nothing,NamedTuple}
+    error::Union{Nothing,String}
 end
+
+# Reports assembled with the original constructor have only the amortized rate.
+ExecutionVariantMeasurement(args::Vararg{Any,17}) = ExecutionVariantMeasurement(args..., nothing, nothing)
 
 """
     ExecutionMeasurement
@@ -69,7 +76,7 @@ end
 What [`measure_execution`](@ref) returns: `task` (the task kind's name),
 `turns`, `repeats`, `start_turn` (the caller's task position every call ran
 from), `particles` (per beam), `eltype` (the coordinates' type), `match_rule`
-(`"bitwise"` or the rule's `repr`), `variants` (one
+(the default rules or the caller's `repr`), `variants` (one
 [`ExecutionVariantMeasurement`](@ref) each, in the order given; the first is
 the reference) and `environment` (Julia threads, the load average before and
 after, the CUDA device's name when a variant used one). `show` prints the table;
@@ -91,11 +98,11 @@ end
     ExecutionRanking
 
 What [`best`](@ref) returns: `planned_turns`; `ranked`, the matching variants
-best first, each `(rank, label, policy, score_seconds, compile_seconds,
-turn_seconds, jit_seconds, note)` with `score_seconds = max(compile_seconds, 0) + planned_turns *
-turn_seconds` (the median per turn); `excluded`, each `(label, reason)` for a
-variant whose result did not match; and the winner's `label` and `policy`.
-Equal scores share a rank and keep the report's order.
+best first. Each score is nonnegative compile cost plus setup once and
+`planned_turns` times the fitted rate (see [`best`](@ref)). The rows give
+these terms, label, policy, rank, JIT time and any uncertainty note.
+`excluded` lists the other labels and reasons. `label` and `policy` name
+the winner. Equal scores share a rank and keep the report's order.
 """
 struct ExecutionRanking
     planned_turns::Int
@@ -369,8 +376,8 @@ _measure_spread_merge(acc, rows) = isempty(acc) ? rows :
 """
     _measure_judgement(rows, match_rule, reference_spread, variant_spread) -> (matches, reason, judged_by)
 
-The judgement of a variant's comparison rows (not the reference's own, not a
-segment variant, which D15 judges). A given `match_rule` decides
+The judgement for an explicit rule or a comparison on the same backend
+and segment choice. A given `match_rule` decides
 (`:match_rule`). Without one: when both runs repeat bitwise (every row of both
 spreads bitwise), bitwise (`:bitwise`); when either does not, every coordinate
 within `_MEASURE_SPREAD_FACTOR` times the LARGER of the two runs' own spreads
@@ -444,75 +451,81 @@ function _measure_restore_knobs!(state)
     end
 end
 
-# D15 of docs/design/gpu_line_segments.md (unit SG): with no `match_rule`, a CUDA variant of a TrackingTask
-# that differs from the reference ONLY in `CUDALaunchConfig.segments` and is not bitwise is the CUDA split
-# class's question, not a mismatch. Every field of the two policies and of their launch configurations but
-# `segments` is compared, read from the types' fields, so a field added to either is compared with no edit
-# here. A given `match_rule` is the caller's and is applied as it is.
-function _measure_split_variant(task, reference, policy, match_rule, comparison)
-    (match_rule === nothing && task isa TrackingTask) || return false
-    (reference isa CUDAExecutionPolicy && policy isa CUDAExecutionPolicy) || return false
-    all(r -> r.bitwise, comparison) && return false
-    return _measure_same_fields(reference, policy, (:launch,)) &&
-           _measure_same_fields(reference.launch, policy.launch, (:segments, _MEASURE_GEOMETRY_FIELDS...)) &&
-           reference.launch.segments != policy.launch.segments
-end
-_measure_same_fields(a, b, skip) = all(f -> f in skip || getfield(a, f) == getfield(b, f), fieldnames(typeof(a)))
-# The launch-geometry fields a segment variant may change beside the segments and still be the split class's
-# question (reviewer R2's lead R2-12): the fused kernel maps each particle alike whatever the geometry (D15's
-# premise), so the class judges the segments and the reason names the geometry. Every other launch field must
-# equal the reference's.
-const _MEASURE_GEOMETRY_FIELDS = (:threads, :blocks)
+# A segment change may be combined with a launch geometry change.
+_measure_split_variant(task, reference, policy, rule) =
+    rule === nothing && task isa TrackingTask && reference isa CUDAExecutionPolicy &&
+    policy isa CUDAExecutionPolicy && reference.launch.segments != policy.launch.segments
+
 function _measure_geometry_note(reference, policy)
-    changed = [f for f in _MEASURE_GEOMETRY_FIELDS if getfield(reference.launch, f) != getfield(policy.launch, f)]
+    changed = [f for f in (:threads, :blocks) if getfield(reference.launch, f) != getfield(policy.launch, f)]
     isempty(changed) && return ""
     return "; it also differs from the reference in its launch geometry (" * join(changed, ", ") * ": " *
-           join(("$(f) $(getfield(policy.launch, f)) against $(getfield(reference.launch, f))" for f in changed), ", ") *
-           "), taken as bitwise-neutral, so the split class judges the segments alone"
+           join(("$(f) $(getfield(policy.launch, f)) against $(getfield(reference.launch, f))" for f in changed), ", ") * ")"
 end
 
-# The split class's verdict on a segment variant (D15): `_cuda_split_judgement` (src/track/Track.jl) on the
-# variant's first call against the reference's, the line keyed from the variant's copy (which has run, so its
-# compiled line is read, never recompiled), the caller's beam as it was before the measurement, the global RNG
-# state. At the class's point (a point line, at most `_CUDA_SPLIT_TURNS` turns from turn 0 against the one
-# kernel, the point's beam and RNG): within the bound a match, beyond it excluded. Off the point the numbers are
-# a diagnostic, NOT JUDGED with its size, and NOT a match (reviewer R3's lead R3-10); `best` ranks it with the
-# note only while its size is within the class's bound for its precision, the bound taken as a guide
-# (`_cuda_split_guide`, `judged_by = :split_class_not_judged`; the coordinator's default for the owner's
-# question Q6, reviewer R3's lead R3b-3), and excludes it beyond; a particle finite on one side only is no
-# rounding difference and is excluded wherever it happens. Returns `(matches, reason, judged_by)`.
-function _measure_judge_split(copy_task, reference_policy, policy, beams, reference, host, comparison, turns, start)
-    matches, reason, judged_by = _measure_judge_split_class(copy_task, reference_policy, beams, reference, host,
-                                                            comparison, turns, start)
-    return (matches, reason * _measure_geometry_note(reference_policy, policy), judged_by)
+# End-of-window G on the actual task. The CPU arm anchors a mixed pair.
+# For a split compare the two CUDA results, but centre envT on an unperturbed
+# CPU run. A member is a whole run, including both beams of a collision.
+function _measure_g(input, anchor, other, cpu_run, member_run)
+    rows = Any[]
+    for b in eachindex(input)
+        x, a, c = map(h -> Phase6DRep(h[b]...), (input, anchor, other))
+        T = eltype(x.x)
+        T in _CROSS_BACKEND_POINT_PRECISIONS ||
+            return (false, "NOT JUDGED: G has no calibration for $T", :not_judged)
+        scale = max.(_rounding_maxabs(x), _rounding_maxabs(a))
+        diff = _rounding_distance(c, a, scale, T)
+        any(d -> d.lost + d.gained > 0, diff) &&
+            return (false, "G: beam $b has values finite on only one arm", :generic)
+        _rounding_alive(a) > 0 ||
+            return (false, "NOT JUDGED: beam $b has no common finite particle", :not_judged)
+        push!(rows, (;T, scale, diff))
+    end
+    detail = "G = $(_ROUNDING_G) x max(envT, 1) ulps of scale"
+    all(r -> all(d -> d.ulps <= _ROUNDING_G, r.diff), rows) &&
+        return (true, "within $detail (unit floor suffices)", :generic)
+    cpu = cpu_run()
+    env = zeros(length(rows), length(_COORDINATE_NAMES))
+    for m in 1:_ROUNDING_MEMBERS
+        moved = member_run(m)
+        for (b, r) in enumerate(rows)
+            d = _rounding_distance(Phase6DRep(moved[b]...), Phase6DRep(cpu[b]...), r.scale, r.T)
+            for (k, c) in enumerate(d)
+                if c.lost + c.gained > 0 || !isfinite(c.ulps)
+                    return (false, "NOT JUDGED: beam $b, undefined CPU envelope at member $m", :not_judged)
+                end
+                env[b, k] = max(env[b, k], c.ulps)
+            end
+        end
+    end
+    failures = String[]
+    for (b, r) in enumerate(rows), (k, c) in enumerate(_COORDINATE_NAMES)
+        q = r.diff[c].ulps
+        bound = _ROUNDING_G * max(env[b, k], 1.0)
+        q <= bound || push!(failures, "beam $b $c: $q > $bound")
+    end
+    detail *= " ($(_ROUNDING_MEMBERS) CPU perturbations, envT by beam and coordinate = $env)"
+    return isempty(failures) ? (true, "within $detail", :generic) :
+        (false, "beyond $detail at " * join(failures, ", "), :generic)
 end
-function _measure_judge_split_class(copy_task, reference_policy, beams, reference, host, comparison, turns, start)
-    lost = sum(r -> r.nonfinite_mismatch, comparison)
-    lost == 0 || return (false, "a segment variant (D15) with $(lost) value(s) finite on one side only: not a " *
-                                "rounding difference of a cut launch", :split_class)
-    rep0 = _measure_rep(first(beams))
-    initial = Phase6DRep((Array(a) for a in coordinate_arrays(rep0))...)
-    agreement = _cross_backend_agreement(Phase6DRep(host[1]...), Phase6DRep(reference[1]...))
-    judgement = _cuda_split_judgement(agreement; elements=copy_task, turns=turns, beam=initial,
-                                      rng=(seed=global_rng_seed(), method=global_rng_method()))
-    off = String[]
-    start == 0 || push!(off, "a window from turn $(start) (the class was measured from turn 0)")
-    reference_policy.launch.segments === :auto || push!(off,
-        "a reference that is itself cut ($(reference_policy.launch.segments)); the class compares a cut launch " *
-        "with the one kernel")
-    judgement.judged && isempty(off) &&
-        return (isempty(judgement.violations), "the CUDA split class (D15): " * judgement.note, :split_class)
-    note = judgement.judged ?
-        "NOT JUDGED (" * join(off, "; ") * "); the split differs from the one kernel by " *
-        "$(round(judgement.worst; digits=2)) ulps of a coordinate's scale, a diagnostic" :
-        (isempty(off) ? judgement.note : replace(judgement.note, "NOT JUDGED (" => "NOT JUDGED (" * join(off, "; ") * "; "; count=1))
-    P = _agreement_precision(agreement)
-    guide = _cuda_split_guide(judgement.worst, P)
-    guide.within && return (false, "the CUDA split class (D15): " * note * "; within the class's bound of " *
-        "$(guide.bound) ulps in $(P) taken as a guide, so ranked by `best` with this note (D15, Q6)", :split_class_not_judged)
-    return (false, "the CUDA split class (D15): " * note * "; " * (guide.bound === nothing ?
-        "no class bound in $(P) to guide it" : "beyond the class's bound of $(guide.bound) ulps in $(P), taken as a guide") *
-        ": excluded by `best` (D15, Q6)", :split_class)
+
+function _measure_generic(task, beams, parsed, firsts, v, turns, start, knobs)
+    ref, policy = parsed[1][2], parsed[v][2]
+    a, b = policy isa CPUThreadsExecutionPolicy ? (v,1) : (1,v)
+    cpu = parsed[a][2] isa CPUThreadsExecutionPolicy ? parsed[a][2] : CPUThreadsExecutionPolicy(threads=1)
+    run_member(m) = _measure_call(task, beams, "envT", cpu, CPUThreadsBackend,
+                                  turns, start, knobs; member=m).host
+    cpu_centre() = parsed[a][2] isa CPUThreadsExecutionPolicy ? firsts[a].host : run_member(0)
+    result = try
+        Base.ScopedValues.with(_ACTIVE_EXECUTION_AUDIT => nothing) do
+            _measure_g(_measure_host(beams), firsts[a].host, firsts[b].host, cpu_centre, run_member)
+        end
+    catch err
+        err isa InterruptException && rethrow()
+        (false, "NOT JUDGED: CPU envelope failed: " * sprint(showerror, err), :not_judged)
+    end
+    ref isa CUDAExecutionPolicy && policy isa CUDAExecutionPolicy || return result
+    return (result[1], "CUDA split: " * result[2] * _measure_geometry_note(ref, policy), result[3])
 end
 
 # ---------------------------------------------------------------------------
@@ -608,7 +621,7 @@ function _measure_arguments(variants, turns, repeats, match_rule)
     match_rule === nothing || applicable(match_rule, (beam=1, coordinate=:x, bitwise=true, max_ulps=0.0,
                                                        fraction_differing=0.0, nonfinite_mismatch=0)) ||
         throw(ArgumentError(
-            "measure_execution: match_rule must be nothing (bitwise) or a function of one comparison row " *
+            "measure_execution: match_rule must be nothing (default) or a function of one comparison row " *
             "(beam, coordinate, bitwise, max_ulps, fraction_differing, nonfinite_mismatch) answering true or " *
             "false; got a $(typeof(match_rule))"))
     parsed = [_measure_variant(i, v) for (i, v) in enumerate(variants)]
@@ -681,31 +694,27 @@ continuing a slow Float32 ramp carry their accumulated rounding corrections.
 A measurement cannot
 reserve a fresh generator or advance the caller's position.
 
-**The protocol**: every call -- a variant's first, its timed ones, the one
-that records its receipts -- runs on a FRESH copy of the task (made by the
-rules above) and fresh beam copies, built before the clock starts, and runs
-`turns` turns from the caller's turn (`start_turn = task.next_turn[]`), so
-every call tracks the same turns from the same state: a cache a run grows (the
-PIC Green cache in a strong-strong task's runtime cache) is not carried from
-one call into the next. Each variant first runs once (`first_call_seconds`,
-`jit_seconds`, the result every comparison reads); then `repeats` rounds, each
-running every variant once, the order rotated by one variant per round, so no
-variant always runs first or last; then one more, untimed call per variant
-under an audit of its own records its receipts (so no timed call carries the
-audit's cost, and the caller's audit, if any, receives nothing). A CUDA call
-synchronizes the device before its clock stops. The process-wide knob table is
-saved before the measurement and put back after every call and at the end, on
-every exit. Thus
-every call starts from the caller's knobs, and the caller's next `execute!`
-finds them as they were; the restore moves the knob epoch forward, so a task
-compiled meanwhile recompiles. A call that fails (a launch the device rejects
-at run time, a refusal of `execute!` on the copy) stops the measurement with
-its own error, after an error log naming the variant.
+**Sampling.** Run the requested window once per variant, then warm the
+second length separately. Interleave variants in rotating order for
+`repeats` rounds. Each round measures the requested
+window and a shorter prefix (half as many turns, rounded down). For a
+one-turn request the second length is two turns, so a finite program must
+also cover the second turn. The order of the two lengths alternates.
+One further requested-length call records receipts outside timed samples.
+Copies are fresh every time. Only execution and device synchronization
+are timed. The knob table and Octopus seed and method are restored after
+each call. Julia's task RNG is restored on exit. As for `execute!`, arbitrary
+external side effects of user callbacks cannot be rolled back.
 
-**Time per turn** is a timed call's wall time over `turns`: a call is a whole
-run of `turns` turns of a fresh task, so the task's per-run setup (the line's
-`compile_runtime`, the plans, a run's caches built cold) is in it, spread over
-`turns`; measure with as many turns as the planned run's setup should weigh.
+A call failure warns once and excludes that variant with its error. If the
+first variant fails, no other row can match. Input and policy validation
+still precedes all runs. Errors in a caller's comparison rule propagate.
+
+**Time per turn.** `turn_seconds` describes requested-window times divided
+by `turns`, including amortized setup. `fit` separates the setup intercept
+and slope from the two medians. A nonpositive lower slope or only one
+repeat leaves the slope uncertain. The range spans paired extremes,
+without a statistical confidence claim.
 
 **Compile time** is `first_call_seconds` minus the median timed call. Both are
 like calls, so it is what THIS process generated for the variant on its first
@@ -723,23 +732,17 @@ run-to-run spread by the same metric. `matches`, and the rule that decided it
 (`judged_by`): a given `match_rule` (a function of one row answering `true` or
 `false`, applied to every row, for example
 `r -> r.max_ulps <= 4 && r.nonfinite_mismatch == 0`; a rounding class is
-supplied this way) decides (`:match_rule`); else, when the reference and the
-variant both repeat bitwise, only a bitwise result matches (`:bitwise`); when
-either does not (a CUDA strong-strong PIC or spectral task accumulates with
-float atomics), a variant matches when every coordinate is within four times
-the larger of the two runs' own spreads of that coordinate, with no more
-particles finite on one side only than the larger of their own counts
-(`:run_spread`): a disagreement the size of the computation's own noise is not
-a mismatch, and the larger of the two makes the verdict on the same two runs
-the same whichever is listed first. A CUDA segment variant of a `TrackingTask`
-is judged by the split class (`:split_class`, D15 of
-docs/design/gpu_line_segments.md), also when it changes the launch geometry
-(`threads`, `blocks`) beside the segments: the class judges the segments, the
-geometry taken as bitwise-neutral (the fused kernel maps each particle alike
-whatever the geometry, D15's premise; measured bitwise across 64/128/256
-threads on the case-L line) and named in the reason. Off the class's point it
-is NOT JUDGED, not a match, and kept in `best`'s ranking only within the
-class's bound taken as a guide (`:split_class_not_judged`).
+supplied this way) decides (`:match_rule`). Otherwise use G across CPU and
+CUDA or across CUDA segment choices (`:generic`). Compare per-coordinate
+differences at window end in ulps of the larger input and anchor maxima
+(CPU for a mixed pair, first CUDA run for a split). Above the 32-ulp floor,
+replay the same window on eight one-ulp CPU perturbations in the beam's
+precision. The bound is 32 times the larger of one and the resulting
+envelope. Finite mismatches fail. Unsupported precision, no common survivor
+or an unavailable envelope leaves a visible `:not_judged` exclusion.
+Within one backend and segment choice require bitwise equality (`:bitwise`)
+or, for noisy repeats, four times the larger per-coordinate spread
+(`:run_spread`), allowing at most the larger observed finiteness mismatch.
 
 ```julia
 report = measure_execution(task, beam;
@@ -790,36 +793,39 @@ measure_execution(task, args...; kwargs...) = throw(ArgumentError(
     "measure_execution takes a task (a TrackingTask or a StrongStrongTask) first; got a $(typeof(task))"))
 
 # One call: a fresh task copy (`_measure_task_copy`) and fresh beam copies, built before the clock starts;
-# the call and the device synchronization timed; the result gathered to the host and the beam copies
-# released after it stops; the knob table put back as `knobs` saved it, on every exit (R2-1). A call that
-# fails aborts the measurement with the failure itself, after an error log naming the variant (the failure's
-# own stack does not say which policy ran). Returns the copy too: a segment variant's judgement (D15) reads
-# the line its first call compiled.
+# the call and the device synchronization timed; the result gathered to the host, copies released,
+# the knob table and counter RNG restored even on a failed copy or launch.
 function _measure_call(task, beams::Tuple, label::String, policy, ::Type{B}, turns::Int, start::Int64,
-                       knobs) where {B}
-    copy_task = _measure_task_copy(task, policy)
-    copies = _measure_on_device(() -> map(b -> _measure_beam_copy(b, B), beams), policy)
-    timed = try
-        _measure_on_device(policy) do
-            _measure_ramp_history!(copy_task,task,copies,beams)
-            @timed begin
-                execute!(copy_task, copies...; turns=turns, start_turn=start)
+                       knobs; member=0) where {B}
+    seed, method = global_rng_seed(), global_rng_method()
+    try
+        copy_task = _measure_task_copy(task, policy)
+        copies = _measure_on_device(() -> map(b -> _measure_beam_copy(b, B), beams), policy)
+        try
+            timed = _measure_on_device(policy) do
+                _measure_ramp_history!(copy_task,task,copies,beams)
+                if member != 0
+                    for b in copies
+                        rep = _measure_rep(b)
+                        moved = _rounding_member(rep, member)
+                        foreach(copyto!, coordinate_arrays(rep), coordinate_arrays(moved))
+                    end
+                end
                 _measure_synchronize(B)
+                @timed begin
+                    execute!(copy_task, copies...; turns=turns, start_turn=start)
+                    _measure_synchronize(B)
+                end
             end
+            return (seconds=timed.time, bytes=Int(timed.bytes), jit=timed.compile_time + timed.recompile_time,
+                    host=_measure_host(copies), task=copy_task)
+        finally
+            _measure_release!(copies)
         end
-    catch
-        @error "measure_execution: variant $(repr(label)) ($(_measure_label(policy))) failed; the measurement " *
-               "stops with its error. It ran on copies of the task and beams; the knob table is put back as " *
-               "the measurement found it."
-        _measure_release!(copies)
-        rethrow()
     finally
         _measure_restore_knobs!(knobs)
+        set_global_rng!(; seed, method)
     end
-    host = _measure_host(copies)
-    _measure_release!(copies)
-    return (seconds=timed.time, bytes=Int(timed.bytes), jit=timed.compile_time + timed.recompile_time, host=host,
-            task=copy_task)
 end
 
 function _measure_quantile(sorted::Vector{Float64}, p::Float64)
@@ -830,12 +836,27 @@ function _measure_quantile(sorted::Vector{Float64}, p::Float64)
     return lo >= n ? sorted[n] : sorted[lo] + (h - lo) * (sorted[lo+1] - sorted[lo])
 end
 
+function _measure_fit(turns, calls, other_turns, other_calls)
+    n, a, m, b = turns < other_turns ? (turns, calls, other_turns, other_calls) :
+                                       (other_turns, other_calls, turns, calls)
+    lo, hi = _measure_quantile(sort(a), 0.5), _measure_quantile(sort(b), 0.5)
+    slope = (hi - lo) / (m - n)
+    range = ((minimum(b) - maximum(a)) / (m - n), (maximum(b) - minimum(a)) / (m - n))
+    return (; other_turns, other_calls, setup_seconds=lo - n*slope, slope_seconds=slope,
+            slope_range=range, resolved=length(a) > 1 && range[1] > 0)
+end
+
 function _measure(task::AbstractTask, beams::Tuple, parsed, turns::Int, repeats::Int, match_rule)
     knobs = _measure_knob_state()
+    rng, tls = copy(Random.default_rng()), copy(Random.get_tls_seed())
+    seed, method = global_rng_seed(), global_rng_method()
     try
         return _measure_runs(task, beams, parsed, turns, repeats, match_rule, knobs)
     finally
         _measure_restore_knobs!(knobs)
+        set_global_rng!(; seed, method)
+        copy!(Random.default_rng(), rng)
+        copy!(Random.get_tls_seed(), tls)
     end
 end
 
@@ -847,59 +868,90 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
     for (i, (label, policy)) in enumerate(parsed)
         _measure_check_task_policy(task, beams, i, label, policy)
     end
-    # The first calls, in variant order, timed exactly as the later calls (no audit; R2-6).
-    firsts = Any[]
-    Base.ScopedValues.with(_ACTIVE_EXECUTION_AUDIT => nothing) do
-        for (label, policy) in parsed
-            push!(firsts, _measure_call(task, beams, label, policy, backend_type(policy), turns, start, knobs))
+    other_turns = turns == 1 ? 2 : turns ÷ 2
+    firsts = Vector{Any}(undef, n)
+    errors = Union{Nothing,String}[nothing for _ in 1:n]
+    calls = [Float64[] for _ in 1:n]
+    other = [Float64[] for _ in 1:n]
+    bytes = fill(typemax(Int), n)
+    spread = Any[Any[] for _ in 1:n]
+    receipts = [ExecutionAuditReceipt[] for _ in 1:n]
+    function sample_window(v, count)
+        errors[v] === nothing || return nothing
+        label, policy = parsed[v]
+        try
+            return _measure_call(task, beams, label, policy, backend_type(policy), count, start, knobs)
+        catch err
+            err isa InterruptException && rethrow()
+            errors[v] = sprint(showerror, err)
+            @warn "measure_execution: variant $(repr(label)) ($(_measure_label(policy))) failed at $count turns, excluded: $(errors[v])"
+            return nothing
         end
     end
-    reference = firsts[1].host
-    calls = [Float64[] for _ in 1:n]
-    bytes = [typemax(Int) for _ in 1:n]
-    spread = Any[Any[] for _ in 1:n]
-    # The timed rounds: every call on a fresh copy (R2-2), the order rotated by one variant per round.
     Base.ScopedValues.with(_ACTIVE_EXECUTION_AUDIT => nothing) do
+        for v in 1:n
+            firsts[v] = sample_window(v, turns)
+        end
+        # A different length can select different code (one turn versus
+        # a loop). Keep that first use out of both steady distributions.
+        for v in 1:n
+            sample_window(v, other_turns)
+        end
         for round in 1:repeats, k in 0:(n-1)
             v = mod(round - 1 + k, n) + 1
-            label, policy = parsed[v]
-            call = _measure_call(task, beams, label, policy, backend_type(policy), turns, start, knobs)
-            push!(calls[v], call.seconds)
-            bytes[v] = min(bytes[v], call.bytes)
-            spread[v] = _measure_spread_merge(spread[v], _measure_compare(firsts[v].host, call.host))
+            for count in (isodd(round) ? (turns, other_turns) : (other_turns, turns))
+                call = sample_window(v, count)
+                call === nothing && break
+                if count == turns
+                    push!(calls[v], call.seconds)
+                    bytes[v] = min(bytes[v], call.bytes)
+                    spread[v] = _measure_spread_merge(spread[v], _measure_compare(firsts[v].host, call.host))
+                else
+                    push!(other[v], call.seconds)
+                end
+            end
         end
     end
-    # The receipts: one more call per variant, untimed, into an audit of its own, so no timed call carries the
-    # audit's cost (R2-6) and the caller's audit receives nothing.
-    receipts = Vector{ExecutionAuditReceipt}[]
-    for (label, policy) in parsed
+    for v in 1:n
+        errors[v] === nothing || continue
         audit = ExecutionAudit()
         with_execution_audit(audit) do
-            _measure_call(task, beams, label, policy, backend_type(policy), turns, start, knobs)
+            sample_window(v, turns)
         end
-        push!(receipts, execution_receipts(audit))
+        receipts[v] = execution_receipts(audit)
     end
-    reference_spread = spread[1]
     rows = ExecutionVariantMeasurement[]
     for (v, (label, policy)) in enumerate(parsed)
         B = backend_type(policy)
+        if errors[v] !== nothing
+            unavailable = (median=NaN, min=NaN, q25=NaN, q75=NaN, max=NaN)
+            push!(rows, ExecutionVariantMeasurement(label, policy, B, B !== storage, (), ExecutionAuditReceipt[],
+                NaN, NaN, NaN, Float64[], unavailable, -1, Any[], Any[], false, errors[v], :failed, nothing, errors[v]))
+            continue
+        end
         sorted = sort(calls[v])
         steady = _measure_quantile(sorted, 0.5)
         per_turn = map(s -> s / turns, (median=steady, min=sorted[1], q25=_measure_quantile(sorted, 0.25),
                                         q75=_measure_quantile(sorted, 0.75), max=sorted[end]))
-        comparison = _measure_compare(reference, firsts[v].host)
-        matches, reason, judged_by = v == 1 ? (true, "the reference (variant 1)", :reference) :
-            _measure_split_variant(task, parsed[1][2], policy, match_rule, comparison) ?
-                _measure_judge_split(firsts[v].task, parsed[1][2], policy, beams, reference, firsts[v].host, comparison,
-                                     turns, start) :
-                _measure_judgement(comparison, match_rule, reference_spread, spread[v])
+        fit = _measure_fit(turns, calls[v], other_turns, other[v])
+        comparison = errors[1] === nothing ? _measure_compare(firsts[1].host, firsts[v].host) : Any[]
+        matches, reason, judged_by = if errors[1] !== nothing
+            (false, "NOT JUDGED: reference $(parsed[1][1]) failed", :no_reference)
+        elseif v == 1
+            (true, "the reference (variant 1)", :reference)
+        elseif match_rule === nothing && (backend_type(parsed[1][2]) !== B ||
+                _measure_split_variant(task, parsed[1][2], policy, match_rule))
+            _measure_generic(task, beams, parsed, firsts, v, turns, start, knobs)
+        else
+            _measure_judgement(comparison, match_rule, spread[1], spread[v])
+        end
         configuration = _measure_on_device(policy) do
             probe = _measure_rep_copy(Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]), B)
             configuration_report(policy, probe)
         end
         push!(rows, ExecutionVariantMeasurement(label, policy, B, B !== storage, configuration, receipts[v],
             firsts[v].seconds, firsts[v].seconds - steady, firsts[v].jit, calls[v], per_turn, bytes[v],
-            spread[v], comparison, matches, reason, judged_by))
+            spread[v], comparison, matches, reason, judged_by, fit, nothing))
     end
     rep1 = _measure_rep(first(beams))
     device = any(p -> p[2] isa CUDAExecutionPolicy, parsed) ? CUDA.name(CUDA.device()) : nothing
@@ -908,38 +960,20 @@ function _measure_runs(task::AbstractTask, beams::Tuple, parsed, turns::Int, rep
     return ExecutionMeasurement(nameof(typeof(task)), turns, repeats, start,
         [length(_measure_rep(b)) for b in beams], eltype(rep1.x),
         match_rule === nothing ? "bitwise, or within $(_MEASURE_SPREAD_FACTOR)x the larger of the two runs' spreads " *
-                                 "when either run does not repeat bitwise" : repr(match_rule), rows, environment)
+                                 "when either run does not repeat bitwise, G across backends and CUDA splits" : repr(match_rule), rows, environment)
 end
 
 """
     best(report::ExecutionMeasurement; planned_turns) -> ExecutionRanking
 
-Rank the variants of `report` for a run of `planned_turns` turns (an integer of
-at least 1): the score of a variant is its compile time (clamped at zero) plus
-`planned_turns` times its median time per turn, lowest first. The compile term
-is what this process generated on the variant's first call (see
-[`measure_execution`](@ref)): the first variant to need code pays for every later
-one, so in one report the first variant's compile is the process's, not the
-variant's; compare cold compile costs in a fresh process per variant, and read
-`ranked`'s `jit_seconds` beside it. The time per turn is a fresh task's whole
-run over the MEASURED turns, so a task's per-run setup is spread over them and
-then multiplied by the PLANNED turns: measured by reviewer R2 on the case-L
-line at 8 cells (CPU, 20,000 particles, 4 threads), 53.8 ms per turn at
-`turns = 1`, 47.0 at 5 and 42.8 at 25, so a score for 100,000 planned turns
-from a one-turn measurement is about 25% high. Between variants whose setup is
-alike (thread counts) the order holds; variants whose setup differs (another
-backend, segments) can be reordered. Measure with enough turns that the setup
-is small against them (separating the setup from the per-turn slope is an open
-question for the owner). A variant that does not repeat bitwise
-carries its own spread in its `note`; equal scores
-share a rank and keep the report's order. A variant whose result does not match
-the reference (`matches == false`) is excluded with its reason shown; the
-reference itself always matches, so a ranking is never empty. The one exception
-is a segment variant the CUDA split class leaves NOT JUDGED within the class's
-bound for its precision, taken as a guide (`judged_by = :split_class_not_judged`;
-D15 of docs/design/gpu_line_segments.md, `_cuda_split_guide`): not a match, yet
-ranked, its reason as the entry's `note`; beyond that bound it is excluded. The result's `policy` and `label` are
-the winner's.
+Rank successful matches by compile cost (clamped at zero), plus one setup
+and `planned_turns` times the estimated slope. The compile cost is what
+this process generated on first use. Code can be shared across variants,
+so compare cold costs in separate processes. A negative fitted setup or a
+nonpositive rate falls back to zero setup and the measured amortized rate.
+Unresolved fits are flagged in `note`. Ties retain report order. Failure,
+missing reference, unjudged comparisons and mismatches are excluded with
+reasons. With no eligible row this throws `ArgumentError`.
 """
 function best(report::ExecutionMeasurement; planned_turns)
     (planned_turns isa Integer && !(planned_turns isa Bool) && planned_turns >= 1) || throw(ArgumentError(
@@ -947,17 +981,24 @@ function best(report::ExecutionMeasurement; planned_turns)
     candidates = Any[]
     excluded = Any[]
     for v in report.variants
-        if v.matches || v.judged_by === :split_class_not_judged
-            score = max(v.compile_seconds, 0.0) + planned_turns * v.turn_seconds.median
-            # a NOT JUDGED segment variant (D15; not a match) is ranked with its note (Q6), a variant that does not
-            # repeat bitwise with its own spread (R2-9); every other entry's note is ""
+        if v.matches && v.error === nothing
             notes = String[]
-            v.judged_by === :split_class_not_judged && push!(notes, v.match_reason)
+            setup, rate = 0.0, v.turn_seconds.median
+            if v.fit !== nothing
+                f = v.fit
+                if f.setup_seconds >= 0 && f.slope_seconds > 0
+                    setup, rate = f.setup_seconds, f.slope_seconds
+                else
+                    push!(notes, "nonphysical fit, using measured amortized rate")
+                end
+                f.resolved || push!(notes, "uncertain slope, range $(f.slope_range) s/turn")
+            end
+            score = max(v.compile_seconds, 0.0) + setup + planned_turns * rate
             all(r -> r.bitwise, v.repeat_spread) || push!(notes,
                 "does not repeat bitwise: its own run-to-run spread reaches " *
                 "$(round(maximum(r.max_ulps for r in v.repeat_spread); sigdigits=3)) ulps")
             push!(candidates, (label=v.label, policy=v.policy, score_seconds=score,
-                               compile_seconds=v.compile_seconds, turn_seconds=v.turn_seconds.median,
+                               compile_seconds=v.compile_seconds, setup_seconds=setup, turn_seconds=rate,
                                jit_seconds=v.jit_seconds, note=join(notes, "; ")))
         else
             push!(excluded, (label=v.label, reason=v.match_reason))
@@ -983,16 +1024,24 @@ function Base.show(io::IO, ::MIME"text/plain", report::ExecutionMeasurement)
                 "$(report.repeats) repeat(s), $(join(report.particles, " + ")) particle(s) of $(report.eltype), " *
                 "match rule $(report.match_rule)")
     println(io, "  label | backend | first call ms | compile ms | jit ms | per turn ms median [min, q25, q75, max] | " *
-                "alloc bytes | own spread ulps | matches (judged by)")
+                "setup ms | slope ms [range] | alloc bytes | own spread ulps | matches (judged by)")
     for v in report.variants
+        if v.error !== nothing
+            println(io, "  ", v.label, " | ", nameof(v.backend), " | failed: ", v.error)
+            continue
+        end
         t = v.turn_seconds
+        f = v.fit
+        fit = f === nothing ? "unavailable | unavailable" :
+            "$(_measure_ms(f.setup_seconds)) | $(_measure_ms(f.slope_seconds)) [$(join(_measure_ms.(f.slope_range), ", "))]" *
+            (f.resolved ? "" : " uncertain")
         println(io, "  ", v.label, " | ", nameof(v.backend), v.storage_moved ? " (moved)" : "", " | ",
                 _measure_ms(v.first_call_seconds), " | ", _measure_ms(v.compile_seconds), " | ",
                 _measure_ms(v.jit_seconds), " | ", _measure_ms(t.median), " [", _measure_ms(t.min), ", ",
-                _measure_ms(t.q25), ", ", _measure_ms(t.q75), ", ", _measure_ms(t.max), "] | ",
+                _measure_ms(t.q25), ", ", _measure_ms(t.q75), ", ", _measure_ms(t.max), "] | ", fit, " | ",
                 v.allocated_bytes, " | ", round(maximum((r.max_ulps for r in v.repeat_spread); init=0.0); sigdigits=3),
                 all(r -> r.bitwise, v.repeat_spread) ? " (bitwise)" : "", " | ", v.matches, " (", v.judged_by, ")",
-                (!v.matches || v.judged_by in (:split_class, :split_class_not_judged, :run_spread)) ? " ($(v.match_reason))" : "")
+                (!v.matches || v.judged_by in (:generic, :run_spread)) ? " ($(v.match_reason))" : "")
     end
     e = report.environment
     print(io, "  environment: $(e.julia_threads) Julia threads, load average $(e.load_average_before) before, " *
@@ -1006,7 +1055,7 @@ function Base.show(io::IO, ::MIME"text/plain", ranking::ExecutionRanking)
     for r in ranking.ranked
         println(io, "  $(r.rank). ", r.label, ": score ", round(r.score_seconds; sigdigits=4), " s = compile ",
                 round(max(r.compile_seconds, 0.0); sigdigits=4), " s (jit ", round(r.jit_seconds; sigdigits=3),
-                " s) + ", ranking.planned_turns, " x ",
+                " s) + setup ", _measure_ms(r.setup_seconds), " ms + ", ranking.planned_turns, " x ",
                 _measure_ms(r.turn_seconds), " ms", isempty(r.note) ? "" : " [$(r.note)]")
     end
     for e in ranking.excluded

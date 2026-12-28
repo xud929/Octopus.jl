@@ -1,0 +1,16 @@
+[ Info: new Core.Box: #_measure_call#3517 @ ExecutionMeasurement.jl:796
+No method grows a Core.Box outside the argued allowlist: Test Failed at core.jl[No method grows a Core.Box outside the argued allowlist]:103
+   Evaluated: isempty(["#_measure_call#3517 @ ExecutionMeasurement.jl:796"])
+No method grows a Core.Box outside the argued allowlist |    4     1      5  4.9s
+CPU fused luminosity allocates per chunk independently of particle count: Test Failed at elements_tracking.jl[CPU fused luminosity allocates per chunk independently of particle count]:19
+   Evaluated: 121808 <= 68560
+CPU fused luminosity allocates per chunk independently of particle count |    1     1      2  11.2s
+luminosity_tracking selects the route and both give the same number |   22     22  35.7s
+A wrapped strong beam cannot silently lose its luminosity |   11     11  12.7s
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  1.4s
+Gaussian reference normalizations also apply to BigFloat dual values |    1      1  5.1s
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  7.4s
+Weak-strong luminosity is thread-count invariant |   10     10  1.9s
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: No method grows a Core.Box outside the argued allowlist
+  FAILED: CPU fused luminosity allocates per chunk independently of particle count

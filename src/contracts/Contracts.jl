@@ -2666,12 +2666,9 @@ its Float64 literals and the reference ran the literal problem (unit M's
 finding: half of case L's Float32 distance at 20 turns was the parameters'
 rounding, `M/m3_f32_params.out`).
 
-What the widening does not reach (code constants, written as Float64
-literals in kernels and rounded to `T` by the arm while the reference
-widens the Float64 value): `SQRTPI` and `SQRT2` in the strong beam's kick
-(`faddeeva_w(::Complex{BigFloat})` names them with the round Gaussian's
-series, the floors of that reference), and the order-4 kernels' Forest-Ruth
-coefficients d1 and k1 (`_forest_ruth_coefficients`, src/elements/lattice_magnets.jl:
+The strong beam's BigFloat kick computes both square roots at the
+working precision. An example of a remaining Float64 floor is the
+order-4 kernels' Forest-Ruth coefficients d1 and k1 (`_forest_ruth_coefficients`, src/elements/lattice_magnets.jl:
 `T(_FR_D1)` and `T(_FR_K1)` rounded once, d2 and k2 formed from them exactly,
 so the set is consistent in every T and the reference's 256-bit set is
 consistent too). What remains between a Float32 arm and this reference is

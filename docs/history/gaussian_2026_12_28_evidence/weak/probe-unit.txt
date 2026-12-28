@@ -1,0 +1,190 @@
+# Julia 1.12.4 N=1024 seed=123456789 threads=1 backend=cpu reps=3 turns=3 warmup=2 candidate_sha256=9bd0f001266b117cb242e735ca751a39743ddd44b8012e99bd391916eeedfa0d
+case	eval	path	n	turns	wall_ns_particle_turn	device_ns_particle_turn	host_bytes	wall_samples	device_samples	bytes_samples
+# case W/flat/cross/mixed/Float64 input=beb9598c0ab64ae56d374265c843d6ce8a8284e5c8e8e5562594b7c0d21baa58 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=1.805611393 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=b050d9f0ad59640e74f81faf121203049dd949f7c9760e717fe8c542fadac869 lost=0 lum=2.1828696629085904e29,2.2964961030306036e29,2.0857508115331225e29
+# control (false, true) cold_s=0.229665796 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=b050d9f0ad59640e74f81faf121203049dd949f7c9760e717fe8c542fadac869 lost=0 lum=2.1828696629085904e29,2.2964961030306036e29,2.0857508115331225e29
+# control (true, false) cold_s=0.672481107 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=b050d9f0ad59640e74f81faf121203049dd949f7c9760e717fe8c542fadac869 lost=0 lum=2.1828696629085904e29,2.2964961030306036e29,2.0857508115331225e29
+# control (true, true) cold_s=0.155368263 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=b050d9f0ad59640e74f81faf121203049dd949f7c9760e717fe8c542fadac869 lost=0 lum=2.1828696629085904e29,2.2964961030306036e29,2.0857508115331225e29
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# task route=isolated output_turns=[0, 1, 2] moment_turns=[0.0, 2.0] last_lum=2.0857508115331225e29
+# task fused=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# task route=fused output_turns=[0, 1, 2] moment_turns=[0.0, 2.0] last_lum=2.0857508115331225e29
+# task fused=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# klum off/on candidate=false fused=false same_coords=true zeros=3 restored=2.0857508115331225e29
+# klum off/on candidate=false fused=true same_coords=true zeros=3 restored=2.0857508115331225e29
+# klum off/on candidate=true fused=false same_coords=true zeros=3 restored=2.0857508115331225e29
+# klum off/on candidate=true fused=true same_coords=true zeros=3 restored=2.0857508115331225e29
+# case W/flat/cross/sorted/Float64 input=7528feb99a80f56682e7196fb79ec432430b5ca8d88e2dfcc87e5acda21ee3d7 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.002028619 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=f7bd61a0b1cba93618c483dbed1b20d6b0cf8c201ea448639cc476c1f6c6980c lost=0 lum=2.18286966290859e29,2.2964961030306036e29,2.0857508115331225e29
+# control (false, true) cold_s=0.002471668 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=f7bd61a0b1cba93618c483dbed1b20d6b0cf8c201ea448639cc476c1f6c6980c lost=0 lum=2.18286966290859e29,2.2964961030306036e29,2.0857508115331225e29
+# control (true, false) cold_s=0.002061804 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=f7bd61a0b1cba93618c483dbed1b20d6b0cf8c201ea448639cc476c1f6c6980c lost=0 lum=2.18286966290859e29,2.2964961030306036e29,2.0857508115331225e29
+# control (true, true) cold_s=0.002495645 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=f7bd61a0b1cba93618c483dbed1b20d6b0cf8c201ea448639cc476c1f6c6980c lost=0 lum=2.18286966290859e29,2.2964961030306036e29,2.0857508115331225e29
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# case W/round/cross/mixed/Float64 input=beb9598c0ab64ae56d374265c843d6ce8a8284e5c8e8e5562594b7c0d21baa58 first_slice_inside=307/1024 first_slice_mixed_warps=32/32
+# control (false, false) cold_s=0.001902432 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=4d7a3e29a08ae69eabc1bed131e49d2795787ab35a653f88a68184ed0321ac03 lost=0 lum=2.84471605967971e28,2.8376800603976275e28,2.71501022255236e28
+# control (false, true) cold_s=0.002330274 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=4d7a3e29a08ae69eabc1bed131e49d2795787ab35a653f88a68184ed0321ac03 lost=0 lum=2.84471605967971e28,2.8376800603976275e28,2.71501022255236e28
+# control (true, false) cold_s=0.001924493 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=01712d30c0bf5f3c57125b826ad35b93ebfc2d2eaee292a073141bd8d2f82641 lost=0 lum=2.84471605967971e28,2.8376800603976275e28,2.71501022255236e28
+# control (true, true) cold_s=0.002374124 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=01712d30c0bf5f3c57125b826ad35b93ebfc2d2eaee292a073141bd8d2f82641 lost=0 lum=2.84471605967971e28,2.8376800603976275e28,2.71501022255236e28
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# case W/round/cross/sorted/Float64 input=62b9526260920bf361e87eb636b4216fb2df6ee04c5113f70605b2635eac878b first_slice_inside=307/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.001880278 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=56296e45039d77fbfa3a26426a28ea46a0b1722e6a426df8288b59ae5b525aca lost=0 lum=2.8447160596797094e28,2.8376800603976266e28,2.71501022255236e28
+# control (false, true) cold_s=0.002330993 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=56296e45039d77fbfa3a26426a28ea46a0b1722e6a426df8288b59ae5b525aca lost=0 lum=2.8447160596797094e28,2.8376800603976266e28,2.71501022255236e28
+# control (true, false) cold_s=0.001912135 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=05281600eed107a096000eecfa1c50737da76362dae7c441bfe4dfac3f971eb2 lost=0 lum=2.8447160596797094e28,2.8376800603976266e28,2.71501022255236e28
+# control (true, true) cold_s=0.002354176 kbb=-9.00789458182559e-10 klum=1.155994560546875e19 slices=7 digest=05281600eed107a096000eecfa1c50737da76362dae7c441bfe4dfac3f971eb2 lost=0 lum=2.8447160596797094e28,2.8376800603976266e28,2.71501022255236e28
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+W/flat/cross/mixed/Float64	standard	isolated	1024	3	1952.086263020833	NaN	3296.0	1969.0934244791665,1952.086263020833,1950.9560546874998	NaN,NaN,NaN	3296,3296,3296
+W/flat/cross/mixed/Float64	standard	fused	1024	3	2388.5104166666665	NaN	209072.0	2404.5182291666665,2388.5104166666665,2387.71875	NaN,NaN,NaN	209072,209072,209072
+W/flat/cross/mixed/Float64	candidate	isolated	1024	3	1999.9228515624998	NaN	3296.0	2007.7841796874998,1999.3821614583333,1999.9228515624998	NaN,NaN,NaN	3296,3296,3296
+W/flat/cross/mixed/Float64	candidate	fused	1024	3	2443.1331380208335	NaN	209072.0	2445.7164713541665,2443.1331380208335,2436.9407552083335	NaN,NaN,NaN	209072,209072,209072
+W/flat/cross/sorted/Float64	standard	isolated	1024	3	1948.5299479166667	NaN	3296.0	1949.3255208333333,1948.5299479166667,1947.6878255208333	NaN,NaN,NaN	3296,3296,3296
+W/flat/cross/sorted/Float64	standard	fused	1024	3	2384.9420572916665	NaN	209072.0	2384.9420572916665,2381.2766927083335,2385.961263020833	NaN,NaN,NaN	209072,209072,209072
+W/flat/cross/sorted/Float64	candidate	isolated	1024	3	1997.4576822916665	NaN	3296.0	1998.509765625,1996.84375,1997.4576822916665	NaN,NaN,NaN	3296,3296,3296
+W/flat/cross/sorted/Float64	candidate	fused	1024	3	2436.088216145833	NaN	209072.0	2435.4065755208335,2436.088216145833,2440.5979817708335	NaN,NaN,NaN	209072,209072,209072
+W/round/cross/mixed/Float64	standard	isolated	1024	3	1824.625	NaN	3296.0	1825.2154947916667,1823.9482421874998,1824.625	NaN,NaN,NaN	3296,3296,3296
+W/round/cross/mixed/Float64	standard	fused	1024	3	2251.5472005208335	NaN	209072.0	2255.942708333333,2251.1510416666665,2251.5472005208335	NaN,NaN,NaN	209072,209072,209072
+W/round/cross/mixed/Float64	candidate	isolated	1024	3	1869.5374348958333	NaN	3296.0	1869.5374348958333,1867.5022786458333,1870.336263020833	NaN,NaN,NaN	3296,3296,3296
+W/round/cross/mixed/Float64	candidate	fused	1024	3	2299.958984375	NaN	209072.0	2299.958984375,2299.752278645833,2301.2965494791665	NaN,NaN,NaN	209072,209072,209072
+W/round/cross/sorted/Float64	standard	isolated	1024	3	1822.3681640625	NaN	3296.0	1822.3681640625,1821.6800130208333,1825.028645833333	NaN,NaN,NaN	3296,3296,3296
+W/round/cross/sorted/Float64	standard	fused	1024	3	2250.0826822916665	NaN	209072.0	2250.1285807291665,2242.5472005208335,2250.0826822916665	NaN,NaN,NaN	209072,209072,209072
+W/round/cross/sorted/Float64	candidate	isolated	1024	3	1858.6012369791665	NaN	3296.0	1861.6881510416665,1858.6012369791665,1858.5996093749998	NaN,NaN,NaN	3296,3296,3296
+W/round/cross/sorted/Float64	candidate	fused	1024	3	2294.6793619791665	NaN	209072.0	2294.6793619791665,2293.902669270833,2296.143880208333	NaN,NaN,NaN	209072,209072,209072
+# case survey/flat/cross/mixed/Float64 input=0ed59879ac4c48de238e0f2ffee700be29525a0fc6101944c2f7be82500474ff first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.353654614 kbb=2.0e-9 klum=1.0 slices=7 digest=778466d01b994bde3f81ac695c33b23408aca8ad8edd019fcd047a1390047c76 lost=0 lum=6.729576773419298e8
+# control (true, false) cold_s=0.400766851 kbb=2.0e-9 klum=1.0 slices=7 digest=778466d01b994bde3f81ac695c33b23408aca8ad8edd019fcd047a1390047c76 lost=0 lum=6.729576773419298e8
+# case survey/flat/head/mixed/Float64 input=0ed59879ac4c48de238e0f2ffee700be29525a0fc6101944c2f7be82500474ff first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.002308666 kbb=2.0e-9 klum=1.0 slices=7 digest=846757d069781045925bca6a51e0c327d0e4e690389e42dbf4cd4707ee166300 lost=0 lum=9.9363381106907e8
+# control (true, false) cold_s=0.002326932 kbb=2.0e-9 klum=1.0 slices=7 digest=846757d069781045925bca6a51e0c327d0e4e690389e42dbf4cd4707ee166300 lost=0 lum=9.9363381106907e8
+# case survey/round/cross/mixed/Float64 input=0ed59879ac4c48de238e0f2ffee700be29525a0fc6101944c2f7be82500474ff first_slice_inside=669/1024 first_slice_mixed_warps=32/32
+# control (false, false) cold_s=0.002282382 kbb=2.0e-9 klum=1.0 slices=7 digest=6a94b5329cf2dde03d778ee3654a6a4ff5027e487c11bf66e59e231a6d42cf00 lost=0 lum=5.238533462662771e8
+# control (true, false) cold_s=0.003073305 kbb=2.0e-9 klum=1.0 slices=7 digest=d742de0bc688b5b998e439519a88d96146a206803cd54328542d50c45c735cd0 lost=0 lum=5.238533462662771e8
+# case survey/round/head/mixed/Float64 input=0ed59879ac4c48de238e0f2ffee700be29525a0fc6101944c2f7be82500474ff first_slice_inside=1013/1024 first_slice_mixed_warps=9/32
+# control (false, false) cold_s=0.002546032 kbb=2.0e-9 klum=1.0 slices=7 digest=eeeb4a7884c13a24e276c59c37ee7e7fcd1b4a3d0af5a3a510ed60589f19b90f lost=0 lum=8.108038272481289e8
+# control (true, false) cold_s=0.003394663 kbb=2.0e-9 klum=1.0 slices=7 digest=35534300500c97e05568eb4bbdd2374ac7e15708e8b9949a6cb3df7ae6a386a4 lost=0 lum=8.108038272481289e8
+# case survey/flat/cross/sorted/Float64 input=f08f403fc9940f8746e37c7fa911ced4166ea8eb98a856b1ef97d0bc2bd0b656 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.002327366 kbb=2.0e-9 klum=1.0 slices=7 digest=8aff79787864b77b55abffb1df9364b66b00a61be2e138e9c2303a0b7f96ceb8 lost=0 lum=6.729576773419302e8
+# control (true, false) cold_s=0.002360705 kbb=2.0e-9 klum=1.0 slices=7 digest=8aff79787864b77b55abffb1df9364b66b00a61be2e138e9c2303a0b7f96ceb8 lost=0 lum=6.729576773419302e8
+# case survey/flat/head/sorted/Float64 input=31c6c1d1cef0e3b5581b2384d9cb5cc9133ae5d099c46ae3304d1985404babcb first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.002273591 kbb=2.0e-9 klum=1.0 slices=7 digest=6718e646aaa8031b1cbd69c33cc4877a9abebdb0b33f262c78dec03a2ef70035 lost=0 lum=9.936338110690702e8
+# control (true, false) cold_s=0.002281178 kbb=2.0e-9 klum=1.0 slices=7 digest=6718e646aaa8031b1cbd69c33cc4877a9abebdb0b33f262c78dec03a2ef70035 lost=0 lum=9.936338110690702e8
+# case survey/round/cross/sorted/Float64 input=7578def9e02db2c6f813570f53ae62c03b26d809589542d48dad91c0e48e68c0 first_slice_inside=669/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.002316063 kbb=2.0e-9 klum=1.0 slices=7 digest=e0d30d8dd9f574db736386bfc1b2c811d56d5829809275884ed0600e46e87d60 lost=0 lum=5.2385334626627684e8
+# control (true, false) cold_s=0.00322209 kbb=2.0e-9 klum=1.0 slices=7 digest=3990f6b0fdc2487a7e3b18a78196b46581b11e9e1a59f004423cb64c3099864f lost=0 lum=5.2385334626627684e8
+# case survey/round/head/sorted/Float64 input=335be3f1ed53137d80a693d2caf024290efcd0557ae01be1f766736a9be714af first_slice_inside=1013/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.002545033 kbb=2.0e-9 klum=1.0 slices=7 digest=fbc36d4340f98809e68720b9ffb0eb8f2e49377b9fa006f44c00f5179add93d9 lost=0 lum=8.108038272481287e8
+# control (true, false) cold_s=0.003393084 kbb=2.0e-9 klum=1.0 slices=7 digest=5527e8ed97fa145119db5a4e3708722dd9026ee8d775aa8c45ca89fcc9e8b15f lost=0 lum=8.108038272481287e8
+survey/flat/cross/mixed/Float64	standard	isolated	1024	1	2304.876953125	NaN	1216.0	2273.9521484375,2322.3857421875,2304.876953125	NaN,NaN,NaN	1216,1216,1216
+survey/flat/cross/mixed/Float64	candidate	isolated	1024	1	2330.8564453125	NaN	1216.0	2335.1083984375,2330.8564453125,2323.642578125	NaN,NaN,NaN	1216,1216,1216
+survey/flat/head/mixed/Float64	standard	isolated	1024	1	2263.064453125	NaN	1216.0	2289.9345703125,2263.064453125,2246.0498046875	NaN,NaN,NaN	1216,1216,1216
+survey/flat/head/mixed/Float64	candidate	isolated	1024	1	2290.9736328125	NaN	1216.0	2287.4404296875,2316.8974609375,2290.9736328125	NaN,NaN,NaN	1216,1216,1216
+survey/round/cross/mixed/Float64	standard	isolated	1024	1	2224.41796875	NaN	1216.0	2273.7431640625,2220.8388671875,2224.41796875	NaN,NaN,NaN	1216,1216,1216
+survey/round/cross/mixed/Float64	candidate	isolated	1024	1	3050.19140625	NaN	1216.0	3050.19140625,3019.13671875,3056.3759765625	NaN,NaN,NaN	1216,1216,1216
+survey/round/head/mixed/Float64	standard	isolated	1024	1	2476.6748046875	NaN	1216.0	2476.6748046875,2483.4921875,2378.5537109375	NaN,NaN,NaN	1216,1216,1216
+survey/round/head/mixed/Float64	candidate	isolated	1024	1	3367.0625	NaN	1216.0	3445.1015625,3367.0625,2379.3759765625	NaN,NaN,NaN	1216,1216,1216
+survey/flat/cross/sorted/Float64	standard	isolated	1024	1	2304.1962890625	NaN	1216.0	2304.1962890625,2374.7666015625,1980.3193359375002	NaN,NaN,NaN	1216,1216,1216
+survey/flat/cross/sorted/Float64	candidate	isolated	1024	1	2290.9384765625	NaN	1216.0	2335.78125,2290.9384765625,2032.5019531249998	NaN,NaN,NaN	1216,1216,1216
+survey/flat/head/sorted/Float64	standard	isolated	1024	1	2255.1962890625	NaN	1216.0	2255.1962890625,2293.919921875,1924.33984375	NaN,NaN,NaN	1216,1216,1216
+survey/flat/head/sorted/Float64	candidate	isolated	1024	1	2230.8349609375	NaN	1216.0	2292.0478515625,2230.8349609375,2010.015625	NaN,NaN,NaN	1216,1216,1216
+survey/round/cross/sorted/Float64	standard	isolated	1024	1	2245.583984375	NaN	1216.0	2245.583984375,2200.0322265625,2305.388671875	NaN,NaN,NaN	1216,1216,1216
+survey/round/cross/sorted/Float64	candidate	isolated	1024	1	3063.0390625	NaN	1216.0	3053.9931640625,3063.0390625,3110.32421875	NaN,NaN,NaN	1216,1216,1216
+survey/round/head/sorted/Float64	standard	isolated	1024	1	2515.5615234375	NaN	1216.0	2537.1064453125,2515.5615234375,2508.6767578125	NaN,NaN,NaN	1216,1216,1216
+survey/round/head/sorted/Float64	candidate	isolated	1024	1	3429.794921875	NaN	1216.0	3602.5322265625,3429.794921875,3388.498046875	NaN,NaN,NaN	1216,1216,1216
+# case W/flat/cross/mixed/Float32 input=bfacb27bf1fd2ea0a33aa128314f5d88f9878330b8dfdb7026641d5b7067335f first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=13.478341513 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=b82c558810aa2a92da8a825fb64cd7b0ad34d6bf6bfec7b320406c096c5ee289 lost=0 lum=2.1828703e29,2.2964976e29,2.0857516e29
+# control (false, true) cold_s=0.204365946 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=b82c558810aa2a92da8a825fb64cd7b0ad34d6bf6bfec7b320406c096c5ee289 lost=0 lum=2.1828703e29,2.2964976e29,2.0857516e29
+# control (true, false) cold_s=8.94925664 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=b82c558810aa2a92da8a825fb64cd7b0ad34d6bf6bfec7b320406c096c5ee289 lost=0 lum=2.1828703e29,2.2964976e29,2.0857516e29
+# control (true, true) cold_s=0.236532489 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=b82c558810aa2a92da8a825fb64cd7b0ad34d6bf6bfec7b320406c096c5ee289 lost=0 lum=2.1828703e29,2.2964976e29,2.0857516e29
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# task route=isolated output_turns=[0, 1, 2] moment_turns=[0.0, 2.0] last_lum=2.0857516e29
+# task fused=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# task route=fused output_turns=[0, 1, 2] moment_turns=[0.0, 2.0] last_lum=2.0857516e29
+# task fused=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# klum off/on candidate=false fused=false same_coords=true zeros=3 restored=2.0857516e29
+# klum off/on candidate=false fused=true same_coords=true zeros=3 restored=2.0857516e29
+# klum off/on candidate=true fused=false same_coords=true zeros=3 restored=2.0857516e29
+# klum off/on candidate=true fused=true same_coords=true zeros=3 restored=2.0857516e29
+# case W/flat/cross/sorted/Float32 input=cfcf319a2f8b628a74a467a08ca9ff4fd15bd03daded2f8fbbb94ec7a32eb3d3 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.003154723 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=c6f14e37bd725761f5c2c6c67c9852a21d90b25dc8d7631e2c37062fb288a5e5 lost=0 lum=2.1828705e29,2.2964974e29,2.0857514e29
+# control (false, true) cold_s=0.003952391 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=c6f14e37bd725761f5c2c6c67c9852a21d90b25dc8d7631e2c37062fb288a5e5 lost=0 lum=2.1828705e29,2.2964974e29,2.0857514e29
+# control (true, false) cold_s=0.003252343 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=c6f14e37bd725761f5c2c6c67c9852a21d90b25dc8d7631e2c37062fb288a5e5 lost=0 lum=2.1828705e29,2.2964974e29,2.0857514e29
+# control (true, true) cold_s=0.004014741 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=c6f14e37bd725761f5c2c6c67c9852a21d90b25dc8d7631e2c37062fb288a5e5 lost=0 lum=2.1828705e29,2.2964974e29,2.0857514e29
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# case W/round/cross/mixed/Float32 input=bfacb27bf1fd2ea0a33aa128314f5d88f9878330b8dfdb7026641d5b7067335f first_slice_inside=307/1024 first_slice_mixed_warps=32/32
+# control (false, false) cold_s=0.001914129 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=150b2115e491238175a93b7d62744da37b9657260d09b0f38c8a67851ba1b48f lost=0 lum=2.844717e28,2.837681e28,2.7150115e28
+# control (false, true) cold_s=0.002767085 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=150b2115e491238175a93b7d62744da37b9657260d09b0f38c8a67851ba1b48f lost=0 lum=2.844717e28,2.837681e28,2.7150115e28
+# control (true, false) cold_s=0.002339604 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=5505d4284259eb60b53740dac2429a68f23c3ff8bacebc2f242ae774aeb6bdcb lost=0 lum=2.844717e28,2.837681e28,2.7150115e28
+# control (true, true) cold_s=0.003098888 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=5505d4284259eb60b53740dac2429a68f23c3ff8bacebc2f242ae774aeb6bdcb lost=0 lum=2.844717e28,2.837681e28,2.7150115e28
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# case W/round/cross/sorted/Float32 input=d8da63d006dd704b239b9d4fdd0e15138ea1313afa0569ea789eefddbd1bcdea first_slice_inside=307/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.001770196 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=a2f16f6957401bf3864387c89ee8ca57d44778f78fe17eb2f7d2919ef2204d0c lost=0 lum=2.8447172e28,2.8376816e28,2.7150115e28
+# control (false, true) cold_s=0.002573972 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=a2f16f6957401bf3864387c89ee8ca57d44778f78fe17eb2f7d2919ef2204d0c lost=0 lum=2.8447172e28,2.8376816e28,2.7150115e28
+# control (true, false) cold_s=0.002304513 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=0965d3311bf897f1413552e1ea08c6a8dc1b3b8bf0cc6b1f1bd1bf3ec95570c0 lost=0 lum=2.8447172e28,2.8376816e28,2.7150115e28
+# control (true, true) cold_s=0.003077523 kbb=-9.0078944e-10 klum=1.1559945e19 slices=7 digest=0965d3311bf897f1413552e1ea08c6a8dc1b3b8bf0cc6b1f1bd1bf3ec95570c0 lost=0 lum=2.8447172e28,2.8376816e28,2.7150115e28
+# isolated/fused alt=false same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+# isolated/fused alt=true same_digest=true lum_rel=0.0 abs_diff_6=0.0,0.0,0.0,0.0,0.0,0.0
+W/flat/cross/mixed/Float32	standard	isolated	1024	3	3067.7441406249995	NaN	2528.0	3184.515625,3067.7441406249995,3014.0283203125	NaN,NaN,NaN	2528,2528,2528
+W/flat/cross/mixed/Float32	standard	fused	1024	3	3851.3837890624995	NaN	207152.0	3839.0859374999995,3851.3837890624995,3885.303059895833	NaN,NaN,NaN	207152,207152,207152
+W/flat/cross/mixed/Float32	candidate	isolated	1024	3	3090.6494140625	NaN	2528.0	3073.135091145833,3090.6494140625,3092.447265625	NaN,NaN,NaN	2528,2528,2528
+W/flat/cross/mixed/Float32	candidate	fused	1024	3	3975.21875	NaN	207152.0	3975.21875,3866.2711588541665,4811.294270833333	NaN,NaN,NaN	207152,207152,207152
+W/flat/cross/sorted/Float32	standard	isolated	1024	3	3062.990559895833	NaN	2528.0	3062.990559895833,3031.7324218749995,3396.0439453124995	NaN,NaN,NaN	2528,2528,2528
+W/flat/cross/sorted/Float32	standard	fused	1024	3	3874.9322916666665	NaN	207152.0	3857.2268880208335,3874.9322916666665,4890.595377604166	NaN,NaN,NaN	207152,207152,207152
+W/flat/cross/sorted/Float32	candidate	isolated	1024	3	3122.068359375	NaN	2528.0	3122.068359375,3070.3580729166665,3202.541341145833	NaN,NaN,NaN	2528,2528,2528
+W/flat/cross/sorted/Float32	candidate	fused	1024	3	3908.341471354166	NaN	207152.0	3908.341471354166,3833.1949869791665,4924.2265625	NaN,NaN,NaN	207152,207152,207152
+W/round/cross/mixed/Float32	standard	isolated	1024	3	1742.5579427083333	NaN	2528.0	1742.5579427083333,1717.6992187499998,2068.63671875	NaN,NaN,NaN	2528,2528,2528
+W/round/cross/mixed/Float32	standard	fused	1024	3	2531.2565104166665	NaN	207152.0	2531.2565104166665,2464.7145182291665,2882.231119791666	NaN,NaN,NaN	207152,207152,207152
+W/round/cross/mixed/Float32	candidate	isolated	1024	3	2253.7679036458335	NaN	2528.0	2253.7679036458335,2219.646809895833,2359.988606770833	NaN,NaN,NaN	2528,2528,2528
+W/round/cross/mixed/Float32	candidate	fused	1024	3	3044.150716145833	NaN	207152.0	3044.150716145833,2972.359375,3645.5517578125	NaN,NaN,NaN	207152,207152,207152
+W/round/cross/sorted/Float32	standard	isolated	1024	3	1722.4205729166665	NaN	2528.0	1722.4205729166665,1715.6064453125,2076.5530598958335	NaN,NaN,NaN	2528,2528,2528
+W/round/cross/sorted/Float32	standard	fused	1024	3	2498.389973958333	NaN	207152.0	2482.132161458333,2498.389973958333,2809.4716796874995	NaN,NaN,NaN	207152,207152,207152
+W/round/cross/sorted/Float32	candidate	isolated	1024	3	2233.418294270833	NaN	2528.0	2221.6123046875,2233.418294270833,2783.3369140625	NaN,NaN,NaN	2528,2528,2528
+W/round/cross/sorted/Float32	candidate	fused	1024	3	3038.105794270833	NaN	207152.0	3038.105794270833,3023.7766927083335,3645.281575520833	NaN,NaN,NaN	207152,207152,207152
+# case survey/flat/cross/mixed/Float32 input=c0024d4782ae548aacf469bcc68f21c097dbfcd2cf7287ce322df58add0eba1c first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.342240049 kbb=2.0e-9 klum=1.0 slices=7 digest=e22567d4a3cdf53830fd0a0c76a53c097134a0a4950b748808f173cdb8192236 lost=0 lum=6.729573e8
+# control (true, false) cold_s=0.412051162 kbb=2.0e-9 klum=1.0 slices=7 digest=e22567d4a3cdf53830fd0a0c76a53c097134a0a4950b748808f173cdb8192236 lost=0 lum=6.729573e8
+# case survey/flat/head/mixed/Float32 input=c0024d4782ae548aacf469bcc68f21c097dbfcd2cf7287ce322df58add0eba1c first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.003041612 kbb=2.0e-9 klum=1.0 slices=7 digest=4d91966b5bd48c7af028468b53aa7d296e04df16380d392c07e09405625b5614 lost=0 lum=9.936335e8
+# control (true, false) cold_s=0.003071635 kbb=2.0e-9 klum=1.0 slices=7 digest=4d91966b5bd48c7af028468b53aa7d296e04df16380d392c07e09405625b5614 lost=0 lum=9.936335e8
+# case survey/round/cross/mixed/Float32 input=c0024d4782ae548aacf469bcc68f21c097dbfcd2cf7287ce322df58add0eba1c first_slice_inside=669/1024 first_slice_mixed_warps=32/32
+# control (false, false) cold_s=0.001505223 kbb=2.0e-9 klum=1.0 slices=7 digest=8d0c1c68e80933e8fe23e016de5f8744f15080ffacd5f953675373f61633063e lost=0 lum=5.2385334e8
+# control (true, false) cold_s=0.003243788 kbb=2.0e-9 klum=1.0 slices=7 digest=a63cf7fd5a0a1a25d17ef3c662d551cb7acb36bff80892f7f3839494d51b6f3b lost=0 lum=5.2385334e8
+# case survey/round/head/mixed/Float32 input=c0024d4782ae548aacf469bcc68f21c097dbfcd2cf7287ce322df58add0eba1c first_slice_inside=1013/1024 first_slice_mixed_warps=9/32
+# control (false, false) cold_s=0.001698333 kbb=2.0e-9 klum=1.0 slices=7 digest=730544239d5047546f3b3cbe8ae5ac733676dc3d21719a01377c513aa25b7fd6 lost=0 lum=8.10804e8
+# control (true, false) cold_s=0.003689569 kbb=2.0e-9 klum=1.0 slices=7 digest=58bd52a9b94f2b9ed016c2248fc165b87bde260bc1a7c85b7e134beb7cec1777 lost=0 lum=8.10804e8
+# case survey/flat/cross/sorted/Float32 input=7e333ad3d79923c212872d9bf8030e17d94e17650012ae22a72bba249c68d820 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.003069183 kbb=2.0e-9 klum=1.0 slices=7 digest=5d0f48b5939b236bc7e230037b13b68783c3c3510a34f048a0ae353c0349b62c lost=0 lum=6.729575e8
+# control (true, false) cold_s=0.003064057 kbb=2.0e-9 klum=1.0 slices=7 digest=5d0f48b5939b236bc7e230037b13b68783c3c3510a34f048a0ae353c0349b62c lost=0 lum=6.729575e8
+# case survey/flat/head/sorted/Float32 input=35fc558ccc6aed7a786b3f29eb0999a4dd60faae924e554fbd825ed3a0472320 first_slice_inside=0/1024 first_slice_mixed_warps=0/32
+# control (false, false) cold_s=0.003058271 kbb=2.0e-9 klum=1.0 slices=7 digest=0f1ea6b7f880ed58c7d99e24239689b44029c4d81585fb97850a629b8a05e623 lost=0 lum=9.936332e8
+# control (true, false) cold_s=0.00303488 kbb=2.0e-9 klum=1.0 slices=7 digest=0f1ea6b7f880ed58c7d99e24239689b44029c4d81585fb97850a629b8a05e623 lost=0 lum=9.936332e8
+# case survey/round/cross/sorted/Float32 input=9c88759abb281890352f174631a56f62bf1abf68cd697846b2f2037b76709ff7 first_slice_inside=669/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.00147759 kbb=2.0e-9 klum=1.0 slices=7 digest=871fb23e6a2a6262f53ec8c18259c6e5a023f9400f2e42b5de2cab13f1b66adc lost=0 lum=5.2385328e8
+# control (true, false) cold_s=0.00322424 kbb=2.0e-9 klum=1.0 slices=7 digest=c0b87b17e1fc6860d897d0b8df3b552b064131f371ae345bd0b2557975d5e7fb lost=0 lum=5.2385328e8
+# case survey/round/head/sorted/Float32 input=7c771db8d137aa4da7f96968d5d3e5855b0e91e4957c4840695e2dd43452f169 first_slice_inside=1013/1024 first_slice_mixed_warps=1/32
+# control (false, false) cold_s=0.001678111 kbb=2.0e-9 klum=1.0 slices=7 digest=7bf388da3455fd37ffd1d08cbc2f85f548d7ab9746b1dce8be4def63da9e0d63 lost=0 lum=8.108038e8
+# control (true, false) cold_s=0.00365648 kbb=2.0e-9 klum=1.0 slices=7 digest=6f9bd9494af7ea16441b7d7e89050dff1dc7a6e19860d8f64e1867e9dd6d1d3e lost=0 lum=8.108038e8
+survey/flat/cross/mixed/Float32	standard	isolated	1024	1	2771.3525390625	NaN	960.0	2951.1044921875,2771.3525390625,2763.123046875	NaN,NaN,NaN	960,960,960
+survey/flat/cross/mixed/Float32	candidate	isolated	1024	1	2819.6396484375	NaN	960.0	2990.9423828125,2781.78125,2819.6396484375	NaN,NaN,NaN	960,960,960
+survey/flat/head/mixed/Float32	standard	isolated	1024	1	2754.818359375	NaN	960.0	2966.66015625,2754.818359375,2754.2294921875	NaN,NaN,NaN	960,960,960
+survey/flat/head/mixed/Float32	candidate	isolated	1024	1	2781.61328125	NaN	960.0	3017.224609375,2781.61328125,2759.8916015625	NaN,NaN,NaN	960,960,960
+survey/round/cross/mixed/Float32	standard	isolated	1024	1	1222.6494140625	NaN	960.0	1276.7509765625,1218.8564453125,1222.6494140625	NaN,NaN,NaN	960,960,960
+survey/round/cross/mixed/Float32	candidate	isolated	1024	1	2297.888671875	NaN	960.0	2297.888671875,2268.859375,2302.771484375	NaN,NaN,NaN	960,960,960
+survey/round/head/mixed/Float32	standard	isolated	1024	1	1431.0732421875	NaN	960.0	1442.9619140625,1427.205078125,1431.0732421875	NaN,NaN,NaN	960,960,960
+survey/round/head/mixed/Float32	candidate	isolated	1024	1	2574.7353515625	NaN	960.0	2586.45703125,2574.7353515625,2559.189453125	NaN,NaN,NaN	960,960,960
+survey/flat/cross/sorted/Float32	standard	isolated	1024	1	2773.9462890625	NaN	960.0	2779.2236328125,2773.9462890625,2765.08203125	NaN,NaN,NaN	960,960,960
+survey/flat/cross/sorted/Float32	candidate	isolated	1024	1	2785.4970703125	NaN	960.0	2787.0947265625,2785.4970703125,2775.5107421875	NaN,NaN,NaN	960,960,960
+survey/flat/head/sorted/Float32	standard	isolated	1024	1	2762.2060546875	NaN	960.0	2765.3623046875,2762.2060546875,2756.0947265625	NaN,NaN,NaN	960,960,960
+survey/flat/head/sorted/Float32	candidate	isolated	1024	1	2764.3583984375	NaN	960.0	2765.796875,2764.3583984375,2753.0390625	NaN,NaN,NaN	960,960,960
+survey/round/cross/sorted/Float32	standard	isolated	1024	1	1210.4990234375	NaN	960.0	1210.4990234375,1210.263671875,1213.8623046875	NaN,NaN,NaN	960,960,960
+survey/round/cross/sorted/Float32	candidate	isolated	1024	1	2270.638671875	NaN	960.0	2330.1162109375,2270.638671875,2263.248046875	NaN,NaN,NaN	960,960,960
+survey/round/head/sorted/Float32	standard	isolated	1024	1	1429.525390625	NaN	960.0	1429.525390625,1423.3271484375,1449.291015625	NaN,NaN,NaN	960,960,960
+survey/round/head/sorted/Float32	candidate	isolated	1024	1	2567.8525390625	NaN	960.0	2567.8525390625,2574.30078125,2566.3369140625	NaN,NaN,NaN	960,960,960
+Precompiling packages...
+  55383.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 59 seconds. 156 already precompiled.
+# U2 completed

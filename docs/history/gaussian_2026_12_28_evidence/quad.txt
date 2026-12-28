@@ -1,0 +1,9 @@
+Float64 kick against the 256-bit kick, worst over R in [0.003, 3] of eps of the component's largest |K| at R (v = 1); tree = gaussian_beambeam_kick, GL n = the quadrature with n nodes
+  eta 0.01   tree    858.56 (R 0.0119)  GL 8   1677.20 (R 3)  GL 12     16.67 (R 3)  GL 16      4.14 (R 3)  GL 24      6.67 (R 3)
+  eta 0.05   tree    694.61 (R 0.00754)  GL 8   6661.18 (R 3)  GL 12     15.91 (R 3)  GL 16      3.50 (R 3)  GL 24      7.37 (R 3)
+  eta 0.20   tree    339.79 (R 0.00754)  GL 8 199003.95 (R 3)  GL 12     16.49 (R 3)  GL 16      3.66 (R 3)  GL 24      7.18 (R 3)
+  eta 0.50   tree    228.22 (R 0.00475)  GL 8 7460976.54 (R 3)  GL 12     23.46 (R 3)  GL 16      4.99 (R 3)  GL 24      8.19 (R 3)
+  eta 0.80   tree    183.82 (R 0.003)  GL 8 5208402306.61 (R 0.003)  GL 12 2905264.23 (R 0.003)  GL 16   1519.25 (R 0.003)  GL 24      6.94 (R 3)
+host cost, ns per call, 1e5 points at R in [0.01, 1] (one thread, median of 9 sweeps)
+  eta 0.05: tree 170.7  GL 8 85.8  GL 12 123.3  GL 16 160.9  GL 24 235.2
+  eta 0.80: tree 165.3  GL 8 85.7  GL 12 123.4  GL 16 160.6  GL 24 235.0

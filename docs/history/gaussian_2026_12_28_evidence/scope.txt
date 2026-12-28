@@ -1,0 +1,13 @@
+Pre-ranking scope, 2026-12-28. Pinned plan at 375cab07, opening ledger at 377fe2e1.
+Targeted neighbour audit of ExecutionMeasurement, extractor fixture, tests, split and
+comparison callers and Gaussian study paths. No changes in slicing or production defaults.
+U1 independent reference, U2 weak-strong schedules and fusion, U3 live solvers and add-back.
+Coordinator owns reruns, cross-checks, gate and fixes. Prioritize both precision and speed.
+Use declared 1024/2048 ulp domains unchanged and transition checks as shipped.
+Long run Float64 screens (experimental diagnostics): |delta tune| <= 1e-8 cycles/turn,
+relative emittance and luminosity <= 1e-7, same losses, max coordinate change
+<= 1e-6 initial rms. Report null controls, any failure and inapplicable observables.
+Use 7 paired warm repeats, compare paired ratios and ranges. Flag a repeatable slowdown
+if every paired trial is slower, without claiming this is an owner budget. Historical H
+control uses five rounds each of seven medians and its original full-range spread rule.
+Disqualify uncontrolled fallback, inconsistent derivative, or failed physics screen.

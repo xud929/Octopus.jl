@@ -1,0 +1,18 @@
+No method grows a Core.Box outside the argued allowlist |    5      5  3.1s
+CPU fused luminosity allocates per chunk independently of particle count |    2      2  11.4s
+luminosity_tracking selects the route and both give the same number |   22     22  36.1s
+A wrapped strong beam cannot silently lose its luminosity |   11     11  12.7s
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  1.4s
+Gaussian reference normalizations also apply to BigFloat dual values |    1      1  4.8s
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  6.9s
+Weak-strong luminosity is thread-count invariant |   10     10  1.6s
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:7
+   Evaluated: isempty([:toplevel, :toplevel])
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:15
+   Evaluated: [:toplevel, :toplevel, :execute!, :execute!, :execute!, :_ts_me_probe] == [:execute!, :execute!, :execute!, :_ts_me_probe]
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition: Test Failed at task_selection.jl[Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition]:19
+   Evaluated: [:toplevel, :toplevel, :execute!] == [:execute!]
+Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition |    2     3      5  5.8s
+Execution measurement: every invalid argument is refused by name before anything is copied or run |   18     18  6.5s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Execution measurement: measure_execution is reached from no execute! method, nor from any other source definition

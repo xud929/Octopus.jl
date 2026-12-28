@@ -1,0 +1,8 @@
+#_track_fused_luminous! 4636 box=false scanned_as_binding=false
+#_track_fused_luminous!##0#_track_fused_luminous!##1 4642 box=true scanned_as_binding=false
+#_track_fused_luminous!##2#_track_fused_luminous!##3 4643 box=false scanned_as_binding=false
+#_track_fused_luminous!##4#_track_fused_luminous!##5 4649 box=false scanned_as_binding=false
+luminous member _track_fused_luminous! line=4636 box=false present_in_module_scan=true
+luminous member #_track_fused_luminous!##0 line=4642 box=true present_in_module_scan=false
+luminous member #_track_fused_luminous!##2 line=4643 box=false present_in_module_scan=false
+luminous member #_track_fused_luminous!##4 line=4649 box=false present_in_module_scan=false

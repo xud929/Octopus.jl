@@ -4640,13 +4640,16 @@ function _track_fused_luminous!(rep, elems, beams, policy, ctx)
     partials = zeros(eltype(rep.x), grid.local_chunks, nbeams)
     _run_logical_workers(grid.local_chunks) do chunk, _
         first_i, last_i = _mp_chunk_local_bounds(grid, chunk)
-        acc = ntuple(_ -> zero(eltype(rep.x)), nbeams)
+        # Retain the beam count in the tuple type inside the worker.
+        acc = map(_ -> zero(eltype(rep.x)), beams)
         for index in first_i:last_i
             @inbounds begin
                 coords, lums = fusedTrackLuminous(mask, ctx, elems,
                                                   ctx.index_offset + index, rep[index]...)
                 rep[index] = coords
-                acc = ntuple(k -> acc[k] + lums[k], nbeams)
+                # Capturing the reassigned tuple in an ntuple closure
+                # boxes the accumulator on every particle.
+                acc = map(+, acc, lums)
             end
         end
         for k in 1:nbeams

@@ -1,0 +1,17 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  3.5s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.9s
+=== extracted: CPU fused luminosity allocates per chunk independently of particle count (elements_tracking.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+CPU fused luminosity allocates per chunk independently of particle count |    2      2  9.7s
+=== extracted: luminosity_tracking selects the route and both give the same number (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+luminosity_tracking selects the route and both give the same number |   22     22  35.3s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  1.7s
+=== extracted run finished; failed blocks: 0 ===

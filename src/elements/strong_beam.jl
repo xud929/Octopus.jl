@@ -1918,6 +1918,24 @@ end
     return w, dw
 end
 
+# For q in [0,2], 2^n/(n-1)! bounds the omitted term and its first
+# derivative. Require eps/16 times a lower bound for M_last at 2, plus
+# four orders of margin. Keep the fixed hardware and dual loop counts.
+@inline function _near_round_last_order(q::T, last) where {T}
+    P = typeof(_primal(q))
+    if P === Float32 || P === Float64
+        return T === Float32 ? 16 : 24
+    end
+    floor_log = Float64(log(eps(P) / 16)) - 2 - log(last + 1.0)
+    n = 1
+    bound_log = log(2.0)
+    while bound_log > floor_log
+        n += 1
+        bound_log += log(2.0) - log(n - 1.0)
+    end
+    return n + 4
+end
+
 @inline function _near_round_moments_0_6(q::T) where {T<:Real}
     if q <= T(2)
         m0 = zero(T)
@@ -1928,38 +1946,7 @@ end
         m5 = zero(T)
         m6 = zero(T)
         term = one(T)
-        P = typeof(_primal(q))
-        if P === Float32 || P === Float64
-            # Seventeen terms reach the Float32 rounding floor at q = 2; Float64
-            # needs twenty-five. The type test is compile-time constant (a dual
-            # keeps the count it had: its value type's, 25 for a Float32 dual).
-            last_order = T === Float32 ? 16 : 24
-            for k in 0:last_order
-                m0 += term / T(k + 1)
-                m1 += term / T(k + 2)
-                m2 += term / T(k + 3)
-                m3 += term / T(k + 4)
-                m4 += term / T(k + 5)
-                m5 += term / T(k + 6)
-                m6 += term / T(k + 7)
-                term *= -q / T(k + 1)
-            end
-            return m0, m1, m2, m3, m4, m5, m6
-        end
-        # Any other precision (the 256-bit reference's BigFloat): the term count sized to it, the smallest n with
-        # 2^n / (n - 1)! (on q <= 2 a bound of the n-th term and of its q-derivative) below eps(P)/16 of e^-2 / 7 (m6,
-        # the smallest moment there), plus four for higher derivatives: a count, so no stopping rule reads a sum (q = 0
-        # included) or a dual's value alone. The fixed 25 terms left m1 4.7e-19 from the closed form inside the round
-        # sub-line's 256-bit reference (the third session's small observation (6), unit F1's `f1_round_series.jl`;
-        # sized by unit S of the fourth session: 77 terms at 256 bits, 123 at 512).
-        floor_log = Float64(log(eps(P) / 16)) + log(exp(-2.0) / 7)
-        n = 1
-        bound_log = log(2.0)                 # log(2^n / (n - 1)!) at n = 1
-        while bound_log > floor_log
-            n += 1
-            bound_log += log(2.0) - log(n - 1.0)
-        end
-        for k in 0:(n + 4)
+        for k in 0:_near_round_last_order(q, 6)
             m0 += term / T(k + 1)
             m1 += term / T(k + 2)
             m2 += term / T(k + 3)
@@ -1994,8 +1981,7 @@ end
         m10 = zero(T)
         m11 = zero(T)
         term = one(T)
-        last_order = T === Float32 ? 16 : 24
-        for k in 0:last_order
+        for k in 0:_near_round_last_order(q, 11)
             m3 += term / T(k + 4)
             m4 += term / T(k + 5)
             m5 += term / T(k + 6)
@@ -2176,10 +2162,15 @@ end
     negy = y < 0
     x = abs(x)
     y = abs(y)
-    denominator = T(SQRT2) * sqrt(sig1 * sig1 - sig2 * sig2)
+    # The response divides the normalization error by the variance gap.
+    # A BigFloat reference must form both roots at the working precision.
+    P = typeof(_primal(sig1))
+    root2 = P === BigFloat ? T(sqrt(P(2))) : T(SQRT2)
+    rootpi = P === BigFloat ? T(sqrt(P(pi))) : T(SQRTPI)
+    denominator = root2 * sqrt(sig1 * sig1 - sig2 * sig2)
     z1 = complex(x / denominator, y / denominator)
     z2 = complex(sig2 / sig1 * x / denominator, sig1 / sig2 * y / denominator)
-    A = T(2) * T(SQRTPI) / denominator
+    A = T(2) * rootpi / denominator
     B = exp(-x * x / (2 * sig1 * sig1) - y * y / (2 * sig2 * sig2))
     ret = A * (faddeeva_w(z1) - B * faddeeva_w(z2))
     Kx = imag(ret)

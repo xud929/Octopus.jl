@@ -1,0 +1,81 @@
+2026-12-28T15:28:03-05:00
+ 15:28:03 up 375 days,  4:40,  6 users,  load average: 76.01, 74.43, 67.57
+pid 3780021's current affinity list: 35-38
+3773772, julia, 454 MiB
+3774995, julia, 280 MiB
+3779386, julia, 258 MiB
+2026-12-28T15:28:33-05:00
+ 15:28:33 up 375 days,  4:40,  6 users,  load average: 75.53, 74.51, 67.81
+pid 3780021's current affinity list: 35-38
+3773772, julia, 610 MiB
+3774995, julia, 280 MiB
+3779985, julia, 226 MiB
+2026-12-28T15:29:03-05:00
+ 15:29:03 up 375 days,  4:41,  6 users,  load average: 73.96, 74.18, 67.92
+pid 3780021's current affinity list: 35-38
+3774995, julia, 316 MiB
+3779985, julia, 246 MiB
+2026-12-28T15:29:33-05:00
+ 15:29:33 up 375 days,  4:41,  6 users,  load average: 71.36, 73.57, 67.91
+pid 3780021's current affinity list: 35-38
+3774995, julia, 332 MiB
+3778438, julia, 226 MiB
+2026-12-28T15:30:03-05:00
+ 15:30:03 up 375 days,  4:42,  6 users,  load average: 68.26, 72.60, 67.77
+pid 3780021's current affinity list: 35-38
+3774995, julia, 332 MiB
+3778438, julia, 246 MiB
+2026-12-28T15:30:33-05:00
+ 15:30:33 up 375 days,  4:42,  6 users,  load average: 69.65, 72.54, 67.90
+pid 3780021's current affinity list: 35-38
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 194 MiB
+2026-12-28T15:31:03-05:00
+ 15:31:03 up 375 days,  4:43,  6 users,  load average: 68.09, 71.88, 67.83
+pid 3780021's current affinity list: 35-38
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 226 MiB
+2026-12-28T15:31:33-05:00
+ 15:31:33 up 375 days,  4:43,  6 users,  load average: 66.92, 71.21, 67.74
+pid 3780021's current affinity list: 35-38
+3774995, julia, 530 MiB
+3778438, julia, 492 MiB
+3780928, julia, 278 MiB
+2026-12-28T15:32:03-05:00
+ 15:32:03 up 375 days,  4:44,  6 users,  load average: 70.63, 71.90, 68.09
+pid 3780021's current affinity list: 35-38
+3774995, julia, 548 MiB
+3778438, julia, 492 MiB
+3780928, julia, 278 MiB
+2026-12-28T15:32:33-05:00
+ 15:32:33 up 375 days,  4:44,  6 users,  load average: 68.66, 71.29, 68.00
+pid 3780021's current affinity list: 35-38
+3774995, julia, 668 MiB
+3778438, julia, 492 MiB
+3780928, julia, 310 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:33:03-05:00
+ 15:33:03 up 375 days,  4:45,  6 users,  load average: 67.37, 70.74, 67.92
+pid 3780021's current affinity list: 35-38
+3778438, julia, 492 MiB
+3780928, julia, 342 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:33:34-05:00
+ 15:33:34 up 375 days,  4:45,  6 users,  load average: 64.54, 69.74, 67.68
+pid 3780021's current affinity list: 35-38
+3778438, julia, 494 MiB
+3780928, julia, 374 MiB
+3782227, julia, 246 MiB
+2026-12-28T15:34:04-05:00
+ 15:34:04 up 375 days,  4:46,  6 users,  load average: 63.05, 68.88, 67.46
+pid 3780021's current affinity list: 35-38
+3778438, julia, 494 MiB
+3780928, julia, 374 MiB
+2026-12-28T15:34:34-05:00
+ 15:34:34 up 375 days,  4:46,  6 users,  load average: 62.45, 68.16, 67.27
+pid 3780021's current affinity list: 35-38
+3778438, julia, 494 MiB
+3780928, julia, 438 MiB
+3783675, julia, 226 MiB
