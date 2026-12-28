@@ -133,15 +133,18 @@ const _MACHINE_DESCRIPTION_SURFACES = (:line, :machine, :writer, :inspection)
     machine_description_option_schema(surface=:line)
 
 Structured `ConfigurationOptionMeta` for description-only options. Surfaces:
-`:line` (`expand`, positional BeamLine/repeat construction), `:machine`
+`:line` (`expand` on composition and repeat, `tags` on composition), `:machine`
 (`data`, user-selected saved values), `:writer` (`split`, :none/:lattice/:section),
 and `:inspection` (`leaves`, placement_table). Consumers are construction,
 persistence and inspection boundaries; no option configures a particle kernel.
-Explicit `BeamLine(; entries)` rejects `expand` because its entries are already
+Explicit `BeamLine(; entries)` rejects `expand` and `tags` because its entries are already
 made. Expansion cannot dissolve an assembly carrying physical state.
 """
 function machine_description_option_schema(surface::Symbol=:line)
     surface === :line && return (
+        tags=ConfigurationOptionMeta(Any, (),
+            "Iterable of symbols or strings added to each new placement as a set of symbols. Existing tags survive expansion. Empty by default. Rejected for ready-made entries and adoption. With no children there are no placements to tag.";
+            category=:construction, consumer=:beam_line_construction),
         expand=ConfigurationOptionMeta(Bool, true,
             "Expand structural child lines at construction; false retains their placements. Physical assemblies and explicit LineEntry objects remain intact.";
             category=:construction, consumer=:beam_line_construction),)
@@ -162,6 +165,8 @@ end
 
 function _machine_description_metadata_errors()
     errors = String[]
+    Set(keys(machine_description_option_schema(:line))) == Set(_LATTICE_BUILD_OPTIONS) ||
+        push!(errors, "BeamLine options disagree with the composing Lattice")
     for surface in _MACHINE_DESCRIPTION_SURFACES
         for (key, meta) in pairs(machine_description_option_schema(surface))
             meta.consumer === :unspecified && push!(errors, "$(surface).$(key) has no consumer")
@@ -196,6 +201,18 @@ function _machine_description_effectiveness()
     end
     occursin("adoption form", adopted) || push!(errors, "an adopting Lattice accepted expand")
     push!(probes, (:line, :expand))
+    inner = BeamLine("ARC", drift; tags=(:inner,))
+    tagged = Lattice("RING", inner, drift; tags=("outer",)).line
+    outer = line_entries(tagged)[find_entries(tagged, :outer)]
+    inherited = line_entries(tagged)[find_entries(tagged, :inner)]
+    length(outer) == 2 && length(inherited) == 1 &&
+        entry_tags(only(inherited)) == entry_tags(first(outer)) == Set((:inner, :outer)) &&
+        entry_tags(last(outer)) == Set((:outer,)) ||
+        push!(errors, "tags did not reach the selected placements")
+    isempty(machine_description_option_schema(:line).tags.default) &&
+        all(e -> isempty(entry_tags(e)), line_entries(default_line)) ||
+        push!(errors, "declared tags default disagrees with construction")
+    push!(probes, (:line, :tags))
     length(placement_table(retained_line)) == 4 && length(placement_table(retained_line; leaves=false)) == 6 ||
         push!(errors, "leaves did not reach placement inspection")
     length(placement_table(retained_line)) ==

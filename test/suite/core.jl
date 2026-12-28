@@ -253,23 +253,20 @@ end
     # both were public keywords with no schema entry).
     @test keys(tracking_task_option_schema()) ==
           (:record_turn_times, :luminosity_tracking, :artifact, :loss_report, :machine, :reference_program)   # `machine`: stage 5
-    # The tripwire the comment above promised (2026-10-18 audit F-212/U32-2:
-    # `validate_configuration_metadata` checks schema ⊆ fields, the direction
-    # that cannot see an undeclared keyword, and S4-10 found two by hand). The
-    # constructor's keywords are derived from its methods; every one is a
-    # schema entry or on the stated list of non-options -- composition
-    # (`policy`, `seed`, `hooks`, `contracts`, `analyses`) and the four
-    # retired spellings that throw by name (`loss_log`, `luminosity`, and
-    # `actions` and `observers`, the `hooks` aliases removed in the API
-    # cleanup, owner decision 6, 2026-12-05). A new keyword lands here red
-    # until it has a schema entry or a stated reason.
-    # A splat (`kwargs...`) names no keyword: a forwarding or refusing method's keywords are the form's it
-    # forwards to (the retired `TrackingTask(machine; kwargs...)` of API migration stage 5 was one, removed in
-    # stage 7), so only named keywords are collected here.
-    task_kwargs = Set(k for m in methods(TrackingTask) for k in Base.kwarg_decl(m) if !endswith(string(k), "..."))
-    @test Set(keys(tracking_task_option_schema())) ⊆ task_kwargs
-    @test setdiff(task_kwargs, keys(tracking_task_option_schema())) ==
-          Set([:policy, :seed, :hooks, :actions, :observers, :contracts, :analyses, :loss_log, :luminosity])
+    # The public validator uses the same checker. Inject both omissions
+    # and extras, including delegated fields that pass a schema-to-field test.
+    ip = StrongStrongCollision(:probe)
+    for (task, schema) in ((TrackingTask(()), tracking_task_option_schema()),
+                           (StrongStrongTask((ip,), (ip,)), strong_strong_task_option_schema()))
+        check = s -> Octopus._task_metadata_errors(task, s)
+        @test isempty(check(schema))
+        missing = Base.structdiff(schema, (; loss_report=nothing))
+        @test any(occursin("loss_report is missing", e) for e in check(missing))
+        for key in (:policy, :bogus)
+            extra = merge(schema, NamedTuple{(key,)}((schema.artifact,)))
+            @test any(occursin("$key is not a task option", e) for e in check(extra))
+        end
+    end
 end
 @testset "No method grows a Core.Box outside the argued allowlist" begin
     # The concurrency sweep (archived todo row): two of the three 2026-08-03

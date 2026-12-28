@@ -5425,3 +5425,27 @@ beam history separately from particle coordinates. The [owner decision](history/
 retires the in-place action in the next campaign. Its MPI tests also
 exercise generic callback admission. Keep that evidence with an action
 that counts calls after the concrete provider goes away.
+
+## A grid can be rebuilt without a random stream (2026-12-28)
+
+The [beam lifecycle audit](history/audit_beam_lifecycle_2026_12_28.md)
+checks replay of a Gaussian draw, a uniform draw and a deterministic grid.
+Only the first two have a counter key. Pass the origin through a private
+constructor argument and record replay on the successful operation. Verify
+that rejected keys and singular coupling maps leave their streams unclaimed.
+
+## A callback can cross a beam ownership boundary (2026-12-28)
+
+A [nested bare task](history/beam_lifecycle_2026_12_28_evidence/neighbours-before.txt)
+recorded the caller's eight-particle Gaussian beam for three supplied
+particles. Use separate entries for an explicitly scoped beam and for
+bare coordinates. Check the recorded count, recipe and reference from an
+independent inner task, including a paired outer task.
+
+## Distinguish old columns from torn ones at creation (2026-12-28)
+
+A profile column missing from a [new empty table](history/beam_lifecycle_2026_12_28_evidence/column-before.txt)
+looked like an old file. Record the layout as the table is made. Check
+both directions by removing only the marker and only the column. The
+former must preserve the recorded values and the latter must fail before
+the next ledger write.

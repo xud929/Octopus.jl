@@ -1,0 +1,8 @@
+method ArgumentError: unknown RNG method invalid; use :philox or :splitmix held=true
+map ArgumentError: XYCoupling is not invertible: 1 + r1*r4 - r2*r3 = 0.0 must be positive, because the map scales by 1/sqrt of it. Got r1=0.0, r2=1.0, r3=1.0, r4=0.0. held=true
+cutoff stored 0.0 zeros=true
+cutoff ArgumentError: Beam cutoff must be a positive number of standard deviations (Inf disables the cut); got 0.0
+nested gaussian count=8 source=["beam"]
+["unknown"]
+unmarked read accepted
+unmarked append accepted

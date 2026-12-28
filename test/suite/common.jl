@@ -34,6 +34,18 @@ _suite_files_all() = vcat(joinpath(pkgdir(Octopus), "test", "runtests.jl"),
 _suite_lines() = reduce(vcat, (readlines(f) for f in _suite_files_all()))
 _suite_text() = join(_suite_lines(), "\n")
 
+# A test action with observable scheduling and failure, independent of beam storage.
+struct _CountingTurnAction <: Octopus.AbstractBeamAction
+    calls::Base.RefValue{Int}
+    fail::Bool
+end
+_CountingTurnAction(calls=Ref(0)) = _CountingTurnAction(calls, false)
+function Octopus.apply_action!(a::_CountingTurnAction, ctx::Octopus.TrackingContext, rep)
+    a.calls[] += 1
+    a.fail && error("deliberate action failure")
+    return nothing
+end
+
 # The suite files' measured minutes as workers of the parallel gate: its order,
 # slowest first, and CI's shards (`test/suite_minutes.tsv`, read by the
 # driver's `pw_read_minutes`; the layout testset in test/runtests.jl holds its

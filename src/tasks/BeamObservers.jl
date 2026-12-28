@@ -1010,25 +1010,11 @@ function _observer_backend()
     return policy isa AbstractResolvedExecutionPolicy ? backend_type(policy) : :unknown
 end
 
-"""
-    BeamSwapAction(provider)
-
-Replace the current representation with the `Phase6DRep` or `Beam` returned by
-`provider(ctx)`. If `provider` accepts no arguments, it is called as
-`provider()`. During `execute!`, supply a source independent of the tracked
-coordinates. Before reading it, the action reserves its coordinate storage
-against any overlapping `execute!`, including through views. The reservation
-ends after the copy completes. The provider is responsible for access before
-it returns. Direct callers of `apply_action!` must own the destination.
-
-In a task with a `RunArtifact`, each replacement is recorded as a
-`/beam_recipes` row at the swap's turn (`source = "swap"`): the provider's
-beam's [`BeamRecipe`](@ref), or an `:adopted` recipe for a bare `Phase6DRep`
-(`read(out, :beam_recipes)`; plan step 9 part (c)).
-"""
-struct BeamSwapAction{F} <: AbstractBeamAction
-    provider::F
-end
+"""Removed action. Replace a whole beam between consecutive calls to `execute!`."""
+BeamSwapAction(args...; kwargs...) = throw(ArgumentError(
+    "BeamSwapAction was removed. At a turn boundary, call execute! again on the same task " *
+    "with the new beam or change the lattice attachment. Use a file-backed RunArtifact with " *
+    "append=true for continuing output. A mid-turn replacement has no window equivalent."))
 
 function observe!(observer::MomentObserver, ctx::TrackingContext, rep)
     # The refusal FIRST and the receipt after it, as the snapshot twin orders
@@ -1145,31 +1131,6 @@ end
 function prepare_line_observer!(observer::MomentObserver, schedule, turns, first_turn=0)
     _prepare_moment_observer!(observer, schedule, turns, first_turn)
     return nothing
-end
-
-
-
-function apply_action!(action::BeamSwapAction, ctx::TrackingContext, rep)
-    replacement = _call_provider(action.provider, ctx)
-    replacement_rep = replacement isa Beam ? replacement.rep : replacement
-    # Inside a window with an artifact, the replacement's recipe (the provider's beam's, or the adopted recipe of
-    # a bare representation) is rendered BEFORE the coordinates are replaced and recorded after, one
-    # `/beam_recipes` row at the swap's turn (plan step 9 part (c)).
-    admission = _admit_storage!((replacement_rep,), "BeamSwapAction")
-    pending = try
-        entry = _ra_swap_recipe_entry(rep, replacement)
-        _copy_rep!(rep, replacement_rep)
-        entry
-    finally
-        _release_storage!(admission)
-    end
-    _reset_swapped_ramp!(rep)
-    _ra_record_swap_recipe!(pending, ctx.turn)
-    return nothing
-end
-
-function _call_provider(provider, ctx)
-    return applicable(provider, ctx) ? provider(ctx) : provider()
 end
 
 function finalize_observer!(observer::MomentObserver)
@@ -2040,22 +2001,4 @@ function _read_moment(file, name::Symbol)
     block = data[:, cols]
     name === :covariance && return reshape(block, size(block, 1), 6, 6)
     return size(block, 2) == 1 ? vec(block) : block
-end
-
-function _copy_rep!(dest, src)
-    length(dest) == length(src) || throw(DimensionMismatch("replacement beam length does not match destination"))
-    target, source = coordinate_arrays(dest), coordinate_arrays(src)
-    try
-        for (d, s) in zip(target, source)
-            d .= s
-        end
-    finally
-        # A device broadcast can return before its last read. Also wait
-        # for earlier arrays if a later transfer failed.
-        if _HAS_CUDA && (_storage_root(first(target)) isa CUDA.CuArray ||
-                         _storage_root(first(source)) isa CUDA.CuArray)
-            CUDA.synchronize()
-        end
-    end
-    return dest
 end

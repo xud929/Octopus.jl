@@ -22,10 +22,12 @@ end
             a=2; immediate=a; deferred:=a; forward:=future+1; future=4; a=3;
             parent: quadrupole,l=.4,k1:=deferred;
             child: parent;
+            grandchild: child;
+            qf: child,k1=1;
             parent,k1=8;
             d:drift,l=1;
             s:sextupole,l=.2,k2:=forward;
-            ring:line=(child,d,parent,s);
+            ring:line=(child,d,parent,s,grandchild,qf);
             USE,SEQUENCE=ring;
             SURVEY;
             TWISS;
@@ -37,6 +39,14 @@ end
             @test t.reference.E0==275e9
             @test t.options.nst==3 && t.options.integrator_order==4
             @test _madxtest_native_parameter(t,"child",:kn)[2]==3
+            @test _madxtest_native_parameter(t,"qf",:kn)[2]==1
+            @test !hasparam(t.elements["parent"], :template)
+            @test getparam(t.elements["child"], :template) === "parent"
+            @test getparam(t.elements["grandchild"], :template) === "child"
+            text = machine_toml(t.machine)
+            saved = parse_machine(text)[Symbol(t.lattice.name)]
+            @test [get(Octopus.params(e.spec), :template, nothing) for e in line_entries(saved.line)] ==
+                ["parent", nothing, nothing, nothing, "child", "child"]
             @test _madxtest_native_parameter(t,"parent",:kn)[2]==8
             @test _madxtest_native_parameter(t,"s",:kn)[3]==5
             @test getparam(t.elements["s"],:nst)==3
@@ -57,6 +67,8 @@ end
             @test isempty(machine_diff(t.machine,restored))
             set_knob!(t.variables["a"],7)
             @test _madxtest_native_parameter(t,"child",:kn)[2]==7
+            @test _madxtest_native_parameter(t,"grandchild",:kn)[2]==7
+            @test _madxtest_native_parameter(t,"qf",:kn)[2]==1
             @test _madxtest_native_parameter(t,"parent",:kn)[2]==8
             @test compile_runtime(t.elements["child"]).nst==3
         finally

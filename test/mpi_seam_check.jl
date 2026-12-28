@@ -92,9 +92,7 @@ Every refusal arm below wrote this fold inline as
 `err isa ArgumentError && occursin(token, ...)` until the 2026-10-19 fix
 batch, and that fold maps an unrelated crash to `false` -- the value the "runs
 at one rank" half expects -- so a fixture that crashed at one rank passed that
-half. Both action fixtures did (F-222): `BeamSwapAction(identity)` threw a
-`MethodError` and the line-action task threw the artifact-view
-`ArgumentError`, and the child printed `action=false` as if they had run.
+half. Both action fixtures once did this (F-222). Count the calls as well.
 """
 function refusal_direction(f, token::AbstractString)
     try
@@ -317,8 +315,16 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
         length(receipts) == 1 || fail("bounded initialization $(form)/$(T): expected one initialization receipt")
         receipt = only(receipts)
         receipt.backend === CPUThreadsBackend && receipt.values.distribution === distribution &&
-            receipt.values.n_macro == global_n && receipt.values.coordinate_type === T ||
+            receipt.values.n_macro == global_n && receipt.values.coordinate_type === T &&
+            receipt.values.rebuilt === false ||
             fail("bounded initialization $(form)/$(T): receipt does not describe the global construction")
+        replay = with_execution_audit() do
+            holder[] = Beam(shard.recipe, policy)
+        end
+        row = only(r for r in execution_receipts(replay) if r.consumer === :beam_initialization)
+        row.values.rebuilt === true && row.values.n_macro == global_n &&
+            holder[].recipe == shard.recipe && coordinate_arrays(holder[]) == coordinate_arrays(shard) ||
+            fail("bounded replay $(form)/$(T) rank $(rank): wrong provenance or shard")
         checked += 1
     end
     @printf("MPI-BOUNDINIT rank=%d nranks=%d cases=%d OK\n", rank, nranks, checked)
@@ -839,30 +845,23 @@ let policy = mp_policy(threads=1)
                 " dead=", sig.summary.dead, " live=", sig.summary.live)
     end
 
-    # An action is the one thing left that Octopus cannot reason about, and it
-    # must still refuse rather than hand a callback one rank's shard -- and at
-    # one rank the task must RUN it. The provider's call count is what makes
-    # that half a check: once, before the one tracked turn (`run_actions!`);
-    # zero above one rank, where the refusal fires before any turn. Until the
-    # 2026-10-19 fix batch this was `BeamSwapAction(identity)`, whose
-    # `identity(ctx)` hands the TrackingContext back as the beam: the one-rank
-    # half threw a `MethodError` that the inline fold read as "ran" (F-222).
-    swap, swap_calls = _mpi_check_swap_provider(_mpi_check_build_beam(policy))
+    # Require one actual call at one rank and refusal before any call above one.
+    action_calls = Ref(0)
     threw = refusal_direction("task actions") do
         execute!(TrackingTask(_mpi_check_line(); policy=policy,
-                              hooks=(Octopus.BeamSwapAction(swap),)),
+                              hooks=(_MPICheckAction(action_calls),)),
                  _mpi_check_build_beam(policy); turns=1)
     end
     Octopus._with_execution_policy(resolved) do
         expected = Octopus._mp_nranks() > 1
         threw == expected ||
             fail("action refusal was $(threw) at $(Octopus._mp_nranks()) rank(s)")
-        swap_calls[] == (expected ? 0 : 1) ||
-            fail("the task action's provider was called $(swap_calls[]) time(s) " *
+        action_calls[] == (expected ? 0 : 1) ||
+            fail("the task action was called $(action_calls[]) time(s) " *
                  "at $(Octopus._mp_nranks()) rank(s)")
         # Every rank checked the direction above; rank 0 alone reports it.
         Octopus._mp_is_root() &&
-            println("MPI-TRACKREFUSE action=", threw, " action_calls=", swap_calls[])
+            println("MPI-TRACKREFUSE action=", threw, " action_calls=", action_calls[])
     end
 end
 
@@ -999,16 +998,11 @@ let policy = mp_policy(threads=1)
             write(stdout, "MPI-SPECTASKERR " * sprint(showerror, err) * "\n")
         false
     end
-    # The line action's provider is called once at one rank, in line 1's
-    # action segment of the one turn, and never above one rank, where the
-    # refusal fires before any turn. Until the 2026-10-19 fix batch the
-    # fixture was `BeamSwapAction(identity)` beside line observers in a task
-    # with no artifact: at one rank it threw the artifact-view `ArgumentError`
-    # and the inline fold read that as "ran" (F-222).
-    swap, swap_calls = _mpi_check_swap_provider(_mpi_check_ss_beams(policy)[1])
+    # Same admission rule for an action inside the first line.
+    action_calls = Ref(0)
     threw_action = refusal_direction("line action") do
         ab1, ab2 = _mpi_check_ss_beams(policy)
-        execute!(_mpi_check_ss_task_with_action(policy, swap), ab1, ab2; turns=1)
+        execute!(_mpi_check_ss_task_with_action(policy, _MPICheckAction(action_calls)), ab1, ab2; turns=1)
     end
     Octopus._with_execution_policy(resolved) do
         expected = Octopus._mp_nranks() > 1
@@ -1016,13 +1010,13 @@ let policy = mp_policy(threads=1)
             fail("the spectral strong-strong task failed at $(Octopus._mp_nranks()) rank(s)")
         threw_action == expected ||
             fail("line-action refusal was $(threw_action) at $(Octopus._mp_nranks()) rank(s)")
-        swap_calls[] == (expected ? 0 : 1) ||
-            fail("the line action's provider was called $(swap_calls[]) time(s) " *
+        action_calls[] == (expected ? 0 : 1) ||
+            fail("the line action was called $(action_calls[]) time(s) " *
                  "at $(Octopus._mp_nranks()) rank(s)")
         # Every rank checked the direction above; rank 0 alone reports it.
         Octopus._mp_is_root() && println("MPI-SSREFUSE spectral_ran=", spectral_ran,
                                          " action=", threw_action,
-                                         " action_calls=", swap_calls[])
+                                         " action_calls=", action_calls[])
     end
 end
 

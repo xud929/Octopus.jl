@@ -183,6 +183,7 @@ form, which stores the label.
 function _reject_label_placement_override(spec, name::Symbol, path::AbstractString, value=nothing)
     (spec isa ElementSpec && name in _SPEC_LABEL_KEYS && name !== :name) || return nothing
     k = kind(spec)
+    k === :line && throw(ArgumentError("placement $(path): `$(name)` is not supported on a line"))
     throw(ArgumentError(
         "`$(name)` cannot be overridden on the placement $(path) of a $(repr(k)) element ($(name) = " *
         "$(repr(value)) was given): `$(name)` is a label of the spec (the class form's record of the " *
@@ -590,6 +591,11 @@ the children, and ready-made placements go to the keyword form
 `BeamLine(; name, entries)` (both keywords were silently overwritten until the
 stages-1+2 corrections).
 
+Supply `tags` as an iterable of symbols or strings. Their union with each
+expanded placement's tags is selected by `find_entries(line, :tag)`. A
+retained child receives the new tags at its own placement. The ready-made
+entries form rejects `tags`.
+
 **By default nesting is construction syntax and does not survive.** Opt in to
 a retained description with `BeamLine("RING", cell, cell; expand=false)`.
 A line carrying parameters of its own does not dissolve; it stays a single
@@ -611,7 +617,14 @@ function BeamLine(name::AbstractString, children...; tags=(), expand=true, kwarg
     _refuse_positional_line_keywords(String(name), kwargs)
     entries = LineEntry[]
     counts = Dict{String,Int}()
-    tagset = Set{Symbol}(Symbol(t) for t in tags)
+    (tags isa AbstractString || !applicable(iterate, tags)) && throw(ArgumentError(
+        "BeamLine tags must be a collection of symbols or strings, e.g. tags=(:arc,)"))
+    tagset = Set{Symbol}()
+    for tag in tags
+        tag isa Union{Symbol,AbstractString} || throw(ArgumentError(
+            "BeamLine tags must be symbols or strings, got $(repr(tag))"))
+        push!(tagset, Symbol(tag))
+    end
     _refuse_record_children(children, "BeamLine($(repr(String(name))))")
     for child in _omit_nothing(children)
         _append_line_child!(entries, counts, child, tagset, expand)
@@ -870,6 +883,8 @@ re-roots). A `nothing` among the entries is a hole and omitted, as among the
 positional form's children (API migration stage 2).
 """
 function BeamLine(; name::AbstractString="", entries=LineEntry[], kwargs...)
+    haskey(kwargs, :tags) && throw(ArgumentError(
+        "BeamLine(; entries) preserves ready-made placements. Supply tags on BeamLine(name, children...; tags=...)"))
     haskey(kwargs, :expand) && throw(ArgumentError(
         "BeamLine(; entries) preserves ready-made placements; use BeamLine(name, children...; expand=...) to choose expansion"))
     params = Dict{Symbol,Any}(kwargs)
@@ -1441,7 +1456,7 @@ end
     # lead R1-7): fields of a built machine at 275 GeV protons, B rho = 917.3 T m; the cell's
     # quadrupole the registry quadrupole's RHIC-class 71 T/m over 1.11 m (k1 1.7 over 0.4 m until then: 1560 T/m).
     example = BeamLine("CELL", QuadrupoleSpec(L=1.11, k1=0.0776, nst=2))
-    construction_help = "Friendly constructor: BeamLine(name, children...; tags=(), expand=true, kwargs...); children may be element specs, other lines, in-line hooks, or vectors/tuples of those; a nothing anywhere among them is a hole, omitted before any path is assigned, and a Lattice or a Machine is refused as a child (place lattice.line). expand=true expands structural children with provenance kept per placement so ARC1/CQS[3] stays addressable; expand=false retains shared child-line definitions. The construction keyword is never a physical line parameter. reverse reflects ORDER ONLY (it does not swap e1/e2); repeat(line, n; expand=false) can retain repeated cells. Tasks expand purely structural nesting at admission, while physical boundaries remain composite. A line given a misalignment does NOT dissolve: it stays one placement and moves its contents rigidly, which is how a cryostat or girder is expressed. Select with find_entries(line, sel\"ARC1/CQS[3]\"), which also takes a Regex, a tag Symbol, a Type (a kind's friendly constructor such as QuadrupoleSpec, or a spec type) or a predicate. Keyword form BeamLine(; name, entries) rebuilds a line from existing placements and rejects expand; the positional form refuses a name or entries keyword (its name is the first argument, its entries are built from its children). Recursive inspection uses placement_table, find_placements and line_tree; with_overrides can derive one nested occurrence without editing the shared cell. The misalignment keywords x_offset, y_offset, z_offset, x_pitch, y_pitch and tilt displace the WHOLE line rigidly and are what make it a girder, with misalign_convention choosing the reference point and rotation order exactly as it does for a single magnet. A line's arc length L is COMPUTED from its entries and is not a keyword: setting it is rejected, because the walkers that read a stored L and the ones that re-sum the entries would then disagree (2026-08-05_b audit, U15-6). Design: docs/theory/beam_line_composition.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type: the number type a kept-whole line (one carrying state of its own) compiles its composite in, read by the misalignment wrap; unset, the composite takes its members' type (the promotion of both when the line's own parameters are wider than the Float64 floor); BeamLine(...; numeric_type = Float32) is the Float32 girder and what a Float32 Lattice's remedy names; a dissolving line has no type of its own."
+    construction_help = "Friendly constructor: BeamLine(name, children...; tags=(), expand=true, kwargs...); children may be element specs, other lines, in-line hooks, or vectors/tuples of those; a nothing anywhere among them is a hole, omitted before any path is assigned, and a Lattice or a Machine is refused as a child (place lattice.line). expand=true expands structural children with provenance kept per placement so ARC1/CQS[3] stays addressable; expand=false retains shared child-line definitions. The construction keyword is never a physical line parameter. reverse reflects ORDER ONLY (it does not swap e1/e2); repeat(line, n; expand=false) can retain repeated cells. Tasks expand purely structural nesting at admission, while physical boundaries remain composite. A line given a misalignment does NOT dissolve: it stays one placement and moves its contents rigidly, which is how a cryostat or girder is expressed. Select with find_entries(line, sel\"ARC1/CQS[3]\"), which also takes a Regex, a tag Symbol, a Type (a kind's friendly constructor such as QuadrupoleSpec, or a spec type) or a predicate. Keyword form BeamLine(; name, entries) rebuilds a line from existing placements and rejects expand and tags; the positional form refuses a name or entries keyword (its name is the first argument, its entries are built from its children). Recursive inspection uses placement_table, find_placements and line_tree; with_overrides can derive one nested occurrence without editing the shared cell. The misalignment keywords x_offset, y_offset, z_offset, x_pitch, y_pitch and tilt displace the WHOLE line rigidly and are what make it a girder, with misalign_convention choosing the reference point and rotation order exactly as it does for a single magnet. A line's arc length L is COMPUTED from its entries and is not a keyword: setting it is rejected, because the walkers that read a stored L and the ones that re-sum the entries would then disagree (2026-08-05_b audit, U15-6). Design: docs/theory/beam_line_composition.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type: the number type a kept-whole line (one carrying state of its own) compiles its composite in, read by the misalignment wrap; unset, the composite takes its members' type (the promotion of both when the line's own parameters are wider than the Float64 floor); BeamLine(...; numeric_type = Float32) is the Float32 girder and what a Float32 Lattice's remedy names; a dissolving line has no type of its own."
 end
 
 # ---------------------------------------------------------------------------

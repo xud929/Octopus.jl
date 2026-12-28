@@ -225,7 +225,7 @@ end
     never = AtTurns([500])
     hook_of(kind) = kind === :observer ?
         ScheduledObserver(BPMObserver("late_" * String(kind)), never) :
-        ScheduledAction(BeamSwapAction(() -> error("an unfireable action fired")), never)
+        ScheduledAction(_CountingTurnAction(Ref(0), true), never)
     mk() = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
     unfireable(logs) = [r for r in logs if r.level == Logging.Warn && occursin("cannot fire", r.message)]
     for k in kinds, placement in (:task, :line)
@@ -6113,7 +6113,7 @@ end
     end
 end
 
-@testset "The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c))" begin
+@testset "The run artifact's /beam_recipes records how every tracked beam was built, per window, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c))" begin
     dir = mktempdir()
     bits(b) = [(h = Array(a); reinterpret(Base.uinttype(eltype(h)), h)) for a in coordinate_arrays(b)]
     msg(f) = try; f(); ""; catch e; sprint(showerror, e); end
@@ -6156,29 +6156,46 @@ end
             @test length(read(out)["beam_recipe_texts"]) == 1
         end
     end
-    # (d) SWAPS: one row per coordinate replacement, the provider's beam's recipe or an adopted recipe for a bare
-    # representation, at the swap's turn; a refused swap (a length mismatch) writes no row.
-    set_global_rng!(seed=0x5eed, method=:philox)
-    b = mkb(Float64)
-    other = Beam(64, cpu, Float64; emit=(1e-9, 1e-9, 1e-6), rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000))
-    bare = Phase6DRep((zeros(64) for _ in 1:6)...)
-    ps = joinpath(dir, "swap.h5")
-    hooks = (ScheduledAction(BeamSwapAction(() -> other), AtTurns([1])),
-             ScheduledAction(BeamSwapAction(ctx -> bare), AtTurns([2])))
-    execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(ps), hooks=hooks), b; turns=3)
-    rs = read(TaskOutput(ps), :beam_recipes)
-    @test rs.source == ["window", "swap", "swap"] && rs.turn == [0, 1, 2] && rs.beam == [1, 1, 1] && rs.slot == [1, 1, 1]
-    @test rs.recipe[1] == b.recipe && rs.recipe[2] == other.recipe && rs.recipe[3] == Octopus._bare_rep_recipe(bare)
-    @test rs.recipe[3].form === :adopted && !rs.recipe[3].reproducible
-    pr = joinpath(dir, "swap_refused.h5")
-    short = Phase6DRep((zeros(3) for _ in 1:6)...)
-    @test_throws DimensionMismatch execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(pr),
-        hooks=(ScheduledAction(BeamSwapAction(() -> short), AtTurns([1])),)), mkb(Float64); turns=2)
-    @test read(TaskOutput(pr), :beam_recipes).source == ["window"]
-    # a swap outside any window records nothing and needs no artifact
-    r0 = Phase6DRep((zeros(64) for _ in 1:6)...)
-    @test Octopus.apply_action!(BeamSwapAction(() -> other), Octopus.TrackingContext(), r0) === nothing &&
-          r0.x == other.rep.x
+    # Replacing a whole beam starts another window, keeping each object's
+    # reference, storage and construction provenance. Exercise the schedule.
+    @test_throws "BeamSwapAction was removed" BeamSwapAction(identity)
+    @test_throws "mid-turn" BeamSwapAction(() -> error("provider called"))
+    for attached in (false, true)
+        b = mkb(Float64)
+        other = Beam(64, cpu; reference=ReferenceParticle(:proton; E0=110e9),
+                     emit=(1e-9, 1e-9, 1e-6), npart=2e11, initial_offset=(2e-4,0,0,0,0,0))
+        expected = deepcopy(other)
+        control = RunArtifact(; storage=:memory)
+        execute!(TrackingTask(line; policy=cpu, artifact=control, hooks=(MomentObserver(;name="m",orders=1),)),
+                 expected; turns=2, start_turn=2)
+        lat = Lattice("R", line...; beam=b)
+        ps = joinpath(dir, "windows_$(attached).h5")
+        action = _CountingTurnAction()
+        hooks = (ScheduledAction(action, AtTurns([2])), MomentObserver(; name="m", orders=1))
+        task = TrackingTask(lat; policy=cpu, artifact=RunArtifact(ps; append=true), hooks)
+        attached ? execute!(task; turns=2) : execute!(task, b; turns=2)
+        old = bits(b)
+        @test action.calls[] == 0
+        if attached
+            lat.beam = other
+            execute!(task; turns=2)
+        else
+            execute!(task, other; turns=2)
+        end
+        @test bits(b) == old && bits(other) == bits(expected)
+        @test action.calls[] == 1 && task.next_turn[] == 4 && other.npart == 2e11
+        output = TaskOutput(ps)
+        rs = read(output, :beam_recipes)
+        @test rs.source == ["window", "window"] && rs.turn == [0, 2] && rs.beam == [1, 1] && rs.slot == [1, 2]
+        @test rs.recipe == [b.recipe, other.recipe]
+        @test read(output, :execution).start_turn == [0, 2]
+        @test read(output, :beam_references).current_value == [100e9, 110e9]
+        actual = read(output, :moments; name="m", orders=1)
+        reference = read(TaskOutput(control), :moments; name="m", orders=1)
+        @test actual.turn == collect(0:3) && length(keys(reference)) == 7
+        @test all(actual[k][3:4] == reference[k] for k in keys(reference))
+        close(control.image)
+    end
     # (e) a window on a bare representation records its adopted recipe
     pb = joinpath(dir, "bare.h5")
     execute!(TrackingTask(line_of(Float32); policy=cpu, artifact=RunArtifact(pb)), Phase6DRep((zeros(Float32, 5) for _ in 1:6)...); turns=1)
@@ -6207,9 +6224,10 @@ end
         Octopus.HDF5.delete_object(f, "beam_recipe_texts")
     end
     empty_rows = read(TaskOutput(po), :beam_recipes)
-    @test isempty(empty_rows.slot) && isempty(empty_rows.recipe) && keys(empty_rows) == keys(rs)
+    @test isempty(empty_rows.slot) && isempty(empty_rows.recipe)
     execute!(TrackingTask(line; policy=cpu, artifact=RunArtifact(po; append=true)), mkb(Float64); turns=1, start_turn=1)
     ro = read(TaskOutput(po), :beam_recipes)
+    @test keys(empty_rows) == keys(ro)
     @test ro.slot == [2] && ro.turn == [1] && read(TaskOutput(po), :execution).turns == [1, 1]
     # (h) the cursor rules: a torn tail beyond the cursor is not returned and is cut at the next append; a row
     # naming a text the file does not hold is refused by name

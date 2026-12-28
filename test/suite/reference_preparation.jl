@@ -721,6 +721,7 @@ Octopus.apply_action!(a::_RpFailAtTurn, ctx, rep) =
         end
         @test !any(r -> r.consumer === :beam_references, execution_receipts(audit))
         rows = read(TaskOutput(p), :beam_references)
+        @test rows.profile == ["none", "none"]
         @test rows.slot == [1, 2] && rows.beam == [1, 1] && rows.source == ["beam", "beam"] && rows.completed == [1, 1]
         @test rows.design_present == [0, 0] && rows.initial_present == [1, 1] && rows.current_present == [1, 1]
         @test rows.initial_value == [2.5e9, 2.5e9] && rows.current_value == rows.initial_value && rows.construction_value == rows.initial_value
@@ -740,6 +741,7 @@ Octopus.apply_action!(a::_RpFailAtTurn, ctx, rep) =
             execute!(t2, b2; turns=1)
         end
         r2 = read(TaskOutput(p2), :beam_references)
+        @test r2.profile == ["none"]
         @test r2.source == ["accelerating"] && r2.completed == [1] && r2.current_value == [b2.reference.E0] == [exit_E0]
         @test r2.initial_value == [2.5e9] && r2.construction_value == [2.5e9] && r2.design_present == [1] &&
               r2.design_value == [2.5e9] && r2.design_key == ["E0"] && r2.design_charge == [1.0]
@@ -2471,6 +2473,7 @@ end
         @test _rp_arrays(b) == _rp_arrays(control)
         @test t.next_turn[] == 0 && b.reference.E0 == 2.5e9
         @test only(turn_value_provenance(art)).fields == [2.5e9 1e8]
+        @test read(TaskOutput(art),:beam_references).profile == ["per_cavity"]
         @test read(TaskOutput(art),:beam_references).completed == [0]
         close(art.image)
     end
@@ -2706,11 +2709,15 @@ end
         @test task.next_turn[] == only(values(task.turn_streams.committed)).next == 9
         @test map(b->b.reference,beams) == map(b->b.reference,snap)
         failed = read(TaskOutput(art),:beam_references)
+        profiles = [String(r.reference_program.profile) for r in plans]
+        @test profiles == ["boundary", "per_cavity"]
+        @test failed.profile == repeat(profiles, 3)
         @test failed.completed[end-1:end] == [0,0]
         @test last(turn_value_provenance(art)).rows == 3
         execute!(task,snap...;turns=3)
         @test map(_rp_arrays,beams) == map(_rp_arrays,snap)
         @test task.next_turn[] == only(values(task.turn_streams.committed)).next == 12
+        @test read(TaskOutput(art), :beam_references).profile == repeat(profiles, 4)
         @test snap[1].reference.E0 == 2.512e9 && snap[2].reference.E0 == 3.476e9
         rows = turn_value_provenance(art)
         @test [r.rows for r in rows] == [9,0,3,3]
@@ -2992,14 +2999,12 @@ end
 end
 
 @testset "Replacing a beam discards only its own Float32 ramp corrections" begin
-    # Replacing a beam in place keeps all six storage identities. A swap
-    # starts a new rounding history, even at a contiguous turn number.
     k = @knob rampswap.E = TurnProgram([1e12 + 2.9e4*n for n in 0:2])
     ref = ReferenceParticle(:proton; E0=k)
     line = (DriftSpec{Float32}(L=0.),)
     for device in (false,true)
         if device && !CUDA_TESTS_ACTIVE
-            @test_skip "CUDA unavailable for ramped beam swaps"
+            @test_skip "CUDA unavailable for ramped beam replacements"
             continue
         end
         policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=1)
@@ -3007,29 +3012,28 @@ end
             x = Float32[i == 2 ? 1.3e-3 : 0]
             device ? Octopus.CUDA.CuArray(x) : x
         end...)
-        swap = ScheduledAction(BeamSwapAction(fresh),AtTurns([1]))
         expected = fresh()
         execute!(TrackingTask(line;policy,reference_program=ref),expected;start_turn=1)
         @test Array(expected.px) == Float32[1.3e-3]
-        for inline in (false,true)
-            t = TrackingTask(inline ? (swap,line...) : line; policy,reference_program=ref,
-                             hooks=inline ? () : (swap,), loss_report=false)
-            rep = fresh()
-            execute!(t,rep;turns=2)
-            @test map(Array,coordinate_arrays(rep)) == map(Array,coordinate_arrays(expected))
-        end
+        t = TrackingTask(line; policy,reference_program=ref,loss_report=false)
+        execute!(t,fresh())
+        next = fresh()
+        execute!(t,next)
+        @test t.next_turn[] == 2 && map(Array,coordinate_arrays(next)) == map(Array,coordinate_arrays(expected))
         beams = ntuple(i -> Beam(5,policy,Float32;reference=ref,npart=1e9,
                                   emit=(1e-8,1e-8,1e-7),rng_id=66270+i),2)
         for b in beams
             foreach(a -> fill!(a,0f0),coordinate_arrays(b))
             fill!(b.rep.px,1.3f-3)
         end
-        replacement = deepcopy(beams[1].rep)
-        replace1 = ScheduledAction(BeamSwapAction(() -> replacement),AtTurns([1]))
-        pair = StrongStrongTask((replace1,line...),line; policy,reference_programs=(ref,ref),
-                                loss_report=false)
-        execute!(pair,beams...;turns=2)
-        @test all(==(1.3f-3),Array(beams[1].rep.px))
+        pair = StrongStrongTask(line,line; policy,reference_programs=(ref,ref),loss_report=false)
+        execute!(pair,beams...)
+        replacement = Beam(deepcopy(beams[1].rep),backend_type(policy);
+                           reference=beams[1].reference,npart=1e9)
+        before = map(Array,coordinate_arrays(beams[1]))
+        execute!(pair,replacement,beams[2])
+        @test before == map(Array,coordinate_arrays(beams[1]))
+        @test all(==(1.3f-3),Array(replacement.rep.px))
         @test all(==(prevfloat(1.3f-3)),Array(beams[2].rep.px))
     end
 end
@@ -3039,14 +3043,99 @@ end
     ref = ReferenceParticle(:proton; E0=k)
     line = (DriftSpec{Float32}(L=0.),)
     rep = Phase6DRep(ntuple(i -> Float32[i == 2 ? 1.3e-3 : 0], 6)...)
-    failure = ScheduledAction(BeamSwapAction(() -> error("refuse swap")),AtTurns([1]))
+    failing = _CountingTurnAction(Ref(0), true)
+    failure = ScheduledAction(failing,AtTurns([1]))
     task = TrackingTask(line;reference_program=ref,policy=CPUThreadsExecutionPolicy(threads=1),
                         hooks=(failure,), loss_report=false)
     execute!(task,rep)
     prior = task.turn_streams.ramps[1]
     @test any(!iszero,only(prior.data))
-    @test_throws "refuse swap" execute!(task,rep)
+    @test_throws "deliberate action failure" execute!(task,rep)
+    @test failing.calls[] == 1
     @test task.next_turn[] == 1 && task.turn_streams.ramps[1] === prior
     @test all(isnothing,task.turn_streams.ramp_pending)
     @test Octopus._turn_plan(task).rounding.data === nothing
+end
+
+struct _RpNestedBare <: Octopus.AbstractBeamAction
+    task::TrackingTask
+    rep::Phase6DRep
+end
+Octopus.apply_action!(a::_RpNestedBare, ctx, rep) = (execute!(a.task, a.rep); nothing)
+
+@testset "An independent bare window inside a callback owns its provenance" begin
+    ref = ReferenceParticle(:proton; E0=100e9)
+    mktempdir() do dir
+        path = joinpath(dir, "nested.h5")
+        inner = TrackingTask((DriftSpec(L=1.),); artifact=RunArtifact(path; append=true))
+        action = _RpNestedBare(inner, Phase6DRep(ntuple(_ -> zeros(3),6)...))
+        b = _rp_beam(Float64,ref; n=8)
+        execute!(TrackingTask((MarkerSpec(),); hooks=(action,)), b)
+        execute!(StrongStrongTask((action, MarkerSpec()),(MarkerSpec(),)), b, deepcopy(b))
+        out = TaskOutput(path)
+        recipes = read(out,:beam_recipes)
+        @test recipes.turn == [0,1]
+        @test all(r -> r.form == :adopted && r.n_macro == 3, recipes.recipe)
+        @test read(out,:beam_references).source == ["none","none"]
+    end
+end
+
+@testset "The artifact records the prepared program profile across replacement windows" begin
+    k = @knob windowprofile.E = TurnProgram([2.5e9, 2.6e9, 2.7e9])
+    ref = ReferenceParticle(:proton; E0=k)
+    mktempdir() do dir
+        for (profile, op) in ((:boundary, DriftSpec(L=1.)),
+                              (:per_cavity, ThinAcceleratingCavitySpec(4e8; voltage=1e8)))
+            path = joinpath(dir, "$profile.h5")
+            b = _rp_beam(Float64,ref)
+            task = TrackingTask((op,); reference_program=ref,artifact=RunArtifact(path; append=true))
+            first = with_execution_audit(() -> execute!(task,b))
+            bad = _rp_beam(Float64,ref)
+            before = read(path)
+            @test_throws "turn 1" execute!(task,bad)
+            @test read(path) == before && task.next_turn[] == 1
+            other = _rp_beam(Float64,b.reference)
+            second = with_execution_audit(() -> execute!(task,other))
+            out = TaskOutput(path)
+            rows = read(out,:beam_references)
+            actual = [_rp_receipt(a,:turn_values).reference_program.profile for a in (first,second)]
+            @test actual == [profile,profile] && rows.profile == String.(actual)
+            @test rows.slot == [1,2] && rows.completed == [1,1]
+            @test rows.initial_value == [2.5e9,2.6e9] && rows.current_value == [2.6e9,2.7e9]
+            @test b.reference.E0 == 2.6e9 && other.reference.E0 == 2.7e9
+        end
+    end
+end
+
+@testset "Reference profile upgrades preserve historical uncertainty and reject a torn column" begin
+    H = Octopus.HDF5
+    mktempdir() do dir
+        path = joinpath(dir, "continued.h5")
+        out = TaskOutput(path)
+        task = TrackingTask((DriftSpec(L=1.),); artifact=RunArtifact(path; append=true))
+        b = _rp_beam(Float64,ReferenceParticle(:proton; E0=100e9))
+        execute!(task,b)
+        H.h5open(path,"r+") do f
+            H.delete_attribute(f["beam_references"], "has_profile")
+        end
+        @test read(out,:beam_references).profile == ["none"]
+        execute!(task,b)
+        @test read(out,:beam_references).profile == ["none","none"]
+        H.h5open(path,"r+") do f
+            g = f["beam_references"]
+            H.delete_attribute(g,"has_profile")
+            H.delete_object(g,"profile")
+        end
+        legacy = read(out,:beam_references)
+        @test legacy.profile == ["unknown","unknown"]
+        execute!(task,b)
+        rows = read(out,:beam_references)
+        @test keys(legacy) == keys(rows) && rows.profile == ["unknown","unknown","none"]
+        H.h5open(path,"r+") do f
+            H.set_extent_dims(f["beam_references/profile"],(2,))
+        end
+        before = read(path)
+        @test_throws "profile" execute!(task,b)
+        @test read(path) == before && task.next_turn[] == 3
+    end
 end

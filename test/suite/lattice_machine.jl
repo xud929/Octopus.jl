@@ -1206,9 +1206,13 @@ end
                 # the contract's carried keys: the labels, each with its reason
                 @test haskey(O.CARRIED_ELEMENT_PARAMS, key) == (key in O._SPEC_LABEL_KEYS)
                 if ex isa ElementSpec
-                    # an assignment: accepted on every kind (the kind's schema or the table)
+                    # Element-only template labels are refused on lines.
                     spec = ElementSpec{k}(copy(O.params(ex)))
-                    @test msg(() -> setproperty!(spec, key, valid(key, ex))) == "ACCEPTED" && getparam(spec, key) == valid(key, ex)
+                    if k === :line && key === :template
+                        @test_throws "template" setproperty!(spec, key, valid(key, ex))
+                    else
+                        @test msg(() -> setproperty!(spec, key, valid(key, ex))) == "ACCEPTED" && getparam(spec, key) == valid(key, ex)
+                    end
                     # a placement override: a label refused (name by its own guards, template by `_guard_spec_label`),
                     # the number type accepted
                     m = msg(() -> O._check_placement_override(ElementSpec{k}(copy(O.params(ex))), key, valid(key, ex), "P/X"))
@@ -1218,7 +1222,7 @@ end
         end
     end
     # the line's own state: a label keeps no line whole, the number type does
-    @test !O._line_has_own_state(BeamLine("SL", DriftSpec(; L=1.0); template="ARC"))
+    @test !O._line_has_own_state(BeamLine("SL", DriftSpec(; L=1.0)))
     @test O._line_has_own_state(BeamLine("SL", DriftSpec(; L=1.0); numeric_type=Float64))
     @test O.CARRIED_ELEMENT_PARAMS == Dict{Symbol,String}(k => String(v) for (k, v) in pairs(O._SPEC_LABELS))
 end
@@ -1249,7 +1253,7 @@ end
     # (1) Registry-derived, every kind with a friendly constructor: through the class form (every kind but the line)
     #     the label is the template's name, a chain records the immediate template, an unnamed template gives no key,
     #     and the keyword rebuild, the flexible form, the knob resolution and the numeric retyping keep it; for every
-    #     kind a spec with and without the label compiles to runtimes equal bit for bit that move the contract's probe
+    #     element kind a spec with and without the label compiles to runtimes equal bit for bit that move the contract's probe
     #     coordinates identically on the CPU (the effectiveness contract's working point, `_effectiveness_probe`).
     contract = O.ElementParameterEffectivenessContract()
     u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)
@@ -1276,15 +1280,21 @@ end
                 @test getparam(T32, :template) == "TPL" && O.numeric_type(T32) === Float32
                 push!(derived, k)
             end
-            labelled = quiet(() -> ctor(; probe..., template="TPL"))
-            @test getparam(labelled, :template) == "TPL"
-            @test same_bits(compile_runtime(plain), compile_runtime(labelled))
-            @test isequal(O._element_metadata_probe(plain, u), O._element_metadata_probe(labelled, u))
-            push!(compiled, k)
+            if k === :line
+                @test_throws "template" ctor(; probe..., template="TPL")
+            else
+                labelled = quiet(() -> ctor(; probe..., template="TPL"))
+                @test getparam(labelled, :template) == "TPL"
+                @test same_bits(compile_runtime(plain), compile_runtime(labelled))
+                @test isequal(O._element_metadata_probe(plain, u), O._element_metadata_probe(labelled, u))
+                push!(compiled, k)
+            end
         end
     end
     @test length(derived) >= 33 && :aperture in derived && :sbend in derived && !(:line in derived)
-    @test length(compiled) >= 34 && :thin_crab_cavity in compiled && :quadrupole in compiled
+    @test Set(compiled) == Set(k for (k, m) in O.ELEMENT_META_BY_KIND if k !== :line &&
+        m.friendly_constructor !== nothing && O._effectiveness_probe(contract, m.spec_type, m) !== nothing)
+    @test :thin_crab_cavity in compiled && :quadrupole in compiled
     # the RBEND alias (its own class-form method) and the sector-bend form over an RBEND template
     rb = RBendSpec(; name="RB", L=1.0, angle=0.1)
     @test getparam(RBendSpec(rb; name="RB2", angle=0.2), :template) == "RB"
@@ -1292,11 +1302,27 @@ end
     @test getparam(RBendSpec(RBendSpec(rb; name="RB2"); name="RB3"), :template) == "RB2"
     # the typed forms keep a given label
     @test getparam(QuadrupoleSpec{Float32}(; L=1.0, k1=1.0, template="Q"), :template) == "Q"
-    # a line: no class form, the label accepted as a label (it keeps no line whole), compiled as without it
-    plainline = BeamLine("LL", QuadrupoleSpec(; name="LQ", L=0.4, k1=1.0), DriftSpec(; L=1.0))
-    labline = BeamLine("LL", QuadrupoleSpec(; name="LQ", L=0.4, k1=1.0), DriftSpec(; L=1.0); template="ARC")
-    @test getparam(labline, :template) == "ARC" && !O._line_has_own_state(labline)
-    @test same_bits(compile_runtime(plainline), compile_runtime(labline))
+    # Normalize at every storage boundary, including a hand-built dictionary.
+    label = SubString("QF", 1, 1)
+    for s in (QuadrupoleSpec(; L=0.4, k1=1.0, template=label),
+              ElementSpec{:quadrupole}(Dict{Symbol,Any}(:L=>0.4, :template=>label)),
+              DriftSpec{Float32}(L=1, template=label))
+        @test getparam(s, :template) === "Q"
+        s.template = SubString("QF", 2, 2)
+        @test getparam(s, :template) === "F"
+        set_param!(s, :template, label)
+        @test getparam(s, :template) === "Q"
+    end
+    d = DriftSpec(L=1.0, name="D", template=label)
+    plainline = BeamLine("LL", d)
+    back = parse_machine(machine_toml(Machine(Lattice(plainline))))[:LL]
+    @test getparam(only(line_entries(back.line)).spec, :template) === "Q"
+    @test_throws "template" BeamLine("LL", d; template="ARC")
+    @test_throws "template" BeamLine(; name="LL", entries=line_entries(plainline), template=label)
+    @test_throws "template" ElementSpec{:line}(; template=label)
+    @test_throws "template" plainline.template = label
+    @test_throws "template" set_param!(plainline, :template, label)
+    @test !hasparam(plainline, :template)
     # (2) Refused by name on every route: a Symbol, an empty string, a number, `nothing`; the class form refuses a
     #     given `template` (it records the label itself), and an override on a placement is refused.
     q = QuadrupoleSpec(; name="Q", L=0.4, k1=1.0)
@@ -1304,7 +1330,7 @@ end
         needle = "template = $(repr(bad))::$(typeof(bad)) is not a label"
         @test occursin(needle, msg(() -> QuadrupoleSpec(; L=0.4, k1=1.0, template=bad)))
         @test occursin(needle, msg(() -> ElementSpec{:quadrupole}(Dict{Symbol,Any}(:L => 0.4, :template => bad))))
-        @test occursin(needle, msg(() -> BeamLine("LB", DriftSpec(; L=1.0); template=bad)))
+        @test_throws "template" BeamLine("LB", DriftSpec(; L=1.0); template=bad)
         s = QuadrupoleSpec(q; name="QS")
         @test occursin(needle, msg(() -> (s.template = bad))) && getparam(s, :template) == "Q"
         @test occursin(needle, msg(() -> set_param!(s, :template, bad))) && getparam(s, :template) == "Q"
@@ -1378,13 +1404,16 @@ end
     getfield(line_entries(raw.line)[1].spec, :params)[:template] = :QF
     m = msg(() -> machine_toml(Machine(raw)))
     @test occursin("template = :QF::Symbol is not a label", m) && occursin("at lattices.RAW.elements.QR.template", m)
-    # a line's own label: written in its table, read back; an empty one refused at the line table's path
-    girder = Lattice(BeamLine("GIRD", BeamLine("SUB", QuadrupoleSpec(; name = "GQ", L = 0.4, k1 = 1.0);
-                                               template = "ARC", y_offset = 0.0), DriftSpec(; L = 1.0)))
+    # Refuse at the line table path on both read and write.
+    sub = BeamLine("SUB", QuadrupoleSpec(; name="GQ", L=0.4, k1=1.0); y_offset=0.0)
+    girder = Lattice(BeamLine("GIRD", sub, DriftSpec(; L=1.0)))
     gt = machine_toml(Machine(girder))
-    @test occursin("template = \"ARC\"", gt) && parse_machine(gt)[:GIRD] == girder
-    m = msg(() -> parse_machine(replace(gt, "template = \"ARC\"" => "template = \"\"")))
-    @test occursin("machine snapshot: at lattices.GIRD.lines.SUB.template", m) && occursin("is not a label", m)
+    key = "[lattices.GIRD.lines.SUB]"
+    @test occursin(key, gt) && parse_machine(gt)[:GIRD] == girder
+    m = msg(() -> parse_machine(replace(gt, key => key * "\ntemplate = \"ARC\"")))
+    @test occursin("lattices.GIRD.lines.SUB.template", m) && occursin("not supported on a line", m)
+    getfield(sub, :params)[:template] = "ARC"
+    @test occursin("lattices.GIRD.lines.SUB.template", msg(() -> machine_toml(Machine(girder))))
 end
 @testset "The class form's reference replaces the template's stored reference keys on every kind whose constructor takes one (plan step 5b, lead R1-3)" begin
     # Plan step 4's review, lead R1-3: `RFCavitySpec(template; name, reference = ref)` over a template storing
@@ -3094,7 +3123,7 @@ end
     @test "PICPoissonSolver" in roster && "UnsafeVirtualDrift" in roster
     @test isempty(intersect(registered, refused))
     @test isempty([n for n in roster if !(n in registered) && !(n in refused)])
-    @test refused == Set(["PredicateSchedule", "BeamSwapAction"])
+    @test refused == Set(["PredicateSchedule"])
     @test issubset(refused, roster)
 
     # One instance per registered type with NON-default options, encoded in a
@@ -3195,9 +3224,9 @@ end
     # Refused by name: function holders, an unknown key, a value of the
     # wrong class and an option the constructor refuses.
     @test occursin("PredicateSchedule", msg(() -> O._toml_encode_object(PredicateSchedule(c -> true), ctx)))
-    @test occursin("BeamSwapAction", msg(() -> O._toml_encode_object(BeamSwapAction(() -> nothing), ctx)))
-    @test occursin("BeamSwapAction", msg(() -> O._toml_encode_object(
-        ScheduledAction(BeamSwapAction(() -> nothing), AlwaysSchedule()), ctx)))
+    @test occursin("_CountingTurnAction", msg(() -> O._toml_encode_object(_CountingTurnAction(), ctx)))
+    @test occursin("_CountingTurnAction", msg(() -> O._toml_encode_object(
+        ScheduledAction(_CountingTurnAction(), AlwaysSchedule()), ctx)))
     let bad = O._toml_encode_object(EveryNSteps(step=2), ctx)
         bad["foo"] = 1
         @test occursin("start, stop, step", msg(() -> O._toml_decode_object(bad, ctx)))
@@ -5146,7 +5175,7 @@ end
              (:_guard_element_name, 1, :name, "QX", "provenance path"),
              # the class form's label, a label of the spec (plan step 9 part (c), item (a)); a line placement too
              (:_guard_spec_label, 1, :template, "QX", "is a label of the spec"),
-             (:_guard_spec_label, 3, :template, "QX", "is a label of the spec"),
+             (:_guard_spec_label, 3, :template, "QX", "not supported on a line"),
              (:_guard_convention, 1, :misalign_convention, :middle, "is not a misalignment convention"),
              (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"),
              # the element kinds' flag rule (plan step 5b's review, lead R1-10)
@@ -6237,7 +6266,7 @@ end
     @test validate_configuration_metadata()
     schema = tracking_task_option_schema().reference_program
     @test schema.consumer === :turn_values && schema.default === nothing
-    @test all(T -> T === BeamSwapAction || hasmethod(action_option_schema, Tuple{Type{T}}),
+    @test all(T -> hasmethod(action_option_schema, Tuple{Type{T}}),
               O._concrete_octopus_subtypes(O.AbstractBeamAction))
 end
 @testset "Reference ramp: the synchronous particle is the fixed point of the ramped ring, and the device map is the host's bit for bit (target 3a, backends)" begin
@@ -8039,7 +8068,7 @@ end
     plain = survey((d, tail))
     @test getfield.(plain, :s) == [2.0, 3.0]
     @test survey((d, nothing, [tail])) == plain
-    @test survey(BeamLine("hooks", d, BeamSwapAction(() -> nothing), tail)) == plain
+    @test survey(BeamLine("hooks", d, _CountingTurnAction(), tail)) == plain
     for op in (compile_runtime(d), compile_runtime(SBendSpec(L=2, angle=0.5)),
                compile_runtime(BeamLine("cell", d, tail)))
         placed = BeamLine("outer", BeamLine("inner", op), tail; expand=false)

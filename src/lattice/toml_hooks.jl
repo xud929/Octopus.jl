@@ -269,10 +269,8 @@ end
 
 An in-line action hook: `type = "ScheduledAction"`, `action` the action's
 table and `schedule` the schedule's, rebuilt as `ScheduledAction(action,
-schedule)` under the checks of `_toml_hook_part`. `BeamSwapAction` holds the function that provides the
-replacement beam and is refused by name (it is on
-`_toml_refused_object_types`), and an action of any other type is refused as
-having no option schema to print by.
+schedule)` under the checks of `_toml_hook_part`.
+Actions without a registered codec are refused by name.
 """
 function _toml_encode_object(x::ScheduledAction, ctx::_TomlContext)
     return Dict{String,Any}(
@@ -287,9 +285,6 @@ function _toml_decode_object(::Type{<:ScheduledAction}, tbl::AbstractDict, ctx::
     return ScheduledAction(action, schedule)
 end
 _toml_register_object!(ScheduledAction)
-_toml_encode_object(x::BeamSwapAction, ctx::_TomlContext) = _toml_refuse(ctx,
-    "a BeamSwapAction holds the function `provider` that supplies the replacement " *
-    "beam and cannot be snapshotted; place the action from code when the machine is reloaded")
 _toml_encode_object(x::AbstractBeamAction, ctx::_TomlContext) = _toml_refuse(ctx,
     "a $(nameof(typeof(x))) action has no option schema to print by and cannot be snapshotted")
 
@@ -686,7 +681,7 @@ _toml_register_object!(BPMObserver)
     _toml_refused_object_types() -> Tuple{Vararg{Type}}
 
 The object types a snapshot refuses by name because they hold a function:
-`PredicateSchedule` (the predicate) and `BeamSwapAction` (the beam provider).
+`PredicateSchedule` (the predicate).
 Turn sources have their own expression codec. Each object has an `_toml_encode_object`
 method naming the field and the remedy. The suite's tripwire derives every
 concrete observer, schedule, action, and solver the registry knows
@@ -694,4 +689,4 @@ and every nested option type the solver schemas reference, and checks that
 each is either in `_TOML_OBJECT_TYPES` or here and never in both, so a new
 type cannot fall through unnoticed.
 """
-_toml_refused_object_types() = (PredicateSchedule, BeamSwapAction)
+_toml_refused_object_types() = (PredicateSchedule,)

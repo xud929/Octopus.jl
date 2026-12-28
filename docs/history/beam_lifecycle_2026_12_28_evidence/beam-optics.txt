@@ -1,0 +1,3 @@
+CPUThreadsBackend: shared beam optics interface passed
+CUDABackend: shared beam optics interface passed
+ChromaticityKickSpec shared optics interface passed

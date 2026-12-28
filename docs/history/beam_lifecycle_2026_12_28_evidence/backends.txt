@@ -1,0 +1,354 @@
+validation/moment_observer_backend_consistency.jl
+2026-12-28T12:06:43-05:00
+julia version 1.12.4
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+MomentObserver CPU/CUDA reduction consistency
+particles = 100000
+columns = 28
+max_abs_error = 1.9949319973733282e-17
+max_rel_error = 1.6666442759633289e-13
+rtol = 5.0e-12
+passed = true
+exit 0
+2026-12-28T12:08:15-05:00
+Full log SHA-256 cc1f12ff8ec06ccaabb03b4c4daa3633fc140d11b9d7d6e624d2bda54cf3f377
+validation/strong_strong_gaussian_backend_consistency.jl
+2026-12-28T12:08:15-05:00
+julia version 1.12.4
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+Strong-strong Gaussian backend consistency
+  status = passed
+  message = Strong-strong Gaussian CPU and CUDA results agree within tolerance.
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  coordinate_passed_tolerance = true
+  cpu_luminosity = 1.0231846182552578e30
+  cpu_threads = 4
+  global_rel_error = 1.8551253123776523e-17
+  gpu_luminosity = 1.0231846182552578e30
+  luminosity_passed_tolerance = true
+  luminosity_records_compared = 2
+  luminosity_rel_error = 6.909912685209856e-16
+  luminosity_rtol = 1.0e-10
+  max_abs_error = 4.336808689942018e-19
+  max_allowed_ratio = 4.33438196579331e-9
+  max_component_rel_error = 3.4380117514990407e-12
+  max_component_rel_scale = 4.927458126837277e-10
+  n_particles = 1000
+  nslices = 3
+  turns = 2
+exit 0
+2026-12-28T12:11:28-05:00
+Full log SHA-256 afd0b44e0e8d1e94343f5abab91749c87cacf7a8d67b35078e03df9220831389
+validation/strong_strong_pic_cache_backend_consistency.jl
+2026-12-28T12:11:28-05:00
+julia version 1.12.4
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+Strong-strong PIC backend consistency
+  status = passed
+  message = Strong-strong PIC CPU and CUDA results agree within tolerance.
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  batch_mode = wavefront
+  beam_precision = Float64
+  cache_histories_match = true
+  cache_reuse_observed = true
+  coordinate_passed_tolerance = true
+  cpu_beam_eltype = Float64
+  cpu_cache_entries = 18
+  cpu_cache_history = (17, 18, 1)
+  cpu_luminosity = 1.0285314829732388e30
+  cpu_solver_numeric_type = Float64
+  cpu_threads = 4
+  cuda_async_fixed = nothing
+  cuda_route = (batch_mode = :wavefront, cuda_async = true, cuda_batch_fft = true, cuda_wavefront_fft = true, cuda_indexed_wavefront = true, detailed_timing = false)
+  deposit_method = CIC
+  global_rel_error = 2.611668603831664e-15
+  gpu_beam_eltype = Float64
+  gpu_cache_entries = 18
+  gpu_cache_history = (17, 18, 1)
+  gpu_luminosity = 1.0285314829732326e30
+  gpu_solver_numeric_type = Float64
+  green_cache = true
+  green_cache_growth = 0.25
+  green_cache_min_ratio = 0.5
+  green_type = integrated
+  grid = (32, 32)
+  interaction_grid = slice_pair
+  luminosity_deposit_method = nothing
+  luminosity_passed_tolerance = true
+  luminosity_records_compared = 2
+  luminosity_rel_error = 6.020670820628203e-15
+  luminosity_rtol = 1.0e-10
+  max_abs_error = 6.105413483808997e-17
+  max_allowed_ratio = 6.104822611922786e-7
+  max_component_rel_error = 3.104500917978818e-11
+  max_component_rel_scale = 4.6389159634682037e-7
+  n_particles = 1000
+  nslices = 3
+  precision_passed = true
+  resolved_luminosity_deposit_method = CIC
+  slice_pair_luminosity_cpu_records = 18
+  slice_pair_luminosity_gpu_records = 18
+  slice_pair_luminosity_passed_tolerance = true
+  slice_pair_luminosity_records_compared = 18
+  slice_pair_luminosity_records_expected = 18
+  slice_pair_luminosity_rel_error = 2.1210520315591372e-14
+  turns = 2
+exit 0
+2026-12-28T12:15:12-05:00
+Full log SHA-256 75b60cfd273ad0ddb29103b45d19857a75361d365993f2b2e939cf17ad9d8117
+validation/tracking_backend_consistency.jl
+2026-12-28T12:15:12-05:00
+julia version 1.12.4
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+CPU/CPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 2
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 1.879008641462225e-15
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 1.942890293094024e-16
+  max_allowed_ratio = 1.7751772374247282e-6
+  max_component_rel_error = 4.036948497594959e-12
+  max_component_rel_scale = 2.3361370204122954e-6
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 2 turns, 10000 particles])
+  rounding_summary = x=24.0 px=25.0 y=14.0 py=10.0 z=3.0 pz=5.0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_turns = 2
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+  CPU/GPU tracking backend consistency: G JUDGED, within it: x=24.0 px=25.0 y=14.0 py=10.0 z=3.0 pz=5.0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+CPU/CPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 1
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/GPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 6.830463022928981e-16
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 6.830473686658678e-18
+  max_allowed_ratio = 6.825514396001873e-8
+  max_component_rel_error = 1.0985288251086833e-11
+  max_component_rel_scale = 3.098605789723402e-7
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 1 turn, 10000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=2.0 pz=31.5 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_turns = 1
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  CPU/GPU accelerating-cavity single-pass consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=2.0 pz=31.5 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+CPU/CPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 2
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 60000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 2 turns, 10000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_turns = 2
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+  CPU/GPU phase-space reset consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+CPU/CPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 19650
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 40350
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 1
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 40350 of 60000 coordinate slots, compared 19650
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+CPU/GPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 19650
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 40350
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 10000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 1 turn, 10000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_turns = 1
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  CPU/GPU aperture loss consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  killed 40350 of 60000 coordinate slots, compared 19650
+
+[Per-instance detail omitted]
+  per-instance arm: 1217.3 s
+  311 in Float64 and 311 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+exit 0
+2026-12-28T12:39:26-05:00
+Full log SHA-256 1898c06e5fd60f4540c25f774ed4195b59be64a2458c31140ba1aefded3f44d0

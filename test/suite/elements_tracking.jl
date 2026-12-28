@@ -11273,20 +11273,14 @@ end
         @test err isa ArgumentError
         msg = err === nothing ? "" : sprint(showerror, err)
         @test occursin("_APNoLengthOp", msg) && occursin("defines no arc length", msg) && occursin("\"CAV\"", msg)
-        @test occursin("ds_turn", msg) && occursin("as its spec", msg) && occursin("Octopus._runtime_arc_length(op::_APNoLengthOp)", msg)
+        @test occursin("ds_turn", msg) && occursin("as its spec", msg) && !occursin("_runtime_arc_length", msg)
         @test map(a -> Array(a), coordinate_arrays(r)) == before
     end
     @test_throws "defines no arc length" Base.invokelatest(O._strong_strong_runtime_blocks,
         StrongStrongTask((nolen, cav(), ip, DriftSpec(L=3.0)), (ip, DriftSpec(L=1.0))), 1)
-    # The remedy as printed: the type's length declared, the line runs and the cavity's ds_turn counts it.
-    isdefined(Main, :_APDeclaredOp) || Core.eval(Main, quote
-        struct _APDeclaredOp <: Octopus.AbstractTrackOp end
-        (::_APDeclaredOp)(x, px, y, py, z, pz) = (x, px, y, py, z, pz)
-        Octopus._runtime_arc_length(op::_APDeclaredOp) = 2.0
-    end)
-    declared = Base.invokelatest(Main._APDeclaredOp)
-    t = TrackingTask((DriftSpec(L=2.0), declared, cav(), DriftSpec(L=3.0)))
-    Base.invokelatest(execute!, t, rep(); turns=1)
+    # The remedy as printed uses only public specs.
+    t = TrackingTask((DriftSpec(L=2.0), DriftSpec(L=2.0), cav(), DriftSpec(L=3.0)))
+    execute!(t, rep(); turns=1)
     @test bound_cavity(t).ds_turn == 7.0
     # A line with no cavity and no recording aperture is not refused: nothing reads the unknown position.
     r = rep()

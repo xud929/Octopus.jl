@@ -254,6 +254,7 @@ struct _MADXBinding
 end
 struct _MADXElementDefinition
     family::String
+    template::Union{Nothing,String}
     attributes::Dict{String,_MADXBinding}
     location::MADXSourceLocation
 end
@@ -565,7 +566,8 @@ function _madx_statement!(p::_MADXProgram, ts::Vector{_MADXToken})
             haskey(attrs,k) && (placement[k]=pop!(attrs,k))
         end
         merge!(allattrs,attrs)
-        p.elements[name]=_MADXElementDefinition(inherited===nothing ? base : inherited.family,allattrs,loc)
+        p.elements[name]=_MADXElementDefinition(inherited===nothing ? base : inherited.family,
+                                                inherited===nothing ? nothing : base, allattrs, loc)
         if !isempty(p.active_sequence)
             push!(p.sequences[p.active_sequence].placements,(name,placement,loc))
         elseif !isempty(placement)

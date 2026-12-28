@@ -167,8 +167,7 @@ A dedicated tracking segment separates reset from the physical map. CUDA
 copies and subsequent tracking respect stream order; a host observer cannot
 read before pending device work completes. The reset segment forces the task
 through the lifecycle-aware turn loop even when there are no observers or
-artifact. It is not implemented as a generic `BeamSwapAction`, whose callback
-semantics are deliberately refused in multi-rank tracking today.
+artifact. Generic action callbacks remain unsupported in multi-rank tracking.
 
 The existing `MultiProcessExecutionPolicy` determines the supported local
 backend. This feature does not add a new CUDA/MPI policy combination. Global

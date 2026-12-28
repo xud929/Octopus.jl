@@ -619,8 +619,8 @@ left out is in section 2's last decision.
 > compiles to the same runtime bit for bit. Every route that copies a spec's
 > stored parameters keeps it (the keyword rebuild, the numeric retyping, a
 > derived lattice, the snapshot's writer and reader), so the friendly
-> constructors and the flexible form accept it as the stored form (a non-empty
-> `String`; anything else refused by name); a placement override of
+> element constructors accept a nonempty `AbstractString` and store a
+> `String`. Lines reject the label. A placement override of
 > `template` is refused by name (a label of the spec, not a placement
 > parameter), in the one guard list. The snapshot writes it as a key of the
 > element's table, `template = "Q"`, and stays flat: every parameter is
@@ -709,10 +709,13 @@ left out is in section 2's last decision.
 > every reader on every key for all 35 kinds. `template` is declared by no kind's schema, so the parameter lists,
 > the registry snapshot and the effectiveness contract's metrics are unchanged; every friendly constructor already
 > passed an unknown keyword to its stored dictionary (35 of 35), so no wrapper was needed. A `template` keyword on
-> the class form is refused by name (the form records the label itself); a line may carry one as a label. Red on
-> `362b5f2`: 159 failures across 33 kinds. The MAD-X translator flattens a class element (`QF: Q, K1 = 1.0`), so a
-> translated lattice carries no label (a `todo.md` row). (b) `src/lattice/overlay.jl`. The values decode through
-> the snapshot reader's own member-override rule (`_toml_decode_member_override`, one function both call), per
+> the class form is refused by name because the form records the label itself.
+> The original negative control on `362b5f2` had 159 failures across 33 kinds.
+> **Updated 2026-12-28.** Only element specs can carry the label. The MAD-X
+> translator keeps the immediate user-defined parent, including chains,
+> while retaining the resolved physics. (b) `src/lattice/overlay.jl`. The
+> values decode through the snapshot reader's own member-override rule
+> (`_toml_decode_member_override`, one function both call), per
 > matched placement; a selector whose placements would read a value differently is refused by name (unreachable
 > with today's registry, pinned from it). `apply_overlay` judges the knobs, decodes and guard-checks every entry,
 > builds one unclaimed `with_overrides` variant per lattice and the derived machine with its record, then claims the

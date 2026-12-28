@@ -312,10 +312,8 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > The product `/beam_recipes` (kind `:beam_recipes`) is a column table, one
 > row per beam a window tracks from its start (`slot`, the `/execution`
 > ledger row; `beam`, 1, or 1 and 2 for a `StrongStrongTask`; `turn`, the
-> window's first turn; `source = "window"`; `recipe_sha256`), plus one row per
-> coordinate replacement a `BeamSwapAction` makes during the window (`turn`,
-> the swap's turn; `source = "swap"`; the provider's beam's recipe, or an
-> `:adopted` recipe for a bare `Phase6DRep`). The recipe's text, the
+> window's first turn; `source = "window"`; `recipe_sha256`). A replacement
+> at a turn boundary starts another execution. The recipe's text, the
 > saved-data codec of `Machine.data` (type-exact: a Float32 beam's options
 > read back as Float32, and a recipe can be saved as machine data too), is
 > stored once per distinct digest under `/beam_recipe_texts/<sha256>` (not a
@@ -355,11 +353,13 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > byte-identical receipts and coordinate digests against `362b5f2`. The rebuild runs the constructor with the
 > recipe's counter key and claims the stream only when the beam class does not hold it (`_rng_id_held_by`). The
 > codec is a registered machine-data codec named `BeamRecipe`. A window on a bare representation records an
-> `:adopted` recipe, as a swap to one does. The texts are cached per recipe value (0.25 ms a render) and kept in
-> one list of content-addressed groups (`_RA_CONTENT_ADDRESSED_GROUPS`). **Correction of the addendum's text:** a
-> CUDA beam with coupling, dispersion or offset maps is the CUDA rebuild of its recipe, not the CPU beam of its seed
-> and stream: the draw and the normalization run on the host, the maps on the device (as a `beam_core` testset
-> already said); without maps the two are equal bit for bit. A torn `/beam_recipes` of a continued file is judged
+> `:adopted` recipe. The texts are cached per recipe value (0.25 ms a render) and kept in
+> one list of content-addressed groups (`_RA_CONTENT_ADDRESSED_GROUPS`).
+> **Updated 2026-12-28.** Counter-based Gaussian initialization now applies
+> the maps and offsets on the host as well. A successful rebuild marks the
+> receipt with `rebuilt=true`, including a grid without a stream. A fresh
+> construction records `false`. The recipe itself is unchanged.
+> A torn `/beam_recipes` of a continued file is judged
 > in `_RA_PREPARE_CHECKS` before the ledger row (FX1, R1-1: it was refused after the row, on rank 0 alone, where an
 > MPI launch hung, and a strong-strong task left its artifact open and locked); the same fix judges
 > `/pic_mesh_cells` and the per-loss columns of `/losses` there, refuses a missing column of any column table by
@@ -369,8 +369,17 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > only a runtime type defined outside Octopus has none. A thin RF cavity spec or a recording aperture behind one is
 > refused by name at the compile, before the artifact is prepared. Measured: a compiled 2 m drift ahead of a cavity
 > had given it `ds_turn` 3.0 for 5.0 (dz 1.758e-5, dpz 1.796e-7 off after one turn at 10 GeV); now bit for bit the
-> spec line, CPU and CUDA; a spec-only line unchanged on both backends. The floor-plan `survey` still drops a
-> runtime object (a `todo.md` row).
+> spec line, CPU and CUDA; a spec-only line unchanged on both backends.
+> Supply the spec if a runtime object has no known length. The floor survey
+> also requires specs for geometry.
+
+The `/beam_references` table records the prepared reference-program profile
+per window and beam. `boundary` and `per_cavity` follow the same plan as
+the turn receipt. `none` means no reference program. The profile is written
+at prepare and survives an incomplete window. For a pre-profile table,
+the reader reports `unknown` for earlier rows. On the next append the
+writer fills that prefix before committing the new column. The usual
+cursor checks apply to the extended table.
 
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,

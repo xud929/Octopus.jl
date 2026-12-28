@@ -245,8 +245,8 @@ built from tuples records nothing either way (`""`). A value that is not
 receipt as `machine_snapshot` beside `machine_recorded` (what happened).
 
 Every `execute!` also records how each beam it tracks was built (plan step 9
-part (c)): `/beam_recipes`, one row per beam at the window's start and one per
-`BeamSwapAction` replacement, each naming the beam's [`BeamRecipe`](@ref) by
+part (c)): `/beam_recipes`, one row per beam at the window's start,
+each naming the beam's [`BeamRecipe`](@ref) by
 the digest of its codec text, stored once under `/beam_recipe_texts/<sha256>`
 like the machine snapshot; `read(out, :beam_recipes)` decodes them, and
 `Beam(recipe, policy)` rebuilds a reproducible beam's initial coordinates. A
@@ -3288,7 +3288,8 @@ phantom ledger row and, under MPI, the other ranks in their next collective.
 """
 function _ra_check_beam_references(file, ctx)
     haskey(file, "beam_references") || return nothing
-    _ra_column_table_valid(file["beam_references"], _RA_BEAM_REFERENCE_COLUMNS)
+    g = file["beam_references"]
+    _ra_column_table_valid(g, _ra_reference_columns_on_disk(g))
     return nothing
 end
 
@@ -3308,8 +3309,7 @@ end
 
 """
 The `/beam_recipes` table both task kinds append to right after the prepare
-(`_ra_write_window_beam_recipes!`, every window; a `BeamSwapAction`'s rows
-during it), when the file has one, is readable at its cursor with every column
+(`_ra_write_window_beam_recipes!`, every window), when the file has one, is readable at its cursor with every column
 (`_ra_column_table_valid`, read-only), and `/beam_recipe_texts`, where the
 window's texts go, is a group when present. Review lead R1-1 of plan step 9
 (c): the table joined the writers with no entry here, so its torn cursor was
@@ -4621,7 +4621,7 @@ const _RA_BEAM_REFERENCE_COLUMNS = Tuple(vcat(
     [("slot", Int64), ("beam", Int64), ("source", String), ("completed", Int64)],
     [c for p in _RA_BEAM_REFERENCE_PARTS
        for c in (("$(p)_present", Int64), ("$(p)_charge", Float64), ("$(p)_mc2", Float64),
-                 ("$(p)_key", String), ("$(p)_value", Float64))]))
+                 ("$(p)_key", String), ("$(p)_value", Float64))], [("profile", String)]))
 
 # A reference's five columns: absent (`nothing`), or the record's charge, rest energy, typed key and the
 # value under it (a knob-given design reference's value is the knob's, evaluated now).
@@ -4646,13 +4646,40 @@ end
 function _ra_column_table_group!(file, group::String, columns)
     haskey(file, group) && return file[group]
     g = HDF5.create_group(file, group)
+    # Mark the layout at creation so a missing column cannot look historical.
+    columns === _RA_BEAM_REFERENCE_COLUMNS && _ra_set_attr!(g, "has_profile", Int64(1))
     for (name, T) in columns
         _ra_extendable!(g, name, T)
     end
     _ra_set_attr!(g, "rows_valid", Int64(0))
     return g
 end
-_ra_beam_references_group!(file) = _ra_column_table_group!(file, "beam_references", _RA_BEAM_REFERENCE_COLUMNS)
+# Older tables cannot distinguish the two ramp profiles. Read their
+# original columns until the first append has filled the missing prefix.
+# Once marked, a missing or short profile is a torn table like any other.
+const _RA_OLD_REFERENCE_COLUMNS = filter(c -> first(c) != "profile", _RA_BEAM_REFERENCE_COLUMNS)
+function _ra_reference_columns_on_disk(g)
+    g isa HDF5.Group || return _RA_BEAM_REFERENCE_COLUMNS
+    # An existing column is authoritative even if its marker was lost.
+    # A staged upgrade (marker zero) has no committed profile values yet.
+    marker = _ra_get_attr(g, "has_profile", nothing)
+    legacy = marker === nothing ? !haskey(g, "profile") : marker == 0
+    return legacy ? _RA_OLD_REFERENCE_COLUMNS : _RA_BEAM_REFERENCE_COLUMNS
+end
+function _ra_beam_references_group!(file)
+    g = _ra_column_table_group!(file, "beam_references", _RA_BEAM_REFERENCE_COLUMNS)
+    if _ra_reference_columns_on_disk(g) === _RA_OLD_REFERENCE_COLUMNS
+        n = _ra_column_table_valid(g, _RA_OLD_REFERENCE_COLUMNS)
+        _ra_set_attr!(g, "has_profile", Int64(0))
+        d = haskey(g, "profile") ? g["profile"] : _ra_extendable!(g, "profile", String)
+        HDF5.set_extent_dims(d, (n,))
+        n > 0 && (d[1:n] = fill("unknown", n))
+        _ra_set_attr!(g, "has_profile", Int64(1))
+    elseif !haskey(HDF5.attributes(g), "has_profile")
+        _ra_set_attr!(g, "has_profile", Int64(1))
+    end
+    return g
+end
 
 """
     _ra_write_beam_references!(art, rows) -> nothing
@@ -4673,7 +4700,8 @@ function _ra_write_beam_references!(art::RunArtifact, rows)
     for (i, row) in enumerate(rows)
         values = (Int64(art.execution_slot), Int64(row.beam), String(row.source), Int64(0),
                   _ra_reference_columns(row.design)..., _ra_reference_columns(row.initial)...,
-                  _ra_reference_columns(row.current)..., _ra_reference_columns(row.construction)...)
+                  _ra_reference_columns(row.current)..., _ra_reference_columns(row.construction)...,
+                  String(row.profile))
         length(values) == length(_RA_BEAM_REFERENCE_COLUMNS) || error(
             "a /beam_references row has $(length(values)) values for $(length(_RA_BEAM_REFERENCE_COLUMNS)) columns")
         for ((name, T), v) in zip(_RA_BEAM_REFERENCE_COLUMNS, values)
@@ -4812,17 +4840,19 @@ end
 # The column table with no row: every column an empty vector of its type, the
 # shape `_ra_column_table` returns for a group whose cursor blesses none.
 _ra_empty_column_table(columns) = (; (Symbol(name) => T[] for (name, T) in columns)...)
-_ra_beam_references(g) = _ra_column_table(g, _RA_BEAM_REFERENCE_COLUMNS)
+function _ra_beam_references(g)
+    rows = _ra_column_table(g, _ra_reference_columns_on_disk(g))
+    return haskey(rows, :profile) ? rows : (; rows..., profile=fill("unknown", length(rows.slot)))
+end
 _ra_column_table_toc(g, columns) =
     (columns=[name for (name, _) in columns], rows=Int(_ra_get_attr(g, "rows_valid", 0)),
      rows_on_disk=haskey(g, "slot") ? length(g["slot"]) : 0)
-_ra_beam_references_toc(g) = _ra_column_table_toc(g, _RA_BEAM_REFERENCE_COLUMNS)
+_ra_beam_references_toc(g) = _ra_column_table_toc(g, _ra_reference_columns_on_disk(g))
 
 # ---------------------------------------------------------------------------
 # `/beam_recipes` (plan step 9 part (c), addendum (v) of docs/design/run_artifact.md): how every beam a window
 # tracks was built. One row per beam at the window's start (`slot`, the ledger row; `beam`, 1, or 1 and 2 for a
-# StrongStrongTask; `turn`, the window's first turn; `source = "window"`) and one per coordinate replacement a
-# `BeamSwapAction` makes during the window (`turn`, the swap's; `source = "swap"`), each naming its recipe by
+# StrongStrongTask; `turn`, the window's first turn; `source = "window"`), each naming its recipe by
 # `recipe_sha256`. The recipe's text, the saved-data codec of `Machine.data` (`_beam_recipe_text`), is stored
 # once per distinct digest under `/beam_recipe_texts/<sha256>` (not a product kind; the machine snapshot's R9
 # layout: a text per row would cost gigabytes over many single-turn windows), written BEFORE the row that
@@ -4895,26 +4925,12 @@ end
 
 """
     _ra_write_window_beam_recipes!(art, entries, first_turn) -> nothing
-    _ra_write_beam_recipes!(art, entries, turn, source) -> nothing
 
-Append `/beam_recipes` rows for this execute!'s slot: the window's, one per
-entry of `_ra_window_beam_recipes` at the window's first turn with `source =
-"window"` (called by both task kinds right after the `/beam_references` rows),
-and a swap's (`source = "swap"`, `_ra_record_swap_recipe!`). Each distinct text
-is written under `/beam_recipe_texts/<sha256>` before the rows; each row is
-written column by column at the cursor (a torn tail is cut first) and blessed
-by it. Nothing on a rank that holds no file. A swap's rows are flushed at once
-(mid-run, the next flush is a luminosity flush away); the window's are not
-(`flush = false`): `commit_run_artifact!` flushes before the window's first
-turn, and a window refused before it closes the file, which flushes. The
-cursor rule does not rest on this flush: it came after the row AND its cursor,
-so it never ordered the two; it only made them durable a few statements earlier
-than the commit's flush does (review lead R2-4 of plan step 9 (c): the window's
-own flush cost about a millisecond per `execute!`).
+Append one row for each beam at the start of the window. Write each distinct
+text before its row and advance the cursor only after every column is written.
+`commit_run_artifact!` flushes before the first turn.
 """
-_ra_write_window_beam_recipes!(art::RunArtifact, entries, first_turn::Integer) =
-    _ra_write_beam_recipes!(art, entries, first_turn, "window"; flush=false)
-function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, source::String; flush::Bool=true)
+function _ra_write_window_beam_recipes!(art::RunArtifact, entries, turn::Integer)
     f = art.file
     f === nothing && return nothing
     isempty(entries) && return nothing
@@ -4924,16 +4940,14 @@ function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, sourc
     g = _ra_column_table_group!(f, "beam_recipes", _RA_BEAM_RECIPE_COLUMNS)
     n = _ra_column_table_cursor!(g, _RA_BEAM_RECIPE_COLUMNS)
     for (i, e) in enumerate(entries)
-        values = (Int64(art.execution_slot), Int64(e.beam), Int64(turn), source, String(e.digest))
+        values = (Int64(art.execution_slot), Int64(e.beam), Int64(turn), "window", String(e.digest))
         for ((name, T), v) in zip(_RA_BEAM_RECIPE_COLUMNS, values)
             d = g[name]
             HDF5.set_extent_dims(d, (n + i,))
             d[n + i] = convert(T, v)
         end
-        # The row is complete: bless it. A crash before this line leaves the row beyond the cursor.
         _ra_set_attr!(g, "rows_valid", Int64(n + i))
     end
-    flush && HDF5.flush(f)
     return nothing
 end
 
@@ -4946,42 +4960,6 @@ function _ra_write_recipe_text!(file, digest::AbstractString, text::AbstractStri
     _ra_set_attr!(g[digest], "bytes", Int64(ncodeunits(text)))
     return nothing
 end
-
-"""
-    _ra_swap_recipe_entry(rep, replacement) -> pending or nothing
-    _ra_record_swap_recipe!(pending, turn) -> nothing
-
-The `/beam_recipes` row of a `BeamSwapAction`'s coordinate replacement during a
-window (plan step 9 part (c)): the provider's beam's recipe, or the adopted
-recipe of a bare `Phase6DRep`, for the executing beam whose representation
-`rep` is (`_EXECUTING_BEAMS`; slot 1 for a `TrackingTask` run on a bare
-representation), at the swap's turn. Only inside a window with an artifact
-(`_WINDOW_RECIPE_ARTIFACT`): outside one the entry is `nothing` and nothing is
-recorded. The swap takes the entry BEFORE it replaces the coordinates, so a
-recipe the codec refuses stops the swap before it mutates the beam, and
-records it after.
-"""
-function _ra_swap_recipe_entry(rep, replacement)
-    art = _WINDOW_RECIPE_ARTIFACT[]
-    art === nothing && return nothing
-    beams = _EXECUTING_BEAMS[]
-    which = beams === nothing ? 1 : something(findfirst(b -> b isa Beam && b.rep === rep, beams), 1)
-    text, digest = _ra_beam_recipe_entry(_ra_tracked_recipe(replacement))
-    return (art=art, entry=(beam=which, text=text, digest=digest))
-end
-_ra_record_swap_recipe!(::Nothing, turn) = nothing
-_ra_record_swap_recipe!(pending, turn) = _ra_write_beam_recipes!(pending.art, [pending.entry], turn, "swap")
-
-"""
-    _WINDOW_RECIPE_ARTIFACT
-
-The `RunArtifact` of the window being tracked, or `nothing`: put in scope by
-both task kinds around their turn loops (the TrackingTask around
-`_execute_tracking_task!`, the StrongStrongTask beside `_EXECUTING_BEAMS`) for
-the one consumer that writes during the turns from a hook with no task in
-hand, a `BeamSwapAction`'s `/beam_recipes` row (plan step 9 part (c)).
-"""
-const _WINDOW_RECIPE_ARTIFACT = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 # The reader: the column table's blessed rows and the decoded recipe of each (`_beam_recipe_from_text`, the text
 # checked against its digest). A digest whose text the file does not hold, or a text that does not hash to it, is
@@ -5453,11 +5431,16 @@ the group's own attributes beyond the protocol's (the BPM's device model,
 `x_offset` to `y_noise` and `rng_id`; F-90, 2026-10-21), an empty NamedTuple
 where none are stamped.
 
+`:beam_references` gives the entrance, current, construction and design
+references by slot and beam. The prepared program's `profile` is
+`"boundary"` or `"per_cavity"`, `"none"` without a program and `"unknown"`
+for earlier files. Check `completed` before treating the current reference
+as the window's exit.
+
 `:beam_recipes` returns how every beam a window tracked was built (plan step 9
 part (c)): one row per beam at each `execute!`'s start (`slot`, the ledger
 row; `beam`, 1, or 1 and 2 for a `StrongStrongTask`; `turn`, the window's
-first turn; `source = "window"`) and one per coordinate replacement a
-`BeamSwapAction` made (`turn`, the swap's; `source = "swap"`), each with its
+first turn; `source = "window"`), each with its
 `recipe_sha256` and the decoded [`BeamRecipe`](@ref) in `recipe` (an `:adopted`
 recipe for a bare representation). `Beam(rows.recipe[i], policy)` rebuilds a
 reproducible beam's initial coordinates bit for bit. It records how each beam

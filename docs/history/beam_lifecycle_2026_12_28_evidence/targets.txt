@@ -1,0 +1,14 @@
+Julia 1.12.4 threads=4 CUDA functional=true
+NVIDIA RTX 4500 Ada Generation
+element and configuration metadata passed
+70 element help calls across 35 kinds
+registry snapshot unchanged
+starting PublicConfigurationEffectivenessContract
+PublicConfigurationEffectivenessContract passed Public configuration reached CPU, fused CUDA, and CUDA PIC consumers.
+beam_initialization_cpu Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => CPUThreadsBackend, :errors => String[])
+beam_initialization_cuda Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => Octopus.CUDABackend, :errors => String[])
+machine_description Dict{Symbol, Any}(:checked => 5, :errors => String[])
+starting ElementParameterEffectivenessContract
+ElementParameterEffectivenessContract passed every parameter this contract could decide reached the map (630 checked, 0 kinds without a probe); undecided and NOT verified: 36 with no formable perturbation (33 tracking_method declarations; 3 values of a type the sweep cannot vary: gaussian_strong_beam.thin, line.entries, thin_strong_beam.covariance), 30 whose every candidate was refused (22 by the constructor; 8 accepted at construction and failing at compile or in the map: phase_space_reset.misalign_convention, phase_space_reset.ref_tilt, phase_space_reset.tilt, phase_space_reset.x_offset, phase_space_reset.x_pitch, phase_space_reset.y_offset, phase_space_reset.y_pitch, phase_space_reset.z_offset); 11 checked on weak evidence (largest movement below 1.0e-12): aperture.misalign_convention, aperture.x_pitch, aperture.y_pitch, aperture.z_offset, multipole.curved_order, multipole.k5, multipole.k5s, rf_cavity.ref_tilt, thin_multipole.k5l, thin_multipole.k5sl, thin_rf_cavity.misalign_convention; expression arm: 379 parameters built with a knob expression compile equal to their numeric twin and move with the knob, 0 refused by the constructor (0 without the name and the remedy)
+starting MADXSurveyConsistencyContract
+MADXSurveyConsistencyContract passed survey matches MAD-X 5.03.06 across 9 fixture lines, worst deviation 7.11e-15

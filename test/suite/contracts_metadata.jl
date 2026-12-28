@@ -1181,7 +1181,7 @@ end
     _, control_logs = judged(() -> TrackingTask(shared; hooks=()))
     @test any(l -> occursin("share an rng_id", string(l.message)), control_logs)
     obs = BPMObserver("api_cleanup_bpm")                                         # no artifact needed
-    act = ScheduledAction(BeamSwapAction(ctx -> nothing), AtTurns([500]))      # never fires in this testset
+    act = ScheduledAction(_CountingTurnAction(), AtTurns([500]))      # never fires in this testset
     hooks_texts = (
         ("actions=()", () -> TrackingTask(shared; actions=()),
          "ArgumentError: the TrackingTask keyword `actions`, a compatibility alias of `hooks`, was $(removed): " *

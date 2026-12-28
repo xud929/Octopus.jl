@@ -1,0 +1,75 @@
+run	outcome	title
+selected.log	passed	A scheduled hook that cannot fire warns, for every hook kind at every placement
+selected.log	passed	A torn or column-less /beam_recipes table of a continued file is refused before its ledger row for both task kinds, the artifact closed and its lock gone, and the strong-strong post-prepare writes sit inside the try that finalizes (plan step 9 (c), review lead R1-1)
+selected.log	error	The run artifact's /beam_recipes records how every tracked beam was built, per window, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c))
+selected.log	passed	The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates
+selected.log	passed	A recording aperture after a compiled runtime object writes its spec-line aperture_s; one behind a runtime object with no length is refused by name before the artifact opens; a probe continued as a task hook drops its earlier s and path (plan step 9 part (c), the owner's answer 3)
+selected.log	passed	The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element
+selected.log	passed	Bounded Beam refuses invalid or inactive requests before policy and RNG effects
+selected.log	passed	Bounded Beam preserves backend and policy semantics and the Gaussian default
+selected.log	passed	Beam initialization metadata and effectiveness checks detect injected drift
+selected.log	error	Particle tunes: fixed-label symplecticity and analytic phase-mixing response
+selected.log	error	Phase-space reset: lifecycle, ownership, exact restoration and refusals
+selected.log	passed	Beam recipe: every form's recipe holds what its constructor read, the receipt is derived from it, the copies carry it
+selected.log	passed	Beam(recipe, policy_or_backend) rebuilds a reproducible beam bit for bit, both precisions and backends, without moving the global RNG settings
+selected.log	passed	Beam replay validates precision, map and key before claiming a stream
+selected.log	passed	API cleanup: the backend-tag and positional-policy track!, GPUExecutionPolicy and the TrackingTask actions and observers keywords are refused by name with their replacements, nothing built, no warning (owner decision 6)
+selected.log	passed	every public configuration schema is exported
+selected.log	passed	No method grows a Core.Box outside the argued allowlist
+selected.log	passed	Weak-strong luminosity is thread-count invariant
+selected.log	passed	Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3)
+selected.log	passed	The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3)
+selected.log	passed	Large stochastic lines are thread-count invariant
+selected.log	passed	Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child
+selected.log	passed	Spec labels: every consumer of the kind-independent stored keys reads the one table, each deciding per key (plan step 9 part (c), item (a))
+selected.log	error	The class form's `template` label: stored by every kind's class form, kept by every route that copies stored parameters, a non-empty string on every route, never read by a compile (plan step 9 part (c), item (a))
+selected.log	passed	Machine snapshot: the class form's `template` label is written in the element's table and read back as written, a hand-written one outside a non-empty string refused at its path (plan step 9 part (c), item (a))
+selected.log	passed	Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name
+selected.log	passed	Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6)
+selected.log	passed	Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions
+selected.log	passed	Floor survey refuses compiled geometry and keeps spec placements
+selected.log	passed	BeamLine tags reach selected placements through composition and expansion
+selected.log	passed	Machine composition: differences and option effectiveness observe real output
+selected.log	passed	MAD-X source: immediate and deferred definitions, inheritance and native Julia
+selected.log	passed	Reference preparation: the run artifact records each execute!'s design, initial, current and construction references per beam, blessed row by row, and the receipt appears only when a reference can move
+selected.log	passed	Programmed ring shared draws, retuning, interruption and adjacent declarations
+selected.log	passed	Paired programs carry shared generator rows through a retune, split and retry
+selected.log	passed	Replacing a beam discards only its own Float32 ramp corrections
+selected.log	passed	A refused ramp continuation releases its uncommitted particle corrections
+selected.log	passed	An independent bare window inside a callback owns its provenance
+selected.log	passed	The artifact records the prepared program profile across replacement windows
+selected.log	passed	Reference profile upgrades preserve historical uncertainty and reject a torn column
+selected.log	passed	CPU solver stack is thread-count invariant
+selected.log	passed	The hidden-marker refusal reads a line's own state from the one rule the cut uses: a sub-line carrying only a label is a plain line, refused for its placement and dissolved in a BeamLine (plan step 9 (c), review lead R1-4)
+selected.log	passed	Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam
+selected.log	passed	Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched
+selected.log	passed	Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position
+selected.log	passed	Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder
+selected.log	passed	Task selection: a StrongStrongTask cannot execute concurrently or recursively, and its held beams are admitted storage for every other task
+selected.log	passed	Beam(recipe, ...) refuses a recipe that is not reproducible by name, claims nothing for it, and keeps the stream registry silent on the beam's own stream
+selected.log	passed	BeamRecipe round-trips through the saved-data codec: text to recipe to text identical, every value's type kept, and as Machine data
+selected.log	passed	A recipe records an explicit generator by its printed name, which no reader resolves, and the receipt keeps the generator's type (plan step 9 part (c), review lead R1-3)
+retests.log	passed	Particle tunes: independent dense maps, runtime variants and backend precision
+retests.log	passed	Particle tunes: fixed-label symplecticity and analytic phase-mixing response
+retests.log	passed	Phase-space reset: independent one-turn oracle on CPU and CUDA
+retests.log	passed	Phase-space reset: lifecycle, ownership, exact restoration and refusals
+retests.log	passed	The class form's `template` label: stored by every kind's class form, kept by every route that copies stored parameters, a non-empty string on every route, never read by a compile (plan step 9 part (c), item (a))
+retests.log	passed	A torn /beam_references or /lock_events table of a continued file is refused before its ledger row, for both task kinds, the file byte-identical (plan step 9 (c), FX2's findings)
+retests.log	passed	Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1)
+retests.log	passed	A refused Beam has drawn nothing: every keyword is checked before the stream is taken
+retests.log	passed	A CUDA beam is the CPU beam of the same seed and stream, bit for bit
+retests.log	passed	Uniform Beam samples the requested box without Gaussian normalization
+retests.log	passed	Grid Beam derives its population and ordered Cartesian product from its axes
+retests.log	passed	A recipe records an explicit generator by its printed name, which no reader resolves, and the receipt keeps the generator's type (plan step 9 part (c), review lead R1-3)
+retests.log	passed	API cleanup: the backend-tag and positional-policy track!, GPUExecutionPolicy and the TrackingTask actions and observers keywords are refused by name with their replacements, nothing built, no warning (owner decision 6)
+retests.log	passed	No method grows a Core.Box outside the argued allowlist
+retests.log	passed	Paired programs check both entrances before either beam moves
+retests.log	passed	The artifact records the prepared program profile across replacement windows
+retests.log	passed	Reference profile upgrades preserve historical uncertainty and reject a torn column
+retests.log	passed	Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run
+retests.log	passed	Task selection: the default route adds no per-turn cost: its allocation slope equals the explicit route's on a heterogeneous line and on a large line
+retests.log	passed	Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime
+retests.log	passed	Both collision slots accept explicit and attached replacement windows
+retests.log	passed	The run artifact's /beam_recipes records how every tracked beam was built, per window, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c))
+retests.log	passed	every public configuration schema is exported
+retests.log	passed	Spec labels: every consumer of the kind-independent stored keys reads the one table, each deciding per key (plan step 9 part (c), item (a))

@@ -524,6 +524,27 @@ end
     end
 end
 
+@testset "BeamLine tags reach selected placements through composition and expansion" begin
+    schema = machine_description_option_schema(:line)
+    @test schema.tags.default === () && schema.tags.consumer === :beam_line_construction
+    d = DriftSpec(L=0.1, name="D")
+    cell = BeamLine("CELL", d; tags=(:inner,))
+    @test isempty(entry_tags(only(line_entries(BeamLine("P", d)))))
+    for line in (BeamLine("R", cell, d; tags=["outer"]), Lattice("R", cell, d; tags=(:outer,)).line)
+        @test find_entries(line, :outer) == [1, 2] && find_entries(line, :inner) == [1]
+        @test entry_tags(line_entries(line)[1]) == Set((:inner,:outer))
+        @test entry_tags(line_entries(line)[2]) == Set((:outer,))
+        @test !hasparam(line, :tags)
+    end
+    @test isempty(find_entries(BeamLine("R", nothing; tags=(:unused,)), :unused))
+    @test_throws "tags" Lattice(cell; tags=())
+    @test_throws "tags" BeamLine(; entries=line_entries(cell), tags=())
+    for invalid in (nothing, :arc, "arc", (1,), (nothing,))
+        @test_throws "tags" BeamLine("R", d; tags=invalid)
+        @test_throws "tags" Lattice("R", d; tags=invalid)
+    end
+end
+
 @testset "Machine composition: differences and option effectiveness observe real output" begin
     f = _mdc_fixture(data=(a=nothing,))
     changed = with_overrides(f.machine, :RING, "RING/FODO[2]/QF" => (kn=(0.0, 1.25),))

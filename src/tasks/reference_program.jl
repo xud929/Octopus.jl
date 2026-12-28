@@ -16,8 +16,7 @@ The structured metadata of an action's constructor options, one
 `ConfigurationOptionMeta` per keyword, the action twin of
 [`observer_option_schema`](@ref) and [`schedule_option_schema`](@ref).
 `validate_configuration_metadata()` requires one for every concrete
-`AbstractBeamAction` Octopus defines but `BeamSwapAction`, which holds the
-function that provides the replacement beam and has no options to describe.
+`AbstractBeamAction` Octopus defines.
 """
 function action_option_schema end
 action_option_schema(::typeof(ReferenceRamp)) = ReferenceRamp()
@@ -174,19 +173,6 @@ end
 _same_ramp_storage(prior, storage) =
     prior !== nothing && length(prior.data) == length(first(storage)) &&
     all(i -> prior.owners[i].value === storage[i], eachindex(storage))
-
-# A BeamSwapAction replaces the particles in place, including inside a
-# line segment. Clear only that destination's private window state.
-const _WINDOW_RAMP_STATES = Base.ScopedValues.ScopedValue{Any}(nothing)
-function _reset_swapped_ramp!(rep)
-    pending = _WINDOW_RAMP_STATES[]
-    pending === nothing && return
-    for state in pending
-        _same_ramp_storage(state,coordinate_arrays(rep)) || continue
-        fill!(state.data,(0f0,0f0,0f0))
-    end
-    return nothing
-end
 
 # The pending array is private to a window. Preserve the committed low
 # parts across recompilation, but never carry them to different particles,
@@ -421,10 +407,15 @@ function _check_program_entrance(ref,p,beam,machine,source_lattice,first_turn)
     end
 end
 
+# Read the prepared plan on each beam. A fixed beam or an unprogrammed
+# accelerating line has no reference-program profile.
+_program_profile(ref, plan) = ref === nothing ? :none :
+    plan.links isa _ProgrammedRing ? :per_cavity : :boundary
+
 function _program_receipt(ref, plan, machine, source_lattice, first_turn, turns; paired=false)
     ref === nothing && return nothing
     p = plan.program
-    local_stations = plan.links isa _ProgrammedRing
+    profile = _program_profile(ref, plan)
     refs = _ramp_design_references(machine,source_lattice)
     if refs !== nothing && isempty(refs)
         lattice = _lattice_name(source_lattice)
@@ -435,10 +426,10 @@ function _program_receipt(ref, plan, machine, source_lattice, first_turn, turns;
     end
     last = first_turn + turns
     steps = count(n -> _program_at(p,n) != _program_at(p,n+1), first_turn:last-1)
-    turns > 0 && steps == 0 && !local_stations && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
+    turns > 0 && steps == 0 && profile === :boundary && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
     return (name=p.name, knob=reference_energy(ref).path, energy_key=ref.energy_key,
             start_turn=p.start_turn, length=length(p.values), sha256=p.digest,
-            profile=local_stations ? :per_cavity : :boundary,
+            profile=profile,
             E0_first=_reference_at(ref,p,first_turn).E0, E0_last=_reference_at(ref,p,last).E0, steps=steps)
 end
 

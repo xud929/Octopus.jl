@@ -249,7 +249,7 @@ end
     # Inspect the type first. Rendering a missing callee can recurse on 1.12.4.
     @test_throws ArgumentError execute!(task, _li_rep(); turns=1)
     calls = Ref(0)
-    action = BeamSwapAction(() -> (calls[] += 1; _li_rep()))
+    action = _CountingTurnAction(calls)
     @test_throws ArgumentError execute!(TrackingTask((action, 3)), _li_rep())
     @test calls[] == 0
     # Coordinator ruling 2 (stage 2): a Lattice or a Machine given as a child is

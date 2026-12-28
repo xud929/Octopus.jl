@@ -119,7 +119,15 @@ bounds, the Gaussian class (`beta`, `alpha`, `emit`, `cutoff`) and the RNG
 class (`rng_id`, `rng`; plan step 5b). The `:beam_initialization` receipt
 records each as the value the draw read: `rng_id` the stream drawn (`nothing`
 when an explicit `rng` drew) beside `requested_rng_id`, `rng` the explicit
-generator's type.
+generator's type. The receipt also records `rebuilt=false` for a fresh draw
+or grid and `rebuilt=true` for a successful `Beam(recipe, ...)`. This flag
+belongs to the execution. The recipe stays the same on replay on the same
+backend. A failed rebuild emits no successful initialization receipt.
+
+For a counter draw, both backends apply normalization, coupling, dispersion
+and offsets on the host before the final transfer. Matching seed, method,
+stream, options and coordinate precision give identical initial coordinates
+on CPU and CUDA. Explicit generators keep their own sampling behavior.
 
 Every beam carries how it was built, `beam.recipe`, a `BeamRecipe` (plan step
 9 part (c); a record like `ReferenceParticle`, not a Core Object): the form
@@ -789,7 +797,8 @@ receipts. Since API migration stage 6 (ruling 41) every artifact also holds
 the `beam` (1, or 1 and 2 for a strong-strong task), the `source` of the
 reference's motion (`"beam"`: fixed; `"ramp"`; `"accelerating"`; `"none"`: a
 coordinate-only beam), `completed` (1 once the window ended, 0 for a window
-that failed after its prepare), and the design reference the task's machine
+that failed after its prepare), the reference-program `profile`, the design
+reference the task's machine
 saves for its lattice, the beam's initial (window-start) reference, its
 current (window-end) reference and its construction reference, each as
 `<name>_present`, `_charge`, `_mc2`, `_key`, `_value` -- read with
@@ -799,11 +808,15 @@ current (window-end) reference and its construction reference, each as
 Symbol and each reference a `(charge, mc2, key, value)` tuple or `nothing`)
 is recorded only when the reference can move (a ramp or an accelerating
 line), so fixed-reference runs record what they recorded before.
-Since plan step 9 part (c) every artifact also holds `/beam_recipes`: one row
-per beam at each `execute!`'s start (`slot`, `beam`, `turn` the window's
-first, `source = "window"`) and one per coordinate replacement a
-`BeamSwapAction` makes (`source = "swap"`, the swap's turn), each naming its
-recipe by `recipe_sha256`; the codec text is stored once per digest under
+The profile is `"boundary"` for an external step, `"per_cavity"` for a
+programmed ring with local accelerating stations, and `"none"` without a
+program. It describes the prepared plan for that beam even when the window
+fails. Earlier rows without this field read as `"unknown"` and keep that
+value on continuation.
+
+Every artifact also holds `/beam_recipes`, with one row per beam at each
+`execute!`'s start. Each row records the `slot`, `beam`, first `turn` and
+`source = "window"`, and names its recipe by `recipe_sha256`; the codec text is stored once per digest under
 `/beam_recipe_texts/<sha256>` (not a product kind; the table of contents maps
 digest to bytes). `read(out, :beam_recipes)` returns the columns with the
 decoded `BeamRecipe`s in `recipe`, so `Beam(read(out, :beam_recipes).recipe[1],
@@ -848,8 +861,16 @@ quantities used for the means in collision order within each turn.
 Changing the order in which workers finish therefore leaves the sums
 unchanged for identical meshes. Different MPI rank counts can still
 group the additions differently.
-`tracking_task_option_schema()` and `strong_strong_task_option_schema()`
-each describe `artifact` and `loss_report`; `configuration_report(task, rep)`
+Both task option schemas describe the configuration owned by the task,
+including `artifact` and `loss_report`. The line or pair of lines is positional.
+For `TrackingTask`, hooks, contracts and analyses are structural inputs.
+Both tasks delegate execution settings to their policy. `StrongStrongTask`
+also delegates solver selection and diagnostics, including the direct
+`record_turn_times` spelling. Retired keywords only issue migration errors.
+`validate_configuration_metadata()` compares both schemas with the named
+keywords of their accepting builders and checks the exceptions too.
+
+`configuration_report(task, rep)`
 (`configuration_report(task, beam1, beam2)` for a strong-strong task)
 carries an `output` entry pair whose artifact entry is `:unresolved` while
 `append` or `record_turn_values` is requested (both are decided at
@@ -868,6 +889,39 @@ For the physics/method theory behind the beam-beam solvers (longitudinal-kick
 formulas and virtual-drift conventions, the weak-strong source model, and the
 spectral and Gaussian-subtracted PIC solvers), see the theory notes indexed in
 `docs/README.md`, starting from `docs/theory/beam_beam_longitudinal_kick.md`.
+
+### Replace a beam between turns
+
+To replace a beam between turns, call `execute!` again on the same task.
+Leave `start_turn` unset to continue from the next absolute turn. Use a
+file-backed artifact with `append=true` to retain both windows.
+
+```julia
+using Octopus
+emit = (1e-9, 1e-9, 1e-6)
+a = Beam(64, CPUThreadsBackend; emit, reference=ReferenceParticle(:proton; E0=100e9))
+b = Beam(64, CPUThreadsBackend; emit, reference=ReferenceParticle(:proton; E0=110e9))
+lat = Lattice("R", DriftSpec(L=0.4); beam=a)
+task = TrackingTask(lat; artifact=RunArtifact("windows.h5"; append=true))
+execute!(task; turns=2)                # turns 0 and 1 on a
+lat.beam = b
+execute!(task; turns=2)                # turns 2 and 3 on b
+read(TaskOutput("windows.h5"), :beam_references).current_value
+```
+
+An explicit `execute!(task, b; turns=2)` also selects the new beam for
+that call. For two beams, use `execute!(pair, b, partner)` or update the
+corresponding lattice attachment. The new beam supplies its reference,
+population and particle storage. Each programmed reference must match its
+slot at the entrance turn. The partner keeps its own ramp corrections.
+Aperture loss bookkeeping follows the beam. Clear an existing tune or
+reset binding with `clear_particle_tunes!(task)` or
+`clear_phase_space_reset!(task)` before replacing its particles.
+
+`BeamSwapAction` was removed. A window starts before the first element.
+Moving a mid-turn replacement there can change which kicks survive.
+Use a custom `AbstractBeamAction` for a callback at a specific placement.
+Multi-rank execution refuses such actions.
 
 ## Measure Execution Policies
 
@@ -1013,12 +1067,6 @@ For Float32 coordinates, a relative momentum step up to
 at the boundary or at the accelerating station. Continue with the same
 task, program and coordinate arrays in particle order to keep the residuals
 between windows. A fresh start, a new beam or a larger step clears them.
-`BeamSwapAction` clears the corrections for the replaced particles only.
-For a replacement between turns, continue the task with the new beam
-in the next `execute!` call. A file-backed `RunArtifact` with `append=true`
-keeps successive windows. An in-line `BeamSwapAction` instead copies
-coordinates into existing storage, keeping the destination reference.
-Its source must be independent of any beam being tracked.
 The first small step needs 12 bytes per local particle. A continued window
 can hold two copies until it commits. This corrects rescaling only. The
 rest of a Float32 line still rounds each element's coordinates.
@@ -1615,12 +1663,13 @@ with and without it compiles to the same runtime bit for bit), kept by the
 keyword rebuild, the flexible form, the numeric retyping, a derived lattice
 and the snapshot, which writes it as `template = "Q"` in the element's table
 and reads it back as written (never looking the template up; the format stays
-3); every friendly constructor and the flexible form accept it as the stored
-form, a non-empty string, anything else refused by name on every route, the
-snapshot's writer included, and a placement override of it is refused by name
-(a label of the spec, not a placement parameter). The MAD-X translator
-flattens a class element (`QF: Q, K1 = 1.0`) into its own parameters, so a
-translated lattice carries no label. The stored key of a removed spelling (one
+3). Element constructors and assignments accept a nonempty `AbstractString`
+and store a `String`. A line cannot carry a `template` label. Placement
+overrides cannot set it either. The MAD-X translator records the immediate
+user-defined parent in the parser's canonical spelling. For example,
+`QF: Q, K1 = 1.0` records `template = "q"`. Built-in families supply no label.
+The native definition keeps its resolved parameters and deferred expressions.
+The stored key of a removed spelling (one
 table, `_REMOVED_STORED_KEYS`) -- a thin cavity's `beta0`, the radiation
 element's `sigma`, the Gaussian strong beam's `mean` and `hvoffset` (removed in
 the API cleanup), and the PTC finite-length cavities' `beta0` (removed in the
@@ -1746,6 +1795,12 @@ lookup, export and task admission. One builder serves every spelling:
 `opts` are the lattice options `knob_root` and `eltype` (`reference` was one
 until API migration stage 4C and is refused by name since); the
 composing spellings also take `expand` and `tags`, handed to `BeamLine`.
+See `machine_description_option_schema(:line)`. Pass a collection such as
+`tags=(:arc, "cold")`. Each placement receives a set of symbols, including
+the inherited tags of expanded children. Select them with
+`find_entries(line, :cold)`. The empty default adds none. A scalar string,
+a scalar symbol and non-label items are invalid. Ready-made entries already
+own their tags and reject this keyword.
 Refused by name with the remedy: no name and anything but one `BeamLine`;
 two explicit names, even equal; positional children together with `line =`;
 a `Lattice` or a `Machine` as an input or a child anywhere (`BeamLine` and

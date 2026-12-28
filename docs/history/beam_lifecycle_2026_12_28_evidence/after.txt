@@ -1,0 +1,22 @@
+Julia 1.12.4 threads 4 NVIDIA RTX 4500 Ada Generation
+mapped Float32 c77563b641810fed0c892f96df1084ce94a71ed35ee884165d780aee89bfc4d8 c77563b641810fed0c892f96df1084ce94a71ed35ee884165d780aee89bfc4d8 fresh=false rebuilt=true
+uniform Float32 462fb3df8c709004e8908005eb6c93aa09865ac7f9795a4e4252a34ca25e4d22 rebuilt=true
+grid Float32 0f8531eee02e07c54a468700348c52495ea380da5d3db1b04d3f9edc24fa22d5 rebuilt=true
+explicit Float32 3769d8fb6192c867323453e0c79c5ab3aeedb0b83090d7f3ed227fac8fbb0de0
+mapped Float64 7702af32d66c418729dd30f5beafe45382aed403547a3497051e0c05c423a587 7702af32d66c418729dd30f5beafe45382aed403547a3497051e0c05c423a587 fresh=false rebuilt=true
+uniform Float64 faa79d4201435584a302fd8196fd20b8a9c3c02011b07c9531c9aeee1dcf60f4 rebuilt=true
+grid Float64 345511b2b760f5ba80125cbe1f470c7d1e5b37e84bc07d0dd2e0870a9bae7b54 rebuilt=true
+explicit Float64 8410623b6f5be3c540de8c2d43540bddcc3860682bfd82bab7e47744b16f23aa
+line keys (:tags, :expand)
+profile column true
+bounded guard derived true
+template stored String
+ArgumentError: ElementSpec{:line}: `template` is not supported on a line. Omit the label.
+q 2.0 nothing
+qf 2.0 q
+f 3.0 qf
+ArgumentError: the runtime object UnknownLength at s = 0.0 m defines no arc length, and test reads an arc position it makes unknown: ds_turn would be wrong. Hand the task the element as its spec.
+tracking_task_option_schema ArgumentError: TrackingTask.loss_report is missing from the task schema
+tracking_task_option_schema ArgumentError: TrackingTask.policy is not a task option
+strong_strong_task_option_schema ArgumentError: StrongStrongTask.loss_report is missing from the task schema
+strong_strong_task_option_schema ArgumentError: StrongStrongTask.policy is not a task option

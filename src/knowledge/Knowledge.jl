@@ -90,8 +90,8 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # the owner's answer 5 of 2026-12-07: a flag is a Bool).
         _check_bool_params(Kind, params)
         # The class form's label is a non-empty string on every route
-        # (`_check_spec_labels`; plan step 9 part (c), item (a)).
-        _check_spec_labels(Kind, params)
+        # (`_normalize_spec_labels!`; plan step 9 part (c), item (a)).
+        _normalize_spec_labels!(Kind, params)
         hook = _FLEXIBLE_FOLD_HOOK[]
         hook === nothing || hook(Kind, params)
         spec = new{Kind}(params)
@@ -364,7 +364,7 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     _is_convention_key(Kind, name) &&
         _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
     _check_bool_param(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
-    _check_spec_label(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
+    value = _check_spec_label(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
     p = getfield(spec, :params)
     if !haskey(p, name) && !(name in _PLACEMENT_PARAM_KEYS) && !(name in _KIND_INDEPENDENT_SPEC_KEYS)
         meta = _element_meta_or_nothing(spec)
@@ -423,7 +423,7 @@ function set_param!(spec::ElementSpec, key::Symbol, value)
     # A flag is a Bool on this door too (`_check_bool_param`; plan step 6, the owner's answer 5).
     _check_bool_param(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # The class form's label is a non-empty string here too (`_check_spec_label`).
-    _check_spec_label(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
+    value = _check_spec_label(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # A `nothing` on a reference key reads as absent here too (`_reference_key_reads_absent`).
     if _reference_key_reads_absent(kind(spec), key, value)
         _refuse_masking_reference_key(spec, key, value, () -> "set_param!: $(kind(spec))")
@@ -700,7 +700,7 @@ src/elements/templates.jl). Until then `name` and `numeric_type` were spelled
 by hand at each reader. Each consumer decides per key from this table:
 
 - the unknown-key warning (`_warn_unknown_spec_keys`) and an assignment
-  `spec.key = value` (`setproperty!`) accept every key of it on every kind;
+  `spec.key = value` (`setproperty!`) recognize the keys, subject to the line restriction below,
 - the snapshot codec declares every key of it (`_toml_declared_keys`,
   src/lattice/toml.jl) and decodes a key no schema declares by this table's
   entry (`_toml_element_hint`), so `template = 3` is refused by type;
@@ -713,12 +713,12 @@ by hand at each reader. Each consumer decides per key from this table:
   src/elements/beam_line.jl) refuse a label on a placement: `name` by its own
   guards (a line's structure, an element's provenance path), `template` by
   `_guard_spec_label` (a label of the spec, not a placement parameter);
-- a `template` value is a non-empty string on every route
+- a `template` value is stored as a non-empty `String` on elements and refused on lines
   (`_check_spec_label`).
 
 `name` and `numeric_type` are declared in every kind's schema (spliced from
 `_PLACEMENT_PARAMS`); `template` in none: it is the class form's provenance,
-described on `element_help`'s class-form line and accepted by every kind
+described on `element_help`'s class-form line and accepted by non-line kinds
 through this table. The suite's tripwire ("Spec labels: every consumer of
 the kind-independent stored keys reads the one table ...",
 test/suite/lattice_machine.jl) calls every consumer on every key.
@@ -732,29 +732,34 @@ const _KIND_INDEPENDENT_PARAMS = (
     name=_PLACEMENT_PARAMS.name,
     numeric_type=_PLACEMENT_PARAMS.numeric_type,
     template=ParamMeta(default=nothing, type=AbstractString,
-        meaning="the name of the template the class form derived this spec from (QuadrupoleSpec(Q; name = \"QF\", ...) stores template = \"Q\"; a chain records the immediate template; no key when the template has no name): provenance, written to the machine snapshot and read back as written, never read by a compile; a non-empty string on every route, refused on a placement override"),
+        meaning="the name of the template the class form derived this spec from (QuadrupoleSpec(Q; name = \"QF\", ...) stores template = \"Q\"; a chain records the immediate template; no key when the template has no name): provenance, written to the machine snapshot and read back as written, never read by a compile; a non-empty string stored as String, refused on lines and placement overrides"),
 )
 const _KIND_INDEPENDENT_SPEC_KEYS = keys(_KIND_INDEPENDENT_PARAMS)
 
 """
-    _check_spec_label(kind, key, value, source) -> nothing
-    _check_spec_labels(kind, params; source) -> nothing
+    _check_spec_label(kind, key, value, source) -> stored value
+    _normalize_spec_labels!(kind, params; source) -> nothing
 
 The value rule of the class form's label, `template`, on every route that
 writes one (the flexible form, the door every friendly, typed, class-form
 constructor, keyword rebuild, numeric retyping and the snapshot reader pass;
 an assignment `spec.template = ...`; `set_param!`; the snapshot writer): a
-non-empty `AbstractString`, anything else (a `Symbol`, an empty string, a
+non-empty `AbstractString` stored as `String` on elements only. Lines reject
+the key. Other values (a `Symbol`, an empty string, a
 number, `nothing`) refused by name. Every other key passes (`name` keeps its
 own rules). `source` is a `String` or a function returning one.
 """
 function _check_spec_label(Kind::Symbol, key::Symbol, value, source)
-    key === :template || return nothing
-    (value isa AbstractString && !isempty(value)) && return nothing
+    key === :template || return value
+    if Kind === :line
+        context = source isa AbstractString ? source : source()
+        throw(ArgumentError("$(context): `template` is not supported on a line. Omit the label."))
+    end
+    (value isa AbstractString && !isempty(value)) && return String(value)
     where = source isa AbstractString ? source : source()
     meta = get(ELEMENT_META_BY_KIND, Kind, nothing)
     ctor = meta === nothing ? nothing : meta.friendly_constructor
-    derive = (ctor isa Type && Kind !== :line) ?
+    derive = ctor isa Type ?
         "Derive the spec through the class form ($(nameof(ctor))(template; name = ...)), which stores it, give" :
         "Give"
     throw(ArgumentError(
@@ -762,8 +767,8 @@ function _check_spec_label(Kind::Symbol, key::Symbol, value, source)
         "record of the template a spec was derived from, a non-empty string (the template's name, e.g. " *
         "template = \"Q\"). $(derive) a non-empty string, or leave the key out"))
 end
-function _check_spec_labels(Kind::Symbol, params::AbstractDict; source=() -> "ElementSpec{$(repr(Kind))}")
-    haskey(params, :template) && _check_spec_label(Kind, :template, params[:template], source)
+function _normalize_spec_labels!(Kind::Symbol, params::AbstractDict; source=() -> "ElementSpec{$(repr(Kind))}")
+    haskey(params, :template) && (params[:template] = _check_spec_label(Kind, :template, params[:template], source))
     return nothing
 end
 

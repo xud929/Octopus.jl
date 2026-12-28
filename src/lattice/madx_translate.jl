@@ -469,6 +469,9 @@ function _madx_native_element!(c::_MADXConversion,name::String)
         end
     end
     isdefined(@__MODULE__,constructor) || _madx_error(d.location,"native $(constructor) is not available")
+    # Physics was resolved at definition time. Retain the immediate parent
+    # without re-reading it after a possible later assignment.
+    d.template === nothing || (args[:template] = d.template)
     spec = getfield(@__MODULE__,constructor)(;args...)
     c.native_elements[name]=spec
     c.constructors[name]=constructor
@@ -764,6 +767,11 @@ returns the Machine as its last expression. Input sources cannot be
 overwritten. The BEAM reference is the result's `reference` and the machine's
 saved design reference `data[:design_references][:NAME]`; the lattice carries
 none (API migration stage 4C).
+
+A user-defined parent supplies the element's `template` label in canonical
+lowercase. A chain keeps its immediate parent. Built-in families have no
+label. Resolved parameters and deferred expressions remain independent of
+this provenance.
 
 The physics reference is MAD-X PTC model=1, exact=true, time=false, default
 NOCHARGE (source normalized magnetic fields and cavity voltage are not

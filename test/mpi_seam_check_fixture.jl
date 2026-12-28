@@ -735,35 +735,15 @@ and the arm the child runs twice for fixed-rank repeatability."""
 _mpi_check_pic_skewed_slicing() =
     Octopus.LongitudinalSlicing(nslices=3, method=:specified, positions=[-1.5, 1.5])
 
-"""
-    _mpi_check_swap_provider(beam) -> (provider, calls)
-
-A `BeamSwapAction` provider that hands back `beam` -- built under the same
-policy as the beam being tracked, so it is the same shard on every rank --
-and counts its calls in `calls`, so the child's one-rank half can show the
-action RAN (once per tracked turn) and the divided half that the refusal
-fired before it could (zero). Zero-argument on purpose: `_call_provider`
-hands a provider that accepts the context the context itself, which is how
-`BeamSwapAction(identity)` came to swap a `TrackingContext` in for the beam
-and throw at one rank (F-222).
-"""
-function _mpi_check_swap_provider(beam)
-    calls = Ref(0)
-    provider = () -> (calls[] += 1; beam)
-    return provider, calls
+# Count actual callbacks independently of refusal detection on every rank.
+struct _MPICheckAction <: Octopus.AbstractBeamAction
+    calls::Base.RefValue{Int}
 end
+Octopus.apply_action!(action::_MPICheckAction, ctx, rep) = (action.calls[] += 1; nothing)
 
-"""
-The strong-strong task with a line ACTION in line 1, the one thing left that
-a divided run refuses; `provider` is the action's (see
-`_mpi_check_swap_provider`). No line observers and no artifact: a
-`MomentObserver` is an artifact view, and with the observers in and the
-artifact out this task threw the artifact-view `ArgumentError` at one rank,
-which the child's inline fold read as "ran" until the 2026-10-19 fix batch
-(F-222).
-"""
-_mpi_check_ss_task_with_action(policy, provider) = Octopus.StrongStrongTask(
-    (Octopus.BeamSwapAction(provider), _mpi_check_ss_line(1; observers=false)...),
+# Isolate action admission from artifact-bound observers.
+_mpi_check_ss_task_with_action(policy, action) = Octopus.StrongStrongTask(
+    (action, _mpi_check_ss_line(1; observers=false)...),
     _mpi_check_ss_line(2; observers=false); policy=policy)
 
 """Rank 0's view of what the strong-strong run recorded: the luminosity series

@@ -2767,6 +2767,11 @@ of [`ConfigurationOptionMeta`](@ref) — the same shape as
 [`diagnostics_option_schema`](@ref) and
 [`cuda_pic_launch_option_schema`](@ref), and discoverable the same way.
 
+The line pair is positional. Policy and solver selections belong to their
+own objects, and `record_turn_times` configures `diagnostics`. Retired seed
+and luminosity keywords only raise migration errors. The forwarding line
+constructor checks its keywords against the accepting builder.
+
 Added by the 2026-08-05 audit (U3-5): `luminosity_append` landed with a
 configuration-report entry but no schema, so nothing mechanical paired its
 documented default with the constructor. It was then the only public
@@ -2895,7 +2900,7 @@ function _beam_initialization_metadata_errors(schema=beam_initialization_option_
             # A `requested_<option>` field is the request beside a resolved
             # option (grid_size, grid_step, rng_id), derived by its prefix.
             requested(name) = Symbol(:requested_, name)
-            auxiliary = Set{Symbol}((:n_macro, :coordinate_type))
+            auxiliary = Set{Symbol}((:n_macro, :coordinate_type, :rebuilt))
             for k in keys(observed)
                 startswith(String(k), "requested_") && push!(auxiliary, k)
             end
@@ -2937,7 +2942,8 @@ Cross-check every public configuration schema against its constructor:
 execution policies, `LongitudinalSlicing`, `CUDAPICLaunchConfig`, the Poisson
 solvers, `StrongStrongTask` options, diagnostics, schedules, observers, and
 the Beam initialization options (distribution and bounds, Gaussian, RNG).
-Checks that schema keys match public fields, metadata defaults match
+Checks both task schemas against their accepting builders in both directions,
+that schema keys match public fields, metadata defaults match
 constructor defaults, every option names a runtime consumer, and every
 concrete solver/observer defined in Octopus is covered. Throws an
 `ArgumentError` listing every violation; returns `true` when clean. Run by
@@ -3132,28 +3138,8 @@ function validate_configuration_metadata()
     # was available here too (2026-08-05_b audit, U5-4).
     default_task = StrongStrongTask((StrongStrongCollision(:probe),),
                                     (StrongStrongCollision(:probe),))
-    # Key completeness, which no tripwire covered for the task schema: a new
-    # public task option is unchecked until it appears here.
-    Set(keys(strong_strong_task_option_schema())) ⊆ Set(fieldnames(StrongStrongTask)) ||
-        push!(errors, "StrongStrongTask schema names a key the type does not have")
-    for (name, meta) in pairs(strong_strong_task_option_schema())
-        meta.consumer === :unspecified && push!(errors,
-            "StrongStrongTask.$(name) has no runtime consumer")
-        isequal(getproperty(default_task, name), meta.default) || push!(errors,
-            "StrongStrongTask.$(name) metadata default disagrees with constructor")
-    end
-    # TrackingTask's own options (2026-09-07), the same three checks the block
-    # above applies to StrongStrongTask, against a CONSTRUCTED task rather than
-    # a literal -- the U5-4 rule.
-    default_tracking = TrackingTask(())
-    Set(keys(tracking_task_option_schema())) ⊆ Set(fieldnames(TrackingTask)) ||
-        push!(errors, "TrackingTask schema names a key the type does not have")
-    for (name, meta) in pairs(tracking_task_option_schema())
-        meta.consumer === :unspecified && push!(errors,
-            "TrackingTask.$(name) has no runtime consumer")
-        isequal(getproperty(default_tracking, name), meta.default) || push!(errors,
-            "TrackingTask.$(name) metadata default disagrees with constructor")
-    end
+    append!(errors, _task_metadata_errors(default_task, strong_strong_task_option_schema()))
+    append!(errors, _task_metadata_errors(TrackingTask(()), tracking_task_option_schema()))
     # RunArtifact's own options (2026-10-15, with `record_turn_values`;
     # `append` and `capacity` had shipped without a schema), the same three
     # checks against a CONSTRUCTED artifact -- the constructor touches no file,
@@ -3265,13 +3251,8 @@ function validate_configuration_metadata()
     # keeps the next observer from repeating that.
     # Recursive for the same reason as the solver walk above (2026-09-07).
     # Actions by TYPE TREE, as the observers below: one `action_option_schema`
-    # per concrete `AbstractBeamAction`, every option with a consumer,
-    # `BeamSwapAction` exempt by name (it holds the function that provides the
-    # replacement beam and has no options to describe; the snapshot refuses it
-    # the same way). The ramp's defaults against a CONSTRUCTED default ramp
-    # (its two required options given; the knob need not exist at construction).
+    # per concrete `AbstractBeamAction`, every option with a consumer.
     for T in _concrete_octopus_subtypes(AbstractBeamAction)
-        T === BeamSwapAction && continue
         if !hasmethod(action_option_schema, Tuple{Type{T}})
             push!(errors, "$(T) is a concrete Octopus beam action with no action_option_schema")
             continue
@@ -3895,7 +3876,47 @@ end
 
 # The builder's keyword roster, read from its method rather than copied by hand
 # (`only`: a second method would need a second roster, and fails loudly here).
-const _STRONG_STRONG_KEYWORDS = Tuple(Base.kwarg_decl(only(methods(_strong_strong_task))))
+_strong_strong_builder_keywords() = Tuple(Base.kwarg_decl(only(methods(_strong_strong_task))))
+const _STRONG_STRONG_KEYWORDS = _strong_strong_builder_keywords()
+
+# The public line builders own the accepted keywords. A forwarding splat
+# contributes no option. The paired builder also owns the rejection roster.
+_task_nonoptions(::Type{TrackingTask}) = (
+    structural=(:hooks, :contracts, :analyses), delegated=(:policy,),
+    retired=(:seed, :actions, :observers, :loss_log, :luminosity))
+_task_nonoptions(::Type{StrongStrongTask}) = (
+    structural=(), delegated=(:policy, :default_poisson_solver, :poisson_solver, :diagnostics, :record_turn_times),
+    retired=(:seed, :luminosity_path, :luminosity_append, :luminosity))
+
+function _task_metadata_errors(task, schema)
+    T = task isa StrongStrongTask ? StrongStrongTask : TrackingTask
+    errors = String[]
+    accepted = Set(k for m in methods(T) if m.module === (@__MODULE__)
+                     for k in Base.kwarg_decl(m) if !endswith(String(k), "..."))
+    if T === StrongStrongTask
+        builder = _strong_strong_builder_keywords()
+        builder == _STRONG_STRONG_KEYWORDS || push!(errors, "StrongStrongTask forwarding disagrees with its builder")
+        union!(accepted, builder)
+    end
+    exceptions = Set(Iterators.flatten(values(_task_nonoptions(T))))
+    for key in setdiff(exceptions, accepted)
+        push!(errors, "$T.$key is exempt but absent from the constructor")
+    end
+    expected = setdiff(accepted, exceptions)
+    for key in setdiff(expected, keys(schema))
+        push!(errors, "$T.$key is missing from the task schema")
+    end
+    for (key, meta) in pairs(schema)
+        key in expected || push!(errors, "$T.$key is not a task option")
+        meta.consumer === :unspecified && push!(errors, "$T.$key has no runtime consumer")
+        if !hasfield(typeof(task), key)
+            push!(errors, "$T schema names a key the type does not have: $key")
+        elseif !isequal(getproperty(task, key), meta.default)
+            push!(errors, "$T.$key metadata default disagrees with constructor")
+        end
+    end
+    return errors
+end
 
 """
     _strong_strong_refuse_unknown_keywords(kwargs) -> nothing
@@ -4305,8 +4326,7 @@ function _admit_strong_strong_window!(task,beam1,beam2,sources,turns,start_turn,
         end
         divided && _mp_global_count(0) != 0 &&
             throw(ArgumentError("a rank refused the strong-strong window"))
-        return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2),
-                                      _WINDOW_RECIPE_ARTIFACT => task.artifact) do
+        return Base.ScopedValues.with(_EXECUTING_BEAMS => (beam1, beam2)) do
             active === nothing || return _run_strong_strong_window!(task,beam1,beam2,active,window...)
             policy = _resolve_strong_strong_policy(task,beam1,beam2)
             _with_execution_policy(policy) do
@@ -4784,7 +4804,8 @@ function _execute_strong_strong_task!(
             # The window's `/beam_references` rows, one per beam (API migration stage 6, ruling 41).
             _ra_write_beam_references!(task.artifact,
                 [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
-                                     _saved_design_reference(task.machine, task.source_lattices[which]))
+                                     _saved_design_reference(task.machine, task.source_lattices[which]),
+                                     _program_profile(task.reference_programs[which], (blocks1, blocks2)[which].turn_plan))
                  for which in 1:2])
             _ra_write_window_beam_recipes!(task.artifact, recipe_entries, first_turn)
             # A fresh mesh-cell record per collision for this window (`/pic_mesh_cells`, plan step 7).
@@ -4852,7 +4873,6 @@ function _execute_strong_strong_task!(
         ctx = TrackingContext()
         Base.ScopedValues.with(_ACTIVE_STRONG_STRONG_DIAGNOSTICS => task.diagnostics,
                                _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times,
-                               _WINDOW_RAMP_STATES => task.turn_streams.ramp_pending,
                                _SPECTRAL_DRAWS => draws) do
             try
                 _execute_strong_strong_turns!(

@@ -863,7 +863,7 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
                     "$(fixture.name): initialization receipt names the wrong backend")
                 uniform = fixture.distribution === :uniform
                 # the Gaussian class is inactive on both bounded forms, the RNG class on :grid
-                expected = (distribution=fixture.distribution, lower=fixture.lower,
+                expected = (distribution=fixture.distribution, rebuilt=false, lower=fixture.lower,
                             upper=fixture.upper, grid_size=fixture.grid_size,
                             grid_step=fixture.grid_step, n_macro=expected_count,
                             coordinate_type=Float64,
@@ -922,6 +922,24 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
     end
     _beam_gaussian_class_effectiveness!(observations, errors, metrics, constructor, backend,
                                         receipt_transform, schema, rid)
+    # Replay each reproducible form, including the counter-free grid.
+    metrics[:rebuilds_checked] = 0
+    for key in (:uniform, :grid_size, :gaussian)
+        haskey(observations, key) || continue  # already reported above
+        original = observations[key]
+        try
+            replay = _beam_initialization_observation(Beam, backend,
+                (original.beam.recipe, backend), (;), receipt_transform)
+            receipt = only(r for r in replay.receipts if r.consumer === :beam_initialization)
+            receipt.backend === backend && get(receipt.values, :rebuilt, nothing) === true &&
+                replay.beam.recipe == original.beam.recipe &&
+                isequal(replay.coordinates, original.coordinates) ||
+                push!(errors, "$(key): rebuild disagrees with recipe, coordinates or rebuilt receipt")
+            metrics[:rebuilds_checked] += 1
+        catch err
+            push!(errors, "$(key): rebuild probe failed: $(sprint(showerror, err))")
+        end
+    end
     metrics[:options_checked] = [name for (name, fixture) in pairs(option_probes)
                                  if haskey(observations, fixture)]
     metrics[:errors] = errors
@@ -988,7 +1006,7 @@ function _beam_gaussian_class_effectiveness!(observations, errors, metrics, cons
                 receipt = only(receipts)
                 kw = case.kwargs
                 explicit = haskey(kw, :rng)
-                expected = (distribution=:gaussian, n_macro=n, coordinate_type=Float64,
+                expected = (distribution=:gaussian, rebuilt=false, n_macro=n, coordinate_type=Float64,
                             beta=haskey(kw, :beta) ? kw.beta : schema.beta.default,
                             alpha=haskey(kw, :alpha) ? kw.alpha : schema.alpha.default,
                             emit=haskey(kw, :emit) ? kw.emit : schema.emit.default,

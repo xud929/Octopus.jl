@@ -1,0 +1,11 @@
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 39
+│   dead = 39
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1991
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 38
+│   dead = 38
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1991
+window starts [0, 2] reference energies [1.0e11, 1.1e11]

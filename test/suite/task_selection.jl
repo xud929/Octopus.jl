@@ -471,67 +471,6 @@ end
     end
 end
 
-# Block a read of the last coordinate, after five arrays have been copied.
-# parent exposes the same root as the unwrapped source to storage admission.
-struct _TSSwapVector <: AbstractVector{Float64}
-    data::Vector{Float64}
-    gate::Union{Nothing,_TSGate}
-end
-Base.parent(v::_TSSwapVector) = v.data
-Base.size(v::_TSSwapVector) = size(v.data)
-function Base.getindex(v::_TSSwapVector, i::Int)
-    i == 1 && v.gate !== nothing && Octopus.observe!(v.gate, nothing, nothing)
-    return v.data[i]
-end
-
-@testset "Beam swaps admit the source for the entire copy and release on every exit" begin
-    lat = _ts_ws_lattice("TS_SWAP")
-    lat.beam = _ts_beam(16)
-    src = lat.beam.rep
-    alias = Phase6DRep(map(a -> view(a, :), coordinate_arrays(src))...)
-    dest = _ts_rep(16, 2.0)
-    before = _ts_bytes(dest)
-    swap(x) = Octopus.apply_action!(BeamSwapAction(() -> x), TrackingContext(), dest)
-    gate = _ts_gate()
-    holder = TrackingTask(lat; hooks=(gate,))
-    job = Threads.@spawn execute!(holder)
-    try
-        @test _ts_wait(gate, job)
-        for source in (lat.beam, src, alias)
-            m = _ts_msg(() -> swap(source))
-            @test occursin("BeamSwapAction", m) && occursin("storage", m)
-            @test _ts_bytes(dest) == before
-        end
-        @test occursin("another execute!", _ts_msg(() -> execute!(TrackingTask(lat))))
-    finally
-        put!(gate.release, nothing)
-        fetch(job)
-    end
-    @test _ts_empty_admission()
-
-    gate2 = _ts_gate()
-    slow = Phase6DRep(ntuple(i -> _TSSwapVector(coordinate_arrays(src)[i], i==6 ? gate2 : nothing), 6)...)
-    copying = Threads.@spawn swap(slow)
-    try
-        @test _ts_wait(gate2, copying)
-        @test occursin("storage", _ts_msg(() -> execute!(TrackingTask(lat))))
-    finally
-        put!(gate2.release, nothing)
-        fetch(copying)
-    end
-    @test _ts_empty_admission()
-    short = _ts_beam(8)
-    @test_throws DimensionMismatch swap(short)
-    @test _ts_empty_admission()
-    @test execute!(TrackingTask(lat)) === lat.beam
-    @test swap(alias) === nothing && _ts_bytes(dest) == _ts_bytes(src)
-    dest.x[1] = 2.0
-    @test _ts_bytes(dest) != _ts_bytes(src)
-    action = ScheduledAction(BeamSwapAction(() -> lat.beam), AtTurns([0]))
-    @test execute!(TrackingTask((MarkerSpec(),); hooks=(action,)), dest) === dest
-    @test _ts_bytes(dest) == _ts_bytes(src) && _ts_empty_admission()
-end
-
 @testset "Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder" begin
     @test Threads.nthreads(:default) >= 2
     gate = _ts_gate()
@@ -1610,4 +1549,39 @@ end
     # Ruling 32: pinned once late in the suite as well (this file runs last): every execute! the suite ran
     # released its storage identities and its resolved attachments.
     @test isempty(Octopus._ADMITTED_STORAGE) && isempty(Octopus._RESOLVED_LATTICES)
+end
+
+@testset "Both collision slots accept explicit and attached replacement windows" begin
+    mktempdir() do dir
+        for slot in 1:2, attached in (true, false)
+            la, lb = _ts_ss_lattices()
+            beams = _ts_ss_beams()
+            la.beam, lb.beam = beams
+            path = joinpath(dir, "pair_$(slot)_$(attached).h5")
+            t = StrongStrongTask(la, lb; artifact=RunArtifact(path; append=true))
+            execute!(t)
+            old = _ts_bytes(beams[slot])
+            ref = slot == 1 ? ReferenceParticle(:electron; E0=11e9) : ReferenceParticle(:proton; E0=250e9)
+            new = _ts_beam(beams[slot].n_global, 1.5; ref)
+            current = Base.setindex(beams, new, slot)
+            control = deepcopy(current)
+            execute!(StrongStrongTask(la.line,lb.line),control...;start_turn=1)
+            if attached
+                (la,lb)[slot].beam = new
+                execute!(t)
+            else
+                execute!(t,current...)
+            end
+            @test t.next_turn[] == 2 && old == _ts_bytes(beams[slot])
+            @test map(_ts_bytes,current) == map(_ts_bytes,control)
+            out = TaskOutput(path)
+            @test read(out,:execution).start_turn == [0,1]
+            recipes = read(out,:beam_recipes)
+            @test recipes.turn == [0,0,1,1] && recipes.beam == [1,2,1,2]
+            @test recipes.recipe == [b.recipe for b in (beams...,current...)]
+            rows = read(out,:beam_references)
+            @test rows.current_value == [b.reference.E0 for b in (beams...,current...)]
+            @test rows.profile == fill("none",4)
+        end
+    end
 end

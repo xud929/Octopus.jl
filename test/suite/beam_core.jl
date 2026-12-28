@@ -30,13 +30,6 @@
         0.0f0 < value < 1.0f0
     end
 end
-# A task-level action that counts its calls: the refused RNG draw's task route
-# below pins that the turn's actions ran before the refusal (plan step 9, review
-# lead R1-5).
-struct _CountingTurnAction <: Octopus.AbstractBeamAction
-    calls::Base.RefValue{Int}
-end
-Octopus.apply_action!(a::_CountingTurnAction, ctx::Octopus.TrackingContext, rep) = (a.calls[] += 1; nothing)
 # An in-line hook that does nothing but cut the task's line into two segments.
 struct _NoopLineObserver <: Octopus.AbstractBeamObserver end
 Octopus.observe!(::_NoopLineObserver, ctx::Octopus.TrackingContext, rep) = nothing
@@ -700,9 +693,7 @@ end
     # 4.4e-18; z happened to be bitwise). The construction now draws,
     # standardizes AND normalizes on the host for either backend and uploads
     # once, so a CUDA beam is the CPU beam of the same seed and `rng_id` bit
-    # for bit for any Twiss parameters; the device is reached only by the
-    # initial maps (`coupling`, `eta`, `zeta`: their kernels' own classes) and
-    # the offset (one add, nothing to contract). Nonzero `alpha` here because
+    # for bit, including the initial maps and offsets. Nonzero `alpha` here because
     # the normalization's `px - alpha*x` is a multiply-add the device would
     # fuse into one rounding, which is why it must not run there. Red on
     # da40d39 in x, px, y, py and pz.
@@ -1132,6 +1123,7 @@ end
     # 7 bounded cases and 8 Gaussian-draw cases (baseline, beta, alpha, emit, cutoff, rng_id, rng twice)
     check = Octopus._beam_initialization_effectiveness(CPUThreadsBackend)
     @test check.passed
+    @test check.metrics[:rebuilds_checked] == 3
     @test check.metrics[:cases_checked] == 15 && check.metrics[:receipts_checked] == 15
     @test Set(check.metrics[:options_checked]) == Set(keys(schema))
     missing_receipts = Octopus._beam_initialization_effectiveness(CPUThreadsBackend;
@@ -1871,10 +1863,9 @@ end
         @test_throws ArgumentError execute!(TrackingTask(line), rep; turns=1)
         @test isequal(pt_probe_rows(rep), initial)
     end
-    action_called = Ref(false)
-    action = BeamSwapAction(() -> (action_called[] = true; rep))
+    action = _CountingTurnAction()
     @test_throws ArgumentError execute!(TrackingTask((spec,); hooks=(action,)), rep; turns=1)
-    @test !action_called[] && calls[] == 0
+    @test action.calls[] == 0 && calls[] == 0
     # Both strong-strong line entrances refuse before either beam moves.
     cpu = CPUThreadsExecutionPolicy(threads=1)
     makebeam(id) = Beam(5, cpu, Float64; charge=-1.0, mc2=EMASS_EV,
@@ -2211,12 +2202,10 @@ end
     @test other_task.phase_space_reset[].snapshot !== snapshot
     @test other_task.phase_space_reset[].snapshot.x == independent.x
     @test snapshot.x != independent.x
-    action_called = Ref(false)
-    replacement = psr_probe_initial(Float64)
-    action = BeamSwapAction(() -> (action_called[] = true; replacement))
+    action = _CountingTurnAction()
     @test_throws ArgumentError execute!(TrackingTask((PhaseSpaceResetSpec(),); hooks=(action,)),
                                         psr_probe_initial(Float64); turns=1)
-    @test !action_called[]
+    @test action.calls[] == 0
     for dim in 1:6
         rep = psr_probe_initial(Float64)
         coordinate_arrays(rep)[dim][1] = NaN
@@ -3079,6 +3068,7 @@ end
                 @test keys(bb.recipe.options) == Octopus._BEAM_RECIPE_OPTIONS[bb.recipe.form]
                 @test only(filter(x -> x.consumer === :beam_initialization, execution_receipts(audit2))).values ===
                       Octopus._beam_initialization_receipt(bb.recipe)
+                @test only(x.values for x in execution_receipts(audit2) if x.consumer === :beam_initialization).rebuilt === false
                 @test bb.recipe.reproducible && (bb.recipe.stream === nothing) == (name === :grid)
             end
         end
@@ -3106,7 +3096,12 @@ end
             # another seed and method in force at the rebuild: the recipe's are read, the global ones kept
             set_global_rng!(seed=0x0bad, method=:splitmix)
             for target in (CPUThreadsBackend, CPUThreadsExecutionPolicy(threads=2), MultiProcessExecutionPolicy())
-                rb = Beam(b.recipe, target)
+                holder = Ref{Any}()
+                audit = with_execution_audit(() -> (holder[] = Beam(b.recipe, target)))
+                rb = holder[]
+                receipt = only(x.values for x in execution_receipts(audit) if x.consumer === :beam_initialization)
+                @test receipt.rebuilt === true
+                @test receipt === Octopus._beam_initialization_receipt(rb.recipe; rebuilt=true)
                 @test global_rng_seed() === UInt64(0x0bad) && global_rng_method() === :splitmix
                 @test _br_same(rb, b)
                 @test rb.reference === b.reference && rb.construction_reference === b.construction_reference &&
@@ -3142,9 +3137,7 @@ end
             end
         end
     end
-    # CUDA: a CUDA beam's recipe rebuilds it on the device bit for bit (its maps ran on the device, as they do
-    # in the rebuild), and a CPU recipe of a beam with no map rebuilt on CUDA is the CPU beam (the counter path
-    # draws, standardizes and normalizes on the host for either backend, F-189).
+    # The counter path applies all maps on the host before transfer.
     if CUDA_TESTS_ACTIVE
         for T in (Float32, Float64), (name, mk) in pairs(_br_fixtures(T, CUDABackend))
             @testset let coordinate_type = T, fixture = name, backend = :cuda
@@ -3154,12 +3147,16 @@ end
                 rg = Beam(g.recipe, CUDABackend)
                 @test rg.rep.x isa Octopus.CUDA.CuArray && _br_same(rg, g) && rg.recipe == g.recipe
                 @test _br_same(Beam(g.recipe, CUDAExecutionPolicy()), g)
+                @test _br_same(Beam(g.recipe, CPUThreadsBackend), g)
             end
         end
         for T in (Float32, Float64)
             set_global_rng!(seed=0x5eed, method=:philox)
-            c = Beam(64, CPUThreadsBackend, T; beta=(0.5, 2.0, 3.0), alpha=(0.1, -0.2, 0.3), emit=(1e-9, 2e-9, 3e-6))
-            @test _br_same(Beam(c.recipe, CUDABackend), c)
+            c = _br_fixtures(T, CPUThreadsBackend).maps()
+            r = c.recipe
+            g = Beam(r.n_macro, CUDAExecutionPolicy(), T; r.options..., rng_id=r.stream.rng_id)
+            @test _br_same(g, c) && g.recipe.stream.rng_id == r.stream.rng_id
+            @test _br_same(Beam(r, CUDABackend), c)
         end
     else
         @test_skip "CUDA device not available: the device rebuild was not run"
@@ -3302,4 +3299,37 @@ end
     execute!(TrackingTask((DriftSpec(L=1.0),); artifact=RunArtifact(p)), b; turns=1)
     @test read(TaskOutput(p), :beam_recipes).recipe == [b.recipe]
     @test read(TaskOutput(p), :all).beam_recipes.recipe == [b.recipe]
+end
+
+@testset "Beam replay validates precision, map and key before claiming a stream" begin
+    O = Octopus
+    id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+    recipe = Beam(8, CPUThreadsBackend).recipe
+    bad = O._beam_recipe_value(merge(O._beam_recipe_payload(recipe),
+        (stream=merge(recipe.stream, (rng_id=id, method=:invalid)),)))
+    audit = ExecutionAudit()
+    with_execution_audit(audit) do
+        @test_throws "unknown RNG method" Beam(bad, CPUThreadsBackend)
+        @test_throws "invertible" Beam(8, CPUThreadsBackend; R=(0.,1.,1.,0.), rng_id=id)
+        @test_throws "cutoff" Beam(8, CPUThreadsBackend, Float32; cutoff=1e-60, rng_id=id)
+        @test !O._rng_id_held_by(id, :beam)
+    end
+    @test !any(r -> r.consumer === :beam_initialization, execution_receipts(audit))
+    bounds = (lower=ntuple(_ -> 0, 6), upper=ntuple(_ -> 1, 6))
+    for T in (O._COUNTER_RNG_FLOAT_TYPES..., Float16, BigFloat)
+        for grid in (true, false)
+            make(S) = grid ? Beam(CPUThreadsBackend, S; bounds..., grid_size=ntuple(_ -> 2,6)) :
+                             Beam(8, CPUThreadsBackend, S; bounds..., distribution=:uniform)
+            if T in O._COUNTER_RNG_FLOAT_TYPES
+                b = make(T)
+                @test _br_same(Beam(b.recipe, CPUThreadsBackend), b)
+            else
+                @test_throws "bounded distributions require" make(T)
+                r = make(Float64).recipe
+                refused = BeamRecipe(r.form,r.n_macro,T,r.backend,r.options,r.stream,r.reference,
+                                     r.reference_spelling,r.npart,r.npart_given,r.reproducible)
+                @test_throws "bounded distributions require" Beam(refused, CPUThreadsBackend)
+            end
+        end
+    end
 end

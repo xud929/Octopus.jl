@@ -448,7 +448,10 @@ integer, else a placeholder (a given `nothing` or a String is no seed).
 _retired_seed_value(seed) = seed isa Integer && !(seed isa Bool) && seed >= 0 ? string(seed) : "<a non-negative integer>"
 
 """
-Public configuration options of `TrackingTask` itself, the twin of
+The line, hooks, contracts and analyses compose the task. Policy options
+belong to the selected policy. Retired seed, hooks aliases, loss log and
+luminosity spellings only raise migration errors. The remaining keywords
+are the public configuration options of `TrackingTask` itself, the twin of
 `strong_strong_task_option_schema()`. Checked by
 `validate_configuration_metadata()`: every key must be a field, every declared
 default must equal what the constructor builds, and every option must name a
@@ -897,7 +900,7 @@ the artifact writes) would read an arc position the walk cannot know because
 a runtime object with no length (`_runtime_arc_length` is `nothing`) sits ahead
 of it (plan step 9 part (c), the owner's answer 3 of 2026-12-09). `what` says
 which number would be wrong. The remedy is a working route: the element as its
-spec, or its length declared for its type. The stamped walks (probes,
+spec. The stamped walks (probes,
 luminosity channels, collision markers) do not refuse: they stamp no `s`.
 """
 function _refuse_unknown_arc(elements, what::AbstractString, dependent::AbstractString)
@@ -905,12 +908,9 @@ function _refuse_unknown_arc(elements, what::AbstractString, dependent::Abstract
     isempty(found) && error("_refuse_unknown_arc: no runtime object of unknown length in the line; " *
                             "the caller's NaN position has another cause")
     first_found = first(found)
-    T = nameof(typeof(first_found[3]))
     throw(ArgumentError(
-        "$(_unknown_arc_object_label(first_found)) defines no arc length (no `Octopus._runtime_arc_length` " *
-        "method for $(T)), and $(dependent) reads an arc position it makes unknown: $(what) would be wrong. Hand " *
-        "the task the element as its spec (compile_runtime compiles it the same), or declare the type's " *
-        "length in metres, `Octopus._runtime_arc_length(op::$(T)) = <metres>`."))
+        "$(_unknown_arc_object_label(first_found)) defines no arc length, and $(dependent) reads " *
+        "an arc position it makes unknown: $(what) would be wrong. Hand the task the element as its spec."))
 end
 
 """
@@ -1303,7 +1303,7 @@ execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
     (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam),
                             _REFERENCE_CONTEXT => beam.reference,
                             _EXECUTING_BEAMS => (beam,)) do
-         execute!(task, beam.rep; turns=turns, start_turn=start_turn)
+         _execute_tracking_rep!(task, beam.rep; turns, start_turn)
          # The window completed (its turn stored): the beam's current reference follows the executor's
          # transition (ruling 38), the one place it moves.
          _transition_after_window!(task, beam)
@@ -1415,9 +1415,9 @@ end
 
 # One `/beam_references` row for beam `which` of an execute! (ruling 41): the window-start references and
 # the design reference; `current = initial` until the success path completes the row.
-function _beam_reference_row(beam, which::Integer, source::Symbol, design)
+function _beam_reference_row(beam, which::Integer, source::Symbol, design, profile::Symbol)
     initial = beam === nothing ? nothing : beam.reference
-    return (beam=which, source=initial === nothing ? "none" : String(source), design=design,
+    return (beam=which, source=initial === nothing ? "none" : String(source), profile=profile, design=design,
             initial=initial, current=initial, construction=beam === nothing ? nothing : beam.construction_reference)
 end
 
@@ -1526,6 +1526,16 @@ directly, where it has them.
 const _EXECUTING_BEAMS = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
+    # A callback can enter an independent task with bare coordinates. It
+    # must not borrow the calling beam's physics or artifact provenance.
+    _EXECUTING_BEAMS[] === nothing && return _execute_tracking_rep!(task, rep; turns, start_turn)
+    return Base.ScopedValues.with(_EXECUTING_BEAMS => nothing, _REFERENCE_CONTEXT => nothing,
+                                  _STRONG_BEAM_FACTORS => nothing) do
+        _execute_tracking_rep!(task, rep; turns, start_turn)
+    end
+end
+
+function _execute_tracking_rep!(task::TrackingTask, rep; turns, start_turn)
     _begin_tracking_task_mutation!(task,
         "a TrackingTask cannot execute concurrently or recursively; use independent tasks for parallel runs")
     admission = nothing
@@ -1565,13 +1575,13 @@ if _HAS_CUDA
 end
 _coordinate_storage_ids(rep::Phase6DRep) = map(_storage_ids, coordinate_arrays(rep))
 _coordinate_storage_ids(rep) = ()     # not a representation: the existing refusals answer it
-function _admit_storage!(reps::Tuple, route="execute!")
+function _admit_storage!(reps::Tuple)
     ids = UInt[id for rep in reps for set in _coordinate_storage_ids(rep) for id in set]
     isempty(ids) && return nothing
     token = Threads.atomic_add!(_ADMISSION_TOKEN, 1) + 1
     lock(_ADMISSION_LOCK) do
         any(id -> haskey(_ADMITTED_STORAGE, id), ids) && throw(ArgumentError(
-            "$route: this beam's coordinate storage is being tracked by another execute! in progress (a " *
+            "execute!: this beam's coordinate storage is being tracked by another execute! in progress (a " *
             "lattice's attached beam is shared by every task built on that lattice, and one beam handed to two " *
             "tasks is one beam); run them one after the other, or give each its own beam"))
         for id in ids
@@ -1756,10 +1766,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                 reset_state === nothing || (reset_state.running = true)
                 tune_state === nothing || (tune_state.running = true)
                 try
-                    # The window's artifact in scope for a swap's `/beam_recipes` row (plan step 9 part (c)).
-                    Base.ScopedValues.with(_WINDOW_RECIPE_ARTIFACT => task.artifact,
-                                           _WINDOW_RAMP_STATES => task.turn_streams.ramp_pending,
-                                           _SPECTRAL_DRAWS => draws) do
+                    Base.ScopedValues.with(_SPECTRAL_DRAWS => draws) do
                         _execute_tracking_task!(
                             task, rep, captured_entries, captured_elems, nturns, first_turn, policy;
                             segment_plan=segment_plan)
@@ -2252,7 +2259,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # references as the window starts, the design reference the task's machine saves for its lattice,
         # and the source of the reference's motion; completed by the success path.
         _ra_write_beam_references!(art, [_beam_reference_row(_executing_beam(1), 1, _reference_source(task, ramp),
-                                                             _saved_design_reference(task.machine, task.source_lattice))])
+                                                             _saved_design_reference(task.machine, task.source_lattice),
+                                                             _program_profile(ramp, _turn_plan(task)))])
         _ra_write_window_beam_recipes!(art, recipe_entries, first_turn)
     end
     _bind_phase_space_reset_window!(reset_state, task, first_turn, turns)
@@ -2535,7 +2543,7 @@ function _warn_unfireable_schedules(hooks::AbstractVector, turns::Integer, first
 end
 
 # "task-level observer BPMObserver on AtTurns(Set([500]))",
-# "in-line action BeamSwapAction (line hook 2) on AtTurns(Set([500]))".
+# "in-line action MyAction (line hook 2) on AtTurns(Set([500]))".
 _hook_label(h::NamedTuple) =
     (h.placement === :task ? "task-level " : "in-line ") * String(h.kind) * " " *
     string(nameof(typeof(getfield(h.hook, h.field)))) *

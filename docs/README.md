@@ -945,6 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Beam lifecycle implementation and neighbor audit](history/audit_beam_lifecycle_2026_12_28.md)
+  follows replacement windows, initial coordinates, reference profiles,
+  label provenance and constructor coverage. The [checks and ledger](history/beam_lifecycle_2026_12_28_evidence/README.md)
+  include the before and after runs.
+<!-- indexed-wholesale: history/audit_beam_lifecycle_2026_12_28_unit_reports -->
+<!-- indexed-wholesale: history/beam_lifecycle_2026_12_28_evidence -->
+
 - [Beam lifecycle and public API consistency](history/beam_lifecycle_plan_2026_12_28.md)
   records the eleven approved items, the decision to retire the swap
   action without backward compatibility, and the closure criteria.

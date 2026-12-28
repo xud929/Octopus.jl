@@ -38,8 +38,7 @@ stamped walks stamp no `s` there, and a position-dependent spec that would read
 it (a `ThinRFCavitySpec`, whose slip-corrected kick reads the survey; a
 recording aperture, whose `aperture_s` the artifact writes) is refused by name
 before anything runs (`_refuse_unknown_arc`, src/tasks/Tasks.jl). The remedy
-the refusal prints: hand the element as its spec, or declare the type's length,
-`Octopus._runtime_arc_length(op::MyOp) = <metres>`.
+the refusal prints is to supply the element as its spec. The accessor is private.
 
 A new runtime type of Octopus declares its answer here; the suite's tripwire
 ("Every runtime type answers its arc length ...", test/suite/elements_tracking.jl)
