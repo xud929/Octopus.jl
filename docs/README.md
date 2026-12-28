@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Gaussian field accuracy and speed](history/gaussian_accuracy_speed_plan_2026_12_28.md)
+  maps the approved study, execution measurement, fusion trials and
+  conditional evaluator choices to the opening ledger and evidence.
+
 - [Beam lifecycle implementation and neighbor audit](history/audit_beam_lifecycle_2026_12_28.md)
   follows replacement windows, initial coordinates, reference profiles,
   label provenance and constructor coverage. The [checks and ledger](history/beam_lifecycle_2026_12_28_evidence/README.md)

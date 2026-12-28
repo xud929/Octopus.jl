@@ -25,6 +25,10 @@ The [beam lifecycle audit](history/audit_beam_lifecycle_2026_12_28.md)
 archives the five closed rows and two completed subitems. The remaining
 items below retain their original numbering.
 
+The [approved Gaussian accuracy and speed plan](history/gaussian_accuracy_speed_plan_2026_12_28.md)
+covers the first two numerical rows, the execution measurement row
+and ten subitems in other rows. Keep each open until verified.
+
 | item | state | notes |
 |---|---|---|
 | The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1) | Open, declared in Float64 | Find a cancellation-free formulation accurate through eta about 0.1. Check the near-round and round-at-IP forces and responses, inside and outside the eta < 0.2 guard, on both devices. The 1024-ulp bound on px and py remains. Device cost and flat beams still need measurement. See [unit W](history/simplification_batch_s4_2026_12_13.md) and the separate wide-core row. |

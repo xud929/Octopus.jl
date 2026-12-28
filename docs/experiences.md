@@ -5449,3 +5449,12 @@ looked like an old file. Record the layout as the table is made. Check
 both directions by removing only the marker and only the column. The
 former must preserve the recorded values and the latter must fail before
 the next ledger write.
+
+## Pin a CI watch to the delivered commit (2026-12-28)
+
+The [Gaussian study](history/gaussian_accuracy_speed_plan_2026_12_28.md)
+begins with a local handoff above the beam campaign. The running
+[CI 558](https://github.com/xud929/Octopus.jl/actions/runs/52364494131)
+belongs to the push of `377fe2e1`. Follow its run ID and delivered SHA
+across a session boundary. Verify the MPI verdicts and the join separately.
+A partial set of successful shards cannot certify the push.
