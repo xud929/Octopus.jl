@@ -98,6 +98,7 @@ function (::Type{CrabDispersionSpec{T}})(; zeta1=zero(T), zeta2=zero(T),
                                         zeta3=zero(T), zeta4=zero(T),
                                         tracking_method=Symplectic6DMap(),
                                         kwargs...) where {T}
+    _check_input_precision(T, (; zeta1, zeta2, zeta3, zeta4))
     return ElementSpec{:crab_dispersion}(_stamp_numeric_type!(
         _spec_params(; zeta1=_as_number_or_expression(T, zeta1), zeta2=_as_number_or_expression(T, zeta2),
                      zeta3=_as_number_or_expression(T, zeta3), zeta4=_as_number_or_expression(T, zeta4),
@@ -224,6 +225,7 @@ function (::Type{MomentumDispersionSpec{T}})(; eta1=zero(T), eta2=zero(T),
                                             eta3=zero(T), eta4=zero(T),
                                             tracking_method=Symplectic6DMap(),
                                             kwargs...) where {T}
+    _check_input_precision(T, (; eta1, eta2, eta3, eta4))
     return ElementSpec{:momentum_dispersion}(_stamp_numeric_type!(
         _spec_params(; eta1=_as_number_or_expression(T, eta1), eta2=_as_number_or_expression(T, eta2),
                      eta3=_as_number_or_expression(T, eta3), eta4=_as_number_or_expression(T, eta4),
@@ -353,6 +355,7 @@ function (::Type{XYCouplingSpec{T}})(; r1=zero(T), r2=zero(T), r3=zero(T),
                                     r4=zero(T), mode::XYCouplingMode=XY_MODEA,
                                     tracking_method=Symplectic6DMap(),
                                     kwargs...) where {T}
+    _check_input_precision(T, (; r1, r2, r3, r4))
     return ElementSpec{:xy_coupling}(_stamp_numeric_type!(
         _spec_params(; r1=_as_number_or_expression(T, r1), r2=_as_number_or_expression(T, r2),
                      r3=_as_number_or_expression(T, r3), r4=_as_number_or_expression(T, r4), mode=mode,
@@ -418,7 +421,9 @@ struct XYCoupling{M<:AbstractTrackingMethod,FloatT <: Number} <: AbstractTrackOp
         # `real` so the check works on the complex-step and Dual axes this type
         # is generic over; the determinant of a physical coupling block is real.
         det = _xy_scale_radicand(r1, r2, r3, r4)
-        if isfinite(real(det)) && real(det) <= 0
+        isfinite(det) || throw(ArgumentError(
+            "XYCoupling R gives a non-finite 1 + r1*r4 - r2*r3"))
+        if real(det) <= 0
             throw(ArgumentError(
                 "XYCoupling is not invertible: 1 + r1*r4 - r2*r3 = $(real(det)) " *
                 "must be positive, because the map scales by 1/sqrt of it. " *
@@ -477,15 +482,6 @@ XYCoupling(r1::Number, r2::Number, r3::Number, r4::Number, mode::XYCouplingMode)
 XYCoupling(spec::ElementSpec{:xy_coupling}, method::AbstractTrackingMethod=tracking_method(spec)) =
     XYCoupling(method, _float_params(spec)..., _declared_param(spec, :mode))
 
-# Keep the same constructor and coupling mode. A finite input can still
-# overflow the determinant in the tracking precision. Check the nominal
-# and each realised map before its kernel can reach sqrt.
-function _check_turn_coupling(c::XYCoupling)
-    isfinite(_xy_scale_radicand(c.r1, c.r2, c.r3, c.r4)) || throw(ArgumentError(
-        "XYCoupling R gives a non-finite 1 + r1*r4 - r2*r3"))
-    return c
-end
-
 const _LinearFactorSpec = Union{ElementSpec{:crab_dispersion}, ElementSpec{:momentum_dispersion},
                                 ElementSpec{:xy_coupling}}
 struct _TurnLinearFactor{F}
@@ -502,12 +498,11 @@ function _check_turn_coefficients(b, keys)
     return b
 end
 function _turn_base(spec::_LinearFactorSpec, b)
-    _check_turn_coefficients(b, _map_coefficient_keys(spec))
-    return b isa XYCoupling ? _check_turn_coupling(b) : b
+    return _check_turn_coefficients(b, _map_coefficient_keys(spec))
 end
 function (f::_TurnLinearFactor)(b::Union{CrabDispersion{M,T}, MomentumDispersion{M,T}, XYCoupling{M,T}}, ref) where {M,T}
     coeffs = map((v, k) -> _turn_number(T, v, k), values(f.fields), keys(f.fields))
-    b isa XYCoupling && return _check_turn_coupling(XYCoupling(b.method, coeffs..., b.mode))
+    b isa XYCoupling && return XYCoupling(b.method, coeffs..., b.mode)
     return typeof(b)(b.method, coeffs...)
 end
 

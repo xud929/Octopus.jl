@@ -1,0 +1,39 @@
+Initial correction
+Float32 crab_dispersion refresh bytes 0
+Float32 momentum_dispersion refresh bytes 0
+Float32 xy_coupling refresh bytes 0
+Float32 chromaticity_kick refresh bytes 384
+  zeta check alone 192
+  eta check alone 192
+Float32 lorentz_boost refresh bytes 0
+Float32 patch refresh bytes 0
+Float32 rev_lorentz_boost refresh bytes 0
+Float64 crab_dispersion refresh bytes 0
+Float64 momentum_dispersion refresh bytes 0
+Float64 xy_coupling refresh bytes 0
+Float64 chromaticity_kick refresh bytes 512
+  zeta check alone 256
+  eta check alone 256
+Float64 lorentz_boost refresh bytes 0
+Float64 patch refresh bytes 0
+Float64 rev_lorentz_boost refresh bytes 0
+
+After moving static checks to construction
+Float32 crab_dispersion refresh bytes 0
+Float32 momentum_dispersion refresh bytes 0
+Float32 xy_coupling refresh bytes 0
+Float32 chromaticity_kick refresh bytes 0
+  zeta check alone 192
+  eta check alone 192
+Float32 lorentz_boost refresh bytes 0
+Float32 patch refresh bytes 0
+Float32 rev_lorentz_boost refresh bytes 0
+Float64 crab_dispersion refresh bytes 0
+Float64 momentum_dispersion refresh bytes 0
+Float64 xy_coupling refresh bytes 0
+Float64 chromaticity_kick refresh bytes 0
+  zeta check alone 256
+  eta check alone 256
+Float64 lorentz_boost refresh bytes 0
+Float64 patch refresh bytes 0
+Float64 rev_lorentz_boost refresh bytes 0

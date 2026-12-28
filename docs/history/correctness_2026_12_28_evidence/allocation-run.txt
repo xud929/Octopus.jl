@@ -1,0 +1,87 @@
+┌ Warning: rng_id 1023, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+┌ Warning: rng_id 1, claimed explicitly by a lumped_radiation consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but Damping6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+┌ Warning: 1 scheduled hook(s) cannot fire in this run: each schedule selects no turn of the requested window (turns = 1, starting at the absolute turn 0), so the hook will observe or act nowhere and its output will be empty or absent. Check each schedule against `turns` and the absolute `start_turn`.
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+=== extracted: LinearOptics: the shared optics object feeds every consumer by one flattening rule (analysis_twiss.jl) ===
+Test Summary:                                                                      | Pass  Total     Time
+LinearOptics: the shared optics object feeds every consumer by one flattening rule |  114    114  1m54.8s
+=== extracted: The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c)) (artifact_observers.jl) ===
+Test Summary:                                                                                                                                                                                                  | Pass  Total     Time
+The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c)) |   36     36  1m11.4s
+=== extracted: The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates (artifact_observers.jl) ===
+Test Summary:                                                                                                                                 | Pass  Total   Time
+The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates |    4      4  21.8s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  3.0s
+=== extracted: Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry (element_constructors.jl) ===
+Test Summary:                                                                                                                                           | Pass  Total   Time
+Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry |  422    422  38.0s
+=== extracted: A Linear6D turn realiser reproduces construction from optics or a matrix (element_constructors.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+A Linear6D turn realiser reproduces construction from optics or a matrix |   24     24  8.1s
+=== extracted: Turn values in linear optics, boosts and patch timing reproduce numeric tracking (element_constructors.jl) ===
+Test Summary:                                                                    | Pass  Fail  Total   Time
+Turn values in linear optics, boosts and patch timing reproduce numeric tracking |   58     2     60  35.7s
+!!! block failed: Turn values in linear optics, boosts and patch timing reproduce numeric tracking -- Some tests did not pass: 58 passed, 2 failed, 0 errored, 0 broken.
+=== extracted: Turn optics validate coupling and derived coefficients before tracking (element_constructors.jl) ===
+Test Summary:                                                          | Pass  Total  Time
+Turn optics validate coupling and derived coefficients before tracking |   20     20  3.1s
+=== extracted: Lumped radiation method and flag semantics (elements_tracking.jl) ===
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  3.1s
+=== extracted: The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) (elements_tracking.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  1.8s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  4.8s
+=== extracted: Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                            | Pass  Total   Time
+Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) |   58     58  23.7s
+=== extracted: The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                               | Pass  Total   Time
+The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) |   17     17  17.1s
+=== extracted: Small CPU lines retain allocation-free admitted tracking (large_lattice_execution.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  0.4s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.5s
+=== extracted: Composition holes: a line authored with holes equals the line authored without them, at every depth (lattice_identity.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+Composition holes: a line authored with holes equals the line authored without them, at every depth |   12     12  3.3s
+=== extracted: MAD-X survey consistency (lattice_machine.jl) ===
+Test Summary:            | Pass  Total  Time
+MAD-X survey consistency |   20     20  3.5s
+=== extracted: ForwardDiff differentiates the lattice (lattice_machine.jl) ===
+Test Summary:                          | Pass  Total   Time
+ForwardDiff differentiates the lattice |   15     15  43.1s
+=== extracted: Machine description: the numeric-type tripwire follows the compile rule (lattice_machine.jl) ===
+Test Summary:                                                           | Pass  Total   Time
+Machine description: the numeric-type tripwire follows the compile rule |   30     30  11.7s
+=== extracted: Floor plan: ref_tilt from the merged placement, on a patch and on the top-level line (fix batch 3, F-127, F-128, F-129, F-232) (lattice_machine.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+Floor plan: ref_tilt from the merged placement, on a patch and on the top-level line (fix batch 3, F-127, F-128, F-129, F-232) |   18     18  3.1s
+=== extracted: Replacing a beam discards only its own Float32 ramp corrections (reference_preparation.jl) ===
+Test Summary:                                                   | Pass  Total     Time
+Replacing a beam discards only its own Float32 ramp corrections |   10     10  1m18.5s
+=== extracted: A refused ramp continuation releases its uncommitted particle corrections (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A refused ramp continuation releases its uncommitted particle corrections |    5      5  1.2s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total     Time
+CPU solver stack is thread-count invariant |  118    118  1m05.3s
+=== extracted: Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam (task_selection.jl) ===
+Test Summary:                                                                                           | Pass  Total   Time
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam |    4      4  10.8s
+=== extracted: Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched (task_selection.jl) ===
+Test Summary:                                                                                                                                                       | Pass  Total   Time
+Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched |   10     10  11.6s
+=== extracted: Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                            | Pass  Total  Time
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder |   14     14  3.7s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Turn values in linear optics, boosts and patch timing reproduce numeric tracking

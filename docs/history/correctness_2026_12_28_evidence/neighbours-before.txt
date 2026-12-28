@@ -1,0 +1,54 @@
+Vector{AbstractFloat} AbstractFloat[0.1] => MethodError
+Vector{AbstractFloat} AbstractFloat[0.1000000000000000000000000000000000000000000000000000000000000000000000000000002] => MethodError
+Vector{BigFloat} BigFloat[] => numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits (256 significand bits against 24): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+Vector{Union{Float64, BigFloat}} Union{Float64, BigFloat}[0.1000000000000000000000000000000000000000000000000000000000000000000000000000002] => MethodError
+256-bit value, 32-bit default => (0.1f0,)
+optics => Float32
+coupling => Float32
+compiled => Float32
+nested kernel => Float32
+untyped kernel => numeric_type = Float64 cannot hold parameter `kbb`'s BigFloat value without losing digits (256 significand bits against 53): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+untyped crab => (0.1000000000000000000000000000000000000000000000000000000000000000000000000000002,)
+track RefTilted => MethodError
+prior calls 1
+analysis RefTilted => FieldError
+prior calls 1
+composite RefTilted => accepted
+prior calls 0
+track TurnModulated => MethodError
+prior calls 1
+analysis TurnModulated => FieldError
+prior calls 1
+composite TurnModulated => accepted
+prior calls 0
+track MisalignedElement => MethodError
+prior calls 1
+analysis MisalignedElement => FieldError
+prior calls 1
+composite MisalignedElement => accepted
+prior calls 0
+track #identity => MethodError
+prior calls 1
+analysis #identity => MethodError
+prior calls 1
+composite #identity => accepted
+prior calls 0
+Float32 survival [0.003237685654312372, 0.16646096110343933, Inf] turns 2
+Float64 survival [0.003237684457887701, 0.16646091443838207, Inf] turns 2
+ledger reader 55
+wide knob => (BigFloat, Float32)
+early action => track! requires callable runtime operations. Got Int64 at entry 1. Pass a compiled map or a callable object.
+destination [1.0]
+direct self swap => nothing
+point Float32 => (0.0f0, -0.0f0, -0.0f0, 0.0f0)
+block Float32 => DomainError
+point Float64 => (0.0, -0.0, -0.0, 0.0)
+block Float64 => DomainError
+retained mc2 ThinRFCavitySpec => numeric_type = Float32 cannot hold parameter `mc2`'s BigFloat value without losing digits (256 significand bits against 24): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+retained mc2 ThinAcceleratingCavitySpec => numeric_type = Float32 cannot hold parameter `mc2`'s BigFloat value without losing digits (256 significand bits against 24): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+typeof(identity) 6 0 8 0
+var"#64#65" 6 1 8 0
+var"#66#67" 6 1 8 1
+Nothing 6 0 8 0
+Missing 6 0 8 0
+Int64 6 0 8 0

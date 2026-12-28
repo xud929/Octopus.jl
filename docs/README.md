@@ -945,6 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Input validation, runtime maps and beam replacement](history/audit_correctness_2026_12_28.md)
+  covers the five fixes, ledger review and the comparison of scheduled
+  replacements with consecutive executions. The [reproduction guide](history/correctness_2026_12_28_evidence/README.md)
+  links the checks, counts and results.
+<!-- indexed-wholesale: history/audit_correctness_2026_12_28_unit_reports -->
+<!-- indexed-wholesale: history/correctness_2026_12_28_evidence -->
+
 - [Correctness and validation closure plan](history/correctness_plan_2026_12_28.md)
   records the owner's five targets, their verification criteria and the
   approved TODO ledger cleanup.

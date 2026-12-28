@@ -125,7 +125,9 @@ end
 The floor plan: global position and orientation at every element exit, from
 the initial frame `V = 0`, `W = I` (local `s` along global `+Z`), in MAD-X
 `SURVEY` conventions. Accepts a `Lattice`, a one-lattice `Machine`, a line
-spec, a `BeamLine`, or a tuple of specs/placements. Geometry knobs are read
+spec, a `BeamLine`, or a tuple of specs/placements. Supply the original
+spec for each element. A compiled operation alone need not retain its
+design curvature, roll or placement, so it is refused. Geometry knobs are read
 at each call. A line spec goes through the same walk as a placed line,
 so its own `ref_tilt` rolls the plan exactly as `compile_runtime` rolls its
 tracking map (until the 2026-10-18 audit `survey(line)` handed the entries
@@ -178,6 +180,9 @@ function _survey_walk!(out, entry, V, W, s)
         V, W = _survey_walk!(out, line_entries(spec), V, _fp_mul(W, rt), s)
         return V, _fp_mul(W, _fp_transpose(rt))
     end
+    spec isa AbstractTrackOp && throw(ArgumentError(
+        "survey cannot recover design geometry from compiled $(nameof(typeof(spec))). " *
+        "Pass the original element or line spec to survey before calling compile_runtime."))
     spec isa AbstractElementSpec || return V, W     # in-line hooks: no geometry
     d, R = _floor_step(entry)
     V = V .+ _fp_apply(W, d)

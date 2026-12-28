@@ -1,0 +1,102 @@
+Run red
+
+Test Summary:                                                    | Pass  Fail  Total   Time
+Floor survey refuses compiled geometry and keeps spec placements |    3    12     15  12.0s
+Test Summary:                                                             | Pass  Fail  Total  Time
+Static maps check the same shapes and derived coefficients as turn values |    4    30     34  5.7s
+    24 x Evaluated: "ACCEPTED" == ""
+    6 x Evaluated: "NOT AN ArgumentError: BoundsError: attempt to access Tuple{Int64} at index [2]" == ""
+Test Summary:                                                        | Pass  Fail  Total   Time
+Typed constructors name every wider registry input before conversion |   82    58    140  35.6s
+    48 x Evaluated: "ACCEPTED" == ""
+    10 x Evaluated: "ArgumentError: numeric_type = Float32 cannot hold parameter `frequency`'s BigFloat value without losing digits (256 significand bits against 24): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat." == ""
+Test Summary:                                     | Pass  Fail  Error  Total   Time
+Runtime entries are checked before the first call |   18    21      1     40  43.7s
+    18 x Evaluated: "MethodError" == ""
+    3 x Evaluated: "Nothing" == ""
+    1 x MethodError: objects of type _LargeLineCounterMap are not callable
+Test Summary:                                                             | Pass  Fail  Total   Time
+Beam swaps admit the source for the entire copy and release on every exit |   11     7     18  49.2s
+    1 x Evaluated: occursin("storage", "ACCEPTED")
+!!! block failed: Floor survey refuses compiled geometry and keeps spec placements -- Some tests did not pass: 3 passed, 12 failed, 0 errored, 0 broken.
+!!! block failed: Static maps check the same shapes and derived coefficients as turn values -- Some tests did not pass: 4 passed, 30 failed, 0 errored, 0 broken.
+!!! block failed: Typed constructors name every wider registry input before conversion -- Some tests did not pass: 82 passed, 58 failed, 0 errored, 0 broken.
+!!! block failed: Runtime entries are checked before the first call -- Some tests did not pass: 18 passed, 21 failed, 1 errored, 0 broken.
+┌ Warning: 1 scheduled hook(s) cannot fire in this run: each schedule selects no turn of the requested window (turns = 1, starting at the absolute turn 0), so the hook will observe or act nowhere and its output will be empty or absent. Check each schedule against `turns` and the absolute `start_turn`.
+│     "task-level action BeamSwapAction on AtTurns(Set([1]))"
+!!! block failed: Beam swaps admit the source for the entire copy and release on every exit -- Some tests did not pass: 11 passed, 7 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 5 ===
+
+Run red_runtime
+
+Test Summary:                                     | Pass  Fail  Total   Time
+Runtime entries are checked before the first call |    5    36     41  49.7s
+    18 x Evaluated: "MethodError" == ""
+    12 x Evaluated: 1 == 0
+    3 x Evaluated: "Nothing" == ""
+Test Summary:                                              | Pass  Fail  Total   Time
+Large public tracking and optics use the same ordered maps |    7     2      9  21.8s
+    2 x Expected: ArgumentError
+    2 x Thrown: MethodError
+!!! block failed: Runtime entries are checked before the first call -- Some tests did not pass: 5 passed, 36 failed, 0 errored, 0 broken.
+!!! block failed: Large public tracking and optics use the same ordered maps -- Some tests did not pass: 7 passed, 2 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+
+Run green1
+
+Test Summary:                                                    | Pass  Total   Time
+Floor survey refuses compiled geometry and keeps spec placements |   15     15  10.6s
+Test Summary:                                                             | Pass  Total  Time
+Static maps check the same shapes and derived coefficients as turn values |   34     34  6.0s
+Test Summary:                                                        | Pass  Total   Time
+Typed constructors name every wider registry input before conversion |  140    140  31.0s
+Test Summary:                                     | Pass  Total   Time
+Runtime entries are checked before the first call |   41     41  43.4s
+Test Summary:                                                             | Pass  Total   Time
+Beam swaps admit the source for the entire copy and release on every exit |   18     18  44.0s
+┌ Warning: 1 scheduled hook(s) cannot fire in this run: each schedule selects no turn of the requested window (turns = 1, starting at the absolute turn 0), so the hook will observe or act nowhere and its output will be empty or absent. Check each schedule against `turns` and the absolute `start_turn`.
+│     "task-level action BeamSwapAction on AtTurns(Set([1]))"
+=== extracted run finished; failed blocks: 0 ===
+
+Run red2
+
+Test Summary:                                                    | Pass  Total   Time
+Floor survey refuses compiled geometry and keeps spec placements |   15     15  10.6s
+Test Summary:                                                             | Pass  Fail  Total   Time
+Static maps check the same shapes and derived coefficients as turn values |   34     6     40  12.0s
+    2 x Expected: det R
+    6 x No exception thrown
+    2 x Expected: R1
+    2 x Expected: R2
+Test Summary:                                                        | Pass  Total   Time
+Typed constructors name every wider registry input before conversion |  140    140  45.7s
+Test Summary:                                                         | Pass  Fail  Error  Total   Time
+Typed constructors inspect actual values before folding nested inputs |    2     7      3     12  13.4s
+    1 x MethodError: no method matching _precision_with_base_2(::Type{AbstractFloat})
+    1 x ArgumentError: numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits (256 significand bits against 24): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+    1 x Expected: "strengthX"
+    1 x Message: "MethodError: no method matching _precision_with_base_2(::Type{AbstractFloat})\nThe function `_precision_with_base_2` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  _precision_with_base_2(!Matched::BigFloat)\n   @ Base mpfr.jl:1043\n  _precision_with_base_2(!Matched::Type{BigFloat})\n   @ Base mpfr. [truncated]
+    2 x Expected: strengthX
+    6 x No exception thrown
+    1 x Expected: optics
+    2 x Expected: coupling
+    1 x Expected: thin
+    1 x ArgumentError: numeric_type = Float64 cannot hold parameter `kbb`'s BigFloat value without losing digits (256 significand bits against 53): a typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m51.7s
+Test Summary:                                     | Pass  Fail  Total   Time
+Runtime entries are checked before the first call |   45    48     93  19.7s
+    15 x Evaluated: "MethodError" == ""
+    16 x Evaluated: 1 == 0
+    4 x Evaluated: "Nothing" == ""
+    9 x Evaluated: "FieldError" == ""
+Test Summary:                                                                                               | Pass  Fail  Total   Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   22     1     23  28.1s
+    1 x Evaluated: 1 == 0
+Test Summary:                                                             | Pass  Total   Time
+Beam swaps admit the source for the entire copy and release on every exit |   19     19  12.6s
+!!! block failed: Static maps check the same shapes and derived coefficients as turn values -- Some tests did not pass: 34 passed, 6 failed, 0 errored, 0 broken.
+!!! block failed: Typed constructors inspect actual values before folding nested inputs -- Some tests did not pass: 2 passed, 7 failed, 3 errored, 0 broken.
+!!! block failed: Runtime entries are checked before the first call -- Some tests did not pass: 45 passed, 48 failed, 0 errored, 0 broken.
+!!! block failed: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child -- Some tests did not pass: 22 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 4 ===

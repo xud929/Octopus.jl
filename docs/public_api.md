@@ -1014,6 +1014,11 @@ at the boundary or at the accelerating station. Continue with the same
 task, program and coordinate arrays in particle order to keep the residuals
 between windows. A fresh start, a new beam or a larger step clears them.
 `BeamSwapAction` clears the corrections for the replaced particles only.
+For a replacement between turns, continue the task with the new beam
+in the next `execute!` call. A file-backed `RunArtifact` with `append=true`
+keeps successive windows. An in-line `BeamSwapAction` instead copies
+coordinates into existing storage, keeping the destination reference.
+Its source must be independent of any beam being tracked.
 The first small step needs 12 bytes per local particle. A continued window
 can hold two copies until it commits. This corrects rescaling only. The
 rest of a Float32 line still rounds each element's coordinates.
@@ -1414,6 +1419,14 @@ Use Julia help:
 `SURVEY` conventions, for a line spec, a `BeamLine` or a tuple of placements
 (`docs/theory/floor_plan_survey.md`; checked element for element against a
 committed MAD-X `SURVEY` reference by `MADXSurveyConsistencyContract`).
+Supply element specs for geometry. A compiled operation may retain its
+length while losing design orientation, so `survey` refuses it by type.
+
+Composition omits `nothing` children. A runtime tuple passed to `track!`,
+`one_turn_matrix` or `analyze` must instead contain callable operations.
+Only fused tracking traverses nested tuples. Use a compiled line for a
+nested operation in analysis. The host checks the call shape before the
+first operation runs. A callable can still fail on its actual arguments.
 
 Precision, one rule for every element kind (owner decision 2026-10-16):
 `Beam(n, policy, Float32)` is a `Float32` beam, and it needs `Float32` elements
@@ -1438,6 +1451,11 @@ within 32 x max(envT, 1) ulps of each coordinate's scale, envT from eight
 perturbed CPU runs; X, each arm within C_A(P) x max(envX, 1) of its 256-bit
 result; the coordinates the exact map leaves untouched bitwise), and a B not yet
 rewritten keeps a declared class with its open `todo.md` row.
+
+A Float64 literal may narrow in a Float32 element. To use BigFloat inputs,
+leave the element untyped for promotion or specify `numeric_type=BigFloat`.
+A narrower floating-point constructor rejects the conversion by parameter
+name. A knob stays live until its value is resolved.
 `ElementTrackingBackendConsistencyContract` judges G alone, on the caller's
 line, beam, turns and seed across two backends (no 256-bit build of a caller's
 line), and reports it in its metrics `:rounding_judged`, `:rounding_violations`,

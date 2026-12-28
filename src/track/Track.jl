@@ -86,6 +86,40 @@ tracking kernels and are produced from structured element specs by
 """
 abstract type AbstractTrackOp end
 
+# External callables may accept only particular numeric types. Check that
+# a method exists for the required call shape without evaluating it or
+# fixing the coordinate types. A composite can be built for either shape.
+_runtime_callable(::AbstractTrackOp, context) = true
+function _runtime_callable(op, context)
+    if context !== false
+        applicable(op, TrackingContext(), 1, 0.,0.,0.,0.,0.,0.) && return true
+        isempty(methods(op, Tuple{TrackingContext,Int,Vararg{Any,6}})) || return true
+    end
+    return context !== true && (applicable(op, 0.,0.,0.,0.,0.,0.) ||
+                                !isempty(methods(op, NTuple{6,Any})))
+end
+_runtime_callable(ops::Tuple, context) = all(op -> _runtime_callable(op, context), ops)
+Base.@nospecializeinfer _runtime_callable(@nospecialize(ops::_LongHostTuple), context) =
+    !_any_host_bounded(op -> !_runtime_callable(op, context), ops)
+
+@noinline function _bad_runtime_entry(op, i, route)
+    throw(ArgumentError("$route requires callable runtime operations. " *
+        "Got $(typeof(op)) at entry $i. Pass a compiled map or a callable object."))
+end
+function _check_runtime_ops(ops, route, context)
+    _runtime_callable(ops, context) || _find_bad_runtime_entry(ops, route, context)
+    return nothing
+end
+_find_bad_runtime_entry(op, route, context) = _bad_runtime_entry(op, 1, route)
+Base.@nospecializeinfer function _find_bad_runtime_entry(@nospecialize(ops::Tuple), route, context)
+    for i in 1:length(ops)
+        op = getfield(ops, i)
+        _runtime_callable(op, context) && continue
+        op isa Tuple && return _find_bad_runtime_entry(op, "$route entry $i", context)
+        _bad_runtime_entry(op, i, route)
+    end
+end
+
 # A beam-level operation owns capture/loss lifecycle in TrackingTask. Passing a
 # context alone cannot make a scalar tracking entry supply that lifecycle.
 _requires_tracking_task(::Any) = false

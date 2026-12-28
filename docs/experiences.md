@@ -5369,3 +5369,49 @@ tree finished that script in 1,605.6 s after both the worker count and
 CPU placement changed. The initial GPU process list cannot establish
 whether another job used the GPU later. Record host load, CPU affinity
 and GPU processes during the timed interval before attributing a timeout.
+
+## Check the source before promoting a whole tuple (2026-12-28)
+
+The [constructor census](history/audit_correctness_2026_12_28.md)
+found 36 silent conversions. It also found ten refusals that named a
+cavity frequency after another wide input promoted it. Inject one
+parameter at a time, require its name, and test a retained species value
+alongside a quantity that actually narrows. An empty harmonic vector
+contains no wide value. An abstractly typed vector needs its entries
+checked. The working precision can change after a BigFloat was created.
+
+## A read needs ownership until it completes (2026-12-28)
+
+The [swap review](history/audit_correctness_2026_12_28.md#beam-replacement)
+held a source inside a tracking call, then reversed the experiment and
+paused a copy on the sixth coordinate. Both orders admitted a conflicting
+operation. Check both, including a view of the same allocation. A device
+copy can still be reading after its launch returns. For the sequential
+control, start from distinct coordinates and select a turn in the actual
+window. Two identical arrays hid an action scheduled one turn too late.
+
+## Check the derived coefficient on each turn (2026-12-28)
+
+The first [chromaticity correction](history/audit_correctness_2026_12_28.md)
+rechecked every field of two dispersion maps after each update. Each
+field walk cost 192 bytes in Float32 and 256 in Float64. Checking the
+static and nominal inputs at construction and each live value when read
+restored the zero-allocation refresh. Keep the gamma check where the
+updated values meet, since finite factors can still overflow.
+
+## A device view can have a different call interface (2026-12-28)
+
+A [wrapped strong beam](history/audit_correctness_2026_12_28.md#cuda-adaptation)
+became a view with a luminosity method after host validation. Running
+the host constructor again rejected the device argument before launch.
+Test both parts of the rule. Adapt a valid line through both conversions
+and require its device argument to be isbits. Hand the same views to
+the public host constructor and require a refusal.
+
+## A refused analysis input still belongs to the census (2026-12-28)
+
+The [runtime-entry test](history/audit_correctness_2026_12_28.md#first-gate-and-correction)
+calls `analyze` with invalid inputs. No dispersion graph should form,
+yet the census selects blocks by their calls. Run its by-title selection
+check when adding any such test. The first gate caught the missing title
+after 38 targeted blocks had passed.

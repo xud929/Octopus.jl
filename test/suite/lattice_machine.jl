@@ -8033,3 +8033,25 @@ end
     @test_throws "lattices" parse_machine(broken)
     @test (list_knobs(),knob_epoch()) == previous && !O._rng_id_held_by(id3,:turn_rule)
 end
+
+@testset "Floor survey refuses compiled geometry and keeps spec placements" begin
+    d, tail = DriftSpec(L=2), DriftSpec(L=1)
+    plain = survey((d, tail))
+    @test getfield.(plain, :s) == [2.0, 3.0]
+    @test survey((d, nothing, [tail])) == plain
+    @test survey(BeamLine("hooks", d, BeamSwapAction(() -> nothing), tail)) == plain
+    for op in (compile_runtime(d), compile_runtime(SBendSpec(L=2, angle=0.5)),
+               compile_runtime(BeamLine("cell", d, tail)))
+        placed = BeamLine("outer", BeamLine("inner", op), tail; expand=false)
+        for line in (op, (op, tail), (tail, [(op,)]), placed)
+            err = try
+                survey(line)
+                nothing
+            catch e
+                e
+            end
+            @test err isa ArgumentError && occursin("survey", err.msg) &&
+                  occursin(string(nameof(typeof(op))), err.msg) && occursin("spec", err.msg)
+        end
+    end
+end

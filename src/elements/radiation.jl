@@ -174,6 +174,7 @@ function (::Type{LumpedRadSpec{T}})(;
     _check_bool_param(:lumped_radiation, :is_excitation, is_excitation, "LumpedRadSpec")
     # The size, likewise before any stream effect (API migration stage 3): an
     # explicit excitation request needs an emittance.
+    _check_input_precision(T, (; damping_turns, emit, o...))
     _check_lumped_rad_size("LumpedRadSpec", emit, is_excitation, T)
     # Every tuple in its length and its element type, the two flags and the
     # numeric type, likewise before the stream: a refused construction takes
@@ -399,6 +400,8 @@ function _lumped_rad_coefficients(::Type{T}, inputs) where T
         3,
     )
     excitation = _radiation_excitation(excitation_scale, beta_t, alpha_t, sigma_t)
+    all(isfinite, excitation) || throw(ArgumentError(
+        "lumped_radiation emit and optics give non-finite excitation"))
     return (; damping, excitation, excitation_available, zeta_t, eta_t, R_t)
 end
 
@@ -427,13 +430,6 @@ function _turn_realiser(row, spec::ElementSpec{:lumped_radiation}, base, referen
     fields = map(xs -> xs === nothing ? nothing : _turn_fields!(row, xs), _lumped_rad_inputs(spec))
     return _TurnLumpedRad(fields)
 end
-function _check_turn_radiation(r)
-    _check_turn_coupling(r.coupling)
-    all(isfinite, r.excitation) || throw(ArgumentError(
-        "lumped_radiation emit and optics give non-finite excitation"))
-    return r
-end
-_turn_base(::ElementSpec{:lumped_radiation}, r::LumpedRad) = _check_turn_radiation(r)
 function (f::_TurnLumpedRad)(b::LumpedRad{M,T}, ref) where {M,T}
     # Check emit before narrowing as well as in T. A small negative input
     # could otherwise round to -0. Keep +Inf damping turns as the no-damping
@@ -441,8 +437,7 @@ function (f::_TurnLumpedRad)(b::LumpedRad{M,T}, ref) where {M,T}
     inputs = map(xs -> xs === nothing ? nothing : map(_turn_read, xs), f.fields)
     inputs.emit === nothing || _check_lumped_rad_emittance("lumped_radiation", inputs.emit, T)
     coeffs = _lumped_rad_coefficients(T, inputs)
-    r = _lumped_rad_map(b.method, b.is_damping, b.is_excitation, coeffs, b.coupling.mode, b.rng_id)
-    return _check_turn_radiation(r)
+    return _lumped_rad_map(b.method, b.is_damping, b.is_excitation, coeffs, b.coupling.mode, b.rng_id)
 end
 
 function _validate_lumped_rad_parameters(

@@ -439,6 +439,7 @@ const _CENSUS_SUITE_TITLES = (
     "Emittance interface: a Gaussian Beam's emit is the geometric rms emittance of the point's decoupled modes, in its mode order, in both forms",
     # large_lattice_execution.jl
     "Large public tracking and optics use the same ordered maps",
+    "Runtime entries are checked before the first call",
     # lattice_machine.jl
     "Machine description: a collision marker in a single-beam line is inert, counted, never an error",
     "Machine description: a Lattice wraps a line and is accepted where the line is",

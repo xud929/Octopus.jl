@@ -245,10 +245,13 @@ end
     @test occursin("in-line hook (Float64 at LI_INV/FLOAT64)", _li_msg(() -> compile_runtime(BeamLine("LI_INV", q, 1.0))))
     task = TrackingTask((q, missing); policy=CPUThreadsExecutionPolicy(threads=1))
     @test length(task.elements) == 2
-    # Today's late failure, unchanged: `missing` is not a runtime map. Asserted by
-    # type, not by text: rendering this MethodError under the suite's packages
-    # recursed through `show_error_hints` for minutes (stage-2 red run, recorded).
-    @test_throws MethodError execute!(task, _li_rep(); turns=1)
+    # Composition keeps invalid children visible for runtime admission.
+    # Inspect the type first. Rendering a missing callee can recurse on 1.12.4.
+    @test_throws ArgumentError execute!(task, _li_rep(); turns=1)
+    calls = Ref(0)
+    action = BeamSwapAction(() -> (calls[] += 1; _li_rep()))
+    @test_throws ArgumentError execute!(TrackingTask((action, 3)), _li_rep())
+    @test calls[] == 0
     # Coordinator ruling 2 (stage 2): a Lattice or a Machine given as a child is
     # refused by name where children are admitted, with `.line` as the remedy.
     # Two names, so this lattice builds on the tree before stage 2 as well.

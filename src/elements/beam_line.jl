@@ -1193,7 +1193,16 @@ struct CompositeLine{T<:Tuple} <: AbstractTrackOp
             "CompositeLine ops must be a flat tuple of runtime elements; got a nested " *
             "Tuple member in $(typeof(ops)). Splat the sub-line's ops into the parent " *
             "tuple, or wrap it in its own CompositeLine"))
+        _check_runtime_ops(ops, "CompositeLine", nothing)
         return new{T}(ops)
+    end
+
+    # Adapt transforms an already admitted line. A wrapped strong beam
+    # becomes a device view consumed by track_luminous, not a callable
+    # host map. Keep that representation out of the public constructor.
+    global function _adapt_composite_line(to, line::CompositeLine)
+        ops = Adapt.adapt(to, line.ops)
+        return new{typeof(ops)}(ops)
     end
 end
 

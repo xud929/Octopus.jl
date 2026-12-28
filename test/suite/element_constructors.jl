@@ -837,3 +837,110 @@ end
         end
     end
 end
+
+@testset "Static maps check the same shapes and derived coefficients as turn values" begin
+    for T in (Float32, Float64)
+        huge = T === Float32 ? 1e30 : 1e200
+        kick(; kw...) = ChromaticityKickSpec{T}(; xi=(1,2), beta=(1,2), kw...)
+        rad(; kw...) = LumpedRadSpec{T}(; damping_turns=(1,2,Inf), rng_id=61903, kw...)
+        for (spec, key) in (
+            (kick(beta=(0,1)), "beta"), (kick(beta=(1,0)), "beta"),
+            (kick(alpha=(1,huge)), "alpha"), (kick(xi=(Inf,1)), "xi"),
+            (XYCouplingSpec{T}(r2=huge, r3=huge), "r2"),
+            (XYCouplingSpec{T}(r1=huge, r4=huge), "r1"),
+            (kick(R=(0,huge,huge,0)), "XYCoupling"),
+            (rad(R=(huge,0,0,huge)), "XYCoupling"),
+            (rad(beta=(huge,1,1), emit=(huge,1,1)), "excitation"))
+            @test _ec_misses(_ec_refusal(() -> compile_runtime(spec)), key) == ""
+        end
+        for (key, extra) in ((:xi,(1,2,3)), (:beta,(1,2,3,4)), (:alpha,(1,2,3,4)))
+            for bad in (extra, (1,))
+                raw = ElementSpec{:chromaticity_kick}(; numeric_type=T, xi=(1,2), beta=(1,2),
+                                                      (key => bad,)...)
+                @test _ec_misses(_ec_refusal(() -> compile_runtime(raw)), string(key)) == ""
+            end
+        end
+        @test compile_runtime(kick(beta=(1,2,0), alpha=(0,0,7))) === compile_runtime(kick())
+        R = (T(huge),zero(T),zero(T),T(huge))
+        @test_throws "det R" LinearOptics{T}(beta=(1,1,1), R=R)
+        @test_throws "R1" Linear6DSpec{T}(beta1=(1,1,1), dmu=(.1,.2,.3), R1=R)
+        @test_throws "R2" Linear6DSpec{T}(beta1=(1,1,1), dmu=(.1,.2,.3), R2=reverse(R))
+        r = compile_runtime(rad(emit=(0,1,0)))
+        @test r.damping[3] === one(T) && all(isfinite, r.excitation)
+    end
+end
+
+# Widen just one registry parameter per construction. This probe must not
+# depend on the production precision check to decide which inputs to try.
+_ec_wide(x::AbstractFloat) = BigFloat(x)
+_ec_wide(x::Union{Tuple,AbstractArray}) = map(_ec_wide, x)
+_ec_wide(x) = x
+
+@testset "Typed constructors name every wider registry input before conversion" begin
+    count = 0
+    for (kind, meta) in Octopus.ELEMENT_META_BY_KIND
+        kind === :line && continue
+        build = meta.friendly_constructor
+        p = delete!(copy(Octopus.params(meta.example)), :numeric_type)
+        @test build(; numeric_type=Float32, p...) isa ElementSpec
+        for (key, value) in p
+            wide = _ec_wide(value)
+            typeof(wide) === typeof(value) && continue
+            count += 1
+            q = merge(p, Dict(key => wide))
+            @testset let kind=kind, key=key
+                m = _ec_refusal(() -> build(; numeric_type=Float32, q...))
+                @test _ec_misses(m, "BigFloat", "Float32", "`$key`") == ""
+            end
+        end
+    end
+    @test count >= 88
+    a = @knob ec_wide.a = 1.25
+    for T in (Float32, Float64)
+        for (key, build) in (
+            (:strengthX, () -> ThinCrabCavitySpec{2,T}(1e8; strengthX=(a, big"0.1"))),
+            (:matrix, () -> Linear6DSpec{T}(matrix=Matrix{BigFloat}(I,6,6))),
+            (:beta1, () -> Linear6DSpec{T}(beta1=(1,1,big"1.1"), dmu=(0,0,0))),
+            (:emit, () -> LumpedRadSpec{T}(damping_turns=(1,2,Inf), emit=(0,0,big"0.1"))),
+            (:sigma, () -> GaussianStrongBeamSpec{T}(ns=1,kbb=1.,sigz=0.1,beta=(1,1),sigma=(big"0.1",0.1))),
+            (:covariance, () -> GaussianStrongBeamSpec{T}(ns=1,kbb=1.,covariance=Matrix{BigFloat}(I,6,6))))
+            @test _ec_misses(_ec_refusal(build), "BigFloat", string(T), "`$key`") == ""
+        end
+        spec = ThinCrabCavitySpec{2,T}(1e8; strengthX=(a, 0.1))
+        @test spec.strengthX === (a, T(0.1))
+        @test compile_runtime(spec).strengthX === (T(1.25), T(0.1))
+    end
+    @test ThinCrabCavitySpec{1,BigFloat}(1e8; strengthX=(big"0.1",)).strengthX == (big"0.1",)
+end
+
+
+@testset "Typed constructors inspect actual values before folding nested inputs" begin
+    @test ThinCrabCavitySpec{1,Float32}(1e8; strengthX=AbstractFloat[.1]).strengthX === (0.1f0,)
+    @test ThinCrabCavitySpec{2,Float32}(1e8; strengthX=BigFloat[]).strengthX === (0f0,0f0)
+    @test_throws "strengthX" ThinCrabCavitySpec{1,Float32}(1e8; strengthX=AbstractFloat[big"0.1"])
+    v = BigFloat("0.1000000000000000000000000001"; precision=256)
+    setprecision(BigFloat,32) do
+        @test_throws "strengthX" ThinCrabCavitySpec{1,Float32}(1e8; strengthX=(v,))
+    end
+    live = @knob ec_precision.v::Real = 0.1
+    spec = ThinCrabCavitySpec{1,Float32}(1e8; strengthX=(live,))
+    @test compile_runtime(spec).strengthX === (0.1f0,)
+    @knob ec_precision.v::BigFloat
+    @test knob_value(live) isa BigFloat
+    @test_throws "strengthX" compile_runtime(spec)
+    a = (ns=1, kbb=1., sigz=.1, sigma=(.2,.3))
+    o = LinearOptics{BigFloat}(beta=(1,1,1), eta=(v,0,0,0))
+    @test_throws "optics" GaussianStrongBeamSpec{Float32}(; a..., optics=o, sigma_delta=.1)
+    c = XYCouplingSpec(r1=v)
+    for coupling in (c, compile_runtime(c))
+        @test_throws "coupling" GaussianStrongBeamSpec{Float32}(; a..., beta=(1,1), coupling)
+    end
+    kernel = Octopus._thin_strong_beam_spec(BigFloat; kbb=v, beta=(1,1), sigma=a.sigma)
+    @test_throws "thin" GaussianStrongBeamSpec{Float32}(; thin=kernel, ns=1, sigz=.1)
+    promoted = GaussianStrongBeamSpec(; a..., beta=(1,1), kbb=v)
+    scale = compile_runtime(promoted).thin.kbb
+    @test scale isa BigFloat && scale == v
+    for F in (ThinRFCavitySpec, ThinAcceleratingCavitySpec)
+        @test F{Float32}(1e8; strength=.001, gamma0=2., mc2=v, charge=1).mc2 == v
+    end
+end

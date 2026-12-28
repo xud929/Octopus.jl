@@ -1,6 +1,6 @@
 # Correctness and validation campaign and TODO cleanup
 
-**Status: approved, 2026-12-28.**
+**Status: consumed, 2026-12-28.**
 
 ## 1. State and verification
 

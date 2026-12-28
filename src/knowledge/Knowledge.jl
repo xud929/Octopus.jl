@@ -1620,7 +1620,7 @@ function _as_numeric_type(::Type{T}, v::AbstractFloat, key=nothing) where {T}
 end
 _as_numeric_type(::Type{T}, v::Tuple, key=nothing) where {T} = map(x -> _as_numeric_type(T, x, key), v)
 function _as_numeric_type(::Type{T}, v::AbstractArray{<:AbstractFloat}, key=nothing) where {T}
-    _numeric_type_holds(T, eltype(v)) || throw(ArgumentError(_numeric_type_refusal(T, eltype(v), key)))
+    _check_input_precision(T, key, v)
     return T.(v)
 end
 _as_numeric_type(::Type{T}, v, key=nothing) where {T} = v
@@ -1639,14 +1639,15 @@ is the refused case.
 """
 function _numeric_type_holds(::Type{T}, ::Type{V}) where {T,V}
     V <: AbstractFloat || return true
+    # A stored BigFloat may predate the current default precision.
+    V === BigFloat && return T === BigFloat || !(T <: AbstractFloat)
     precision(V) <= precision(Float64) && return true
     T <: AbstractFloat || return true
     return precision(T) >= precision(V)
 end
 _numeric_type_refusal(::Type{T}, ::Type{V}, key) where {T,V} =
     "numeric_type = $(T) cannot hold " * (key === nothing ? "a" : "parameter `$(key)`'s") *
-    " $(V) value without losing digits ($(precision(V)) significand bits against " *
-    "$(precision(T))): a typed element never narrows a value wider than Float64 (R6, " *
+    " $(V) value without losing digits. A typed element never narrows a value wider than Float64 (R6, " *
     "2026-11-26). Use the untyped form, which promotes to $(V), or numeric_type = $(V)."
 
 """
@@ -1658,17 +1659,37 @@ what the lattice's numeric-type tripwire hands `_numeric_type_holds` for a typed
 element's merged parameters.
 """
 _widest_float_type(v::AbstractFloat) = typeof(v)
-_widest_float_type(v::AbstractArray{<:AbstractFloat}) = eltype(v)
 function _widest_float_type(v::Union{Tuple,AbstractArray})
+    isempty(v) && return nothing
+    if v isa AbstractArray{<:AbstractFloat} && isconcretetype(eltype(v))
+        return eltype(v)
+    end
     W = nothing
     for x in v
         w = _widest_float_type(x)
         w === nothing && continue
+        w === BigFloat && return w
         W = W === nothing || precision(w) > precision(W) ? w : W
     end
     return W
 end
 _widest_float_type(v) = nothing
+
+# Hand-written builders normalize whole tuples, matrices and derived
+# quantities. Check the original named inputs before any conversion or
+# promotion can erase which input was wide. Leave knob trees unevaluated.
+function _check_input_precision(::Type{T}, key, value) where T
+    W = _widest_float_type(value)
+    W === nothing || _numeric_type_holds(T, W) ||
+        throw(ArgumentError(_numeric_type_refusal(T, W, key)))
+    return nothing
+end
+function _check_input_precision(::Type{T}, inputs) where T
+    for (key, value) in pairs(inputs)
+        _check_input_precision(T, key, value)
+    end
+    return nothing
+end
 
 """
     _as_number_or_expression(T, x)
@@ -3408,6 +3429,17 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     request = spec isa ElementSpec && isdefined(@__MODULE__, :_TURN_BUILD) ? _turn_request(spec) : nothing
     dynamic = request !== nothing && request.dynamic
     resolved = dynamic ? _nominal_compile(() -> _turn_nominal(spec), spec) : resolve_knobs(spec)
+    # The constructors must retain expression trees. Check their numeric
+    # leaves once they resolve, before any runtime constructor converts them.
+    if resolved !== spec && resolved isa ElementSpec
+        declared = getparam(resolved, :numeric_type, nothing)
+        if declared isa Type && declared <: AbstractFloat
+            for (key, value) in params(resolved)
+                _param_has_knob(getparam(spec, key, nothing)) &&
+                    _check_input_precision(declared, key, value)
+            end
+        end
+    end
     # A misalignment is a property of where an element sits, not of how it
     # tracks, so it wraps the runtime here rather than being reimplemented
     # inside each element. `_misalignment_wrap` returns its argument untouched

@@ -547,8 +547,28 @@ end
 # its kernel, the contracts' probes and the registry example build the thin
 # spec here; it is the kind's internal `friendly_constructor`
 # (`ElementMeta.stored_kernel_of`), never a public name.
+# These inputs are folded into a covariance or compiled in the outer
+# precision. A nested kernel is part of the element's numeric inputs.
+_widest_float_type(o::LinearOptics{T}) where T = T <: AbstractFloat ? T : nothing
+_widest_float_type(c::XYCoupling{M,T}) where {M,T} = T <: AbstractFloat ? T : nothing
+function _widest_float_type(s::Union{ElementSpec{:xy_coupling},ElementSpec{:thin_strong_beam}})
+    return _widest_float_type(Tuple(values(params(s))))
+end
+_promote_param_type(T::Type, s::ElementSpec{:thin_strong_beam}) =
+    promote_type(T, numeric_type(s))
+
+function _strong_input_type(requested, inputs)
+    requested === nothing || return requested
+    T = Float64
+    for v in values(inputs)
+        W = _widest_float_type(v)
+        W === nothing || (T = promote_type(T, W))
+    end
+    return T
+end
+
 _thin_strong_beam_spec(; numeric_type=nothing, kwargs...) =
-    _floor_form(_thin_strong_beam_spec(something(numeric_type, Float64); kwargs...), numeric_type)
+    _floor_form(_thin_strong_beam_spec(_strong_input_type(numeric_type, kwargs); kwargs...), numeric_type)
 """
     _refuse_strong_beam_expression(who, given::NamedTuple)
 
@@ -622,6 +642,8 @@ function _thin_strong_beam_spec(::Type{T}; kbb=nothing,
     # declared default, stays accepted so the metadata validator's default arm
     # (`alpha = (0, 0)` beside the example's covariance) holds.
     _refuse_strong_beam_expression("the thin strong-beam kernel", (; beta, alpha, sigma, coupling, covariance))
+    _check_input_precision(T, (; kbb, klum, charge, npart, beta, alpha, sigma, covariance,
+                               center, angle, curvature))
     if covariance !== nothing && alpha !== nothing && !all(iszero, _strong_tuple(alpha, 2, T))
         throw(ArgumentError("alpha = $(alpha) is not read beside an explicit covariance (the covariance carries the " *
                             "beam's correlation); give alpha = (0, 0) or omit it, or give beta/alpha/sigma instead of the covariance"))
@@ -980,7 +1002,7 @@ equal-charge family is tail-limited to first order; `:gauss_hermite` and
 `docs/theory/gaussian_longitudinal_slicing.md`.
 """
 function GaussianStrongBeamSpec(; numeric_type=nothing, kwargs...)
-    spec = _floor_form(GaussianStrongBeamSpec{something(numeric_type, Float64)}(; kwargs...), numeric_type)
+    spec = _floor_form(GaussianStrongBeamSpec{_strong_input_type(numeric_type, kwargs)}(; kwargs...), numeric_type)
     # A kernel the constructor built follows the element's typing: unstamped
     # when the element is (the untyped form promotes at compile), so the untyped
     # self-contained form and the untyped thin= form store one spec exactly.
@@ -1031,6 +1053,8 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
     # covariance derivations lose their inputs at construction. Keep the
     # original arguments there, together with a checked nominal kernel.
     derivation = _gaussian_derivation((;beta,alpha,sigma,coupling,covariance,sigma_delta))
+    _check_input_precision(T, (; derivation..., optics, thin, kbb, klum, charge, npart, center, angle,
+                               curvature, slice_center, slice_weight, sigz, slice_width))
     dispersive = optics isa LinearOptics &&
                  !(all(iszero, optics.dispersion.zeta) && all(iszero, optics.dispersion.eta))
     if covariance isa AbstractMatrix && _has_turn_value((beta, alpha, sigma))

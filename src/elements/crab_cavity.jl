@@ -260,6 +260,7 @@ function (::Type{ThinCrabCavitySpec{N,T}})(frequency::Union{Real,AbstractKnobExp
     # A knob expression for the frequency is validated at compile, when it
     # resolves: `ThinCrabCavity(spec, ...)` runs `_validate_crab_frequency`
     # on the resolved value (design D10).
+    _check_input_precision(T, (; frequency, strengthX, strengthY, phase))
     frequency isa AbstractKnobExpression || _validate_crab_frequency(T(frequency))
     return ElementSpec{:thin_crab_cavity}(_stamp_numeric_type!(
         _spec_params(;

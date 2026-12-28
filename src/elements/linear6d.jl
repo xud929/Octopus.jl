@@ -187,6 +187,7 @@ function (::Type{Linear6DSpec{T}})(; matrix=nothing,
         "particle_tunes supports Float32 or Float64; ordinary Linear6DSpec supports other Number types"))
     optics = (; beta1, dmu, beta2, alpha1, alpha2, zeta1, eta1, R1, form1, zeta2, eta2, R2, form2)
     @assert keys(optics) == _LINEAR6D_OPTICS_KEYS
+    _check_input_precision(T, (; matrix, optics...))
     if matrix !== nothing
         sources === nothing || throw(ArgumentError(
             "particle_tunes requires the Linear6DSpec optics form, not an explicit matrix"))
@@ -505,7 +506,8 @@ end
 # a bare DomainError naming neither the element nor the parameter.
 function _check_linear6d_block(C::NTuple{4}, name::Symbol)
     det = C[1] * C[4] - C[2] * C[3]
-    isfinite(real(det)) && real(det) >= 1 && throw(ArgumentError(
+    isfinite(det) || throw(ArgumentError("Linear6DSpec $name gives a non-finite det C"))
+    real(det) >= 1 && throw(ArgumentError(
         "Linear6DSpec $(name) = $(C) is not an admissible Edwards-Teng block: det C = $(real(det)) must be below 1 " *
         "(g = sqrt(1 - det C) is the normaliser; the block is C = adj(R) / sqrt(1 + det R) of the coupling matrix R)"))
     return nothing
@@ -638,6 +640,7 @@ function _turn_nominal(spec::ElementSpec{:linear6d})
         k in _TURN_RECORD_KEYS && continue
         value = _turn_nominal(v)
         if _has_turn_value(v) && k in (:matrix, _LINEAR6D_OPTICS_KEYS...)
+            _check_input_precision(T, k, value)
             value = map(T, value)
         end
         stored[k] = value

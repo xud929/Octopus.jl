@@ -1,0 +1,139 @@
+GitHub Actions CPU CI 556, push d21f202e2c165abb7de51af359022748bef2d565
+https://github.com/xud929/Octopus.jl/actions/runs/52206430819
+Selected job log lines without timestamps. All checkout hashes verified.
+All Broken rows and counts match ../numerical_2026_12_26_evidence/ci552.txt.
+Worker done, skip, fail, pass, failed, errored, broken = 1064, 0, 0, 199902, 0, 0, 182
+
+Julia 1.12 CPU full gate, shard 1 | 161439893948 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 1 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.6 GiB ÷ 6 GiB = 2, ⌈47.7 min ÷ the slowest file's 47.7⌉ = 1), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 1/6 of the suite files (pw_shards, the cpu minutes): mpi.jl
+    MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 4 CPUs available to this process (Sys.CPU_THREADS = 4): at most 4 rank threads at once, a launch heavier than that alone
+    MPI seam launch at 1 rank ended after 492.4 s (492.5 s into the seam)
+    MPI seam launch at 2 ranks ended after 598.2 s (1090.7 s into the seam)
+    MPI seam launch at 4 ranks ended after 952.6 s (2043.3 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 841.5 s (2884.8 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 605.7 s (3490.5 s into the seam)
+    MPI seam launch at 3 ranks ended after 8.9 s (3499.4 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 492.4 s
+    MPI seam launch at 2 ranks: exited 0, 598.2 s
+    MPI seam launch at 4 ranks: exited 0, 952.6 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 841.5 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 605.7 s
+    MPI seam launch at 3 ranks: exited non-zero, 8.9 s
+    MPI seam: 6 launches, 4 CPUs, 3499.5 s wall
+    MPI PIC contract: ranks (1, 2), launching
+    MPI PIC contract: ranks (1, 2), passed after 161.7 s
+    MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+    MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 192.3 s
+The multi-process seam runs under an MPI launcher | 3085   3085  64m47.8s
+=== PARALLEL GATE SUMMARY: 1 workers, at most 1 at a time, wall 76.8 min ===
+  mpi.jl                      ok         76.8 min    25     0     0     4338       0        0       0
+  testset units expected: 25; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.3s
+     Testing Octopus tests passed
+
+Julia 1.12 CPU full gate, shard 2 | 161439894034 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 5 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.3 GiB ÷ 6 GiB = 2, ⌈35.2 min ÷ the slowest file's 22.6⌉ = 2), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 2/6 of the suite files (pw_shards, the cpu minutes): elements_tracking.jl, machine_composition.jl, madx_translator.jl, element_constructors.jl, reference_preparation.jl
+=== PARALLEL GATE SUMMARY: 5 workers, at most 1 at a time, wall 35.1 min ===
+  elements_tracking.jl        ok         18.8 min   143     0     0    12297       0        0      32
+  machine_composition.jl      ok          1.9 min    21     0     0      203       0        0       1
+  madx_translator.jl          ok          0.8 min    18     0     0      251       0        0       0
+  element_constructors.jl     ok          2.0 min    10     0     0      829       0        0       0
+  reference_preparation.jl    ok         11.2 min    64     0     0     1722       0        0      25
+  testset units expected: 256; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   19     19  0.3s
+     Testing Octopus tests passed
+
+Julia 1.12 CPU full gate, shard 3 | 161439893572 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.6 GiB ÷ 6 GiB = 2, ⌈35.2 min ÷ the slowest file's 19.2⌉ = 2), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 3/6 of the suite files (pw_shards, the cpu minutes): artifact_observers.jl, madx_geometry.jl, lattice_identity.jl, emittance_interface.jl, beam_reference.jl, rounding_float64.jl
+CPU PIC mesh sums skip unowned directions when slots are reused |    3      3  0.4s
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 57.7 min ===
+  artifact_observers.jl       ok         15.0 min    51     0     0     4508       0        0       8
+  madx_geometry.jl            ok          0.6 min     2     0     0       46       0        0       0
+  lattice_identity.jl         ok          3.0 min    15     0     0      256       0        0       2
+  emittance_interface.jl      ok          6.4 min    19     0     0      416       0        0       1
+  beam_reference.jl           ok          2.6 min    19     0     0      569       0        0       0
+  rounding_float64.jl         ok         29.6 min    14     0     0     3911       0        0       3
+  testset units expected: 120; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+
+Julia 1.12 CPU full gate, shard 4 | 161439893763 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.6 GiB ÷ 6 GiB = 2, ⌈35.1 min ÷ the slowest file's 17.6⌉ = 2), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 4/6 of the suite files (pw_shards, the cpu minutes): core.jl, lattice_machine.jl, turn_modulation.jl, strong_beam_scales.jl, madx_reference.jl, task_selection.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 76.4 min ===
+  core.jl                     ok          6.0 min    26     0     0      402       0        0       1
+  lattice_machine.jl          ok         27.9 min    93     0     0     5104       0        0       1
+  turn_modulation.jl          ok         31.4 min    72     0     0     8764       0        0      17
+  strong_beam_scales.jl       ok          4.6 min    21     0     0      501       0        0       0
+  madx_reference.jl           ok          1.3 min     6     0     0       81       0        0       0
+  task_selection.jl           ok          4.8 min    36     0     0      554       0        0       4
+  testset units expected: 254; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+
+Julia 1.12 CPU full gate, shard 5 | 161439893823 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.6 GiB ÷ 6 GiB = 2, ⌈35.3 min ÷ the slowest file's 14.9⌉ = 3), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 5/6 of the suite files (pw_shards, the cpu minutes): analysis_twiss.jl, cuda.jl, contracts_metadata.jl, madx_ptc.jl, large_lattice_execution.jl, examples_validation.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 55.5 min ===
+  analysis_twiss.jl           ok          7.6 min   124     0     0   111240       0        0       0
+  cuda.jl                     ok          0.8 min    26     0     0      388       0        0      19
+  contracts_metadata.jl       ok         16.9 min    22     0     0     1383       0        0       6
+  madx_ptc.jl                 ok          2.2 min     2     0     0      161       0        0       0
+  large_lattice_execution.jl  ok          2.3 min    16     0     0      111       0        0       0
+  examples_validation.jl      ok         25.5 min     4     0     0      170       0        0       0
+  testset units expected: 194; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+
+Julia 1.12 CPU full gate, shard 6 | 161439893916 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+julia version 1.12.7
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(4 threads ÷ (2 × 4 per worker) = 0, 15.3 GiB ÷ 6 GiB = 2, ⌈35.2 min ÷ the slowest file's 12.8⌉ = 3), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+  shard 6/6 of the suite files (pw_shards, the cpu minutes): beam_core.jl, strong_strong.jl, madx_expressions.jl, ptc_elements.jl, cuda_validation.jl, rounding_float32.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 42.8 min ===
+  beam_core.jl                ok          7.3 min    49     0     0     2521       0        0      10
+  strong_strong.jl            ok         16.0 min   145     0     0    34745       0        0      47
+  madx_expressions.jl         ok          0.5 min     2     0     0       59       0        0       0
+  ptc_elements.jl             ok          1.6 min    11     0     0      469       0        0       0
+  cuda_validation.jl          ok          0.2 min     1     0     0      231       0        0       1
+  rounding_float32.jl         ok         16.9 min     7     0     0     3672       0        0       4
+  testset units expected: 215; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.3s
+     Testing Octopus tests passed
+
+Join the shards' accounting | 161474623944 | success
+d21f202e2c165abb7de51af359022748bef2d565
+Skipped workflow steps:
+julia version 1.12.7
+  shard 1/6 (/home/runner/work/_temp/reports/shard-report-1/shard_report.tsv): lane full, 1 workers
+  shard 2/6 (/home/runner/work/_temp/reports/shard-report-2/shard_report.tsv): lane full, 5 workers
+  shard 3/6 (/home/runner/work/_temp/reports/shard-report-3/shard_report.tsv): lane full, 6 workers
+  shard 4/6 (/home/runner/work/_temp/reports/shard-report-4/shard_report.tsv): lane full, 6 workers
+  shard 5/6 (/home/runner/work/_temp/reports/shard-report-5/shard_report.tsv): lane full, 6 workers
+  shard 6/6 (/home/runner/work/_temp/reports/shard-report-6/shard_report.tsv): lane full, 6 workers
+SHARD JOIN: green: 6 shards, 30 files, 1064 testset units, each exactly once, one suite, one set of settings

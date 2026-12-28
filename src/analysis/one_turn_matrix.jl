@@ -210,20 +210,28 @@ _source_kind(machine::Machine) = _source_kind(_machine_only_lattice(machine, "on
 # (`foldl((c, e) -> e(c...), cell; init=u)`), which is what keeps the
 # complex-step Jacobian bit-identical to the witnesses; that script takes
 # its Jacobian from this helper.
-_linearizable(map) = _bounded_host_map(map)
+function _linearizable(map)
+    _check_runtime_ops(map, "one_turn_matrix", false)
+    return _bounded_host_map(map)
+end
 _linearizable(spec::AbstractElementSpec) = _bounded_host_map(compile_runtime(spec))
 # A lattice linearizes as its line (design D15): `analyze(analysis, lattice)`
 # and `one_turn_matrix(lattice)` compile the same runtime line the bare
 # `BeamLine` gives.
 _linearizable(lattice::Lattice) = _linearizable(getfield(lattice, :line))
 _linearizable(machine::Machine) = _linearizable(_machine_only_lattice(machine, "one_turn_matrix"))
+function _check_linearizable_entry(m, i)
+    m isa AbstractElementSpec && throw(ArgumentError(
+        "entry $(i) of the tuple is an element spec ($(typeof(m))), not a compiled " *
+        "runtime map. Compile each entry with compile_runtime, or pass one BeamLine spec."))
+    # Unlike fused tracking, the analysis fold calls each member directly.
+    !(m isa Tuple) && _runtime_callable(m, false) || _bad_runtime_entry(m, i, "one_turn_matrix")
+end
 function _linearizable(maps::Tuple)
     isempty(maps) && throw(ArgumentError(
         "an empty tuple has no map to linearize; pass compiled runtime elements"))
     for (i, m) in enumerate(maps)
-        m isa AbstractElementSpec && throw(ArgumentError(
-            "entry $(i) of the tuple is an element spec ($(typeof(m))), not a compiled " *
-            "runtime map. Compile each entry with compile_runtime, or pass one BeamLine spec."))
+        _check_linearizable_entry(m, i)
     end
     if _host_line_weight(maps, _HOST_FUSION_LIMIT) > _HOST_FUSION_LIMIT
         return _linearizable_host_tuple(maps)
@@ -239,12 +247,8 @@ Base.@nospecializeinfer function _linearizable_host_tuple(@nospecialize(maps::Tu
     ops = Any[]
     for i in 1:length(maps)
         m = getfield(maps, i)
-        m isa AbstractElementSpec && throw(ArgumentError(
-            "entry $(i) of the tuple is an element spec ($(typeof(m))), not a compiled " *
-            "runtime map. Compile each entry with compile_runtime, or pass one BeamLine spec."))
-        # A raw nested tuple was not a callable in the old fold. Preserve its
-        # MethodError rather than silently broadening the analysis input API.
-        m isa Tuple ? push!(ops, m) : _append_host_line_plan!(ops, m)
+        _check_linearizable_entry(m, i)
+        _append_host_line_plan!(ops, m)
     end
     return _HostLineMap(ops)
 end

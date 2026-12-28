@@ -135,6 +135,7 @@ struct EdwardsTengTwiss{T<:Number}
         form in (1, 2) || throw(ArgumentError(
             "EdwardsTengTwiss: form must be 1 or 2 (the Edwards-Teng forms V1 and V2 of the theory note's (T2)); got $(repr(form))"))
         detR = R[1] * R[4] - R[2] * R[3]
+        isfinite(detR) || throw(ArgumentError("EdwardsTengTwiss: non-finite det R from R = $R"))
         real(1 + detR) > 0 || throw(ArgumentError(
             "EdwardsTengTwiss: 1 + det R must be positive for a real normaliser lambda = 1/sqrt(1 + det R) (theory note (T3)); got det R = $(detR) from R = $(R)"))
         return new{T}(beta, alpha, R, form)

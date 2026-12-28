@@ -399,7 +399,7 @@ end
 function (::Type{ThinRFCavitySpec{T}})(frequency; kwargs...) where {T}
     _refuse_positional_duplicate("ThinRFCavitySpec{$(T)}", :frequency, kwargs)
     _refuse_rf_harmon_beside_frequency("ThinRFCavitySpec{$(T)}", kwargs)
-    return ElementSpec{:thin_rf_cavity}(_typed_cavity_params(T, _rf_cavity_params(frequency; kwargs...)))
+    return ElementSpec{:thin_rf_cavity}(_typed_cavity_params(T, _rf_cavity_params(frequency; kwargs...), (; frequency, kwargs...)))
 end
 
 """
@@ -606,7 +606,7 @@ function _rf_physical_input_form(source::AbstractString, voltage, reference;
 end
 
 """
-    _typed_cavity_params(T, params::NamedTuple) -> Dict{Symbol,Any}
+    _typed_cavity_params(T, params, original) -> Dict{Symbol,Any}
 
 `_typed_spec_params(T; params...)` with the voltage route's physical inputs
 and the strength route's `gamma0` left at the precision they were given in
@@ -617,9 +617,16 @@ inputs' precision and the typed form rounded the stored triple; converting the
 inputs to `T` first would derive in `T` and move the last bits of a `Float32`
 cavity.
 """
-function _typed_cavity_params(::Type{T}, p::NamedTuple) where {T}
+function _typed_cavity_params(::Type{T}, p::NamedTuple, original) where {T}
     rest = (; (k => v for (k, v) in pairs(p) if !(k in _RF_GIVEN_PRECISION_KEYS))...)
-    d = _typed_spec_params(T; rest...)
+    # The fold can promote frequency alongside a wider phase or voltage.
+    # Name the original input only when the stored map would actually narrow.
+    d = try
+        _typed_spec_params(T; rest...)
+    catch err
+        err isa ArgumentError && _check_input_precision(T, original)
+        rethrow()
+    end
     for k in _RF_GIVEN_PRECISION_KEYS
         haskey(p, k) && (d[k] = p[k])
     end
@@ -1489,7 +1496,7 @@ end
 function (::Type{ThinAcceleratingCavitySpec{T}})(frequency; kwargs...) where {T}
     _refuse_positional_duplicate("ThinAcceleratingCavitySpec{$(T)}", :frequency, kwargs)
     return ElementSpec{:thin_accelerating_cavity}(
-        _typed_cavity_params(T, _accelerating_cavity_params(frequency; kwargs...)))
+        _typed_cavity_params(T, _accelerating_cavity_params(frequency; kwargs...), (; frequency, kwargs...)))
 end
 
 # The stored parameters of both forms (the RF cavity's `_rf_cavity_params`

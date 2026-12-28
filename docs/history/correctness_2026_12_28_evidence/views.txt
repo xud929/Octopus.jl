@@ -1,0 +1,13 @@
+Before separating Adapt reconstruction from input validation
+1.12.4 4 NVIDIA RTX 4500 Ada Generation
+Float32 thin ArgumentError: CompositeLine requires callable runtime operations. Got Octopus.ThinStrongBeamDeviceView{Float32, StrongTransverseMoments{Float32, false}, HirataParaxialDrift} at entry 2. Pass a compiled map or a callable object.
+Float32 sliced ArgumentError: CompositeLine requires callable runtime operations. Got Octopus.GaussianStrongBeamDeviceView{Float32, StrongTransverseMoments{Float32, false}, HirataParaxialDrift, false, CUDACore.CuArray{Float32, 1, CUDACore.DeviceMemory}, Nothing} at entry 2. Pass a compiled map or a callable object.
+Float64 thin ArgumentError: CompositeLine requires callable runtime operations. Got Octopus.ThinStrongBeamDeviceView{Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift} at entry 2. Pass a compiled map or a callable object.
+Float64 sliced ArgumentError: CompositeLine requires callable runtime operations. Got Octopus.GaussianStrongBeamDeviceView{Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift, false, CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}, Nothing} at entry 2. Pass a compiled map or a callable object.
+
+After
+1.12.4 4 NVIDIA RTX 4500 Ada Generation
+Float32 thin adapted to ThinStrongBeamDeviceView, direct input refused
+Float32 sliced adapted to GaussianStrongBeamDeviceView, direct input refused
+Float64 thin adapted to ThinStrongBeamDeviceView, direct input refused
+Float64 sliced adapted to GaussianStrongBeamDeviceView, direct input refused

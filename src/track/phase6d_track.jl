@@ -2,7 +2,9 @@
     track!(rep, elems, turns; policy=nothing, context=TrackingContext())
 
 Track all particles in `rep` through callable runtime `elems` for `turns`
-turns. With `policy=nothing`, the execution policy is inferred from particle
+turns. Nested tuples are traversed before tracking. Each operation must
+accept the context, particle index and six coordinates. With
+`policy=nothing`, the execution policy is inferred from particle
 storage. A supplied policy selects execution for existing storage and never
 migrates it. `context` supplies turn and counter-RNG state independently of the
 execution policy. A `TurnModulated` element in a bare `track!` line tracks its
@@ -133,7 +135,7 @@ function _track_cpu_fused_admitted!(rep, elems, turns, policy::ResolvedCPUExecut
 end
 
 function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
-	_reject_task_only_tracking(elems)
+	_reject_task_only_tracking(elems, false)
 	_reject_contextless_tracking(elems)
 	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, nothing)
 	if _host_fusion_large(typeof(elems))
@@ -144,7 +146,7 @@ end
 
 Base.@nospecializeinfer function track!(rep, @nospecialize(elems::_LongHostTuple), turns,
 		policy::ResolvedCPUExecutionPolicy)
-	_reject_task_only_tracking(elems)
+	_reject_task_only_tracking(elems, false)
 	_reject_contextless_tracking(elems)
 	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, nothing)
 	return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, nothing)
@@ -540,10 +542,15 @@ _coordinate_eltype(rep) = eltype(first(coordinate_arrays(rep)))
 
 # The host preflight applies even to context-aware tracking: a TrackingContext
 # carries stochastic keys, not the beam-level capture and loss lifecycle.
-function _reject_task_only_tracking(elems)
-	_requires_tracking_task(elems) || return nothing
-	throw(ArgumentError("task-managed PhaseSpaceReset or ParticleLinear6D requires TrackingTask; bare track! cannot bind its particle state"))
+function _reject_task_only_tracking(elems, context=true)
+    _requires_tracking_task(elems) && throw(ArgumentError(
+        "task-managed PhaseSpaceReset or ParticleLinear6D requires TrackingTask; bare track! cannot bind its particle state"))
+    return _check_runtime_ops(elems, "track!", context)
 end
+
+_runtime_callable(w::Union{MisalignedElement,RefTilted,TurnModulated}, context) =
+    !(w.inner isa Tuple) && _runtime_callable(w.inner, context)
+_runtime_callable(c::CompositeLine, context) = _runtime_callable(c.ops, context)
 
 _requires_tracking_task(w::Union{MisalignedElement,RefTilted,TurnModulated}) =
 	_requires_tracking_task(w.inner)
@@ -806,7 +813,7 @@ if _HAS_ADAPT
 		# CPU-only machine and the suite's wrapper-walk tripwire see exactly the
 		# methods the launch reaches.
 		Adapt.adapt_structure(to, w::TurnModulated) = Adapt.adapt(to, w.inner)
-		Adapt.adapt_structure(to, c::CompositeLine) = CompositeLine(Adapt.adapt(to, c.ops))
+		Adapt.adapt_structure(to, c::CompositeLine) = _adapt_composite_line(to, c)
 		Adapt.adapt_structure(to, e::MisalignedElement) =
 			_with_alignment_inner(e, Adapt.adapt(to, e.inner))
 		Adapt.adapt_structure(to, e::RefTilted) = _with_roll_inner(e, Adapt.adapt(to, e.inner))
@@ -1261,7 +1268,7 @@ if _HAS_CUDA
 
 		function track!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy;
 						stream=nothing)
-			_reject_task_only_tracking(elems)
+			_reject_task_only_tracking(elems, false)
 			_reject_contextless_tracking(elems)
 			_cuda_preflight!(rep, elems, turns, policy, nothing)
 			if _requires_cuda_elementwise(elems)

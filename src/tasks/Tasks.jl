@@ -1565,13 +1565,13 @@ if _HAS_CUDA
 end
 _coordinate_storage_ids(rep::Phase6DRep) = map(_storage_ids, coordinate_arrays(rep))
 _coordinate_storage_ids(rep) = ()     # not a representation: the existing refusals answer it
-function _admit_storage!(reps::Tuple)
+function _admit_storage!(reps::Tuple, route="execute!")
     ids = UInt[id for rep in reps for set in _coordinate_storage_ids(rep) for id in set]
     isempty(ids) && return nothing
     token = Threads.atomic_add!(_ADMISSION_TOKEN, 1) + 1
     lock(_ADMISSION_LOCK) do
         any(id -> haskey(_ADMITTED_STORAGE, id), ids) && throw(ArgumentError(
-            "execute!: this beam's coordinate storage is being tracked by another execute! in progress (a " *
+            "$route: this beam's coordinate storage is being tracked by another execute! in progress (a " *
             "lattice's attached beam is shared by every task built on that lattice, and one beam handed to two " *
             "tasks is one beam); run them one after the other, or give each its own beam"))
         for id in ids
@@ -3903,6 +3903,8 @@ function _append_runtime_line!(out, element, hook_counter)
     if runtime isa Tuple
         _append_runtime_line!(out, runtime, hook_counter)
     else
+        # Check raw maps before any earlier segment or hook can run.
+        _runtime_callable(runtime, true) || _bad_runtime_entry(runtime, length(out)+1, "task line")
         push!(out, PhysicsEntry(runtime))
     end
     return out

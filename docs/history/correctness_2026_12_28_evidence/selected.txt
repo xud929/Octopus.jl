@@ -1,0 +1,157 @@
+Precompiling packages...
+  50727.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 53 seconds. 156 already precompiled.
+Precompiling packages...
+  12661.2 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+Precompiling packages...
+  26036.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 26 seconds
+┌ Warning: rng_id 1023, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x00000000000003ff
+│   claimant = :beam
+└ @ Octopus ~/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but Damping6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Damping6DMap
+│   is_damping = false
+│   is_excitation = true
+│   excitation_available = true
+└ @ Octopus ~/Library/Julia/Octopus/src/elements/radiation.jl:499
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = false
+│   excitation_available = true
+└ @ Octopus ~/Library/Julia/Octopus/src/elements/radiation.jl:499
+┌ Warning: 1 scheduled hook(s) cannot fire in this run: each schedule selects no turn of the requested window (turns = 1, starting at the absolute turn 0), so the hook will observe or act nowhere and its output will be empty or absent. Check each schedule against `turns` and the absolute `start_turn`.
+│   hooks =
+│    1-element Vector{String}:
+│     "task-level action BeamSwapAction on AtTurns(Set([1]))"
+│   turns = 1
+│   first_turn = 0
+└ @ Octopus ~/Library/Julia/Octopus/src/tasks/Tasks.jl:2533
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 4698
+└ @ Octopus ~/Library/Julia/Octopus/src/tasks/strongstrong/pic_cpu.jl:645
+=== extracted: Floor survey refuses compiled geometry and keeps spec placements (lattice_machine.jl) ===
+Test Summary:                                                    | Pass  Total   Time
+Floor survey refuses compiled geometry and keeps spec placements |   15     15  17.1s
+=== extracted: Static maps check the same shapes and derived coefficients as turn values (element_constructors.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Static maps check the same shapes and derived coefficients as turn values |   40     40  10.9s
+=== extracted: Typed constructors name every wider registry input before conversion (element_constructors.jl) ===
+Test Summary:                                                        | Pass  Total   Time
+Typed constructors name every wider registry input before conversion |  140    140  50.9s
+=== extracted: Typed constructors inspect actual values before folding nested inputs (element_constructors.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+Typed constructors inspect actual values before folding nested inputs |   14     14  15.5s
+=== extracted: Large public tracking and optics use the same ordered maps (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m24.2s
+=== extracted: Runtime entries are checked before the first call (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Runtime entries are checked before the first call |   93     93  19.6s
+=== extracted: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child (lattice_identity.jl) ===
+Test Summary:                                                                                               | Pass  Total   Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   23     23  20.2s
+=== extracted: Beam swaps admit the source for the entire copy and release on every exit (task_selection.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Beam swaps admit the source for the entire copy and release on every exit |   19     19  23.3s
+=== extracted: LinearOptics: the shared optics object feeds every consumer by one flattening rule (analysis_twiss.jl) ===
+Test Summary:                                                                      | Pass  Total   Time
+LinearOptics: the shared optics object feeds every consumer by one flattening rule |  114    114  38.4s
+=== extracted: The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c)) (artifact_observers.jl) ===
+Test Summary:                                                                                                                                                                                                  | Pass  Total   Time
+The run artifact's /beam_recipes records how every tracked beam was built, per window and per swap, and the recorded recipe rebuilds the tracked beam's initial coordinates bit for bit (plan step 9 part (c)) |   36     36  54.2s
+=== extracted: The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates (artifact_observers.jl) ===
+Test Summary:                                                                                                                                 | Pass  Total   Time
+The run artifact's /beam_recipes under a StrongStrongTask: one row per beam per window, each beam's recipe rebuilding its initial coordinates |    4      4  32.1s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  5.1s
+=== extracted: CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G (cuda.jl) ===
+wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (G on the test's runs):
+    misaligned one-slice                                x=2.0 px=3.0 y=1.0 py=1.5 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+    misaligned sliced                                   x=2.0 px=2.0 y=2.0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+    ref-tilted one-slice                                x=4.0 px=6.0 y=3.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+    sub-line, round beam between drifts                 x=3.0 px=2.0 y=2.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+    misaligned sub-line, elliptic beam between drifts   x=2.0 px=1.5 y=2.0 py=1.5 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+    two beams, one misaligned sub-line: x=2.0 px=3.0 y=2.0 py=2.0 z=0 pz=0.0078 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+Test Summary:                                                                                    | Pass  Total     Time
+CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G |  102    102  1m37.6s
+=== extracted: Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry (element_constructors.jl) ===
+Test Summary:                                                                                                                                           | Pass  Total   Time
+Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry |  422    422  29.6s
+=== extracted: A Linear6D turn realiser reproduces construction from optics or a matrix (element_constructors.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+A Linear6D turn realiser reproduces construction from optics or a matrix |   24     24  7.7s
+=== extracted: Turn values in linear optics, boosts and patch timing reproduce numeric tracking (element_constructors.jl) ===
+Test Summary:                                                                    | Pass  Total   Time
+Turn values in linear optics, boosts and patch timing reproduce numeric tracking |   60     60  28.0s
+=== extracted: Turn optics validate coupling and derived coefficients before tracking (element_constructors.jl) ===
+Test Summary:                                                          | Pass  Total  Time
+Turn optics validate coupling and derived coefficients before tracking |   20     20  4.2s
+=== extracted: Lumped radiation method and flag semantics (elements_tracking.jl) ===
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  2.8s
+=== extracted: The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) (elements_tracking.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  2.4s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  1.9s
+=== extracted: Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                            | Pass  Total   Time
+Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) |   58     58  31.7s
+=== extracted: The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                               | Pass  Total   Time
+The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) |   17     17  25.2s
+=== extracted: Small CPU lines retain allocation-free admitted tracking (large_lattice_execution.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  0.6s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  2.1s
+=== extracted: Runtime entries distinguish strong-beam device views from host maps (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+Runtime entries distinguish strong-beam device views from host maps |   12     12  3.3s
+=== extracted: Composition holes: a line authored with holes equals the line authored without them, at every depth (lattice_identity.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+Composition holes: a line authored with holes equals the line authored without them, at every depth |   12     12  3.7s
+=== extracted: MAD-X survey consistency (lattice_machine.jl) ===
+Test Summary:            | Pass  Total  Time
+MAD-X survey consistency |   20     20  5.2s
+=== extracted: ForwardDiff differentiates the lattice (lattice_machine.jl) ===
+Test Summary:                          | Pass  Total   Time
+ForwardDiff differentiates the lattice |   15     15  57.9s
+=== extracted: Machine description: the numeric-type tripwire follows the compile rule (lattice_machine.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Machine description: the numeric-type tripwire follows the compile rule |   30     30  9.4s
+=== extracted: Floor plan: ref_tilt from the merged placement, on a patch and on the top-level line (fix batch 3, F-127, F-128, F-129, F-232) (lattice_machine.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+Floor plan: ref_tilt from the merged placement, on a patch and on the top-level line (fix batch 3, F-127, F-128, F-129, F-232) |   18     18  2.1s
+=== extracted: Replacing a beam discards only its own Float32 ramp corrections (reference_preparation.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Replacing a beam discards only its own Float32 ramp corrections |   10     10  45.6s
+=== extracted: A refused ramp continuation releases its uncommitted particle corrections (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A refused ramp continuation releases its uncommitted particle corrections |    5      5  0.8s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total     Time
+CPU solver stack is thread-count invariant |  118    118  1m01.3s
+=== extracted: Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam (task_selection.jl) ===
+Test Summary:                                                                                           | Pass  Total  Time
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam |    4      4  9.2s
+=== extracted: Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched (task_selection.jl) ===
+Test Summary:                                                                                                                                                       | Pass  Total   Time
+Task selection: a replaced default is refused by the particle-tune and phase-space-reset owners until cleared, with the turn, the attachment and the beam untouched |   10     10  11.7s
+=== extracted: Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                            | Pass  Total  Time
+Task selection: one process-wide admission refuses overlapping executions on shared storage and a replacement during a call, releases on every exit, and a refused caller releases nothing of the holder |   14     14  2.8s
+=== extracted: Turn modulation: CPU/CUDA identity and the device conversion (turn_modulation.jl) ===
+Test Summary:                                                | Pass  Total   Time
+Turn modulation: CPU/CUDA identity and the device conversion |   45     45  45.2s
+=== extracted: Wrapped Gaussian covariance and preflight matrix (turn_modulation.jl) ===
+Test Summary:                                    | Pass  Total     Time
+Wrapped Gaussian covariance and preflight matrix |   14     14  1m16.7s
+=== extracted run finished; failed blocks: 0 ===

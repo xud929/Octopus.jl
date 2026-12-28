@@ -1,0 +1,25 @@
+=== extracted: Floor survey refuses compiled geometry and keeps spec placements (lattice_machine.jl) ===
+Test Summary:                                                    | Pass  Total   Time
+Floor survey refuses compiled geometry and keeps spec placements |   15     15  10.3s
+=== extracted: Static maps check the same shapes and derived coefficients as turn values (element_constructors.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Static maps check the same shapes and derived coefficients as turn values |   40     40  6.9s
+=== extracted: Typed constructors name every wider registry input before conversion (element_constructors.jl) ===
+Test Summary:                                                        | Pass  Total   Time
+Typed constructors name every wider registry input before conversion |  140    140  32.4s
+=== extracted: Typed constructors inspect actual values before folding nested inputs (element_constructors.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Typed constructors inspect actual values before folding nested inputs |   14     14  9.8s
+=== extracted: Large public tracking and optics use the same ordered maps (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m25.1s
+=== extracted: Runtime entries are checked before the first call (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Runtime entries are checked before the first call |   93     93  23.1s
+=== extracted: Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child (lattice_identity.jl) ===
+Test Summary:                                                                                               | Pass  Total   Time
+Composition holes: other invalid children are not omitted, and a lattice or a machine is refused as a child |   23     23  19.9s
+=== extracted: Beam swaps admit the source for the entire copy and release on every exit (task_selection.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Beam swaps admit the source for the entire copy and release on every exit |   19     19  16.2s
+=== extracted run finished; failed blocks: 0 ===

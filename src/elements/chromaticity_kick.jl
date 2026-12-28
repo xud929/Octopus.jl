@@ -66,6 +66,7 @@ function (::Type{ChromaticityKickSpec{T}})(;
                                           kwargs...) where {T}
     o = _resolve_optics_keywords("ChromaticityKickSpec", optics, (; beta, alpha, zeta, eta, R, form),
                                  _CHROMATICITY_OPTICS_DEFAULTS)
+    _check_input_precision(T, (; xi, o...))
     return ElementSpec{:chromaticity_kick}(_stamp_numeric_type!(
         _spec_params(;
             xi=_pair_tuple(xi, T),
@@ -124,7 +125,15 @@ function _chromaticity_inputs(spec)
     # pair refused by name when absent: a raw `ElementSpec{:chromaticity_kick}(;
     # xi, beta)` died on `alpha` with a KeyError until the 2026-10-18 audit (F-93).
     keys = (:xi, :beta, :alpha, :zeta, :eta, :R)
-    return NamedTuple{keys}(map(k -> _declared_param(spec, k), keys))
+    inputs = NamedTuple{keys}(map(k -> _declared_param(spec, k), keys))
+    # Raw specs and placement overrides bypass the friendly constructor.
+    # Validate before indexing or lowering any turn slots.
+    for key in (:xi, :beta, :alpha)
+        n = length(inputs[key])
+        _valid_chromaticity_length(key, n) || throw(ArgumentError(
+            "chromaticity_kick $key has $n entries. Give two for xi and two or three for beta and alpha."))
+    end
+    return inputs
 end
 
 function ChromaticityKick(spec::ElementSpec{:chromaticity_kick},
@@ -136,14 +145,22 @@ function ChromaticityKick(spec::ElementSpec{:chromaticity_kick},
     # (2026-08-05 audit, U12-5).
     inputs = _chromaticity_inputs(spec)
     mode = _coupling_mode(_optics_form(_declared_param(spec, :form), "chromaticity_kick"))
-    return _chromaticity_kick(numeric_type(spec), method, inputs, mode)
+    k = _chromaticity_kick(numeric_type(spec), method, inputs, mode)
+    # Validate static and nominal inputs once. A live slot is checked
+    # by _turn_number when read. Rewalking the fields here on each
+    # turn would box both dispersion maps.
+    all(isfinite, (k.xix, k.xiy, k.betx, k.bety, k.alfx, k.alfy)) ||
+        throw(ArgumentError("chromaticity_kick requires finite xi, beta and alpha"))
+    _check_turn_coefficients(k.zeta, _CRAB_DISPERSION_OBJECT_KEYS)
+    _check_turn_coefficients(k.eta, _MOMENTUM_DISPERSION_OBJECT_KEYS)
+    return k
 end
 
 function _chromaticity_kick(::Type{T}, method, inputs, mode) where T
     (; xi, beta, alpha, zeta, eta, R) = inputs
     betx, bety = T(beta[1]), T(beta[2])
     alfx, alfy = T(alpha[1]), T(alpha[2])
-    return ChromaticityKick(
+    k = ChromaticityKick(
         method,
         T(xi[1]), T(xi[2]),
         betx, bety,
@@ -154,44 +171,23 @@ function _chromaticity_kick(::Type{T}, method, inputs, mode) where T
         MomentumDispersion(Symplectic6DMap(), _quad_tuple(eta, T)...),
         XYCoupling(_quad_tuple(R, T)..., mode),
     )
+    isfinite(k.gamx) && isfinite(k.gamy) || throw(ArgumentError(
+        "chromaticity_kick beta and alpha give a non-finite transverse gamma"))
+    return k
 end
 
 struct _TurnChromaticity{F}
     fields::F
 end
-# The raw form and a placement override bypass the friendly tuple checks.
-# The map reads only two entries, so accepting an extra slot would hide
-# a moving value. The optional third optics entry stays inert as documented.
-function _turn_nominal_field(::ElementSpec{:chromaticity_kick}, key, v)
-    value = _turn_nominal(v)
-    if key in (:xi, :beta, :alpha) && _has_turn_value(v)
-        _valid_chromaticity_length(key, length(value)) || throw(ArgumentError(
-            "chromaticity_kick $key has $(length(value)) entries. Give two for xi and two or three for beta and alpha."))
-    end
-    return value
-end
 function _turn_realiser(row, spec::ElementSpec{:chromaticity_kick}, base, reference_program, circumference)
     return _TurnChromaticity(map(xs -> _turn_fields!(row, xs), _chromaticity_inputs(spec)))
-end
-function _check_turn_chromaticity(k)
-    isfinite(k.gamx) && isfinite(k.gamy) || throw(ArgumentError(
-        "chromaticity_kick beta and alpha give a non-finite transverse gamma"))
-    _check_turn_coupling(k.coupling)
-    return k
-end
-function _turn_base(::ElementSpec{:chromaticity_kick}, k::ChromaticityKick)
-    all(isfinite, (k.xix, k.xiy, k.betx, k.bety, k.alfx, k.alfy)) ||
-        throw(ArgumentError("chromaticity_kick requires finite xi, beta and alpha"))
-    _check_turn_coefficients(k.zeta, _CRAB_DISPERSION_OBJECT_KEYS)
-    _check_turn_coefficients(k.eta, _MOMENTUM_DISPERSION_OBJECT_KEYS)
-    return _check_turn_chromaticity(k)
 end
 function (f::_TurnChromaticity)(b::ChromaticityKick{M,T}, ref) where {M,T}
     fields = map(values(f.fields), keys(f.fields)) do xs, key
         map(x -> _turn_number(T, x, key), xs)
     end
     inputs = NamedTuple{keys(f.fields)}(fields)
-    return _check_turn_chromaticity(_chromaticity_kick(T, b.method, inputs, b.coupling.mode))
+    return _chromaticity_kick(T, b.method, inputs, b.coupling.mode)
 end
 
 @inline function track_particle(::Symplectic6DMap, elem::ChromaticityKick, x, px, y, py, z, pz)

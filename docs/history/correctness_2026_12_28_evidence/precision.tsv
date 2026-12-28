@@ -1,0 +1,89 @@
+kind	parameter	opening	corrected
+aperture	x_limit	refused	refused
+aperture	y_limit	refused	refused
+chromaticity_kick	R	narrowed	refused
+chromaticity_kick	alpha	narrowed	refused
+chromaticity_kick	beta	narrowed	refused
+chromaticity_kick	eta	narrowed	refused
+chromaticity_kick	xi	narrowed	refused
+chromaticity_kick	zeta	narrowed	refused
+corrector	L	refused	refused
+corrector	hkick	refused	refused
+corrector	vkick	refused	refused
+crab_cavity	L	refused	refused
+crab_cavity	frequency	refused	refused
+crab_cavity	gamma0	refused	refused
+crab_cavity	phase	refused	refused
+crab_cavity	strengthX	refused	refused
+crab_dispersion	zeta1	narrowed	refused
+crab_dispersion	zeta2	narrowed	refused
+crab_dispersion	zeta3	narrowed	refused
+crab_dispersion	zeta4	narrowed	refused
+drift	L	refused	refused
+gaussian_strong_beam	sigz	narrowed	refused
+hkicker	hkick	refused	refused
+kicker	hkick	refused	refused
+kicker	vkick	refused	refused
+linear6d	matrix	narrowed	refused
+lorentz_boost	angle	refused	refused
+lumped_radiation	R	narrowed	refused
+lumped_radiation	alpha	narrowed	refused
+lumped_radiation	beta	narrowed	refused
+lumped_radiation	damping_turns	narrowed	refused
+lumped_radiation	eta	narrowed	refused
+lumped_radiation	zeta	narrowed	refused
+momentum_dispersion	eta1	narrowed	refused
+momentum_dispersion	eta2	narrowed	refused
+momentum_dispersion	eta3	narrowed	refused
+momentum_dispersion	eta4	narrowed	refused
+multipole	L	refused	refused
+multipole	kn	refused	refused
+octupole	L	refused	refused
+octupole	kn	refused	refused
+patch	angle_x	refused	refused
+quadrupole	L	refused	refused
+quadrupole	kn	refused	refused
+rev_lorentz_boost	angle	refused	refused
+rf_cavity	L	refused	refused
+rf_cavity	frequency	refused	refused
+rf_cavity	gamma0	refused	refused
+rf_cavity	phase	refused	refused
+rf_cavity	strength	refused	refused
+sbend	L	refused	refused
+sbend	b0	refused	refused
+sbend	h	refused	refused
+sextupole	L	refused	refused
+sextupole	kn	refused	refused
+solenoid	L	refused	refused
+solenoid	ks	refused	refused
+thin_accelerating_cavity	L	wrong name	refused
+thin_accelerating_cavity	e0	wrong name	refused
+thin_accelerating_cavity	frequency	refused	refused
+thin_accelerating_cavity	mc2	wrong name	refused
+thin_accelerating_cavity	phase	wrong name	refused
+thin_accelerating_cavity	voltage	wrong name	refused
+thin_crab_cavity	frequency	narrowed	refused
+thin_crab_cavity	phase	narrowed	refused
+thin_crab_cavity	strengthX	narrowed	refused
+thin_crab_cavity	strengthY	narrowed	refused
+thin_dipole	knl	refused	refused
+thin_multipole	knl	refused	refused
+thin_quadrupole	knl	refused	refused
+thin_rf_cavity	L	wrong name	refused
+thin_rf_cavity	e0	wrong name	refused
+thin_rf_cavity	frequency	refused	refused
+thin_rf_cavity	mc2	wrong name	refused
+thin_rf_cavity	phase	wrong name	refused
+thin_rf_cavity	voltage	wrong name	refused
+thin_sextupole	knl	refused	refused
+thin_strong_beam	angle	narrowed	refused
+thin_strong_beam	center	narrowed	refused
+thin_strong_beam	covariance	narrowed	refused
+thin_strong_beam	curvature	narrowed	refused
+thin_strong_beam	kbb	narrowed	refused
+thin_strong_beam	klum	narrowed	refused
+vkicker	vkick	refused	refused
+xy_coupling	r1	narrowed	refused
+xy_coupling	r2	narrowed	refused
+xy_coupling	r3	narrowed	refused
+xy_coupling	r4	narrowed	refused

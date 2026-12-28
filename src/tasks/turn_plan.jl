@@ -6,12 +6,11 @@ _has_turn_value(s::ElementSpec) = any(_has_turn_value, values(params(s)))
 _has_turn_value(r::ReferenceParticle) = _has_turn_value(reference_energy(r))
 _turn_nominal(r::ReferenceParticle) = ReferenceParticle(; charge=r.charge, mc2=r.mc2,
     (r.energy_key => _turn_nominal(reference_energy(r)),)...)
-_turn_nominal_field(s, key, v) = _turn_nominal(v)
 function _turn_nominal(s::ElementSpec{K}) where K
     d = Dict{Symbol,Any}()
     for (k,v) in params(s)
         k in _TURN_RECORD_KEYS && continue
-        d[k] = _resolve_knob_value(K, k, v, () -> "ElementSpec{$K}"; resolved=_turn_nominal_field(s,k,v))
+        d[k] = _resolve_knob_value(K, k, v, () -> "ElementSpec{$K}"; resolved=_turn_nominal(v))
     end
     # The friendly constructor defers expression checks. A strength
     # declaration still names a valid particle on a bare nominal compile.

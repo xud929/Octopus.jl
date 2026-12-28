@@ -247,9 +247,9 @@ end
     @test ntuple(_ -> 1,Octopus._HOST_FUSION_LIMIT+1) isa Octopus._LongHostTuple
     @test !(ntuple(_ -> 1,Octopus._HOST_FUSION_LIMIT) isa Octopus._LongHostTuple)
     malformed = (ops..., (first(ops),))
-    @test_throws MethodError one_turn_matrix(malformed)
+    @test_throws ArgumentError one_turn_matrix(malformed)
     large_body = Octopus.CompositeLine(ntuple(_ -> first(ops),Octopus._HOST_FUSION_LIMIT+1))
-    @test_throws MethodError one_turn_matrix((large_body,(first(ops),)))
+    @test_throws ArgumentError one_turn_matrix((large_body,(first(ops),)))
 end
 
 @testset "Large worker kernels do not capture mutable bindings" begin
@@ -415,4 +415,80 @@ end
     @test first(bound).element.ds_turn ≈ L
     @test last(bound).element.ds_turn ≈ info.circumference-L
     @test_throws ErrorException Octopus._bind_survey(entries,(MarkerSpec(),))
+end
+
+# Only inspect a MethodError's type. Julia 1.12.4 can recurse when
+# rendering a missing callee inside its catch.
+function _large_bad_map(f, bad, index)
+    err = try
+        f()
+        nothing
+    catch e
+        e
+    end
+    err isa ArgumentError || return string(typeof(err))
+    return occursin(string(typeof(bad)), err.msg) && occursin("entry $index", err.msg) ? "" : err.msg
+end
+
+@testset "Runtime entries are checked before the first call" begin
+    calls = Ref(0)
+    function first_op(args...)
+        calls[] += 1
+        x, px, y, py, z, pz = args[end-5:end]
+        return x+1, px, y, py, z, pz
+    end
+    rep = Phase6DRep(ntuple(_ -> zeros(1), 6)...)
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    step = compile_runtime(DriftSpec(L=0.1))
+    body = ntuple(_ -> step, Octopus._HOST_FUSION_LIMIT)
+    mis = compile_runtime(DriftSpec(L=1, x_offset=0.001))
+    for bad in (nothing, missing, 3, identity, Octopus.RefTilted(nothing, 1., 0.),
+                Octopus.TurnModulated(nothing, nothing, nothing),
+                Octopus._with_alignment_inner(mis, nothing))
+        ops = (first_op, bad)
+        for run in (() -> track!(rep, ops, 1; policy),
+                    () -> track!(rep, (step, ops), 1; policy),
+                    () -> Octopus.CompositeLine(ops),
+                    () -> one_turn_matrix(ops),
+                    () -> analyze(TwissDispersionAnalysis(), ops))
+            calls[] = 0
+            @test _large_bad_map(run, bad, 2) == ""
+            @test calls[] == 0
+        end
+        # A host plan may store intermediate coordinates before a later batch.
+        long = (first_op, body..., bad)
+        calls[] = 0
+        @test _large_bad_map(() -> track!(rep, long, 1; policy), bad, length(long)) == ""
+        @test _large_bad_map(() -> one_turn_matrix(long), bad, length(long)) == ""
+        @test calls[] == 0 && all(iszero, rep[1])
+    end
+    calls[] = 0
+    track!(rep, (Octopus.CompositeLine((first_op,)),), 1; policy)
+    @test calls[] == 1
+    affine(x, px, y, py, z, pz) = (x+px, px, y, py, z, pz)
+    @test one_turn_matrix((affine,)).matrix[1,2] == 1
+end
+
+@testset "Runtime entries distinguish strong-beam device views from host maps" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        p = (; kbb=1e-8, beta=(.82,.075), sigma=(110e-6,12e-6))
+        thin = compile_runtime(O._thin_strong_beam_spec(T; p...))
+        sliced = compile_runtime(GaussianStrongBeamSpec{T}(; p..., ns=3, sigz=.007))
+        for op in (thin, sliced)
+            if op === sliced && !CUDA_TESTS_ACTIVE
+                @test_skip "Gaussian device views require CUDA slice buffers"
+                continue
+            end
+            line = O.CompositeLine((compile_runtime(DriftSpec{T}(L=.5)), op))
+            adapted = O.Adapt.adapt(O._StrongBeamDeviceViews{T}(64,nothing), line)
+            @test adapted isa O.CompositeLine && first(adapted.ops) === first(line.ops)
+            @test_throws ArgumentError O.CompositeLine(adapted.ops)
+            if CUDA_TESTS_ACTIVE
+                @test isbits(O.CUDA.cudaconvert(adapted))
+            else
+                @test isbits(adapted)
+            end
+        end
+    end
 end

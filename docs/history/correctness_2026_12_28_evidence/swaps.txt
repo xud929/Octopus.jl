@@ -1,0 +1,27 @@
+Julia 1.12.4 threads 4 mode cpu
+(T = Float32, device = false, mode = :action, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float32, device = false, mode = :windows, energy = 1.0e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.0e11])
+(T = Float32, device = false, mode = :inline, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+same boundary coordinates and six moments exact, inline delta px (0.0009999999310821295, 0.0010000001639127731)
+(T = Float64, device = false, mode = :action, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float64, device = false, mode = :windows, energy = 1.0e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.0e11])
+(T = Float64, device = false, mode = :inline, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+same boundary coordinates and six moments exact, inline delta px (0.0009999999999999998, 0.0010000000000000002)
+(T = Float64, device = false, mode = :action, energy = 1.1e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float64, device = false, mode = :windows, energy = 1.1e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.1e11])
+Julia 1.12.4 threads 4 mode cuda
+NVIDIA RTX 4500 Ada Generation
+(T = Float32, device = true, mode = :action, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float32, device = true, mode = :windows, energy = 1.0e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.0e11])
+(T = Float32, device = true, mode = :inline, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+same boundary coordinates and six moments exact, inline delta px (0.0009999999310821295, 0.0010000001639127731)
+(T = Float64, device = true, mode = :action, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float64, device = true, mode = :windows, energy = 1.0e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.0e11])
+(T = Float64, device = true, mode = :inline, energy = 1.0e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+same boundary coordinates and six moments exact, inline delta px (0.0009999999999999998, 0.0010000000000000002)
+(T = Float64, device = true, mode = :action, energy = 1.1e11, calls = [2], starts = [0], counts = [4], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "swap"], at = [0, 2], energy_rows = [1.0e11])
+(T = Float64, device = true, mode = :windows, energy = 1.1e11, calls = Int64[], starts = [0, 2], counts = [2, 2], moments = [0.0, 1.0, 2.0, 3.0], recipes = ["window", "window"], at = [0, 2], energy_rows = [1.0e11, 1.1e11])
+Julia 1.12.4 threads 4 mode pair
+(split = false, starts = [0], counts = [2], recipes = ["window", "window", "swap"], slots = [1, 2, 1], turns = [0, 0, 1])
+(split = true, starts = [0, 1], counts = [1, 1], recipes = ["window", "window", "window", "window"], slots = [1, 2, 1, 2], turns = [0, 0, 1, 1])
+both CPU beams exact after two collisions

@@ -1,0 +1,54 @@
+Vector{AbstractFloat} AbstractFloat[0.1] => (0.1f0, 0.1f0)
+Vector{AbstractFloat} AbstractFloat[0.1000000000000000000000000000000000000000000000000000000000000000000000000000002] => numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+Vector{BigFloat} BigFloat[] => (0.0f0, 0.0f0)
+Vector{Union{Float64, BigFloat}} Union{Float64, BigFloat}[0.1000000000000000000000000000000000000000000000000000000000000000000000000000002] => numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+256-bit value, 32-bit default => numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+optics => numeric_type = Float32 cannot hold parameter `optics`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+coupling => numeric_type = Float32 cannot hold parameter `coupling`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+compiled => numeric_type = Float32 cannot hold parameter `coupling`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+nested kernel => numeric_type = Float32 cannot hold parameter `thin`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+untyped kernel => BigFloat
+untyped crab => (0.1000000000000000000000000000000000000000000000000000000000000000000000000000002,)
+track RefTilted => track! requires callable runtime operations. Got RefTilted{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+analysis RefTilted => one_turn_matrix requires callable runtime operations. Got RefTilted{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+composite RefTilted => CompositeLine requires callable runtime operations. Got RefTilted{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+track TurnModulated => track! requires callable runtime operations. Got TurnModulated{Nothing, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+analysis TurnModulated => one_turn_matrix requires callable runtime operations. Got TurnModulated{Nothing, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+composite TurnModulated => CompositeLine requires callable runtime operations. Got TurnModulated{Nothing, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+track MisalignedElement => track! requires callable runtime operations. Got MisalignedElement{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+analysis MisalignedElement => one_turn_matrix requires callable runtime operations. Got MisalignedElement{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+composite MisalignedElement => CompositeLine requires callable runtime operations. Got MisalignedElement{Nothing, Float64, Nothing} at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+track #identity => track! requires callable runtime operations. Got typeof(identity) at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+analysis #identity => one_turn_matrix requires callable runtime operations. Got typeof(identity) at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+composite #identity => CompositeLine requires callable runtime operations. Got typeof(identity) at entry 2. Pass a compiled map or a callable object.
+prior calls 0
+Float32 survival [0.003237685654312372, 0.16646096110343933, Inf] turns 2
+Float64 survival [0.003237684457887701, 0.16646091443838207, Inf] turns 2
+ledger reader 55
+wide knob => numeric_type = Float32 cannot hold parameter `strengthX`'s BigFloat value without losing digits. A typed element never narrows a value wider than Float64 (R6, 2026-11-26). Use the untyped form, which promotes to BigFloat, or numeric_type = BigFloat.
+early action => task line requires callable runtime operations. Got Int64 at entry 2. Pass a compiled map or a callable object.
+destination [0.0]
+direct self swap => nothing
+point Float32 => EdwardsTengTwiss: non-finite det R from R = (1.0f30, 0.0f0, 0.0f0, 1.0f30)
+block Float32 => Linear6DSpec R1 gives a non-finite det C
+point Float64 => EdwardsTengTwiss: non-finite det R from R = (1.0e200, 0.0, 0.0, 1.0e200)
+block Float64 => Linear6DSpec R1 gives a non-finite det C
+retained mc2 ThinRFCavitySpec => 1.100000000000000000000000000000000000000000000000000000000000000000000000000003
+retained mc2 ThinAcceleratingCavitySpec => 1.100000000000000000000000000000000000000000000000000000000000000000000000000003
+typeof(identity) 6 0 8 0
+var"#64#65" 6 1 8 0
+var"#66#67" 6 1 8 1
+Nothing 6 0 8 0
+Missing 6 0 8 0
+Int64 6 0 8 0

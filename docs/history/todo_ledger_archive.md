@@ -4028,3 +4028,129 @@ on Float32 coefficients still failed both limits in all 24. Five
 Float64 peak errors increased despite lower worst error. The largest
 paired GPU overhead was 1.783% or less. Retain the production formula
 and keep the failed reference tune unavailable.
+
+## Correctness and ledger review, 2026-12-28
+
+The [opening ledger](https://github.com/xud929/Octopus.jl/blob/36b78dd48d9d4b894369baaadaf4cb8c5956e35c/docs/todo.md#L67-L122)
+preserves the original text and evidence links. The [audit](audit_correctness_2026_12_28.md)
+and its [row map](correctness_2026_12_28_evidence/ledger.tsv) distinguish
+closed work, merged rows and remaining decisions. References below are
+opening line numbers, after the approval commit added seven lines.
+
+### Five corrections
+
+* **92, floor plan.** A compiled 2 m drift followed by a 1 m spec returned
+  only the 1 m exit. The survey now names the compiled type and asks for the
+  spec. The two specs give exits at 2 and 3 m. Task arc lengths retain their
+  separate runtime support.
+* **102, static maps.** In Float32 and Float64, beta zero produced infinite
+  gamma. Finite coefficients of 1e30 and 1e200 respectively overflowed the
+  coupling determinant and excitation. The static and programmed builders
+  now reject these results. Raw xi requires two entries, beta and alpha two
+  or three. Infinite damping time still gives unit damping.
+* **109, typed constructors.** Of 88 floating parameters in registry
+  examples, 36 narrowed silently across nine kinds and ten cavity refusals
+  named a promoted sibling. See the [paired census](correctness_2026_12_28_evidence/precision.tsv).
+  The R6 rule still allows Float64 literals in Float32 elements.
+* **106, runtime maps.** Before the fix a preceding callback ran once before
+  the missing, nothing or numeric entry failed. Runtime inputs now reject
+  bad operations on the host. Composition still omits nothing.
+* **105, beam swap.** The original swap copied from an attached beam held
+  inside another call. Conversely a second call started while the copy was
+  stopped on the sixth array. The swap now reserves the source for the copy.
+  A possible retirement is a separate decision.
+
+### Two previously resolved rows
+
+* **70, curved class and strong long magnets.** The [U0 census](simplification_batch_s1_2026_12_11_evidence/reports/U0_report.md)
+  found zero of the 35 R2-14 cases beyond the adopted bound. The maximum
+  was 0.805 of the bound and G at most 0.098. The other drift-kick issue
+  was resolved by rounding through the instance type in c9269c2.
+  The remaining survival check landed in bbb96ca8. Five probes include
+  both signs of each transverse amplitude. At L = 2.5, k1 = 2.5, nst = 8,
+  order 4, the second-pass readings were 0.16646096110343933 in Float32
+  and 0.16646091443838207 in Float64. Both lie below 0.25 and the third
+  pass returns Inf. Both instance horizons were two. The field-free curved
+  frame and intentional aperture exemptions stand.
+* **113, example cleanup.** The [parallel gate](parallel_gate_stage1_2026_12_05.md)
+  in 69b1c1fa isolated temporary directories and left one writer of the
+  examples' seed directory. The old state already began with “closed”.
+  It was one of the 56 physical rows but excluded by the rounding reader.
+  Running two independent suites together is still outside the supported
+  procedure. Reopen before permitting that use.
+
+### Consolidations and subitems
+
+* **72 into 69.** The second report on the same fused whole-line z reading
+  was 70.0/59.6 ulps on Float64 CPU/CUDA and 134/138 on Float32, inside
+  234. Attribution remains open. The four earlier precision and reference
+  items were resolved in [U2](simplification_batch_s1_2026_12_11.md).
+* **121 into 115.** A file mirror and its inactive behavior for memory
+  storage belong together. The image growth decision stays open. The
+  [reader harness and multi-process save checks](audit_artifact_mpi_2026_12_26.md)
+  remain the record of the completed subitems.
+* **Rounding.** The [third](simplification_batch_s3_2026_12_12.md) and
+  [fourth](simplification_batch_s4_2026_12_13.md) sessions superseded the
+  trial thresholds on rows 71 and 74–78. A guard on a known cancellation
+  leaves its rewrite open. The [face change](faces_offset_horner_2026_12_13.md)
+  in 674dc1bb addressed the same z offset described on 68, 79(4) and
+  80(17). Its straight-magnet test covered 0.2 to 30 m within 5.73 ulps
+  of the displacement scale. It did not solve the momentum terms.
+  The [marker fix](simplification_batch_s2_2026_12_11.md) in 98fb46f and
+  the survival exemptions on 73 remain in force. The widening and no-route
+  tests moved to the two rounding workers under U1b.
+* **Testing and tools.** The primal b0 decision on 69(2) landed with
+  [compile-time designs](designs_at_compile_2026_12_10.md). On 83(6),
+  runs 524 and 525 shared source and tests, with MPI clocks of 61.3 and
+  45.5 minutes respectively. For 83(5) the original gate measured 772.6 s
+  after adding the twelve cases. The incoming full gate passed
+  the 1800 s tracking watchdog in 1605.6 s after an earlier timeout.
+  The 83(3) runner imports come from the driver's syntax since 8ee7c9b6.
+  Test-only dependencies still need a suitable environment. On 96, the
+  [watcher cleanup](machine_description_items_2026_12_09.md) and
+  [artifact checks](audit_artifact_mpi_2026_12_26.md) cover items 7 and 1.
+* **Twiss, metadata and performance.** The [hygiene batch](hygiene_batch_2026_12_06.md)
+  applied the multiplier and cap decisions on 111. The owner accepted K11
+  and c_inv as undecided. The maps header stays pending its regeneration.
+  Units now have a vocabulary check and empty descriptions are refused
+  (117). Element default checks do not answer the observer sentinel question
+  on 116. For 118 the [instrumented correction](weak_strong_rerun_instrumented_2026_09_07.md)
+  supersedes rates from separate wall clocks. On 122 the owner declined
+  the tabulated w after its Float32-grade measurement. The
+  [BBSCL comparison](bbscl_comparison_2026_11_22.md) corrects the GPU
+  slope to 0.0113 s per turn, excluding the beam dump.
+
+### MPI record formerly embedded in row 114
+
+The [original entry](https://github.com/xud929/Octopus.jl/blob/36b78dd48d9d4b894369baaadaf4cb8c5956e35c/docs/todo.md#L114)
+contains the full timeline, the two withdrawn measurements, the single-node
+scope of Phase 0, ownership decisions and historical clocks. Those clocks
+refer to their recorded configurations.
+
+* [Step 1](weak_strong_allocation_2026_09_04.md) took the weak-strong
+  allocation from 1.282 GiB per turn to below 0.001 at the recorded point.
+  [MPI setup](mpi_environment_2026_09_04.md) resolved the two environment
+  traps. [Tracking](multi_process_step3a_2026_09_04.md),
+  [diagnostics](multi_process_step3b_2026_09_04.md) and
+  [particle output](multi_process_step3c_2026_09_04.md) superseded the early
+  refusal above one rank. [Balanced shards](multi_process_shard_option_2026_11_23.md)
+  are opt-in. The default retains its divisibility rule. Read that record's
+  section 6 for the gate on c17b717. The message of 78a7d47 had placeholders.
+* The [CPU wavefront](soft_gaussian_wavefront_cpu_2026_09_04.md), the
+  [paired task](multi_process_step4b_2026_09_05.md), [divided PIC](multi_process_step4c_pic_2026_09_05.md),
+  [batched exchange](multi_process_pic_scaling_2026_09_05.md),
+  [slice layout](multi_process_step4d_sliced_2026_09_05.md),
+  [dataflow](multi_process_step4e_dataflow_2026_09_05.md),
+  [allocation study](multi_process_pic_allocations_2026_09_05.md),
+  [Gaussian PIC](multi_process_step4f_gpic_2026_09_05.md) and
+  [spectral steps 4g–4h](multi_process_step4g_spectral_2026_09_05.md)
+  cover all four solver families. The campaign's neighbour audit and
+  October findings F-41, F-170, F-11, F-19, F-173 and F-183 are complete.
+  The [harness change](harness_mpi_branch_2026_09_06.md) uses
+  `OCTOPUS_USE_MPI`. Use package mode for the MPI extension.
+* The all-sum now reuses buffers on both sides of the scatter threshold
+  (c9e1682f, `ext/OctopusMPIExt.jl`). The migration leak was repaired in
+  459004f. Merging migrations and rotating deals did not improve wall time.
+  Retain the fixed-P and cross-P checks, the restriction on callbacks,
+  the unresolved collective count and the performance questions in the
+  [live ledger](../todo.md). No new distributed scaling claim is made.

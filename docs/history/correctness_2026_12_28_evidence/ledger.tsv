@@ -1,0 +1,58 @@
+opening_line	opening_item	disposition	current_item
+67	Coupled optics follow-ups	retained	Coupled optics follow-ups
+68	Moderate cancellations the rounding triage found	reconciled	Moderate cancellations the rounding triage found
+69	Small observations of plan step 9b	reconciled	Small observations of plan step 9b
+70	The `:exact` curved body's class off the curvature with a gradient, and the class point of strong long magnets	previously resolved	-
+71	The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)	reconciled	The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)
+72	Small observations of the simplification note's session	merged	Small observations of plan step 9b
+73	Small observations of the simplification batch's first session	reconciled	Small observations of the simplification batch's first session
+74	A drift-kick or `:exact` body of many steps moves away from exact with its step count	reconciled	A drift-kick or `:exact` body of many steps moves away from exact with its step count
+75	A misaligned curved element's frame change rounds beyond the exact bound	reconciled	A misaligned curved element's frame change rounds beyond the exact bound
+76	The patch with offsets and angles reads beyond the exact bound at one turn	reconciled	The patch with offsets and angles reads beyond the exact bound at one turn
+77	The drift-kick body with skew content reads beyond the exact bound	reconciled	The drift-kick body with skew content reads beyond the exact bound
+78	A wide Float64 strong beam reads B outside every declaration	reconciled	A wide Float64 strong beam reads B outside every declaration
+79	Kernel rewrites proposed by the simplification batch's fourth session	reconciled	Kernel rewrites proposed by the simplification batch's fourth session
+80	Small observations of the simplification batch's fourth session	reconciled	Small observations of the simplification batch's fourth session
+81	Small observations of the faces' offset session	retained	Small observations of the faces' offset session
+82	A Float32 lattice built through the precision helper is one kept-whole composite the CUDA planner refuses	retained	A Float32 lattice built through the precision helper is one kept-whole composite the CUDA planner refuses
+83	Small observations of plan step 9d	reconciled	Small observations of plan step 9d
+84	`measure_execution`'s follow-ups: a failing variant, a per-turn slope, the cross-backend default	reconciled	`measure_execution`'s follow-ups: a failing variant, a per-turn slope, the cross-backend default
+85	A public helper converting a built beam to another numeric type	retained	A public helper converting a built beam to another numeric type
+86	SAD's body shortening under `bend_fringe_model = :sad`	retained	SAD's body shortening under `bend_fringe_model = :sad`
+87	The late slope's floor: a grid scan	retained	The late slope's floor: a grid scan
+88	The Green cache at production N on CUDA, and a coherent tune: only before a default change	retained	The Green cache at production N on CUDA, and a coherent tune: only before a default change
+89	The moved registry examples' sources: the owner's check	reconciled	The moved registry examples' sources: the owner's check
+90	The GPU element survey's leads beyond plan step 7	retained	The GPU element survey's leads beyond plan step 7
+91	The dispersion's SVD margin measured against a higher-precision SVD	retained	The dispersion's SVD margin measured against a higher-precision SVD
+92	The floor plan (`survey`) drops a compiled runtime object	fixed	-
+93	Plan step 9 (c)'s answered code changes	reconciled	Plan step 9 (c)'s answered code changes
+94	The MAD-X translator flattens a class element, so a translated lattice carries no `template` label	retained	The MAD-X translator flattens a class element, so a translated lattice carries no `template` label
+95	Kept deferred by owner decision 13: translators for codes other than MAD-X; filling patterns and bunch trains	retained	Kept deferred by owner decision 13: translators for codes other than MAD-X; filling patterns and bunch trains
+96	Small observations of plan step 9	reconciled	Small observations of plan step 9
+97	Turn values and surveyed geometry	retained	Turn values and surveyed geometry
+98	Float32 solver on Float64 beams: what was left	retained	Float32 solver on Float64 beams: what was left
+99	Turn values: small observations of the independent audit	retained	Turn values: small observations of the independent audit
+100	Moving placement cost on short Float32 CUDA windows	retained	Moving placement cost on short Float32 CUDA windows
+101	New dipole designs allocate during turn refresh	retained	New dipole designs allocate during turn refresh
+102	Static input guards for extreme maps and raw chromaticity tuples	fixed	-
+103	Short CUDA windows still pay launch setup	retained	Short CUDA windows still pay launch setup
+104	An analysis entry that takes a beam's reference and factors explicitly	retained	An analysis entry that takes a beam's reference and factors explicitly
+105	`BeamSwapAction` reads a beam that another `execute!` may be tracking	fixed	-
+106	Runtime-map inputs accept a non-callable and fail at its first call	fixed	-
+107	`BeamLine`'s `tags` keyword has no option metadata	retained	`BeamLine`'s `tags` keyword has no option metadata
+108	Julia 1.12.4 hangs rendering a `missing`-callee `MethodError` inside its own `catch`	reconciled	Julia 1.12.4 hangs rendering a `missing`-callee `MethodError` inside its own `catch`
+109	Typed forms that convert by hand narrow a `BigFloat` silently (an R6 gap)	fixed	-
+110	Large native lattice initial preparation allocation	retained	Large native lattice initial preparation allocation
+111	Twiss analysis: the owner's acceptance-shape items	reconciled	Twiss analysis: the owner's acceptance-shape items
+112	Generator checkpoints and saved-state restart	retained	Generator checkpoints and saved-state restart
+113	Two concurrent suites in one worktree race in the example testset's cleanup	previously resolved	-
+114	Multi-process mixed execution policy (MPI x CPUThreads)	reconciled	Multi-process mixed execution policy (MPI x CPUThreads)
+115	Live text mirror for file-backed artifacts	reconciled	Run artifact sizing and live text output
+116	Observer declared defaults are unchecked, because two are sentinels	reconciled	Observer declared defaults are unchecked, because two are sentinels
+117	Three metadata channels are unvalidated free text	reconciled	Semantic accuracy of element keywords and descriptions
+118	CPU threading: remaining measured headroom	reconciled	CPU threading: remaining measured headroom
+119	Runtime coverage of task schemas	retained	Runtime coverage of task schemas
+120	Bmad reference cases for `misalign_convention=:bmad`	retained	Bmad reference cases for `misalign_convention=:bmad`
+121	In-memory run artifact sizing and text output	merged	Run artifact sizing and live text output
+122	Borrow from BBSCL: fuse the weak-strong turn into one launch, and evaluate a tabulated Faddeeva function for the device kicks	reconciled	BBSCL follow-ups on weak-strong fusion and the thick quadrupole
+123		new decision	Review retirement of `BeamSwapAction`
