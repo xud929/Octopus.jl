@@ -3988,3 +3988,43 @@ The CI run since the last table (read from the public Actions API on 2026-12-23)
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 546 | 51254243568 | `f478730e` | the independent audit of turn values, its repairs and record | 2026-12-23T05:14:08Z | 2026-12-23T06:30:24Z | 76 min 16 s | success: six shards (38 min 18 s to 75 min 39 s) and the accounting job |
+
+## Incomplete device comparison records — closed 2026-12-27
+
+| Item | At opening | Evidence at opening |
+|---|---|---|
+| Incomplete device comparison records | Open, U2-1 and U2-2 confirmed 2026-12-27. | [Temporary-copy injections](audit_trajectory_2026_12_27.md#reader-defects-confirmed-outside-the-experiment) show that the standalone comparator accepts a missing second final digest under device floors and omits a truncated whole-window moment series from its floor. Require complete stage and beam coverage and matching finite control series. Preserve deliberate split-window suffixes. The eight archived CUDA spectral artifacts passed the shape replay. |
+
+[Reader closure](audit_closure_2026_12_27.md#comparison-readers).
+Both U2-1 and U2-2 are fixed. All 23 damaged inputs were refused,
+including the missing second beam and the emptied control series.
+The preserved floor is 3.1741556133719e-13. All 720 archived self-comparisons
+passed and all 160 valid comparison reports retained their hashes.
+
+## Deterministic CUDA spectral deposition — closed 2026-12-27
+
+| Item | At opening | Evidence at opening |
+|---|---|---|
+| Deterministic CUDA spectral deposition | Both three-turn paths measured. Production decision open. | The [integer prototype](audit_trajectory_2026_12_27.md#full-trajectories) repeated every recorded coordinate, moment and luminosity with both deposits changed. Paired whole-window overhead was 3.7% in Float32 and 5.1% in Float64. Decide how to handle quantization bias and scale changes with slice population before considering a production option. Keep the [sorted diagnostic](audit_diagnostics_2026_12_27.md#spectral-cuda-deposition), production atomics, original bounds and per-turn captures. The [historical turn-1 exceptions](audit_numerical_2026_12_27.md#diagnostic-reproducibility) still lack intermediate coordinates. |
+
+[Closed as a diagnostic](audit_closure_2026_12_27.md#production-decision)
+under the owner's conditional decision. Fixed resolution and conserved
+integer stencils removed the 511/512 jump and the original raw deficit.
+Both 6D routes erased a 1.850375e-14 corner in a manufactured case.
+Three-turn paired overhead across 36 windows per precision was 10.024%
+in Float32 and 9.679% in Float64 with variable host load. The production
+atomics, sorted diagnostic and historical limitations remain.
+
+## Eight-cell exact-dipole reference at order 4 — closed 2026-12-27
+
+| Item | At opening | Evidence at opening |
+|---|---|---|
+| Eight-cell exact-dipole reference at order 4 | Compensated product studied in isolation. Production decision open. | The [ring comparison](audit_trajectory_2026_12_27.md#ring-comparison) passed both symplecticity limits for all 24 compensated cases. At eight steps on axis the 4D ratio fell from 1.43953 to 0.20383. The largest Jacobian entry error rose in five cases. Decide whether to extend to Float32, device cost and parameter derivatives. Keep the shipped formula and unavailable reference tune. |
+
+[Closed as a diagnostic](audit_closure_2026_12_27.md#sector-decision)
+under the owner's conditional decision. The native compensated maps
+passed 24/24 cases per dimension and precision. Public linearization
+on Float32 coefficients still failed both limits in all 24. Five
+Float64 peak errors increased despite lower worst error. The largest
+paired GPU overhead was 1.783% or less. Retain the production formula
+and keep the failed reference tune unavailable.

@@ -5334,3 +5334,29 @@ and lost one measured repeat when its length mismatch became an
 infinite distance. Check the expected beam, stage and turn identities
 before taking a maximum. For a split execution verify each window
 before the next one replaces it.
+
+## A payload cannot also be the only evidence that a record exists (2026-12-27)
+
+In the [reader review](history/audit_closure_2026_12_27.md#comparison-readers)
+both roots lost the same two digest lists. The directory scanner reported
+one exact comparison instead of two. Look for the accompanying beam states
+as well. A final missing repeat leaves no gap in the numbering, so check
+the requested count in the environment. The split output belongs to the
+last window even though its endpoint covers the full trajectory.
+
+## Total charge and local resolution need separate witnesses (2026-12-27)
+
+The [constant-scale test](history/audit_closure_2026_12_27.md#device-checks)
+preserved every interior integer total. A half-unit intersection still
+rounded to zero. Placing the same small corner just inside the wall made
+it the only charge that should have reached the grid. Measure individual
+nodes against independent hats as well as totals and clipped charge.
+
+## A precision test needs the consumer's derivative (2026-12-27)
+
+The [sector comparison](history/audit_closure_2026_12_27.md#jacobians-and-the-two-precisions)
+met both native Float32 symplecticity limits on every compensated ring.
+The public optics entry takes a Float64 point and differentiates with
+ComplexF64. Even after recomputing with those inputs, Float32 coefficients
+remained visible and no case met either optics limit. Test the actual
+linearization as well as the native map.

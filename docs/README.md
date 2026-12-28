@@ -945,6 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Comparison records, deterministic deposition and sector accuracy](history/audit_closure_2026_12_27.md)
+  covers both reader defects and the two production decisions.
+  The [reproduction guide](history/closure_2026_12_27_evidence/README.md)
+  identifies the archived inputs and independent checks.
+<!-- indexed-wholesale: history/audit_closure_2026_12_27_unit_reports -->
+<!-- indexed-wholesale: history/closure_2026_12_27_evidence -->
+
 - [Three closure decisions](history/closure_plan_2026_12_27.md) records the approved reader fixes, numerical criteria and diagnostic fallback.
 
 - [Whole CUDA trajectories and compensated sector momentum](history/audit_trajectory_2026_12_27.md)

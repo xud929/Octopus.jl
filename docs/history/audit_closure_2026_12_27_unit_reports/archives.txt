@@ -1,0 +1,10 @@
+baseline_cuda.tar.gz {'cases': 40, 'artifact': 20, 'nonroot': 0, 'floors': 0, 'nondeterministic': 24, 'suffix': 0, 'legacy_controls': 20}
+baseline_mpi2_resolved.tar.gz {'cases': 80, 'artifact': 20, 'nonroot': 20, 'floors': 0, 'nondeterministic': 0, 'suffix': 0, 'legacy_controls': 20}
+baseline_mpi3.tar.gz {'cases': 120, 'artifact': 20, 'nonroot': 40, 'floors': 0, 'nondeterministic': 0, 'suffix': 0, 'legacy_controls': 20}
+old_cuda_explicit.tar.gz {'cases': 40, 'artifact': 20, 'nonroot': 0, 'floors': 20, 'nondeterministic': 24, 'suffix': 80}
+old_mpi2_explicit.tar.gz {'cases': 80, 'artifact': 20, 'nonroot': 20, 'floors': 20, 'nondeterministic': 0, 'suffix': 40}
+old_mpi3_explicit.tar.gz {'cases': 120, 'artifact': 20, 'nonroot': 40, 'floors': 20, 'nondeterministic': 0, 'suffix': 40}
+new_cuda_explicit.tar.gz {'cases': 40, 'artifact': 20, 'nonroot': 0, 'floors': 20, 'nondeterministic': 24, 'suffix': 80}
+new_mpi2_explicit.tar.gz {'cases': 80, 'artifact': 20, 'nonroot': 20, 'floors': 20, 'nondeterministic': 0, 'suffix': 40}
+new_mpi3_explicit.tar.gz {'cases': 120, 'artifact': 20, 'nonroot': 40, 'floors': 20, 'nondeterministic': 0, 'suffix': 40}
+Total {'cases': 720, 'artifact': 180, 'nonroot': 180, 'floors': 120, 'nondeterministic': 72, 'suffix': 320, 'legacy_controls': 60}

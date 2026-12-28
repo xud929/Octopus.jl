@@ -215,13 +215,7 @@ def compare_api(old, new, arm, backend, cases, failures, draws):
         diff = api.configuration(compatible(a), compatible(b))["differences"]
         configuration = ",".join(d["consumer"] for d in diff)
         coordinates = []
-        require(
-            len(a["initial_hashes"])
-            == len(b["initial_hashes"])
-            == len(a["final_hashes"])
-            == len(b["final_hashes"]),
-            f"{name}: beam count",
-        )
+        require(api.beam_count(a) == api.beam_count(b), f"{name}: beam count")
         for stage in ("initial", "final"):
             for i in range(1, len(a["initial_hashes"]) + 1):
                 paths = [p.with_name(f"{p.stem}_{stage}_{i}.bin") for p in (pa, pb)]
@@ -229,7 +223,7 @@ def compare_api(old, new, arm, backend, cases, failures, draws):
                 require(hashes == [v[stage + "_hashes"][i - 1] for v in (a, b)], f"{name}: coordinate file")
                 require(stage != "initial" or hashes[0] == hashes[1], f"{name}: starting state")
                 delta = api.difference(*(api.arrays(p, a["precision"]) for p in paths))
-                coordinates.append(dict(stage=stage, exact=hashes[0] == hashes[1], max_abs_difference=delta))
+                coordinates.append(dict(stage=stage, beam=i, exact=hashes[0] == hashes[1], max_abs_difference=delta))
         physics = [api.physical(record, excluded_outputs=excluded) for record in (a, b)]
         exact = api.same(*physics) and all(c["exact"] for c in coordinates)
         rule = api.device_judgement(a, b, a, coordinates, *physics, 2.0, excluded) if gpu else {}

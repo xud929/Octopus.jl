@@ -1,0 +1,24 @@
+short final ACCEPTED
+short both final ACCEPTED
+short archive final ACCEPTED
+short initial unhandled IndexError
+short both initial unhandled IndexError
+short archive initial ACCEPTED
+control 6 [] ACCEPTED
+control 6 [] collector ACCEPTED
+control 6 [1.0, nan, 2.0] ACCEPTED
+control 6 [1.0, nan, 2.0] collector ACCEPTED
+control 6 [1.0, inf, 2.0] ACCEPTED
+control 6 [1.0, inf, 2.0] collector ACCEPTED
+control 1 [1.0] ACCEPTED
+control 1 [1.0] collector ACCEPTED
+missing series ACCEPTED
+extra series ACCEPTED
+missing whole output ACCEPTED
+wrong turn ACCEPTED
+short luminosity ACCEPTED
+endpoint [0.0] ACCEPTED
+endpoint [0.0, nan] ACCEPTED
+endpoint [inf, 0.0] ACCEPTED
+missing last repeat ACCEPTED
+unexpected accepts or crashes 23

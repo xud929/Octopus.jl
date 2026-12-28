@@ -1,0 +1,14 @@
+label new_only same_damage archive_only collector endpoint_floor moment_floor
+intact True True True True 4.656612873077393e-10 3.1741556133719e-13
+whole_delete ValueError ValueError ValueError ValueError 4.656612873077393e-10 ValueError
+split_delete ValueError ValueError ValueError ValueError 4.656612873077393e-10 ValueError
+all_delete ValueError ValueError ValueError ValueError 4.656612873077393e-10 ValueError
+whole_repeat_delete ValueError ValueError ValueError ValueError ValueError 8.286723053357783e-14
+all_outputs_delete ValueError ValueError ValueError ValueError 4.656612873077393e-10 ValueError
+control_digest_delete ValueError ValueError ValueError ValueError ValueError 3.1741556133719e-13
+bad_type ValueError ValueError ValueError ValueError ValueError 3.1741556133719e-13
+wrong_whole ValueError ValueError ValueError ValueError ValueError 8.286723053357783e-14
+modern_outputs_delete ValueError ValueError ValueError ValueError 4.656612873077393e-10 ValueError
+all_controls_delete ValueError ValueError ValueError ValueError ValueError ValueError
+repeat_id_delete ValueError ValueError ValueError ValueError ValueError 3.1741556133719e-13
+last_repeat_delete True True True ValueError 2.3283064365386963e-10 3.1741556133719e-13

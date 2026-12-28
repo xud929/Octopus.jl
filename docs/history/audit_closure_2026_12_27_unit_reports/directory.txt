@@ -1,0 +1,3 @@
+intact exact 2
+last repeat removed SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml: expected 7 repeat controls
+both stages removed different 2

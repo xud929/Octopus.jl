@@ -464,6 +464,16 @@ configuration difference unless `--allow-configuration-differences` (for a
 deliberate cross-thread comparison) records the relaxation; its report-only
 mode is explicitly not a preservation pass.
 
+With `--device-floors ARCHIVE`, the comparator checks every beam at
+both stages and validates control coverage even when the primary records
+are identical. A malformed device record fails the comparison. Keep the
+environment files with the records so a missing last repeat can be
+detected. Whole-window controls need matching finite series. Split
+controls contribute to endpoint floors only. Their retained observer
+rows start at turn one because the second window replaces the file.
+The [reader checks](../docs/history/closure_2026_12_27_evidence/README.md#readers)
+exercise corrupt copies and replay archived controls.
+
 `api_migration_acceleration_baseline.jl` records accepted single-pass
 acceleration followed by weak-strong/strong-strong kicks and inventories the
 unprogrammed repeated-pass refusal. For both it checks the physical kick at

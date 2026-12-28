@@ -1,0 +1,24 @@
+short final different incomplete initial or final beam coverage
+short both final different incomplete initial or final beam coverage
+short archive final different incomplete initial or final beam coverage
+short initial different incomplete initial or final beam coverage
+short both initial different incomplete initial or final beam coverage
+short archive initial different incomplete initial or final beam coverage
+control 6 [] different beam1/m100000: incomplete or nonfinite observer series
+control 6 [] collector refused beam1/m100000: incomplete or nonfinite observer series
+control 6 [1.0, nan, 2.0] different beam1/m100000: incomplete or nonfinite observer series
+control 6 [1.0, nan, 2.0] collector refused beam1/m100000: incomplete or nonfinite observer series
+control 6 [1.0, inf, 2.0] different beam1/m100000: incomplete or nonfinite observer series
+control 6 [1.0, inf, 2.0] collector refused beam1/m100000: incomplete or nonfinite observer series
+control 1 [1.0] different beam1/m100000: incomplete or nonfinite observer series
+control 1 [1.0] collector refused beam1/m100000: incomplete or nonfinite observer series
+missing series refused beam2: incomplete moment columns
+extra series refused control 6: different output series ['/moments/beam2/extra']
+missing whole output refused control 6: missing or unexpected artifact
+wrong turn refused ip: wrong observer turns
+short luminosity refused ip/value: incomplete or nonfinite observer series
+endpoint [0.0] refused control 6: incomplete or invalid endpoint differences
+endpoint [0.0, nan] refused control 6: incomplete or invalid endpoint differences
+endpoint [inf, 0.0] refused control 6: incomplete or invalid endpoint differences
+missing last repeat refused SpectralPoissonSolver_explicit_Float32_artifact_rank0.toml: expected 7 repeat controls
+unexpected accepts or crashes 0

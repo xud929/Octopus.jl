@@ -220,6 +220,7 @@ def api_record(path, data, backend, config):
                     binary)
 
     controls = data["controls"]
+    api.control_floor(data)
     require(len(controls) == int(config["repeats"]), path)
     for index, c in enumerate(controls, 1):
         require(c["repeat"] == index and c["split"] == bool(index % 2) and c["next_turn"] == turns
@@ -253,6 +254,8 @@ def api_record(path, data, backend, config):
         return
     require(artifacts[0]["recording"] and artifacts[0]["record_turn_values"] and
             not artifacts[0]["append"] and path.with_suffix(".h5").stat().st_size, path)
+    # Check complete observable series before an exact match can hide a broken control.
+    api.output_floors(data)
     # With append=false only the last window of a split control is on disk.
     # Compare each retained suffix and reconstruct every phase independently.
     full = {}

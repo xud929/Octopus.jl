@@ -1,0 +1,64 @@
+2026-12-27, ET. uptime load and nvidia-smi compute application census.
+15:39:39 before baseline   2.79 2.98 5.21    none
+15:43:50 before traj1      3.43 3.28 4.80    none
+15:48:26 before traj2      3.27 3.19 4.36    none
+15:53:46 during traj2      111.46 58.83 25.62   Julia only
+15:54:05 during traj2      100.13 59.66 26.61   402 rows, no time rows yet
+An unrelated CPU job entered during compilation of the second precision.
+At 15:53:46 free -h showed 14 GiB available of 503 GiB. At 15:54:05
+the second Julia process had VmSwap 251904 kB. No other GPU process seen.
+2026-12-27T15:54:16-05:00
+ 15:54:16 up 374 days,  5:06,  6 users,  load average: 95.03, 59.91, 27.04
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       171Gi       128Mi       2.1Gi       170Gi
+process_name
+julia
+2026-12-27T15:55:09-05:00
+ 15:55:09 up 374 days,  5:07,  6 users,  load average: 79.69, 61.48, 29.47
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       170Gi       128Mi       3.3Gi       170Gi
+process_name
+julia
+2026-12-27T15:56:25-05:00
+ 15:56:25 up 374 days,  5:08,  6 users,  load average: 72.09, 63.21, 32.56
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       334Gi       169Gi       128Mi       2.8Gi       169Gi
+process_name
+julia
+2026-12-27T16:01:47-05:00
+ 16:01:47 up 374 days,  5:13,  6 users,  load average: 69.00, 66.82, 43.08
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       331Gi       170Gi       113Mi       4.4Gi       171Gi
+process_name
+2026-12-27T16:07:19-05:00
+ 16:07:19 up 374 days,  5:19,  6 users,  load average: 69.67, 68.58, 51.04
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       169Gi       113Mi       4.9Gi       170Gi
+process_name
+2026-12-27T16:07:28-05:00
+ 16:07:29 up 374 days,  5:19,  6 users,  load average: 69.38, 68.54, 51.12
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       169Gi       113Mi       4.9Gi       170Gi
+process_name
+2026-12-27T16:08:29-05:00
+ 16:08:29 up 374 days,  5:20,  6 users,  load average: 68.23, 68.40, 52.25
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       331Gi       169Gi       113Mi       5.1Gi       171Gi
+process_name
+2026-12-27T16:09:40-05:00
+ 16:09:40 up 374 days,  5:21,  6 users,  load average: 68.66, 68.46, 53.45
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       166Gi       113Mi       7.7Gi       170Gi
+process_name
+38 39 40 41 cores without active ranks
+2026-12-27T16:52:16-05:00
+ 16:52:16 up 374 days,  6:04,  6 users,  load average: 70.02, 71.07, 69.68
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       332Gi       145Gi       113Mi        28Gi       170Gi
+process_name
+traj3 numactl --physcpubind=38-41,102-105 --membind=1
+2026-12-27T16:58:38-05:00
+ 16:58:38 up 374 days,  6:10,  6 users,  load average: 70.88, 70.58, 69.89
+               total        used        free      shared  buff/cache   available
+Mem:           503Gi       329Gi       148Gi       113Mi        28Gi       173Gi
+process_name

@@ -1,0 +1,12 @@
+Float32 pairs 996 max absolute bin, clip errors 0.0 1.4901161193847656e-07
+Float32 (2,2) at 511 and 512 1.4523493518936448e-11 1.4523493518936448e-11
+Float32 raw total error 0, decoded mass error 0.0025634765625
+Float32 limb count checks 90
+Float64 pairs 996 max absolute bin, clip errors 1.3875629612467977e-17 1.4953858263395363e-16
+Float64 (2,2) at 511 and 512 1.4183099139586375e-14 1.4183099139586375e-14
+Float64 prior changing scale 1.4183099139586375e-14 0.0
+Float64 raw total error 0, decoded mass error 1.0537348771322286e-11
+Float64 limb count checks 90
+Float64 node (1, 1) at 170667, true, fixed, clip per source 1.850375321715836e-14 0 1.0
+Float64 node (2, 2) at 170667, true, fixed, clip per source 1.850375321715836e-14 0 0.0
+Float64 largest count witness 2147483647 decode error in u64 1.4169761661451645

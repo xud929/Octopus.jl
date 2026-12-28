@@ -1,0 +1,158 @@
+Float64 ring jac_error max 7.483582566898434e-14 2.766528399141849e-14 lower/same/higher 17 2 5
+Float64 ring ratio4 max 4.915435284878052 0.3481547279322156 lower/same/higher 21 0 3
+Float64 ring ratio4 meet limit of 24 17 24
+Float64 ring ratio6 max 3.137484934024944 0.21761077424668235 lower/same/higher 23 0 1
+Float64 ring ratio6 meet limit of 24 20 24
+Float64 ring native4 max 4.915435284878052 0.3481547279322156 lower/same/higher 21 0 3
+Float64 ring native4 meet limit of 24 17 24
+Float64 ring native6 max 3.137484934024944 0.21761077424668235 lower/same/higher 23 0 1
+Float64 ring native6 meet limit of 24 20 24
+Float64 ring state_error max 3.4785777306120653e-17 8.764925166468547e-18 lower/same/higher 8 12 4
+Float64 ring ref_refinement max 1.79387924901683e-44 1.79387924901683e-44 lower/same/higher 0 24 0
+Float64 ring ref_defect max 1.1007800393854603e-49 1.1007800393854603e-49 lower/same/higher 0 24 0
+increased Float64 1 skew origin 4 4 3.4903018082936718e-15 5 6 1.0832053984989754e-14
+increased Float64 1 skew offset 5 6 9.472067342256759e-15 1 2 -1.2179348063604125e-14
+increased Float64 2 plain offset 3 3 5.9363648910224316e-15 5 6 -7.642462452202513e-15
+increased Float64 2 skew origin 1 2 5.4087644957857314e-15 5 6 7.103157458150274e-15
+increased Float64 2 skew offset 5 2 3.782392350814475e-15 1 6 4.53915918680153e-15
+Float32 ring jac_error max 3.0481161550569446e-05 1.4413033644918424e-05 lower/same/higher 19 2 3
+Float32 ring ratio4 max 1406929322.8912609 183268523.89726353 lower/same/higher 21 0 3
+Float32 ring ratio4 meet limit of 24 0 0
+Float32 ring ratio6 max 943440004.9377664 106475351.11230452 lower/same/higher 22 0 2
+Float32 ring ratio6 meet limit of 24 0 0
+Float32 ring native4 max 2.6228638 0.34693423 lower/same/higher 21 0 3
+Float32 ring native4 meet limit of 24 19 24
+Float32 ring native6 max 1.7572747 0.20209749 lower/same/higher 21 0 3
+Float32 ring native6 meet limit of 24 20 24
+Float32 ring state_error max 1.2919052192399446e-08 5.376624617657997e-09 lower/same/higher 9 12 3
+Float32 ring ref_refinement max 1.7938751842300502e-44 1.7938751842300502e-44 lower/same/higher 0 24 0
+Float32 ring ref_defect max 1.099257830599019e-49 1.099257830599019e-49 lower/same/higher 0 24 0
+increased Float32 1 skew origin 5 6 -2.525622307654638e-6 5 6 -4.4329709404671385e-6
+increased Float32 4 plain origin 5 2 -3.852789629966756e-6 5 6 -5.4340436696091165e-6
+increased Float32 4 skew offset 1 6 5.546736733604044e-6 5 6 -5.715809179445916e-6
+Float64 steps jac_error max 4.137207526787871e-16 1.9167614775375577e-16 lower/same/higher 7 26 3
+Float64 steps ratio4 max 0.02608464025186874 0.03777842427683699 lower/same/higher 7 28 1
+Float64 steps ratio4 meet limit of 36 36 36
+Float64 steps ratio6 max 0.027827496691401877 0.0377916782934536 lower/same/higher 6 24 6
+Float64 steps ratio6 meet limit of 36 36 36
+Float64 steps native4 max 0.02608464025186874 0.03777842427683699 lower/same/higher 7 28 1
+Float64 steps native4 meet limit of 36 36 36
+Float64 steps native6 max 0.027827496691401877 0.0377916782934536 lower/same/higher 6 24 6
+Float64 steps native6 meet limit of 36 36 36
+Float64 steps state_error max 3.485786617240986e-19 3.485786617240986e-19 lower/same/higher 0 36 0
+Float64 steps ref_refinement max 2.2843114463528114e-49 2.2843114463528114e-49 lower/same/higher 0 36 0
+Float64 steps ref_defect max 5.162032484497878e-50 5.162032484497878e-50 lower/same/higher 0 36 0
+Float32 steps jac_error max 6.760896220481871e-08 6.760896220481871e-08 lower/same/higher 0 36 0
+Float32 steps ratio4 max 3862844.828429152 3862844.828429152 lower/same/higher 1 33 2
+Float32 steps ratio4 meet limit of 36 0 0
+Float32 steps ratio6 max 4088179.4198416215 4088179.4198416215 lower/same/higher 1 32 3
+Float32 steps ratio6 meet limit of 36 0 0
+Float32 steps native4 max 0.01481266 0.01481266 lower/same/higher 0 35 1
+Float32 steps native4 meet limit of 36 36 36
+Float32 steps native6 max 0.013913428 0.013913428 lower/same/higher 0 34 2
+Float32 steps native6 meet limit of 36 36 36
+Float32 steps state_error max 1.0226738393019679e-10 1.0226738393019679e-10 lower/same/higher 0 36 0
+Float32 steps ref_refinement max 2.3411748382463826e-49 2.3411748382463826e-49 lower/same/higher 0 36 0
+Float32 steps ref_defect max 4.986185266539814e-50 4.986185266539814e-50 lower/same/higher 0 36 0
+Float64 gain error max 1.380950204337029e-16 1.646872985512343e-17 lower/same/higher 10 12 2
+Float64 gain refinement max 1.4255697138942037e-48 1.4255697138942037e-48 lower/same/higher 0 24 0
+Float32 gain error max 6.17553313545718e-08 2.1708460646106216e-08 lower/same/higher 10 12 2
+Float32 gain refinement max 1.4255720159120153e-48 1.4255720159120153e-48 lower/same/higher 0 24 0
+Float64 h -17 error max 2.928632084948341e-12 2.928632084948341e-12 lower/same/higher 1 23 0
+Float64 h -17 secant_error max 1.7235644244910173e-14 1.7235644244910173e-14 lower/same/higher 0 24 0
+Float64 h -17 truncation max 2.92974379101769e-12 2.92974379101769e-12 lower/same/higher 0 24 0
+Float64 h -17 refinement max 8.816231367817863e-48 8.816231367817863e-48 lower/same/higher 0 24 0
+Float64 h -18 error max 7.328693979135003e-13 7.328693979135003e-13 lower/same/higher 0 22 2
+Float64 h -18 secant_error max 3.9229129729798655e-14 3.9229129729798655e-14 lower/same/higher 0 24 0
+Float64 h -18 truncation max 7.324359477551493e-13 7.324359477551493e-13 lower/same/higher 0 24 0
+Float64 h -18 refinement max 8.816231367817863e-48 8.816231367817863e-48 lower/same/higher 0 24 0
+Float64 b0 -17 error max 1.5001899783065984e-12 1.5001899783065984e-12 lower/same/higher 0 24 0
+Float64 b0 -17 secant_error max 1.67774550966922e-14 1.67774550966922e-14 lower/same/higher 0 24 0
+Float64 b0 -17 truncation max 1.4981664454668604e-12 1.4981664454668604e-12 lower/same/higher 0 24 0
+Float64 b0 -17 refinement max 4.5080170322039295e-48 4.5080170322039295e-48 lower/same/higher 0 24 0
+Float64 b0 -18 error max 3.775324558056402e-13 3.775324558056402e-13 lower/same/higher 0 24 0
+Float64 b0 -18 secant_error max 4.0283674285809305e-14 4.0283674285809305e-14 lower/same/higher 0 24 0
+Float64 b0 -18 truncation max 3.7454161136303783e-13 3.7454161136303783e-13 lower/same/higher 0 24 0
+Float64 b0 -18 refinement max 4.5080170322039295e-48 4.5080170322039295e-48 lower/same/higher 0 24 0
+Float64 length -17 error max 1.7842586048319606e-14 1.7842586048319606e-14 lower/same/higher 0 24 0
+Float64 length -17 secant_error max 1.7383588795515406e-14 1.7383588795515406e-14 lower/same/higher 0 24 0
+Float64 length -17 truncation max 5.220163902706939e-16 5.220163902706939e-16 lower/same/higher 0 24 0
+Float64 length -17 refinement max 1.716155075083612e-51 1.716155075083612e-51 lower/same/higher 0 24 0
+Float64 length -18 error max 4.601573941914763e-14 4.601573941914763e-14 lower/same/higher 0 24 0
+Float64 length -18 secant_error max 4.6129343595685505e-14 4.6129343595685505e-14 lower/same/higher 0 24 0
+Float64 length -18 truncation max 1.305040975677174e-16 1.305040975677174e-16 lower/same/higher 0 24 0
+Float64 length -18 refinement max 1.716155075083612e-51 1.716155075083612e-51 lower/same/higher 0 24 0
+Float32 h -8 error max 7.734527313644428e-07 8.330573761398335e-07 lower/same/higher 0 23 1
+Float32 h -8 secant_error max 2.3162953754886597e-08 6.504297930064361e-08 lower/same/higher 0 23 1
+Float32 h -8 truncation max 7.680143968391899e-07 7.680143968391899e-07 lower/same/higher 0 24 0
+Float32 h -8 refinement max 8.816268106070599e-48 8.816268106070599e-48 lower/same/higher 0 24 0
+Float32 h -9 error max 2.370109283859272e-07 2.370109283859272e-07 lower/same/higher 0 24 0
+Float32 h -9 secant_error max 4.5007279233788446e-08 4.5007279233788446e-08 lower/same/higher 0 24 0
+Float32 h -9 truncation max 1.9200364915213876e-07 1.9200364915213876e-07 lower/same/higher 0 24 0
+Float32 h -9 refinement max 8.816268106070599e-48 8.816268106070599e-48 lower/same/higher 0 24 0
+Float32 b0 -8 error max 4.047118553780011e-07 4.047118553780011e-07 lower/same/higher 0 24 0
+Float32 b0 -8 secant_error max 2.0454256867338628e-08 2.0454256867338628e-08 lower/same/higher 0 24 0
+Float32 b0 -8 truncation max 3.927366287771311e-07 3.927366287771311e-07 lower/same/higher 0 24 0
+Float32 b0 -8 refinement max 4.5081658091458e-48 4.5081658091458e-48 lower/same/higher 0 24 0
+Float32 b0 -9 error max 1.0668863150104796e-07 1.0668863150104796e-07 lower/same/higher 0 24 0
+Float32 b0 -9 secant_error max 4.9126015320130386e-08 4.9126015320130386e-08 lower/same/higher 0 24 0
+Float32 b0 -9 truncation max 9.818390448978801e-08 9.818390448978801e-08 lower/same/higher 0 24 0
+Float32 b0 -9 refinement max 4.5081658091458e-48 4.5081658091458e-48 lower/same/higher 0 24 0
+Float32 length -8 error max 2.64782046067128e-08 2.64782046067128e-08 lower/same/higher 0 24 0
+Float32 length -8 secant_error max 2.659300623564906e-08 2.659300623564906e-08 lower/same/higher 0 24 0
+Float32 length -8 truncation max 1.368434348157027e-10 1.368434348157027e-10 lower/same/higher 0 24 0
+Float32 length -8 refinement max 1.566073072319646e-51 1.566073072319646e-51 lower/same/higher 0 24 0
+Float32 length -9 error max 5.036940969469779e-08 5.036940969469779e-08 lower/same/higher 0 24 0
+Float32 length -9 secant_error max 5.039969440150028e-08 5.039969440150028e-08 lower/same/higher 0 24 0
+Float32 length -9 truncation max 3.4210861722728875e-11 3.4210861722728875e-11 lower/same/higher 0 24 0
+Float32 length -9 refinement max 1.566073072319646e-51 1.566073072319646e-51 lower/same/higher 0 24 0
+clock Float64 1 1 ms 7.613664 7.638415999999999 7.870464000000001 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 1 2 ms 7.624607999999999 7.6494081000000005 7.90336 registers 140 max bytes and compile 640.0 0.0 0.0
+paired ratio Float64 1 1.0017315965536415
+clock Float64 2 1 ms 13.800896 13.821904 13.846625 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 2 2 ms 13.826111000000001 13.860273 13.900352 registers 140 max bytes and compile 640.0 0.0 0.0
+paired ratio Float64 2 1.0028521229417624
+clock Float64 4 1 ms 26.209889 26.223968499999998 26.258305 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 4 2 ms 26.282528 26.301792 26.331232999999997 registers 140 max bytes and compile 640.0 0.0 0.0
+paired ratio Float64 4 1.0033002127864432
+clock Float64 8 1 ms 50.927617 50.954912500000006 51.008254 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 8 2 ms 51.06586 51.108720000000005 51.146626 registers 140 max bytes and compile 640.0 0.0 0.0
+paired ratio Float64 8 1.002913878652192
+clock Float64 16 1 ms 100.349635 100.405843 100.48038500000001 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 16 2 ms 100.604475 100.682995 100.73165 registers 140 max bytes and compile 704.0 0.0 0.0
+paired ratio Float64 16 1.0027767522678381
+clock Float64 32 1 ms 199.2226 199.28492999999997 199.41111 registers 140 max bytes and compile 640.0 0.0 0.0
+clock Float64 32 2 ms 199.78592 199.814895 199.90678 registers 140 max bytes and compile 704.0 0.0 0.0
+paired ratio Float64 32 1.0026631477116017
+Float64 device gpu_error max 3.4785777306120653e-17 1.2121353990901833e-17 lower/same/higher 3 6 3
+Float64 device cpu_error max 3.4785777306120653e-17 8.764925166468547e-18 lower/same/higher 4 6 2
+Float64 device gap max 6.938893903907228e-18 1.0408340855860843e-17 lower/same/higher 2 7 3
+clock Float32 1 1 ms 0.64937596 0.66527998 0.6870080000000001 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 1 2 ms 0.64832 0.6633119999999999 0.677728 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 1 0.9966712094171055
+clock Float32 2 1 ms 1.0216319999999999 1.0390880500000002 1.106336 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 2 2 ms 1.0342718999999998 1.04814395 1.1022721000000002 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 2 1.0115229195633249
+clock Float32 4 1 ms 1.8715201000000001 2.0300321 2.058752 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 4 2 ms 1.878944 2.0467039 2.0581118 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 4 1.0044170518232682
+clock Float32 8 1 ms 3.489632 3.8676 3.9320960000000005 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 8 2 ms 3.822912 3.90732805 3.963136 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 8 1.00882974861148
+clock Float32 16 1 ms 6.694399799999999 7.330912 7.4897599999999995 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 16 2 ms 6.7722877 7.48953585 7.7304 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 16 1.0178243568209748
+clock Float32 32 1 ms 13.178432 14.456495499999999 14.695968 registers 101 max bytes and compile 640.0 0.0 0.0
+clock Float32 32 2 ms 14.517344999999999 14.628816 15.261088500000001 registers 101 max bytes and compile 640.0 0.0 0.0
+paired ratio Float32 32 1.0149957721820149
+Float32 device gpu_error max 1.2683534616159708e-08 3.2229411638597023e-09 lower/same/higher 5 6 1
+Float32 device cpu_error max 1.128655075423649e-08 5.376624617657997e-09 lower/same/higher 4 6 2
+Float32 device gap max 2.0372681e-09 2.3283064e-09 lower/same/higher 3 7 2
+Float32 via one_turn_matrix ratio4 max 1477435278.701094 1081140.7859954902 lower/same/higher 24 0 0
+Float32 via one_turn_matrix ratio4 meet limit of 24 0 0
+Float32 via one_turn_matrix ratio6 max 918110654.3760887 926496.096312791 lower/same/higher 24 0 0
+Float32 via one_turn_matrix ratio6 meet limit of 24 0 0
+Float32 via one_turn_matrix jac_error max 2.19071205303326e-05 1.1863476134469473e-06 lower/same/higher 20 0 4
+Float32 via one_turn_matrix state_error max 1.1667861819302962e-08 9.58686631001976e-10 lower/same/higher 8 12 4
+Float32 via one_turn_matrix defect max 1.099257830599019e-49 1.099257830599019e-49 lower/same/higher 0 24 0
+Float32 via one_turn_matrix refine max 1.7938751842300502e-44 1.7938751842300502e-44 lower/same/higher 0 24 0

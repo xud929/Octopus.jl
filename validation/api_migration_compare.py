@@ -5,7 +5,7 @@ Usage: python3 validation/api_migration_compare.py OLD NEW [--report-only]
                                        [--allow-configuration-differences]
                                        [--declare DECLARATIONS.json] [--report-unmet-declarations]
                                        [--device-floors ARCHIVE] [--tolerance-factor 2.0]
-Every TOML holding `final_hashes` is a record; each is compared in three parts.
+A TOML with beam hashes or both beam states is compared in three parts.
 physics: the initial and final coordinate bytes of every beam, the physical
   state, turns, losses, artifact observables and kick-scale receipts, and the
   compiled-operation projection `<record>_compiled.txt` byte for byte (missing
@@ -62,6 +62,7 @@ import argparse
 import collections
 import fnmatch
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -296,10 +297,18 @@ def canonical_receipt(consumer, backend, values, drops=()):
 
 
 def records(root):
+    # A final omitted repeat leaves no gap in the repeat IDs. Only the
+    # environment can distinguish it from a deliberately shorter run.
+    counts = {r["rank"]: int(r["config"]["repeats"]) for r in environments(root)
+              if r.get("config") and "repeats" in r["config"]}
     result = {}
     for path in Path(root).glob("*.toml"):
         value = tomllib.loads(path.read_text())
-        if "final_hashes" in value:
+        if "initial_hashes" in value or "final_hashes" in value or {"initial_state", "final_state"} <= value.keys():
+            rank = re.search(r"_rank([0-9]+)$", path.stem)
+            expected = counts.get(int(rank[1])) if rank else None
+            if expected is not None and len(value.get("controls", ())) != expected:
+                raise ValueError(f"{path.name}: expected {expected} repeat controls")
             result[path.name] = (path, value)
     return result
 
@@ -426,13 +435,33 @@ def environments(root):
 
 # --------------------------------------------------------------- device floors
 
+def beam_count(value):
+    """Both stages must enumerate every beam, even on two identically damaged records."""
+    n = len(value["initial_state"])
+    fields = ("initial_hashes", "final_hashes", "final_state", "losses")
+    if n != (1 if value["case"].startswith("ws_") else 2) or any(len(value.get(k, ())) != n for k in fields):
+        raise ValueError("incomplete initial or final beam coverage")
+    return n
+
+
 def control_floor(value):
-    """The largest coordinate difference of any repeat control of a record against its run."""
-    floor = 0.0
-    for c in value.get("controls", []):
-        for d in c.get("differences", []):
-            floor = max(floor, float(d))
-    return floor
+    """All controls, including split executions, measure the endpoint."""
+    differences = []
+    n = len(value["final_hashes"])
+    if not value.get("controls"):
+        raise ValueError("missing repeat controls")
+    for i, c in enumerate(value["controls"], 1):
+        if "case" in value:
+            # The writer alternates split and whole windows for runs longer than one turn.
+            if (c.get("repeat") != i or c.get("split") is not (i % 2 == 1 and value["turns"] > 1)
+                    or c.get("next_turn") != value["next_turn"] or len(c.get("digests", ())) != n
+                    or c.get("initial_digests", value["initial_hashes"]) != value["initial_hashes"]):
+                raise ValueError(f"control {i}: incomplete beam or window coverage")
+        ds = c.get("differences", ())
+        if len(ds) != n or not all(type(d) in (int, float) and math.isfinite(d) and d >= 0 for d in ds):
+            raise ValueError(f"control {i}: incomplete or invalid endpoint differences")
+        differences.extend(ds)
+    return max(differences, default=0.0)
 
 
 def leaves(node, prefix=""):
@@ -466,29 +495,96 @@ def series_difference(x, y):
                 (math.inf if not (math.isfinite(a) and math.isfinite(b)) else abs(a - b))) for a, b in zip(x, y)) if x else 0.0
 
 
+# MomentObserver(orders=1:2) on the fixture's six phase coordinates.
+MOMENT_KEYS = {"m" + "".join(str(term.count(i)) for i in range(6))
+               for order in (1, 2) for term in itertools.combinations_with_replacement(range(6), order)}
+
+
+def check_observers(outputs, turns, beams, start):
+    """The preservation fixture records every turn, including the retained split suffix."""
+    expected = list(range(start, turns))
+    moments = outputs.get("moments", {})
+    if set(moments) != {f"beam{i+1}" for i in range(beams)}:
+        raise ValueError("incomplete moment beam coverage")
+    # Early weak-strong archives named the single collision strong_beam_1.
+    lum = outputs.get("luminosity", {})
+    if set(lum) != {"ip"} and not (beams == 1 and set(lum) == {"strong_beam_1"}):
+        raise ValueError("incomplete luminosity coverage")
+    for name, group in [*moments.items(), *lum.items()]:
+        if group.get("turn") != expected:
+            raise ValueError(f"{name}: wrong observer turns")
+        columns = ["value"] if name in lum else [k for k in group if k.startswith("m") and k[1:].isdigit()]
+        if name in moments and set(columns) != MOMENT_KEYS:
+            raise ValueError(f"{name}: incomplete moment columns")
+        for k in columns:
+            xs = group.get(k)
+            if (not isinstance(xs, list) or len(xs) != len(expected)
+                    or not all(type(x) in (float, int) and math.isfinite(x) for x in xs)):
+                raise ValueError(f"{name}/{k}: incomplete or nonfinite observer series")
+
+
 def output_floors(value, excluded_outputs=()):
-    """Per output leaf, the largest difference of any WHOLE-WINDOW repeat control's outputs against the
-    run's; None when no such control recorded outputs (an instrument before stage 7, or a bare record).
-    A split-window control's artifact holds the rows its windows wrote (its first window's rows are not
-    the whole run's), so split controls never feed a floor; a series whose length differs from the run's
-    is a shape difference, reported by the judgement, never a floor (an infinite floor would accept
-    anything)."""
-    run = leaves(physics_outputs(value, excluded_outputs))
-    controls = [c for c in value.get("controls", []) if isinstance(c.get("outputs"), dict) and not c.get("split", False)]
-    if not controls:
+    """Check the series before taking maxima. Only whole controls feed output floors.
+
+    Older instruments omitted control outputs entirely. Bare and non-root records
+    also carry no artifact. A missing member of a recorded set is never a zero.
+    """
+    controls = value.get("controls", [])
+    recorded = isinstance(value.get("outputs"), dict)
+    if not recorded and value.get("output") and (value.get("outputs") != "nothing" or any(
+            r["consumer"] == "run_artifact_output" and r["values"].get("execution") != "nothing"
+            for r in value.get("receipts", []))):
+        raise ValueError("missing run artifact")
+    if recorded and "turns" in value:
+        check_observers(value["outputs"], value["turns"], len(value["initial_hashes"]), 0)
+    if not any("outputs" in c for c in controls):
+        # The turn_values format postdates the addition of control outputs.
+        if recorded and "turn_values" in value["outputs"]:
+            raise ValueError("missing control artifacts")
         return None
-    floors = {path: 0.0 for path in run}
-    for c in controls:
-        control = leaves({k: v for k, v in c["outputs"].items() if k not in NON_PHYSICS_OUTPUTS and k not in excluded_outputs})
+    run = leaves(physics_outputs(value, excluded_outputs))
+    whole = []
+    for i, c in enumerate(controls, 1):
+        if isinstance(c.get("outputs"), dict) != recorded:
+            raise ValueError(f"control {i}: missing or unexpected artifact")
+        if not recorded:
+            continue
+        split = c.get("split", False)
+        if "turns" in value:
+            check_observers(c["outputs"], value["turns"], len(value["initial_hashes"]), int(split))
+        if split:
+            continue
+        control = leaves(physics_outputs(c, excluded_outputs))
+        if control.keys() != run.keys():
+            raise ValueError(f"control {i}: different output series {sorted(control.keys() ^ run.keys())}")
         for path, x in run.items():
-            d = series_difference(x, control.get(path, []))
-            if math.isfinite(d):
-                floors[path] = max(floors[path], d)
+            y = control[path]
+            if len(x) != len(y) or not all(map(math.isfinite, x)) or not all(map(math.isfinite, y)):
+                raise ValueError(f"control {i}: incomplete or nonfinite series {path}")
+        whole.append(control)
+    if not whole:
+        return None
+    floors = {}
+    for path, x in run.items():
+        floor = max(series_difference(x, c[path]) for c in whole)
+        if not math.isfinite(floor):
+            raise ValueError(f"nonfinite output distance {path}")
+        floors[path] = floor
     return floors
 
 
 def device_judgement(a, b, archive_value, coordinates, before_physics, after_physics, factor, excluded_outputs):
     """Ruling 48: the partition by control floors and the per-record verdict."""
+    n = beam_count(a)
+    if beam_count(b) != n or (archive_value is not None and beam_count(archive_value) != n):
+        raise ValueError("different beam counts")
+    expected = {(stage, i+1) for stage in ("initial", "final") for i in range(n)}
+    if len(coordinates) != len(expected) or {(c["stage"], c.get("beam")) for c in coordinates} != expected:
+        raise ValueError("incomplete or duplicate coordinate comparisons")
+    # Validate both records even for exact endpoints and a zero control floor.
+    old_floors, new_floors = output_floors(a, excluded_outputs), output_floors(b, excluded_outputs)
+    if archive_value is not None and archive_value is not a and archive_value is not b:
+        output_floors(archive_value, excluded_outputs)
     floors = {"archive": control_floor(archive_value) if archive_value is not None else None,
               "old": control_floor(a), "new": control_floor(b)}
     f_r = max(v for v in floors.values() if v is not None)
@@ -502,10 +598,9 @@ def device_judgement(a, b, archive_value, coordinates, before_physics, after_phy
                    for k in ("case", "precision", "output", "turns", "next_turn", "initial_state", "final_state", "losses", "scales")}
     initial_exact = all(c["exact"] for c in coordinates if c["stage"] == "initial")
     finals = [c for c in coordinates if c["stage"] == "final"]
-    final_diff = max((c["max_abs_difference"] for c in finals), default=0.0)
+    final_diff = max(c["max_abs_difference"] for c in finals)
     coordinate_ok = final_diff <= factor * f_r
     old_leaves, new_leaves = leaves(physics_outputs(a, excluded_outputs)), leaves(physics_outputs(b, excluded_outputs))
-    old_floors, new_floors = output_floors(a, excluded_outputs), output_floors(b, excluded_outputs)
     outputs = []
     outputs_ok = old_leaves.keys() == new_leaves.keys()
     for path in sorted(old_leaves.keys() | new_leaves.keys()):
@@ -540,9 +635,13 @@ def compare(old, new, decls=(), device=None, factor=2.0):
         record_decls = [d for d in decls if applies(d, name)]
         files = {name: {"old": sha256(a_path.read_bytes()), "new": sha256(b_path.read_bytes())}}
         coordinates = []
-        if len(a["final_hashes"]) != len(b["final_hashes"]):
+        try:
+            matching = beam_count(a) == beam_count(b)
+        except ValueError:
+            matching = False
+        if not matching:
             coordinates.append({"stage": "all", "exact": False,
-                                "beams": [len(a["final_hashes"]), len(b["final_hashes"])]})
+                                "beams": [len(v.get("final_hashes", ())) for v in (a, b)]})
         else:
             for stage in ("initial", "final"):
                 for index in range(len(a["final_hashes"])):
@@ -602,11 +701,15 @@ def compare(old, new, decls=(), device=None, factor=2.0):
                "compiled": projection, "configuration": receipts, "declarations": declared,
                "physics_exact": physics_exact}
         if device is not None:
-            judgement = device_judgement(a, b, archive.get(name, (None, None))[1], coordinates,
-                                         before_physics, after_physics, factor, excluded_outputs)
+            try:
+                judgement = device_judgement(a, b, archive.get(name, (None, None))[1], coordinates,
+                                             before_physics, after_physics, factor, excluded_outputs)
+            except ValueError as exc:
+                judgement = {"class": "invalid", "accepted": False, "reason": str(exc)}
+                row["physics_exact"] = physics_exact = False
             judgement["accepted"] = judgement["accepted"] and projection["equal"]
             row["device_rule"] = judgement
-            row["physics_accepted"] = physics_exact or (judgement["class"] == "non_deterministic" and judgement["accepted"])
+            row["physics_accepted"] = judgement["accepted"]
         else:
             row["physics_accepted"] = physics_exact
         row["exact"] = (physics_exact and receipts["equal"] and not receipts["attributed"] and projection["raw_equal"]
@@ -722,17 +825,37 @@ def self_controls():
     # Device floors: the partition and the bound.
     def rec(controls, final):
         return {"controls": controls, "outputs": {"luminosity": {"ip": {"value": final}}}}
-    assert control_floor(rec([{"differences": [0.0, 2.0e-10]}], [1.0])) == 2.0e-10
+    assert control_floor({"final_hashes": ["a", "b"], "controls": [{"differences": [0.0, 2.0e-10]}]}) == 2.0e-10
     assert output_floors(rec([{"differences": [0.0], "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) == {"/luminosity/ip/value": 0.25}
     assert output_floors(rec([{"differences": [0.0]}], [1.0])) is None
-    # A split control's outputs feed no floor; a series of another length feeds no floor either.
+    # A split control's outputs feed no floor; a malformed whole control must fail.
     assert output_floors(rec([{"differences": [0.0], "split": True, "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) is None
-    assert output_floors(rec([{"differences": [0.0], "outputs": {"luminosity": {"ip": {"value": [1.25, 1.0]}}}}], [1.0])) == {"/luminosity/ip/value": 0.0}
-    base = {"case": "x", "precision": "Float64", "output": True, "turns": 3, "next_turn": 3, "initial_state": [], "final_state": [], "losses": [], "receipts": []}
+    def refused(fn, *args):
+        try:
+            fn(*args)
+        except ValueError:
+            return
+        raise AssertionError("incomplete comparison accepted")
+    for xs in ([], [1.25, 1.0], [math.inf], [math.nan]):
+        refused(output_floors, rec([{"outputs": {"luminosity": {"ip": {"value": xs}}}}], [1.0]))
+    base = {"case": "ws_test", "precision": "Float64", "output": True, "turns": 1, "next_turn": 1,
+            "initial_state": [{}], "final_state": [{}], "losses": [{}], "receipts": [],
+            "initial_hashes": ["initial"], "final_hashes": ["final"]}
     def full(controls, lum):
-        return {**base, **rec(controls, lum)}
+        record = {**base, **rec(controls, lum)}
+        for i, c in enumerate(controls, 1):
+            c.update(repeat=i, split=False, next_turn=1, digests=["control"])
+        for item in [record, *controls]:
+            if "outputs" in item:
+                item["outputs"]["luminosity"]["ip"]["turn"] = [0]
+                item["outputs"]["moments"] = {"beam1": {"turn": [0], **dict.fromkeys(MOMENT_KEYS, [0.0])}}
+        return record
     coords_ok = [{"stage": "initial", "beam": 1, "exact": True, "max_abs_difference": 0.0},
                  {"stage": "final", "beam": 1, "exact": False, "max_abs_difference": 1.9e-10}]
+    valid = full([{"differences": [1e-10]}], [1.0])
+    for rows in ([], coords_ok[1:], coords_ok[:1], coords_ok[:1] * 2,
+                 [{"stage": "all", "exact": False}], [coords_ok[0], dict(coords_ok[1], beam=2)]):
+        refused(device_judgement, valid, valid, None, rows, physical(valid), physical(valid), 2.0, ())
     j = device_judgement(full([{"differences": [1e-10], "outputs": {"luminosity": {"ip": {"value": [1.0 + 2e-9]}}}}], [1.0]),
                          full([{"differences": [0.5e-10], "outputs": {"luminosity": {"ip": {"value": [1.0 + 1e-9]}}}}], [1.0 + 3e-9]),
                          None, coords_ok, physical(full([], [1.0])), physical(full([], [1.0 + 3e-9])), 2.0, ())
