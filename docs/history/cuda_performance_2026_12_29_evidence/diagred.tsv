@@ -1,0 +1,31 @@
+=== prelude: /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/diagnostic.jl ===
+=== extracted: The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation (core.jl) ===
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation: Test Failed at core.jl[The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation]:141
+  Expression: has(joined([s1, shard(2, [b, c]; keep_going = true)]), "lane \"diagnostic-full\"")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#254#255"{Int64, Tuple{UInt64, Symbol, Xoshiro, Xoshiro}, String})(dir::String)
+   @ Main ./core.jl[The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation]:141
+Test Summary:                                                                                                                                                                             | Pass  Fail  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   97     1     98  18.2s
+  bracket one                                                                                                                                                                             |    1            1   0.1s
+  bracket block                                                                                                                                                                           |    1            1   0.0s
+  bracket draws outside its testset                                                                                                                                                       |    1            1   0.0s
+  bracket gated                                                                                                                                                                           |    1            1   0.0s
+  bracket two                                                                                                                                                                             |                 0   0.0s
+  bracket one                                                                                                                                                                             |    1            1   0.0s
+  bracket block                                                                                                                                                                           |    1            1   0.0s
+  bracket draws outside its testset                                                                                                                                                       |    1            1   0.0s
+  bracket gated                                                                                                                                                                           |    1            1   0.0s
+  bracket two                                                                                                                                                                             |                 0   0.0s
+  bracket one                                                                                                                                                                             |    1            1   0.0s
+  bracket block                                                                                                                                                                           |    1            1   0.0s
+  bracket draws outside its testset                                                                                                                                                       |    1            1   0.0s
+  bracket gated                                                                                                                                                                           |    1            1   0.0s
+  bracket two                                                                                                                                                                             |                 0   0.0s
+RNG of the outermost testset: Xoshiro(0x55694cf944c0599a, 0x15608917f714f029, 0xee12053963006df6, 0xf17714129c341c44, 0xd6268ee25e6e15bf)
+!!! block failed: The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation -- Some tests did not pass: 97 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation

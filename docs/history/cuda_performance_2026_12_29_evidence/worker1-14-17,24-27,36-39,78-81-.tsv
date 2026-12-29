@@ -1,0 +1,6 @@
+(cuda = false, cpu = 128, available = 16, threads = 4, option = :default, t = (available = 16, threads = 2, memory = 83, critical = 5, total = 223.70000000000002, longest = 47.7), nworkers = 2)
+Test Summary: | Pass  Total  Time
+driver        |    2      2  0.4s
+(cuda = true, cpu = 128, available = 16, threads = 4, option = :default, t = (available = 16, threads = 2, memory = 83, critical = 11, total = 292.59999999999997, longest = 27.5), nworkers = 2)
+Test Summary: | Pass  Total  Time
+driver        |    2      2  0.0s

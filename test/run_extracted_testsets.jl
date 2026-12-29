@@ -103,7 +103,7 @@ function needed_unit_indices(f, block::SuiteUnit)
         for (k, u) in enumerate(units)
             k in chosen && continue
             take = (u.kind === :def && any(Symbol(n) in frontier for n in unit_names(u))) ||
-                   (u.kind === :method && !isdisjoint(unit_symbols(u), defined))
+                   !isdisjoint(unit_method_owners(u), defined)
             take || continue
             push!(chosen, k)
             union!(frontier, unit_symbols(u))

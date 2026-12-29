@@ -1,0 +1,17 @@
+source /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/start/src/Octopus.jl Julia 1.12.4 isconst false true
+Float64 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") dynamic 80
+Float64 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") constant_alias 0
+Float64 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") constant_alias 0
+Float64 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") dynamic 80
+Float64 ("thin_rf_cavity #2 (e0)",) dynamic 96
+Float64 ("thin_rf_cavity #2 (e0)",) constant_alias 0
+Float64 ("thin_rf_cavity #2 (e0)",) constant_alias 0
+Float64 ("thin_rf_cavity #2 (e0)",) dynamic 96
+Float32 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") dynamic 80
+Float32 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") constant_alias 0
+Float32 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") constant_alias 0
+Float32 ("thin_accelerating_cavity #1 (reference_program)", "thin_accelerating_cavity #3 (local reference)") dynamic 80
+Float32 ("thin_rf_cavity #2 (e0)",) dynamic 96
+Float32 ("thin_rf_cavity #2 (e0)",) constant_alias 0
+Float32 ("thin_rf_cavity #2 (e0)",) constant_alias 0
+Float32 ("thin_rf_cavity #2 (e0)",) dynamic 96

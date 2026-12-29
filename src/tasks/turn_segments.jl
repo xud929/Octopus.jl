@@ -22,8 +22,10 @@ struct _LongTurnLine
     ops::Vector{Any}
     slots::Vector{Any}
     context::Base.RefValue{TrackingContext}
+    proven_type::Union{Nothing,Type}
+    proof_world::UInt
 end
-Base.@nospecializeinfer function _long_turn_line(@nospecialize(elems))
+Base.@nospecializeinfer function _long_turn_line(@nospecialize(elems),rep,ctx)
     ops = _host_line_plan(elems)
     slots = Any[]
     for i in eachindex(ops)
@@ -33,7 +35,15 @@ Base.@nospecializeinfer function _long_turn_line(@nospecialize(elems))
             push!(slots,slot)
         end
     end
-    return _LongTurnLine(ops,slots,Ref(TrackingContext()))
+    # Check each actual map, including wrappers of identical type that
+    # can enclose different callables. Only slots change after preparation.
+    # Reuse a positive proof only when every slot's nested types are
+    # concrete, so a refresh cannot exchange a native map for a callback.
+    T = applicable(coordinate_arrays,rep) ? eltype(first(coordinate_arrays(rep))) : nothing
+    proven = T !== nothing && ctx isa TrackingContext &&
+        all(s -> !_host_fusion_large(typeof(s.element)),slots) &&
+        _host_batches_preserve_type(ops,T,ctx)
+    return _LongTurnLine(ops,slots,Ref(TrackingContext()),proven ? T : nothing,Base.tls_world_age())
 end
 function _refresh_segment!(line::_LongTurnLine,ctx)
     isempty(line.slots) && return nothing
@@ -44,14 +54,16 @@ function _refresh_segment!(line::_LongTurnLine,ctx)
     return nothing
 end
 function _track_prepared!(rep,line::_LongTurnLine,policy,ctx,stream)
-    _track_cpu_host_plan!(rep,line.ops,1,policy,ctx)
+    # A retained plan may outlive a method definition in an interactive session.
+    current = ctx isa TrackingContext && line.proof_world == Base.tls_world_age()
+    _track_cpu_host_plan!(rep,line.ops,1,policy,ctx,current ? line.proven_type : nothing)
     return nothing
 end
 function _prepare_segment(rep,elems,policy::ResolvedCPUExecutionPolicy,ctx)
     _host_fusion_large(typeof(elems)) && !_element_boundary_active(rep) || return nothing
     _reject_task_only_tracking(elems)
     _refuse_undrawable_counter_draws(elems,_coordinate_eltype(rep),"track!")
-    return _long_turn_line(elems)
+    return _long_turn_line(elems,rep,ctx)
 end
 _prepare_segment(rep,elems,policy,ctx) = nothing
 
@@ -234,7 +246,7 @@ function _luminous_turn_line(elems)
             push!(ops,op)
         end
     end
-    return (line=_LongTurnLine(ops,slots,Ref(TrackingContext())), elements=Tuple(ops))
+    return (line=_LongTurnLine(ops,slots,Ref(TrackingContext()),nothing,zero(UInt)), elements=Tuple(ops))
 end
 function _execute_long_luminous!(rep, prepared, beams, policy,ctx)
     _refresh_segment!(prepared.line,ctx)

@@ -1,0 +1,63 @@
+plan: 2 units, 2 lines from /tmp/jl_dmKmN9/source.jl to /tmp/jl_dmKmN9/dest.jlhelper
+  2-2  def  helper
+  3-3  method  Probe
+
+helpers the moved units still reach for in /tmp/jl_dmKmN9/source.jl (move them too, or into common.jl):
+  Probe (line 1) -- used by the moved text only: move it along
+
+moved helpers the remaining file still uses (they belong in common.jl instead):
+  none
+
+written: /tmp/jl_dmKmN9/dest.jlhelper (+2 lines), /tmp/jl_dmKmN9/source.jl (2 lines); both parse
+plan: 2 units, 2 lines from /tmp/jl_dmKmN9/source.jl to /tmp/jl_dmKmN9/dest.jlProbe
+  1-1  def  Probe
+  3-3  method  Probe
+
+helpers the moved units still reach for in /tmp/jl_dmKmN9/source.jl (move them too, or into common.jl):
+  helper (line 2) -- used by the moved text only: move it along
+
+moved helpers the remaining file still uses (they belong in common.jl instead):
+  none
+
+written: /tmp/jl_dmKmN9/dest.jlProbe (+2 lines), /tmp/jl_dmKmN9/source.jl (2 lines); both parse
+mover does not separate a call method from its receiver: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/mover.jl:13
+  Expression: occursin("struct Probe", src) == occursin("m::Probe", src)
+   Evaluated: true == false
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(dir::String)
+   @ Main ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:13
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:4
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:4 [inlined]
+mover does not separate a call method from its receiver: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/mover.jl:13
+  Expression: occursin("struct Probe", src) == occursin("m::Probe", src)
+   Evaluated: false == true
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(dir::String)
+   @ Main ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:13
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:4
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/mover.jl:4 [inlined]
+Test Summary:                                           | Pass  Fail  Total  Time
+mover does not separate a call method from its receiver |    2     2      4  9.4s
+RNG of the outermost testset: Random.Xoshiro(0x3eea2476aa3878ac, 0x05839c3e8255c1ca, 0x7f6b82ae9d63c85a, 0x916ace009a80f8af, 0xc67a289f7db37495)

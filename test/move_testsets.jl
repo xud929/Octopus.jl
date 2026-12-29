@@ -20,7 +20,7 @@ by indentation.
 `@testset "<title>"` or of a lane-gated `if _lane_gate("<title>")` block.
 `--names` lists file-level definitions (functions, structs, consts, macros,
 one-line methods, assignments) to move by name; a moved struct takes along
-the `Module.method(...)` definitions that mention it. `--dry-run` prints the
+its call methods and the `Module.method(...)` definitions that mention it. `--dry-run` prints the
 plan and the report and writes nothing. Exit status 1 when a title or name is
 not found exactly once (names: at least once), else 0. Blank lines between
 units stay where they are; a run of three or more left by a cut is folded to
@@ -99,7 +99,7 @@ function main(args)
         isempty(hits) && (push!(missing, "name $(repr(name)): no definition"); continue)
         chosen[hits] .= true
         for (k, u) in enumerate(units)            # a struct takes its Module.method definitions along
-            u.kind === :method && Symbol(name) in unit_symbols(u) && (chosen[k] = true)
+            Symbol(name) in unit_method_owners(u) && (chosen[k] = true)
         end
     end
     for (a, b) in opts["spans"]
@@ -169,7 +169,7 @@ function main(args)
     left = [u for u in kept if u.kind === :def && any(Symbol(n) in moved_syms for n in unit_names(u))]
     for u in left
         # a `Module.method(::T)` definition travels with its struct T, so it is not a second user
-        others = [v for v in kept if v !== u && !(v.kind === :method && any(Symbol(n) in unit_symbols(v) for n in unit_names(u)))]
+        others = [v for v in kept if v !== u && !any(Symbol(n) in unit_method_owners(v) for n in unit_names(u))]
         both = any(Symbol(n) in union(Set{Symbol}(), (unit_symbols(v) for v in others)...) for n in unit_names(u))
         println("  $(u.name) (line $(u.first)) -- used by the moved text", both ? " AND by the remaining file: common.jl" : " only: move it along")
     end

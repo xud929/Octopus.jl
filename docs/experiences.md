@@ -5549,3 +5549,23 @@ The separate device method then took 974.86 versus 932.48 inline in the
 three-turn production comparison. Recheck the candidate from a fresh
 process on the full workload. Keep the unchanged input digest, generated
 kernel resources and timing ranges together.
+
+## A type proof and a storage check have different lifetimes (2026-12-29)
+
+The [host review](history/audit_cuda_host_2026_12_29.md) used two
+representations of identical length and type. Only one shared storage.
+A prepared line can reuse the proof that its maps preserve the
+coordinate type while the Julia methods and slot types stay fixed.
+The next beam still needs its own independence check. A particle-major
+loop also needs an ordering between workers if their final stores can
+reach the same array entry. Check short fused lines and the long
+fallback with a repeated index and a sum of exact binary kicks.
+
+## Measure a realiser with both a single input and the full set (2026-12-29)
+
+Reading optics through an indexed closure removed the 1,792 bytes
+allocated with every input live. The same change introduced up to
+12,480 bytes with one phase live. Literal field indices kept both at
+zero. A separate cavity measurement gave 80 or 96 bytes with a mutable
+global module alias and zero with a constant one on the very same plan.
+Keep the call inside a function and its callee binding constant.

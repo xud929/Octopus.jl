@@ -1,0 +1,57 @@
+CPU tracking serializes particle stores when storage can overlap: Test Failed at large_lattice_execution:25
+  Expression: (only((r for r = rs if r.consumer === :cpu_logical_workers))).values.workers == 1
+   Evaluated: 4 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU tracking serializes particle stores when storage can overlap: Test Failed at large_lattice_execution:26
+  Expression: only(shared) == n * 2.0 ^ -20
+   Evaluated: 5.340576171875e-5 == 6.103515625e-5
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU tracking serializes particle stores when storage can overlap: Test Failed at large_lattice_execution:25
+  Expression: (only((r for r = rs if r.consumer === :cpu_logical_workers))).values.workers == 1
+   Evaluated: 4 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+CPU tracking serializes particle stores when storage can overlap: Test Failed at large_lattice_execution:26
+  Expression: only(shared) == n * 2.0 ^ -20
+   Evaluated: 5.14984130859375e-5 == 6.103515625e-5
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                      | Pass  Fail  Total  Time
+allocation controls                                                |   13     4     17  6.5s
+  CPU tracking serializes particle stores when storage can overlap |    8     4     12  6.1s
+  Extraction associates callable methods with their receiver type  |    5            5  0.1s
+RNG of the outermost testset: Xoshiro(0x53971a0eb1613c25, 0x11e7b866a911f457, 0xc714f79ba3386a3c, 0xfd6b4e6246ad66dd, 0x5aa63dfccb6efc61)

@@ -1,0 +1,50 @@
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  5.5s
+=== PARALLEL GATE: 3 suite files, at most 1 workers at a time, lane=fast ===
+  workers at a time: the default for this process and these files, max(min(4 available CPUs ÷ (2 × 4 per worker) = 0, 503.1 GiB ÷ 6 GiB = 83, ⌈5.6 min ÷ the slowest file's 3.8⌉ = 2), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+PARALLEL GATE [0.0 min]: started core.jl (pid 215951)
+PARALLEL GATE [7.3 min]: core.jl ended: ok (exit 0) after 7.3 min
+PARALLEL GATE [7.4 min]: started large_lattice_execution.jl (pid 220117)
+PARALLEL GATE [10.0 min]: running large_lattice_execution.jl for 2.6 min, in "Large public tracking and optics use the same ordered maps"
+PARALLEL GATE [10.0 min]: waiting: cuda_validation.jl
+PARALLEL GATE [11.3 min]: large_lattice_execution.jl ended: ok (exit 0) after 3.8 min
+PARALLEL GATE [11.4 min]: started cuda_validation.jl (pid 221959)
+PARALLEL GATE [11.7 min]: cuda_validation.jl ended: ok (exit 0) after 0.3 min
+CUDA coverage status |    2       1      3  1.2s
+Runtime entries distinguish strong-beam device views from host maps |    6       2      8  8.2s
+LANE SKIP [fast]: CUDA-requiring validation scripts run in the gate's CUDA arm
+=== PARALLEL GATE SUMMARY: 3 workers, at most 1 at a time, wall 11.7 min ===
+  core.jl                     ok          7.3 min    26     0     0      415       0        0       1
+  large_lattice_execution.jl  ok          3.8 min    21     0     0      237       0        0       2
+  cuda_validation.jl          ok          0.3 min     0     1     0        0       0        0       0
+  testset units expected: 48; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   13     13  0.6s
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+=== ONLY large_lattice_execution,cuda_validation: 27 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+     Testing Octopus tests passed

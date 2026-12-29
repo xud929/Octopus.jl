@@ -1,0 +1,12 @@
+workers = 1
+shared[1] = 0.001953125
+n * 2.0 ^ -20 = 0.001953125
+@NamedTuple{strategy::Symbol, operations::Int64, workers::Int64, requested_workers::Int64, independent_storage::Bool}[(strategy = :scalar_host, operations = 129, workers = 1, requested_workers = 1, independent_storage = 0)]
+workers = 4
+shared[1] = 0.001953125
+n * 2.0 ^ -20 = 0.001953125
+@NamedTuple{strategy::Symbol, operations::Int64, workers::Int64, requested_workers::Int64, independent_storage::Bool}[(strategy = :scalar_host, operations = 129, workers = 1, requested_workers = 4, independent_storage = 0)]
+workers = 4
+shared[1] = 0.001953125
+n * 2.0 ^ -20 = 0.001953125
+@NamedTuple{strategy::Symbol, operations::Int64, workers::Int64, requested_workers::Int64, independent_storage::Bool}[(strategy = :scalar_host, operations = 129, workers = 1, requested_workers = 4, independent_storage = 0)]

@@ -1,0 +1,103 @@
+Prepared CPU lines reuse type checks and reconsider storage on each beam: Test Failed at large_lattice_execution:27
+  Expression: hot <= raw + 1024
+   Evaluated: 23792 <= 19600
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Prepared CPU lines reuse type checks and reconsider storage on each beam: Test Failed at large_lattice_execution:27
+  Expression: hot <= raw + 1024
+   Evaluated: 23776 <= 19600
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:14
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1408 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1408 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1792 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1792 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                               | Pass  Fail  Total   Time
+allocation controls                                                         |   12     6     18  28.9s
+  Prepared CPU lines reuse type checks and reconsider storage on each beam  |    8     2     10  18.0s
+  Linear6D refresh with every optics tuple live uses the realiser workspace |    4     4      8  10.9s
+RNG of the outermost testset: Xoshiro(0xc79189b361d0912f, 0x53bc06a4a7aa7ccf, 0x3a86d5e9258cd65c, 0x7d42be986bafb1cd, 0x543b015a065e1403)

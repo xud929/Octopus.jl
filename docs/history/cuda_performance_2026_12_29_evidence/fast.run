@@ -1,0 +1,12 @@
+2026-12-29T11:08:15-05:00
+ 11:08:15 up 376 days, 20 min,  5 users,  load average: 57.21, 56.89, 55.90
+b85044ca8a86c6ad3f95b8544e02512d66a3f2d7
+116941b11a06cfcd1b8866f2c7c46830dfb2b21e929b0dadf26eb6489d078487  -
+CUDA_VISIBLE_DEVICES=, CPU=16,25,27,28, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fastdep:/home/cfsd/dxu/.julia:
+pid, process_name
+172245, julia
+using Pkg; Pkg.test(test_args=["lane=fast","only=large_lattice_execution,cuda_validation"],julia_args=["--threads=4"])
+wall 827.58 cpu 108% maxrss 2665132 exit 0
+2026-12-29T11:22:03-05:00
+ 11:22:03 up 376 days, 34 min,  5 users,  load average: 54.04, 53.53, 54.82
+exit 0

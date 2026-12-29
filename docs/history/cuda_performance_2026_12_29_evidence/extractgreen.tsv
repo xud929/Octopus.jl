@@ -1,0 +1,10 @@
+u.name = "Probe"
+u.kind = :method
+u.name = "Probe"
+u.kind = :method
+u.name = "Probe"
+u.kind = :method
+u.name = "Probe"
+u.kind = :method
+Test Summary:  | Pass  Total  Time
+Callable tests |    5      5  1.3s

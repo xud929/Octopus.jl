@@ -1,0 +1,119 @@
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:58
+  Expression: plan.values.strategy === :scalar_host && plan.values.workers == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:58 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:59
+  Expression: (only((r for r = rs if r.consumer === :cpu_logical_workers))).values.workers == 1
+   Evaluated: 4 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:59 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:60
+  Expression: only(shared) == n * 2.0 ^ -20
+   Evaluated: 1.52587890625e-5 == 6.103515625e-5
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:58
+  Expression: plan.values.strategy === :scalar_host && plan.values.workers == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:58 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:59
+  Expression: (only((r for r = rs if r.consumer === :cpu_logical_workers))).values.workers == 1
+   Evaluated: 4 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:59 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Large plans serialize particle stores when storage can overlap: Test Failed at large_lattice_execution:60
+  Expression: only(shared) == n * 2.0 ^ -20
+   Evaluated: 3.528594970703125e-5 == 6.103515625e-5
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution:40
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A mixed optics tuple with one live phase keeps its allocation bound: Test Failed at turn_modulation:35
+  Expression: least_allocated((()->begin
+                #= turn_modulation:35 =#
+                O._refresh_plan!(p, nothing, 1)
+                #= turn_modulation:35 =#
+                nothing
+            end)) == 0
+   Evaluated: 6768 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:26
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:35 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A mixed optics tuple with one live phase keeps its allocation bound: Test Failed at turn_modulation:35
+  Expression: least_allocated((()->begin
+                #= turn_modulation:35 =#
+                O._refresh_plan!(p, nothing, 1)
+                #= turn_modulation:35 =#
+                nothing
+            end)) == 0
+   Evaluated: 12480 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation:26
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation:35 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                               | Pass  Fail  Total   Time
+allocation controls                                                         |   18     8     26  33.1s
+  Prepared CPU lines reuse type checks and reconsider storage on each beam  |   10           10  15.5s
+  Large plans serialize particle stores when storage can overlap            |          6      6   2.6s
+  Linear6D refresh with every optics tuple live uses the realiser workspace |    8            8  11.7s
+  A mixed optics tuple with one live phase keeps its allocation bound       |          2      2   3.2s
+RNG of the outermost testset: Xoshiro(0x4fb3ae110d6a9fed, 0x6f1ec48b4b815007, 0x7d38e64feedd4983, 0x1d0f3ba7ce755c26, 0xda971cd93f76849b)

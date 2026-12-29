@@ -685,9 +685,17 @@ end
 _turn_base(::ElementSpec{:linear6d}, ::ParticleLinear6D) =
     throw(ArgumentError("linear6d particle_tunes does not support turn-dependent optics"))
 
+# Read with literal field indices. Mapping the NamedTuple directly can
+# box both the handles and the values when every optics input is live.
+@generated function _read_linear6d_optics(::Type{T}, inputs::NamedTuple{K,F}, ::Type{W}) where {T,K,F,W}
+    fields = [fieldtype(F,i) <: Integer ? :(getfield(inputs,$i)) :
+              :(_linear6d_read(T,getfield(inputs,$i),W)) for i in eachindex(K)]
+    return :(NamedTuple{K}(($(fields...),)))
+end
+
 function (f::_TurnLinear6D{W})(base::Linear6D{M,T}, ref) where {W,M,T}
     matrix = if f.inputs isa NamedTuple
-        values = map(x -> x isa Integer ? x : _linear6d_read(T, x, W), f.inputs)
+        values = _read_linear6d_optics(T,f.inputs,W)
         _linear6d_transfer(W, values, f.inverse)
     else
         _linear6d_read(T, f.inputs, W)

@@ -99,8 +99,12 @@ inner callable. Coordinate arrays must also be injective strided vectors
 according to `Base.mightalias`, before batching. Pairwise checks alone miss
 repeated gather indices within one array. The existing `Phase6DRep` API
 accepts aliased arrays and views, whose final stores can affect the next
-particle; the scalar fold preserves that behavior without adding a constructor
-refusal. Gather and unknown custom storage therefore retain the scalar route.
+particle. The bounded host plan uses one worker for its scalar fold when
+independent storage cannot be established, including gather views. Its
+`:cpu_tracking_plan` receipt records the requested and actual worker counts.
+Prepared segments retain a positive return-type proof for their coordinate
+type and Julia method world when the live slots have concrete nested types.
+They check storage again on each turn, including after a beam replacement.
 
 For host linearization, a large compiled map becomes a private callable
 holding the ordered plan in a vector. Each map evaluation dispatches through

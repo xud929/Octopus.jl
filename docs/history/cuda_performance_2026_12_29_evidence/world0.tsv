@@ -1,0 +1,8 @@
+Base.tls_world_age() = 0x00000000000097ec
+Base.get_world_counter() = 0x00000000000097ec
+O._host_batches_preserve_type(l.ops, Float64, c) = true
+Base.tls_world_age() = 0x00000000000097ed
+Base.get_world_counter() = 0x00000000000097ed
+O._host_batches_preserve_type(l.ops, Float64, c) = false
+a.x = [1.0]
+b.x = [1.0]

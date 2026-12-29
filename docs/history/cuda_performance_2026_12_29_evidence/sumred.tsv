@@ -1,0 +1,60 @@
+Real bend series use bounded storage without touching the operands: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/series.jl:16
+  Expression: long <= short + 256
+   Evaluated: 13328 <= 2832
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#210#211"{Module})()
+   @ Main ~/Library/Julia/Octopus/result/perf29/series.jl:16
+ [3] setprecision(f::var"#210#211"{Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+   @ Base.MPFR ./mpfr.jl:1211
+ [4] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+   @ Base.MPFR ./mpfr.jl:1210
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:11
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:12 [inlined]
+Real bend series use bounded storage without touching the operands: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/series.jl:16
+  Expression: long <= short + 256
+   Evaluated: 13328 <= 2832
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#210#211"{Module})()
+   @ Main ~/Library/Julia/Octopus/result/perf29/series.jl:16
+ [3] setprecision(f::var"#210#211"{Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+   @ Base.MPFR ./mpfr.jl:1211
+ [4] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+   @ Base.MPFR ./mpfr.jl:1210
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:11
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:12 [inlined]
+Real bend series use bounded storage without touching the operands: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/series.jl:16
+  Expression: long <= short + 256
+   Evaluated: 12880 <= 2832
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#210#211"{Module})()
+   @ Main ~/Library/Julia/Octopus/result/perf29/series.jl:16
+ [3] setprecision(f::var"#210#211"{Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+   @ Base.MPFR ./mpfr.jl:1211
+ [4] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+   @ Base.MPFR ./mpfr.jl:1210
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:11
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/series.jl:12 [inlined]
+Test Summary:                                                      | Pass  Fail  Total  Time
+Real bend series use bounded storage without touching the operands |   90     3     93  2.3s
+RNG of the outermost testset: Xoshiro(0x66280796da967f4d, 0x29ca17b775677948, 0x125ac063ee46d572, 0x1cc78b2777a5750d, 0x08c0dec527b549ba)

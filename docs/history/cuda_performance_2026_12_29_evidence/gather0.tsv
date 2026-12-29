@@ -1,0 +1,12 @@
+workers = 1
+shared[1] = 0.001953125
+n * 2.0 ^ -20 = 0.001953125
+[(strategy = :scalar_host, operations = 129, workers = 1)]
+workers = 4
+shared[1] = 0.0008211135864257812
+n * 2.0 ^ -20 = 0.001953125
+[(strategy = :scalar_host, operations = 129, workers = 4)]
+workers = 4
+shared[1] = 0.00048828125
+n * 2.0 ^ -20 = 0.001953125
+[(strategy = :scalar_host, operations = 129, workers = 4)]

@@ -1,0 +1,17 @@
+(cuda = false, cpu = 128, available = 16, threads = 4, option = 3, t = (threads = 16, memory = 83, critical = 5, total = 223.70000000000002, longest = 47.7), nworkers = 3)
+driver: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/workers.jl:24
+  Expression: t.threads == _available_cpus() ÷ (2 * Threads.nthreads())
+   Evaluated: 16 == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/workers.jl:1888
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1865 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/workers.jl:24 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary: | Pass  Fail  Total  Time
+driver        |    1     1      2  1.9s
+RNG of the outermost testset: Random.Xoshiro(0x8ebdd4c00fd818b0, 0x88e23c89488400f0, 0xe2eb7d90ee04c6bb, 0xc195de19c24c6770, 0xe31710e4df92d137)

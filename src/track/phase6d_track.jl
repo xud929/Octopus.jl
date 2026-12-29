@@ -11,6 +11,9 @@ execution policy. A `TurnModulated` element in a bare `track!` line tracks its
 `inner` element, unchanged across turns -- the NOMINAL element for a freshly
 compiled wrapper (`inner === base`). Only a task refreshes the live
 elements before each turn. See `docs/design/turn_values.md`.
+CPU particle tracking uses one worker when it cannot establish that
+different particles have independent coordinate storage, for example
+when a gather view repeats an index.
 Task-managed operations such as [`PhaseSpaceResetSpec`](@ref) require
 [`TrackingTask`](@ref); this entry rejects them before tracking starts,
 including when they are nested in a runtime wrapper or composite line.
@@ -121,9 +124,10 @@ end
 
 function _track_cpu_fused_admitted!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
 								 ctx::TrackingContext)
+	workers = _host_particle_workers(rep,policy)
 	for turn in 1:turns
 		turn_ctx = with_turn(ctx, ctx.turn + Int64(turn - 1))
-		_run_logical_workers(policy.threads) do worker, nworkers
+		_run_logical_workers(workers) do worker, nworkers
 			for index in worker:nworkers:length(rep)
 				@inbounds rep[index] = fusedTrack(turn_ctx, elems,
 				                                  turn_ctx.index_offset + index,
@@ -153,8 +157,9 @@ Base.@nospecializeinfer function track!(rep, @nospecialize(elems::_LongHostTuple
 end
 
 function _track_cpu_fused_contextless!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
+	workers = _host_particle_workers(rep,policy)
 	for turn in 1:turns
-		_run_logical_workers(policy.threads) do worker, nworkers
+		_run_logical_workers(workers) do worker, nworkers
 			for index in worker:nworkers:length(rep)
 				@inbounds rep[index] = fusedTrack(elems, rep[index]...)
 			end
@@ -278,15 +283,17 @@ function _track_cpu_one_batch!(rep, elem, policy, ::Nothing)
 	return nothing
 end
 
-function _track_cpu_host_plan!(rep, ops::Vector{Any}, turns, policy, ctx)
+function _track_cpu_host_plan!(rep, ops::Vector{Any}, turns, policy, ctx, proven_type=nothing)
 	# Storing between elements must not introduce intermediate narrowing. Bare
 	# track! also accepts arbitrary callables, whose output can widen the input
 	# coordinates. In that case retain the tuple between calls and store only
 	# after the full line, just as fusedTrack does.
 	arrays = applicable(coordinate_arrays, rep) ? coordinate_arrays(rep) : nothing
 	T = arrays === nothing ? nothing : eltype(first(arrays))
+	# A prepared task can retain the proof about its maps. Even two
+	# representations of the same type and length can alias differently.
 	if T === nothing || !_host_coordinate_arrays_independent(arrays) ||
-	   !_host_batches_preserve_type(ops, T, ctx)
+	   (T !== proven_type && !_host_batches_preserve_type(ops, T, ctx))
 		return _track_cpu_host_scalar!(rep, _HostLineMap(ops), turns, policy, ctx)
 	end
 	_record_execution!(:cpu_tracking_plan, CPUThreadsBackend,
@@ -369,6 +376,12 @@ function _record_element_boundary!(rec::_ElementBoundaryScale, arrays, nworkers:
 	return nothing
 end
 
+_host_particle_storage_independent(rep) = applicable(coordinate_arrays, rep) &&
+	_host_coordinate_arrays_independent(coordinate_arrays(rep))
+
+_host_particle_workers(rep,policy) =
+	policy.threads == 1 || _host_particle_storage_independent(rep) ? policy.threads : 1
+
 function _host_coordinate_arrays_independent(arrays)
 	# Pairwise alias checks do not detect repeated gather indices within one
 	# coordinate array. An injective strided vector supplies the missing proof;
@@ -416,11 +429,18 @@ function _host_batches_preserve_type(ops::Vector{Any}, T::Type, ctx)
 end
 
 function _track_cpu_host_scalar!(rep, map, turns, policy, ctx)
+	# A particle-major fold alone cannot order two workers' final stores
+	# through overlapping views. Keep independent particles parallel even
+	# when their maps require the scalar route (e.g. widening callables).
+	independent = _host_particle_storage_independent(rep)
+	effective = independent ? policy :
+		ResolvedCPUExecutionPolicy(1, policy.multi_process, policy.turn_value_buffer)
 	_record_execution!(:cpu_tracking_plan, CPUThreadsBackend,
-		(strategy=:scalar_host, operations=length(map.ops), workers=policy.threads))
+		(strategy=:scalar_host, operations=length(map.ops), workers=effective.threads,
+		 requested_workers=policy.threads, independent_storage=independent))
 	for turn in 1:turns
 		turn_ctx = ctx === nothing ? nothing : with_turn(ctx, ctx.turn + Int64(turn - 1))
-		_track_cpu_one_batch!(rep, map, policy, turn_ctx)
+		_track_cpu_one_batch!(rep, map, effective, turn_ctx)
 	end
 	return nothing
 end

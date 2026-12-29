@@ -302,8 +302,9 @@ The record with its measurements is
   28 suite files, each a worker. The mover gained `--spans` (an untitled unit by its exact
   line span) and `--gap-comments` (the comment run a blank line separates from its unit).
 - **The default.** Plain `Pkg.test()` is the parallel form; `parallel=<N>` sets the workers at
-  a time, and without it the driver derives them, at the run, from the machine and the selected
-  files and prints the derivation: `max(min(threads ÷ (2 × worker threads), memory ÷ 6 GiB,
+  a time, and without it the driver derives them, at the run, from the process and the selected
+  files. The printed rule uses `_available_cpus()` (libuv), which follows CPU affinity
+  restrictions such as `taskset`. The rule is `max(min(available CPUs ÷ (2 × worker threads), memory ÷ 6 GiB,
   ⌈the files' minutes ÷ the slowest file's⌉), 1)`, the minutes from `test/suite_minutes.tsv` in
   the run's device column (more workers than the third term only wait on the slowest file) --
   11 for the full suite on the 128-thread gate host at four threads (the 2026-12-13 table: 292.6
@@ -336,6 +337,7 @@ The record with its measurements is
   device the shard runs on; deterministic and independent of the list's order), and
   `shard_report=<path>` writes its report: the shard, the lane, the suite digest, the
   parent's facts, then each worker's verdict, wall and own report lines.
+  A report from `keep_going=true` carries a `diagnostic-` lane prefix so the join rejects it.
   `.github/workflows/ci.yml` runs six shard jobs (the matrix's list is the one place the
   count is written; each job reads it as `strategy.job-total`) and a join job,
   `test/join_shard_reports.jl auto <reports>`: exactly n reports, shard 1 to n each once,

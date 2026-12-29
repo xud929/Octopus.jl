@@ -1,0 +1,12 @@
+2026-12-29T11:07:52-05:00
+ 11:07:52 up 376 days, 19 min,  5 users,  load average: 57.32, 56.88, 55.87
+b85044ca8a86c6ad3f95b8544e02512d66a3f2d7
+116941b11a06cfcd1b8866f2c7c46830dfb2b21e929b0dadf26eb6489d078487  -
+CUDA_VISIBLE_DEVICES=, CPU=33,36,38, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/gauss-host:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/testdepot:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+172245, julia
+docs/history/gaussian_selection_2026_12_28_evidence/closures.jl
+wall 7.97 cpu 107% maxrss 1276012 exit 0
+2026-12-29T11:08:00-05:00
+ 11:08:00 up 376 days, 20 min,  5 users,  load average: 57.27, 56.89, 55.88
+exit 0

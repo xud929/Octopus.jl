@@ -1,0 +1,12 @@
+--- a/src/elements/linear6d.jl
++++ b/src/elements/linear6d.jl
+@@ -690,4 +690,5 @@
+-@generated function _read_linear6d_optics(::Type{T}, inputs::NamedTuple{K,F}, ::Type{W}) where {T,K,F,W}
+-    fields = [fieldtype(F,i) <: Integer ? :(getfield(inputs,$i)) :
+-              :(_linear6d_read(T,getfield(inputs,$i),W)) for i in eachindex(K)]
+-    return :(NamedTuple{K}(($(fields...),)))
++@inline function _read_linear6d_optics(::Type{T}, inputs::NamedTuple{K}, ::Type{W}) where {T,K,W}
++    NamedTuple{K}(ntuple(Val(length(K))) do i
++        x = getfield(inputs,i)
++        x isa Integer ? x : _linear6d_read(T,x,W)
++    end)

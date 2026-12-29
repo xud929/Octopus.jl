@@ -1,0 +1,3 @@
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.7s
+LANE SKIP [synthetic]: synthetic sentinel

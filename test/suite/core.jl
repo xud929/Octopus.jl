@@ -1848,6 +1848,15 @@ end
         # file in exactly one shard, the least-loaded shard taking the next file.
         mins = Dict("a.jl" => (cuda=5.0, cpu=1.0), "b.jl" => (cuda=3.0, cpu=4.0),
                     "c.jl" => (cuda=3.0, cpu=2.0), "d.jl" => (cuda=1.0, cpu=3.0))
+        # Restricting affinity must constrain the parent as well as
+        # its children. Use equal-duration jobs to expose the CPU limit.
+        even = Dict(string(i) => (cuda=1.0,cpu=1.0) for i in 1:8)
+        actual = _default_workers_terms(keys(even),even;cuda=false)
+        @test actual.threads == _available_cpus() ÷ (2 * Threads.nthreads())
+        for (available, expected) in ((1,1),(4*Threads.nthreads(),2),(32*Threads.nthreads(),8))
+            t = _default_workers_terms(keys(even),even;cuda=true,available)
+            @test _default_workers(t) == max(1,min(t.memory,expected))
+        end
         @test pw_order(keys(mins), mins; cuda=true) == ["a.jl", "b.jl", "c.jl", "d.jl"]
         @test pw_order(keys(mins), mins; cuda=false) == ["b.jl", "d.jl", "c.jl", "a.jl"]
         @test pw_shards(keys(mins), mins, 2; cuda=true) == [["a.jl", "d.jl"], ["b.jl", "c.jl"]]
@@ -1877,9 +1886,9 @@ end
         wres(f, ks; exitcode=0, fs=facts) =
             PWResult(PWItem(f, `true`, dir), 1, 0.0, 60.0, exitcode, 0, false, "", 0.0, false, "", wlines(f, ks; fs=fs))
         a, b, c = wres("a.jl", [(1, "A1"), (2, "A2")]), wres("b.jl", [(1, "B1")]), wres("c.jl", [(2, "C1")])
-        function shard(k, rs; lane="full", digest="D", fs=facts, n=2)
+        function shard(k, rs; lane="full", digest="D", fs=facts, n=2, keep_going=false)
             p = joinpath(dir, "shard_$(k)_$(rand(UInt32)).tsv")
-            pw_write_shard_report(p, k, n, lane, digest, fs, rs)
+            pw_write_shard_report(p, k, n, lane, digest, fs, rs; keep_going)
             return pw_read_shard_report(p)
         end
         joined(reports; n=2, commit="unknown") = pw_join_shards(reports, n; suite_files=collect(keys(texts)), expected=expected,
@@ -1895,6 +1904,7 @@ end
         @test has(joined([s1, s1]), "shard 1/2: 2 reports") && has(joined([s1, s1]), "shard 2/2: 0 reports")
         @test has(joined([s1, shard(2, [b, c]; digest="E")]), "ran another suite")
         @test has(joined([s1, shard(2, [b, c]; lane="fast")]), "lane \"fast\"")
+        @test has(joined([s1, shard(2, [b, c]; keep_going=true)]), "lane \"diagnostic-full\"")
         other_facts = ["VERSION" => "1", "threads" => "2,1", "CUDA_TESTS_ACTIVE" => "false", "pwd" => "/two"]
         v = joined([s1, shard(2, [b, c]; fs=other_facts)])
         @test has(v, "differs from shard 1 in threads") && !has(v, "in pwd")     # paths differ by design

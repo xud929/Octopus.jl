@@ -1,0 +1,228 @@
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.844470685455071231733657442105468200654298905275193154753522935731694869227658, 0.8444706854550712317336574421054682006542989052751931547535229357316948692275026)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(1.0, 0.9999999999999999999999999999999999999999999999999999999999999999999999999998273)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.9999333346666539683217392881078793085756877064516865539884281614906837242659053, 0.9999333346666539683217392881078793085756877064516865539884281614906837242657326)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.8703632329194259810421669760432749667962364451082540198111307335767793934505363, 0.8703632329194259810421669760432749667962364451082540198111307335767793934503895)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.844470685455071231733657442105468200654298905275193154753522935731694869227658, 0.844470685455071231733657442105468200654298905275193154753522935731694869227848)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(1.0, 1.000000000000000000000000000000000000000000000000000000000000000000000000000345)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.9999333346666539683217392881078793085756877064516865539884281614906837242659053, 0.999933334666653968321739288107879308575687706451686553988428161490683724266078)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.8703632329194259810421669760432749667962364451082540198111307335767793934505363, 0.8703632329194259810421669760432749667962364451082540198111307335767793934507349)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.4558688276953660821014139556161273757546433183618658419832190056887767929674792, -0.4558688276953660821014139556161273757546433183618658419832190056887767929673842)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(3.503246160812042677309323958224790328200654854691289429392670709724477706714652e-46, 3.503246160812042677309323958224790328200654854691289429392670709724477706714046e-46)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.009999666671111079573366459024330274363772770748300141515044210962825554186184049, 0.00999966667111107957336645902433027436377277074830014151504421096282555418618216)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.420433368588150612859043492872549776791529987841466224777149012884008398898407, 0.4204333685881506128590434928725497767915299878414662247771490128840083988983207)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.4558688276953660821014139556161273757546433183618658419832190056887767929674749, -0.4558688276953660821014139556161273757546433183618658419832190056887767929675483)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(3.503246160812042677309323958224790328200654854691289429392670709724477706714652e-46, 3.503246160812042677309323958224790328200654854691289429392670709724477706715862e-46)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.009999666671111079573366459024330274363772770748300141515044210962825554186184184, 0.009999666671111079573366459024330274363772770748300141515044210962825554186185803)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.4204333685881506128590434928725497767915299878414662247771490128840083988984114, 0.4204333685881506128590434928725497767915299878414662247771490128840083988984804)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_vers), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.1555293145449287682663425578945317993457010947248068452464770642683051307723355, -0.1555293145449287682663425578945317993457010947248068452464770642683051307723873)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(0.0, -0.0)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-8.181822442162877588492953258310459404958692520832415941852581861978508757869562e-92, -8.181822442162877588492953258310459404958692520832415941852581861978508757871576e-92)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-6.666533334603167826071189212069142431229354831344601157183850931627573409422767e-05, -6.66653333460316782607118921206914243122935483134460115718385093162757340942498e-05)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.1296367670805740189578330239567250332037635548917459801888692664232206065494529, -0.1296367670805740189578330239567250332037635548917459801888692664232206065494939)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.1555293145449287682663425578945317993457010947248068452464770642683051307723355, -0.155529314544928768266342557894531799345701094724806845246477064268305130772301)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-8.181822442162877588492953258310459404958692520832415941852581861978508757869456e-92, -8.181822442162877588492953258310459404958692520832415941852581861978508757867336e-92)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-6.666533334603167826071189212069142431229354831344601157183850931627573409422661e-05, -6.666533334603167826071189212069142431229354831344601157183850931627573409420764e-05)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Real bend series use bounded storage without touching the operands: Test Failed at design series:24
+  Expression: isequal(got, factor * reference)
+   Evaluated: isequal(-0.1296367670805740189578330239567250332037635548917459801888692664232206065494529, -0.1296367670805740189578330239567250332037635548917459801888692664232206065494076)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#213#214"{typeof(Octopus._form_curv_sin_excess), Module})()
+   @ Main ./design series:24
+Test Summary:                                                      | Pass  Fail  Total  Time
+Real bend series use bounded storage without touching the operands |   68    25     93  2.7s
+RNG of the outermost testset: Xoshiro(0x6c8cb56d4ec22944, 0x28034f4b6377cff3, 0xf9c0edc597e4713a, 0x2ccd2371bdfa8870, 0xfef74047a2798a4f)

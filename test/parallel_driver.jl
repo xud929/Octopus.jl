@@ -1036,18 +1036,19 @@ pw_stable_fact(k::AbstractString) =
     !(k in ("JLOptions.image_file", "JLOptions.julia_bindir", "JLOptions.julia_bin", "JLOptions.project"))
 
 """
-    pw_write_shard_report(path, k, n, lane, digest, facts, results)
+    pw_write_shard_report(path, k, n, lane, digest, facts, results; keep_going=false)
 
 A shard's report for the join: a `shard` line (`k`, `n`, the lane, the
 digest), the parent's facts (`shard-fact`), then per worker a `shard-worker`
 line (the file, its verdict, its wall seconds) followed by its own report's
-lines as the worker wrote them.
+lines as the worker wrote them. Diagnostic runs mark their lane so even
+an entirely successful diagnostic cannot certify a full gate at the join.
 """
 function pw_write_shard_report(path::AbstractString, k::Integer, n::Integer, lane::AbstractString,
-                               digest::AbstractString, facts, results)
+                               digest::AbstractString, facts, results; keep_going::Bool=false)
     mkpath(dirname(abspath(path)))
     open(path, "w") do io
-        pw_write(io, "shard", k, n, lane, digest)
+        pw_write(io, "shard", k, n, keep_going ? "diagnostic-$(lane)" : lane, digest)
         for (a, b) in facts
             pw_write(io, "shard-fact", a, b)
         end

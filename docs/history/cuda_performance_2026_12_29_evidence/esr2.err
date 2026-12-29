@@ -1,0 +1,2 @@
+┌ Warning: analyze: the expansion point is not a fixed point of the map (max-norm residual 1.0604781806387137e-9 above closed_orbit_atol 1.4210854715202004e-14); the result is :degraded
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/analysis/twiss_dispersion_analysis.jl:1093

@@ -1,0 +1,89 @@
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl Julia=1.12.4 threads=4
+LARGE-PUBLIC esr_000 source translation seconds=15.204366187 bytes=777177824
+LARGE-PUBLIC esr_000 source task construction seconds=1.650086103 bytes=70456432
+LARGE-PUBLIC esr_000 source execute first call seconds=54.211108757 bytes=2312112144
+LARGE-PUBLIC esr_000 source execute warm seconds=0.473948163 bytes=55176128
+LARGE-PUBLIC esr_000 source one_turn_matrix first call seconds=2.37782449 bytes=200786904
+LARGE-PUBLIC esr_000 source one_turn_matrix warm seconds=0.305097112 bytes=57257544
+LARGE-PUBLIC esr_000 source analyze first call seconds=11.324072946 bytes=314073688
+LARGE-PUBLIC esr_000 source analyze warm seconds=0.001062133 bytes=473096
+LARGE-PUBLIC esr_000 source analyze lattice seconds=0.240683986 bytes=57730640
+LARGE-PUBLIC esr_000 emitted Julia task construction seconds=0.015908004 bytes=5963376
+LARGE-PUBLIC esr_000 emitted Julia execute first call seconds=0.559579712 bytes=110999672
+LARGE-PUBLIC esr_000 emitted Julia execute warm seconds=0.513359216 bytes=54840816
+LARGE-PUBLIC esr_000 emitted Julia one_turn_matrix first call seconds=0.243132267 bytes=57257576
+LARGE-PUBLIC esr_000 emitted Julia one_turn_matrix warm seconds=0.242117607 bytes=57257544
+LARGE-PUBLIC esr_000 emitted Julia analyze first call seconds=0.001021796 bytes=473096
+LARGE-PUBLIC esr_000 emitted Julia analyze warm seconds=0.000516329 bytes=473096
+LARGE-PUBLIC esr_000 emitted Julia analyze lattice seconds=0.248481098 bytes=57730672
+LARGE-PUBLIC CASE PASS esr_000
+LARGE-PUBLIC hsr_02 source translation seconds=7.204353674 bytes=812400024
+LARGE-PUBLIC hsr_02 source task construction seconds=0.219265754 bytes=15019632
+LARGE-PUBLIC hsr_02 source execute first call seconds=34.581769935 bytes=554174440
+LARGE-PUBLIC hsr_02 source execute warm seconds=0.277636305 bytes=46154240
+LARGE-PUBLIC hsr_02 source one_turn_matrix first call seconds=1.67257838 bytes=107435456
+LARGE-PUBLIC hsr_02 source one_turn_matrix warm seconds=0.197167113 bytes=39410328
+LARGE-PUBLIC hsr_02 source analyze first call seconds=0.001684091 bytes=487496
+LARGE-PUBLIC hsr_02 source analyze warm seconds=0.000615915 bytes=487496
+LARGE-PUBLIC hsr_02 source analyze lattice seconds=0.228330347 bytes=39897792
+LARGE-PUBLIC CASE PASS hsr_02
+LARGE-PUBLIC PASS cases=2 emitted_esr=true gpu_execution=false
+case esr_000 source 5446 elementwise 4 degraded f67807d0bc6085b7d3139eef13b5d9e91b9a90f8543c018776e57d7c78b7261d d82701118a67d4bce47bb4b60e09eea4e8561bcec4ffdc0cf729bb7a24dc9b00
+esr_000 source task construction	1.650086103	70456432	0.0	1.629868038
+esr_000 source execute first call	54.211108757	2312112144	0.636010803	53.511025892
+esr_000 source execute warm	0.473948163	55176128	0.067981048	0.022618003
+esr_000 source one_turn_matrix first call	2.37782449	200786904	0.048001302	2.118831239
+esr_000 source one_turn_matrix warm	0.305097112	57257544	0.0	0.0
+esr_000 source analyze first call	11.324072946	314073688	0.04534627	11.319476903
+esr_000 source analyze warm	0.001062133	473096	0.0	0.0
+esr_000 source analyze lattice	0.240683986	57730640	0.0	0.0
+Any[Dict{String, Any}("passed" => true, "max_ratio" => 7.941611591570164e-5, "rtol" => 1.0e-9, "count" => 90, "atol" => 3.0e-9, "max_abs" => 3.1766446366280655e-13, "quantity" => "public TrackingTask PTC coordinates"), Dict{String, Any}("passed" => true, "max_ratio" => 4.092006098671754e-5, "rtol" => 2.0e-8, "count" => 36, "atol" => 2.0e-7, "max_abs" => 1.944400196407514e-11, "quantity" => "public one_turn_matrix PTC Taylor map")]
+case esr_000 emitted Julia 5446 elementwise 4 degraded f67807d0bc6085b7d3139eef13b5d9e91b9a90f8543c018776e57d7c78b7261d d82701118a67d4bce47bb4b60e09eea4e8561bcec4ffdc0cf729bb7a24dc9b00
+esr_000 emitted Julia task construction	0.015908004	5963376	0.0	0.0
+esr_000 emitted Julia execute first call	0.559579712	110999672	0.068053608	0.0
+esr_000 emitted Julia execute warm	0.513359216	54840816	0.045211182	0.0
+esr_000 emitted Julia one_turn_matrix first call	0.243132267	57257576	0.0	0.0
+esr_000 emitted Julia one_turn_matrix warm	0.242117607	57257544	0.0	0.0
+esr_000 emitted Julia analyze first call	0.001021796	473096	0.0	0.0
+esr_000 emitted Julia analyze warm	0.000516329	473096	0.0	0.0
+esr_000 emitted Julia analyze lattice	0.248481098	57730672	0.0	0.0
+Any[Dict{String, Any}("passed" => true, "max_ratio" => 7.941611591570164e-5, "rtol" => 1.0e-9, "count" => 90, "atol" => 3.0e-9, "max_abs" => 3.1766446366280655e-13, "quantity" => "public TrackingTask PTC coordinates"), Dict{String, Any}("passed" => true, "max_ratio" => 4.092006098671754e-5, "rtol" => 2.0e-8, "count" => 36, "atol" => 2.0e-7, "max_abs" => 1.944400196407514e-11, "quantity" => "public one_turn_matrix PTC Taylor map")]
+case hsr_02 source 4705 elementwise 4 degraded 89a90021912d8f15e6b9ed61e1185872453b7c1c05d792fc4cfb8f38c5d032d8 f24153259ab448ed8866174d13e90c9edd450c9b72b94c89dfb11d3a0cedc36c
+hsr_02 source task construction	0.219265754	15019632	0.0	0.207652885
+hsr_02 source execute first call	34.581769935	554174440	0.128794699	33.943006489
+hsr_02 source execute warm	0.277636305	46154240	0.033930733	0.025194806
+hsr_02 source one_turn_matrix first call	1.67257838	107435456	0.0	1.465993906
+hsr_02 source one_turn_matrix warm	0.197167113	39410328	0.0	0.0
+hsr_02 source analyze first call	0.001684091	487496	0.0	0.0
+hsr_02 source analyze warm	0.000615915	487496	0.0	0.0
+hsr_02 source analyze lattice	0.228330347	39897792	0.030661497	0.0
+Any[Dict{String, Any}("passed" => true, "max_ratio" => 4.4131256808632724e-5, "rtol" => 1.0e-9, "count" => 90, "atol" => 3.0e-9, "max_abs" => 1.765250272345309e-13, "quantity" => "public TrackingTask PTC coordinates"), Dict{String, Any}("passed" => true, "max_ratio" => 2.793623918054519e-5, "rtol" => 2.0e-8, "count" => 36, "atol" => 2.0e-7, "max_abs" => 6.1459726197199416e-12, "quantity" => "public one_turn_matrix PTC Taylor map")]
+prepare	0	true	0.261176037	66858616	0.0	0.0
+prepare	0	false	0.007100277	10699792	0.0	0.0
+prepare	1	false	0.003147027	10699792	0.0	0.0
+prepare	1	true	0.255069622	66855736	0.0	0.0
+prepare	2	true	0.254688418	66855736	0.0	0.0
+prepare	2	false	0.002984135	10699792	0.0	0.0
+prepare	3	false	0.033613779	10699792	0.030345386	0.0
+prepare	3	true	0.279443454	66855736	0.024181766	0.0
+prepare	4	true	0.306001567	66855736	0.0	0.0
+prepare	4	false	0.002953383	10699792	0.0	0.0
+prepare	5	false	0.002853179	10699792	0.0	0.0
+prepare	5	true	0.261830119	66855736	0.0	0.0
+prepare	6	true	0.252015658	66855736	0.0	0.0
+prepare	6	false	0.002955968	10699792	0.0	0.0
+sampled 52656 _eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843
+sampled 48528 _flag_param_meta@Knowledge.jl:507/_check_bool_param@Knowledge.jl:514/#_check_bool_params#39@Knowledge.jl:537/_check_bool_params@Knowledge.jl:534
+sampled 31336 _append_runtime_line!@Tasks.jl:3899/_append_runtime_line!@Tasks.jl:3877/_runtime_line_entries@Tasks.jl:3871/#_runtime_entries##0@Tasks.jl:2755
+sampled 19456 _declared_runtime_types@Knowledge.jl:959/_stored_kernel_runtime_kind@Knowledge.jl:1415/_holds_stored_kernel@beam_line.jl:756/_any_host_bounded@Track.jl:14
+sampled 18112 #compile_runtime#118@Knowledge.jl:3476/compile_runtime@Knowledge.jl:3419/#compile_runtime#117@Knowledge.jl:3390/compile_runtime@Knowledge.jl:3390
+sampled 17744 _map_tuple_bounded@Track.jl:25/_bind_survey@Tasks.jl:3229/_bind_line_entries@Tasks.jl:3015/#_runtime_entries##0@Tasks.jl:2757
+sampled 15360 _flag_param_meta@Knowledge.jl:509/_check_bool_param@Knowledge.jl:514/#_check_bool_params#39@Knowledge.jl:537/_check_bool_params@Knowledge.jl:534
+sampled 14800 #_has_turn_value##0@turn_values.jl:291/_has_turn_value@turn_values.jl:290/_has_turn_value@turn_values.jl:279/_has_turn_value@turn_values.jl:280
+sampled 10032 _eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843/#knob_value##2@Knobs.jl:809/knob_value@Knobs.jl:808
+sampled 9936 compile_runtime@beam_line.jl:548/_append_runtime_line!@Tasks.jl:3899/_append_runtime_line!@Tasks.jl:3877/_runtime_line_entries@Tasks.jl:3871
+sampled 8820 #_fold_named_strengths#1556@lattice_magnets.jl:3737/_fold_named_strengths@lattice_magnets.jl:3704/_thin_strengths@thin_elements.jl:166/ThinMultipole@thin_elements.jl:139
+sampled 8608 _foreach_host_bounded@turn_modulated.jl:143/_foreach_unrolled@turn_modulated.jl:148/_each_modulated@turn_modulated.jl:153/_finish_turn_plan@turn_plan.jl:228
+sampled 8512 LatticeMagnet@lattice_magnets.jl:1814/_lattice_magnet@lattice_magnets.jl:3513/LatticeMagnet@lattice_magnets.jl:3523/#compile_runtime#118@Knowledge.jl:3468
+sampled 8104 _foreach_host_bounded@turn_modulated.jl:143/_foreach_unrolled@turn_modulated.jl:148/#_validate_reference_chain#2736@Tasks.jl:3520/_validate_reference_chain@Tasks.jl:3509
+sampled 8056 _eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843/_eval_knob_node@Knobs.jl:843/#knob_value##2@Knobs.jl:809

@@ -1,0 +1,111 @@
+=== extracted: Prepared CPU lines reuse type checks and reconsider storage on each beam (large_lattice_execution.jl) ===
+Prepared CPU lines reuse type checks and reconsider storage on each beam: Test Failed at large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:15
+  Expression: hot <= raw + 1024
+   Evaluated: 23792 <= 19600
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Prepared CPU lines reuse type checks and reconsider storage on each beam: Test Failed at large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:15
+  Expression: hot <= raw + 1024
+   Evaluated: 23776 <= 19600
+
+Stacktrace:
+ [1] top-level scope
+   @ large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ large_lattice_execution.jl[Prepared CPU lines reuse type checks and reconsider storage on each beam]:15 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                            | Pass  Fail  Total   Time
+Prepared CPU lines reuse type checks and reconsider storage on each beam |    8     2     10  16.8s
+RNG of the outermost testset: Xoshiro(0x112535233b43925f, 0xabcf3a0d54f98ef2, 0x1d71da903a42ae41, 0xf8c729c3a7bf32ba, 0x753e4c75f3b80990)
+!!! block failed: Prepared CPU lines reuse type checks and reconsider storage on each beam -- Some tests did not pass: 8 passed, 2 failed, 0 errored, 0 broken.
+=== extracted: Linear6D refresh with every optics tuple live uses the realiser workspace (turn_modulation.jl) ===
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1408 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1408 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1792 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Linear6D refresh with every optics tuple live uses the realiser workspace: Test Failed at turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19
+  Expression: least_allocated((()->begin
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                O._refresh_plan!(p, nothing, i)
+                #= turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 =#
+                nothing
+            end)) == 0
+   Evaluated: 1792 == 0
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[Linear6D refresh with every optics tuple live uses the realiser workspace]:19 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                             | Pass  Fail  Total   Time
+Linear6D refresh with every optics tuple live uses the realiser workspace |    4     4      8  11.9s
+RNG of the outermost testset: Xoshiro(0x112535233b43925f, 0xabcf3a0d54f98ef2, 0x1d71da903a42ae41, 0xf8c729c3a7bf32ba, 0x753e4c75f3b80990)
+!!! block failed: Linear6D refresh with every optics tuple live uses the realiser workspace -- Some tests did not pass: 4 passed, 4 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Prepared CPU lines reuse type checks and reconsider storage on each beam
+  FAILED: Linear6D refresh with every optics tuple live uses the realiser workspace

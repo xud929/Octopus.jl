@@ -1,0 +1,76 @@
+ERROR: LoadError: ArgumentError: reference_program refused turn 0: MethodError: no method matching iterate(::Nothing)
+The function `iterate` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  iterate(!Matched::Compiler.DominatedBlocks, !Matched::Nothing)
+   @ Base ../usr/share/julia/Compiler/src/ssair/domtree.jl:645
+  iterate(!Matched::Compiler.DominatedBlocks)
+   @ Base ../usr/share/julia/Compiler/src/ssair/domtree.jl:645
+  iterate(!Matched::Pkg.Registry.RegistryInstance)
+   @ Pkg /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Registry/registry_instance.jl:481
+  ...
+
+Stacktrace:
+  [1] _refresh_plan!(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, reference::ReferenceParticle{AbstractKnobExpression}, turn::Int64, other::Nothing, task::Nothing, rep::Phase6DRep{Vector{Float32}})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_plan.jl:490
+  [2] full
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:36 [inlined]
+  [3] pair
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:17 [inlined]
+  [4] sample
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:18 [inlined]
+  [5] times(label::String, f::var"#full#parts##0"{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, ReferenceParticle{AbstractKnobExpression}, Phase6DRep{Vector{Float32}}}, n::Int64)
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:19
+  [6] parts(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, r::ReferenceParticle{AbstractKnobExpression}, rep::Phase6DRep{Vector{Float32}}, label::String)
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:38
+  [7] probe(T::Type, k::Symbol, line::Tuple{ElementSpec{:drift}, ElementSpec{:thin_rf_cavity}}; ref::ReferenceParticle{AbstractKnobExpression})
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:59
+  [8] top-level scope
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:80
+  [9] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [10] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [11] _start()
+    @ Base ./client.jl:550
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/refresh.jl:75
+
+caused by: MethodError: no method matching iterate(::Nothing)
+The function `iterate` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  iterate(!Matched::Compiler.DominatedBlocks, !Matched::Nothing)
+   @ Base ../usr/share/julia/Compiler/src/ssair/domtree.jl:645
+  iterate(!Matched::Compiler.DominatedBlocks)
+   @ Base ../usr/share/julia/Compiler/src/ssair/domtree.jl:645
+  iterate(!Matched::Pkg.Registry.RegistryInstance)
+   @ Pkg /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Registry/registry_instance.jl:481
+  ...
+
+Stacktrace:
+  [1] isempty(itr::Nothing)
+    @ Base ./essentials.jl:1075
+  [2] _boundary_ratio(ref::ReferenceParticle{AbstractKnobExpression}, program::Octopus._TurnProgram, turn::Int64, entrance::ReferenceParticle{Float64}, rep::Phase6DRep{Vector{Float32}}, rounding::Octopus._RampScratch)
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:321
+  [3] _refresh_plan!(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, reference::ReferenceParticle{AbstractKnobExpression}, turn::Int64, other::Nothing, task::Nothing, rep::Phase6DRep{Vector{Float32}})
+    @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_plan.jl:467
+  [4] full
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:36 [inlined]
+  [5] pair
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:17 [inlined]
+  [6] sample
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:18 [inlined]
+  [7] times(label::String, f::var"#full#parts##0"{Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, ReferenceParticle{AbstractKnobExpression}, Phase6DRep{Vector{Float32}}}, n::Int64)
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:19
+  [8] parts(p::Octopus.TurnValuePlan{Octopus._TurnRow{Float64}, Octopus._TurnProgram, Vector{Octopus._TurnBinding{Octopus._TurnThinRF{@NamedTuple{e0::Octopus._TurnSlot{Float64}, gamma0::Nothing, mc2::Float64, charge::Float64, typed_gamma::Val{false}, context::ReferenceParticle{Float64}, dynamic::Bool, precision::Float64}, Float64, Nothing, Float32, Int64, true}, ThinRFCavity{Symplectic6DMap, Float32}, Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}}}, Octopus._TurnReferenceChain{Tuple{Octopus.var"#_turn_cell_link##0#_turn_cell_link##1"{Octopus._TurnCell{ThinRFCavity{Symplectic6DMap, Float32}}, Float64}}, Tuple{String}}, Octopus._TurnBuffer{Float64}}, r::ReferenceParticle{AbstractKnobExpression}, rep::Phase6DRep{Vector{Float32}}, label::String)
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:38
+  [9] probe(T::Type, k::Symbol, line::Tuple{ElementSpec{:drift}, ElementSpec{:thin_rf_cavity}}; ref::ReferenceParticle{AbstractKnobExpression})
+    @ Main ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:59
+ [10] top-level scope
+    @ ~/Library/Julia/Octopus/result/perf29/measure/refresh.jl:80
+ [11] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [13] _start()
+    @ Base ./client.jl:550

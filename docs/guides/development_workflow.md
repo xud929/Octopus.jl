@@ -60,7 +60,7 @@ julia --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["lane=fast"], j
 # before every push (owner decision 2026-09-04), except a diff that
 # `git diff --name-only` shows to be markdown-only (AGENTS.md matrix); it
 # counts when its accounting testset is green; "parallel=<N>" sets the workers
-# at a time (the default is derived from the machine and printed); add
+# at a time (the default uses available CPUs, memory and file timings); add
 # "keep_going=true" for a diagnostic that names every red testset of every
 # file in one run, never a gate
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'

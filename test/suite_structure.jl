@@ -69,6 +69,18 @@ function _su_classify(ex)
         elseif h === :(=) && lhs isa Expr && lhs.head === :tuple
             return (:def, _su_tuple_names(lhs))        # `a, b = ...`
         end
+        # In (receiver::Map)(x), receiver is a local argument. The
+        # extractor and mover need this method with the Map definition.
+        sig = lhs
+        while sig isa Expr && sig.head in (:where, :(::))
+            sig = sig.args[1]
+        end
+        if sig isa Expr && sig.head === :call
+            receiver = sig.args[1]
+            if receiver isa Expr && receiver.head === :(::)
+                return (:method, _su_signature_name(last(receiver.args)))
+            end
+        end
         n = _su_signature_name(lhs)
         isempty(n) && return (:other, "")
         return (occursin(".", n) ? :method : :def, n)
@@ -149,6 +161,14 @@ end
 
 "Every symbol the unit's expression mentions (fields after a dot excluded)."
 unit_symbols(u::SuiteUnit) = _su_symbols!(Set{Symbol}(), u.expr)
+
+# A call method belongs to the receiver type, even when it calls a
+# helper in its body. A qualified Module.method retains the suite's
+# existing convention of following the local definitions it mentions.
+function unit_method_owners(u::SuiteUnit)
+    u.kind === :method || return ()
+    return occursin(".",u.name) ? unit_symbols(u) : (Symbol(u.name),)
+end
 
 "The names a `:def` unit defines (several for `const a, b = ...`), else the unit's name alone."
 unit_names(u::SuiteUnit) = u.kind === :def ? String.(split(u.name, ','; keepempty=false)) : [u.name]

@@ -480,50 +480,66 @@ const _EXACT_ASIN_TERMS = 56
 _series_settled(nxt, acc, t) = false
 _series_settled(nxt::BigFloat, acc::BigFloat, t::BigFloat) = !iszero(acc) && nxt == acc && acc - t == acc
 
+# The sine, versine and sine excess share the same recurrence with
+# consecutive factorials. Keep the operation order for every number type.
+function _design_sine_sum(u2, seed, firstk, offset)
+    term = acc = seed
+    for k in firstk:_EXACT_SIN_TERMS
+        j = 2k + offset
+        term *= -u2 / (j * (j + 1))
+        nxt = acc + term
+        _series_settled(nxt, acc, term) && return nxt
+        acc = nxt
+    end
+    return acc
+end
+
+# Design formation runs on the host. Use MPFR's destination arguments
+# to reuse four private temporaries across the terms of one real sum.
+# Never write to an input or retain scratch across calls. Both sums must
+# remain available for the two-sided stopping test. Each operation rounds
+# separately at the scoped precision, just as in the generic recurrence.
+function _design_sine_sum(u2::BigFloat, seed::BigFloat, firstk, offset)
+    term = acc = seed
+    ratio, product, nxt, spare = BigFloat(), BigFloat(), BigFloat(), BigFloat()
+    mode = Base.MPFR.rounding_raw(BigFloat)
+    neg = -u2
+    for k in firstk:_EXACT_SIN_TERMS
+        j = 2k + offset
+        ccall((:mpfr_div_ui, Base.MPFR.libmpfr), Cint,
+            (Ref{BigFloat}, Ref{BigFloat}, Culong, Base.MPFR.MPFRRoundingMode),
+            ratio, neg, j * (j + 1), mode)
+        ccall((:mpfr_mul, Base.MPFR.libmpfr), Cint,
+            (Ref{BigFloat}, Ref{BigFloat}, Ref{BigFloat}, Base.MPFR.MPFRRoundingMode),
+            product, term, ratio, mode)
+        ccall((:mpfr_add, Base.MPFR.libmpfr), Cint,
+            (Ref{BigFloat}, Ref{BigFloat}, Ref{BigFloat}, Base.MPFR.MPFRRoundingMode),
+            nxt, acc, product, mode)
+        _series_settled(nxt, acc, product) && return nxt
+        term, acc = product, nxt
+        nxt, spare = spare, nxt
+    end
+    return acc
+end
+
 # sin(u)/h = L sum_k (-1)^k u^(2k)/(2k+1)!
 function _form_curv_sin(::_ExactForms, h, L)
     u = h * L
     abs(real(u)) < 1 || return sin(u) / h
-    u2 = u * u
-    term = one(u); acc = one(u)
-    for k in 1:_EXACT_SIN_TERMS
-        term *= -u2 / ((2k) * (2k + 1))
-        nxt = acc + term
-        settled = _series_settled(nxt, acc, term)
-        acc = nxt
-        settled && break
-    end
-    return L * acc
+    return L * _design_sine_sum(u * u, one(u), 1, 0)
 end
 # (1 - cos u)/h = L u sum_k (-1)^k u^(2k)/(2k+2)!
 function _form_curv_vers(::_ExactForms, h, L)
     u = h * L
     abs(real(u)) < 1 || return 2 * sin(u / 2)^2 / h
-    u2 = u * u
-    term = one(u) / 2; acc = term
-    for k in 1:_EXACT_SIN_TERMS
-        term *= -u2 / ((2k + 1) * (2k + 2))
-        nxt = acc + term
-        settled = _series_settled(nxt, acc, term)
-        acc = nxt
-        settled && break
-    end
-    return L * u * acc
+    return L * u * _design_sine_sum(u * u, one(u) / 2, 1, 1)
 end
 # (sin u - u)/h = L sum_{k>=1} (-1)^k u^(2k)/(2k+1)!
 function _form_curv_sin_excess(::_ExactForms, h, L)
     u = h * L
     abs(real(u)) < 1 || return (sin(u) - u) / h
     u2 = u * u
-    term = -u2 / 6; acc = term
-    for k in 2:_EXACT_SIN_TERMS
-        term *= -u2 / ((2k) * (2k + 1))
-        nxt = acc + term
-        settled = _series_settled(nxt, acc, term)
-        acc = nxt
-        settled && break
-    end
-    return L * acc
+    return L * _design_sine_sum(u2, -u2 / 6, 2, 0)
 end
 # (sin u - u cos u)/h = L sum_{k>=1} (-1)^(k+1) 2k u^(2k)/(2k+1)!
 function _form_sin_minus_ucos(::_ExactForms, h, L)

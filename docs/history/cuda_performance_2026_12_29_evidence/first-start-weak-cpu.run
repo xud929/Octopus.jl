@@ -1,0 +1,12 @@
+2026-12-29T10:31:55-05:00
+ 10:31:55 up 375 days, 23:43,  5 users,  load average: 53.08, 54.12, 45.94
+b85044ca8a86c6ad3f95b8544e02512d66a3f2d7
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+CUDA_VISIBLE_DEVICES=, CPU=14-17, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/cpudep-start:/home/cfsd/dxu/.julia:
+pid, process_name
+172245, julia
+using Octopus; println("# loaded ",pathof(Octopus)); include(popfirst!(ARGS)) /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/after/probe.jl cpu 16384 9 3 both src/elements/gaussian_quadrature.jl
+wall 230.45 cpu 186% maxrss 2646224 exit 0
+2026-12-29T10:35:45-05:00
+ 10:35:45 up 375 days, 23:47,  5 users,  load average: 56.17, 54.88, 48.08
+exit 0

@@ -1,0 +1,29 @@
+Small CPU lines retain allocation-free admitted tracking
+Large host lines preserve particle contexts and logical worker requests
+Large host lines preserve intermediate precision for widening callables
+Large serial user callables preserve particle-major side effects
+Large stochastic lines are thread-count invariant
+Large physical assemblies preserve their entrance and exit maps
+Large context-aware lines preserve aperture attribution
+Large public tracking and optics use the same ordered maps
+Large worker kernels do not capture mutable bindings
+Large host plans preserve value-based eligibility and aliased storage
+Large gather views preserve repeated-index particle stores
+Large independent strided views retain native batching
+Large physical wrappers with opaque fields retain the compiler bound
+Large heterogeneous admission and composite walks allocate linearly
+Owned large lines bound both task closure captures
+Large flat and owned binding preserves callback order and linear allocation
+Runtime entries are checked before the first call
+Runtime entries distinguish strong-beam device views from host maps
+Prepared CPU lines reuse type checks and reconsider storage on each beam
+CPU tracking serializes particle stores when storage can overlap
+No method grows a Core.Box outside the argued allowlist
+Every export is documented
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason
+No docstring is detached by comment lines
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation
+Extraction associates callable methods with their receiver type
+Large host lines preserve particle contexts and logical worker requests
+Extraction loads both scale methods once even when a block is requested twice
+Weak-strong luminosity is thread-count invariant

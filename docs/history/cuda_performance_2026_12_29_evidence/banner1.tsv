@@ -1,0 +1,2 @@
+  workers at a time: the default for this process and these files, max(min(4 available CPUs ÷ (2 × 4 per worker) = 0, 503.1 GiB ÷ 6 GiB = 83, no positive timings, file limit = 2), 1) = 1; parallel=<N> sets it, parallel=off runs the sequential form
+lane = "diagnostic-full"

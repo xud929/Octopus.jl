@@ -945,6 +945,14 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [CPU preparation and gate scheduling](history/audit_cuda_host_2026_12_29.md)
+  covers the host fusion limit, programmed optics and cavity costs,
+  native ESR preparation, CPU affinity, test selection and MPFR scratch.
+  The [reproduction guide](history/cuda_performance_2026_12_29_evidence/README.md)
+  includes the CPU Gaussian controls.
+<!-- indexed-wholesale: history/audit_cuda_host_2026_12_29_unit_reports -->
+<!-- indexed-wholesale: history/cuda_performance_2026_12_29_evidence -->
+
 - [CUDA profiling and host preparation](history/cuda_performance_plan_2026_12_29.md)
   records the twelve approved targets, measurement controls and scope
   for the session after the standard Gaussian repair.

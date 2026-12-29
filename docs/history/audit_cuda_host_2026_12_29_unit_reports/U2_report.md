@@ -1,0 +1,12 @@
+# U2 · Numerical host preparation
+
+**Scope and provenance.** Read every line of `src/elements/lattice_magnets.jl` 442–580 and 2195–2348, `src/elements/linear6d.jl` 593–708, `test/suite/elements_tracking.jl` 11569–11599 and `test/suite/turn_modulation.jl` 5371–5394. Compared `git diff b85044ca` for those four files. Checked the numeric compile at `linear6d.jl` 270–308 and 422–530 and the existing reference tests at `elements_tracking.jl` 7088–7117 and `turn_modulation.jl` 3550–3590 and 5246–5294. Static inspection only.
+
+### LEAD U2-1 [Minor, confidence high] test/suite/elements_tracking.jl:11592
+Claim: The directed-rounding assertion cannot detect an implementation that always passes nearest rounding to MPFR.
+Mechanism: `isequal(got,f(O._ExactForms(),BigFloat(v),BigFloat(1)))` repeats the same specialization. The independent full sums at 7095–7107 run at default rounding. For u = 2^-150, all 40 sine terms after the seed are nonzero and smaller than half an ulp at 1. Under upward rounding each even term advances one ulp, and each odd term leaves the sum unchanged.
+Repro: `julia --project=. -e 'using Octopus; setprecision(BigFloat,256) do; setrounding(BigFloat,RoundUp) do; x=BigFloat(2)^(-150); y=one(x); println((Octopus._form_curv_sin(Octopus._ExactForms(),x,y)-y)/eps(y)); end; end'` predicts 20, or 0 with nearest forced in the three MPFR calls. Unexecuted.
+
+**Clean by inspection.** `_design_sine_sum` at 485–542 preserves seeds, start indices, factorial denominators and separate division, multiplication and addition. The largest divisor is 81×82=6642. Only real `BigFloat` pairs take the MPFR path. The product aliases its own prior value after the first step, while alternating sum buffers keep both operands of `_series_settled` live. Neither seed nor `u2` is a destination. `_formed_design_wide` still scopes precision to 256 bits. The generic recurrence preserves the old dual and complex operations. `_read_linear6d_optics` keeps named field order, passes integer forms through unchanged, and retains the `T` then `W` conversion for live values. Transfer, inverse handling and final 36 casts are unchanged. The all-live test compares both turns in both precisions with numeric compilation. Existing replay and override tests use asymmetric values.
+
+**Unchecked.** The brief excluded execution, writes, and cross-module review. No runtime, allocation, derivative, CUDA or thread measurements were made by U2. The new storage comparison covers default rounding only.

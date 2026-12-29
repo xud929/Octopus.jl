@@ -1,0 +1,13 @@
+2026-12-29T10:51:06-05:00
+ 10:51:06 up 376 days, 3 min,  5 users,  load average: 60.50, 60.26, 55.17
+b85044ca8a86c6ad3f95b8544e02512d66a3f2d7
+27e56c710fd7fca6700bfd89db6352367fde64990d19b95774108f3b9526c18e  -
+CUDA_VISIBLE_DEVICES=, CPU=36-39, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/pairs:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/depot:/home/cfsd/dxu/.julia:
+pid, process_name
+172245, julia
+profiling/turn_value_refresh.jl host
+At 10:51:45 EST CPU host process 201635 moved off newly occupied cores 36,39 to 35,37,38,101. This repeat is a coordinate control only.
+wall 626.38 cpu 116% maxrss 2337132 exit 0
+2026-12-29T11:01:32-05:00
+ 11:01:32 up 376 days, 13 min,  5 users,  load average: 54.31, 54.66, 54.71
+exit 0

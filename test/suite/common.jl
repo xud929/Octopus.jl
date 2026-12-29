@@ -88,6 +88,26 @@ const CUDA_TESTS_ACTIVE = Octopus._HAS_CUDA && Octopus.CUDA.functional()
 # count of side-by-side subprocesses the suite derives starts here.
 _available_cpus() = max(Int(ccall(:uv_available_parallelism, Cuint, ())), 1)
 
+# How many workers run at a time when `parallel=` does not say: half the
+# logical CPUs available to the process over each worker's threads (a worker's child
+# processes -- the MPI launches, the example and CUDA-arm scripts -- take the
+# other half), at most one per 6 GiB of memory, at most the count past which
+# the slowest selected file bounds the wall (the selected files' measured
+# minutes in `test/suite_minutes.tsv`, the run's device column, summed over
+# the slowest one's and rounded up: more workers than that only wait on it),
+# and at least 1. Computed at the run from the files it selected, and printed
+# in the banner (AGENTS.md, the matrix). A fixed cap of 8 held the third place
+# until 2026-12-13: set when the suite summed to less than 8 times its slowest
+# file (the parallel gate's stage 2, 2026-12-05), it became the gate's limit
+# once the suite outgrew that (291.7 worker-minutes against a slowest file of
+# 29.0 on the 2026-12-12 gate: 8 workers took 37.6 min, the slowest file 29.0).
+_default_workers_terms(files, minutes; cuda::Bool, available=_available_cpus()) =
+    let m = Float64[pw_minutes_of(minutes, f; cuda=cuda) for f in files], longest = isempty(m) ? 0.0 : maximum(m)
+        (available=available, threads=available ÷ (2 * Threads.nthreads()), memory=Int(Sys.total_memory() ÷ (6 * 2^30)),
+         critical=longest > 0 ? ceil(Int, sum(m) / longest) : max(length(m), 1), total=sum(m; init=0.0), longest=longest)
+    end
+_default_workers(t) = max(min(t.threads, t.memory, t.critical), 1)
+
 # How many script subprocesses a testset runs at once (the CUDA arm's
 # scripts, the example scripts): a few on a node with cores to spare, one at a
 # time on a small machine (CI's four cores), so the wall falls towards the

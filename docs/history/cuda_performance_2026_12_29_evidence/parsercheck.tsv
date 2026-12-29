@@ -1,0 +1,8 @@
+test/suite/common.jl:405 (:def, "op") to (:method, "RoundingNudgeKick")
+test/suite/common.jl:415 (:def, "op") to (:method, "RoundingNoRouteKick")
+test/suite/large_lattice_execution.jl:4 (:def, "_large_line_context_self") to (:method, "_LargeLineContextMap")
+test/suite/large_lattice_execution.jl:12 (:def, "_large_line_widening_self") to (:method, "_LargeLineWideningMap")
+test/suite/large_lattice_execution.jl:14 (:def, "_large_line_widening_self") to (:method, "_LargeLineWideningMap")
+test/suite/large_lattice_execution.jl:20 (:def, "_large_line_counter_self") to (:method, "_LargeLineCounterMap")
+test/suite/large_lattice_execution.jl:24 (:def, "_large_line_counter_self") to (:method, "_LargeLineCounterMap")
+Layout clean, 31 files

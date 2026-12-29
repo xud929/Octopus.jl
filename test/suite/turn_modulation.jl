@@ -5368,3 +5368,42 @@ Octopus.apply_action!(a::_TurnRetuneAt,ctx,rep) = (ctx.turn == a.turn && a.chang
     @test_logs (:warn,r"before turn 2.*If a static element reads the change") match_mode=:any execute!(
         task,_tv_coordinates(Float64,false);turns=3)
 end
+
+@testset "Linear6D refresh with every optics tuple live uses the realiser workspace" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        source = TurnProgram([0.1,0.2])
+        function optics(x)
+            v = (x,x,x,x)
+            t = (x,x,x)
+            return Linear6DSpec{T}(; beta1=t,beta2=t,alpha1=t,alpha2=t,dmu=t,
+                                    zeta1=v,zeta2=v,eta1=v,eta2=v,R1=v,R2=v)
+        end
+        task = TrackingTask((optics(source),);loss_report=false)
+        O._runtime_entries(task)
+        p = O._turn_plan(task)
+        O._turn_window!(p,0,2)
+        binding = only(p.bindings)
+        for i in 0:1
+            O._refresh_plan!(p,nothing,i)
+            @test binding.cell.value.matrix === compile_runtime(optics((0.1,0.2)[i+1])).matrix
+            @test least_allocated(() -> (O._refresh_plan!(p,nothing,i); nothing)) == 0
+        end
+        O._restore_plan!(p)
+    end
+end
+
+@testset "A mixed optics tuple with one live phase keeps its allocation bound" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        v = TurnProgram([0.2,0.4])
+        lens = Linear6DSpec{T}(;beta1=(1.,2.,3.),dmu=(v,0.3,0.5))
+        task = TrackingTask((lens,);loss_report=false)
+        O._runtime_entries(task)
+        p = O._turn_plan(task)
+        O._turn_window!(p,0,2)
+        O._refresh_plan!(p,nothing,1)
+        @test least_allocated(() -> (O._refresh_plan!(p,nothing,1); nothing)) == 0
+        O._restore_plan!(p)
+    end
+end

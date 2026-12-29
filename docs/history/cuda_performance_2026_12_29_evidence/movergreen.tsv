@@ -1,0 +1,23 @@
+plan: 1 units, 1 lines from /tmp/jl_8zRWji/source.jl to /tmp/jl_8zRWji/dest.jlhelper
+  2-2  def  helper
+
+helpers the moved units still reach for in /tmp/jl_8zRWji/source.jl (move them too, or into common.jl):
+  none
+
+moved helpers the remaining file still uses (they belong in common.jl instead):
+  helper (line 2)
+
+written: /tmp/jl_8zRWji/dest.jlhelper (+1 lines), /tmp/jl_8zRWji/source.jl (3 lines); both parse
+plan: 2 units, 2 lines from /tmp/jl_8zRWji/source.jl to /tmp/jl_8zRWji/dest.jlProbe
+  1-1  def  Probe
+  3-3  method  Probe
+
+helpers the moved units still reach for in /tmp/jl_8zRWji/source.jl (move them too, or into common.jl):
+  helper (line 2) -- used by the moved text only: move it along
+
+moved helpers the remaining file still uses (they belong in common.jl instead):
+  none
+
+written: /tmp/jl_8zRWji/dest.jlProbe (+2 lines), /tmp/jl_8zRWji/source.jl (2 lines); both parse
+Test Summary:                                           | Pass  Total  Time
+mover does not separate a call method from its receiver |    4      4  7.0s

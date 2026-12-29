@@ -492,3 +492,83 @@ end
         end
     end
 end
+
+# Dispatching the heterogeneous vector has its own cost. Compare the
+# prepared turn with the same batch loop, leaving 1 KiB for fixed overhead.
+function _large_prepared_cost(rep,line,policy,ctx)
+    raw = least_allocated() do
+        for op in line.ops
+            Octopus._track_cpu_one_batch!(rep,op,policy,ctx)
+        end
+    end
+    hot = least_allocated(() -> Octopus._track_prepared!(rep,line,policy,ctx,nothing))
+    return raw,hot
+end
+
+@testset "Prepared CPU lines reuse type checks and reconsider storage on each beam" begin
+    O = Octopus
+    policy = O.ResolvedCPUExecutionPolicy(1)
+    ctx = TrackingContext()
+    n = O._HOST_FUSION_LIMIT+1
+    for field in (0.001,TurnProgram([0.001,0.002]))
+        task = TrackingTask((HKickerSpec(hkick=field),ThinQuadrupoleSpec(k1l=1.),
+                             ntuple(_->MarkerSpec(),n-2)...);loss_report=false)
+        rep = Phase6DRep(ntuple(_->zeros(2),6)...)
+        elems = O._physics_line(O._runtime_entries(task,rep))
+        line = O._prepare_segment(rep,elems,policy,ctx)
+        O._refresh_plan!(O._turn_plan(task),nothing,0)
+        O._refresh_segment!(line,ctx)
+        raw,hot = _large_prepared_cost(rep,line,policy,ctx)
+        @test hot <= raw + 1024
+        shared = zeros(2)
+        alias = Phase6DRep(shared,shared,ntuple(_->zeros(2),4)...)
+        for (beam,expected) in ((rep,:elementwise),(alias,:scalar_host),(rep,:elementwise))
+            log = with_execution_audit(() -> O._track_prepared!(beam,line,policy,ctx,nothing))
+            plan = only(r for r in execution_receipts(log) if r.consumer===:cpu_tracking_plan)
+            @test plan.values.strategy===expected
+        end
+        @test shared==fill(0.001,2)
+    end
+end
+
+@testset "CPU tracking serializes particle stores when storage can overlap" begin
+    O = Octopus
+    n = 64
+    fresh() = view(zeros(n),collect(1:n))
+    marker = compile_runtime(MarkerSpec())
+    kick = compile_runtime(HKickerSpec(hkick=2.0^-20))
+    for long in (false,true), ctx in (nothing,TrackingContext())
+        ops = (kick,ntuple(_->marker,long ? O._HOST_FUSION_LIMIT : 1)...)
+        shared = zeros(1)
+        a = Phase6DRep(fresh(),view(shared,ones(Int,n)),ntuple(_->fresh(),4)...)
+        policy = O.ResolvedCPUExecutionPolicy(4)
+        log = with_execution_audit() do
+            if ctx === nothing
+                track!(a,ops,1,policy)
+            else
+                track!(a,ops,1,policy,ctx)
+            end
+        end
+        rs = execution_receipts(log)
+        if long
+            plan = only(r for r in rs if r.consumer===:cpu_tracking_plan)
+            @test plan.values.strategy===:scalar_host && plan.values.workers==1
+            @test plan.values.requested_workers==4 && !plan.values.independent_storage
+        end
+        @test only(r for r in rs if r.consumer===:cpu_logical_workers).values.workers==1
+        @test only(shared)==n*2.0^-20
+    end
+end
+
+@testset "Extraction associates callable methods with their receiver type" begin
+    for src in ("(m::Probe)(x)=x", "function (m::Probe{T})(x)::T where T; x; end",
+                "@inline (::Probe)(x)=x", "function (m::Probe)(x); x; end")
+        u = only(suite_units(src))
+        @test (u.name,u.kind) == ("Probe",:method)
+    end
+    # A body dependency does not own the method when moving definitions.
+    u = only(suite_units("(m::Probe)(x)=helper(x)"))
+    @test :Probe in unit_method_owners(u)
+    @test :helper in unit_symbols(u) && :helper ∉ unit_method_owners(u)
+    @test only(suite_units("f(x)::Float64=x")).name == "f"
+end

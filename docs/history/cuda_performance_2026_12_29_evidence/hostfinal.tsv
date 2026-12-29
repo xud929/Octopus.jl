@@ -1,0 +1,88 @@
+=== extracted: Small CPU lines retain allocation-free admitted tracking (large_lattice_execution.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  6.6s
+=== extracted: Large host lines preserve particle contexts and logical worker requests (large_lattice_execution.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  2.2s
+=== extracted: Large host lines preserve intermediate precision for widening callables (large_lattice_execution.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve intermediate precision for widening callables |    3      3  0.5s
+=== extracted: Large serial user callables preserve particle-major side effects (large_lattice_execution.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+Large serial user callables preserve particle-major side effects |    4      4  0.9s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  3.4s
+=== extracted: Large physical assemblies preserve their entrance and exit maps (large_lattice_execution.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  28.7s
+=== extracted: Large context-aware lines preserve aperture attribution (large_lattice_execution.jl) ===
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  2.0s
+=== extracted: Large public tracking and optics use the same ordered maps (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m16.5s
+=== extracted: Large worker kernels do not capture mutable bindings (large_lattice_execution.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  1.0s
+=== extracted: Large host plans preserve value-based eligibility and aliased storage (large_lattice_execution.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  5.8s
+=== extracted: Large gather views preserve repeated-index particle stores (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  0.8s
+=== extracted: Large independent strided views retain native batching (large_lattice_execution.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.5s
+=== extracted: Large physical wrappers with opaque fields retain the compiler bound (large_lattice_execution.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.4s
+=== extracted: Large heterogeneous admission and composite walks allocate linearly (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  5.8s
+=== extracted: Owned large lines bound both task closure captures (large_lattice_execution.jl) ===
+Test Summary:                                      | Pass  Total  Time
+Owned large lines bound both task closure captures |    4      4  0.0s
+=== extracted: Large flat and owned binding preserves callback order and linear allocation (large_lattice_execution.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Large flat and owned binding preserves callback order and linear allocation |   22     22  9.9s
+=== extracted: Runtime entries are checked before the first call (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Runtime entries are checked before the first call |   93     93  18.8s
+=== extracted: Runtime entries distinguish strong-beam device views from host maps (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Broken  Total  Time
+Runtime entries distinguish strong-beam device views from host maps |    6       2      8  7.1s
+=== extracted: Prepared CPU lines reuse type checks and reconsider storage on each beam (large_lattice_execution.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Prepared CPU lines reuse type checks and reconsider storage on each beam |   10     10  5.3s
+=== extracted: CPU tracking serializes particle stores when storage can overlap (large_lattice_execution.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+CPU tracking serializes particle stores when storage can overlap |   12     12  0.8s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.4s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  2.1s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.7s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.3s
+=== extracted: The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation (core.jl) ===
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   98     98  15.8s
+=== extracted: Extraction associates callable methods with their receiver type (large_lattice_execution.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+Extraction associates callable methods with their receiver type |    7      7  0.1s
+=== extracted: Large host lines preserve particle contexts and logical worker requests (large_lattice_execution.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Large host lines preserve particle contexts and logical worker requests |   24     24  0.3s
+=== extracted: Extraction loads both scale methods once even when a block is requested twice (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Extraction loads both scale methods once even when a block is requested twice |    4      4  50.2s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  2.1s
+=== extracted run finished; failed blocks: 0 ===

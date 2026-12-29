@@ -1,0 +1,339 @@
+=== extracted: Small CPU lines retain allocation-free admitted tracking (large_lattice_execution.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  7.0s
+=== extracted: Large host lines preserve particle contexts and logical worker requests (large_lattice_execution.jl) ===
+Large host lines preserve particle contexts and logical worker requests: Error During Test at large_lattice_execution.jl[Large host lines preserve particle contexts and logical worker requests]:1
+  Got exception outside of a @test
+  ArgumentError: track! requires callable runtime operations. Got _LargeLineContextMap at entry 1. Pass a compiled map or a callable object.
+  Stacktrace:
+    [1] _bad_runtime_entry(op::_LargeLineContextMap, i::Int64, route::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:106
+    [2] _find_bad_runtime_entry(ops::Tuple, route::String, context::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:119
+    [3] _check_runtime_ops
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:110 [inlined]
+    [4] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:558 [inlined]
+    [5] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:556 [inlined]
+    [6] track!(rep::Phase6DRep{Vector{Float64}}, elems::NTuple{131, _LargeLineContextMap}, turns::Int64; policy::CPUThreadsExecutionPolicy, context::TrackingContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:26
+    [7] track!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:24 [inlined]
+    [8] #244
+      @ ./large_lattice_execution.jl[Large host lines preserve particle contexts and logical worker requests]:11 [inlined]
+    [9] #with_execution_audit##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:183 [inlined]
+   [10] with(::Octopus.var"#with_execution_audit##0#with_execution_audit##1"{var"#244#245"{Int64, TrackingContext, Phase6DRep{Vector{Float64}}, NTuple{131, _LargeLineContextMap}}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, ExecutionAudit})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [11] with_execution_audit
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182 [inlined]
+   [12] with_execution_audit(f::var"#244#245"{Int64, TrackingContext, Phase6DRep{Vector{Float64}}, NTuple{131, _LargeLineContextMap}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182
+   [13] top-level scope
+      @ large_lattice_execution.jl[Large host lines preserve particle contexts and logical worker requests]:2
+   [14] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [15] macro expansion
+      @ large_lattice_execution.jl[Large host lines preserve particle contexts and logical worker requests]:10 [inlined]
+   [16] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [17] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:129
+   [18] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [19] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [20] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                           | Error  Total  Time
+Large host lines preserve particle contexts and logical worker requests |     1      1  3.4s
+RNG of the outermost testset: Xoshiro(0xcafbee62ce0a8aa3, 0x170eaf1f25f779de, 0x55719cf750b29879, 0x8abfce8a4b85345b, 0x869eb25ce4126117)
+!!! block failed: Large host lines preserve particle contexts and logical worker requests -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Large host lines preserve intermediate precision for widening callables (large_lattice_execution.jl) ===
+Large host lines preserve intermediate precision for widening callables: Error During Test at large_lattice_execution.jl[Large host lines preserve intermediate precision for widening callables]:1
+  Got exception outside of a @test
+  ArgumentError: track! requires callable runtime operations. Got _LargeLineWideningMap at entry 1. Pass a compiled map or a callable object.
+  Stacktrace:
+    [1] _bad_runtime_entry(op::_LargeLineWideningMap, i::Int64, route::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:106
+    [2] _find_bad_runtime_entry(ops::Tuple, route::String, context::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:119
+    [3] _check_runtime_ops
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:110 [inlined]
+    [4] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:558 [inlined]
+    [5] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:556 [inlined]
+    [6] track!(rep::Phase6DRep{Vector{Float32}}, elems::NTuple{129, _LargeLineWideningMap}, turns::Int64; policy::CPUThreadsExecutionPolicy, context::TrackingContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:26
+    [7] track!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:24 [inlined]
+    [8] #253
+      @ ./large_lattice_execution.jl[Large host lines preserve intermediate precision for widening callables]:8 [inlined]
+    [9] #with_execution_audit##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:183 [inlined]
+   [10] with(::Octopus.var"#with_execution_audit##0#with_execution_audit##1"{var"#253#254"{Phase6DRep{Vector{Float32}}, NTuple{129, _LargeLineWideningMap}}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, ExecutionAudit})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [11] with_execution_audit
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182 [inlined]
+   [12] with_execution_audit(f::var"#253#254"{Phase6DRep{Vector{Float32}}, NTuple{129, _LargeLineWideningMap}})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182
+   [13] top-level scope
+      @ large_lattice_execution.jl[Large host lines preserve intermediate precision for widening callables]:2
+   [14] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [15] macro expansion
+      @ large_lattice_execution.jl[Large host lines preserve intermediate precision for widening callables]:7 [inlined]
+   [16] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [17] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:129
+   [18] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [19] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [20] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                           | Error  Total  Time
+Large host lines preserve intermediate precision for widening callables |     1      1  0.4s
+RNG of the outermost testset: Xoshiro(0xcafbee62ce0a8aa3, 0x170eaf1f25f779de, 0x55719cf750b29879, 0x8abfce8a4b85345b, 0x869eb25ce4126117)
+!!! block failed: Large host lines preserve intermediate precision for widening callables -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Large serial user callables preserve particle-major side effects (large_lattice_execution.jl) ===
+Large serial user callables preserve particle-major side effects: Error During Test at large_lattice_execution.jl[Large serial user callables preserve particle-major side effects]:1
+  Got exception outside of a @test
+  ArgumentError: track! requires callable runtime operations. Got _LargeLineCounterMap at entry 1. Pass a compiled map or a callable object.
+  Stacktrace:
+    [1] _bad_runtime_entry(op::_LargeLineCounterMap, i::Int64, route::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:106
+    [2] _find_bad_runtime_entry(ops::Tuple, route::String, context::Bool)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:119
+    [3] _check_runtime_ops
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:110 [inlined]
+    [4] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:558 [inlined]
+    [5] _reject_task_only_tracking
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:556 [inlined]
+    [6] track!(rep::Phase6DRep{Vector{Float64}}, elems::NTuple{129, _LargeLineCounterMap}, turns::Int64; policy::CPUThreadsExecutionPolicy, context::TrackingContext)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:26
+    [7] (::var"#263#264"{Int64, Phase6DRep{Vector{Float64}}, _LargeLineCounterMap})()
+      @ Main ./large_lattice_execution.jl[Large serial user callables preserve particle-major side effects]:8
+    [8] #with_execution_audit##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:183 [inlined]
+    [9] with(::Octopus.var"#with_execution_audit##0#with_execution_audit##1"{var"#263#264"{Int64, Phase6DRep{Vector{Float64}}, _LargeLineCounterMap}}, ::Pair{Base.ScopedValues.ScopedValue{Any}, ExecutionAudit})
+      @ Base.ScopedValues ./scopedvalues.jl:269
+   [10] with_execution_audit
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182 [inlined]
+   [11] with_execution_audit(f::var"#263#264"{Int64, Phase6DRep{Vector{Float64}}, _LargeLineCounterMap})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:182
+   [12] top-level scope
+      @ large_lattice_execution.jl[Large serial user callables preserve particle-major side effects]:2
+   [13] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [14] macro expansion
+      @ large_lattice_execution.jl[Large serial user callables preserve particle-major side effects]:7 [inlined]
+   [15] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [16] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:129
+   [17] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [18] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [19] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                    | Error  Total  Time
+Large serial user callables preserve particle-major side effects |     1      1  0.6s
+RNG of the outermost testset: Xoshiro(0xcafbee62ce0a8aa3, 0x170eaf1f25f779de, 0x55719cf750b29879, 0x8abfce8a4b85345b, 0x869eb25ce4126117)
+!!! block failed: Large serial user callables preserve particle-major side effects -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  3.3s
+=== extracted: Large physical assemblies preserve their entrance and exit maps (large_lattice_execution.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Large physical assemblies preserve their entrance and exit maps |    2      2  30.6s
+=== extracted: Large context-aware lines preserve aperture attribution (large_lattice_execution.jl) ===
+Test Summary:                                           | Pass  Total  Time
+Large context-aware lines preserve aperture attribution |    7      7  2.4s
+=== extracted: Large public tracking and optics use the same ordered maps (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m21.4s
+=== extracted: Large worker kernels do not capture mutable bindings (large_lattice_execution.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Large worker kernels do not capture mutable bindings |    1      1  1.1s
+=== extracted: Large host plans preserve value-based eligibility and aliased storage (large_lattice_execution.jl) ===
+Large host plans preserve value-based eligibility and aliased storage: Error During Test at large_lattice_execution.jl[Large host plans preserve value-based eligibility and aliased storage]:1
+  Got exception outside of a @test
+  ArgumentError: CompositeLine requires callable runtime operations. Got _LargeLineCounterMap at entry 1. Pass a compiled map or a callable object.
+  Stacktrace:
+    [1] _bad_runtime_entry(op::_LargeLineCounterMap, i::Int64, route::String)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:106
+    [2] _find_bad_runtime_entry(ops::Tuple, route::String, context::Nothing)
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:119
+    [3] _check_runtime_ops
+      @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:110 [inlined]
+    [4] Octopus.CompositeLine{Tuple{Union{Marker{Symplectic6DMap, Float64}, _LargeLineCounterMap}}}(ops::Tuple{_LargeLineCounterMap})
+      @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1211
+    [5] top-level scope
+      @ large_lattice_execution.jl[Large host plans preserve value-based eligibility and aliased storage]:2
+    [6] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [7] macro expansion
+      @ large_lattice_execution.jl[Large host plans preserve value-based eligibility and aliased storage]:9 [inlined]
+    [8] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [9] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/test/run_extracted_testsets.jl:129
+   [10] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [11] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [12] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                         | Error  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |     1      1  0.9s
+RNG of the outermost testset: Xoshiro(0xcafbee62ce0a8aa3, 0x170eaf1f25f779de, 0x55719cf750b29879, 0x8abfce8a4b85345b, 0x869eb25ce4126117)
+!!! block failed: Large host plans preserve value-based eligibility and aliased storage -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Large gather views preserve repeated-index particle stores (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total  Time
+Large gather views preserve repeated-index particle stores |    2      2  2.0s
+=== extracted: Large independent strided views retain native batching (large_lattice_execution.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Large independent strided views retain native batching |    2      2  0.7s
+=== extracted: Large physical wrappers with opaque fields retain the compiler bound (large_lattice_execution.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Large physical wrappers with opaque fields retain the compiler bound |    5      5  0.5s
+=== extracted: Large heterogeneous admission and composite walks allocate linearly (large_lattice_execution.jl) ===
+Large heterogeneous admission and composite walks allocate linearly: Error During Test at large_lattice_execution.jl[Large heterogeneous admission and composite walks allocate linearly]:11
+  Test threw exception
+  Expression: Octopus._required_beam_eltype(Octopus.CompositeLine(untyped)) === Float64
+  ArgumentError: CompositeLine requires callable runtime operations. Got _LargeLineCounterMap at entry 513. Pass a compiled map or a callable object.
+  Stacktrace:
+   [1] _bad_runtime_entry(op::_LargeLineCounterMap, i::Int64, route::String)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:106
+   [2] _find_bad_runtime_entry(ops::Tuple, route::String, context::Nothing)
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:119
+   [3] _check_runtime_ops
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:110 [inlined]
+   [4] CompositeLine
+     @ /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1211 [inlined]
+   [5] Octopus.CompositeLine(ops::Tuple{LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}, LatticeMagnet{Symplectic6DMap, Float64, 3, 2, 0, 0, 0, false, false, Nothing}, ThinMultipole{Symplectic6DMap, Float64, 0}, Corrector{Symplectic6DMap, Float64}, RFCavity{Symplectic6DMap, Float64}, CrabCavity{Symplectic6DMap, Float64}, Marker{Symplectic6DMap, Float64}, _LargeLineCounterMap})
+     @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1224
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ ./large_lattice_execution.jl[Large heterogeneous admission and composite walks allocate linearly]:11 [inlined]
+   [8] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [9] top-level scope
+     @ ./large_lattice_execution.jl[Large heterogeneous admission and composite walks allocate linearly]:2
+Test Summary:                                                       | Pass  Error  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |    9      1     10  6.8s
+RNG of the outermost testset: Xoshiro(0xcafbee62ce0a8aa3, 0x170eaf1f25f779de, 0x55719cf750b29879, 0x8abfce8a4b85345b, 0x869eb25ce4126117)
+!!! block failed: Large heterogeneous admission and composite walks allocate linearly -- Some tests did not pass: 9 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Owned large lines bound both task closure captures (large_lattice_execution.jl) ===
+Test Summary:                                      | Pass  Total  Time
+Owned large lines bound both task closure captures |    4      4  0.0s
+=== extracted: Large flat and owned binding preserves callback order and linear allocation (large_lattice_execution.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Large flat and owned binding preserves callback order and linear allocation |   22     22  10.3s
+=== extracted: Runtime entries are checked before the first call (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total   Time
+Runtime entries are checked before the first call |   93     93  18.4s
+=== extracted: Runtime entries distinguish strong-beam device views from host maps (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Broken  Total  Time
+Runtime entries distinguish strong-beam device views from host maps |    6       2      8  7.4s
+=== extracted: Prepared CPU lines reuse type checks and reconsider storage on each beam (large_lattice_execution.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Prepared CPU lines reuse type checks and reconsider storage on each beam |   10     10  5.8s
+=== extracted: Large plans serialize particle stores when storage can overlap (large_lattice_execution.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+Large plans serialize particle stores when storage can overlap |    6      6  0.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.9s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  2.1s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.8s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.3s
+=== extracted: The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation (core.jl) ===
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   98     98  16.2s
+=== extracted: The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                            | Pass  Broken  Total   Time
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   36       1     37  32.3s
+=== extracted: The drift-kick body's declared class is reached by its kick's content beyond the dipole and a normal gradient, on a surviving magnet, and the route is unchanged (plan step 9b fix unit FXR, R2-1 and R2-5; re-pointed by the rounding simplification batch) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                                | Pass  Total   Time
+The drift-kick body's declared class is reached by its kick's content beyond the dipole and a normal gradient, on a surviving magnet, and the route is unchanged (plan step 9b fix unit FXR, R2-1 and R2-5; re-pointed by the rounding simplification batch) |   60     60  15.0s
+=== extracted: The drift-kick body's dying instances are seen by the survival check, declare nothing and are judged at the turns they survive (plan step 9d fix unit FX1, R2-1 and R2-4; re-pointed to _lattice_survives by the rounding simplification batch) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total   Time
+The drift-kick body's dying instances are seen by the survival check, declare nothing and are judged at the turns they survive (plan step 9d fix unit FX1, R2-1 and R2-4; re-pointed to _lattice_survives by the rounding simplification batch) |   45     45  11.6s
+=== extracted: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) |   31     31  3.7s
+=== extracted: The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                            | Pass  Total   Time
+The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) |   58     58  10.8s
+=== extracted: The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                   | Pass  Total  Time
+The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) |   10     10  1.6s
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   75     75  13.0s
+=== extracted: A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  25.4s
+=== extracted: A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) |   35     35  19.5s
+=== extracted: Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) (elements_tracking.jl) ===
+  MPFR's constant caches after `using Octopus` in a fresh process: Dict{SubString{String}, Int64}("catalan" => 4096, "log2" => 4573, "pi" => 4505, "euler" => 4096) (warmed at 4096 bits)
+Test Summary:                                                                                                                                                                                                                    | Pass  Total  Time
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) |    5      5  8.6s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  2.1s
+=== extracted: Real bend series use bounded storage without touching the operands (elements_tracking.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Real bend series use bounded storage without touching the operands |   93     93  0.9s
+=== extracted: Turn values refresh long lines in place with device-ready segments (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Broken  Total   Time
+Turn values refresh long lines in place with device-ready segments |   24       1     25  48.4s
+=== extracted: Turn realisers reproduce every registered physical field after task binding (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total     Time
+Turn realisers reproduce every registered physical field after task binding | 2345   2345  7m42.7s
+=== extracted: Physical noise inputs preserve derivatives on static parameters (turn_modulation.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+Physical noise inputs preserve derivatives on static parameters |    8      8  9.4s
+=== extracted: Turn generators survive rebinds and measurement copies (turn_modulation.jl) ===
+Test Summary:                                          | Pass  Total   Time
+Turn generators survive rebinds and measurement copies |    7      7  13.3s
+=== extracted: Placement refresh keeps mixed frame bindings unboxed (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Placement refresh keeps mixed frame bindings unboxed |    4      4  4.6s
+=== extracted: Live frames follow fresh numeric maps through a curved assembly and task binds (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Live frames follow fresh numeric maps through a curved assembly and task binds |   36     36  46.1s
+=== extracted: Placement alone retains static magnet warnings (turn_modulation.jl) ===
+Test Summary:                                  | Pass  Total   Time
+Placement alone retains static magnet warnings |    6      6  17.1s
+=== extracted: A Float32 linear map with a Float64 override refreshes as it compiles (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+A Float32 linear map with a Float64 override refreshes as it compiles |   30     30  13.9s
+=== extracted: Linear6D refresh with every optics tuple live uses the realiser workspace (turn_modulation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Linear6D refresh with every optics tuple live uses the realiser workspace |    8      8  3.8s
+=== extracted: A mixed optics tuple with one live phase keeps its allocation bound (turn_modulation.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+A mixed optics tuple with one live phase keeps its allocation bound |    2      2  1.7s
+=== extracted run finished; failed blocks: 5 ===
+  FAILED: Large host lines preserve particle contexts and logical worker requests
+  FAILED: Large host lines preserve intermediate precision for widening callables
+  FAILED: Large serial user callables preserve particle-major side effects
+  FAILED: Large host plans preserve value-based eligibility and aliased storage
+  FAILED: Large heterogeneous admission and composite walks allocate linearly
