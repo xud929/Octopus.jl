@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Standard Gaussian kicks, live state and quadrature cost](history/gaussian_standard_plan_2026_12_29.md)
+  records the approved accuracy, ownership, precision and reporting
+  tasks and the separate CUDA profiling follow-up.
+
 - [Choosing a Gaussian kick and checking its neighbors](history/audit_gaussian_selection_2026_12_28.md)
   covers the smooth quadrature, the two default accuracy limits, GPU
   timings, and the evaluator recorded by each task. The [reproduction guide](history/gaussian_selection_2026_12_28_evidence/README.md)

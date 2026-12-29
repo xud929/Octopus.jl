@@ -32,6 +32,12 @@ uses ledger line numbers from `377fe2e1`.
 
 The [selection audit](history/audit_gaussian_selection_2026_12_28.md) closes the selectable evaluator and two subitems, the GPU continued-fraction attribution and the captured worker scan. The two accuracy rows refer to the unchanged default.
 
+The [approved round](history/gaussian_standard_plan_2026_12_29.md)
+pairs the two standard Gaussian accuracy rows with the live-kernel and
+observer issues, threaded MPFR checks and rounding output. It also targets
+quadrature cost on flat beams and tails. The plan pins the original row
+numbers and groups the later CUDA profiling work separately.
+
 | item | state | notes |
 |---|---|---|
 | The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1) | Open, declared in Float64 | Find a cancellation-free formulation accurate through eta about 0.1. Check the near-round and round-at-IP forces and responses, inside and outside the eta < 0.2 guard, on both devices. The 1024-ulp bound on px and py remains. Recheck device cost and flat controls for any revised switch. See [unit W](history/simplification_batch_s4_2026_12_13.md) and the separate wide-core row. The [selection audit](history/audit_gaussian_selection_2026_12_28.md) checks the opt-in alternative and the original nonzero-alpha residual with AD. The default px witness remains at 89.48/87.23 ulps of scale on CPU/CUDA. Retain the original guard and assess any default repair separately. |

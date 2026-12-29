@@ -5506,3 +5506,12 @@ closure type's constructors had missed both luminous workers and a box
 in the moment reader. Check the signature in the current world and include
 a known worker the old scan missed. The serial reader now captures the
 input rows separately from the selected result.
+
+## Check artifact contents on both sides of a new binding (2026-12-29)
+
+The [Gaussian field gate](history/audit_gaussian_selection_2026_12_28.md#first-gate-attempt-and-correction)
+caught a stale HDF5 group list in a loss-accounting test. A zero-strength
+collision still bound a field for each beam. The aperture-only control
+had no binding. When changing which objects a window records, check the
+exact group lists in neighboring fixtures, including zero-strength sources,
+and verify the absence of the group when the source is absent.
