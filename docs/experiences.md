@@ -5540,3 +5540,12 @@ The second would need another binding in an already admitted window.
 A compiled kernel supplied by the caller also has its own lifetime.
 Restore only the fields the task owns and check a second caller's view
 on both success and failure.
+
+## Confirm a compiler experiment on the full tracking window (2026-12-29)
+
+The [Gaussian inlining controls](history/audit_gaussian_standard_2026_12_29.md#inlining-controls)
+took a one-turn Float64 flat case from 927.45 to 566.13 ns per particle-turn.
+The separate device method then took 974.86 versus 932.48 inline in the
+three-turn production comparison. Recheck the candidate from a fresh
+process on the full workload. Keep the unchanged input digest, generated
+kernel resources and timing ranges together.

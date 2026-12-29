@@ -945,6 +945,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [CUDA profiling and host preparation](history/cuda_performance_plan_2026_12_29.md)
+  records the twelve approved targets, measurement controls and scope
+  for the session after the standard Gaussian repair.
+
 - [Float64 Gaussian field, observer lifetimes and quadrature cost](history/audit_gaussian_standard_2026_12_29.md)
   covers the two cancellation witnesses, the retained ceilings, CPU
   and CUDA comparisons, observer rebinding, kernel ownership and

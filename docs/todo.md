@@ -28,13 +28,15 @@ items below retain their original numbering.
 The [Gaussian study](history/audit_gaussian_2026_12_28.md) and
 [selection audit](history/audit_gaussian_selection_2026_12_28.md)
 preceded the [standard field repair and closure record](history/audit_gaussian_standard_2026_12_29.md#ledger-archive).
-The latter closes two rows and four subitems against the
-[approved plan](history/gaussian_standard_plan_2026_12_29.md). Keep the
-host-delay, placement, launch setup, PIC idle time and shared-load
-watchdog investigations together for the later CUDA profiling round.
+The repair closed two rows and four subitems against the
+[Gaussian plan](history/gaussian_standard_plan_2026_12_29.md).
+The [expanded performance round](history/cuda_performance_plan_2026_12_29.md)
+covers the deferred CUDA group, six additional ledger targets and the
+flat W regression below. Its line numbers refer to `e0b80f53`.
 
 | item | state | notes |
 |---|---|---|
+| Standard Float64 Gaussian flat W CUDA regression | Open, [performance round](history/cuda_performance_plan_2026_12_29.md) target 12 | Reproduce the [38.50 to 42.76 ns per particle-turn increase](history/audit_gaussian_standard_2026_12_29.md#weak-strong-tracking) on the mixed seven-slice crossing case. Isolate the cause and test recovery on complete windows while retaining the near-round and wide-core repairs. |
 | Coupled optics follow-ups | Deferred, outside the first study | [Record](history/audit_coupled_6d_2026_12_25.md). Full lattice-wide mode propagation and any public joint-set interface need a separate decision. The current continuation is a validation scan at a common station. |
 | Moderate cancellations the rounding triage found | Open, low priority | Retest the large-turn bend, pitched momenta, translations, near-pi solenoid, damping inside dispersion maps and Float32 z of a tilted faced bend. Keep the declared bounds until a measured rewrite. The pitched face offset in z is resolved. [Initial readings](history/rounding_triage_2026_12_08.md), [later limits](history/faces_offset_horner_2026_12_13.md). |
 | Small observations of plan step 9b | Open, including the whole-line follow-up | (1) Decide the exit rule for a bend as b0 tends to zero. A drift lost the particle while b0 = 1e−12 survived at x = 6.8e11 m. (3) Derive the parallel worker count from available CPUs and update the printed rule and testing guide together. (5) Measure before changing the MPI launch weight from ranks times threads. (6) Explain Float32 contract failures without a listed class violation, including drift curved. (7) The fused whole_line z discrepancy of 345–454 ulps was inside the envelope on 634d7d3. Identify what changed before attributing it to the compile-time designs. [Original work](history/design_signals_2026_12_10.md), [follow-up](history/simplification_batch_s1_2026_12_11.md). |
