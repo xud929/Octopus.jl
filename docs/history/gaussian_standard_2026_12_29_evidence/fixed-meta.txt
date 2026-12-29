@@ -1,0 +1,9 @@
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/elements/radiation.jl:499
+element and configuration metadata passed
+70 element help calls across 35 kinds
+registry snapshot unchanged

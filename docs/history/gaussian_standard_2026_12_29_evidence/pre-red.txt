@@ -1,0 +1,33 @@
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: isequal(map((f->begin
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 5.0e-9, 2.0, 1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:31
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: isequal(map((f->begin
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 7.000000000000001e-9, 2.0, 3.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:31
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: isequal(map((f->begin
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 8.0e-9, 2.0, 4.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:31
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+Standard Gaussian forces and covariance derivatives retain core digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/accuracy.jl:11
+  Expression: maximum(abs, actual[3:5] .- ref[3:5]) <= 64 * eps(Float64)
+   Evaluated: 8.465024726918045223219841949393053169370288464014571463323859003665914321807042e-13 <= 1.4210854715202004e-14
+Standard Gaussian forces and covariance derivatives retain core digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/accuracy.jl:11
+  Expression: maximum(abs, actual[3:5] .- ref[3:5]) <= 64 * eps(Float64)
+   Evaluated: 8.464157305351988672692076657485370258358073436397895308219976324449180042640929e-13 <= 1.4210854715202004e-14
+Standard Gaussian forces and covariance derivatives retain core digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/accuracy.jl:11
+  Expression: maximum(abs, actual[3:5] .- ref[3:5]) <= 64 * eps(Float64)
+   Evaluated: 8.465334180048054877116959263945526040756693207015067910696096912404871788460312e-13 <= 1.4210854715202004e-14
+Standard Gaussian forces and covariance derivatives retain core digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/accuracy.jl:11
+  Expression: maximum(abs, actual[3:5] .- ref[3:5]) <= 64 * eps(Float64)
+   Evaluated: 8.464330943552530975783532174507501647618570324301803825944234899741778234682233e-13 <= 1.4210854715202004e-14
+[remaining repeated assertions omitted]
+Test Summary:                                                                   | Pass  Fail  Total   Time
+Production controls                                                             |  518   127    645  51.2s
+  A live Gaussian restores its slices without writing through a borrowed kernel |    9     6     15  49.4s
+  Standard Gaussian forces and covariance derivatives retain core digits        |  509   121    630   1.5s
+RNG of the outermost testset: Random.Xoshiro(0x4d4c80bc1102b394, 0xa641b886453f5e66, 0x4ae19628f8cc9b98, 0xfc144b3eabc6e2b4, 0x9b07a7d26f300baa)

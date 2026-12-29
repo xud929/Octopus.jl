@@ -1,0 +1,201 @@
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+ERROR: LoadError: Some tests did not pass: 37 passed, 14 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/stateprobe.jl:15
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:27
+  Expression: live.last_luminosity > 0
+   Evaluated: 0.0 > 0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29
+  Expression: isequal(map((f->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29 =#
+                getfield(k, f)
+            end), fieldnames(typeof(k))), before)
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 5.0e-9, 2.0, 1.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:29 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:30 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:27
+  Expression: live.last_luminosity > 0
+   Evaluated: 0.0 > 0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29
+  Expression: isequal(map((f->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29 =#
+                getfield(k, f)
+            end), fieldnames(typeof(k))), before)
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 7.000000000000001e-9, 2.0, 3.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:29 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:30 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29
+  Expression: isequal(map((f->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:29 =#
+                getfield(k, f)
+            end), fieldnames(typeof(k))), before)
+   Evaluated: isequal((WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 1.0e-9, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0), (WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-6, 0.0, 1.0e-6, -0.0, 0.0, 0.0, -0.0, 1.0e-6, 0.0, 1.0e-6), 8.0e-9, 2.0, 4.0e-6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 42.0))
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:29 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A live Gaussian restores its slices without writing through a borrowed kernel: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/kernel.jl:30
+  Expression: static.thin.kbb == (start + 5) * 1.0e-9 && k.last_luminosity == 42.0
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/kernel.jl:30 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:41
+  Expression: readout.readings == recorded.value
+   Evaluated: [3.103116842757628e8, 3.1031171530452216e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8] == [3.103116842757628e8, 3.1031171530452216e8, 3.103117639924708e8, 3.102692947459252e8, 3.1026949820716566e8, 3.102697723492383e8, 3.102701171704076e8, 3.102705326684947e8]
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:41 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:42
+  Expression: readout.beam === inline.beam
+   Evaluated: GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift, false, :standard}(WeakStrongBeamBeamMap(), 3, [-0.011735298410123208, 0.0, 0.011735298410123208], [0.2931698378454104, 0.41366032430917926, 0.2931698378454104], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], ThinStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift}(WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-8, 0.0, 1.0e-8, -0.0, 0.0, 0.0, -0.0, 1.0e-8, 0.0, 1.0e-8), 1.0e-9, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 0.0), :standard, Val{:standard}(), 3.103117639924708e8) === GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift, false, :standard}(WeakStrongBeamBeamMap(), 3, [-0.011735298410123208, 0.0, 0.011735298410123208], [0.2931698378454104, 0.41366032430917926, 0.2931698378454104], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], ThinStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift}(WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-8, 0.0, 1.0e-8, -0.0, 0.0, 0.0, -0.0, 1.0e-8, 0.0, 1.0e-8), 2.0e-9, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 0.0), :standard, Val{:standard}(), 3.102705326684947e8)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:42 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:43
+  Expression: readout.windows == 1 && readout.bindings == 1 + Int(move)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:43 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:41
+  Expression: readout.readings == recorded.value
+   Evaluated: [3.103116842757628e8, 3.1031171530452216e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8, 3.103117639924708e8] == [3.103116842757628e8, 3.1031171530452216e8, 3.103117639924708e8, 3.102692947459252e8, 3.1026949820716566e8, 3.102697723492383e8, 3.102701171704076e8, 3.102705326684947e8]
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:41 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:42
+  Expression: readout.beam === inline.beam
+   Evaluated: GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift, false, :quadrature}(WeakStrongBeamBeamMap(), 3, [-0.011735298410123208, 0.0, 0.011735298410123208], [0.2931698378454104, 0.41366032430917926, 0.2931698378454104], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], ThinStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift}(WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-8, 0.0, 1.0e-8, -0.0, 0.0, 0.0, -0.0, 1.0e-8, 0.0, 1.0e-8), 1.0e-9, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 0.0), :quadrature, Val{:quadrature}(), 3.103117639924708e8) === GaussianStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift, false, :quadrature}(WeakStrongBeamBeamMap(), 3, [-0.011735298410123208, 0.0, 0.011735298410123208], [0.2931698378454104, 0.41366032430917926, 0.2931698378454104], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], ThinStrongBeam{WeakStrongBeamBeamMap, Float64, StrongTransverseMoments{Float64, false}, HirataParaxialDrift}(WeakStrongBeamBeamMap(), StrongTransverseMoments{Float64, false}(1.0e-8, 0.0, 1.0e-8, -0.0, 0.0, 0.0, -0.0, 1.0e-8, 0.0, 1.0e-8), 2.0e-9, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, HirataParaxialDrift(), 0.0), :quadrature, Val{:quadrature}(), 3.102705326684947e8)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:42 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A program rebinds Gaussian readouts without restarting the observer window: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/state.jl:43
+  Expression: readout.windows == 1 && readout.bindings == 1 + Int(move)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:21
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/state.jl:43 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                   | Pass  Fail  Total     Time
+Opening controls                                                                |   37    14     51  1m04.7s
+  A live Gaussian restores its slices without writing through a borrowed kernel |    7     8     15    31.5s
+  A program rebinds Gaussian readouts without restarting the observer window    |   30     6     36    32.8s
+RNG of the outermost testset: Random.Xoshiro(0x4081f73f64314e33, 0x0c50da00d729334e, 0x336887fc667330ee, 0x3f74d123021d4dc6, 0x22b0e524f8b9fd2d)

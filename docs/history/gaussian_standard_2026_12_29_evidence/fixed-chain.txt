@@ -1,0 +1,11 @@
+Precompiling packages...
+   8770.7 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+(eta = 0.25, q = 1.0, err = 4.163336342344337e-15)
+(eta = 0.005, q = 7.0, err = 1.0880185641326534e-14)
+(eta = 0.25, q = 7.0, err = 2.220446049250313e-16)
+(eta = 0.24, q = 6.7, err = 1.9095836023552692e-14)
+(eta = 0.24, q = 6.7, err = 0.2108985457566922)
+caught omission of (1-a)*dr/2
+(eta = 0.24, q = 6.7, err = 0.9734969166474167)
+caught omission of (1-r)*da*10

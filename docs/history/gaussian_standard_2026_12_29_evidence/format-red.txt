@@ -1,0 +1,57 @@
+ERROR: LoadError: Some tests did not pass: 4 passed, 4 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/format-red.jl:13
+Declaration reports use the rounding reader's significant digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/format-red.jl:22
+  Expression: occursin("envX 0.0046)", text)
+   Evaluated: occursin("envX 0.0046)", "  declared in Float32: \"example\": witness inside at 1.0 of C_A(P) max(envX, 1) (CPU px, 2 turns, envX 0.00456); outside outside")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:22 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:14
+Declaration reports use the rounding reader's significant digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/format-red.jl:24
+  Expression: occursin("rule's 512 from 68.8 ulps", bound)
+   Evaluated: occursin("rule's 512 from 68.8 ulps", "  declared bound in Float32: \"example\" exact 512 against the rule's 512 from 68.81 ulps (inside px, 400 particles)")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:24 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:14
+Declaration reports use the rounding reader's significant digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/format-red.jl:22
+  Expression: occursin("envX 0.0046)", text)
+   Evaluated: occursin("envX 0.0046)", "  declared in Float64: \"example\": witness inside at 1.0 of C_A(P) max(envX, 1) (CPU px, 2 turns, envX 0.00456); outside outside")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:22 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:14
+Declaration reports use the rounding reader's significant digits: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/format-red.jl:24
+  Expression: occursin("rule's 512 from 68.8 ulps", bound)
+   Evaluated: occursin("rule's 512 from 68.8 ulps", "  declared bound in Float64: \"example\" exact 512 against the rule's 512 from 68.81 ulps (inside px, 400 particles)")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:24 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/format-red.jl:14
+Test Summary:                                                    | Pass  Fail  Total  Time
+Declaration reports use the rounding reader's significant digits |    4     4      8  2.1s
+RNG of the outermost testset: Random.Xoshiro(0xf94dfc0ee228fb81, 0x9d364ac5e833bf1c, 0x956477fb7d609926, 0x21b5989e71dee2b4, 0xa7de609f2abf697f)

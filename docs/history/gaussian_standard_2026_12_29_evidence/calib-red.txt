@@ -1,0 +1,51 @@
+ERROR: LoadError: near-round outer conditioning factor drifted from its calibration: Float64 observed 0.02468094056845796 against nominal 8.0
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/validation/near_round_gaussian_transition.jl:557
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [5] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/validation/near_round_gaussian_transition.jl:461
+Near-round Gaussian transition validation
+Float32
+  nominal conditioning factor = 8.0
+  eta interval = [0.019966973, 0.039933946]
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  max force natural-scale error = 1.1852304616962992e-6
+  max response natural-scale error = 1.1554600344477974e-5
+  transition-only max force relative error = 5.479682906508171e-6
+  transition-only max response relative error = 0.003064171132477767
+  transition-only max force natural-scale error = 1.1852304616962992e-6
+  transition-only max response natural-scale error = 1.1554600344477974e-5
+  outer series response natural-scale error = 3.385166966331234e-5
+  outer exact response natural-scale error = 8.79257315748203e-6
+  observed outer conditioning factor = 2.945426005400283
+  max core-gradient relative error = 1.1920928955078125e-7
+  inner endpoint continuity = (force_value_gap = 8.67495698942993e-7, response_value_gap = 6.3084864542663445e-6, force_derivative_gap = 8.97194802824267e-5, response_derivative_gap = 0.0013104386829864568, force_value_gap_natural = 7.784341506128894e-7, response_value_gap_natural = 6.9510363278929e-7, force_derivative_gap_natural = 7.952251681189882e-5, response_derivative_gap_natural = 7.800014419343178e-5)
+  outer endpoint continuity = (force_value_gap = 1.672607780487622e-5, response_value_gap = 0.004000387203013913, force_derivative_gap = 0.001547416991643604, response_derivative_gap = 0.6087185648358221, force_value_gap_natural = 2.9310246953155243e-6, response_value_gap_natural = 2.4999876688971766e-5, force_derivative_gap_natural = 0.000271689134449563, response_derivative_gap_natural = 0.004582945512986898)
+Float64
+  nominal conditioning factor = 8.0
+  eta interval = [0.00013117308738080347, 0.00026234617476160693]
+  max force relative error = 3.3617835384755185e-14
+  max response relative error = 1.675620929726099e-11
+  max force natural-scale error = 9.356809625985085e-15
+  max response natural-scale error = 2.0889459138031372e-14
+  transition-only max force relative error = 1.75999486337807e-14
+  transition-only max response relative error = 1.675620929726099e-11
+  transition-only max force natural-scale error = 9.356809625985085e-15
+  transition-only max response natural-scale error = 2.0889459138031372e-14
+  outer series response natural-scale error = 9.576230070995945e-12
+  outer exact response natural-scale error = 2.0889459138031372e-14
+  observed outer conditioning factor = 0.02468094056845796
+  max core-gradient relative error = 4.440892098500626e-16
+  inner endpoint continuity = (force_value_gap = 3.424374576845081e-14, response_value_gap = 1.901880308296081e-11, force_derivative_gap = 4.469294053741663e-12, response_derivative_gap = 3.5232166837109806e-9, force_value_gap_natural = 1.8126324738138793e-14, response_value_gap_natural = 4.857483456242681e-14, force_derivative_gap_natural = 2.3863936594928144e-12, response_derivative_gap_natural = 6.347591712374611e-12)
+  outer endpoint continuity = (force_value_gap = 4.352017927112941e-14, response_value_gap = 4.4535819654180465e-11, force_derivative_gap = 5.280311747906826e-12, response_derivative_gap = 3.885219657116275e-9, force_value_gap_natural = 2.334110243043934e-14, response_value_gap_natural = 6.137098976334618e-14, force_derivative_gap_natural = 2.8194542127666616e-12, response_derivative_gap_natural = 7.51927097923339e-12)
+  6D symplectic residual = 1.0210984835445913e-11
+CUDA parity Float32: skipped (no CUDA device)
+CUDA parity Float64: skipped (no CUDA device)

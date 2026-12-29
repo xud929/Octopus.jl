@@ -1,0 +1,294 @@
+Precompiling packages...
+  62663.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 64 seconds. 156 already precompiled.
+Precompiling packages...
+   8853.3 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+   9432.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: ElementSpec{:gaussian_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :gaussian_strong_beam
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :kbb
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:311
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: A static knob or a spec changed before turn 1 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 4698
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/pic_cpu.jl:645
+┌ Info: weak-strong fused tracking allocation
+│   n = (20000, 40000)
+│   bytes = (2656, 2656)
+└   ratio = 1.0
+┌ Info: weak-strong elementwise tracking allocation
+│   n = (20000, 40000)
+│   bytes = (34096, 34096)
+└   ratio = 1.0
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/reference_program.jl:429
+┌ Warning: A static knob or a spec changed before turn 2 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: A static knob or a spec changed before turn 2 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: A static knob or a spec changed before turn 2 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: A static knob or a spec changed before turn 2 inside this window. The recorded turn values hold the dynamic inputs only. If a static element reads the change, they do not reproduce it from there on. Start a new window for it, or give the field a turn value.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:119
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: /turn_values/3 holds 3 of 4 planned turns from 9. Only complete rows are available.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/RunArtifact.jl:5215
+┌ Warning: TrackingTask: the luminosity of strong beam strong_beam_1 is NaN at turn 1. A particle with a non-finite coordinate takes part in the sum. Run under allow_lost_particles() do ... end if particles may be lost. The run artifact keeps the row. This prints once per task and beam.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1618
+=== extracted: A Gaussian after a station on a single pass kicks at its own energy (strong_beam_scales.jl) ===
+Test Summary:                                                       | Pass  Total     Time
+A Gaussian after a station on a single pass kicks at its own energy |   42     42  1m58.3s
+=== extracted: A Gaussian kick reads the current beam energy at compile and at each turn (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A Gaussian kick reads the current beam energy at compile and at each turn |   12     12  1.3s
+=== extracted: A Gaussian-PIC task under the multi-process policy is the task it composes (mpi.jl) ===
+Test Summary:                                                              | Pass  Total     Time
+A Gaussian-PIC task under the multi-process policy is the task it composes |   56     56  1m05.6s
+=== extracted: A bad Gaussian turn restores the nominal moments and cannot track the upstream drift (strong_beam_scales.jl) ===
+Test Summary:                                                                        | Pass  Total   Time
+A bad Gaussian turn restores the nominal moments and cannot track the upstream drift |    8      8  24.2s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total   Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  16.9s
+=== extracted: A changed static knob reaches the nominal Gaussian covariance inside a turn expression (strong_beam_scales.jl) ===
+Test Summary:                                                                          | Pass  Total  Time
+A changed static knob reaches the nominal Gaussian covariance inside a turn expression |    3      3  1.3s
+=== extracted: A compiled Gaussian kernel already supplies the only scale (strong_beam_scales.jl) ===
+Test Summary:                                              | Pass  Total  Time
+A compiled Gaussian kernel already supplies the only scale |    6      6  5.6s
+=== extracted: A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once (strong_beam_scales.jl) ===
+Test Summary:                                                                                               | Pass  Total  Time
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once |    3      3  1.5s
+=== extracted: A live Gaussian restores its slices without writing through a borrowed kernel (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+A live Gaussian restores its slices without writing through a borrowed kernel |   15     15  4.6s
+=== extracted: A moving Gaussian keeps its handle, nominal fields and luminosity (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Total     Time
+A moving Gaussian keeps its handle, nominal fields and luminosity |   62     62  1m30.0s
+=== extracted: A program rebinds Gaussian readouts without restarting the observer window (reference_preparation.jl) ===
+Test Summary:                                                              | Pass  Total  Time
+A program rebinds Gaussian readouts without restarting the observer window |   36     36  9.3s
+=== extracted: A program recompile retains emitted warnings for the current window (reference_preparation.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+A program recompile retains emitted warnings for the current window |    5      5  7.5s
+=== extracted: A programmed Gaussian kick matches explicit live scales across a split window (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+A programmed Gaussian kick matches explicit live scales across a split window |    8      8  6.8s
+=== extracted: A programmed recompile preserves the admitted RNG and recording columns (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+A programmed recompile preserves the admitted RNG and recording columns |    8      8  2.8s
+=== extracted: A recompile can change the tape width without resizing the admitted chunk (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+A recompile can change the tape width without resizing the admitted chunk |    8      8  1.7s
+=== extracted: A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale (strong_beam_scales.jl) ===
+Test Summary:                                                                              | Pass  Total  Time
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale |    4      4  0.2s
+=== extracted: A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity (strong_beam_scales.jl) ===
+Test Summary:                                                                                                 | Pass  Total  Time
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity |    6      6  7.1s
+=== extracted: CPU fused luminosity allocates per chunk independently of particle count (elements_tracking.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+CPU fused luminosity allocates per chunk independently of particle count |    2      2  0.5s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total   Time
+CPU solver stack is thread-count invariant |  118    118  43.4s
+=== extracted: CPU weak-strong strong-beam tracking allocation does not scale with the particle count (elements_tracking.jl) ===
+Test Summary:                                                                          | Pass  Total  Time
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count |   10     10  0.8s
+=== extracted: CUDA GaussianPIC coupled subtraction matches CPU (strong_strong.jl) ===
+Test Summary:                                    | Pass  Total     Time
+CUDA GaussianPIC coupled subtraction matches CPU |   14     14  1m46.3s
+=== extracted: CUDA GaussianPIC honours green_cache=true (strong_strong.jl) ===
+Test Summary:                             | Pass  Total   Time
+CUDA GaussianPIC honours green_cache=true |    7      7  46.5s
+=== extracted: Declaration reports use the rounding reader's significant digits (rounding_float64.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+Declaration reports use the rounding reader's significant digits |    8      8  0.4s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.6s
+=== extracted: Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1) (artifact_observers.jl) ===
+Test Summary:                                                                                                                                                                                                                                              | Pass  Total  Time
+Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1) |   33     33  2.6s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+=== extracted: Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route (strong_strong.jl) ===
+Test Summary:                                                                                        | Pass  Total   Time
+Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route |   37     37  18.3s
+=== extracted: Gaussian ceilings catch a displaced arm and respect a pitched frame (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+Gaussian ceilings catch a displaced arm and respect a pitched frame |    6      6  30.7s
+=== extracted: Gaussian covariance crosses zero coupling, validates each turn and preserves the kernel (strong_beam_scales.jl) ===
+Test Summary:                                                                           | Pass  Total  Time
+Gaussian covariance crosses zero coupling, validates each turn and preserves the kernel |   44     44  4.8s
+=== extracted: Gaussian dispersive optics use the original covariance before placement overrides (strong_beam_scales.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Gaussian dispersive optics use the original covariance before placement overrides |   18     18  6.4s
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   59     59  29.6s
+=== extracted: Gaussian kick choices reach both live beams and the analytic PIC add-back (strong_strong.jl) ===
+Test Summary:                                                             | Pass  Total     Time
+Gaussian kick choices reach both live beams and the analytic PIC add-back |  402    402  1m52.8s
+=== extracted: Gaussian longitudinal slicing rules (elements_tracking.jl) ===
+Test Summary:                       | Pass  Total  Time
+Gaussian longitudinal slicing rules |  470    470  1.8s
+=== extracted: Gaussian quadrature differentiates the same potential across both transitions (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total  Time
+Gaussian quadrature differentiates the same potential across both transitions | 1358   1358  6.2s
+=== extracted: Gaussian receipts follow first admission and require a new window for later changes (reference_preparation.jl) ===
+Test Summary:                                                                       | Pass  Total  Time
+Gaussian receipts follow first admission and require a new window for later changes |   18     18  9.6s
+=== extracted: Gaussian reference keeps the small variance difference and higher moments at working precision (elements_tracking.jl) ===
+Test Summary:                                                                                  | Pass  Total  Time
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  1.0s
+=== extracted: Gaussian reference normalizations also apply to BigFloat dual values (elements_tracking.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Gaussian reference normalizations also apply to BigFloat dual values |    1      1  4.3s
+=== extracted: Gaussian slice widths and slice entries must produce finite active slices (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Gaussian slice widths and slice entries must produce finite active slices |   18     18  2.2s
+=== extracted: Gaussian turn fields, slices and moments replay exactly and restore in place (strong_beam_scales.jl) ===
+Test Summary:                                                                | Pass  Total  Time
+Gaussian turn fields, slices and moments replay exactly and restore in place |  266    266  3.8s
+=== extracted: Gaussian turn inputs follow effective overrides and cannot hide in a raw kernel (strong_beam_scales.jl) ===
+Test Summary:                                                                   | Pass  Total  Time
+Gaussian turn inputs follow effective overrides and cannot hide in a raw kernel |   12     12  2.8s
+=== extracted: GaussianPIC solver construction and metadata (strong_strong.jl) ===
+Test Summary:                                | Pass  Total  Time
+GaussianPIC solver construction and metadata |   13     13  0.9s
+=== extracted: Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) (elements_tracking.jl) ===
+  MPFR's constant caches after `using Octopus` in a fresh process: Dict{SubString{String}, Int64}("catalan" => 4096, "log2" => 4573, "pi" => 4505, "euler" => 4096) (warmed at 4096 bits)
+Test Summary:                                                                                                                                                                                                                    | Pass  Total  Time
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) |    5      5  8.1s
+=== extracted: Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name (lattice_machine.jl) ===
+Test Summary:                                                                                                                  | Pass  Total   Time
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name |  118    118  15.1s
+=== extracted: Moving a static beam reference invalidates the derived scale and records the new energy (strong_beam_scales.jl) ===
+Test Summary:                                                                           | Pass  Total  Time
+Moving a static beam reference invalidates the derived scale and records the new energy |    5      5  0.1s
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  137    137  4.8s
+=== extracted: Near-round precision support and tracking consumers (elements_tracking.jl) ===
+Test Summary:                                       | Pass  Total   Time
+Near-round precision support and tracking consumers |   29     29  11.9s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.0s
+=== extracted: Paired programs carry shared generator rows through a retune, split and retry (reference_preparation.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Paired programs carry shared generator rows through a retune, split and retry |   88     88  25.0s
+=== extracted: Paired rebind failure releases the replacement spectral plan (reference_preparation.jl) ===
+Test Summary:                                                | Pass  Total  Time
+Paired rebind failure releases the replacement spectral plan |    4      4  8.6s
+=== extracted: Rank-deficient GaussianPIC reference falls back to PIC (strong_strong.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Rank-deficient GaussianPIC reference falls back to PIC |   32     32  0.2s
+=== extracted: Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals (artifact_observers.jl) ===
+Test Summary:                                                                                             | Pass  Total     Time
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals |  169    169  1m33.8s
+=== extracted: Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart (artifact_observers.jl) ===
+Test Summary:                                                                                                                               | Pass  Total   Time
+Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart |  103    103  13.0s
+=== extracted: Soft-Gaussian weak-strong map equivalence and coupling (strong_strong.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Soft-Gaussian weak-strong map equivalence and coupling |   12     12  1.9s
+=== extracted: Standard Gaussian blend differentiates both weights (strong_beam_scales.jl) ===
+Test Summary:                                       | Pass  Total  Time
+Standard Gaussian blend differentiates both weights |    4      4  0.5s
+=== extracted: Standard Gaussian forces and covariance derivatives retain core digits (strong_beam_scales.jl) ===
+Test Summary:                                                          | Pass  Total  Time
+Standard Gaussian forces and covariance derivatives retain core digits |  630    630  0.3s
+=== extracted: Standard Gaussian tail retains the inverse length scale (strong_beam_scales.jl) ===
+Test Summary:                                           | Pass  Total  Time
+Standard Gaussian tail retains the inverse length scale |   41     41  0.1s
+=== extracted: The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2) (beam_core.jl) ===
+Test Summary:                                                                                                                                                                                                                  | Pass  Total  Time
+The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2) |   28     28  4.4s
+=== extracted: The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute! (strong_beam_scales.jl) ===
+Test Summary:                                                                                                 | Pass  Total  Time
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute! |    8      8  2.6s
+=== extracted: The CPU soft-Gaussian reads batch_mode and the two schedules agree (strong_strong.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+The CPU soft-Gaussian reads batch_mode and the two schedules agree |   18     18  8.6s
+=== extracted: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                                 | Pass  Total  Time
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  5.2s
+=== extracted: The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7) (rounding_float64.jl) ===
+Test Summary:                                                                                                                                                                                                                             | Pass  Total   Time
+The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7) |   19     19  20.0s
+=== extracted: The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam |    4      4  0.1s
+=== extracted: The standard Gaussian keeps both Float64 ceilings in addition to X (elements_tracking.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+The standard Gaussian keeps both Float64 ceilings in addition to X |   22     22  32.2s
+=== extracted: The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                    | Pass  Total  Time
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   46     46  2.4s
+=== extracted: The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                    | Pass  Total  Time
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before |   14     14  0.3s
+=== extracted: The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                                  | Pass  Total  Time
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels |   13     13  1.4s
+=== extracted: Weak-strong coupled covariance and longitudinal limits (elements_tracking.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Weak-strong coupled covariance and longitudinal limits |   19     19  1.4s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  0.7s
+=== extracted: with_overrides reaches npart and charge on the physics form, and the derived scales follow (strong_beam_scales.jl) ===
+Test Summary:                                                                              | Pass  Total  Time
+with_overrides reaches npart and charge on the physics form, and the derived scales follow |    3      3  0.2s
+=== extracted run finished; failed blocks: 0 ===

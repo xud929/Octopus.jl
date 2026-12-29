@@ -630,12 +630,12 @@ end
             end
         end
         smooth(t) = (t = clamp(t, 0, 1); t^3*(10 - 15t + 6t^2))
-        r = smooth((q-4.5)/3.5)
-        s = smooth(4eta/(1-eta) - 1)
+        r = smooth((q-7)/3)
+        s = smooth(2eta/(1-eta) - 1)
         w = 1 - (1-r)*(1-s)
         -log(v) + (1-w)*panel(0., 1.) + w*(panel(0., .5) + panel(.5, .5))
     end
-    for (eta, q) in ((.25, 6.), (.005, 6.), (.25, 1.))
+    for (eta, q) in ((.4, 8.), (.005, 8.), (.4, 1.))
         p = [sqrt(2q)*.8, sqrt(2q)*.6, 1+eta, 1-eta]
         expected = ForwardDiff.gradient(potential, p) .* [-1, -1, 2, 2]
         x, y, l, m = p
@@ -648,8 +648,8 @@ end
     # intersection, the two further endpoint panels and the 100:1 limit.
     for T in (Float64, Float32)
         points = [(T(sqrt(1+e)), T(sqrt(1-e)), T(.8r), T(-.6r))
-                  for e in (0., .0003, .005, .19999, .2, .20001, .25, 1/3, .5, .8, .98, 9999/10001)
-                  for r in (0., 1e-6, .03, 1., 2.99999, 3., 3.00001, 3.5, 4., 6., 16.)]
+                  for e in (0., .0003, .005, .19999, .2, .20001, .25, 1/3, .4, .5, .8, .98, 9999/10001)
+                  for r in (0., 1e-6, .03, 1., 2.99999, 3., 3.00001, 3.5, sqrt(14.), 4., sqrt(20.), 6., 16.)]
         # Widen the actual T inputs before evaluating Bassetti-Erskine.
         refs = map(points) do p
             O._gaussian_beambeam_kick_response_principal(big(1.), BigFloat.(p)...)
@@ -753,7 +753,117 @@ end
             ref = compile_runtime(O._cross_backend_in_precision(q, BigFloat))(BigFloat.(point)...)
             py = first(Array(p.py))
             @test abs(py-ref[4]) <= 10eps(Float64)*abs(ref[4])
-            @test abs(standard[4]-ref[4]) > 10eps(Float64)*abs(ref[4])
+            @test abs(standard[4]-ref[4]) <= 10eps(Float64)*abs(ref[4])
+            # The two accurate rules can agree after storage. Test actual
+            # selection separately on anisotropic inputs beyond the core.
+            for method in (:standard, :quadrature)
+                flat = GaussianStrongBeamSpec(; ns=1, kbb=1.e-4, beta=(1.,1.),
+                    sigma=(.002,.0002), field_evaluator=method)
+                p = Phase6DRep(map(x -> gpu ? O.CUDA.fill(x,32) : fill(x,32), point)...)
+                execute!(TrackingTask((flat,); policy), p; turns=1)
+                expected = compile_runtime(O._cross_backend_in_precision(flat,BigFloat))(BigFloat.(point)...)
+                @test abs(first(Array(p.py))-expected[4]) <= 32eps(Float64)*abs(expected[4])
+            end
         end
+    end
+end
+
+@testset "Standard Gaussian forces and covariance derivatives retain core digits" begin
+    O = Octopus
+    inner, outer = O._near_round_eta_bounds(0.)
+    for eta in (inner, (inner+outer)/2, outer, .0003, .005, .01, .085, .1, .199999, .200001),
+        r in (1.e-6,.003,.03,.1,.99999,1.00001,3.), (a,b) in ((1.,0.), (0.,1.), (.8,-.6))
+        p = (sqrt(1+eta),sqrt(1-eta),a*r,b*r)
+        actual = O._gaussian_beambeam_kick_response_principal(1.,p...)
+        ref = O._gaussian_beambeam_kick_response_principal(big(1.),BigFloat.(p)...)
+        @test gaussian_beambeam_kick(p...) == actual[1:2]
+        @test hypot((actual[1:2].-ref[1:2])...) <= 32eps(Float64)*hypot(ref[1:2]...)
+        @test maximum(abs,actual[3:5].-ref[3:5]) <= 64eps(Float64)
+    end
+end
+
+@testset "A live Gaussian restores its slices without writing through a borrowed kernel" begin
+    O = Octopus
+    k = ThinStrongBeam(O._thin_strong_beam_spec(; kbb=1.e-9, klum=2., beta=(1.,1.), sigma=(.001,.001)))
+    make(s) = GaussianStrongBeamSpec(; thin=k, ns=3, sigz=s)
+    static = compile_runtime(make(.01))
+    policy = CPUThreadsExecutionPolicy(threads=4)
+    values = TurnValue([.01,.02,.015,-.01]; name="kernel width", nominal=.01)
+    art = RunArtifact(; storage=:memory, append=true)
+    task = TrackingTask((make(values),); policy, artifact=art, loss_report=false)
+    rep = Phase6DRep((fill(v,32) for v in (1.e-4,0.,1.e-4,0.,.002,0.))...)
+    live = only(O._strong_beams_of(O._physics_line(O._runtime_entries(task,rep))))
+    @test static.thin === live.thin === k
+    centers = copy(live.slice_center)
+    k.last_luminosity = 42.
+    for (start,n) in ((0,2),(2,1),(3,1))
+        k.kbb, k.xo = (start+5)*1.e-9, (start+1)*1.e-6
+        before = map(f -> getfield(k,f),fieldnames(typeof(k)))
+        if start == 3
+            @test_throws ArgumentError execute!(task,rep; turns=n, start_turn=start)
+        else
+            expected = deepcopy(rep)
+            for t in start:(start+n-1)
+                execute!(TrackingTask((make(turn_value(values,t)),); policy,loss_report=false),
+                         expected; turns=1,start_turn=t)
+            end
+            execute!(task,rep; turns=n,start_turn=start)
+            @test coordinate_arrays(rep) == coordinate_arrays(expected)
+            @test live.last_luminosity == last(read(TaskOutput(art),:luminosity; name="strong_beam_1").value) > 0
+        end
+        @test isequal(map(f -> getfield(k,f),fieldnames(typeof(k))),before)
+        @test static.thin.kbb == (start+5)*1.e-9 && k.last_luminosity == 42.
+        @test live.slice_center == centers
+    end
+    close(art.image)
+end
+
+@testset "A compiled Gaussian kernel already supplies the only scale" begin
+    k = ThinStrongBeam(Octopus._thin_strong_beam_spec(; kbb=1.e-9, beta=(1.,1.), sigma=(.001,.001)))
+    for width in (.01, TurnValue([.01,.02];name="length",nominal=.01))
+        make() = GaussianStrongBeamSpec(;thin=k, ns=3, sigz=width, name="g")
+        g = make()
+        set_param!(g,:kbb,5.e-9)
+        @test_throws "stored twice" execute!(_sbs_task(g),_sbs_beam(;n=32);turns=2)
+        line = with_overrides(Lattice(BeamLine("L",[make()])),"L/g"=>(charge=-1.,npart=1.e11))
+        @test_throws "stored twice" execute!(_sbs_task(line),_sbs_beam(;n=32);turns=2)
+        @test k.kbb === 1.e-9 && k.klum === 1.
+    end
+end
+
+@testset "Standard Gaussian tail retains the inverse length scale" begin
+    f(s) = gaussian_beambeam_kick(1.01s,s,10s,10s)
+    @test all(isapprox.(1.e153 .* f(1.e153), f(1.); rtol=32eps(Float64),atol=0.))
+    for e in (.0003,.005,.024999,.025001), q in (6.,7.,8.,32.,5000.)
+        p = (sqrt(1+e),sqrt(1-e),.8sqrt(2q),-.6sqrt(2q))
+        r = Octopus._gaussian_beambeam_kick_response_principal(1.,p...)
+        ref = Octopus._gaussian_beambeam_kick_response_principal(big(1.),BigFloat.(p)...)
+        @test maximum(abs,r[1:2].-ref[1:2]) < 32eps(Float64)
+        @test maximum(abs,r[3:5].-ref[3:5]) < 256eps(Float64)
+    end
+end
+
+@testset "Standard Gaussian blend differentiates both weights" begin
+    O = Octopus
+    rule = O._gaussian_legendre_rule(2)
+    ref = O._gaussian_legendre_rule(32)
+    function scalar(p)
+        x, y, l, m = p
+        v, d = (l+m)/2, (l-m)/2
+        q, e = (x*x+y*y)/(2v), d/v
+        integral(nodes) = sum(nodes) do (t,w)
+            a, b = v+d*t, v-d*t
+            w*(v*exp(-t*(x*x/a+y*y/b)/2)/sqrt(a*b)-1)/t
+        end
+        S(t) = (t=clamp(t,0,1); t^3*(10-15t+6t^2))
+        w = 1-(1-S(10*(e-.2)))*(1-S((q-6)/2))
+        -log(v)+(1-w)*integral(rule)+w*integral(ref)
+    end
+    for (eta,q) in ((.25,1.),(.005,7.),(.25,7.),(.24,6.7))
+        p = [sqrt(2q)*.8,-sqrt(2q)*.6,1+eta,1-eta]
+        expected = ForwardDiff.gradient(scalar,p).*[-1,-1,2,2]
+        x,y,l,m = p
+        k = O._standard_core(1.,sqrt(l),sqrt(m),x,y,1.,eta,O._elliptic_gaussian_kick_principal,rule)
+        @test maximum(abs,collect(k[1:4]).-expected) < 2e-13
     end
 end

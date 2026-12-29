@@ -1,0 +1,22 @@
+--- a/src/elements/gaussian_quadrature.jl
++++ b/src/elements/gaussian_quadrature.jl
+@@ -93,6 +92,0 @@
+-# The CPU benefits from inlining the refinement loop. On CUDA, keeping
+-# a single copy of the loop reduces the cost of mixed flat-beam warps.
+-# The device overlay in track/strong_beam_track.jl changes only the
+-# call boundary. All three consumers use the same arithmetic.
+-@inline _gaussian_refine(rule, X2, Y2, eta, b, q, right, potential) =
+-    _gaussian_half(rule, X2, Y2, eta, b, q, right, potential)
+@@ -133,2 +127,2 @@
+-    hi = _gaussian_refine(rule,X2,Y2,eta,b,q,false,overlap) .+
+-         _gaussian_refine(rule,X2,Y2,eta,b,q,true,overlap)
++    hi = _gaussian_half(rule,X2,Y2,eta,b,q,false,overlap) .+
++         _gaussian_half(rule,X2,Y2,eta,b,q,true,overlap)
+--- a/src/track/strong_beam_track.jl
++++ b/src/track/strong_beam_track.jl
+@@ -191,5 +190,0 @@
+-		# Keep the repeated quadrature panels out of the CUDA caller's
+-		# instruction stream. The CPU inlines this same loop.
+-		CUDA.@device_override @noinline _gaussian_refine(rule, X2, Y2, eta, b, q, right, potential) =
+-			_gaussian_half(rule, X2, Y2, eta, b, q, right, potential)
+-

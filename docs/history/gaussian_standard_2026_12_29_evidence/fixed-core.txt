@@ -1,0 +1,2 @@
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.3s

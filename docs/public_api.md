@@ -311,18 +311,29 @@ one in a line or a task is refused by name).
 
 
 **Choosing a Gaussian field.** All three constructors accept
-`field_evaluator=:standard` (the default) or `:quadrature`. The latter
-avoids near-round cancellation in the Float64 kick and its covariance
-response. Keep the standard field for flat beams or a workload dominated
-by tails. Quadrature refines both ends of its integration interval and
-can cost much more in those regimes. On an RTX 4500 Ada a seven-slice
-head-on round-beam survey fell from 229 to 70 ns per particle-turn
-with quadrature, while a flat crossing case with boosts rose from 38 to
-1,191 ns. These are Float64 device timings. Both run on CPU and CUDA in Float32
-and Float64. Float32 covariance errors can be larger with quadrature.
-BigFloat references explicitly resolve to `:standard`. See the
-[derivation](theory/near_round_bassetti_erskine_switch.md#12-optional-quadrature-with-smooth-panel-refinement)
-and [accuracy and timing measurements](history/audit_gaussian_selection_2026_12_28.md).
+`field_evaluator=:standard` (the default) or `:quadrature`. Both run on CPU and
+CUDA with Float32 or Float64. The standard Float64 method integrates
+the core of nearly round beams directly and uses a scaled tail expansion
+when the covariance response would lose digits. For flat beams it keeps
+the Bassetti-Erskine calculation. Quadrature uses a smooth, adaptive
+16-node rule at all aspect ratios. Extra panels can make it much slower
+on flat beams and tails, and Float32 covariance errors can be larger.
+BigFloat references resolve to `:standard`. See the
+[derivation](theory/near_round_bassetti_erskine_switch.md#13-float64-standard-field)
+and [CPU and CUDA measurements](history/audit_gaussian_standard_2026_12_29.md).
+
+When `thin` is a compiled kernel, a live lens borrows it. Later changes
+to the caller's scale or orbit remain visible across windows. The lens
+owns its slice data and luminosity. A conditional covariance creates a
+private kernel for the new distribution. The compiled kernel already
+carries both scales. Supplying a second scale through an override or
+a later edit is an error.
+
+Each lens binds one evaluator per window. A task action before the
+first tracked turn can select the evaluator when a reference program
+recompiles the line. The execution audit and artifact record that
+binding. To change it after tracking starts, start another window.
+An in-window recompile that would change it stops before that turn.
 
 ```julia
 lens = GaussianStrongBeamSpec(; ns=1, beta=(1.,1.), sigma=(0.00201,0.002),
@@ -597,6 +608,16 @@ keywords `actions` and `observers` (give every task-level hook through
 ..., launch = CUDALaunchConfig(threads = ..., blocks = ...))`), and the
 backend-tag and positional-policy `track!` (use `track!(rep, elems, turns;
 policy = ..., context = ...)`).
+
+**Custom observer bindings.** A programmed `TrackingTask` can recompile
+the line after a static knob moves. Use
+`Octopus.prepare_observer!(observer, runtime_elems)` to replace handles
+to compiled elements. This method can run repeatedly. Keep collected
+rows intact. Use the form with `schedule, turns, first_turn` for
+once-per-window initialization and call the two-argument method there
+if your observer keeps handles. An in-line binding sees the elements
+preceding the observer. A task-level binding sees the complete line.
+
 The counter RNG draws `Float32` and `Float64`. Lumped radiation with
 excitation draws in the beam precision. Both task kinds and `track!`
 refuse an unsupported draw type before the first element. Damping alone

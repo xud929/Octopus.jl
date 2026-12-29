@@ -858,8 +858,8 @@ reference material, not API docs; the implementing code links back to them.
 - [`near_round_bassetti_erskine_switch.md`](theory/near_round_bassetti_erskine_switch.md)
   — near-round analytic Gaussian evaluation: invariant anisotropy, the
   fixed-interval field integral and third-order potential expansion,
-  precision-scaled smooth blending, the stable near-axis evaluator, and the
-  recorded CPU/CUDA continuity experiment.
+  the Float64 core and scaled tail, the two adaptive quadrature
+  overlaps and the CPU/CUDA continuity experiment.
 - [`node_interaction_grid.md`](theory/node_interaction_grid.md) — what
   `interaction_grid = :node` is for and why it works: the mesh is a step function
   of `z` under per-slice-pair sizing, the algorithm is already `C^0` and only the
@@ -944,6 +944,14 @@ reference material, not API docs; the implementing code links back to them.
   is a result worth recording.
 
 ## Development history and records (`history/`)
+
+- [Float64 Gaussian field, observer lifetimes and quadrature cost](history/audit_gaussian_standard_2026_12_29.md)
+  covers the two cancellation witnesses, the retained ceilings, CPU
+  and CUDA comparisons, observer rebinding, kernel ownership and
+  MPFR preparation. The [reproduction guide](history/gaussian_standard_2026_12_29_evidence/README.md)
+  indexes the runs and [three reviews](history/audit_gaussian_standard_2026_12_29.md#neighbor-review).
+<!-- indexed-wholesale: history/audit_gaussian_standard_2026_12_29_unit_reports -->
+<!-- indexed-wholesale: history/gaussian_standard_2026_12_29_evidence -->
 
 - [Standard Gaussian kicks, live state and quadrature cost](history/gaussian_standard_plan_2026_12_29.md)
   records the approved accuracy, ownership, precision and reporting

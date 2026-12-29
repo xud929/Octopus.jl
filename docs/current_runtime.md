@@ -320,12 +320,17 @@ X's on the coordinates it bounds at or below its turns, each with an open
 `docs/todo.md` row (a quarter or half turn per body step, a drift-kick body
 with skew content or many steps, a pitched or translated misalignment frame, a
 misaligned curved element, a solenoid near pi per step, damping inside
-dispersion maps, a patch with offsets and angles, a strong beam near round in
-Float64); a line holding a member so declared is named NOT JUDGED for X, and
+dispersion maps, a patch with offsets and angles). A line holding a member so declared is named NOT JUDGED for X, and
 for G where the member bounds CPU against CUDA in its precision, with the
 member and its row. Named and never passed: an instance with no 256-bit route
 (`_no_exact_route`, with its reason), a C coordinate, a turn with no survivor,
 a declared instance above its turns.
+
+The standard Gaussian now passes through the ordinary G and X checks.
+The [Gaussian accuracy study](history/audit_gaussian_standard_2026_12_29.md)
+retains both three-turn Float64 ceilings as additional checks. The
+near-round guard uses the minimum transported anisotropy below 0.2.
+The wide-core guard also requires a normalized radius below one.
 
 The instance set is `_rounding_instances(T)`: every registered kind's registry
 example (the `class point` rows; `_example_measurement_point`), the frozen

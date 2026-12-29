@@ -571,6 +571,9 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     ops = _rounding_compiled_ops(element)
     # the member rule, G's (`_rounding_g`) and X's alike, at the read's turns (a survival gate reads them: RV2-10)
     dec = _rounding_declared_of(ops, T, P1; turns=turns)
+    # Preserve the Gaussian ceilings on single elements in addition to X.
+    frame = T === Float64 && P1 == 1 && length(ops) == 1 ? _rounding_frame(only(ops)) : nothing
+    limits = _gaussian_rounding_limits(frame isa MisalignedElement ? _rounding_frame(frame.inner) : frame)
     declared = dec.declared
     line_members = dec.members
     member_words = _rounding_member_words(line_members)
@@ -668,6 +671,16 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
         elseif r !== nothing && verified && !isempty(line_members)
             push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: $(member_words)")
         elseif r !== nothing && verified
+            if t <= 3
+                for limit in limits, c in limit.coordinates, (arm, d) in arms_d
+                    # A placement's own larger allowance still applies to
+                    # the composed coordinate, as in the original merge.
+                    c in bounded && _declared_exact(declared, T, c) !== nothing && continue
+                    q = getfield(d, c).ulps
+                    q <= limit.ulps || push!(violations,
+                        "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps exceeds $(limit.ulps) ($(limit.row))")
+                end
+            end
             needX(c) = any(getfield(d, c).ulps > CA for (_, d) in arms_d)
             envX_at() = (envX_ref[] === nothing && (envX_ref[] = [maximum(getfield(_rounding_distance(m[t], r, S, T), cx).ulps for m in envX_series()) for cx in _COORDINATE_NAMES]); envX_ref[])
             for c in _COORDINATE_NAMES
@@ -1539,7 +1552,7 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
         # a wide strong beam (unit F7's finding 2; unit W, 2026-12-13, review leads RV3-1, RV3-15, RV3-16): 1 mm, kbb
         # 1e-4, the reader's beam within 0.13 of its sigma, its kick setting the momenta's scale, where the
         # Bassetti-Erskine difference exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the Float64 w's rounding.
-        # At eta 0.01 the wide core's declared cause's measured row (B by X on x, y and pz, 1.19 / 1.94 / 1.56 of
+        # At eta 0.01 the original wide-core witness (B by X on x, y and pz, 1.19 / 1.94 / 1.56 of
         # C_A max(envX, 1) at 400 particles, py 398.2 ulps, on the w with the Maclaurin series near the origin; 2382 on
         # py with Weideman's form there); beyond the near-round range (eta 0.5) A since the series, 0.67 at 2000 particles
         # (4.36 with Weideman's form): a guard of w near the origin, its headroom 1.5 (at eta 0.3 it read 0.956, the

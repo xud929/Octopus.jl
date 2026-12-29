@@ -1,0 +1,85 @@
+Precompiling packages...
+  54440.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 56 seconds. 156 already precompiled.
+Precompiling packages...
+   8737.2 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+ 275929.8 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 276 seconds
+Precompiling packages...
+    541.6 ms  ✓ ArrayInterfaceGPUArraysCoreExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+    723.2 ms  ✓ ArrayInterfaceForwardDiffExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   5257.9 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+    987.0 ms  ✓ SymbolicIndexingInterfacePrettyTablesExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+  13864.6 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 14 seconds
+Precompiling packages...
+   3861.6 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 7 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+=== extracted: A Gaussian kick reads the current beam energy at compile and at each turn (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+A Gaussian kick reads the current beam energy at compile and at each turn |   12     12  11.2s
+=== extracted: A changed static knob reaches the nominal Gaussian covariance inside a turn expression (strong_beam_scales.jl) ===
+Test Summary:                                                                          | Pass  Total  Time
+A changed static knob reaches the nominal Gaussian covariance inside a turn expression |    3      3  4.2s
+=== extracted: A live Gaussian restores its slices without writing through a borrowed kernel (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+A live Gaussian restores its slices without writing through a borrowed kernel |   15     15  40.6s
+=== extracted: A moving Gaussian keeps its handle, nominal fields and luminosity (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Broken  Total   Time
+A moving Gaussian keeps its handle, nominal fields and luminosity |   32       1     33  26.3s
+=== extracted: A program rebinds Gaussian readouts without restarting the observer window (reference_preparation.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A program rebinds Gaussian readouts without restarting the observer window |   36     36  14.1s
+=== extracted: Declaration reports use the rounding reader's significant digits (rounding_float64.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+Declaration reports use the rounding reader's significant digits |    8      8  0.4s
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Broken  Total   Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   49       1     50  32.7s
+=== extracted: Gaussian quadrature differentiates the same potential across both transitions (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Broken  Total  Time
+Gaussian quadrature differentiates the same potential across both transitions |  682       2    684  2.9s
+=== extracted: Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) (elements_tracking.jl) ===
+  MPFR's constant caches after `using Octopus` in a fresh process: Dict{SubString{String}, Int64}("catalan" => 4096, "log2" => 4573, "pi" => 4505, "euler" => 4096) (warmed at 4096 bits)
+Test Summary:                                                                                                                                                                                                                    | Pass  Total  Time
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) |    5      5  7.5s
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  137    137  9.6s
+=== extracted: Near-round precision support and tracking consumers (elements_tracking.jl) ===
+Test Summary:                                       | Pass  Total   Time
+Near-round precision support and tracking consumers |   29     29  11.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.0s
+=== extracted: Standard Gaussian forces and covariance derivatives retain core digits (strong_beam_scales.jl) ===
+Test Summary:                                                          | Pass  Total  Time
+Standard Gaussian forces and covariance derivatives retain core digits |  630    630  0.4s
+=== extracted: The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7) (rounding_float64.jl) ===
+Test Summary:                                                                                                                                                                                                                             | Pass  Total   Time
+The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7) |   19     19  25.7s
+=== extracted: The standard Gaussian keeps both Float64 ceilings in addition to X (elements_tracking.jl) ===
+Test Summary:                                                      | Pass  Broken  Total   Time
+The standard Gaussian keeps both Float64 ceilings in addition to X |   21       1     22  40.3s
+=== extracted: Weak-strong coupled covariance and longitudinal limits (elements_tracking.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Weak-strong coupled covariance and longitudinal limits |   19     19  2.4s
+=== extracted run finished; failed blocks: 0 ===

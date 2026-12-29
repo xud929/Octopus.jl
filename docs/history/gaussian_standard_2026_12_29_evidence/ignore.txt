@@ -1,0 +1,131 @@
+=== prelude: /home/cfsd/dxu/Library/Julia/Octopus/docs/history/gaussian_standard_2026_12_29_evidence/ignore.jl ===
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Gaussian field evaluator selection, precision, snapshots and continuation: Test Failed at strong_beam_scales.jl[Gaussian field evaluator selection, precision, snapshots and continuation]:10
+  Expression: standard != (compile_runtime(q))(point...)
+   Evaluated: (0.0001, 0.002478231170291398, 0.0001, 0.0024906482964331764, 0.0, 3.0862396674823393e-6) != (0.0001, 0.002478231170291398, 0.0001, 0.0024906482964331764, 0.0, 3.0862396674823393e-6)
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_beam_scales.jl[Gaussian field evaluator selection, precision, snapshots and continuation]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_beam_scales.jl[Gaussian field evaluator selection, precision, snapshots and continuation]:10 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                             | Pass  Fail  Broken  Total     Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   48     1       1     50  1m26.2s
+RNG of the outermost testset: Xoshiro(0x708c26b2cad15fe1, 0x53ccdd2a59e8ebae, 0xbcbed6d232bc73b9, 0x5a13571639fa21f0, 0x923451e86c115318)
+!!! block failed: Gaussian field evaluator selection, precision, snapshots and continuation -- Some tests did not pass: 48 passed, 1 failed, 0 errored, 1 broken.
+=== extracted: Gaussian kick choices reach both live beams and the analytic PIC add-back (strong_strong.jl) ===
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9] != [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [1.5769886304293732e-9, -1.576988655407667e-9, 1.5769886316684484e-9, -1.5769886566467423e-9, 2.338701048156082e-9, -2.3387010734276535e-9, 2.338701049989001e-9, -2.3387010752605724e-9, 2.9069505138797457e-9, -2.906950539368151e-9  …  6.412617687311792e-9, -6.412617714099438e-9, 6.639359031710641e-9, -6.639359058579958e-9, 6.639359036833674e-9, -6.6393590637029915e-9, 6.858478883328328e-9, -6.858478910276291e-9, 6.858478888615919e-9, -6.858478915563882e-9] != [1.5769886304293732e-9, -1.576988655407667e-9, 1.5769886316684484e-9, -1.5769886566467423e-9, 2.338701048156082e-9, -2.3387010734276535e-9, 2.338701049989001e-9, -2.3387010752605724e-9, 2.9069505138797457e-9, -2.906950539368151e-9  …  6.412617687311792e-9, -6.412617714099438e-9, 6.639359031710641e-9, -6.639359058579958e-9, 6.639359036833674e-9, -6.6393590637029915e-9, 6.858478883328328e-9, -6.858478910276291e-9, 6.858478888615919e-9, -6.858478915563882e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9] != [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9] != [7.884943311079434e-10, -7.884943311079325e-10, 7.884943311079434e-10, -7.884943311079325e-10, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.1693505428555059e-9, -1.1693505428554951e-9, 1.4534752765009688e-9, -1.453475276500958e-9  …  3.206308821320788e-9, -3.206308821320777e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.319679489849677e-9, -3.3196794898496664e-9, 3.429239409199145e-9, -3.429239409199134e-9, 3.429239409199145e-9, -3.429239409199134e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9] != [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [1.1714953302968871e-9, -1.797656226673198e-9, 1.1656967803512444e-9, -1.8028469589291344e-9, 1.8899867192027822e-9, -2.513492377035844e-9, 1.881168247791719e-9, -2.52097364740623e-9, 2.4260241323133345e-9, -3.0475480327231667e-9  …  5.705936376518463e-9, -6.359978674214529e-9, 5.947295730548022e-9, -6.55576921983354e-9, 5.918704210084348e-9, -6.573541545401859e-9, 6.154032978014974e-9, -6.761737788939433e-9, 6.124308096031275e-9, -6.779914091693739e-9] != [1.1714953302968871e-9, -1.797656226673198e-9, 1.1656967803512444e-9, -1.8028469589291344e-9, 1.8899867192027822e-9, -2.513492377035844e-9, 1.881168247791719e-9, -2.52097364740623e-9, 2.4260241323133345e-9, -3.0475480327231667e-9  …  5.705936376518463e-9, -6.359978674214529e-9, 5.947295730548022e-9, -6.55576921983354e-9, 5.918704210084348e-9, -6.573541545401859e-9, 6.154032978014974e-9, -6.761737788939433e-9, 6.124308096031275e-9, -6.779914091693739e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9] != [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Gaussian kick choices reach both live beams and the analytic PIC add-back: Test Failed at strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60
+  Expression: a[1] != b[1]
+   Evaluated: [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9] != [5.857477087370033e-10, -8.988280954264212e-10, 5.828484318191633e-10, -9.014234619984705e-10, 9.449934048853354e-10, -1.2567461766460121e-9, 9.40584166831281e-10, -1.2604868119393271e-9, 1.2130121105030948e-9, -1.523774007944255e-9  …  2.8529681584101105e-9, -3.1799893066368713e-9, 2.9736478308275603e-9, -3.2778845761220292e-9, 2.9593520656101298e-9, -3.286770737184386e-9, 3.0770164447617624e-9, -3.3808688553445196e-9, 3.062153998625146e-9, -3.389957004911114e-9]
+
+Stacktrace:
+ [1] top-level scope
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ strong_strong.jl[Gaussian kick choices reach both live beams and the analytic PIC add-back]:60 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                             | Pass  Fail  Broken  Total   Time
+Gaussian kick choices reach both live beams and the analytic PIC add-back |  172     8       2    182  52.3s
+RNG of the outermost testset: Xoshiro(0x708c26b2cad15fe1, 0x53ccdd2a59e8ebae, 0xbcbed6d232bc73b9, 0x5a13571639fa21f0, 0x923451e86c115318)
+!!! block failed: Gaussian kick choices reach both live beams and the analytic PIC add-back -- Some tests did not pass: 172 passed, 8 failed, 0 errored, 2 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Gaussian field evaluator selection, precision, snapshots and continuation
+  FAILED: Gaussian kick choices reach both live beams and the analytic PIC add-back

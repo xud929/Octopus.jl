@@ -1,0 +1,20 @@
+tail 1.0 (0.0999899469714487, 0.10001004696840346)
+tail 1.0e153 (0.0, -0.0)
+tail 1.0e-155 (0.09998994697144868, 0.10001004696840349)
+raw refused 1.0e-9 ArgumentError: g: gaussian_strong_beam.kbb cannot vary by turn: configuration, unsupported placement and survey fields are fixed
+physics refused 1.0e-9 ArgumentError: g: gaussian_strong_beam at its nominal setting: sigz must be positive, got 0.0
+A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 there, and a table or a function reads its `nominal` keyword (0 for a table without one).
+placed refused 1.0e-9 ArgumentError: L/g: gaussian_strong_beam at its nominal setting: sigz must be positive, got 0.0
+A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 there, and a table or a function reads its `nominal` keyword (0 for a table without one).
+(at = 0, saved = false, seen = [:quadrature, :quadrature, :quadrature], log = [:standard], rows = Any[])
+(at = 0, saved = true, seen = [:quadrature, :quadrature, :quadrature], log = [:standard], rows = ["standard"])
+(at = 1, saved = false, seen = [:standard, :quadrature, :quadrature], log = [:standard], rows = Any[])
+(at = 1, saved = true, seen = [:standard, :quadrature, :quadrature], log = [:standard], rows = ["standard"])
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429

@@ -226,8 +226,8 @@ end
     # (a 3 m quadrupole B down to a pitch of 1e-7, z's alone there, the faces' offset: within X since the faces' offset
     # session formed it from small quantities), the translation above 0.1 mm, the drift-kick body's content beyond
     # the dipole and a normal gradient at either order, the curved body with kicks from 32 steps in Float64 and from 20 in
-    # Float32 (below F2's 24, a 1 m body of 22 steps read B), the near
-    # round strong beam below eta 0.2. Their readings are the instance set's rows "(RV2-9)", judged by the set's testset.
+    # Float32 (below F2's 24, a 1 m body of 22 steps read B), the Gaussian
+    # ceiling below eta 0.2 (now checked in addition to X). Their readings are the instance set's rows "(RV2-9)", judged by the set's testset.
     O = Octopus
     causes_of(spec, T) = (d = O._declared_for(O._declared_class(only(O._rounding_compiled_ops(O._cross_backend_in_precision(spec, T)))), T);
                           d === nothing ? String[] : [c.regime for c in O._declared_causes(d)])
@@ -249,9 +249,12 @@ end
              ("a 1 m body of 56 steps", dkb(L=1.0, angle=0.1, nst=56), "a curved body with kicks", (Float64,)),
              ("a 3 m body of 40 steps", dkb(L=3.0, angle=0.3, k1=0.2, nst=40), "a curved body with kicks", (Float64,)),
              ("a 1 m body of 22 steps", dkb(L=1.0, angle=0.1, nst=22), "a curved body with kicks", (Float32,)),
-             ("a near-round beam at eta 0.085", near_round(0.085), "a strong beam nearly round", (Float64,)),
-             ("an x-py coupled beam at eta 0.1", GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled)),
-              "a strong beam nearly round", (Float64,)))
+             )
+    for spec in (near_round(0.085), GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled)))
+        op = only(O._rounding_compiled_ops(spec))
+        @test O._declared_class(op) === nothing
+        @test only(O._gaussian_rounding_limits(op)).ulps == 1024
+    end
     for (label, spec, regime, Ts) in cases, T in Ts
         @testset let case = label, T = T, causes = causes_of(spec, T)
             @test any(c -> startswith(c, regime), causes)
@@ -736,5 +739,23 @@ end
         late = O._rounding_read("pitch", pitched, T; turns=4, cuda_series=late_error)
         @test any(s -> occursin("4 turns", s) && occursin("CPU against CUDA pz", s), late.violations)
         @test !any(s -> occursin("G NOT JUDGED", s), late.named)
+    end
+end
+
+@testset "Declaration reports use the rounding reader's significant digits" begin
+    for T in (Float32, Float64)
+        ratio = T(1.0001)
+        q = T(68.8123)
+        witness = (; ratio, arm="CPU", coordinate=:px, turn=2, envX=T(.00456), ulps=q)
+        key = ("example",:exact)
+        inside, outside = (label="inside",), (label="outside",)
+        text = rounding_declaration_line(T, first(key), inside, (;witness), outside)
+        @test occursin("inside at 1.0 of C_A(P)", text)
+        @test occursin("envX 0.0046)", text)
+        bound = rounding_bound_line(T, key, Dict(key=>512), 512, q, "inside px")
+        @test occursin("rule's 512 from 68.8 ulps", bound)
+        @test isempty(Octopus._rounding_declaration_problems(
+            Octopus.DeclaredClass("example", (:px,), (nothing,nothing), (512,512), 3, ("sample",), "test"),
+            witness; open_rows=Dict("sample"=>"open")))
     end
 end

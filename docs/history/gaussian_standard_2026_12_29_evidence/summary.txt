@@ -1,0 +1,824 @@
+weak cpu repeat-before repeat-after ns/particle-turn median/min/max, bytes, median ratio, disjoint ranges
+W/flat/cross/mixed/Float32 fused candidate 11000/9313.2/12030 8519.7/8157.3/9037.6 143120 143120 0.7745 faster
+W/flat/cross/mixed/Float32 fused standard 1346.5/1094.2/1979.7 808.32/733.25/1001.6 143120 143120 0.6003 faster
+W/flat/cross/mixed/Float32 isolated candidate 12266/9719.9/13338 8820.6/8247.8/9448.5 117776 117776 0.7191 faster
+W/flat/cross/mixed/Float32 isolated standard 1830.4/1383.1/2165 1126.4/1018.9/1273.2 117776 117776 0.6154 faster
+W/flat/cross/mixed/Float64 fused candidate 5823.7/5318.7/6652.7 5489.1/5030.2/5643.7 178736 178736 0.9425 overlap
+W/flat/cross/mixed/Float64 fused standard 655.47/591.29/1019.9 668.48/574.83/934.72 178736 178736 1.0198 overlap
+W/flat/cross/mixed/Float64 isolated candidate 6177.3/5503.6/6765.6 5933.5/5327.6/6301.4 120848 120848 0.9605 overlap
+W/flat/cross/mixed/Float64 isolated standard 838.79/675.57/1229.9 790.78/664.32/1106.2 120848 120848 0.9428 overlap
+W/flat/cross/sorted/Float32 fused candidate 11338/9477.9/12803 8452.9/8017.8/10870 143120 143120 0.7455 overlap
+W/flat/cross/sorted/Float32 fused standard 1273.7/981.66/1918 896.67/746.84/1064.9 143120 143120 0.704 overlap
+W/flat/cross/sorted/Float32 isolated candidate 11929/9496.8/13070 8717.7/8267.3/9556.6 117776 117776 0.7308 overlap
+W/flat/cross/sorted/Float32 isolated standard 1596.8/1168.9/1872.7 1046.3/946.4/1366.9 117776 117776 0.6553 overlap
+W/flat/cross/sorted/Float64 fused candidate 5995.7/5168.5/6296.6 5065.1/4824.5/6072.5 178736 178736 0.8448 overlap
+W/flat/cross/sorted/Float64 fused standard 735.92/649.12/806.69 611.82/543.43/730.41 178736 178736 0.8314 overlap
+W/flat/cross/sorted/Float64 isolated candidate 5849/5473.7/6507.7 5511.8/5003.5/6319.5 120848 120848 0.9423 overlap
+W/flat/cross/sorted/Float64 isolated standard 697.51/652.83/1258.3 815.62/664.88/1004.9 120848 120848 1.1693 overlap
+W/round/cross/mixed/Float32 fused candidate 3126.9/2504.7/4255.3 1931.7/1855.4/2080.1 143120 143120 0.6177 faster
+W/round/cross/mixed/Float32 fused standard 680.82/524.57/1469.6 461.6/402.05/602.89 143120 143120 0.678 overlap
+W/round/cross/mixed/Float32 isolated candidate 3681/3559.9/4106.8 2156.6/1919.6/2457.5 117776 117776 0.5859 faster
+W/round/cross/mixed/Float32 isolated standard 1338.5/865.59/1504 786.72/558.63/928.73 117776 117776 0.5878 overlap
+W/round/cross/mixed/Float64 fused candidate 1988.6/1706.8/2116.5 1630.7/1416.8/1824.2 178736 178736 0.82 overlap
+W/round/cross/mixed/Float64 fused standard 650.74/493.46/784.14 601.17/488.45/743.19 178736 178736 0.9238 overlap
+W/round/cross/mixed/Float64 isolated candidate 1926.3/1878.8/2804.9 1748.4/1600.6/2254.5 120848 120848 0.9076 overlap
+W/round/cross/mixed/Float64 isolated standard 821.29/617.16/1378.7 796.96/631.88/1136.6 120848 120848 0.9704 overlap
+W/round/cross/sorted/Float32 fused candidate 3221.1/2871/4149.1 1983.1/1866/2198.6 143120 143120 0.6157 faster
+W/round/cross/sorted/Float32 fused standard 727.15/429.1/910.01 500.94/411.74/824.48 143120 143120 0.6889 overlap
+W/round/cross/sorted/Float32 isolated candidate 4055.8/3490.4/5133.3 2122.3/1903.6/2592.3 117776 117776 0.5233 faster
+W/round/cross/sorted/Float32 isolated standard 1200.4/717.84/1415.3 657.66/527.96/986.79 117776 117776 0.5479 overlap
+W/round/cross/sorted/Float64 fused candidate 1932.3/1832.9/2223.8 1685.6/1559.1/2218.2 178736 178736 0.8724 overlap
+W/round/cross/sorted/Float64 fused standard 602.6/532.92/702.37 596.2/489.69/804.38 178736 178736 0.9894 overlap
+W/round/cross/sorted/Float64 isolated candidate 2198.8/1726.2/2804.7 1892.7/1682.5/2261 120848 120848 0.8608 overlap
+W/round/cross/sorted/Float64 isolated standard 960.61/634.48/1167.3 721.85/609.21/918.17 120848 120848 0.7515 overlap
+survey/flat/cross/mixed/Float32 isolated candidate 8283.2/6742.9/8866.6 6152.3/5893.8/7982.1 33840 33840 0.7427 overlap
+survey/flat/cross/mixed/Float32 isolated standard 903.07/709.07/1283.1 935.08/712.74/1594.9 33840 33840 1.0354 overlap
+survey/flat/cross/mixed/Float64 isolated candidate 4936/4166.6/6282.6 4215.2/3980.7/4484.7 34096 34096 0.854 overlap
+survey/flat/cross/mixed/Float64 isolated standard 702.37/529.47/883.92 665.59/527.32/809.55 34096 34096 0.9476 overlap
+survey/flat/cross/sorted/Float32 isolated candidate 6776/6555.6/7317.6 6268.7/5927.4/8004.5 33840 33840 0.9251 overlap
+survey/flat/cross/sorted/Float32 isolated standard 907.45/717.69/1351.7 757.03/717.97/1029.1 33840 33840 0.8342 overlap
+survey/flat/cross/sorted/Float64 isolated candidate 5553.8/4173.7/5704.5 4437/3955/5367.7 34096 34096 0.7989 overlap
+survey/flat/cross/sorted/Float64 isolated standard 692.8/504.8/702.98 695.55/511.21/705.84 34096 34096 1.004 overlap
+survey/flat/head/mixed/Float32 isolated candidate 7164.4/6233.5/8168.4 6049.8/5686.7/7934.2 33840 33840 0.8444 overlap
+survey/flat/head/mixed/Float32 isolated standard 947.88/719.44/978.96 923.26/718.18/1403.8 33840 33840 0.974 overlap
+survey/flat/head/mixed/Float64 isolated candidate 5358.4/4247.7/5870.7 4336.2/3888.9/4874.4 34096 34096 0.8092 overlap
+survey/flat/head/mixed/Float64 isolated standard 674.19/551.5/709.49 623.18/522.89/899.49 34096 34096 0.9243 overlap
+survey/flat/head/sorted/Float32 isolated candidate 6602.9/6149.6/7193.4 5931.2/5794.3/7679.6 33840 33840 0.8983 overlap
+survey/flat/head/sorted/Float32 isolated standard 940.87/724.62/1459.5 919.05/730.74/966.47 33840 33840 0.9768 overlap
+survey/flat/head/sorted/Float64 isolated candidate 5242.6/4230.8/5403 4128.9/3877.1/5215.4 34096 34096 0.7876 overlap
+survey/flat/head/sorted/Float64 isolated standard 673.24/637.93/927.01 530.78/503.77/649.84 34096 34096 0.7884 overlap
+survey/round/cross/mixed/Float32 isolated candidate 939.25/702.05/970.64 784.9/617.61/876.98 33840 33840 0.8357 overlap
+survey/round/cross/mixed/Float32 isolated standard 435.25/323.38/1094.6 439.17/321.48/854.17 33840 33840 1.009 overlap
+survey/round/cross/mixed/Float64 isolated candidate 869.41/815.31/908.91 748.02/563.74/756.42 34096 34096 0.8604 faster
+survey/round/cross/mixed/Float64 isolated standard 684.52/523.2/934.16 586.23/458.06/604.61 34096 34096 0.8564 overlap
+survey/round/cross/sorted/Float32 isolated candidate 727.85/712.47/965.77 640.8/622.45/827.34 33840 33840 0.8804 overlap
+survey/round/cross/sorted/Float32 isolated standard 438.87/418.56/1099.9 426.61/330.27/1162.6 33840 33840 0.9721 overlap
+survey/round/cross/sorted/Float64 isolated candidate 861.6/777.81/1299 592.92/560.36/1318.1 34096 34096 0.6882 overlap
+survey/round/cross/sorted/Float64 isolated standard 701.09/568.16/881.95 596.09/453.76/884.89 34096 34096 0.8502 overlap
+survey/round/head/mixed/Float32 isolated candidate 671.5/511.45/1268 641.29/540.39/940.28 33840 33840 0.955 overlap
+survey/round/head/mixed/Float32 isolated standard 397.2/373.2/512.55 395.52/377.14/1158.9 33840 33840 0.9958 overlap
+survey/round/head/mixed/Float64 isolated candidate 624.09/501.42/628.55 606.16/478.45/664.8 34096 34096 0.9713 overlap
+survey/round/head/mixed/Float64 isolated standard 777.57/760.43/1272.1 532.66/417.56/606.82 34096 34096 0.685 faster
+survey/round/head/sorted/Float32 isolated candidate 666.87/517.41/692.59 546.19/533.98/691.75 33840 33840 0.819 overlap
+survey/round/head/sorted/Float32 isolated standard 504.54/368.08/1146.9 416.94/376.02/1283.7 33840 33840 0.8264 overlap
+survey/round/head/sorted/Float64 isolated candidate 635.95/459.17/967.71 654.2/500.03/1234.7 34096 34096 1.0287 overlap
+survey/round/head/sorted/Float64 isolated standard 762.51/586.34/1119.5 528.18/437.24/582.37 34096 34096 0.6927 faster
+paired cpu W/flat/cross/mixed/Float32 fused quadrature/standard 10.499/8.8998/12.029
+paired cpu W/flat/cross/mixed/Float32 isolated quadrature/standard 7.971/6.7795/9.1654
+paired cpu W/flat/cross/mixed/Float64 fused quadrature/standard 7.8899/6.0378/9.6185
+paired cpu W/flat/cross/mixed/Float64 isolated quadrature/standard 7.5136/5.4492/8.8383
+paired cpu W/flat/cross/sorted/Float32 fused quadrature/standard 10.406/7.9375/12.123
+paired cpu W/flat/cross/sorted/Float32 isolated quadrature/standard 7.9015/6.478/9.5183
+paired cpu W/flat/cross/sorted/Float64 fused quadrature/standard 8.475/7.3896/9.3207
+paired cpu W/flat/cross/sorted/Float64 isolated quadrature/standard 6.6711/4.982/9.4628
+paired cpu W/round/cross/mixed/Float32 fused quadrature/standard 4.2175/3.3327/4.7707
+paired cpu W/round/cross/mixed/Float32 isolated quadrature/standard 2.6165/2.4441/4.2478
+paired cpu W/round/cross/mixed/Float64 fused quadrature/standard 2.6949/2.344/3.2175
+paired cpu W/round/cross/mixed/Float64 isolated quadrature/standard 2.3262/1.6146/2.5331
+paired cpu W/round/cross/sorted/Float32 fused quadrature/standard 3.8876/2.2969/4.9228
+paired cpu W/round/cross/sorted/Float32 isolated quadrature/standard 3.3472/2.5517/3.8626
+paired cpu W/round/cross/sorted/Float64 fused quadrature/standard 2.8882/2.0727/3.631
+paired cpu W/round/cross/sorted/Float64 isolated quadrature/standard 2.6275/1.9641/3.1192
+paired cpu survey/flat/cross/mixed/Float32 isolated quadrature/standard 6.5935/3.7934/10.016
+paired cpu survey/flat/cross/mixed/Float64 isolated quadrature/standard 6.706/5.2068/8.1592
+paired cpu survey/flat/cross/sorted/Float32 isolated quadrature/standard 8.0974/6.0402/10.688
+paired cpu survey/flat/cross/sorted/Float64 isolated quadrature/standard 7.7164/5.7094/8.2947
+paired cpu survey/flat/head/mixed/Float32 isolated quadrature/standard 7.9242/4.3097/9.5699
+paired cpu survey/flat/head/mixed/Float64 isolated quadrature/standard 7.0505/4.8316/8.284
+paired cpu survey/flat/head/sorted/Float32 isolated quadrature/standard 6.4721/6.137/8.112
+paired cpu survey/flat/head/sorted/Float64 isolated quadrature/standard 7.9511/6.031/9.0791
+paired cpu survey/round/cross/mixed/Float32 isolated quadrature/standard 1.9224/0.73288/2.4285
+paired cpu survey/round/cross/mixed/Float64 isolated quadrature/standard 1.2595/0.9324/1.501
+paired cpu survey/round/cross/sorted/Float32 isolated quadrature/standard 1.7792/0.54446/1.9393
+paired cpu survey/round/cross/sorted/Float64 isolated quadrature/standard 1.2566/0.73591/2.1492
+paired cpu survey/round/head/mixed/Float32 isolated quadrature/standard 1.4414/0.48247/2.3462
+paired cpu survey/round/head/mixed/Float64 isolated quadrature/standard 1.1462/0.89823/1.4722
+paired cpu survey/round/head/sorted/Float32 isolated quadrature/standard 1.3991/0.46028/1.6591
+paired cpu survey/round/head/sorted/Float64 isolated quadrature/standard 1.152/0.8701/2.3377
+before cpu long coord emit lum tune 8.33123774646756e-14 1.462925955308925e-16 6.661338147750939e-16 1.3877787807814457e-16
+before cpu live coord emit lum tune 1.770298859761488e-14 1.8200706049097885e-16 6.547853234338042e-16 8.326672684688674e-17
+before cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 6.4643e-15
+before cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+before cpu W128 flat=false false false ms/turn 4.8792/4.332/5.3927 median bytes/window 5148848
+before cpu W128 flat=false false true ms/turn 3.4601/3.1049/4.2428 median bytes/window 7618736
+before cpu W128 flat=false true false ms/turn 11.799/10.683/12.42 median bytes/window 5148848
+before cpu W128 flat=false true true ms/turn 9.4041/8.8625/10.729 median bytes/window 7618736
+before cpu W128 flat=true false false ms/turn 5.1732/4.6938/6.0146 median bytes/window 5148848
+before cpu W128 flat=true false true ms/turn 3.9002/3.6304/4.106 median bytes/window 7618736
+before cpu W128 flat=true true false ms/turn 28.771/27.838/29.495 median bytes/window 5148848
+before cpu W128 flat=true true true ms/turn 24.573/24.258/25.181 median bytes/window 7618736
+before cpu gaussian1 flat Standard wall ms/turn 5.4228/4.5932/6.1118 median bytes/window 675728
+before cpu gaussian1 flat Variant wall ms/turn 33.746/27.12/39.837 median bytes/window 675760
+before cpu gaussian1 near Standard wall ms/turn 6.4639/4.8104/7.3713 median bytes/window 675728
+before cpu gaussian1 near Variant wall ms/turn 5.8986/4.5071/7.523 median bytes/window 675728
+before cpu gaussian64 flat Standard wall ms/turn 6.2748/4.6443/7.9612 median bytes/window 34140448
+before cpu gaussian64 flat Variant wall ms/turn 40.899/38.443/43.087 median bytes/window 34140448
+before cpu gaussian64 near Standard wall ms/turn 5.6885/5.2363/8.2759 median bytes/window 34140000
+before cpu gaussian64 near Variant wall ms/turn 6.1827/4.6705/9.1147 median bytes/window 34140000
+before cpu hybrid1 flat Standard wall ms/turn 31.567/17.245/38.126 median bytes/window 5195600
+before cpu hybrid1 flat Variant wall ms/turn 121.5/93.71/135.05 median bytes/window 5195600
+before cpu hybrid1 near Standard wall ms/turn 29.17/20.179/115.38 median bytes/window 5195568
+before cpu hybrid1 near Variant wall ms/turn 25.968/22.787/40.531 median bytes/window 5195504
+before cpu hybrid64 flat Standard wall ms/turn 19.157/13.459/27.304 median bytes/window 83627568
+before cpu hybrid64 flat Variant wall ms/turn 99.566/93.659/105.83 median bytes/window 83627728
+before cpu hybrid64 near Standard wall ms/turn 19.179/15.311/21.425 median bytes/window 83626064
+before cpu hybrid64 near Variant wall ms/turn 18.333/16.143/19.421 median bytes/window 83626512
+weak cpu repeat-before universal ns/particle-turn median/min/max, bytes, median ratio, disjoint ranges
+W/flat/cross/mixed/Float32 fused candidate 11000/9313.2/12030 9487.9/9296.2/10014 143120 143120 0.8625 overlap
+W/flat/cross/mixed/Float32 fused standard 1346.5/1094.2/1979.7 807.71/767.74/878.92 143120 143120 0.5998 faster
+W/flat/cross/mixed/Float32 isolated candidate 12266/9719.9/13338 9565.4/9403.6/10005 117776 117776 0.7799 overlap
+W/flat/cross/mixed/Float32 isolated standard 1830.4/1383.1/2165 849.11/786.25/1399.2 117776 117776 0.4639 overlap
+W/flat/cross/mixed/Float64 fused candidate 5823.7/5318.7/6652.7 5954.9/5729/7047.1 178736 178736 1.0225 overlap
+W/flat/cross/mixed/Float64 fused standard 655.47/591.29/1019.9 570.48/536.25/898.28 178736 178736 0.8703 overlap
+W/flat/cross/mixed/Float64 isolated candidate 6177.3/5503.6/6765.6 6198.6/5847.3/6596.6 120848 120848 1.0034 overlap
+W/flat/cross/mixed/Float64 isolated standard 838.79/675.57/1229.9 820.83/554.37/1112.9 120848 120848 0.9786 overlap
+W/flat/cross/sorted/Float32 fused candidate 11338/9477.9/12803 9771.9/9308.1/10344 143120 143120 0.8619 overlap
+W/flat/cross/sorted/Float32 fused standard 1273.7/981.66/1918 817.56/760.89/855.01 143120 143120 0.6419 faster
+W/flat/cross/sorted/Float32 isolated candidate 11929/9496.8/13070 9559.2/9319.3/10031 117776 117776 0.8013 overlap
+W/flat/cross/sorted/Float32 isolated standard 1596.8/1168.9/1872.7 951.61/824.24/1121.6 117776 117776 0.596 faster
+W/flat/cross/sorted/Float64 fused candidate 5995.7/5168.5/6296.6 5782.1/5631.5/6532.4 178736 178736 0.9644 overlap
+W/flat/cross/sorted/Float64 fused standard 735.92/649.12/806.69 592.12/529.69/829.06 178736 178736 0.8046 overlap
+W/flat/cross/sorted/Float64 isolated candidate 5849/5473.7/6507.7 5989.3/5671.3/6576.1 120848 120848 1.024 overlap
+W/flat/cross/sorted/Float64 isolated standard 697.51/652.83/1258.3 661.83/562.96/897.65 120848 120848 0.9489 overlap
+W/round/cross/mixed/Float32 fused candidate 3126.9/2504.7/4255.3 2170.4/2012.6/2463.1 143120 143120 0.6941 faster
+W/round/cross/mixed/Float32 fused standard 680.82/524.57/1469.6 452.71/381.06/683.07 143120 143120 0.665 overlap
+W/round/cross/mixed/Float32 isolated candidate 3681/3559.9/4106.8 2316.9/2019/2523.9 117776 117776 0.6294 faster
+W/round/cross/mixed/Float32 isolated standard 1338.5/865.59/1504 617.46/446.07/996.24 117776 117776 0.4613 overlap
+W/round/cross/mixed/Float64 fused candidate 1988.6/1706.8/2116.5 1664.2/1564.8/1812.7 178736 178736 0.8369 overlap
+W/round/cross/mixed/Float64 fused standard 650.74/493.46/784.14 567.41/481.22/688.61 178736 178736 0.8719 overlap
+W/round/cross/mixed/Float64 isolated candidate 1926.3/1878.8/2804.9 1873.6/1584.1/2212.8 120848 120848 0.9726 overlap
+W/round/cross/mixed/Float64 isolated standard 821.29/617.16/1378.7 782.15/539.72/921.03 120848 120848 0.9524 overlap
+W/round/cross/sorted/Float32 fused candidate 3221.1/2871/4149.1 2061/2013.9/2391.4 143120 143120 0.6399 faster
+W/round/cross/sorted/Float32 fused standard 727.15/429.1/910.01 483.77/394.68/547.31 143120 143120 0.6653 overlap
+W/round/cross/sorted/Float32 isolated candidate 4055.8/3490.4/5133.3 2290.8/2124.7/2579.9 117776 117776 0.5648 faster
+W/round/cross/sorted/Float32 isolated standard 1200.4/717.84/1415.3 595.99/449.93/949.52 117776 117776 0.4965 overlap
+W/round/cross/sorted/Float64 fused candidate 1932.3/1832.9/2223.8 1593.7/1534.5/1927.4 178736 178736 0.8248 overlap
+W/round/cross/sorted/Float64 fused standard 602.6/532.92/702.37 544.75/492.97/602.89 178736 178736 0.904 overlap
+W/round/cross/sorted/Float64 isolated candidate 2198.8/1726.2/2804.7 1905.5/1783.3/2245.7 120848 120848 0.8666 overlap
+W/round/cross/sorted/Float64 isolated standard 960.61/634.48/1167.3 790.9/542.99/877.43 120848 120848 0.8233 overlap
+survey/flat/cross/mixed/Float32 isolated candidate 8283.2/6742.9/8866.6 7061.7/6721.6/7474.8 33840 33840 0.8525 overlap
+survey/flat/cross/mixed/Float32 isolated standard 903.07/709.07/1283.1 878.01/717.03/1045.1 33840 33840 0.9723 overlap
+survey/flat/cross/mixed/Float64 isolated candidate 4936/4166.6/6282.6 4700.3/4609/5206.9 34096 34096 0.9522 overlap
+survey/flat/cross/mixed/Float64 isolated standard 702.37/529.47/883.92 615.38/528.08/809.12 34096 34096 0.8762 overlap
+survey/flat/cross/sorted/Float32 isolated candidate 6776/6555.6/7317.6 6985/6772.7/7443.8 33840 33840 1.0308 overlap
+survey/flat/cross/sorted/Float32 isolated standard 907.45/717.69/1351.7 918.05/722.99/926.42 33840 33840 1.0117 overlap
+survey/flat/cross/sorted/Float64 isolated candidate 5553.8/4173.7/5704.5 4792/4570/5383.2 34096 34096 0.8628 overlap
+survey/flat/cross/sorted/Float64 isolated standard 692.8/504.8/702.98 568.72/505.8/934.14 34096 34096 0.8209 overlap
+survey/flat/head/mixed/Float32 isolated candidate 7164.4/6233.5/8168.4 6869.1/6538.2/8458.3 33840 33840 0.9588 overlap
+survey/flat/head/mixed/Float32 isolated standard 947.88/719.44/978.96 926.9/719.16/2109 33840 33840 0.9779 overlap
+survey/flat/head/mixed/Float64 isolated candidate 5358.4/4247.7/5870.7 5037.5/4711.7/5914.4 34096 34096 0.9401 overlap
+survey/flat/head/mixed/Float64 isolated standard 674.19/551.5/709.49 676.95/521.24/933.39 34096 34096 1.0041 overlap
+survey/flat/head/sorted/Float32 isolated candidate 6602.9/6149.6/7193.4 6825.8/6701/7244 33840 33840 1.0338 overlap
+survey/flat/head/sorted/Float32 isolated standard 940.87/724.62/1459.5 945.19/718.83/1093.4 33840 33840 1.0046 overlap
+survey/flat/head/sorted/Float64 isolated candidate 5242.6/4230.8/5403 4712.7/4502.5/6004.5 34096 34096 0.8989 overlap
+survey/flat/head/sorted/Float64 isolated standard 673.24/637.93/927.01 523.12/505.63/614.28 34096 34096 0.777 faster
+survey/round/cross/mixed/Float32 isolated candidate 939.25/702.05/970.64 624.09/598.55/1311.3 33840 33840 0.6645 overlap
+survey/round/cross/mixed/Float32 isolated standard 435.25/323.38/1094.6 339.94/331.64/1035.3 33840 33840 0.781 overlap
+survey/round/cross/mixed/Float64 isolated candidate 869.41/815.31/908.91 714.46/579.2/776.89 34096 34096 0.8218 faster
+survey/round/cross/mixed/Float64 isolated standard 684.52/523.2/934.16 514.69/450.62/830.25 34096 34096 0.7519 overlap
+survey/round/cross/sorted/Float32 isolated candidate 727.85/712.47/965.77 655.27/606.22/858.1 33840 33840 0.9003 overlap
+survey/round/cross/sorted/Float32 isolated standard 438.87/418.56/1099.9 386.62/323.05/1120.8 33840 33840 0.881 overlap
+survey/round/cross/sorted/Float64 isolated candidate 861.6/777.81/1299 604.53/562.72/842.71 34096 34096 0.7016 overlap
+survey/round/cross/sorted/Float64 isolated standard 701.09/568.16/881.95 513.19/465.81/817.03 34096 34096 0.732 overlap
+survey/round/head/mixed/Float32 isolated candidate 671.5/511.45/1268 554.76/503.21/954.53 33840 33840 0.8262 overlap
+survey/round/head/mixed/Float32 isolated standard 397.2/373.2/512.55 390.9/369.48/505.01 33840 33840 0.9841 overlap
+survey/round/head/mixed/Float64 isolated candidate 624.09/501.42/628.55 551.77/481.52/644.06 34096 34096 0.8841 overlap
+survey/round/head/mixed/Float64 isolated standard 777.57/760.43/1272.1 444.22/418.91/540.63 34096 34096 0.5713 faster
+survey/round/head/sorted/Float32 isolated candidate 666.87/517.41/692.59 667.68/518.83/1276.6 33840 33840 1.0012 overlap
+survey/round/head/sorted/Float32 isolated standard 504.54/368.08/1146.9 441.89/378.28/993.03 33840 33840 0.8758 overlap
+survey/round/head/sorted/Float64 isolated candidate 635.95/459.17/967.71 502.8/485.1/1122.6 34096 34096 0.7906 overlap
+survey/round/head/sorted/Float64 isolated standard 762.51/586.34/1119.5 432.14/414.07/1161.2 34096 34096 0.5667 overlap
+paired cpu W/flat/cross/mixed/Float32 fused quadrature/standard 11.726/11.129/12.358
+paired cpu W/flat/cross/mixed/Float32 isolated quadrature/standard 11.225/6.7838/11.994
+paired cpu W/flat/cross/mixed/Float64 fused quadrature/standard 10.95/7.5253/11.384
+paired cpu W/flat/cross/mixed/Float64 isolated quadrature/standard 7.3919/5.7103/11.657
+paired cpu W/flat/cross/sorted/Float32 fused quadrature/standard 12.113/11.418/12.842
+paired cpu W/flat/cross/sorted/Float32 isolated quadrature/standard 10.136/8.4271/11.739
+paired cpu W/flat/cross/sorted/Float64 fused quadrature/standard 10.169/6.9413/10.636
+paired cpu W/flat/cross/sorted/Float64 isolated quadrature/standard 8.9288/6.6722/11.681
+paired cpu W/round/cross/mixed/Float32 fused quadrature/standard 4.7942/3.1036/6.3625
+paired cpu W/round/cross/mixed/Float32 isolated quadrature/standard 3.4553/2.0267/5.3408
+paired cpu W/round/cross/mixed/Float64 fused quadrature/standard 2.9152/2.6184/3.6867
+paired cpu W/round/cross/mixed/Float64 isolated quadrature/standard 2.5396/1.8505/4.0372
+paired cpu W/round/cross/sorted/Float32 fused quadrature/standard 4.8566/3.6797/5.3639
+paired cpu W/round/cross/sorted/Float32 isolated quadrature/standard 4.148/2.3867/5.3093
+paired cpu W/round/cross/sorted/Float64 fused quadrature/standard 3.1928/2.7166/3.5222
+paired cpu W/round/cross/sorted/Float64 isolated quadrature/standard 2.649/2.1899/3.8136
+paired cpu survey/flat/cross/mixed/Float32 isolated quadrature/standard 8.1472/6.4314/9.8192
+paired cpu survey/flat/cross/mixed/Float64 isolated quadrature/standard 7.6053/5.7043/9.2406
+paired cpu survey/flat/cross/sorted/Float32 isolated quadrature/standard 8.0351/7.3437/9.7156
+paired cpu survey/flat/cross/sorted/Float64 isolated quadrature/standard 8.0357/5.7627/9.7273
+paired cpu survey/flat/head/mixed/Float32 isolated quadrature/standard 7.4326/3.2571/9.6191
+paired cpu survey/flat/head/mixed/Float64 isolated quadrature/standard 7.7401/5.0721/11.347
+paired cpu survey/flat/head/sorted/Float32 isolated quadrature/standard 7.559/6.1287/9.5023
+paired cpu survey/flat/head/sorted/Float64 isolated quadrature/standard 9.0638/7.3745/11.478
+paired cpu survey/round/cross/mixed/Float32 isolated quadrature/standard 1.7647/0.57938/3.9035
+paired cpu survey/round/cross/mixed/Float64 isolated quadrature/standard 1.2659/0.71566/1.6234
+paired cpu survey/round/cross/sorted/Float32 isolated quadrature/standard 1.7881/0.58462/2.4155
+paired cpu survey/round/cross/sorted/Float64 isolated quadrature/standard 1.2382/0.7249/1.5314
+paired cpu survey/round/head/mixed/Float32 isolated quadrature/standard 1.4047/1.2323/2.5674
+paired cpu survey/round/head/mixed/Float64 isolated quadrature/standard 1.2231/0.89066/1.5375
+paired cpu survey/round/head/sorted/Float32 isolated quadrature/standard 1.4049/0.53956/2.8888
+paired cpu survey/round/head/sorted/Float64 isolated quadrature/standard 1.1672/0.42769/2.7112
+universal cpu long coord emit lum tune 9.443971555071104e-14 4.388777865926775e-16 5.551115123125783e-16 1.1102230246251565e-16
+universal cpu live coord emit lum tune 2.320023242529529e-14 2.1954512719516756e-16 4.415575976351817e-16 5.551115123125783e-17
+universal cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+universal cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+universal cpu W128 flat=false false false ms/turn 5.4474/5.0117/6.7749 median bytes/window 5148848
+universal cpu W128 flat=false false true ms/turn 3.9658/3.7398/4.4276 median bytes/window 7618736
+universal cpu W128 flat=false true false ms/turn 12.392/12.086/13.514 median bytes/window 5148848
+universal cpu W128 flat=false true true ms/turn 9.5419/9.3106/9.8158 median bytes/window 7618736
+universal cpu W128 flat=true false false ms/turn 5.4439/4.3183/6.3831 median bytes/window 5148848
+universal cpu W128 flat=true false true ms/turn 4.1732/3.6523/4.4528 median bytes/window 7618736
+universal cpu W128 flat=true true false ms/turn 27.95/27.541/28.776 median bytes/window 5148848
+universal cpu W128 flat=true true true ms/turn 25.556/25.082/26.47 median bytes/window 7618736
+universal cpu gaussian1 flat Standard wall ms/turn 5.5312/5.0802/5.707 median bytes/window 677632
+universal cpu gaussian1 flat Variant wall ms/turn 43.909/36.022/50.02 median bytes/window 677632
+universal cpu gaussian1 near Standard wall ms/turn 7.4878/6.959/9.2648 median bytes/window 677632
+universal cpu gaussian1 near Variant wall ms/turn 8.3375/7.9463/12.237 median bytes/window 677632
+universal cpu gaussian64 flat Standard wall ms/turn 5.9402/5.8648/7.2876 median bytes/window 34221920
+universal cpu gaussian64 flat Variant wall ms/turn 42.108/39.978/43.981 median bytes/window 34221920
+universal cpu gaussian64 near Standard wall ms/turn 6.5546/5.2211/6.9906 median bytes/window 34221024
+universal cpu gaussian64 near Variant wall ms/turn 7.1747/6.6204/8.9298 median bytes/window 34221024
+universal cpu hybrid1 flat Standard wall ms/turn 39.311/35.883/42.128 median bytes/window 5196912
+universal cpu hybrid1 flat Variant wall ms/turn 167.1/141.47/203.97 median bytes/window 5196912
+universal cpu hybrid1 near Standard wall ms/turn 36.782/35.157/38.743 median bytes/window 5196976
+universal cpu hybrid1 near Variant wall ms/turn 41.51/38.635/46.001 median bytes/window 5196976
+universal cpu hybrid64 flat Standard wall ms/turn 28.253/27.322/30.934 median bytes/window 83676880
+universal cpu hybrid64 flat Variant wall ms/turn 156.54/148.36/163.81 median bytes/window 83677328
+universal cpu hybrid64 near Standard wall ms/turn 24.118/23.78/24.545 median bytes/window 83674640
+universal cpu hybrid64 near Variant wall ms/turn 26.814/26.01/26.945 median bytes/window 83674800
+weak cpu repeat-before alt ns/particle-turn median/min/max, bytes, median ratio, disjoint ranges
+W/flat/cross/mixed/Float32 fused candidate 11000/9313.2/12030 8546.2/8024.2/9848.2 143120 143120 0.7769 overlap
+W/flat/cross/mixed/Float32 fused standard 1346.5/1094.2/1979.7 913.03/799.78/927.98 143120 143120 0.6781 faster
+W/flat/cross/mixed/Float32 isolated candidate 12266/9719.9/13338 8825.7/8137.7/9149.8 117776 117776 0.7195 faster
+W/flat/cross/mixed/Float32 isolated standard 1830.4/1383.1/2165 1087.1/817.85/1402.4 117776 117776 0.5939 overlap
+W/flat/cross/mixed/Float64 fused candidate 5823.7/5318.7/6652.7 5366.9/4851.3/5842.9 178736 178736 0.9216 overlap
+W/flat/cross/mixed/Float64 fused standard 655.47/591.29/1019.9 602.26/580.46/1229.7 178736 178736 0.9188 overlap
+W/flat/cross/mixed/Float64 isolated candidate 6177.3/5503.6/6765.6 5457.4/5007.2/6453.5 120848 120848 0.8835 overlap
+W/flat/cross/mixed/Float64 isolated standard 838.79/675.57/1229.9 1055.4/642.21/1355.7 120848 120848 1.2582 overlap
+W/flat/cross/sorted/Float32 fused candidate 11338/9477.9/12803 8758.7/8078.7/9924.2 143120 143120 0.7725 overlap
+W/flat/cross/sorted/Float32 fused standard 1273.7/981.66/1918 832.19/796.83/909.42 143120 143120 0.6534 faster
+W/flat/cross/sorted/Float32 isolated candidate 11929/9496.8/13070 8604.8/8229/9285.4 117776 117776 0.7213 faster
+W/flat/cross/sorted/Float32 isolated standard 1596.8/1168.9/1872.7 1086.2/825.81/1482.4 117776 117776 0.6803 overlap
+W/flat/cross/sorted/Float64 fused candidate 5995.7/5168.5/6296.6 5633/5277.3/6268.3 178736 178736 0.9395 overlap
+W/flat/cross/sorted/Float64 fused standard 735.92/649.12/806.69 690.81/557.98/837.97 178736 178736 0.9387 overlap
+W/flat/cross/sorted/Float64 isolated candidate 5849/5473.7/6507.7 5528.7/5123.7/6441.7 120848 120848 0.9452 overlap
+W/flat/cross/sorted/Float64 isolated standard 697.51/652.83/1258.3 930.39/635.4/1136.6 120848 120848 1.3339 overlap
+W/round/cross/mixed/Float32 fused candidate 3126.9/2504.7/4255.3 2025.3/1763.9/2316.1 143120 143120 0.6477 faster
+W/round/cross/mixed/Float32 fused standard 680.82/524.57/1469.6 478.21/422.04/582.17 143120 143120 0.7024 overlap
+W/round/cross/mixed/Float32 isolated candidate 3681/3559.9/4106.8 2008.1/1824.8/2742.7 117776 117776 0.5456 faster
+W/round/cross/mixed/Float32 isolated standard 1338.5/865.59/1504 840.04/596.17/1249.4 117776 117776 0.6276 overlap
+W/round/cross/mixed/Float64 fused candidate 1988.6/1706.8/2116.5 1535.4/1435.1/2102.2 178736 178736 0.7721 overlap
+W/round/cross/mixed/Float64 fused standard 650.74/493.46/784.14 638.95/550.26/812.22 178736 178736 0.9819 overlap
+W/round/cross/mixed/Float64 isolated candidate 1926.3/1878.8/2804.9 1868.3/1584.6/2197.8 120848 120848 0.9699 overlap
+W/round/cross/mixed/Float64 isolated standard 821.29/617.16/1378.7 846.11/550.9/1096.7 120848 120848 1.0302 overlap
+W/round/cross/sorted/Float32 fused candidate 3221.1/2871/4149.1 2005/1759.8/2279.9 143120 143120 0.6224 faster
+W/round/cross/sorted/Float32 fused standard 727.15/429.1/910.01 476.03/391.64/594.43 143120 143120 0.6546 overlap
+W/round/cross/sorted/Float32 isolated candidate 4055.8/3490.4/5133.3 2163.4/1997.7/2309.9 117776 117776 0.5334 faster
+W/round/cross/sorted/Float32 isolated standard 1200.4/717.84/1415.3 715.48/597.65/1269.8 117776 117776 0.596 overlap
+W/round/cross/sorted/Float64 fused candidate 1932.3/1832.9/2223.8 1578.8/1429.5/1777.1 178736 178736 0.8171 faster
+W/round/cross/sorted/Float64 fused standard 602.6/532.92/702.37 623.47/509.57/910.53 178736 178736 1.0346 overlap
+W/round/cross/sorted/Float64 isolated candidate 2198.8/1726.2/2804.7 1708/1396.8/2162.4 120848 120848 0.7768 overlap
+W/round/cross/sorted/Float64 isolated standard 960.61/634.48/1167.3 904.62/508.72/1173.4 120848 120848 0.9417 overlap
+survey/flat/cross/mixed/Float32 isolated candidate 8283.2/6742.9/8866.6 5866.2/5793.8/7767.7 33840 33840 0.7082 overlap
+survey/flat/cross/mixed/Float32 isolated standard 903.07/709.07/1283.1 924.26/704.57/966.32 33840 33840 1.0235 overlap
+survey/flat/cross/mixed/Float64 isolated candidate 4936/4166.6/6282.6 4437.1/3971.6/5293.1 34096 34096 0.8989 overlap
+survey/flat/cross/mixed/Float64 isolated standard 702.37/529.47/883.92 688.06/493.79/815.15 34096 34096 0.9796 overlap
+survey/flat/cross/sorted/Float32 isolated candidate 6776/6555.6/7317.6 6183.6/5865.8/7640.3 33840 33840 0.9126 overlap
+survey/flat/cross/sorted/Float32 isolated standard 907.45/717.69/1351.7 945.56/720.61/1410.2 33840 33840 1.042 overlap
+survey/flat/cross/sorted/Float64 isolated candidate 5553.8/4173.7/5704.5 4162.6/3914.5/5331.4 34096 34096 0.7495 overlap
+survey/flat/cross/sorted/Float64 isolated standard 692.8/504.8/702.98 664.97/504.88/957.42 34096 34096 0.9598 overlap
+survey/flat/head/mixed/Float32 isolated candidate 7164.4/6233.5/8168.4 6622.8/5681.8/7391.4 33840 33840 0.9244 overlap
+survey/flat/head/mixed/Float32 isolated standard 947.88/719.44/978.96 956.47/703.28/1004 33840 33840 1.0091 overlap
+survey/flat/head/mixed/Float64 isolated candidate 5358.4/4247.7/5870.7 4080.2/3846.2/5027.5 34096 34096 0.7615 overlap
+survey/flat/head/mixed/Float64 isolated standard 674.19/551.5/709.49 693.95/496.44/1254.5 34096 34096 1.0293 overlap
+survey/flat/head/sorted/Float32 isolated candidate 6602.9/6149.6/7193.4 6576.8/5709.7/7369.9 33840 33840 0.996 overlap
+survey/flat/head/sorted/Float32 isolated standard 940.87/724.62/1459.5 960.35/904.86/964.99 33840 33840 1.0207 overlap
+survey/flat/head/sorted/Float64 isolated candidate 5242.6/4230.8/5403 4555.4/3830.4/5211.1 34096 34096 0.8689 overlap
+survey/flat/head/sorted/Float64 isolated standard 673.24/637.93/927.01 644.08/494.74/1206.4 34096 34096 0.9567 overlap
+survey/round/cross/mixed/Float32 isolated candidate 939.25/702.05/970.64 803.49/617.15/1400.3 33840 33840 0.8555 overlap
+survey/round/cross/mixed/Float32 isolated standard 435.25/323.38/1094.6 456.63/336.22/821.27 33840 33840 1.0491 overlap
+survey/round/cross/mixed/Float64 isolated candidate 869.41/815.31/908.91 577.05/552.17/746.24 34096 34096 0.6637 faster
+survey/round/cross/mixed/Float64 isolated standard 684.52/523.2/934.16 543.04/431.98/1178.1 34096 34096 0.7933 overlap
+survey/round/cross/sorted/Float32 isolated candidate 727.85/712.47/965.77 630.64/591.32/913.09 33840 33840 0.8664 overlap
+survey/round/cross/sorted/Float32 isolated standard 438.87/418.56/1099.9 421.47/321.31/848.08 33840 33840 0.9603 overlap
+survey/round/cross/sorted/Float64 isolated candidate 861.6/777.81/1299 729.26/562.86/748.11 34096 34096 0.8464 faster
+survey/round/cross/sorted/Float64 isolated standard 701.09/568.16/881.95 581.72/436.11/587.77 34096 34096 0.8297 overlap
+survey/round/head/mixed/Float32 isolated candidate 671.5/511.45/1268 551.5/512.9/915.46 33840 33840 0.8213 overlap
+survey/round/head/mixed/Float32 isolated standard 397.2/373.2/512.55 503.79/369.52/1125.1 33840 33840 1.2683 overlap
+survey/round/head/mixed/Float64 isolated candidate 624.09/501.42/628.55 644.4/472.06/816.93 34096 34096 1.0326 overlap
+survey/round/head/mixed/Float64 isolated standard 777.57/760.43/1272.1 435.5/427.07/737.52 34096 34096 0.5601 faster
+survey/round/head/sorted/Float32 isolated candidate 666.87/517.41/692.59 543.48/527.27/701.76 33840 33840 0.815 overlap
+survey/round/head/sorted/Float32 isolated standard 504.54/368.08/1146.9 501.45/380.08/1219.1 33840 33840 0.9939 overlap
+survey/round/head/sorted/Float64 isolated candidate 635.95/459.17/967.71 648.84/631.21/885.31 34096 34096 1.0203 overlap
+survey/round/head/sorted/Float64 isolated standard 762.51/586.34/1119.5 559.85/427.67/834.05 34096 34096 0.7342 overlap
+paired cpu W/flat/cross/mixed/Float32 fused quadrature/standard 9.5823/8.8637/11.71
+paired cpu W/flat/cross/mixed/Float32 isolated quadrature/standard 8.1183/6.5243/10.923
+paired cpu W/flat/cross/mixed/Float64 fused quadrature/standard 8.0996/4.7513/9.2463
+paired cpu W/flat/cross/mixed/Float64 isolated quadrature/standard 4.9697/4.0255/8.6767
+paired cpu W/flat/cross/sorted/Float32 fused quadrature/standard 10.389/9.3625/11.868
+paired cpu W/flat/cross/sorted/Float32 isolated quadrature/standard 7.7493/5.7941/10.942
+paired cpu W/flat/cross/sorted/Float64 fused quadrature/standard 8.4014/6.2977/10.193
+paired cpu W/flat/cross/sorted/Float64 isolated quadrature/standard 6.0849/5.1651/8.4885
+paired cpu W/round/cross/mixed/Float32 fused quadrature/standard 4.1572/3.4789/4.7365
+paired cpu W/round/cross/mixed/Float32 isolated quadrature/standard 2.3706/1.7911/3.9062
+paired cpu W/round/cross/mixed/Float64 fused quadrature/standard 2.4477/1.849/3.051
+paired cpu W/round/cross/mixed/Float64 isolated quadrature/standard 2.1213/1.5937/3.7687
+paired cpu W/round/cross/sorted/Float32 fused quadrature/standard 3.9636/3.4881/5.5967
+paired cpu W/round/cross/sorted/Float32 isolated quadrature/standard 3.0824/1.5733/3.865
+paired cpu W/round/cross/sorted/Float64 fused quadrature/standard 2.6716/1.8041/3.0291
+paired cpu W/round/cross/sorted/Float64 isolated quadrature/standard 2.0174/1.4688/3.1892
+paired cpu survey/flat/cross/mixed/Float32 isolated quadrature/standard 7.7843/6.3019/8.2872
+paired cpu survey/flat/cross/mixed/Float64 isolated quadrature/standard 7.3666/4.9182/8.3783
+paired cpu survey/flat/cross/sorted/Float32 isolated quadrature/standard 6.9847/4.1595/10.603
+paired cpu survey/flat/cross/sorted/Float64 isolated quadrature/standard 6.0805/4.3556/10.009
+paired cpu survey/flat/head/mixed/Float32 isolated quadrature/standard 6.9956/5.864/9.5922
+paired cpu survey/flat/head/mixed/Float64 isolated quadrature/standard 6.3006/3.2379/8.6414
+paired cpu survey/flat/head/sorted/Float32 isolated quadrature/standard 7.1277/5.9431/7.7068
+paired cpu survey/flat/head/sorted/Float64 isolated quadrature/standard 7.7422/3.8032/9.0342
+paired cpu survey/round/cross/mixed/Float32 isolated quadrature/standard 1.8592/0.75921/3.0666
+paired cpu survey/round/cross/mixed/Float64 isolated quadrature/standard 1.2485/0.48982/1.2883
+paired cpu survey/round/cross/sorted/Float32 isolated quadrature/standard 1.7297/0.72992/2.2836
+paired cpu survey/round/cross/sorted/Float64 isolated quadrature/standard 1.2543/0.97096/1.7023
+paired cpu survey/round/head/mixed/Float32 isolated quadrature/standard 1.3459/0.45589/2.2224
+paired cpu survey/round/head/mixed/Float64 isolated quadrature/standard 1.152/0.85712/1.6093
+paired cpu survey/round/head/sorted/Float32 isolated quadrature/standard 1.392/0.44581/1.7899
+paired cpu survey/round/head/sorted/Float64 isolated quadrature/standard 1.1484/0.84541/1.909
+after cpu long coord emit lum tune 9.443971555071104e-14 4.388777865926775e-16 5.551115123125783e-16 1.1102230246251565e-16
+after cpu live coord emit lum tune 2.320023242529529e-14 2.1954512719516756e-16 4.415575976351817e-16 5.551115123125783e-17
+after cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+after cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+after cpu W128 flat=false false false ms/turn 4.9011/4.277/5.6433 median bytes/window 5148848
+after cpu W128 flat=false false true ms/turn 3.5465/3.1464/3.7702 median bytes/window 7618736
+after cpu W128 flat=false true false ms/turn 10.065/9.449/11.357 median bytes/window 5148848
+after cpu W128 flat=false true true ms/turn 8.0006/7.4585/8.7387 median bytes/window 7618736
+after cpu W128 flat=true false false ms/turn 4.6402/4.547/5.1231 median bytes/window 5148848
+after cpu W128 flat=true false true ms/turn 3.4937/3.3795/3.6231 median bytes/window 7618736
+after cpu W128 flat=true true false ms/turn 24.979/24.44/25.571 median bytes/window 5148848
+after cpu W128 flat=true true true ms/turn 22.113/21.788/22.807 median bytes/window 7618736
+after cpu gaussian1 flat Standard wall ms/turn 6.6291/6.0366/7.4768 median bytes/window 676864
+after cpu gaussian1 flat Variant wall ms/turn 39.86/32.017/54.455 median bytes/window 676864
+after cpu gaussian1 near Standard wall ms/turn 8.4214/7.0588/10.462 median bytes/window 676864
+after cpu gaussian1 near Variant wall ms/turn 10.439/8.4649/12.129 median bytes/window 676864
+after cpu gaussian64 flat Standard wall ms/turn 6.7339/5.9356/7.4079 median bytes/window 34221152
+after cpu gaussian64 flat Variant wall ms/turn 37.792/37.016/39.056 median bytes/window 34221120
+after cpu gaussian64 near Standard wall ms/turn 6.0055/5.8838/6.3977 median bytes/window 34220352
+after cpu gaussian64 near Variant wall ms/turn 6.061/5.8661/6.9951 median bytes/window 34220352
+after cpu hybrid1 flat Standard wall ms/turn 41.526/36.572/56.764 median bytes/window 5196224
+after cpu hybrid1 flat Variant wall ms/turn 154.28/149.75/173.11 median bytes/window 5196256
+after cpu hybrid1 near Standard wall ms/turn 38.866/37.61/46.152 median bytes/window 5196352
+after cpu hybrid1 near Variant wall ms/turn 39.926/38.205/43.323 median bytes/window 5196224
+after cpu hybrid64 flat Standard wall ms/turn 29.712/26.18/30.335 median bytes/window 83680208
+after cpu hybrid64 flat Variant wall ms/turn 142.14/140.28/145.78 median bytes/window 83680048
+after cpu hybrid64 near Standard wall ms/turn 24.238/23.498/24.83 median bytes/window 83681840
+after cpu hybrid64 near Variant wall ms/turn 26.77/26.183/27.385 median bytes/window 83682128
+repeat-before cpu long coord emit lum tune 8.33123774646756e-14 1.462925955308925e-16 6.661338147750939e-16 1.3877787807814457e-16
+repeat-before cpu live coord emit lum tune 1.770298859761488e-14 1.8200706049097885e-16 6.547853234338042e-16 8.326672684688674e-17
+repeat-before cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 6.4643e-15
+repeat-before cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+repeat-before cpu W128 flat=false false false ms/turn 4.6257/4.0747/5.318 median bytes/window 5148848
+repeat-before cpu W128 flat=false false true ms/turn 3.2739/2.9959/3.417 median bytes/window 7618736
+repeat-before cpu W128 flat=false true false ms/turn 10.721/9.7329/11.265 median bytes/window 5148848
+repeat-before cpu W128 flat=false true true ms/turn 8.4896/7.7133/8.9453 median bytes/window 7618736
+repeat-before cpu W128 flat=true false false ms/turn 4.6529/4.5423/4.946 median bytes/window 5148848
+repeat-before cpu W128 flat=true false true ms/turn 3.8193/3.5665/3.9309 median bytes/window 7618736
+repeat-before cpu W128 flat=true true false ms/turn 26.926/26.333/27.922 median bytes/window 5148848
+repeat-before cpu W128 flat=true true true ms/turn 24.316/23.876/24.499 median bytes/window 7618736
+repeat-before cpu gaussian1 flat Standard wall ms/turn 6.6162/5.5834/22.825 median bytes/window 676320
+repeat-before cpu gaussian1 flat Variant wall ms/turn 45.771/33.873/53.134 median bytes/window 676320
+repeat-before cpu gaussian1 near Standard wall ms/turn 8.3584/8.07/10.955 median bytes/window 676320
+repeat-before cpu gaussian1 near Variant wall ms/turn 8.0822/7.7419/11.297 median bytes/window 676320
+repeat-before cpu gaussian64 flat Standard wall ms/turn 6.9927/6.6819/7.631 median bytes/window 34186080
+repeat-before cpu gaussian64 flat Variant wall ms/turn 39.436/38.3/41.022 median bytes/window 34186112
+repeat-before cpu gaussian64 near Standard wall ms/turn 7.2117/7.0315/8.4559 median bytes/window 34186112
+repeat-before cpu gaussian64 near Variant wall ms/turn 7.7775/6.8304/8.5224 median bytes/window 34186112
+repeat-before cpu hybrid1 flat Standard wall ms/turn 42.023/38.177/48.584 median bytes/window 5196592
+repeat-before cpu hybrid1 flat Variant wall ms/turn 169.46/153.92/182.23 median bytes/window 5196112
+repeat-before cpu hybrid1 near Standard wall ms/turn 40.031/36.243/46.544 median bytes/window 5196016
+repeat-before cpu hybrid1 near Variant wall ms/turn 40.192/37.785/51.233 median bytes/window 5195920
+repeat-before cpu hybrid64 flat Standard wall ms/turn 27.322/27.032/29.295 median bytes/window 83647440
+repeat-before cpu hybrid64 flat Variant wall ms/turn 140.78/135.55/148.44 median bytes/window 83647728
+repeat-before cpu hybrid64 near Standard wall ms/turn 27.155/26.039/31.014 median bytes/window 83647216
+repeat-before cpu hybrid64 near Variant wall ms/turn 27.08/26.504/30.135 median bytes/window 83647600
+repeat-after cpu long coord emit lum tune 9.443971555071104e-14 4.388777865926775e-16 5.551115123125783e-16 1.1102230246251565e-16
+repeat-after cpu live coord emit lum tune 2.320023242529529e-14 2.1954512719516756e-16 4.415575976351817e-16 5.551115123125783e-17
+repeat-after cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+repeat-after cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+repeat-after cpu W128 flat=false false false ms/turn 4.6624/4.337/5.1746 median bytes/window 5148848
+repeat-after cpu W128 flat=false false true ms/turn 3.5024/3.3461/3.69 median bytes/window 7618736
+repeat-after cpu W128 flat=false true false ms/turn 10.559/9.9879/11.601 median bytes/window 5148848
+repeat-after cpu W128 flat=false true true ms/turn 7.9466/7.4929/8.6299 median bytes/window 7618736
+repeat-after cpu W128 flat=true false false ms/turn 5.0427/4.7198/5.6078 median bytes/window 5148848
+repeat-after cpu W128 flat=true false true ms/turn 3.7219/3.2342/4.025 median bytes/window 7618736
+repeat-after cpu W128 flat=true true false ms/turn 25.339/24.993/25.917 median bytes/window 5148848
+repeat-after cpu W128 flat=true true true ms/turn 22.515/22.015/23.257 median bytes/window 7618736
+repeat-after cpu gaussian1 flat Standard wall ms/turn 8.6663/5.96/19.256 median bytes/window 676624
+repeat-after cpu gaussian1 flat Variant wall ms/turn 46.922/33.476/60.223 median bytes/window 676624
+repeat-after cpu gaussian1 near Standard wall ms/turn 7.647/7.1999/41.661 median bytes/window 676624
+repeat-after cpu gaussian1 near Variant wall ms/turn 9.4674/8.1587/14.766 median bytes/window 676624
+repeat-after cpu gaussian64 flat Standard wall ms/turn 7.4382/6.6355/8.0135 median bytes/window 34141056
+repeat-after cpu gaussian64 flat Variant wall ms/turn 38.206/36.977/40.028 median bytes/window 34141088
+repeat-after cpu gaussian64 near Standard wall ms/turn 6.8094/5.8992/7.2367 median bytes/window 34140576
+repeat-after cpu gaussian64 near Variant wall ms/turn 7.8173/6.9964/8.9117 median bytes/window 34140576
+repeat-after cpu hybrid1 flat Standard wall ms/turn 40.357/30.735/43.756 median bytes/window 5196880
+repeat-after cpu hybrid1 flat Variant wall ms/turn 145.85/135.14/174.71 median bytes/window 5196752
+repeat-after cpu hybrid1 near Standard wall ms/turn 40.176/38.237/42.55 median bytes/window 5196816
+repeat-after cpu hybrid1 near Variant wall ms/turn 41.953/38.424/105.52 median bytes/window 5196880
+repeat-after cpu hybrid64 flat Standard wall ms/turn 27.759/26.328/30.042 median bytes/window 83629232
+repeat-after cpu hybrid64 flat Variant wall ms/turn 139.85/131.76/141.75 median bytes/window 83629200
+repeat-after cpu hybrid64 near Standard wall ms/turn 27.41/25.819/28.7 median bytes/window 83628656
+repeat-after cpu hybrid64 near Variant wall ms/turn 30.652/28.08/31.496 median bytes/window 83628496
+alt cpu long coord emit lum tune 9.443971555071104e-14 4.388777865926775e-16 5.551115123125783e-16 1.1102230246251565e-16
+alt cpu live coord emit lum tune 2.320023242529529e-14 2.1954512719516756e-16 4.415575976351817e-16 5.551115123125783e-17
+alt cpu Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+alt cpu Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+alt cpu W128 flat=false false false ms/turn 5.4716/4.7783/5.9671 median bytes/window 5148848
+alt cpu W128 flat=false false true ms/turn 3.6625/3.342/4.1615 median bytes/window 7618736
+alt cpu W128 flat=false true false ms/turn 10.901/10.505/12.944 median bytes/window 5148848
+alt cpu W128 flat=false true true ms/turn 8.3806/8.2739/9.0858 median bytes/window 7618736
+alt cpu W128 flat=true false false ms/turn 5.5445/4.6439/6.1693 median bytes/window 5148848
+alt cpu W128 flat=true false true ms/turn 4.0168/3.7723/4.3119 median bytes/window 7618736
+alt cpu W128 flat=true true false ms/turn 25.607/25.087/26.47 median bytes/window 5148848
+alt cpu W128 flat=true true true ms/turn 23.32/22.941/23.636 median bytes/window 7618736
+alt cpu gaussian1 flat Standard wall ms/turn 6.0644/5.6454/7.4457 median bytes/window 677120
+alt cpu gaussian1 flat Variant wall ms/turn 46.613/34.097/52.11 median bytes/window 677088
+alt cpu gaussian1 near Standard wall ms/turn 9.1672/7.7155/11.279 median bytes/window 677088
+alt cpu gaussian1 near Variant wall ms/turn 9.4347/8.2504/13.647 median bytes/window 677088
+alt cpu gaussian64 flat Standard wall ms/turn 6.3348/5.7028/7.3827 median bytes/window 34235936
+alt cpu gaussian64 flat Variant wall ms/turn 38.415/37.757/39.011 median bytes/window 34235808
+alt cpu gaussian64 near Standard wall ms/turn 6.722/6.1472/7.5192 median bytes/window 34234720
+alt cpu gaussian64 near Variant wall ms/turn 7.3506/6.8374/9.0802 median bytes/window 34234720
+alt cpu hybrid1 flat Standard wall ms/turn 43.971/39.078/47.147 median bytes/window 5196848
+alt cpu hybrid1 flat Variant wall ms/turn 161.07/145.68/185.21 median bytes/window 5197936
+alt cpu hybrid1 near Standard wall ms/turn 35.473/28.791/41.593 median bytes/window 5196848
+alt cpu hybrid1 near Variant wall ms/turn 38.604/33.181/57.743 median bytes/window 5196560
+alt cpu hybrid64 flat Standard wall ms/turn 27.12/26.572/28.11 median bytes/window 83690064
+alt cpu hybrid64 flat Variant wall ms/turn 146.29/140.41/150.03 median bytes/window 83689904
+alt cpu hybrid64 near Standard wall ms/turn 24.021/23.503/24.36 median bytes/window 83691760
+alt cpu hybrid64 near Variant wall ms/turn 26.606/26.329/27.029 median bytes/window 83691056
+weak cuda before after ns/particle-turn median/min/max, bytes, median ratio, disjoint ranges
+W/flat/cross/mixed/Float32 fused candidate 421.97/421.88/422.05 104.08/101.04/104.31 47248 47248 0.2466 faster
+W/flat/cross/mixed/Float32 fused standard 1.7031/1.6979/1.7656 1.7545/1.697/1.7627 47232 47232 1.0302 overlap
+W/flat/cross/mixed/Float32 isolated candidate 97.458/97.398/100.5 54.112/52.489/54.424 43504 43504 0.5552 faster
+W/flat/cross/mixed/Float32 isolated standard 1.375/1.3698/1.4323 1.4141/1.3698/1.4271 43456 43456 1.0284 overlap
+W/flat/cross/mixed/Float64 fused candidate 1192.3/1191.3/1193.4 932.33/927.11/932.67 62416 62416 0.7819 faster
+W/flat/cross/mixed/Float64 fused standard 42.531/42.417/42.602 42.788/42.539/42.828 62416 62416 1.006 overlap
+W/flat/cross/mixed/Float64 isolated candidate 1192.2/1191.2/1192.9 932.48/927.31/932.6 48400 48400 0.7821 faster
+W/flat/cross/mixed/Float64 isolated standard 38.497/38.419/38.544 42.76/42.562/42.794 48400 48400 1.1107 slower
+W/flat/cross/sorted/Float32 fused candidate 107.5/107.43/107.55 51.69/51.651/51.703 47248 47248 0.4808 faster
+W/flat/cross/sorted/Float32 fused standard 1.3958/1.388/1.4186 1.3958/1.388/1.4326 47216 47216 1.0 overlap
+W/flat/cross/sorted/Float32 isolated candidate 44.57/44.557/44.612 26.935/26.919/27.771 43504 43504 0.6043 faster
+W/flat/cross/sorted/Float32 isolated standard 1.1478/1.1406/1.166 1.151/1.1432/1.1901 43456 43456 1.0028 overlap
+W/flat/cross/sorted/Float64 fused candidate 633.53/632.68/633.98 477.47/475.23/477.66 62416 62416 0.7537 faster
+W/flat/cross/sorted/Float64 fused standard 30.349/30.263/30.391 30.567/30.44/30.596 62416 62416 1.0072 slower
+W/flat/cross/sorted/Float64 isolated candidate 633.6/632.69/634.07 477.42/475.25/477.7 48400 48400 0.7535 faster
+W/flat/cross/sorted/Float64 isolated standard 28.81/28.759/28.851 30.529/30.396/30.591 48400 48400 1.0597 slower
+W/round/cross/mixed/Float32 fused candidate 113.15/113.1/113.23 58.964/58.943/59.013 47248 47248 0.5211 faster
+W/round/cross/mixed/Float32 fused standard 12.169/12.148/12.198 12.159/12.151/12.196 47248 47248 0.9991 overlap
+W/round/cross/mixed/Float32 isolated candidate 57.682/57.654/57.706 32.378/32.349/32.401 43504 43504 0.5613 faster
+W/round/cross/mixed/Float32 isolated standard 8.888/8.724/9.026 8.8827/8.75/9.0216 43504 43504 0.9994 overlap
+W/round/cross/mixed/Float64 fused candidate 792.11/790.67/792.31 541.36/538.48/541.56 62416 62416 0.6834 faster
+W/round/cross/mixed/Float64 fused standard 101.47/101.21/101.54 75.698/75.396/75.781 62416 62416 0.746 faster
+W/round/cross/mixed/Float64 isolated candidate 792/790.45/792.32 541.02/538.24/541.43 48400 48400 0.6831 faster
+W/round/cross/mixed/Float64 isolated standard 101.45/101.29/101.59 75.688/75.297/75.72 48400 48400 0.7461 faster
+W/round/cross/sorted/Float32 fused candidate 51.476/51.461/51.497 25.755/25.727/25.784 47248 47248 0.5003 faster
+W/round/cross/sorted/Float32 fused standard 6.4772/6.4497/6.5104 6.474/6.4453/6.4974 47248 47248 0.9995 overlap
+W/round/cross/sorted/Float32 isolated candidate 24.742/24.703/24.765 14.419/14.406/14.445 43504 43504 0.5828 faster
+W/round/cross/sorted/Float32 isolated standard 4.6144/4.5651/4.6562 4.624/4.5817/4.6664 43504 43504 1.0021 overlap
+W/round/cross/sorted/Float64 fused candidate 351.84/351.2/351.95 243.63/242.29/243.78 62416 62416 0.6924 faster
+W/round/cross/sorted/Float64 fused standard 61.888/61.768/61.948 47.122/46.937/47.242 62416 62416 0.7614 faster
+W/round/cross/sorted/Float64 isolated candidate 351.68/351.11/351.82 243.56/242.27/243.7 48400 48400 0.6926 faster
+W/round/cross/sorted/Float64 isolated standard 61.896/61.807/61.987 47.115/46.849/47.185 48400 48400 0.7612 faster
+survey/flat/cross/mixed/Float32 isolated candidate 46.07/46.047/46.195 21.563/21.467/21.594 10000 10000 0.468 faster
+survey/flat/cross/mixed/Float32 isolated standard 1.2754/1.2717/1.3022 1.3125/1.2969/1.5078 9984 9984 1.0291 overlap
+survey/flat/cross/mixed/Float64 isolated candidate 524.3/524.23/541.56 363.61/353.95/365.67 10592 10592 0.6935 faster
+survey/flat/cross/mixed/Float64 isolated standard 36.343/36.312/37.523 36.586/36.547/37.813 10592 10592 1.0067 overlap
+survey/flat/cross/sorted/Float32 isolated candidate 37.109/37.054/37.227 17.092/17.031/17.187 10000 10000 0.4606 faster
+survey/flat/cross/sorted/Float32 isolated standard 1.2522/1.2407/1.2656 1.2878/1.2734/1.3047 9984 9984 1.0285 slower
+survey/flat/cross/sorted/Float64 isolated candidate 414.37/414.14/414.59 290/289.65/299.53 10592 10592 0.6999 faster
+survey/flat/cross/sorted/Float64 isolated standard 33.375/33.336/33.414 33.656/33.57/34.795 10592 10592 1.0084 slower
+survey/flat/head/mixed/Float32 isolated candidate 35.86/35.789/35.906 14.641/14.586/14.672 10000 10000 0.4083 faster
+survey/flat/head/mixed/Float32 isolated standard 1.3047/1.2969/1.3191 1.3408/1.3254/1.3682 9984 9984 1.0277 slower
+survey/flat/head/mixed/Float64 isolated candidate 351.62/351.45/351.87 249.95/249.66/258.12 10592 10592 0.7109 faster
+survey/flat/head/mixed/Float64 isolated standard 36.367/36.343/36.383 36.635/36.57/37.875 10592 10592 1.0074 slower
+survey/flat/head/sorted/Float32 isolated candidate 24.461/24.397/24.508 14.256/14.234/14.304 10000 10000 0.5828 faster
+survey/flat/head/sorted/Float32 isolated standard 1.177/1.1543/1.1953 1.2031/1.1714/1.2344 9984 9984 1.0222 overlap
+survey/flat/head/sorted/Float64 isolated candidate 328.13/328/328.2 257.72/249.52/257.86 10592 10592 0.7854 faster
+survey/flat/head/sorted/Float64 isolated standard 28.664/28.633/28.678 28.903/28.873/29.875 10592 10592 1.0083 slower
+survey/round/cross/mixed/Float32 isolated candidate 16.344/16.336/16.43 9.0369/9.0078/9.0703 10000 10000 0.5529 faster
+survey/round/cross/mixed/Float32 isolated standard 4.2031/3.9922/4.2559 4.2734/4.0391/4.3203 10000 10000 1.0167 overlap
+survey/round/cross/mixed/Float64 isolated candidate 215.51/215.45/215.56 122.46/122.39/126.73 10592 10592 0.5682 faster
+survey/round/cross/mixed/Float64 isolated standard 215.7/215.64/215.83 56.133/55.859/57.789 10592 10592 0.2602 faster
+survey/round/cross/sorted/Float32 isolated candidate 10.291/10.28/10.32 5.3721/5.3342/12.68 10000 10000 0.522 overlap
+survey/round/cross/sorted/Float32 isolated standard 2.8269/2.8047/2.8511 2.8594/2.7727/2.8828 10000 10000 1.0115 overlap
+survey/round/cross/sorted/Float64 isolated candidate 125.16/125.13/125.2 73.836/71.547/73.977 10592 10592 0.5899 faster
+survey/round/cross/sorted/Float64 isolated standard 152.41/152.37/152.48 39.102/37.883/39.203 10592 10592 0.2566 faster
+survey/round/head/mixed/Float32 isolated candidate 7.6953/7.6562/7.7329 3.4141/3.4062/3.6167 10000 10000 0.4437 faster
+survey/round/head/mixed/Float32 isolated standard 5.0938/5.0137/5.3123 5.0933/5.0142/5.2412 10000 10000 0.9999 overlap
+survey/round/head/mixed/Float64 isolated candidate 70.133/70.063/70.219 34.516/34.438/35.626 10592 10592 0.4921 faster
+survey/round/head/mixed/Float64 isolated standard 229.2/229.15/229.31 29.5/29.43/30.453 10592 10592 0.1287 faster
+survey/round/head/sorted/Float32 isolated candidate 3.5288/3.5225/3.5469 2.6406/2.6328/2.6633 10000 10000 0.7483 faster
+survey/round/head/sorted/Float32 isolated standard 2.8828/2.8438/2.9543 2.9141/2.8892/2.9375 10000 10000 1.0108 overlap
+survey/round/head/sorted/Float64 isolated candidate 43.398/43.344/43.43 35.391/34.253/35.445 10592 10592 0.8155 faster
+survey/round/head/sorted/Float64 isolated standard 186.49/186.42/186.63 29.633/28.703/29.671 10592 10592 0.1589 faster
+paired cuda W/flat/cross/mixed/Float32 fused quadrature/standard 59.401/59.045/59.553
+paired cuda W/flat/cross/mixed/Float32 isolated quadrature/standard 38.102/37.695/38.488
+paired cuda W/flat/cross/mixed/Float64 fused quadrature/standard 21.787/21.712/21.8
+paired cuda W/flat/cross/mixed/Float64 isolated quadrature/standard 21.796/21.759/21.808
+paired cuda W/flat/cross/sorted/Float32 fused quadrature/standard 37.03/36.054/37.249
+paired cuda W/flat/cross/sorted/Float32 isolated quadrature/standard 23.419/22.902/23.56
+paired cuda W/flat/cross/sorted/Float64 fused quadrature/standard 15.612/15.543/15.629
+paired cuda W/flat/cross/sorted/Float64 isolated quadrature/standard 15.624/15.597/15.642
+paired cuda W/round/cross/mixed/Float32 fused quadrature/standard 4.8501/4.8346/4.8546
+paired cuda W/round/cross/mixed/Float32 isolated quadrature/standard 3.645/3.5868/3.6988
+paired cuda W/round/cross/mixed/Float64 fused quadrature/standard 7.1438/7.1356/7.1539
+paired cuda W/round/cross/mixed/Float64 isolated quadrature/standard 7.1491/7.1424/7.1524
+paired cuda W/round/cross/sorted/Float32 fused quadrature/standard 3.979/3.9618/3.9975
+paired cuda W/round/cross/sorted/Float32 isolated quadrature/standard 3.1213/3.0933/3.1524
+paired cuda W/round/cross/sorted/Float64 fused quadrature/standard 5.1631/5.1585/5.1715
+paired cuda W/round/cross/sorted/Float64 isolated quadrature/standard 5.169/5.1585/5.172
+paired cuda survey/flat/cross/mixed/Float32 isolated quadrature/standard 16.429/14.321/16.627
+paired cuda survey/flat/cross/mixed/Float64 isolated quadrature/standard 9.6864/9.6684/9.9983
+paired cuda survey/flat/cross/sorted/Float32 isolated quadrature/standard 13.317/13.101/13.484
+paired cuda survey/flat/cross/sorted/Float64 isolated quadrature/standard 8.6207/8.5994/8.6306
+paired cuda survey/flat/head/mixed/Float32 isolated quadrature/standard 10.925/10.69/11.046
+paired cuda survey/flat/head/mixed/Float64 isolated quadrature/standard 6.8263/6.8149/6.8316
+paired cuda survey/flat/head/sorted/Float32 isolated quadrature/standard 11.849/11.538/12.211
+paired cuda survey/flat/head/sorted/Float64 isolated quadrature/standard 8.6393/8.6268/8.9252
+paired cuda survey/round/cross/mixed/Float32 isolated quadrature/standard 2.1079/2.0982/2.2321
+paired cuda survey/round/cross/mixed/Float64 isolated quadrature/standard 2.1912/2.1815/2.1953
+paired cuda survey/round/cross/sorted/Float32 isolated quadrature/standard 1.8755/1.8635/4.573
+paired cuda survey/round/cross/sorted/Float64 isolated quadrature/standard 1.8882/1.8832/1.8895
+paired cuda survey/round/head/mixed/Float32 isolated quadrature/standard 0.67147/0.6563/0.69005
+paired cuda survey/round/head/mixed/Float64 isolated quadrature/standard 1.17/1.1686/1.1715
+paired cuda survey/round/head/sorted/Float32 isolated quadrature/standard 0.90937/0.89894/0.91396
+paired cuda survey/round/head/sorted/Float64 isolated quadrature/standard 1.1943/1.1928/1.2339
+before cuda long coord emit lum tune 7.532351935162452e-14 1.462925955308925e-16 5.551115123125783e-16 1.3877787807814457e-16
+before cuda live coord emit lum tune 1.649173148304123e-14 0.0 4.415575976351817e-16 8.326672684688674e-17
+before cuda Standard add-back 4.8755e-16 2.0442e-14 1.6567e-16 2.0953e-14 0 7.1204e-15
+before cuda Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+before cuda W128 flat=false false false ms/turn 1.7795/1.7736/1.7831 median bytes/window 2057840
+before cuda W128 flat=false false true ms/turn 1.7655/1.7562/1.796 median bytes/window 2635376
+before cuda W128 flat=false true false ms/turn 11.866/11.773/11.962 median bytes/window 2057840
+before cuda W128 flat=false true true ms/turn 11.858/11.828/12.342 median bytes/window 2635376
+before cuda W128 flat=true false false ms/turn 0.62862/0.60276/0.63286 median bytes/window 2056320
+before cuda W128 flat=true false true ms/turn 0.67159/0.66005/0.67634 median bytes/window 2635376
+before cuda W128 flat=true true false ms/turn 17.257/17.244/17.273 median bytes/window 2057904
+before cuda W128 flat=true true true ms/turn 17.242/17.211/17.252 median bytes/window 2635376
+before cuda gaussian1 flat Standard wall ms/turn 3.233/3.146/3.2938 median bytes/window 756480
+before cuda gaussian1 flat Variant wall ms/turn 6.4244/6.2111/7.0273 median bytes/window 756208
+before cuda gaussian1 near Standard wall ms/turn 2.8177/2.7067/3.6982 median bytes/window 756480
+before cuda gaussian1 near Variant wall ms/turn 3.4753/3.2291/4.0733 median bytes/window 756240
+before cuda gaussian64 flat Standard wall ms/turn 2.293/2.2269/3.1443 median bytes/window 39238544
+before cuda gaussian64 flat Variant wall ms/turn 6.0339/5.3208/6.3764 median bytes/window 39239568
+before cuda gaussian64 near Standard wall ms/turn 2.7054/2.248/3.0719 median bytes/window 39238624
+before cuda gaussian64 near Variant wall ms/turn 3.2718/2.5796/3.3313 median bytes/window 39239552
+before cuda hybrid1 flat Standard wall ms/turn 27.95/13.26/36.283 median bytes/window 3781312
+before cuda hybrid1 flat Variant wall ms/turn 48.403/34.06/55.251 median bytes/window 3780736
+before cuda hybrid1 near Standard wall ms/turn 31.989/24.285/33.472 median bytes/window 3781056
+before cuda hybrid1 near Variant wall ms/turn 28.296/14.498/34.448 median bytes/window 3780768
+before cuda hybrid64 flat Standard wall ms/turn 16.769/16.374/17.186 median bytes/window 220570192
+before cuda hybrid64 flat Variant wall ms/turn 44.733/42.942/45.435 median bytes/window 220570064
+before cuda hybrid64 near Standard wall ms/turn 17.105/16.338/19.229 median bytes/window 220570032
+before cuda hybrid64 near Variant wall ms/turn 19.31/18.017/20.157 median bytes/window 220569360
+weak cuda before alt ns/particle-turn median/min/max, bytes, median ratio, disjoint ranges
+W/flat/cross/mixed/Float32 fused candidate 421.97/421.88/422.05 58.463/56.671/58.562 47248 47248 0.1385 faster
+W/flat/cross/mixed/Float32 fused standard 1.7031/1.6979/1.7656 1.7497/1.6979/1.7655 47232 47216 1.0273 overlap
+W/flat/cross/mixed/Float32 isolated candidate 97.458/97.398/100.5 58.786/57.007/59.096 43504 43504 0.6032 faster
+W/flat/cross/mixed/Float32 isolated standard 1.375/1.3698/1.4323 1.4086/1.3646/1.4245 43456 43456 1.0244 overlap
+W/flat/cross/mixed/Float64 fused candidate 1192.3/1191.3/1193.4 975.27/970.36/975.32 62416 62416 0.8179 faster
+W/flat/cross/mixed/Float64 fused standard 42.531/42.417/42.602 42.76/42.529/42.862 62416 62416 1.0054 overlap
+W/flat/cross/mixed/Float64 isolated candidate 1192.2/1191.2/1192.9 974.86/969.78/975.04 48400 48400 0.8177 faster
+W/flat/cross/mixed/Float64 isolated standard 38.497/38.419/38.544 42.761/42.579/42.815 48400 48400 1.1108 slower
+W/flat/cross/sorted/Float32 fused candidate 107.5/107.43/107.55 29.159/29.12/30.149 47248 47248 0.2712 faster
+W/flat/cross/sorted/Float32 fused standard 1.3958/1.388/1.4186 1.3958/1.3828/1.4453 47216 47216 1.0 overlap
+W/flat/cross/sorted/Float32 isolated candidate 44.57/44.557/44.612 29.393/29.346/30.339 43504 43504 0.6595 faster
+W/flat/cross/sorted/Float32 isolated standard 1.1478/1.1406/1.166 1.1432/1.1302/1.1789 43456 43456 0.996 overlap
+W/flat/cross/sorted/Float64 fused candidate 633.53/632.68/633.98 498.54/495.88/498.6 62416 62416 0.7869 faster
+W/flat/cross/sorted/Float64 fused standard 30.349/30.263/30.391 30.583/30.505/30.621 62416 62416 1.0077 slower
+W/flat/cross/sorted/Float64 isolated candidate 633.6/632.69/634.07 498.2/495.85/498.35 48400 48400 0.7863 faster
+W/flat/cross/sorted/Float64 isolated standard 28.81/28.759/28.851 30.544/30.393/30.575 48400 48400 1.0602 slower
+W/round/cross/mixed/Float32 fused candidate 113.15/113.1/113.23 34.143/34.13/35.206 47248 47248 0.3018 faster
+W/round/cross/mixed/Float32 fused standard 12.169/12.148/12.198 12.169/12.164/12.554 47248 47248 1.0 overlap
+W/round/cross/mixed/Float32 isolated candidate 57.682/57.654/57.706 34.114/34.068/35.195 43504 43504 0.5914 faster
+W/round/cross/mixed/Float32 isolated standard 8.888/8.724/9.026 8.9339/8.7943/9.1425 43504 43504 1.0052 overlap
+W/round/cross/mixed/Float64 fused candidate 792.11/790.67/792.31 565.44/562.35/565.64 62416 62416 0.7138 faster
+W/round/cross/mixed/Float64 fused standard 101.47/101.21/101.54 75.727/75.323/75.763 62416 62416 0.7463 faster
+W/round/cross/mixed/Float64 isolated candidate 792/790.45/792.32 564.79/561.55/564.9 48400 48400 0.7131 faster
+W/round/cross/mixed/Float64 isolated standard 101.45/101.29/101.59 75.687/75.338/75.727 48400 48400 0.7461 faster
+W/round/cross/sorted/Float32 fused candidate 51.476/51.461/51.497 15.146/15.119/15.609 47248 47248 0.2942 faster
+W/round/cross/sorted/Float32 fused standard 6.4772/6.4497/6.5104 6.4783/6.4557/6.7031 47248 47248 1.0002 overlap
+W/round/cross/sorted/Float32 isolated candidate 24.742/24.703/24.765 15.242/15.206/15.729 43504 43504 0.616 faster
+W/round/cross/sorted/Float32 isolated standard 4.6144/4.5651/4.6562 4.6354/4.6038/4.776 43504 43504 1.0046 overlap
+W/round/cross/sorted/Float64 fused candidate 351.84/351.2/351.95 253.69/252.4/253.84 62416 62416 0.721 faster
+W/round/cross/sorted/Float64 fused standard 61.888/61.768/61.948 47.139/46.906/47.19 62416 62416 0.7617 faster
+W/round/cross/sorted/Float64 isolated candidate 351.68/351.11/351.82 253.61/252.24/253.66 48400 48400 0.7211 faster
+W/round/cross/sorted/Float64 isolated standard 61.896/61.807/61.987 47.099/46.869/47.133 48400 48400 0.7609 faster
+survey/flat/cross/mixed/Float32 isolated candidate 46.07/46.047/46.195 23.398/23.273/23.445 10000 10000 0.5079 faster
+survey/flat/cross/mixed/Float32 isolated standard 1.2754/1.2717/1.3022 1.2891/1.2812/1.3506 9984 9984 1.0107 overlap
+survey/flat/cross/mixed/Float64 isolated candidate 524.3/524.23/541.56 375.86/368.37/380.65 10592 10592 0.7169 faster
+survey/flat/cross/mixed/Float64 isolated standard 36.343/36.312/37.523 36.555/36.545/37.781 10592 10592 1.0058 overlap
+survey/flat/cross/sorted/Float32 isolated candidate 37.109/37.054/37.227 18.648/18.609/18.672 10000 10000 0.5025 faster
+survey/flat/cross/sorted/Float32 isolated standard 1.2522/1.2407/1.2656 1.2578/1.2483/1.2656 9984 9984 1.0045 overlap
+survey/flat/cross/sorted/Float64 isolated candidate 414.37/414.14/414.59 301.17/301.08/311.33 10592 10592 0.7268 faster
+survey/flat/cross/sorted/Float64 isolated standard 33.375/33.336/33.414 33.584/33.547/34.695 10592 10592 1.0063 slower
+survey/flat/head/mixed/Float32 isolated candidate 35.86/35.789/35.906 16.044/15.906/16.125 10000 10000 0.4474 faster
+survey/flat/head/mixed/Float32 isolated standard 1.3047/1.2969/1.3191 1.3271/1.3047/1.3413 9984 9984 1.0172 overlap
+survey/flat/head/mixed/Float64 isolated candidate 351.62/351.45/351.87 259.27/259.11/267.82 10592 10592 0.7374 faster
+survey/flat/head/mixed/Float64 isolated standard 36.367/36.343/36.383 36.609/36.562/37.818 10592 10592 1.0067 slower
+survey/flat/head/sorted/Float32 isolated candidate 24.461/24.397/24.508 15.678/15.664/15.742 10000 10000 0.6409 faster
+survey/flat/head/sorted/Float32 isolated standard 1.177/1.1543/1.1953 1.1719/1.1563/1.1953 9984 9984 0.9956 overlap
+survey/flat/head/sorted/Float64 isolated candidate 328.13/328/328.2 258.97/258.87/267.49 10592 10592 0.7892 faster
+survey/flat/head/sorted/Float64 isolated standard 28.664/28.633/28.678 28.881/28.857/29.859 10592 10592 1.0076 slower
+survey/round/cross/mixed/Float32 isolated candidate 16.344/16.336/16.43 9.0391/8.9922/9.0625 10000 10000 0.5531 faster
+survey/round/cross/mixed/Float32 isolated standard 4.2031/3.9922/4.2559 4.28/3.9915/4.3516 10000 10000 1.0183 overlap
+survey/round/cross/mixed/Float64 isolated candidate 215.51/215.45/215.56 125.67/125.52/129.84 10592 10592 0.5831 faster
+survey/round/cross/mixed/Float64 isolated standard 215.7/215.64/215.83 55.92/55.859/57.827 10592 10592 0.2592 faster
+survey/round/cross/sorted/Float32 isolated candidate 10.291/10.28/10.32 5.3154/5.2813/5.3435 10000 10000 0.5165 faster
+survey/round/cross/sorted/Float32 isolated standard 2.8269/2.8047/2.8511 2.834/2.7783/2.8516 10000 10000 1.0025 overlap
+survey/round/cross/sorted/Float64 isolated candidate 125.16/125.13/125.2 73.187/73.156/75.609 10592 10592 0.5847 faster
+survey/round/cross/sorted/Float64 isolated standard 152.41/152.37/152.48 37.857/37.828/39.116 10592 10592 0.2484 faster
+survey/round/head/mixed/Float32 isolated candidate 7.6953/7.6562/7.7329 3.1558/3.1094/3.1875 10000 10000 0.4101 faster
+survey/round/head/mixed/Float32 isolated standard 5.0938/5.0137/5.3123 5.156/5.022/5.2783 10000 10000 1.0122 overlap
+survey/round/head/mixed/Float64 isolated candidate 70.133/70.063/70.219 34.617/34.602/35.765 10592 10592 0.4936 faster
+survey/round/head/mixed/Float64 isolated standard 229.2/229.15/229.31 29.461/29.441/30.478 10592 10592 0.1285 faster
+survey/round/head/sorted/Float32 isolated candidate 3.5288/3.5225/3.5469 2.6387/2.6172/2.6875 10000 10000 0.7478 faster
+survey/round/head/sorted/Float32 isolated standard 2.8828/2.8438/2.9543 2.8977/2.8586/2.9119 10000 10000 1.0052 overlap
+survey/round/head/sorted/Float64 isolated candidate 43.398/43.344/43.43 34.409/34.396/35.609 10592 10592 0.7929 faster
+survey/round/head/sorted/Float64 isolated standard 186.49/186.42/186.63 28.694/28.675/29.633 10592 10592 0.1539 faster
+paired cuda W/flat/cross/mixed/Float32 fused quadrature/standard 33.241/33.12/34.332
+paired cuda W/flat/cross/mixed/Float32 isolated quadrature/standard 41.617/41.334/42.773
+paired cuda W/flat/cross/mixed/Float64 fused quadrature/standard 22.809/22.753/22.829
+paired cuda W/flat/cross/mixed/Float64 isolated quadrature/standard 22.795/22.773/22.81
+paired cuda W/flat/cross/sorted/Float32 fused quadrature/standard 20.92/20.165/21.058
+paired cuda W/flat/cross/sorted/Float32 isolated quadrature/standard 25.731/25.098/26.589
+paired cuda W/flat/cross/sorted/Float64 fused quadrature/standard 16.298/16.255/16.341
+paired cuda W/flat/cross/sorted/Float64 isolated quadrature/standard 16.311/16.262/16.325
+paired cuda W/round/cross/mixed/Float32 fused quadrature/standard 2.8057/2.7994/2.8084
+paired cuda W/round/cross/mixed/Float32 isolated quadrature/standard 3.8357/3.8062/3.8804
+paired cuda W/round/cross/mixed/Float64 fused quadrature/standard 7.4659/7.4608/7.4726
+paired cuda W/round/cross/mixed/Float64 isolated quadrature/standard 7.461/7.4538/7.4676
+paired cuda W/round/cross/sorted/Float32 fused quadrature/standard 2.3379/2.3252/2.3453
+paired cuda W/round/cross/sorted/Float32 isolated quadrature/standard 3.2988/3.2773/3.3105
+paired cuda W/round/cross/sorted/Float64 fused quadrature/standard 5.3821/5.3708/5.385
+paired cuda W/round/cross/sorted/Float64 isolated quadrature/standard 5.3839/5.3802/5.3876
+paired cuda survey/flat/cross/mixed/Float32 isolated quadrature/standard 18.079/17.232/18.299
+paired cuda survey/flat/cross/mixed/Float64 isolated quadrature/standard 10.083/10.012/10.41
+paired cuda survey/flat/cross/sorted/Float32 isolated quadrature/standard 14.817/14.722/14.937
+paired cuda survey/flat/cross/sorted/Float64 isolated quadrature/standard 8.9734/8.9606/8.9776
+paired cuda survey/flat/head/mixed/Float32 isolated quadrature/standard 12.118/11.961/12.293
+paired cuda survey/flat/head/mixed/Float64 isolated quadrature/standard 7.0887/7.0798/7.0946
+paired cuda survey/flat/head/sorted/Float32 isolated quadrature/standard 13.433/13.163/13.561
+paired cuda survey/flat/head/sorted/Float64 isolated quadrature/standard 8.9688/8.9565/8.9749
+paired cuda survey/round/cross/mixed/Float32 isolated quadrature/standard 2.1082/2.0736/2.2705
+paired cuda survey/round/cross/mixed/Float64 isolated quadrature/standard 2.2477/2.2446/2.2514
+paired cuda survey/round/cross/sorted/Float32 isolated quadrature/standard 1.8764/1.8674/1.9233
+paired cuda survey/round/cross/sorted/Float64 isolated quadrature/standard 1.9331/1.9323/1.9347
+paired cuda survey/round/head/mixed/Float32 isolated quadrature/standard 0.61225/0.59445/0.62673
+paired cuda survey/round/head/mixed/Float64 isolated quadrature/standard 1.1751/1.1353/1.1764
+paired cuda survey/round/head/sorted/Float32 isolated quadrature/standard 0.91226/0.90054/0.93733
+paired cuda survey/round/head/sorted/Float64 isolated quadrature/standard 1.1991/1.199/1.2018
+after cuda long coord emit lum tune 8.252775747142951e-14 2.0610988021548099e-16 6.661338147750939e-16 1.1102230246251565e-16
+after cuda live coord emit lum tune 2.012550282676218e-14 3.640075300245569e-16 4.415575976351815e-16 1.1102230246251565e-16
+after cuda Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+after cuda Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+after cuda W128 flat=false false false ms/turn 1.1849/1.1797/1.1908 median bytes/window 2057840
+after cuda W128 flat=false false true ms/turn 1.1846/1.1759/1.1886 median bytes/window 2635376
+after cuda W128 flat=false true false ms/turn 8.0851/8.0535/8.8021 median bytes/window 2057840
+after cuda W128 flat=false true true ms/turn 8.0857/8.07/8.0908 median bytes/window 2635376
+after cuda W128 flat=true false false ms/turn 0.7222/0.67766/1.4709 median bytes/window 2057472
+after cuda W128 flat=true false true ms/turn 0.68391/0.66338/1.8773 median bytes/window 2635376
+after cuda W128 flat=true true false ms/turn 13.442/13.385/14.669 median bytes/window 2057840
+after cuda W128 flat=true true true ms/turn 13.47/13.385/14.18 median bytes/window 2635376
+after cuda gaussian1 flat Standard wall ms/turn 3.1667/3.0909/3.1798 median bytes/window 756608
+after cuda gaussian1 flat Variant wall ms/turn 5.563/5.279/6.2896 median bytes/window 756336
+after cuda gaussian1 near Standard wall ms/turn 3.3016/3.1956/3.7473 median bytes/window 756608
+after cuda gaussian1 near Variant wall ms/turn 3.3226/3.1338/4.013 median bytes/window 756320
+after cuda gaussian64 flat Standard wall ms/turn 2.3452/2.2587/3.9427 median bytes/window 39254896
+after cuda gaussian64 flat Variant wall ms/turn 5.4559/4.2612/7.536 median bytes/window 39255856
+after cuda gaussian64 near Standard wall ms/turn 3.0855/2.1831/3.3464 median bytes/window 39261968
+after cuda gaussian64 near Variant wall ms/turn 2.2314/2.1624/3.1626 median bytes/window 39254832
+after cuda hybrid1 flat Standard wall ms/turn 45.008/13.397/49.274 median bytes/window 3781536
+after cuda hybrid1 flat Variant wall ms/turn 66.009/29.682/70.867 median bytes/window 3780960
+after cuda hybrid1 near Standard wall ms/turn 76.78/39.568/100 median bytes/window 3781568
+after cuda hybrid1 near Variant wall ms/turn 62.482/14.638/90.048 median bytes/window 3780992
+after cuda hybrid64 flat Standard wall ms/turn 26.41/19.141/39.468 median bytes/window 220591760
+after cuda hybrid64 flat Variant wall ms/turn 38.72/36.09/43.72 median bytes/window 220591824
+after cuda hybrid64 near Standard wall ms/turn 24.454/19.28/32.665 median bytes/window 220591760
+after cuda hybrid64 near Variant wall ms/turn 22.828/18.239/30.386 median bytes/window 220591760
+repeat-before cuda live coord emit lum tune 2.2687777492206438e-14 1.8197218187119119e-16 4.415575976351815e-16 5.551115123125783e-17
+repeat-before cuda Standard add-back 4.8755e-16 2.0442e-14 1.6567e-16 2.0953e-14 0 7.1204e-15
+repeat-before cuda Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+repeat-before cuda gaussian1 flat Standard wall ms/turn 3.4646/3.3011/3.4929 median bytes/window 756496
+repeat-before cuda gaussian1 flat Variant wall ms/turn 6.3406/6.2447/7.0366 median bytes/window 756224
+repeat-before cuda gaussian1 near Standard wall ms/turn 3.4039/3.0571/3.6501 median bytes/window 756656
+repeat-before cuda gaussian1 near Variant wall ms/turn 3.9394/3.7056/4.3203 median bytes/window 756448
+repeat-before cuda gaussian64 flat Standard wall ms/turn 3.1276/2.4145/3.2263 median bytes/window 39247664
+repeat-before cuda gaussian64 flat Variant wall ms/turn 6.1081/5.285/6.1727 median bytes/window 39248656
+repeat-before cuda gaussian64 near Standard wall ms/turn 2.7868/2.1323/3.0299 median bytes/window 39258432
+repeat-before cuda gaussian64 near Variant wall ms/turn 2.5688/2.496/3.2106 median bytes/window 39259376
+repeat-before cuda hybrid1 flat Standard wall ms/turn 34.233/13.396/35.168 median bytes/window 3781440
+repeat-before cuda hybrid1 flat Variant wall ms/turn 54.459/33.928/55.644 median bytes/window 3780864
+repeat-before cuda hybrid1 near Standard wall ms/turn 30.401/29.353/36.44 median bytes/window 3781152
+repeat-before cuda hybrid1 near Variant wall ms/turn 33.058/15.273/37.105 median bytes/window 3780864
+repeat-before cuda hybrid64 flat Standard wall ms/turn 17.431/17.171/17.86 median bytes/window 220585824
+repeat-before cuda hybrid64 flat Variant wall ms/turn 44.906/44.394/45.285 median bytes/window 220587280
+repeat-before cuda hybrid64 near Standard wall ms/turn 18.063/17.567/18.765 median bytes/window 220586160
+repeat-before cuda hybrid64 near Variant wall ms/turn 19.702/18.863/20.703 median bytes/window 220585616
+repeat-after cuda live coord emit lum tune 1.9100592960584476e-14 3.640075300245569e-16 4.4312246699407075e-16 5.551115123125783e-17
+repeat-after cuda Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+repeat-after cuda Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+repeat-after cuda gaussian1 flat Standard wall ms/turn 3.0824/3.0446/3.275 median bytes/window 757376
+repeat-after cuda gaussian1 flat Variant wall ms/turn 5.3935/5.0849/6.0085 median bytes/window 757104
+repeat-after cuda gaussian1 near Standard wall ms/turn 2.4964/2.4261/2.6837 median bytes/window 757728
+repeat-after cuda gaussian1 near Variant wall ms/turn 2.6563/2.5721/3.1843 median bytes/window 757456
+repeat-after cuda gaussian64 flat Standard wall ms/turn 2.869/2.1217/2.926 median bytes/window 39239440
+repeat-after cuda gaussian64 flat Variant wall ms/turn 4.1973/4.1084/4.8938 median bytes/window 39240464
+repeat-after cuda gaussian64 near Standard wall ms/turn 2.1329/2.0533/2.7281 median bytes/window 39262128
+repeat-after cuda gaussian64 near Variant wall ms/turn 2.6677/1.9245/3.0783 median bytes/window 39262064
+repeat-after cuda hybrid1 flat Standard wall ms/turn 26.369/12.869/31.034 median bytes/window 3782336
+repeat-after cuda hybrid1 flat Variant wall ms/turn 41.416/27.468/45.65 median bytes/window 3781760
+repeat-after cuda hybrid1 near Standard wall ms/turn 30.802/28.343/36.769 median bytes/window 3782016
+repeat-after cuda hybrid1 near Variant wall ms/turn 25.633/12.823/35.145 median bytes/window 3781728
+repeat-after cuda hybrid64 flat Standard wall ms/turn 16.844/15.692/17.523 median bytes/window 220576464
+repeat-after cuda hybrid64 flat Variant wall ms/turn 35.151/34.459/35.429 median bytes/window 220577616
+repeat-after cuda hybrid64 near Standard wall ms/turn 15.675/15.348/16.679 median bytes/window 220576400
+repeat-after cuda hybrid64 near Variant wall ms/turn 15.132/14.948/16.301 median bytes/window 220576400
+alt cuda long coord emit lum tune 8.252775747142951e-14 2.0610988021548099e-16 6.661338147750939e-16 1.1102230246251565e-16
+alt cuda live coord emit lum tune 2.4318315915670966e-14 3.640075300245569e-16 4.415575976351815e-16 8.326672684688674e-17
+alt cuda Standard add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+alt cuda Variant add-back 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+alt cuda W128 flat=false false false ms/turn 1.2002/1.198/1.2016 median bytes/window 2057840
+alt cuda W128 flat=false false true ms/turn 1.191/1.1756/1.1936 median bytes/window 2635376
+alt cuda W128 flat=false true false ms/turn 8.3148/8.31/8.3267 median bytes/window 2057840
+alt cuda W128 flat=false true true ms/turn 8.316/8.3102/8.3237 median bytes/window 2635376
+alt cuda W128 flat=true false false ms/turn 0.69075/0.66302/0.70116 median bytes/window 2057120
+alt cuda W128 flat=true false true ms/turn 0.6621/0.65016/1.1069 median bytes/window 2635376
+alt cuda W128 flat=true true false ms/turn 13.995/13.926/14.059 median bytes/window 2057904
+alt cuda W128 flat=true true true ms/turn 14.002/13.925/14.072 median bytes/window 2635376
+alt cuda gaussian1 flat Standard wall ms/turn 2.7017/2.6245/2.7663 median bytes/window 755984
+alt cuda gaussian1 flat Variant wall ms/turn 5.1093/4.909/5.72 median bytes/window 755712
+alt cuda gaussian1 near Standard wall ms/turn 2.6604/2.5442/2.891 median bytes/window 755984
+alt cuda gaussian1 near Variant wall ms/turn 2.7301/2.6971/3.1595 median bytes/window 755696
+alt cuda gaussian64 flat Standard wall ms/turn 1.912/1.8164/2.594 median bytes/window 39238048
+alt cuda gaussian64 flat Variant wall ms/turn 4.7687/4.1173/5.0045 median bytes/window 39239072
+alt cuda gaussian64 near Standard wall ms/turn 2.4285/1.8085/2.5611 median bytes/window 39238240
+alt cuda gaussian64 near Variant wall ms/turn 1.9371/1.9183/2.6891 median bytes/window 39238144
+alt cuda hybrid1 flat Standard wall ms/turn 34.5/12.964/36.135 median bytes/window 3780816
+alt cuda hybrid1 flat Variant wall ms/turn 50.155/28.029/51.12 median bytes/window 3780240
+alt cuda hybrid1 near Standard wall ms/turn 30.142/29.595/32.869 median bytes/window 3780528
+alt cuda hybrid1 near Variant wall ms/turn 29.541/11.904/35.326 median bytes/window 3780240
+alt cuda hybrid64 flat Standard wall ms/turn 16.349/16.056/17.775 median bytes/window 220568928
+alt cuda hybrid64 flat Variant wall ms/turn 35.934/35.489/36.56 median bytes/window 220569056
+alt cuda hybrid64 near Standard wall ms/turn 16.723/15.789/18.481 median bytes/window 220568928
+alt cuda hybrid64 near Variant wall ms/turn 16.767/16.275/17.846 median bytes/window 220568864
+before standard 400 max CPU CUDA cross 990.81 983.41 579
+standard	strong beam round at IP, alpha (F-118)	px	89.4845294082671	87.2345294082671	50.25	1024
+before candidate 400 max CPU CUDA cross 25.402 25.913 35
+candidate	strong beam round at IP, alpha (F-118)	px	4.163041521760833	3.583373025836014	3.0	nothing
+before 2000 standard,0.002,0.005,py,1199.6189261965997,983.4143278271226,841.5
+before 2000 standard,0.001,0.01,py,397.8816773866629,382.11946982858524,305.0
+before 2000 quadrature,0.002,0.005,py,4.8218845955961385,5.729176032579475,4.0
+before 2000 quadrature,0.001,0.01,py,4.642535060133675,5.017586634424252,4.0
+after standard 400 max CPU CUDA cross 40.955 30.352 29
+standard	strong beam round at IP, alpha (F-118)	px	4.22395828224616	4.2686525610569115	3.0	nothing
+after candidate 400 max CPU CUDA cross 27.402 25.913 30
+candidate	strong beam round at IP, alpha (F-118)	px	3.552763128537104	5.163041521760833	5.0	nothing
+after 2000 standard,0.002,0.005,py,6.037269371142527,6.037269371142527,3.0
+after 2000 standard,0.001,0.01,py,4.642535060133675,4.642535060133675,3.0
+after 2000 quadrature,0.002,0.005,py,5.2424134250196035,5.729176032579475,4.0
+after 2000 quadrature,0.001,0.01,py,4.669395425381042,5.017586634424252,4.0
+before Float32 0 all 6225 4.8121e-06 6.1825e-07 7.6671e-06 2.1881e-06 1.303e-05 9.3243e-08 5.9534e-06 7.6489e-07 1.0429e-05 2.0688e-06 1.1792e-07 7.6302e-06
+before Float32 0 near 2251 4.8121e-06 6.1825e-07 4.324e-06 2.1881e-06 2.6584e-06 9.3243e-08 5.9534e-06 7.6489e-07 4.324e-06 2.0688e-06 1.1792e-07 3.0175e-06
+before Float32 16 all 6225 2.516e-06 1.3619e-06 1.6359e-05 6.6189e-08 1.2894e-05 1.7934e-07 2.4314e-06 1.3285e-06 1.8226e-05 8.881e-08 1.8192e-07 2.289e-05
+before Float32 16 near 2251 2.4508e-06 9.6721e-07 2.4893e-06 5.4985e-08 2.4832e-06 1.2375e-08 2.329e-06 1.3285e-06 2.3311e-06 5.4294e-08 1.2181e-08 1.5507e-06
+before Float32 24 all 6225 3.2251e-06 1.7683e-06 2.0325e-05 8.881e-08 1.5241e-05 2.0358e-07 3.1675e-06 1.7683e-06 2.1242e-05 8.881e-08 2.1203e-07 2.289e-05
+before Float32 24 near 2251 3.0899e-06 1.7683e-06 3.1353e-06 6.8682e-08 2.545e-06 1.5501e-08 3.0899e-06 1.7683e-06 3.1346e-06 6.8682e-08 1.5818e-08 1.7887e-06
+before Float64 0 all 6227 1.5914e-12 2.4654e-14 2.3527e-12 9.255e-13 1.9085e-12 5.1717e-14 1.4945e-12 2.6891e-14 1.953e-12 1.2008e-12 4.675e-14 1.2696e-12
+before Float64 0 near 2251 1.5914e-12 2.4654e-14 2.3527e-12 9.255e-13 1.9085e-12 5.1717e-14 1.4945e-12 2.6891e-14 1.953e-12 1.2008e-12 4.675e-14 1.2696e-12
+before Float64 16 all 6227 5.9859e-15 3.3212e-15 2.7542e-14 1.5598e-16 2.8553e-14 2.7897e-16 5.8823e-15 3.354e-15 3.2837e-14 1.3551e-16 3.2954e-16 2.8425e-14
+before Float64 16 near 2251 5.9859e-15 3.3212e-15 5.9301e-15 1.4937e-16 4.7492e-15 2.9678e-17 5.8823e-15 3.354e-15 5.8878e-15 1.261e-16 2.9166e-17 2.8883e-15
+before Float64 24 all 6227 5.9571e-15 3.3966e-15 3.4433e-14 1.9102e-16 3.0583e-14 4.0242e-16 5.9262e-15 3.3643e-15 3.5361e-14 1.9102e-16 4.0276e-16 2.8425e-14
+before Float64 24 near 2251 5.9571e-15 3.3966e-15 5.8977e-15 1.3566e-16 6.269e-15 2.9388e-17 5.9262e-15 3.3643e-15 5.8977e-15 1.1341e-16 2.9367e-17 2.6663e-15
+after Float32 0 all 6225 4.8121e-06 6.1825e-07 7.6671e-06 2.1881e-06 1.303e-05 9.3243e-08 5.9534e-06 7.6489e-07 1.0429e-05 2.0688e-06 1.1792e-07 7.6302e-06
+after Float32 0 near 2251 4.8121e-06 6.1825e-07 4.324e-06 2.1881e-06 2.6584e-06 9.3243e-08 5.9534e-06 7.6489e-07 4.324e-06 2.0688e-06 1.1792e-07 3.0175e-06
+after Float32 16 all 6225 5.2116e-06 1.947e-06 2.5628e-05 1.0909e-07 1.4161e-05 2.5572e-07 5.1779e-06 1.895e-06 1.7998e-05 7.2781e-08 1.7941e-07 2.289e-05
+after Float32 16 near 2251 3.2702e-06 1.4788e-06 3.347e-06 5.6164e-08 6.0003e-06 1.6713e-08 2.7691e-06 1.0871e-06 2.7486e-06 5.4985e-08 1.3666e-08 3.7551e-06
+after Float32 24 all 6225 5.4203e-06 1.9818e-06 1.7998e-05 8.881e-08 1.3241e-05 1.7941e-07 5.3313e-06 1.8651e-06 2.8872e-05 9.2582e-08 2.8833e-07 1.526e-05
+after Float32 24 near 2251 4.2274e-06 1.9818e-06 4.2912e-06 7.7806e-08 5.3018e-06 2.1448e-08 4.2274e-06 1.4864e-06 4.2912e-06 8.1849e-08 2.1448e-08 2.8685e-06
+after Float64 0 all 6227 6.1101e-14 6.184e-15 8.4801e-14 5.7952e-15 9.37e-14 8.0974e-16 5.6424e-14 6.184e-15 8.4801e-14 5.6578e-15 8.0974e-16 1.3323e-14
+after Float64 0 near 2251 1.158e-14 6.184e-15 1.1586e-14 4.4007e-15 1.8952e-14 1.7431e-16 1.158e-14 6.184e-15 1.1531e-14 4.5755e-15 1.3287e-16 8.8818e-15
+after Float64 16 all 6227 7.713e-15 3.4943e-15 3.1092e-14 1.4937e-16 2.2638e-14 3.1052e-16 7.713e-15 3.4943e-15 4.2164e-14 1.4937e-16 4.2335e-16 2.8425e-14
+after Float64 16 near 2251 6.9913e-15 3.4943e-15 7.0096e-15 1.4937e-16 1.4928e-14 3.529e-17 6.9913e-15 3.4943e-15 7.0235e-15 1.4937e-16 3.5637e-17 3.5544e-15
+after Float64 24 all 6227 8.8014e-15 3.6157e-15 3.59e-14 1.9102e-16 3.0583e-14 3.5848e-16 8.8569e-15 3.5622e-15 3.59e-14 1.9102e-16 3.5848e-16 4.2637e-14
+after Float64 24 near 2251 8.1223e-15 3.6157e-15 7.9916e-15 1.2731e-16 1.3693e-14 4.0005e-17 8.8569e-15 3.5622e-15 8.8573e-15 1.1597e-16 4.4252e-17 3.9968e-15
+trace eta 5 1.8763e-14 3.5388e-14 2.0317e-15 5.4061e-14
+trace q 2 3.3584e-15 6.5233e-14 1.0714e-14 8.2157e-14
+trace Float64 8 9.6034e-15 6.9278e-14 1.0807e-14 7.5773e-14
+trace Float32 8 4.4405e-06 4.5776e-05 1.7695e-06 2.2411e-05
+max AD 6.8695e-15 1.249e-15
+Float32 1.0e-12 18 distinct 13 largest normalized difference 9.6865e-09 relative luminosity 6.571722366288668e-08
+Float32 1.0e-10 18 distinct 18 largest normalized difference 4.4406455e-08 relative luminosity 6.571743960126497e-08
+paired stores verified (strength = 1.0e-12, counts = [(t = 1, impulse = 2753, store = 2), (t = 2, impulse = 2743, store = 0)]
+paired stores verified (strength = 1.0e-10, counts = [(t = 1, impulse = 2662, store = 84), (t = 2, impulse = 2679, store = 172)]

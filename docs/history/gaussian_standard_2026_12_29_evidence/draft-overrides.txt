@@ -1,0 +1,24 @@
+tail 1.0 (0.0999899469714487, 0.10001004696840346)
+tail 1.0e153 (0.0, -0.0)
+tail 1.0e-155 (0.09998994697144868, 0.10001004696840349)
+raw accepted 1.0e-9
+physics accepted -5.759858187530168e-8
+placed accepted -5.759858187530168e-8
+(at = 0, saved = false, seen = [:quadrature, :quadrature, :quadrature], log = [:standard], rows = Any[])
+(at = 0, saved = true, seen = [:quadrature, :quadrature, :quadrature], log = [:standard], rows = ["standard"])
+(at = 1, saved = false, seen = [:standard, :quadrature, :quadrature], log = [:standard], rows = Any[])
+(at = 1, saved = true, seen = [:standard, :quadrature, :quadrature], log = [:standard], rows = ["standard"])
+┌ Warning: ElementSpec{:gaussian_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :gaussian_strong_beam
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :kbb
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/knowledge/Knowledge.jl:311
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/build/src/tasks/reference_program.jl:429

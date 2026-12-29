@@ -1,0 +1,25 @@
+=== extracted: Gaussian quadrature differentiates the same potential across both transitions (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Broken  Total  Time
+Gaussian quadrature differentiates the same potential across both transitions |  682       2    684  4.5s
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Broken  Total     Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   49       1     50  1m23.6s
+=== extracted: Gaussian kick choices reach both live beams and the analytic PIC add-back (strong_strong.jl) ===
+Test Summary:                                                             | Pass  Broken  Total     Time
+Gaussian kick choices reach both live beams and the analytic PIC add-back |  180       2    182  1m00.1s
+=== extracted: Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route (strong_strong.jl) ===
+Test Summary:                                                                                        | Pass  Broken  Total  Time
+Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route |    6       3      9  2.4s
+=== extracted: A Gaussian-PIC task under the multi-process policy is the task it composes (mpi.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A Gaussian-PIC task under the multi-process policy is the task it composes |   56     56  30.8s
+=== extracted: Rank-deficient GaussianPIC reference falls back to PIC (strong_strong.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Rank-deficient GaussianPIC reference falls back to PIC |   32     32  5.6s
+=== extracted: GaussianPIC solver construction and metadata (strong_strong.jl) ===
+Test Summary:                                | Pass  Total  Time
+GaussianPIC solver construction and metadata |   13     13  1.4s
+=== extracted: The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels (strong_beam_scales.jl) ===
+Test Summary:                                                                                                                                  | Pass  Total  Time
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels |   13     13  6.7s
+=== extracted run finished; failed blocks: 0 ===

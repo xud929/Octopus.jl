@@ -1,0 +1,70 @@
+A Gaussian after a station on a single pass kicks at its own energy
+A Gaussian kick reads the current beam energy at compile and at each turn
+A Gaussian-PIC task under the multi-process policy is the task it composes
+A bad Gaussian turn restores the nominal moments and cannot track the upstream drift
+A buffered recompile retapes prepared inputs without advancing the generator twice
+A changed static knob reaches the nominal Gaussian covariance inside a turn expression
+A compiled Gaussian kernel already supplies the only scale
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once
+A live Gaussian restores its slices without writing through a borrowed kernel
+A moving Gaussian keeps its handle, nominal fields and luminosity
+A program rebinds Gaussian readouts without restarting the observer window
+A program recompile retains emitted warnings for the current window
+A programmed Gaussian kick matches explicit live scales across a split window
+A programmed recompile preserves the admitted RNG and recording columns
+A recompile can change the tape width without resizing the admitted chunk
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity
+CPU fused luminosity allocates per chunk independently of particle count
+CPU solver stack is thread-count invariant
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count
+CUDA GaussianPIC coupled subtraction matches CPU
+CUDA GaussianPIC honours green_cache=true
+Declaration reports use the rounding reader's significant digits
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason
+Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1)
+Every export is documented
+Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route
+Gaussian ceilings catch a displaced arm and respect a pitched frame
+Gaussian covariance crosses zero coupling, validates each turn and preserves the kernel
+Gaussian dispersive optics use the original covariance before placement overrides
+Gaussian field evaluator selection, precision, snapshots and continuation
+Gaussian kick choices reach both live beams and the analytic PIC add-back
+Gaussian longitudinal slicing rules
+Gaussian quadrature differentiates the same potential across both transitions
+Gaussian receipts follow first admission and require a new window for later changes
+Gaussian reference keeps the small variance difference and higher moments at working precision
+Gaussian reference normalizations also apply to BigFloat dual values
+Gaussian slice widths and slice entries must produce finite active slices
+Gaussian turn fields, slices and moments replay exactly and restore in place
+Gaussian turn inputs follow effective overrides and cannot hide in a raw kernel
+GaussianPIC solver construction and metadata
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3)
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name
+Moving a static beam reference invalidates the derived scale and records the new energy
+Near-round Gaussian transition
+Near-round precision support and tracking consumers
+No docstring is detached by comment lines
+No method grows a Core.Box outside the argued allowlist
+Paired programs carry shared generator rows through a retune, split and retry
+Paired rebind failure releases the replacement spectral plan
+Rank-deficient GaussianPIC reference falls back to PIC
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals
+Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart
+Soft-Gaussian weak-strong map equivalence and coupling
+Standard Gaussian blend differentiates both weights
+Standard Gaussian forces and covariance derivatives retain core digits
+Standard Gaussian tail retains the inverse length scale
+The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute!
+The CPU soft-Gaussian reads batch_mode and the two schedules agree
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)
+The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam
+The standard Gaussian keeps both Float64 ceilings in addition to X
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels
+Weak-strong coupled covariance and longitudinal limits
+Weak-strong luminosity is thread-count invariant
+with_overrides reaches npart and charge on the physics form, and the derived scales follow

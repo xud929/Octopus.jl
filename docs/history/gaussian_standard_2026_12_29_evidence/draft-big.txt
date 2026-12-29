@@ -1,0 +1,4 @@
+report ConfigurationEntry(:field_evaluator, :quadrature, :standard, :resolved, "Gaussian kick on CPU and CUDA. :standard (default) uses Bassetti-Erskine with a cancellation-free Float64 core. :quadrature integrates a smooth potential with 16 nodes per panel. Flat beams and tails need extra panels. Float32 covariance errors can be larger with quadrature. BigFloat references use :standard. See docs/history/audit_gaussian_standard_2026_12_29.md. The number of panels depends on live coordinates.", :gaussian_field)
+receipt (beam = 1, label = "strong_beam_1", requested = :quadrature, field_evaluator = :standard)
+receipt (beam = 1, label = "strong_beam_1", requested = :quadrature, field_evaluator = :standard)
+artifact (slot = [1, 2], beam = [1, 1], label = ["strong_beam_1", "strong_beam_1"], source = ["GaussianStrongBeam", "GaussianStrongBeam"], requested = ["quadrature", "quadrature"], actual = ["standard", "standard"])

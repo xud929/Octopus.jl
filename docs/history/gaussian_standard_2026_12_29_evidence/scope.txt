@@ -1,0 +1,7 @@
+Targeted neighbour audit from 29a16a53 under approved 2026-12-29 plan.
+Lead verifies both standard cancellation rows, potential, derivative, timing and decisions,
+CPU/CUDA parity, charges, configuration, receipts, failure paths and retained guards.
+Disjoint read-only units after changes: U1 numerical field and panel neighbours, U2
+observer and restoration lifecycle, U3 MPFR and rounding helpers. Lead reruns and fixes.
+Keep the prior selection screens (scope.txt) and all existing precision tests.
+No deferred GPU profiling, slicing study, unrelated ledger work or repository-wide audit.

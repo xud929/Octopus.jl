@@ -1,0 +1,30 @@
+ERROR: LoadError: ParseError:
+# Error @ string:24:14
+    w = r+a-r*a
+    radial = 0.*(exact-u)
+#            └┘ ── ambiguous `.` syntax; add whitespace to clarify (eg `1.+2` might be `1.0+2` or `1 .+ 2`)
+Stacktrace:
+ [1] top-level scope
+   @ string:24
+ [2] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [3] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+   @ Base ./loading.jl:2870
+ [4] include_string
+   @ ./loading.jl:2880 [inlined]
+ [5] include_string(m::Module, txt::String)
+   @ Base ./loading.jl:2880
+ [6] top-level scope
+   @ ~/Library/Julia/Octopus/result/standard29/chain.jl:35
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+in expression starting at string:24
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/standard29/chain.jl:33
+(eta = 0.25, q = 1.0, err = 4.163336342344337e-15)
+(eta = 0.005, q = 7.0, err = 1.0880185641326534e-14)
+(eta = 0.25, q = 7.0, err = 2.220446049250313e-16)
+(eta = 0.24, q = 6.7, err = 1.9095836023552692e-14)

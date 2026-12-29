@@ -711,11 +711,8 @@ transports the moments to the collision point of each particle
 S (bxpy + bypx) + S^2 qxy`, `d(S) = d0 - 2 S bypy + S^2 qyy`), so the beam is
 round at every S exactly when the three polynomials agree coefficient by
 coefficient: `a0 == d0`, `bxx == bypy`, `qxx == qyy`, and `b0`, `bxpy + bypx`,
-`qxy` all zero. Anything else reaches the near-round series or the elliptic
-Bassetti-Erskine kick, whose difference of two Faddeeva functions cancels and
-amplifies the last bit and whose Faddeeva function the two backends evaluate
-by two algorithms. Read by the Gaussian strong beam's declared class
-(`_declared_class`). Until plan step 6 this read the IP moments alone (`a0 == d0`, `b0 == 0`), and
+`qxy` all zero. The Gaussian rounding ceilings use this distinction
+(`_gaussian_rounding_limits`). Until plan step 6 this read the IP moments alone (`a0 == d0`, `b0 == 0`), and
 a beam round at the IP but not at the collision point (`alpha = (0.5, 0)`,
 an unequal beta, an x-py correlation) measured 261.5 to 1000 ulps of the
 momenta's scale against the round class's 8 (2026-10-18 audit F-118).
@@ -737,8 +734,8 @@ for a line whose other members move z within the point's three turns).
 Exact up to the roots of a polynomial: `eta^2 = N/D` with `N = (a - d)^2 +
 4b^2` and `D = (a + d)^2` quartics, its critical points the real roots of
 `N'D - ND'` (degree at most 6, by its companion matrix), evaluated with the
-interval's ends and `S = 0`. The guard of the near-round declared class
-(`_DECLARED_NEAR_ROUND_ETA`, `_declared_class`). Host-side; the moments in
+interval's ends and `S = 0`. The guard of the near-round ceiling
+(`_DECLARED_NEAR_ROUND_ETA`, `_gaussian_rounding_limits`). Host-side; the moments in
 Float64 whatever the element's type.
 """
 function _strong_beam_min_eta(m::StrongTransverseMoments, zo, slice_centers)
@@ -1289,73 +1286,26 @@ mutable struct GaussianStrongBeam{M<:AbstractTrackingMethod,T<:Number,
     last_luminosity::T
 end
 
-# The declared class of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
-# docs/design/rounding_simplification.md, section 4.2), in Float64 only (Float32: both arms fit as run, judged by G and
-# X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
-# (`_strong_beam_min_eta`) below 0.2, an exact bound on px and py on both arms (and a second cause, the wide core, on
-# x, px, y, py and pz, below), CPU against CUDA left to G (the owner's answer 13). Unit U3 gave both backends one Float64-accurate w(z) and removed the device's algorithm class
-# merged with this one; unit F2 of the batch's third session re-derived the bound by the census's rule on that tree
-# (review lead RV-3, the owner's answer 2 of 2026-12-12; `F2/out/`): over the near-round instances, both arms, every
-# turn up to 3, 400 and 2000 particles, the worst is 145.6 ulps of px's scale from exact (eta just beyond 0.01, 3
-# turns), so 1024, where U1a's 8192 had come from the removed device algorithm's 1029; and moved the guard from 0.2 to
-# 0.08 on one beam (review lead RV-4). The second review pass read a beam at eta 0.085 B (lead RV2-9), and unit F7's
-# scan from 0.08 to 0.2 on five beams (round at the IP, with alpha, x-py coupled, three slices with alpha, a chromatic
-# drift; both arms, 2000 particles, `F7/out/`) reads B at 0.1 (x-py 1.16, alpha 1.04) and at 0.12 and 0.13 (the
-# chromatic drift 1.09), A at the rest up to 0.997 at 0.2: not monotonic in eta, so the guard is back at 0.2, where the
-# bound, 1024, is 11 times the largest reading between 0.08 and 0.2 (the B's, about 90 ulps).
-# What the bound measures (review lead RV2-5 of the third session): the Float64 w(z)'s own error carried through the
-# difference, amplified by about 2 / (R sqrt(eta)) at the particles' radius R in sigma (the theory note's section 5.3),
-# so the bound moves with any change to w. Unit W of the fourth session (2026-12-13) sized the continued fraction for
-# Float64 (one level more), re-calibrated the switch (Float64 factor 64 -> 8, its edge 4.41e-4 -> 2.62e-4) and, on the
-# third review pass's lead RV3-1, gave the Float64 w its Maclaurin series at |z| < 1 (Weideman's form read 4 to 6 eps
-# there), and re-read this cause by the census's rule over the set's near-round rows, both arms, every turn up to 3,
-# 400 and 2000 particles (`W/out/read_series_census_*`): at most 116.8 / 138.4 ulps of px's scale (400 / 2000
-# particles; 145.6 before the series), F7's five beams at eta 0.08 to 0.2 as on F7's tree, so 1024 still (the rule's
-# 512 / 1024). The rows whose reader's particles stay inside the strong beam's sigma have a cause of their own below.
-#
-# The wide core (unit F7's finding 2; review leads RV3-1 and RV3-15): a beam whose reader's particles stay inside the
-# strong beam's sigma, its kick setting the momenta's scale, reads the amplification of w's rounding on x and y too
-# (through the virtual drift) and on pz (through the longitudinal response), and more on px and py: on the w with the
-# series, a 1 mm beam (the reader's particles within 0.13 of its sigma) at kbb 1e-4 reads A from eta 0.2 up (on
-# Weideman's w 3.0 to 7.2 times C_A max(envX, 1) there) and at eta 0.01 B on x, y, pz (1.19 / 1.94 / 1.56 at 400
-# particles) and 398.2 ulps of py's scale. Its guard is the quantity that sets the amplification on the op's side:
-# the reader's largest radius over the strong beam's sqrt(v) (`_strong_beam_core_radius`), measured densely at kbb 1e-4
-# from 0.3 to 1.3 by eta 0.001 to 0.02 (`W/out/read_core_Float64_n2000.out`): x, y or pz B from 0.64 down (pz 1.08 at
-# eta 0.001; 0.51: x 1.03, y 1.23, pz 1.29), A at 0.91 (pz 0.98 at eta 0.005) and 1.27 (at most 0.56), so below 1:
-# every ordinary near-round row of the set (100 um, 1.07 to 1.27) stays with the near-round cause on px and py, and an
-# x, y or pz defect there stays X's (about 65 ulps), not this cause's. Its bound is the census's rule over the set's
-# rows it declares (the wide beam at eta 0.01): 398.2 ulps at both N, so 2048. Deeper in the core the reading grows as
-# 1 / (R_max sqrt(eta)) without a useful bound (a 2 mm beam at eta 0.005: py 1200 ulps): beyond the set's measured
-# reach, a documented limit (the theory note's section 5.3).
+# Both former cancellations must pass ordinary X and G. Keep their original
+# three-turn Float64 ceilings too, even when sensitivity would raise X.
 const _DECLARED_NEAR_ROUND_ETA = 0.2
 const _DECLARED_WIDE_CORE_RADIUS = 1.0
-function _declared_class(op::GaussianStrongBeam)
-    op.field_evaluator === Val(:quadrature) && return nothing
-    _strong_beam_round(op.thin.moments) && return nothing
-    _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return nothing
-    near = DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
-                         (:px, :py), (nothing, nothing), (1024, nothing), 3,
-                         ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
-                         "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
-                         "the switch's outer edge the near-round series and its blend carry the rest; the bound measures " *
-                         "the Float64 w's rounding carried through the difference (review lead RV2-5: it moves with any " *
-                         "change to w), re-read on the w with the Maclaurin series near the origin (each arm at most " *
-                         "138.4 ulps of px's scale, so 1024; its witness, round at the IP with alpha, a B, stays declared: " *
-                         "the owner's answer 2 of 2026-12-12; the guard 0.2 restored by unit F7, review lead RV2-9: B at " *
-                         "eta 0.1 to 0.13 on coupled, alpha and chromatic-drift beams, not monotonic in eta)")
-    _strong_beam_core_radius(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_WIDE_CORE_RADIUS || return near
-    return _merge_declared(near, DeclaredClass(
-        "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64",
-        (:x, :px, :y, :py, :pz), (nothing, nothing), (2048, nothing), 3,
-        ("A wide Float64 strong beam reads B outside every declaration",),
-        "near the axis the Bassetti-Erskine difference exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the " *
-        "Float64 w's rounding (no evaluator of w removes it: review lead RV3-1, the w with the Maclaurin series near " *
-        "the origin); where the reader's particles stay inside the strong beam's sigma and the kick sets the momenta's " *
-        "scale it reaches x and y through the virtual drift and pz through the longitudinal response (unit F7's wide " *
-        "beam at eta 0.01: 398.2 ulps of py's scale, B on x, y, pz, so 2048 by the census's rule; the guard measured " *
-        "from 0.3 to 1.3 of the beam's sigma, review lead RV3-15). Deeper in the core it grows without a useful bound: " *
-        "a documented limit, the theory note's section 5.3"))
+const _GAUSSIAN_NEAR_LIMIT = (
+    row="The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",
+    coordinates=(:px, :py), ulps=1024)
+const _GAUSSIAN_WIDE_LIMIT = (
+    row="A wide Float64 strong beam reads B outside every declaration",
+    coordinates=(:x, :px, :y, :py, :pz), ulps=2048)
+
+function _gaussian_rounding_limits(op::GaussianStrongBeam{M,Float64}) where {M}
+    op.field_evaluator === Val(:standard) || return ()
+    m = op.thin.moments
+    _strong_beam_round(m) && return ()
+    _strong_beam_min_eta(m, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return ()
+    wide = _strong_beam_core_radius(m, op.thin.zo, op.slice_center) < _DECLARED_WIDE_CORE_RADIUS
+    return wide ? (_GAUSSIAN_WIDE_LIMIT,) : (_GAUSSIAN_NEAR_LIMIT,)
 end
+_gaussian_rounding_limits(op) = ()
 
 """
     _strong_beam_core_radius(moments, zo, slice_centers) -> Float64
@@ -1367,8 +1317,8 @@ its mean variance, at its largest over the collision points the kernel
 evaluates (`|S| <= R`, the reach `_strong_beam_min_eta` takes; `v(S)` a
 quadratic, read at both ends and at `S = 0`): the quantity that sets the
 Bassetti-Erskine difference's near-axis amplification, about `2 / (R sqrt(eta))`,
-on the op's side. The guard of the wide core's declared cause
-(`_DECLARED_WIDE_CORE_RADIUS`, `_declared_class`). Host-side; the moments in
+on the op's side. The guard of the wide core ceiling
+(`_DECLARED_WIDE_CORE_RADIUS`, `_gaussian_rounding_limits`). Host-side; the moments in
 Float64 whatever the element's type; the slices' transverse offsets are not
 read (the reader's beam is centred on the axis).
 """
@@ -1379,6 +1329,16 @@ function _strong_beam_core_radius(m::StrongTransverseMoments, zo, slice_centers)
     f(x) = Float64(x)
     v(S) = (f(m.a0) - 2 * S * f(m.bxx) + S * S * f(m.qxx) + f(m.d0) - 2 * S * f(m.bypy) + S * S * f(m.qyy)) / 2
     return rmax / sqrt(max(v(-R), v(0.0), v(R)))
+end
+
+# Construction checks this too. A later placement override or set_param!
+# must never make the turn realiser write a second scale into a borrowed lens.
+function _gaussian_strong_beam_scale(spec::ElementSpec{:gaussian_strong_beam},
+                                     ::ThinStrongBeam, ::Type)
+    _strong_beam_scale_form(spec) === :none || throw(ArgumentError(
+        "$(_strong_beam_who(spec)): the strong beam's scale is stored twice. " *
+        "A compiled thin kernel already carries its scale. Give one form at one level."))
+    return nothing
 end
 
 function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
@@ -1397,7 +1357,7 @@ function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
     # The scale (S8): the element's own physics form, else the kernel's form
     # (explicit, or the kernel's own physics form), the receipt naming this
     # element either way; a compiled kernel carries its scale already.
-    scale = thin_raw isa ThinStrongBeam ? nothing : _gaussian_strong_beam_scale(spec, thin_raw, T0)
+    scale = _gaussian_strong_beam_scale(spec, thin_raw, T0)
     thin = thin_raw isa ThinStrongBeam ? thin_raw :
            ThinStrongBeam(_with_numeric_type(thin_raw, T0), method; scale=scale, owner=spec)
     typeof(thin.kbb) === T0 || throw(ArgumentError(
@@ -1790,7 +1750,7 @@ end
     if evaluator === Val(:quadrature)
         Kxh, Kyh, H11, H22, L_over_D =
             _quadrature_response(kbb, sig1, sig2, xh, yh)
-    elseif eta <= inner
+    elseif !(_primal(eta) isa Float64) && eta <= inner
         Kxh, Kyh, H11, H22, L_over_D =
             _near_round_series_response(kbb, (a + d) / 2, eta, xh, yh)
     else
@@ -2205,6 +2165,19 @@ end
     return negx ? -Kx : Kx, negy ? -Ky : Ky
 end
 
+# Shared by the host and device principal maps. Only the complex
+# Faddeeva evaluation depends on the backend.
+@inline function _elliptic_response(kick, kbb, sig1, sig2, x, y, v, eta)
+    kx, ky = kick(sig1, sig2, x, y)
+    if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
+        _, _, h1, h2 = _elliptic_gaussian_near_axis_response(kbb, sig1, sig2, x, y)
+    else
+        expterm = exp(-oftype(v,0.5) * (x*x/(sig1*sig1) + y*y/(sig2*sig2)))
+        h1, h2 = _elliptic_gaussian_hessian_diagonal(kbb, sig1, sig2, x, y, kx, ky, expterm)
+    end
+    return kx, ky, h1, h2, (kx*y - ky*x)/(2v*eta)
+end
+
 @inline function _gaussian_beambeam_kick_principal(sig1, sig2, x, y)
     v = (sig1 * sig1 + sig2 * sig2) / 2
     eta = (sig1 * sig1 - sig2 * sig2) / (2 * v)
@@ -2212,6 +2185,10 @@ end
         r2 = x * x + y * y
         scale = _round_gaussian_force_scale(r2, v)
         return scale * x, scale * y
+    end
+    if _primal(eta) isa Float64
+        kx, ky, _, _, _ = _standard_core(one(v), sig1, sig2, x, y, v, eta, _elliptic_gaussian_kick_principal)
+        return kx, ky
     end
     inner, outer = _near_round_eta_bounds(eta)
     if eta <= inner
@@ -2245,28 +2222,22 @@ end
         #
         # Latent rather than live: the only consumer is the coupled
         # `_cp_covariance_kick` rotation term, reached only when
-        # eta > inner ~ 1.31e-4 in Float64 (2.206e-4 until 2026-12-13), so this branch is unreachable from there --
-        # which is why a 100% error sat here unnoticed.
+        # the principal variances are distinct before rounding. Historically,
+        # the coupled series bypassed this branch and hid a 100% error.
         _, m1_round, _, _, _, _, _ = _near_round_moments_0_6(r2 / (T(2) * v))
         return scale * x, scale * y, H1, H2, -x * y / (v * v) * m1_round
     end
 
+    if _primal(eta) isa Float64
+        return _standard_core(kbb, sig1, sig2, x, y, v, eta, _elliptic_gaussian_kick_principal)
+    end
     inner, outer = _near_round_eta_bounds(eta)
     if eta <= inner
         return _near_round_series_response(kbb, v, eta, x, y)
     end
 
-    Kex, Key = _elliptic_gaussian_kick_principal(sig1, sig2, x, y)
-    expterm = exp(-T(0.5) * (x * x / (sig1 * sig1) + y * y / (sig2 * sig2)))
-    if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
-        _, _, He1, He2 = _elliptic_gaussian_near_axis_response(
-            kbb, sig1, sig2, x, y)
-    else
-        He1, He2 = _elliptic_gaussian_hessian_diagonal(
-            kbb, sig1, sig2, x, y, Kex, Key, expterm)
-    end
-    D = T(2) * v * eta
-    Le_over_D = (Kex * y - Key * x) / D
+    Kex, Key, He1, He2, Le_over_D = _elliptic_response(
+        _elliptic_gaussian_kick_principal, kbb, sig1, sig2, x, y, v, eta)
     if eta >= outer
         return Kex, Key, He1, He2, Le_over_D
     end
@@ -2305,24 +2276,13 @@ beam-beam strength `kbb` to get the momentum kick; for a round beam
 `Kx = 2x * (1 - exp(-r^2/(2 sigma^2))) / r^2`. Either size being zero returns
 `(0, 0)`.
 
-Accuracy near the axis of an elliptic beam
-(`docs/theory/near_round_bassetti_erskine_switch.md`, section 5.3): between
-the near-axis radial series' switch (`rho^7 <= eps / sqrt(eta)`, a radius of
-about 0.006 to 0.008 sigma in Float64, 0.1 in Float32) and about one sigma,
-the Bassetti-Erskine difference `A (w(z1) - B w(z2))` exceeds the kick by
-about `2 / (R sqrt(eta))` (`R` the radius over `sqrt((sigx^2 + sigy^2) / 2)`,
-`eta` the roundness), which multiplies the Faddeeva function's own error. The
-Float64 `w` is within its rounding near the origin (its Maclaurin series at
-`|z| < 1`, since 2026-12-13; Weideman's form there read 4 to 6 eps, which a
-beam in the core of a wide strong beam read beyond the rounding reader's
-bound at every roundness); what remains is the amplification of that
-rounding, beyond the reader's bound at small roundness for a beam whose
-particles stay in the core of a wide strong beam and whose kick sets the
-momenta's scale (the rounding reader declares it as the wide core, its reader's
-particles inside the strong beam's sigma, measured on such a beam at eta 0.01;
-deeper in the core it grows without a useful bound). Physically
-small (1e-12 of the kick); the tracking option `field_evaluator=:quadrature` avoids this
-difference. This standalone function always evaluates the standard field.
+This function evaluates the standard field. For small Float64 anisotropy
+the difference of two Faddeeva functions loses digits, especially close
+to the axis. Integrate the potential directly in the core and use a
+scaled expansion of the Bassetti-Erskine formula in the near-round tail.
+See `docs/theory/near_round_bassetti_erskine_switch.md`, section 13.
+The tracking option `field_evaluator=:quadrature` instead integrates at
+all aspect ratios.
 """
 function gaussian_beambeam_kick(sigx, sigy, x, y)
     (sigx == 0 || sigy == 0) && return zero(x), zero(y)
@@ -3436,6 +3396,7 @@ end
 struct _TurnStrongBeam{B,F}
     nominal::B
     refresh!::F
+    owns_kernel::Bool
 end
 (f::_TurnStrongBeam)(b, ref) = f.refresh!(b, ref)
 
@@ -3469,7 +3430,10 @@ function _turn_realiser(row, spec::ElementSpec{:gaussian_strong_beam},
         _refresh_offsets!(b.slice_pyoffset, offsets[4], slope, b.slice_center, 4)
         return b
     end
-    return _TurnStrongBeam(deepcopy(base), refresh!)
+    # A supplied runtime is borrowed. Its orbit and scale are read directly
+    # on every turn. A conditional distribution, in contrast, compiles a
+    # private replacement even when the original input was a runtime.
+    return _TurnStrongBeam(deepcopy(base), refresh!, base.thin !== kernel)
 end
 
 function _turn_realiser(row, spec::ElementSpec{:thin_strong_beam},
@@ -3482,24 +3446,25 @@ function _turn_realiser(row, spec::ElementSpec{:thin_strong_beam},
         _refresh_distribution!(b, get4, nothing, nothing, nothing)
         return b
     end
-    return _TurnStrongBeam(deepcopy(base), refresh!)
+    return _TurnStrongBeam(deepcopy(base), refresh!, true)
 end
 
-function _restore_strong!(b::ThinStrongBeam, nominal)
+function _restore_strong!(b::ThinStrongBeam, nominal, owns_kernel)
+    owns_kernel || return b
     for name in fieldnames(typeof(b))
         name === :last_luminosity || setfield!(b, name, getfield(nominal, name))
     end
     return b
 end
-function _restore_strong!(b::GaussianStrongBeam, nominal)
-    _restore_strong!(b.thin, nominal.thin)
+function _restore_strong!(b::GaussianStrongBeam, nominal, owns_kernel)
+    _restore_strong!(b.thin, nominal.thin, owns_kernel)
     for name in fieldnames(typeof(b))
         v = getfield(b, name)
         v isa AbstractVector && copyto!(v, getfield(nominal, name))
     end
     return b
 end
-_restore_turn!(f::_TurnStrongBeam, base) = _restore_strong!(base, f.nominal)
+_restore_turn!(f::_TurnStrongBeam, base) = _restore_strong!(base, f.nominal, f.owns_kernel)
 
 @element_spec begin
     kind = :thin_strong_beam

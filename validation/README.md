@@ -152,9 +152,11 @@ run prints its skipped arm; requiring CUDA turns that skip into a failure.
 
 ## Near-Round Gaussian Transition
 
-`near_round_gaussian_transition.jl` validates the precision-scaled smooth
-transition between the near-round potential expansion and the elliptical
-Bassetti-Erskine evaluator. It compares force and principal covariance
+`near_round_gaussian_transition.jl` covers the precision-scaled transition of
+the Float32 evaluator and the same interval of the Float64 core. The
+Float64 calibration still measures the underlying Bassetti-Erskine
+difference at the old outer edge. The production response is reported
+separately and retains the upper limit. It compares force and principal covariance
 response with the fixed-interval Gaussian integral, checks exact flat-beam core
 gradients, estimates value and first-derivative gaps at both blend endpoints,
 measures six-dimensional symplecticity, and checks CPU/CUDA parity when CUDA

@@ -11081,12 +11081,14 @@ end
 @testset "Gaussian kick choices reach both live beams and the analytic PIC add-back" begin
     O = Octopus
     function pair(policy)
-        # Four corners per beam keep the PIC deposits repeatable. The small
-        # beam samples the cancellation-sensitive core of the wide one.
+        # Sample 16 radii with the same rms widths and zero cross moment.
+        # At a single radius both accurate methods can round to the same py.
+        # Keep the signs paired and the deposit order deterministic.
         function one_beam(w)
             u = w*sqrt(1.005/.995)
-            x = repeat([u,u,-u,-u], 16)
-            y = repeat([w,-w,w,-w], 16)
+            radius = repeat(sqrt.(range(.1,1.9; length=16)); inner=4)
+            x = radius .* repeat([u,u,-u,-u], 16)
+            y = radius .* repeat([w,-w,w,-w], 16)
             z = collect(range(-.001,.001;length=64))
             arrays = (x,zeros(64),y,zeros(64),z,zeros(64))
             cuda = policy isa CUDAExecutionPolicy

@@ -1,0 +1,6 @@
+(T = Float32, device = false, method = :standard, n = 2970, peak = 4.719171296784543e-7, digest = "a24e785c1f0e04bc2b6da2b0486763990a0c8a30fb7a84221185e2297e903dfb")
+(T = Float32, device = false, method = :quadrature, n = 2970, peak = 3.175190395920672e-6, digest = "8a5a1b29c931ca0c17bb9c0c2e1dea23f2068251692a77210045327e673cd4bf")
+(T = Float32, device = false, moved = [1972, 1876, 8, 4, 1972, 1876, 1972, 1876])
+(T = Float64, device = false, method = :standard, n = 2970, peak = 3.23141639553506e-14, digest = "64dafc6938a8519582beb6104847756abd1211dc565e72082c5d327bf93d488e")
+(T = Float64, device = false, method = :quadrature, n = 2970, peak = 6.027128876476224e-15, digest = "e31a7a97f58ba737f307cd558944da4b8d468d9859811c90ad556aba50d17ad3")
+(T = Float64, device = false, moved = [2165, 1944, 2, 8, 2165, 1944, 2165, 1944])

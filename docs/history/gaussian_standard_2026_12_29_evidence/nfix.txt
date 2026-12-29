@@ -1,0 +1,36 @@
+Precompiling packages...
+   8912.1 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+  10248.5 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+┌ Warning: ElementSpec{:gaussian_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :gaussian_strong_beam
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :kbb
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/knowledge/Knowledge.jl:311
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+=== extracted: Gaussian ceilings catch a displaced arm and respect a pitched frame (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+Gaussian ceilings catch a displaced arm and respect a pitched frame |    6      6  58.7s
+=== extracted: Standard Gaussian blend differentiates both weights (strong_beam_scales.jl) ===
+Test Summary:                                       | Pass  Total  Time
+Standard Gaussian blend differentiates both weights |    4      4  1.1s
+=== extracted: A compiled Gaussian kernel already supplies the only scale (strong_beam_scales.jl) ===
+Test Summary:                                              | Pass  Total  Time
+A compiled Gaussian kernel already supplies the only scale |    6      6  9.2s
+=== extracted: Standard Gaussian tail retains the inverse length scale (strong_beam_scales.jl) ===
+Test Summary:                                           | Pass  Total  Time
+Standard Gaussian tail retains the inverse length scale |   41     41  1.1s
+=== extracted: Gaussian receipts follow first admission and require a new window for later changes (reference_preparation.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Gaussian receipts follow first admission and require a new window for later changes |   18     18  47.4s
+=== extracted run finished; failed blocks: 0 ===

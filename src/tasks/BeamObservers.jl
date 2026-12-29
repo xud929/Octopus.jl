@@ -26,6 +26,11 @@ lifecycle fallbacks `prepare_observer!`, `prepare_line_observer!`,
 `finalize_observer!`, and `requires_elementwise_tracking`, and provide
 `observer_option_schema` / `configuration_report` for the configuration
 metadata checks.
+
+Use `Octopus.prepare_observer!(observer, runtime_elems)` only for binding
+handles. It can run again within a window when a programmed line recompiles.
+Put per-window initialization in the five-argument method described by
+[`prepare_observers!`](@ref).
 """
 abstract type AbstractBeamObserver end
 
@@ -327,6 +332,14 @@ end
 Call `prepare_observer!` for every task-level observer. `execute!` runs this
 before the turn loop; `first_turn` is the absolute turn the coming window
 starts at, which lets an observer discard readings from a replayed window.
+
+The window call is `Octopus.prepare_observer!(observer, runtime_elems,
+schedule, turns, first_turn)`. Its default delegates through the four-argument
+form to the two-argument binding method. If you override the window call
+and keep runtime handles, call the binding method there too. A programmed
+recompile calls only the two-argument method, with the new line, before
+the next observation. Replace handles there and keep accumulated data.
+In-line bindings likewise see the tracked prefix at plan construction.
 """
 function prepare_observers!(observers, runtime_elems; turns=nothing, first_turn=0)
     _refuse_repeated_observers(Any[_as_scheduled_observer(raw).observer for raw in _hook_tuple(observers)])

@@ -1,0 +1,408 @@
+--- a/src/contracts/rounding_reader.jl
++++ b/src/contracts/rounding_reader.jl
+@@ -573,0 +574,3 @@
++    # Preserve the Gaussian ceilings on single elements in addition to X.
++    frame = T === Float64 && P1 == 1 && length(ops) == 1 ? _rounding_frame(only(ops)) : nothing
++    limits = _gaussian_rounding_limits(frame isa MisalignedElement ? _rounding_frame(frame.inner) : frame)
+@@ -670,0 +674,7 @@
++            if t <= 3
++                for limit in limits, c in limit.coordinates, (arm, d) in arms_d
++                    q = getfield(d, c).ulps
++                    q <= limit.ulps || push!(violations,
++                        "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps exceeds $(limit.ulps) ($(limit.row))")
++                end
++            end
+@@ -1542 +1552 @@
+-        # At eta 0.01 the wide core's declared cause's measured row (B by X on x, y and pz, 1.19 / 1.94 / 1.56 of
++        # At eta 0.01 the original wide-core witness (B by X on x, y and pz, 1.19 / 1.94 / 1.56 of
+--- a/src/elements/gaussian_quadrature.jl
++++ b/src/elements/gaussian_quadrature.jl
+@@ -5,8 +5,5 @@
+-    "Gaussian kick on CPU and CUDA. Use :standard (default, Bassetti-Erskine) for flat beams. " *
+-    "Set field_evaluator=:quadrature for near-round or wide-core cancellation in Float64. " *
+-    "The smooth 16-node rule also supports Float32, where flat-beam covariance error can grow. " *
+-    "BigFloat references use :standard. At eta=0.005 within three rms radii the Float64 field " *
+-    "took 4.17 vs 5.66 ns on RTX 4500 Ada and 215 vs 136 ns on one Sapphire Rapids CPU core " *
+-    "(quadrature vs standard). In the seven-slice flat crossing case extra panels cost 31 times " *
+-    "the standard CUDA device time. " *
+-    "See docs/history/audit_gaussian_selection_2026_12_28.md for task timings."
++    "Gaussian kick on CPU and CUDA. :standard (default) uses Bassetti-Erskine with " *
++    "a cancellation-free Float64 core. :quadrature integrates a smooth potential " *
++    "with 16 nodes per panel. Flat beams and tails need extra panels. " *
++    "Float32 covariance errors can be larger with quadrature. " *
++    "BigFloat references use :standard. See docs/history/audit_gaussian_standard_2026_12_29.md."
+@@ -65,2 +62,3 @@
+-        ia, ic = inv(a), inv(c)
+-        rho = exp(-t*(X2*ia + Y2*ic)/2)/sqrt(a*c)
++        iac = inv(a*c)
++        ia, ic = c*iac, a*iac
++        rho = exp(-t*(X2*ia + Y2*ic)/2)*sqrt(iac)
+@@ -71,2 +69,2 @@
+-        rot += p*t*ia*ic
+-        de += p*t*(2eta*ia*ic + X2*ia*ia - Y2*ic*ic)
++        rot += p*t*iac
++        de += p*t*(2eta*iac + X2*ia*ia - Y2*ic*ic)
+@@ -102 +100 @@
+-        t = right ? (4h*eta-b)/b : (h*q-oftype(q,4.5))/oftype(q,3.5)
++        t = right ? (2h*eta-b)/b : (h*q-oftype(q,7))/oftype(q,3)
+@@ -111,2 +109,2 @@
+-            wq = right ? z : dw*h/oftype(q,3.5)
+-            we = right ? dw*4h/b/b : z
++            wq = right ? z : dw*h/oftype(q,3)
++            we = right ? dw*2h/b/b : z
+@@ -123 +121 @@
+-    if q <= oftype(q,4.5) && 4eta <= b
++    if q <= oftype(q,7) && 2eta <= b
+@@ -128 +126 @@
+-    overlap = q < 8 && 2eta < b
++    overlap = q < 10 && eta < b
+@@ -133,4 +131,4 @@
+-    r, dr = _panel_weight((q-oftype(q,4.5))/oftype(q,3.5))
+-    s, ds = _panel_weight((4eta-b)/b)
+-    wq = (1-s)*dr/oftype(q,3.5)
+-    we = (1-r)*ds*4/b/b
++    r, dr = _panel_weight((q-oftype(q,7))/oftype(q,3))
++    s, ds = _panel_weight((2eta-b)/b)
++    wq = (1-s)*dr/oftype(q,3)
++    we = (1-r)*ds*2/b/b
+@@ -170,0 +169,77 @@
++
++# Sections 12–13 of the near-round theory note derive the two rules.
++# The Float64 core has bounded anisotropy and radius. With u = eta*t,
++# 1/(1±u) = (1∓u)/(1-u²). Accumulate the common and odd moments only.
++const _STANDARD_GL = _gaussian_legendre_rule(14)
++@inline function _standard_panel(rule, q, d, eta, potential)
++    m = l = de = u = zero(q)
++    for (t,w) in rule
++        a = eta*t
++        h = inv(1-a*a)
++        rho = exp(-t*(q-a*d)*h)*sqrt(h)
++        p = w*rho*h
++        m += p
++        l += t*p
++        de += p*t*(eta + ((1+a*a)*d - 2a*q)*h)
++        if potential
++            u += w*(rho-1)/t
++        end
++    end
++    return m-eta*l, m+eta*l, de, l, u
++end
++
++# Write F = Kx-iKy. Evaluate both the field and the normalized remainder
++# (z*F/2-1)/D without subtracting 1. Here |D/z²| < 0.0044, also for z2.
++@inline function _gaussian_pole(x, y, D)
++    iz = complex(x,-y)*inv(x*x+y*y)
++    iz2 = iz*iz
++    t = D*iz2
++    s = one(t)
++    for k in 15:-1:1
++        s = 1 + (2k+1)*t*s
++    end
++    r = iz2*s
++    return iz*(1+D*r), r
++end
++@inline function _standard_tail(kbb, s1, s2, x, y, v, eta)
++    D = 2v*eta
++    a = s2/s1
++    B = exp(-(x*x/(s1*s1)+y*y/(s2*s2))/2)
++    f1, r1 = _gaussian_pole(x,y,D)
++    f2, r2 = _gaussian_pole(a*x,y/a,D)
++    f = 2*(f1-B*f2)
++    # z = a*z2 + D*x/s1². The real and imaginary parts of this
++    # difference give the principal and rotation responses respectively.
++    r = 2*(r1-B*(a*r2+(x/(s1*s1))*f2))
++    return real(f), -imag(f), kbb*real(r), -kbb*(2B/(s1*s2)+real(r)), imag(r)
++end
++
++@inline function _standard_core(kbb, s1, s2, x, y, v, eta, exterior,
++                                rule=_STANDARD_GL)
++    X2, Y2 = x*x/v, y*y/v
++    q, d = (X2+Y2)/2, (X2-Y2)/2
++    b = 1-eta
++    overlap = eta > 0.2 || q > 6
++    inside = q < 8
++    if inside
++        ix, iy, de, rot, u = _standard_panel(rule, q, d, eta, overlap)
++        dv = (X2*ix+Y2*iy)/2 - 1
++        core = (x/v*ix, y/v*iy, kbb/v*(dv+b*de), kbb/v*(dv-(1+eta)*de), -(x/v)*(y/v)*rot)
++        overlap || return core
++    end
++    hi = eta <= 0.025 && isfinite(q) ? _standard_tail(kbb, s1, s2, x, y, v, eta) :
++        _elliptic_response(exterior, kbb, s1, s2, x, y, v, eta)
++    inside || return hi
++
++    # The potential difference only enters in the overlap. Evaluate
++    # the value of the elliptic potential with a higher-order rule.
++    exact = _standard_panel(_GAUSSIAN_GL, q, d, eta, true)[5]
++    r, dr = _panel_weight((q-6)/2)
++    a, da = _panel_weight((eta-0.2)*10)
++    w = r+a-r*a
++    radial = (1-a)*dr/2*(exact-u)
++    shape = (1-r)*da*10*(exact-u)
++    kx, ky, h1, h2, l = core .+ w .* (hi .- core)
++    return kx-x/v*radial, ky-y/v*radial,
++           h1+kbb/v*(b*shape-q*radial), h2-kbb/v*((1+eta)*shape+q*radial), l
++end
+--- a/src/elements/strong_beam.jl
++++ b/src/elements/strong_beam.jl
+@@ -714,5 +714,2 @@
+-`qxy` all zero. Anything else reaches the near-round series or the elliptic
+-Bassetti-Erskine kick, whose difference of two Faddeeva functions cancels and
+-amplifies the last bit and whose Faddeeva function the two backends evaluate
+-by two algorithms. Read by the Gaussian strong beam's declared class
+-(`_declared_class`). Until plan step 6 this read the IP moments alone (`a0 == d0`, `b0 == 0`), and
++`qxy` all zero. The Gaussian rounding ceilings use this distinction
++(`_gaussian_rounding_limits`). Until plan step 6 this read the IP moments alone (`a0 == d0`, `b0 == 0`), and
+@@ -740,2 +737,2 @@
+-interval's ends and `S = 0`. The guard of the near-round declared class
+-(`_DECLARED_NEAR_ROUND_ETA`, `_declared_class`). Host-side; the moments in
++interval's ends and `S = 0`. The guard of the near-round ceiling
++(`_DECLARED_NEAR_ROUND_ETA`, `_gaussian_rounding_limits`). Host-side; the moments in
+@@ -1292,38 +1289,2 @@
+-# The declared class of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
+-# docs/design/rounding_simplification.md, section 4.2), in Float64 only (Float32: both arms fit as run, judged by G and
+-# X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
+-# (`_strong_beam_min_eta`) below 0.2, an exact bound on px and py on both arms (and a second cause, the wide core, on
+-# x, px, y, py and pz, below), CPU against CUDA left to G (the owner's answer 13). Unit U3 gave both backends one Float64-accurate w(z) and removed the device's algorithm class
+-# merged with this one; unit F2 of the batch's third session re-derived the bound by the census's rule on that tree
+-# (review lead RV-3, the owner's answer 2 of 2026-12-12; `F2/out/`): over the near-round instances, both arms, every
+-# turn up to 3, 400 and 2000 particles, the worst is 145.6 ulps of px's scale from exact (eta just beyond 0.01, 3
+-# turns), so 1024, where U1a's 8192 had come from the removed device algorithm's 1029; and moved the guard from 0.2 to
+-# 0.08 on one beam (review lead RV-4). The second review pass read a beam at eta 0.085 B (lead RV2-9), and unit F7's
+-# scan from 0.08 to 0.2 on five beams (round at the IP, with alpha, x-py coupled, three slices with alpha, a chromatic
+-# drift; both arms, 2000 particles, `F7/out/`) reads B at 0.1 (x-py 1.16, alpha 1.04) and at 0.12 and 0.13 (the
+-# chromatic drift 1.09), A at the rest up to 0.997 at 0.2: not monotonic in eta, so the guard is back at 0.2, where the
+-# bound, 1024, is 11 times the largest reading between 0.08 and 0.2 (the B's, about 90 ulps).
+-# What the bound measures (review lead RV2-5 of the third session): the Float64 w(z)'s own error carried through the
+-# difference, amplified by about 2 / (R sqrt(eta)) at the particles' radius R in sigma (the theory note's section 5.3),
+-# so the bound moves with any change to w. Unit W of the fourth session (2026-12-13) sized the continued fraction for
+-# Float64 (one level more), re-calibrated the switch (Float64 factor 64 -> 8, its edge 4.41e-4 -> 2.62e-4) and, on the
+-# third review pass's lead RV3-1, gave the Float64 w its Maclaurin series at |z| < 1 (Weideman's form read 4 to 6 eps
+-# there), and re-read this cause by the census's rule over the set's near-round rows, both arms, every turn up to 3,
+-# 400 and 2000 particles (`W/out/read_series_census_*`): at most 116.8 / 138.4 ulps of px's scale (400 / 2000
+-# particles; 145.6 before the series), F7's five beams at eta 0.08 to 0.2 as on F7's tree, so 1024 still (the rule's
+-# 512 / 1024). The rows whose reader's particles stay inside the strong beam's sigma have a cause of their own below.
+-#
+-# The wide core (unit F7's finding 2; review leads RV3-1 and RV3-15): a beam whose reader's particles stay inside the
+-# strong beam's sigma, its kick setting the momenta's scale, reads the amplification of w's rounding on x and y too
+-# (through the virtual drift) and on pz (through the longitudinal response), and more on px and py: on the w with the
+-# series, a 1 mm beam (the reader's particles within 0.13 of its sigma) at kbb 1e-4 reads A from eta 0.2 up (on
+-# Weideman's w 3.0 to 7.2 times C_A max(envX, 1) there) and at eta 0.01 B on x, y, pz (1.19 / 1.94 / 1.56 at 400
+-# particles) and 398.2 ulps of py's scale. Its guard is the quantity that sets the amplification on the op's side:
+-# the reader's largest radius over the strong beam's sqrt(v) (`_strong_beam_core_radius`), measured densely at kbb 1e-4
+-# from 0.3 to 1.3 by eta 0.001 to 0.02 (`W/out/read_core_Float64_n2000.out`): x, y or pz B from 0.64 down (pz 1.08 at
+-# eta 0.001; 0.51: x 1.03, y 1.23, pz 1.29), A at 0.91 (pz 0.98 at eta 0.005) and 1.27 (at most 0.56), so below 1:
+-# every ordinary near-round row of the set (100 um, 1.07 to 1.27) stays with the near-round cause on px and py, and an
+-# x, y or pz defect there stays X's (about 65 ulps), not this cause's. Its bound is the census's rule over the set's
+-# rows it declares (the wide beam at eta 0.01): 398.2 ulps at both N, so 2048. Deeper in the core the reading grows as
+-# 1 / (R_max sqrt(eta)) without a useful bound (a 2 mm beam at eta 0.005: py 1200 ulps): beyond the set's measured
+-# reach, a documented limit (the theory note's section 5.3).
++# Both former cancellations must pass ordinary X and G. Keep their original
++# three-turn Float64 ceilings too, even when sensitivity would raise X.
+@@ -1332,27 +1293,16 @@
+-function _declared_class(op::GaussianStrongBeam)
+-    op.field_evaluator === Val(:quadrature) && return nothing
+-    _strong_beam_round(op.thin.moments) && return nothing
+-    _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return nothing
+-    near = DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
+-                         (:px, :py), (nothing, nothing), (1024, nothing), 3,
+-                         ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
+-                         "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
+-                         "the switch's outer edge the near-round series and its blend carry the rest; the bound measures " *
+-                         "the Float64 w's rounding carried through the difference (review lead RV2-5: it moves with any " *
+-                         "change to w), re-read on the w with the Maclaurin series near the origin (each arm at most " *
+-                         "138.4 ulps of px's scale, so 1024; its witness, round at the IP with alpha, a B, stays declared: " *
+-                         "the owner's answer 2 of 2026-12-12; the guard 0.2 restored by unit F7, review lead RV2-9: B at " *
+-                         "eta 0.1 to 0.13 on coupled, alpha and chromatic-drift beams, not monotonic in eta)")
+-    _strong_beam_core_radius(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_WIDE_CORE_RADIUS || return near
+-    return _merge_declared(near, DeclaredClass(
+-        "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64",
+-        (:x, :px, :y, :py, :pz), (nothing, nothing), (2048, nothing), 3,
+-        ("A wide Float64 strong beam reads B outside every declaration",),
+-        "near the axis the Bassetti-Erskine difference exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the " *
+-        "Float64 w's rounding (no evaluator of w removes it: review lead RV3-1, the w with the Maclaurin series near " *
+-        "the origin); where the reader's particles stay inside the strong beam's sigma and the kick sets the momenta's " *
+-        "scale it reaches x and y through the virtual drift and pz through the longitudinal response (unit F7's wide " *
+-        "beam at eta 0.01: 398.2 ulps of py's scale, B on x, y, pz, so 2048 by the census's rule; the guard measured " *
+-        "from 0.3 to 1.3 of the beam's sigma, review lead RV3-15). Deeper in the core it grows without a useful bound: " *
+-        "a documented limit, the theory note's section 5.3"))
+-end
++const _GAUSSIAN_NEAR_LIMIT = (
++    row="The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",
++    coordinates=(:px, :py), ulps=1024)
++const _GAUSSIAN_WIDE_LIMIT = (
++    row="A wide Float64 strong beam reads B outside every declaration",
++    coordinates=(:x, :px, :y, :py, :pz), ulps=2048)
++
++function _gaussian_rounding_limits(op::GaussianStrongBeam{M,Float64}) where {M}
++    op.field_evaluator === Val(:standard) || return ()
++    m = op.thin.moments
++    _strong_beam_round(m) && return ()
++    _strong_beam_min_eta(m, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return ()
++    wide = _strong_beam_core_radius(m, op.thin.zo, op.slice_center) < _DECLARED_WIDE_CORE_RADIUS
++    return wide ? (_GAUSSIAN_WIDE_LIMIT,) : (_GAUSSIAN_NEAR_LIMIT,)
++end
++_gaussian_rounding_limits(op) = ()
+@@ -1370,2 +1320,2 @@
+-on the op's side. The guard of the wide core's declared cause
+-(`_DECLARED_WIDE_CORE_RADIUS`, `_declared_class`). Host-side; the moments in
++on the op's side. The guard of the wide core ceiling
++(`_DECLARED_WIDE_CORE_RADIUS`, `_gaussian_rounding_limits`). Host-side; the moments in
+@@ -1793 +1743 @@
+-    elseif eta <= inner
++    elseif !(_primal(eta) isa Float64) && eta <= inner
+@@ -2207,0 +2158,13 @@
++# Shared by the host and device principal maps. Only the complex
++# Faddeeva evaluation depends on the backend.
++@inline function _elliptic_response(kick, kbb, sig1, sig2, x, y, v, eta)
++    kx, ky = kick(sig1, sig2, x, y)
++    if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
++        _, _, h1, h2 = _elliptic_gaussian_near_axis_response(kbb, sig1, sig2, x, y)
++    else
++        expterm = exp(-oftype(v,0.5) * (x*x/(sig1*sig1) + y*y/(sig2*sig2)))
++        h1, h2 = _elliptic_gaussian_hessian_diagonal(kbb, sig1, sig2, x, y, kx, ky, expterm)
++    end
++    return kx, ky, h1, h2, (kx*y - ky*x)/(2v*eta)
++end
++
+@@ -2210,0 +2174,4 @@
++    if _primal(eta) isa Float64 && 0 < eta < 0.3
++        kx, ky, _, _, _ = _standard_core(one(v), sig1, sig2, x, y, v, eta, _elliptic_gaussian_kick_principal)
++        return kx, ky
++    end
+@@ -2248,2 +2215,2 @@
+-        # eta > inner ~ 1.31e-4 in Float64 (2.206e-4 until 2026-12-13), so this branch is unreachable from there --
+-        # which is why a 100% error sat here unnoticed.
++        # the principal variances are distinct before rounding. Historically,
++        # the coupled series bypassed this branch and hid a 100% error.
+@@ -2253,0 +2221,3 @@
++    if _primal(eta) isa Float64 && 0 < eta < 0.3
++        return _standard_core(kbb, sig1, sig2, x, y, v, eta, _elliptic_gaussian_kick_principal)
++    end
+@@ -2259,11 +2229,2 @@
+-    Kex, Key = _elliptic_gaussian_kick_principal(sig1, sig2, x, y)
+-    expterm = exp(-T(0.5) * (x * x / (sig1 * sig1) + y * y / (sig2 * sig2)))
+-    if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
+-        _, _, He1, He2 = _elliptic_gaussian_near_axis_response(
+-            kbb, sig1, sig2, x, y)
+-    else
+-        He1, He2 = _elliptic_gaussian_hessian_diagonal(
+-            kbb, sig1, sig2, x, y, Kex, Key, expterm)
+-    end
+-    D = T(2) * v * eta
+-    Le_over_D = (Kex * y - Key * x) / D
++    Kex, Key, He1, He2, Le_over_D = _elliptic_response(
++        _elliptic_gaussian_kick_principal, kbb, sig1, sig2, x, y, v, eta)
+@@ -2308,18 +2269,7 @@
+-Accuracy near the axis of an elliptic beam
+-(`docs/theory/near_round_bassetti_erskine_switch.md`, section 5.3): between
+-the near-axis radial series' switch (`rho^7 <= eps / sqrt(eta)`, a radius of
+-about 0.006 to 0.008 sigma in Float64, 0.1 in Float32) and about one sigma,
+-the Bassetti-Erskine difference `A (w(z1) - B w(z2))` exceeds the kick by
+-about `2 / (R sqrt(eta))` (`R` the radius over `sqrt((sigx^2 + sigy^2) / 2)`,
+-`eta` the roundness), which multiplies the Faddeeva function's own error. The
+-Float64 `w` is within its rounding near the origin (its Maclaurin series at
+-`|z| < 1`, since 2026-12-13; Weideman's form there read 4 to 6 eps, which a
+-beam in the core of a wide strong beam read beyond the rounding reader's
+-bound at every roundness); what remains is the amplification of that
+-rounding, beyond the reader's bound at small roundness for a beam whose
+-particles stay in the core of a wide strong beam and whose kick sets the
+-momenta's scale (the rounding reader declares it as the wide core, its reader's
+-particles inside the strong beam's sigma, measured on such a beam at eta 0.01;
+-deeper in the core it grows without a useful bound). Physically
+-small (1e-12 of the kick); the tracking option `field_evaluator=:quadrature` avoids this
+-difference. This standalone function always evaluates the standard field.
++This function evaluates the standard field. For small Float64 anisotropy
++the difference of two Faddeeva functions loses digits, especially close
++to the axis. Integrate the potential directly in the core and use a
++scaled expansion of the Bassetti-Erskine formula in the near-round tail.
++See `docs/theory/near_round_bassetti_erskine_switch.md`, section 13.
++The tracking option `field_evaluator=:quadrature` instead integrates at
++all aspect ratios.
+@@ -3438,0 +3389 @@
++    owns_kernel::Bool
+@@ -3472 +3423,4 @@
+-    return _TurnStrongBeam(deepcopy(base), refresh!)
++    # A supplied runtime is borrowed. Its orbit and scale are read directly
++    # on every turn. A conditional distribution, in contrast, compiles a
++    # private replacement even when the original input was a runtime.
++    return _TurnStrongBeam(deepcopy(base), refresh!, base.thin !== kernel)
+@@ -3485,4 +3439,5 @@
+-    return _TurnStrongBeam(deepcopy(base), refresh!)
+-end
+-
+-function _restore_strong!(b::ThinStrongBeam, nominal)
++    return _TurnStrongBeam(deepcopy(base), refresh!, true)
++end
++
++function _restore_strong!(b::ThinStrongBeam, nominal, owns_kernel)
++    owns_kernel || return b
+@@ -3494,2 +3449,2 @@
+-function _restore_strong!(b::GaussianStrongBeam, nominal)
+-    _restore_strong!(b.thin, nominal.thin)
++function _restore_strong!(b::GaussianStrongBeam, nominal, owns_kernel)
++    _restore_strong!(b.thin, nominal.thin, owns_kernel)
+@@ -3502 +3457 @@
+-_restore_turn!(f::_TurnStrongBeam, base) = _restore_strong!(base, f.nominal)
++_restore_turn!(f::_TurnStrongBeam, base) = _restore_strong!(base, f.nominal, f.owns_kernel)
+--- a/src/policies/Policies.jl
++++ b/src/policies/Policies.jl
+@@ -1654,0 +1655,5 @@
++    # The load-time warm-up covers ordinary tracking and the design
++    # builders. Workers inherit Julia's current precision. For wider user
++    # scopes prepare the same margin as the exact reader before spawning.
++    bits = precision(BigFloat)
++    bits > _DESIGN_MPFR_WARM_BITS ÷ 4 && _warm_mpfr_constant_caches(4bits)
+--- a/src/tasks/BeamObservers.jl
++++ b/src/tasks/BeamObservers.jl
+@@ -28,0 +29,5 @@
++
++Use `Octopus.prepare_observer!(observer, runtime_elems)` only for binding
++handles. It can run again within a window when a programmed line recompiles.
++Put per-window initialization in the five-argument method described by
++[`prepare_observers!`](@ref).
+@@ -329,0 +335,8 @@
++
++The window call is `Octopus.prepare_observer!(observer, runtime_elems,
++schedule, turns, first_turn)`. Its default delegates through the four-argument
++form to the two-argument binding method. If you override the window call
++and keep runtime handles, call the binding method there too. A programmed
++recompile calls only the two-argument method, with the new line, before
++the next observation. Replace handles there and keep accumulated data.
++In-line bindings likewise see the tracked prefix at plan construction.
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -2374,0 +2375,5 @@
++                # Mirror the in-line binding in the segment builder. The
++                # window prepare may reset saved rows or bind an artifact.
++                for raw in _hook_tuple(task.observers)
++                    prepare_observer!(_as_scheduled_observer(raw).observer, live_elems)
++                end
+--- a/src/track/strong_beam_track.jl
++++ b/src/track/strong_beam_track.jl
+@@ -840 +840 @@
+-	elseif eta <= inner
++	elseif !(_primal(eta) isa Float64) && eta <= inner
+@@ -906,0 +907,4 @@
++	if _primal(eta) isa Float64 && 0 < eta < 0.3
++		kx, ky, _, _, _ = _standard_core(one(v), sig1, sig2, x, y, v, eta, _cuda_elliptic_gaussian_kick_principal)
++		return kx, ky
++	end
+@@ -941,0 +946,3 @@
++	if _primal(eta) isa Float64 && 0 < eta < 0.3
++		return _standard_core(kbb, sig1, sig2, x, y, v, eta, _cuda_elliptic_gaussian_kick_principal)
++	end
+@@ -947,11 +954,2 @@
+-	Kex, Key = _cuda_elliptic_gaussian_kick_principal(sig1, sig2, x, y)
+-	expterm = exp(-T(0.5) * (x * x / (sig1 * sig1) + y * y / (sig2 * sig2)))
+-	if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
+-		_, _, He1, He2 = _elliptic_gaussian_near_axis_response(
+-			kbb, sig1, sig2, x, y)
+-	else
+-		He1, He2 = _elliptic_gaussian_hessian_diagonal(
+-			kbb, sig1, sig2, x, y, Kex, Key, expterm)
+-	end
+-	D = T(2) * v * eta
+-	Le_over_D = (Kex * y - Key * x) / D
++	Kex, Key, He1, He2, Le_over_D = _elliptic_response(
++		_cuda_elliptic_gaussian_kick_principal, kbb, sig1, sig2, x, y, v, eta)

@@ -5370,6 +5370,7 @@ function _rebind_collision_lines!(task,old,beams,turn,remaining)
         # handles before its companion is admitted. On any later error
         # the outer cleanup must release the newly cached plan.
         task.turn_streams.plans = Base.setindex(task.turn_streams.plans,fresh.turn_plan,i)
+        _check_field_rebind(_strong_beams_of(old[i].physics), _strong_beams_of(fresh.physics), turn)
         _continue_turn_window!(fresh.turn_plan,prev,turn,remaining)
         return fresh
     end

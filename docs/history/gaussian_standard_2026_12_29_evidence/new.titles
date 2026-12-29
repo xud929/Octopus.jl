@@ -1,0 +1,16 @@
+A Gaussian kick reads the current beam energy at compile and at each turn
+A changed static knob reaches the nominal Gaussian covariance inside a turn expression
+A live Gaussian restores its slices without writing through a borrowed kernel
+A moving Gaussian keeps its handle, nominal fields and luminosity
+A program rebinds Gaussian readouts without restarting the observer window
+Declaration reports use the rounding reader's significant digits
+Gaussian field evaluator selection, precision, snapshots and continuation
+Gaussian quadrature differentiates the same potential across both transitions
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3)
+Near-round Gaussian transition
+Near-round precision support and tracking consumers
+No method grows a Core.Box outside the argued allowlist
+Standard Gaussian forces and covariance derivatives retain core digits
+The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)
+The standard Gaussian keeps both Float64 ceilings in addition to X
+Weak-strong coupled covariance and longitudinal limits

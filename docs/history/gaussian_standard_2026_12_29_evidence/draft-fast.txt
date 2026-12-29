@@ -1,0 +1,3 @@
+(method = :standard, fast = true, log = Any[])
+(method = :quadrature, fast = true, log = Any[])
+(method = nothing, fast = true, log = Any[])

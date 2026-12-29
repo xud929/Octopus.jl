@@ -514,12 +514,6 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
         (inside="radiation damping in maps", outside="radiation exciting in maps"),
     "a patch whose offset turned by its angles exceeds 1 mm" =>
         (inside="backlog: patch angles 0.05 with offsets (_patch_map radicand)", outside="patch beyond the angle edge"),
-    "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
-        (inside="strong beam round at IP, alpha (F-118)", outside="strong beam elliptic"),
-    # unit W of the fourth session (review lead RV3-15): the wide core, a cause of its own
-    "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64" =>
-        (inside="strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core",
-         outside="strong beam near round, eta 0.002"),
 )
 
 # Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).
@@ -549,6 +543,17 @@ function rounding_declared_causes(element, turns::Integer=Octopus._DECLARED_SURV
     end
     foreach(walk, O._rounding_compiled_ops(element))
     return out
+end
+
+# Format only after deciding. Ratios and the bound rule keep their full precision.
+function rounding_declaration_line(T, regime, inside, r, outside)
+    string("  declared in $(T): \"$(regime)\": witness $(inside.label) at $(Octopus._rounding_fmt(r.witness.ratio)) of C_A(P) ",
+                "max(envX, 1) ($(r.witness.arm) $(r.witness.coordinate), $(r.witness.turn) turns, envX ",
+                "$(Octopus._rounding_fmt(r.witness.envX))); outside $(outside.label)")
+end
+function rounding_bound_line(T, key, stated, rule, q, at)
+    string("  declared bound in $(T): \"$(key[1])\" $(key[2]) $(stated[key]) against the rule's $(rule) from ",
+                "$(Octopus._rounding_fmt(q)) ulps ($(at), $(Octopus._CROSS_BACKEND_SUITE_PARTICLES) particles)")
 end
 
 # The declarations' tripwires in one precision (the note's section 4.1): every declaration has a witness entry and
@@ -600,9 +605,7 @@ function rounding_suite_declarations(::Type{T}) where {T}
                    O._rounding_declaration_problems(r.declared, r.witness; open_rows=open_rows)
         open_rows === nothing && @test_skip "\"$(regime)\": its docs/todo.md rows $(r.declared === nothing ? "" : r.declared.todo_rows) " *
                                             "NOT CHECKED: docs/todo.md is absent at $(O._todo_path())"
-        println("  declared in $(T): \"$(regime)\": witness $(inside.label) at $(round(r.witness.ratio; sigdigits=3)) of C_A(P) ",
-                "max(envX, 1) ($(r.witness.arm) $(r.witness.coordinate), $(r.witness.turn) turns, envX ",
-                "$(round(r.witness.envX; sigdigits=3))); outside $(outside.label)")
+        println(rounding_declaration_line(T, regime, inside, r, outside))
         foreach(p -> println("      RED ", p), problems)
         @testset let regime = regime, T = T, witness_label = inside.label, outside_label = outside.label
             @test occursin(regime, declared_of(inside))   # the inside instance reaches the declaration
@@ -708,8 +711,7 @@ function rounding_suite_declared_bounds(::Type{T}) where {T}
             continue
         end
         rule = pow2up(4 * q)
-        println("  declared bound in $(T): \"$(key[1])\" $(key[2]) $(stated[key]) against the rule's $(rule) from ",
-                "$(round(q; sigdigits=4)) ulps ($(at), $(Octopus._CROSS_BACKEND_SUITE_PARTICLES) particles)")
+        println(rounding_bound_line(T, key, stated, rule, q, at))
         @testset let regime = key[1], T = T, bound = key[2], stated_bound = stated[key], rule = rule, worst = q, at = at
             @test stated_bound <= 2 * rule
         end

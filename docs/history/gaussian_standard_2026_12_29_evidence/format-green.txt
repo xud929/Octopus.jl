@@ -1,0 +1,2 @@
+Test Summary:                                                    | Pass  Total  Time
+Declaration reports use the rounding reader's significant digits |    8      8  0.5s

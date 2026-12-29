@@ -5515,3 +5515,28 @@ collision still bound a field for each beam. The aperture-only control
 had no binding. When changing which objects a window records, check the
 exact group lists in neighboring fixtures, including zero-strength sources,
 and verify the absence of the group when the source is absent.
+
+## Recheck what an accuracy witness measures after a repair (2026-12-29)
+
+In the [Gaussian study](history/audit_gaussian_standard_2026_12_29.md)
+the old conditioning probe read 0.02468 at the Float64 transition.
+Following the calls showed that the new core had bypassed the
+subtraction the probe calibrated. Reading the elliptic formula directly
+gave 3.31563. Keep both the calibration and the production upper bound.
+A second check had relied on different methods rounding to different
+momenta at one radius. Six comparisons became equal after the repair.
+At 16 radii with the same rms widths the tests saw every deliberately
+misdirected live kick on CPU. Compare the impulse before adding it to
+the incoming momentum too.
+
+## Bind observer handles separately from window initialization (2026-12-29)
+
+A [programmed recompile](history/audit_gaussian_standard_2026_12_29.md#ownership-and-observer-binding)
+can replace the source of a measurement during an observer's lifetime.
+Compare the observer with the rows the task actually wrote, and count
+both bindings and initializations. Test a first-turn change separately
+from a later change. The first can still affect the admission receipt.
+The second would need another binding in an already admitted window.
+A compiled kernel supplied by the caller also has its own lifetime.
+Restore only the fields the task owns and check a second caller's view
+on both success and failure.

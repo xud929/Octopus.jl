@@ -3139,3 +3139,111 @@ end
         @test read(path) == before && task.next_turn[] == 3
     end
 end
+
+mutable struct _GaussianReadout <: AbstractBeamObserver
+    beam::Any
+    readings::Vector{Float64}
+    windows::Int
+    bindings::Int
+end
+_GaussianReadout() = _GaussianReadout(nothing, Float64[], 0, 0)
+function Octopus.prepare_observer!(obs::_GaussianReadout, elems)
+    obs.beam = only(Octopus._strong_beams_of(elems))
+    obs.bindings += 1
+    return nothing
+end
+function Octopus.prepare_observer!(obs::_GaussianReadout, elems, schedule, turns, first_turn)
+    empty!(obs.readings)
+    obs.windows += 1
+    Octopus.prepare_observer!(obs, elems)
+end
+Octopus.observe!(obs::_GaussianReadout, ctx, rep) = (push!(obs.readings, obs.beam.last_luminosity); nothing)
+
+@testset "A program rebinds Gaussian readouts without restarting the observer window" begin
+    energy = @knob gread.energy = TurnProgram(fill(2.5e9, 9))
+    ref = ReferenceParticle(:proton; E0=energy)
+    k = @knob gread.strength = 1.e-9
+    for move in (false, true), method in (:standard, :quadrature)
+        set_knob!("gread.strength", 1.e-9)
+        readout, inline = _GaussianReadout(), _GaussianReadout()
+        mover = _RpKnobMove(3, "gread.strength", 2.e-9)
+        g = GaussianStrongBeamSpec(; ns=3, sigz=.01, kbb=k, klum=1., beta=(1.,1.),
+                                   sigma=(1.e-4,1.e-4), field_evaluator=method)
+        art = RunArtifact(; storage=:memory)
+        task = TrackingTask((g,inline); policy=_RP_CPU, reference_program=ref, artifact=art,
+                            hooks=move ? (mover,readout) : (readout,), loss_report=false)
+        b = _rp_beam(Float64,ref; n=32, rng_id=61092)
+        try
+            audit = with_execution_audit(() -> execute!(task,b;turns=8))
+            @test _rp_receipt(audit,:turn_values).recompiles == Int(move)
+            recorded = read(TaskOutput(art), :luminosity; name="strong_beam_1")
+            @test recorded.turn == collect(0:7)
+            @test length(unique(recorded.value[4:end])) > 1
+            @test inline.readings == recorded.value
+            @test readout.readings == recorded.value
+            @test readout.beam === inline.beam
+            @test readout.windows == 1 && readout.bindings == 1 + Int(move)
+            @test _rp_receipt(audit,:gaussian_field).field_evaluator === method
+            rows = read(TaskOutput(art), :gaussian_fields)
+            @test rows.requested == rows.actual == [String(method)]
+        finally
+            close(art.image)
+        end
+    end
+    set_knob!("gread.strength", 1.e-9)
+end
+
+struct _RetuneGaussianField{S} <: AbstractBeamAction
+    element::S
+    turn::Int
+end
+function Octopus.apply_action!(action::_RetuneGaussianField, ctx::TrackingContext, rep)
+    ctx.turn == action.turn && set_param!(action.element, :field_evaluator, :quadrature)
+    return nothing
+end
+
+@testset "Gaussian receipts follow first admission and require a new window for later changes" begin
+    energy = @knob gbind.energy = TurnProgram(fill(2.5e9,6))
+    ref = ReferenceParticle(:proton; E0=energy)
+    beam(i) = _rp_beam(Float64,ref; n=32, rng_id=61130+i)
+    lens() = GaussianStrongBeamSpec(; ns=1, kbb=1.e-9, beta=(1.,1.), sigma=(.001,.001))
+    for saved in (false,true), at in (0,1)
+        g = lens()
+        art = saved ? RunArtifact(; storage=:memory) : nothing
+        readout = _GaussianReadout()
+        task = TrackingTask((g,); policy=_RP_CPU, reference_program=ref, artifact=art,
+                            hooks=(_RetuneGaussianField(g,at),readout))
+        audit = ExecutionAudit()
+        run() = with_execution_audit(() -> execute!(task,beam(1); turns=3), audit)
+        try
+            if at == 0
+                run()
+                @test readout.beam.field_evaluator === Val(:quadrature)
+                @test _rp_receipt(audit,:gaussian_field).field_evaluator === :quadrature
+                if saved
+                    rows = read(TaskOutput(art),:gaussian_fields)
+                    @test rows.requested == rows.actual == ["quadrature"]
+                end
+            else
+                @test_throws "field_evaluator changed" run()
+                @test length(readout.readings) == 1
+                @test _rp_receipt(audit,:gaussian_field).field_evaluator === :standard
+            end
+        finally
+            saved && art.image !== nothing && close(art.image)
+        end
+    end
+    g = lens()
+    task = StrongStrongTask((g,_RetuneGaussianField(g,1)),(DriftSpec(L=.1),);
+                            policy=_RP_CPU, reference_programs=(ref,nothing))
+    @test_throws "field_evaluator changed" execute!(task,beam(1),beam(2);turns=4)
+    for method in (:standard,:quadrature,nothing)
+        element = method === nothing ? DriftSpec(L=.1) : lens()
+        method === nothing || set_param!(element,:field_evaluator,method)
+        fast = TrackingTask((element,); policy=_RP_CPU, loss_report=false)
+        audit = with_execution_audit(() -> execute!(fast,beam(1);turns=1))
+        @test _rp_receipt(audit,:tracking_turn_timing).fast_path
+        methods = [r.values.field_evaluator for r in execution_receipts(audit) if r.consumer === :gaussian_field]
+        @test methods == (method === nothing ? Symbol[] : [method])
+    end
+end

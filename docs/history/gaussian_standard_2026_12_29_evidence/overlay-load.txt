@@ -1,0 +1,15 @@
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+ERROR: LoadError: UndefVarError: `_HAS_CUDA` not defined in `Octopus`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+  [1] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/alt/src/elements/gaussian_quadrature.jl:99
+  [2] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base ./Base.jl:307
+  [3] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/alt/src/elements/Elements.jl:8
+  [4] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base ./Base.jl:307
+  [5] top-level scope
+    @ /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/alt/src/Octopus.jl:93

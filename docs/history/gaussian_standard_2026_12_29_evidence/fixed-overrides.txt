@@ -1,0 +1,30 @@
+tail 1.0 (0.09998994697144868, 0.10001004696840346)
+tail 1.0e153 (0.09998994697144867, 0.10001004696840345)
+tail 1.0e-155 (0.09998994697144865, 0.10001004696840347)
+raw refused 1.0e-9 ArgumentError: g: gaussian_strong_beam at its nominal setting: GaussianStrongBeam `g`: the strong beam's scale is stored twice. A compiled thin kernel already carries its scale. Give one form at one level.
+A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 there, and a table or a function reads its `nominal` keyword (0 for a table without one).
+physics refused 1.0e-9 ArgumentError: g: gaussian_strong_beam at its nominal setting: GaussianStrongBeam `g`: the strong beam's scale is stored twice. A compiled thin kernel already carries its scale. Give one form at one level.
+A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 there, and a table or a function reads its `nominal` keyword (0 for a table without one).
+placed refused 1.0e-9 ArgumentError: L/g: gaussian_strong_beam at its nominal setting: GaussianStrongBeam `g`: the strong beam's scale is stored twice. A compiled thin kernel already carries its scale. Give one form at one level.
+A line compiles with every turn value at its nominal, which must be valid too. TURN is 0 there, and a table or a function reads its `nominal` keyword (0 for a table without one).
+(at = 0, saved = false, seen = [:quadrature, :quadrature, :quadrature], log = [:quadrature], rows = Any[])
+(at = 0, saved = true, seen = [:quadrature, :quadrature, :quadrature], log = [:quadrature], rows = ["quadrature"])
+(at = 1, saved = false, seen = [:standard], error = "ArgumentError: Gaussian field_evaluator changed inside the window before turn 1. Start a new execution window for a different evaluator.")
+(at = 1, saved = true, seen = [:standard], error = "ArgumentError: Gaussian field_evaluator changed inside the window before turn 1. Start a new execution window for a different evaluator.")
+Precompiling packages...
+  54672.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 57 seconds. 156 already precompiled.
+┌ Warning: ElementSpec{:gaussian_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :gaussian_strong_beam
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :kbb
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/knowledge/Knowledge.jl:311
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429
+┌ Warning: reference_program "program" steps nothing in this window: turns 0 to 2 reach no change of its program
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/standard29/ship/src/tasks/reference_program.jl:429

@@ -2,14 +2,11 @@
 const _GAUSSIAN_FIELDS = (:standard, :quadrature)
 const _DEFAULT_GAUSSIAN_FIELD = first(_GAUSSIAN_FIELDS)
 const _GAUSSIAN_FIELD_HELP =
-    "Gaussian kick on CPU and CUDA. Use :standard (default, Bassetti-Erskine) for flat beams. " *
-    "Set field_evaluator=:quadrature for near-round or wide-core cancellation in Float64. " *
-    "The smooth 16-node rule also supports Float32, where flat-beam covariance error can grow. " *
-    "BigFloat references use :standard. At eta=0.005 within three rms radii the Float64 field " *
-    "took 4.17 vs 5.66 ns on RTX 4500 Ada and 215 vs 136 ns on one Sapphire Rapids CPU core " *
-    "(quadrature vs standard). In the seven-slice flat crossing case extra panels cost 31 times " *
-    "the standard CUDA device time. " *
-    "See docs/history/audit_gaussian_selection_2026_12_28.md for task timings."
+    "Gaussian kick on CPU and CUDA. :standard (default) uses Bassetti-Erskine with " *
+    "a cancellation-free Float64 core. :quadrature integrates a smooth potential " *
+    "with 16 nodes per panel. Flat beams and tails need extra panels. " *
+    "Float32 covariance errors can be larger with quadrature. " *
+    "BigFloat references use :standard. See docs/history/audit_gaussian_standard_2026_12_29.md."
 
 function _check_gaussian_field(name)
     name isa Symbol && name in _GAUSSIAN_FIELDS || throw(ArgumentError(
@@ -62,14 +59,15 @@ const _GAUSSIAN_GL = _gaussian_legendre_rule(16)
         t = right ? 1-r : r
         a = 1 + eta*t
         c = right ? b + eta*r : 1 - eta*t
-        ia, ic = inv(a), inv(c)
-        rho = exp(-t*(X2*ia + Y2*ic)/2)/sqrt(a*c)
+        iac = inv(a*c)
+        ia, ic = c*iac, a*iac
+        rho = exp(-t*(X2*ia + Y2*ic)/2)*sqrt(iac)
         w = h*oftype(h,weight)
         p = w*rho
         ix += p*ia
         iy += p*ic
-        rot += p*t*ia*ic
-        de += p*t*(2eta*ia*ic + X2*ia*ia - Y2*ic*ic)
+        rot += p*t*iac
+        de += p*t*(2eta*iac + X2*ia*ia - Y2*ic*ic)
         if potential
             u += w*(rho-1)/t
         end
@@ -99,7 +97,7 @@ end
     z = zero(h)
     total = (z,z,z,z,z)
     while true
-        t = right ? (4h*eta-b)/b : (h*q-oftype(q,4.5))/oftype(q,3.5)
+        t = right ? (2h*eta-b)/b : (h*q-oftype(q,7))/oftype(q,3)
         if t <= 0
             return total .+ _gaussian_panel(rule,X2,Y2,eta,b,z,h,right,potential)
         end
@@ -108,8 +106,8 @@ end
             hi = _gaussian_panel(rule,X2,Y2,eta,b,z,h/2,right,true) .+
                  _gaussian_panel(rule,X2,Y2,eta,b,h/2,h/2,right,true)
             w, dw = _panel_weight(t)
-            wq = right ? z : dw*h/oftype(q,3.5)
-            we = right ? dw*4h/b/b : z
+            wq = right ? z : dw*h/oftype(q,3)
+            we = right ? dw*2h/b/b : z
             return total .+ _blend_gaussian_panels(lo,hi,w,wq,we)
         end
         h /= 2
@@ -120,20 +118,20 @@ end
 @inline function _gaussian_integral(rule, X2, Y2, eta, b)
     q = (X2+Y2)/2
     z = zero(q)
-    if q <= oftype(q,4.5) && 4eta <= b
+    if q <= oftype(q,7) && 2eta <= b
         return _gaussian_panel(rule,X2,Y2,eta,b,z,one(q),false,false)
     end
     # w = 1 - (1-r)(1-s). Once either weight saturates the parent
     # integral and both derivatives of its weight disappear.
-    overlap = q < 8 && 2eta < b
+    overlap = q < 10 && eta < b
     hi = _gaussian_half(rule,X2,Y2,eta,b,q,false,overlap) .+
          _gaussian_half(rule,X2,Y2,eta,b,q,true,overlap)
     overlap || return hi
     lo = _gaussian_panel(rule,X2,Y2,eta,b,z,one(q),false,true)
-    r, dr = _panel_weight((q-oftype(q,4.5))/oftype(q,3.5))
-    s, ds = _panel_weight((4eta-b)/b)
-    wq = (1-s)*dr/oftype(q,3.5)
-    we = (1-r)*ds*4/b/b
+    r, dr = _panel_weight((q-oftype(q,7))/oftype(q,3))
+    s, ds = _panel_weight((2eta-b)/b)
+    wq = (1-s)*dr/oftype(q,3)
+    we = (1-r)*ds*2/b/b
     return _blend_gaussian_panels(lo,hi,r+s-r*s,wq,we)
 end
 
@@ -167,4 +165,87 @@ end
     evaluator === Val(:standard) && return standard(sx, sy, x, y)
     kx, ky, _, _ = _quadrature_axes(one(x), sx, sy, x, y)
     return kx, ky
+end
+
+# Sections 12–13 of the near-round theory note derive the two rules.
+# The Float64 core has bounded anisotropy and radius. With u = eta*t,
+# 1/(1±u) = (1∓u)/(1-u²). Accumulate the common and odd moments only.
+const _STANDARD_GL = _gaussian_legendre_rule(14)
+@inline function _standard_panel(rule, q, d, eta, potential)
+    m = l = de = u = zero(q)
+    for (t,w) in rule
+        a = eta*t
+        h = inv(1-a*a)
+        rho = exp(-t*(q-a*d)*h)*sqrt(h)
+        p = w*rho*h
+        m += p
+        l += t*p
+        de += p*t*(eta + ((1+a*a)*d - 2a*q)*h)
+        if potential
+            u += w*(rho-1)/t
+        end
+    end
+    return m-eta*l, m+eta*l, de, l, u
+end
+
+# Write F = Kx-iKy. Evaluate both the field and the normalized remainder
+# (z*F/2-1)/D without subtracting 1. Here |D/z²| < 0.0044, also for z2.
+@inline function _gaussian_pole(x, y, D)
+    iz = complex(x,-y)*inv(x*x+y*y)
+    iz2 = iz*iz
+    t = D*iz2
+    s = one(t)
+    for k in 15:-1:1
+        s = 1 + (2k+1)*t*s
+    end
+    r = iz2*s
+    return iz*(1+D*r), r
+end
+@inline function _standard_tail(kbb, s1, s2, x, y, eta)
+    # In units of s1 the sum of squares stays finite even when the
+    # dimensional pole would overflow before the reciprocal.
+    D = 2eta/(1+eta)
+    a = s2/s1
+    X, Y = x/s1, y/s2
+    B = exp(-(X*X+Y*Y)/2)
+    f1, r1 = _gaussian_pole(X,a*Y,D)
+    f2, r2 = _gaussian_pole(a*X,Y,D)
+    f = (2/s1)*(f1-B*f2)
+    # z = a*z2 + D*X. The real and imaginary parts give the principal
+    # and rotation responses. Restore the two inverse powers of length.
+    r = (2*(r1-B*(a*r2+X*f2))/s1)/s1
+    return real(f), -imag(f), kbb*real(r), -kbb*((2B/s1)/s2+real(r)), imag(r)
+end
+
+@inline function _standard_core(kbb, s1, s2, x, y, v, eta, exterior,
+                                rule=_STANDARD_GL)
+    # One elliptic call site serves both the overlap and all flat beams.
+    compact = eta < 0.3
+    X2, Y2 = compact ? (x*x/v, y*y/v) : (zero(x), zero(y))
+    q = (X2+Y2)/2
+    inside = compact && q < 8
+    if inside
+        d = (X2-Y2)/2
+        b = 1-eta
+        overlap = eta > 0.2 || q > 6
+        ix, iy, de, rot, u = _standard_panel(rule, q, d, eta, overlap)
+        dv = (X2*ix+Y2*iy)/2 - 1
+        core = (x/v*ix, y/v*iy, kbb/v*(dv+b*de), kbb/v*(dv-(1+eta)*de), -(x/v)*(y/v)*rot)
+        overlap || return core
+    end
+    hi = eta <= 0.025 && isfinite(q) ? _standard_tail(kbb, s1, s2, x, y, eta) :
+        _elliptic_response(exterior, kbb, s1, s2, x, y, v, eta)
+    inside || return hi
+
+    # The potential difference only enters in the overlap. Evaluate
+    # the value of the elliptic potential with a higher-order rule.
+    exact = _standard_panel(_GAUSSIAN_GL, q, d, eta, true)[5]
+    r, dr = _panel_weight((q-6)/2)
+    a, da = _panel_weight((eta-0.2)*10)
+    w = r+a-r*a
+    radial = (1-a)*dr/2*(exact-u)
+    shape = (1-r)*da*10*(exact-u)
+    kx, ky, h1, h2, l = core .+ w .* (hi .- core)
+    return kx-x/v*radial, ky-y/v*radial,
+           h1+kbb/v*(b*shape-q*radial), h2-kbb/v*((1+eta)*shape+q*radial), l
 end

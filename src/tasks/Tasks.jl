@@ -2198,6 +2198,9 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         _record_execution!(:tracking_output, backend_type(policy),
                            _ra_task_output_receipt(nothing, nothing; loss_report=task.loss_report))
         _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn)
+        if _ACTIVE_EXECUTION_AUDIT[] !== nothing
+            _record_line_fields!(_line_field_rows(_strong_beams_of(runtime_elems), nothing, 1), policy)
+        end
         _execute_fast_tracking_turns!(
             rep, runtime_elems, turns, first_turn, policy,
             with_index_offset(TrackingContext(), first(_mp_current_shard(rep))),
@@ -2215,7 +2218,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # three were equally blind to a wrapped beam, and fixing only the isolation
     # predicate would have left an artifact with channels it never filled. The
     # order is line order, matching `fusedTrackLuminous`' accumulator order.
-    strong_beams = art === nothing && _ACTIVE_EXECUTION_AUDIT[] === nothing ? () :
+    strong_beams = art === nothing && _ACTIVE_EXECUTION_AUDIT[] === nothing && task.reference_program === nothing ? () :
                    _strong_beams_of(runtime_elems)
     _check_luminosity_isolation(task, runtime_elems)
     ramp = task.reference_program
@@ -2367,11 +2370,18 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 live_elems = _physics_line(live_entries)
                 live_hooks = _line_hook_entries(live_entries)
                 _check_luminosity_isolation(task, live_elems)
-                live_beams = art === nothing ? () : _strong_beams_of(live_elems)
+                next_beams = _strong_beams_of(live_elems)
+                offset == 0 || _check_field_rebind(live_beams, next_beams, turn)
+                live_beams = next_beams
                 recompiles += 1
                 previous = tv
                 tv = _turn_plan(task)
                 _continue_turn_window!(tv,previous,turn,turns-offset)
+                # Mirror the in-line binding in the segment builder. The
+                # window prepare may reset saved rows or bind an artifact.
+                for raw in _hook_tuple(task.observers)
+                    prepare_observer!(_as_scheduled_observer(raw).observer, live_elems)
+                end
                 _warn_unrecorded_retune(art,turn)
                 layout === nothing || (layout = _turn_layout((tv,)))
             end
@@ -2385,8 +2395,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # when nothing but the luminosity flush persisted it anyway.
             step = ready ? first_step : _refresh_tracking_row!(task,tv,rep,turn)
             if offset == 0 && commit_in_loop
-                _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
-                             reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
+                _admit_tracking_output!(task, live_entries, policy, turns, first_turn, segment_plan,
+                             reset_state, tune_state, art, labels, artifact_diagnostics, live_beams)
             end
             art === nothing || (art.current_turn = Int64(turn))
             _execute_tracking_plan_turn!(rep, plan, policy, ctx)
@@ -4480,6 +4490,15 @@ function _line_field_rows(beams, labels, beam)
                      requested=String(op.requested_field_evaluator), actual=String(_field_name(op.field_evaluator))))
     end
     return rows
+end
+
+# One field binding per lens and window. A first-turn action can still
+# select it before admission. Later changes require a new window.
+function _check_field_rebind(previous, current, turn)
+    _line_field_rows(previous, nothing, 1) == _line_field_rows(current, nothing, 1) ||
+        throw(ArgumentError("Gaussian field_evaluator changed inside the window before turn $turn. " *
+                            "Start a new execution window for a different evaluator."))
+    return nothing
 end
 
 function _record_line_fields!(rows, policy)

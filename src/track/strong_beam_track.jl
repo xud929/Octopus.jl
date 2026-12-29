@@ -837,7 +837,7 @@ end
 	if evaluator === Val(:quadrature)
 		Kxh, Kyh, H11, H22, L_over_D =
 			_quadrature_response(kbb, sig1, sig2, xh, yh)
-	elseif eta <= inner
+	elseif !(_primal(eta) isa Float64) && eta <= inner
 		Kxh, Kyh, H11, H22, L_over_D =
 			_near_round_series_response(kbb, (a + d) / 2, eta, xh, yh)
 	else
@@ -909,6 +909,10 @@ end
 		scale = _round_gaussian_force_scale(r2, v)
 		return scale * x, scale * y
 	end
+	if _primal(eta) isa Float64
+		kx, ky, _, _, _ = _standard_core(one(v), sig1, sig2, x, y, v, eta, _cuda_elliptic_gaussian_kick_principal)
+		return kx, ky
+	end
 	inner, outer = _near_round_eta_bounds(eta)
 	if eta <= inner
 		return _near_round_series_kick(v, eta, x, y)
@@ -939,22 +943,16 @@ end
 		return scale * x, scale * y, H1, H2, -x * y / (v * v) * m1_round
 	end
 
+	if _primal(eta) isa Float64
+		return _standard_core(kbb, sig1, sig2, x, y, v, eta, _cuda_elliptic_gaussian_kick_principal)
+	end
 	inner, outer = _near_round_eta_bounds(eta)
 	if eta <= inner
 		return _near_round_series_response(kbb, v, eta, x, y)
 	end
 
-	Kex, Key = _cuda_elliptic_gaussian_kick_principal(sig1, sig2, x, y)
-	expterm = exp(-T(0.5) * (x * x / (sig1 * sig1) + y * y / (sig2 * sig2)))
-	if _use_elliptic_near_axis(sig1, sig2, x, y, eta)
-		_, _, He1, He2 = _elliptic_gaussian_near_axis_response(
-			kbb, sig1, sig2, x, y)
-	else
-		He1, He2 = _elliptic_gaussian_hessian_diagonal(
-			kbb, sig1, sig2, x, y, Kex, Key, expterm)
-	end
-	D = T(2) * v * eta
-	Le_over_D = (Kex * y - Key * x) / D
+	Kex, Key, He1, He2, Le_over_D = _elliptic_response(
+		_cuda_elliptic_gaussian_kick_principal, kbb, sig1, sig2, x, y, v, eta)
 	if eta >= outer
 		return Kex, Key, He1, He2, Le_over_D
 	end

@@ -1,0 +1,15 @@
+starting PublicConfigurationEffectivenessContract CPU-only
+PublicConfigurationEffectivenessContract skipped CPU configuration checks passed; CUDA effectiveness was skipped: CUDA backend requested, but no functional CUDA device is visible to Julia.
+beam_initialization_cpu Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => CPUThreadsBackend, :errors => String[])
+machine_description Dict{Symbol, Any}(:checked => 5, :errors => String[])
+ERROR: LoadError: AssertionError: r.status === :passed
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/docs/history/gaussian_standard_2026_12_29_evidence/cpu-contracts.jl:11
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [4] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/docs/history/gaussian_standard_2026_12_29_evidence/cpu-contracts.jl:2

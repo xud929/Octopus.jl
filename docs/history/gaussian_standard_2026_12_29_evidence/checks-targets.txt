@@ -1,0 +1,55 @@
+Julia 1.12.4 threads=4 CUDA functional=true
+NVIDIA RTX 4500 Ada Generation
+element and configuration metadata passed
+70 element help calls across 35 kinds
+registry snapshot unchanged
+starting PublicConfigurationEffectivenessContract
+PublicConfigurationEffectivenessContract passed Public configuration reached CPU, fused CUDA, and CUDA PIC consumers.
+beam_initialization_cpu Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => CPUThreadsBackend, :errors => String[])
+beam_initialization_cuda Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => Octopus.CUDABackend, :errors => String[])
+machine_description Dict{Symbol, Any}(:checked => 5, :errors => String[])
+starting ElementParameterEffectivenessContract
+Precompiling packages...
+  61565.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 63 seconds. 156 already precompiled.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:499
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:499
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3414
+ElementParameterEffectivenessContract passed every parameter this contract could decide reached the map (631 checked, 0 kinds without a probe); undecided and NOT verified: 36 with no formable perturbation (33 tracking_method declarations; 3 values of a type the sweep cannot vary: gaussian_strong_beam.thin, line.entries, thin_strong_beam.covariance), 30 whose every candidate was refused (22 by the constructor; 8 accepted at construction and failing at compile or in the map: phase_space_reset.misalign_convention, phase_space_reset.ref_tilt, phase_space_reset.tilt, phase_space_reset.x_offset, phase_space_reset.x_pitch, phase_space_reset.y_offset, phase_space_reset.y_pitch, phase_space_reset.z_offset); 12 checked on weak evidence (largest movement below 1.0e-12): aperture.misalign_convention, aperture.x_pitch, aperture.y_pitch, aperture.z_offset, gaussian_strong_beam.field_evaluator, multipole.curved_order, multipole.k5, multipole.k5s, rf_cavity.ref_tilt, thin_multipole.k5l, thin_multipole.k5sl, thin_rf_cavity.misalign_convention; expression arm: 379 parameters built with a knob expression compile equal to their numeric twin and move with the knob, 0 refused by the constructor (0 without the name and the remedy)
+GaussianPoissonSolver help and installed choices checked
+GaussianPICPoissonSolver help and installed choices checked

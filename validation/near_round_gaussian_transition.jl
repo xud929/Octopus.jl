@@ -1,6 +1,7 @@
 #=
-Validate the smooth transition between the near-round Gaussian expansion and
-the elliptical Bassetti-Erskine evaluator.
+Validate the standard Gaussian field through the precision-scaled transition
+and the Float64 core. Calibrate the underlying elliptical calculation separately
+where Float64 production now uses the core integral.
 
 Run from the project root:
 
@@ -266,6 +267,7 @@ function run_near_round_transition_validation(::Type{T}) where {T<:AbstractFloat
     max_transition_response_natural_error = 0.0
     max_outer_series_response_natural_error = 0.0
     max_outer_exact_response_natural_error = 0.0
+    max_outer_production_error = 0.0
     for eta in eta_values
         sig1, sig2 = sqrt(one(T) + eta), sqrt(one(T) - eta)
         for q in q_values, angle in angles
@@ -309,9 +311,20 @@ function run_near_round_transition_validation(::Type{T}) where {T<:AbstractFloat
                 max_outer_series_response_natural_error = max(
                     max_outer_series_response_natural_error,
                     series_response_error)
+                max_outer_production_error = max(max_outer_production_error, response_error)
+                # The calibration measures the Faddeeva difference. At this
+                # old edge the new Float64 core never evaluates that difference.
+                elliptic_error = if T === Float64
+                    v = (sig1^2 + sig2^2)/2
+                    e = (sig1^2 - sig2^2)/(2v)
+                    raw = Octopus._elliptic_response(Octopus._elliptic_gaussian_kick_principal,
+                                                     one(T), sig1, sig2, x, y, v, e)
+                    hypot(raw[3]-reference[3], raw[4]-reference[4])
+                else
+                    response_error
+                end
                 max_outer_exact_response_natural_error = max(
-                    max_outer_exact_response_natural_error,
-                    response_error)
+                    max_outer_exact_response_natural_error, elliptic_error)
             end
         end
     end
@@ -349,6 +362,7 @@ function run_near_round_transition_validation(::Type{T}) where {T<:AbstractFloat
             max_outer_series_response_natural_error,
         max_outer_exact_response_natural_error=
             max_outer_exact_response_natural_error,
+        max_outer_production_error=max_outer_production_error,
         observed_outer_conditioning_factor=
             max_outer_exact_response_natural_error * Float64(outer) / eps(T),
         max_core_gradient_error=max_core_gradient_error,
@@ -447,7 +461,8 @@ function print_near_round_transition_result(result)
         result.max_transition_response_natural_error)
     println("  outer series response natural-scale error = ",
         result.max_outer_series_response_natural_error)
-    println("  outer exact response natural-scale error = ",
+    println("  outer production response natural-scale error = ", result.max_outer_production_error)
+    println("  outer elliptical response natural-scale error = ",
         result.max_outer_exact_response_natural_error)
     println("  observed outer conditioning factor = ",
         result.observed_outer_conditioning_factor)
@@ -559,6 +574,10 @@ if abspath(PROGRAM_FILE) == @__FILE__
             "$(T) observed $(observed) against nominal $(nominal)")
     end
     let f64 = results[2]
+        # Retain the calibrated upper limit on the tracking path too.
+        # Its old lower floor only applies to the subtraction itself.
+        f64.max_outer_production_error * f64.eta_outer / eps(Float64) <=
+            2.5 * f64.conditioning_factor || error("Float64 outer production response regressed")
         f64.max_force_relative_error < 2.0e-11 || error(
             "Float64 near-round force error regressed: $(f64.max_force_relative_error)")
         f64.max_response_relative_error < 4.0e-8 || error(

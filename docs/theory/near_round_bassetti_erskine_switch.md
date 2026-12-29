@@ -15,7 +15,7 @@ answer by itself:
 
 The procedure derived here is implemented in
 `src/elements/strong_beam.jl` and its CUDA counterpart in
-`src/track/strong_beam_track.jl`. The default evaluator uses the following ingredients. [Section 12](#12-optional-quadrature-with-smooth-panel-refinement) derives the optional quadrature rule.
+`src/track/strong_beam_track.jl`. Section 13 gives the current Float64 standard method. Float32 and the BigFloat reference retain the following ingredients. [Section 12](#12-optional-quadrature-with-smooth-panel-refinement) derives the optional quadrature rule.
 
 - the invariant variance anisotropy $\eta$;
 - a third-order near-round potential expansion;
@@ -1090,8 +1090,10 @@ Section 5.2 remains necessary.
 
 ## 9. Implemented Octopus decision procedure
 
-For every positive pair of principal beam sizes, the CPU and CUDA paths now
-apply the same sequence:
+For Float32 and BigFloat, the CPU and CUDA paths where supported apply
+the sequence below. This was also the Float64 rule before the change
+in Section 13. The Float64 calibration in Section 10 still probes the
+underlying elliptical field separately.
 
 1. Compute
    $v=(\lambda_1+\lambda_2)/2$ and
@@ -1331,7 +1333,7 @@ Section 5.3's.
 
 ## 12. Optional quadrature with smooth panel refinement
 
-The standard evaluator retains the switch in Section 9. The alternative
+The alternative
 `field_evaluator=:quadrature` uses the integral of Section 2 for all aspect
 ratios. It differentiates a finite sum, including the weights that select
 its panels. There is no interface between a quadrature and a Faddeeva
@@ -1368,7 +1370,7 @@ off-diagonal term is minus $k$ times that limit.
 
 ### 12.1 Panel selection and the chain rule
 
-A single 16-node panel covers $q\le4.5$ and $\eta\le0.2$. At large
+A single 16-node panel covers $q\le7$ and $\eta\le1/3$. At large
 $q$, the force integral concentrates near $t=0$. At small $b$, the steep
 end is $t=1$, where the implementation evaluates $B=b+\eta(1-t)$
 using the node distance from that end. Computing $b$ directly from the
@@ -1378,15 +1380,16 @@ For an interval of length $h$ touching the left or right endpoint,
 respectively, define
 
 $$
-r=S((hq-4.5)/3.5),\qquad a=S(4h\eta/b-1),
+r=S((hq-7)/3),\qquad a=S(2h\eta/b-1),
 $$
 
 where $S$ is the clamped quintic of Section 8. At the root $h=1$, use
 $w=r+a-ra$. On subsequent left panels use $w=r$, and on right panels
 use $w=a$. A zero weight takes the coarse panel. A unit weight uses
 its two halves. Continue splitting only the half adjacent to the relevant
-endpoint. Since $8/2<4.5$ and $(1/2)/2=1/4$, a partial weight never
-needs another refinement inside that same overlap. Refinement costs grow
+endpoint. Halving the largest active $hq$ gives $5<7$. Halving the largest
+active $h\eta/b$ gives $1/2$, where its weight vanishes. Thus a partial
+weight never needs another refinement inside the same overlap. Refinement costs grow
 logarithmically with the two scale ratios. Once the root has split, the
 two ends can refine independently.
 
@@ -1402,11 +1405,15 @@ Indeed $\partial_x q=x/v$, $\partial_y q=y/v$ and
 $v\partial_v q=-q$. Using the corrected $I_x,I_y$ in $V$ includes
 the last contribution exactly once. For the root,
 $w_q=(1-a)r_q$, $w_\eta=(1-r)a_\eta$. The inner derivatives are
-$h/3.5$ and $4h/b^2$. Rotation preserves both $q$ and $\eta$,
+$h/3$ and $2h/b^2$. Rotation preserves both $q$ and $\eta$,
 so it adds no weight derivative. Together these give the longitudinal
 chain term in the same convention as Section 8. The value and first two
 derivatives of the partition match at both ends. The potential is
 therefore twice continuously differentiable in exact arithmetic.
+
+These revised breakpoints allow a wider single panel. The original
+selection experiment used $4.5$ to $8$ in $hq$ and $1/4$ to $1/2$
+in $h\eta/b$. Both use the same potential and chain rule.
 
 These breakpoints specify the numerical rule. They are independent of the
 rounding reader's guards. The [measurements](../history/audit_gaussian_selection_2026_12_28.md)
@@ -1415,3 +1422,89 @@ fault control. Finite-precision subtraction in $\Delta$ can matter,
 especially for the Float32 covariance derivative. BigFloat references use
 the standard precision-scaled evaluator so the reference does not inherit
 the finite node table.
+
+## 13. Float64 standard field
+
+The compact part of the integral in Section 12 can be evaluated without
+either a small difference of complex numbers or a small denominator in
+the response. For $0<\eta\leq0.2$ and $q\leq6$ use one fixed 14-node
+Gauss–Legendre panel. For $q\geq8$ or $\eta\geq0.3$, use the elliptical
+field, with the scaled tail evaluation below. Exact roundness retains
+the closed form. The thresholds refer to each particle's transported
+covariance, independent of the rounding reader's classification of an
+entire lens.
+
+### 13.1 Core and overlap
+
+Write $d=(X^2-Y^2)/2$, $a=\eta t$, $h=(1-a^2)^{-1}$. Then
+$\rho=\sqrt h\exp[-t(q-ad)h]$. With $p=w_i\rho h$ at each node of
+weight $w_i$, the two moments $m=\sum p$, $l=\sum tp$ give
+
+$$
+I_x=m-\eta l,\qquad I_y=m+\eta l,\qquad
+U_\eta=\sum tp\{\eta+[(1+a^2)d-2aq]h\}.
+$$
+
+These follow by multiplying $1/(1\pm a)$ by $(1\mp a)/(1\mp a)$
+and differentiating $\log\rho$ at fixed $v$. The rotation integral
+is $l$. Section 12 gives the remaining derivatives directly. The
+coefficient of each force component stays finite on both axes.
+
+Use $r=S((q-6)/2)$, $a_s=S(10(\eta-0.2))$ and
+$w=1-(1-r)(1-a_s)$ with the clamped quintic of Section 8. Differentiate
+$(1-w)U_{14}+wU_{\rm elliptic}$ in the same gauge as Section 12.
+Only in the overlap, estimate $\Delta=U_{\rm elliptic}-U_{14}$ by
+evaluating the value integral at orders 16 and 14. This is an
+approximation to the value difference, with error from quadrature and
+subtraction. It does not require evaluating a potential in the tails.
+After interpolating the two responses, put $c=w_q\Delta$ and
+$f=w_\eta\Delta$. The corrections to $(K_x,K_y,H_1,H_2)$ are
+
+$$
+\left(-xc/v,-yc/v,\ k[(1-\eta)f-qc]/v,\
+-k[(1+\eta)f+qc]/v\right).
+$$
+
+Here $v q_v=-q$. Rotation does not change the weight. Both derivatives
+of the weight vanish at its endpoints. Testing with two nodes in the
+core makes the two chain terms individually measurable.
+
+### 13.2 Scaled Bassetti–Erskine tail
+
+For $q\geq6$ and $0<\eta\leq0.025$, the two arguments are large.
+The force itself is well conditioned there. The usual covariance
+and rotation identities can still subtract two numbers of order one
+before dividing by $D=s_1^2-s_2^2$. Factor out $D$ first.
+
+Let $z=x+iy$, $b_s=s_2/s_1$, $z'=b_s x+iy/b_s$ and
+$B=\exp[-(x^2/s_1^2+y^2/s_2^2)/2]$. For either complex coordinate $Z$
+the large-argument series of the Faddeeva function at $Z/\sqrt{2D}$
+gives the normalized contributions
+
+$$
+R(Z)=Z^{-2}\sum_{j=0}^{15}(2j+1)!!(D/Z^2)^j,\qquad
+f(Z)=(1+D R(Z))/Z,\qquad K_x-iK_y=2[f(z)-Bf(z')].
+$$
+
+The series follows by inserting inverse powers in
+$w'(u)+2uw(u)=2i/\sqrt\pi$. Reflection of the real coordinates
+restores parity, so the inverse powers work in all quadrants.
+The expansion parameter satisfies $|D/z^2|=\eta/q$ and
+$|D/{z'}^2|\leq\eta(1+\eta)/(q(1-\eta))<0.0044$.
+The first omitted term relative to $Z^{-2}$ is at most
+$33!!(0.0044)^{16}$. This is a truncation estimate, not an error bound
+on floating-point evaluation.
+
+Since $z=b_s z'+Dx/s_1^2$, substituting the force in
+$[z(K_x-iK_y)-2(1-Bb_s)]/D$ gives
+
+$$
+C=2\big[R(z)-B\{b_s R(z')+x f(z')/s_1^2\}\big].
+$$
+
+Thus $H_1=k\Re C$, $H_2=-2k B/(s_1s_2)-H_1$ by the trace identity,
+and $L/D=\Im C$. The evaluation at $\eta=0.025$ changes the numerical
+representation of the elliptical field, with no change of potential.
+The [accuracy study](../history/audit_gaussian_standard_2026_12_29.md)
+compares both sides to an independent log-coordinate integral and
+differentiates the finite maps.

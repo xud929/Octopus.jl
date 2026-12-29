@@ -1,0 +1,6 @@
+Precompiling packages...
+  53167.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 55 seconds. 156 already precompiled.
+(bits = 256, before = [4505, 4573, 4096, 4096], at_entry = [4505 4505 4505 4505; 4573 4573 4573 4573; 4096 4096 4096 4096; 4096 4096 4096 4096], after = [4505, 4573, 4096, 4096], correct = true)
+(bits = 512, before = [4505, 4573, 4096, 4096], at_entry = [4505 4505 4505 4505; 4573 4573 4573 4573; 4096 4096 4096 4096; 4096 4096 4096 4096], after = [4505, 4573, 4096, 4096], correct = true)
+(bits = 1536, before = [4505, 4573, 4096, 4096], at_entry = [6758 6758 6758 6758; 6828 6828 6828 6828; 6144 6144 6144 6144; 6144 6144 6144 6144], after = [6758, 6828, 6144, 6144], correct = true)

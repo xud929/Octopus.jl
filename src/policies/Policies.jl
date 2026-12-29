@@ -1652,6 +1652,11 @@ function _run_logical_workers(f::F, workers::Integer=_cpu_worker_count()) where 
         end
         return nothing
     end
+    # The load-time warm-up covers ordinary tracking and the design
+    # builders. Workers inherit Julia's current precision. For wider user
+    # scopes prepare the same margin as the exact reader before spawning.
+    bits = precision(BigFloat)
+    bits > _DESIGN_MPFR_WARM_BITS ÷ 4 && _warm_mpfr_constant_caches(4bits)
     # `_ON_SPAWNED_WORKER` is bound HERE and nowhere else: this is the only
     # branch whose bodies leave the driver's task, and leaving it is what the
     # `:funneled` tripwire is about. The two inline branches above run on the

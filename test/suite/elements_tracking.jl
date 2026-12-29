@@ -4875,39 +4875,44 @@ end
         @test_skip "CUDA device not available: the Float32 Faddeeva function's device rounding and PTX are not checked"
     end
 end
-@testset "The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W)" begin
-    # Unit W's f6f610cf widened the near-round cause to x, y and pz at 2048 for a wide strong beam's residue (the
-    # amplification of w's rounding near the axis, reaching x and y through the virtual drift and pz through the
-    # longitudinal response), which covered every nearly round row: an x, y or pz defect of up to 2048 ulps there passed
-    # X, about 65 ulps on the base (review lead RV3-15). The wide core is a cause of its own, guarded on the op's
-    # quantity that sets the amplification: the reader's particles inside the strong beam's sigma
-    # (`_strong_beam_core_radius` below `_DECLARED_WIDE_CORE_RADIUS`, measured from 0.3 to 1.3 by eta 0.001 to 0.02:
-    # W/out/read_core_Float64_n2000.out); the near-round cause names px and py at 1024. Red on f6f610cf: an ordinary
-    # near-round row's declaration named x, y and pz at 2048, and no wide-core cause existed (W/out/red_test_causes.out).
+@testset "The standard Gaussian keeps both Float64 ceilings in addition to X" begin
     O = Octopus
     wide = "strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core"
     ordinary = ["strong beam near round, eta 0.002", "strong beam round at IP, alpha (F-118)",
                 "strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone)"]
     for r in O._rounding_instances(Float64; labels=vcat(ordinary, wide))
-        op = only(op for op in O._rounding_compiled_ops(r.element) if op isa O.GaussianStrongBeam)
-        d = O._declared_class(op)
-        causes = O._declared_causes(d)
+        op = only(O._rounding_compiled_ops(r.element))
+        @test O._declared_class(op) === nothing
+        limit = only(O._gaussian_rounding_limits(op))
         R = O._strong_beam_core_radius(op.thin.moments, op.thin.zo, op.slice_center)
-        @testset let row = r.label, core_radius = R
-            near = filter(c -> startswith(c.regime, "a strong beam nearly round where"), collect(causes))
-            @test length(near) == 1 && only(near).coordinates == (:px, :py) && only(near).exact_bound == (1024, nothing)
-            if r.label == wide
-                @test R < O._DECLARED_WIDE_CORE_RADIUS
-                core = filter(c -> occursin("inside its sigma", c.regime), collect(causes))
-                @test length(core) == 1 && only(core).coordinates == (:x, :px, :y, :py, :pz) &&
-                      only(core).exact_bound == (2048, nothing)
-            else
-                @test R >= O._DECLARED_WIDE_CORE_RADIUS
-                @test length(causes) == 1
-                # an x, y or pz defect on an ordinary nearly round row stays X's, not a declaration's
-                @test all(c -> O._declared_exact(d, Float64, c) === nothing, (:x, :y, :pz))
-            end
+        if r.label == wide
+            @test R < O._DECLARED_WIDE_CORE_RADIUS
+            @test limit.coordinates == (:x,:px,:y,:py,:pz) && limit.ulps == 2048
+        else
+            @test R >= O._DECLARED_WIDE_CORE_RADIUS
+            @test limit.coordinates == (:px,:py) && limit.ulps == 1024
         end
+    end
+    @test O._DECLARED_WIDE_CORE_RADIUS == 1
+    make(s,e; method=:standard) = GaussianStrongBeamSpec(; ns=1, kbb=1.e-4, beta=(1.,1.),
+        sigma=(s*sqrt((1+e)/(1-e)),s),field_evaluator=method)
+    limits(el) = O._gaussian_rounding_limits(compile_runtime(el))
+    @test isempty(limits(make(.002,.005; method=:quadrature)))
+    @test isempty(limits(make(.002,0.)))
+    @test isempty(limits(make(.002,.200001)))
+    @test only(limits(make(.002,.199999))).ulps == 2048
+    @test only(limits(make(.000125,.005))).ulps == 1024
+    @test only(limits(make(.000130,.005))).ulps == 2048
+    # The 400-particle census misses the 2 mm py peak.
+    el = make(.002,.005)
+    cuda = CUDA_TESTS_ACTIVE ? O._contract_policy(CUDABackend) : nothing
+    r = O._rounding_read("2 mm core",el,Float64; turns=3,arms=:both,cuda,n=2000)
+    @test r.verified && isempty(r.violations) && r.declared === nothing
+    @test maximum(v.d_cpu for v in r.rows if v.c === :py) < 16
+    if CUDA_TESTS_ACTIVE
+        @test maximum(v.d_cuda for v in r.rows if v.c === :py) < 16
+    else
+        @test_skip "CUDA 2 mm core witness unavailable"
     end
 end
 @testset "The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends" begin
@@ -7127,17 +7132,35 @@ end
     script = """
         using Octopus
         h = Libc.Libdl.dlopen(Base.MPFR.libmpfr)
-        for n in ("pi", "log2", "euler", "catalan")
-            println("CACHE ", n, " ", unsafe_load(Ptr{Clong}(Libc.Libdl.dlsym(h, Symbol("__gmpfr_cache_const_", n)))))
+        names = ("pi", "log2", "euler", "catalan")
+        bits(n) = unsafe_load(Ptr{Clong}(Libc.Libdl.dlsym(h, Symbol("__gmpfr_cache_const_", n))))
+        for n in names
+            println("CACHE ", n, " ", bits(n))
+        end
+        for p in (256, 512, 1536)
+            setprecision(BigFloat, p) do
+                observed = zeros(Int, 4)
+                for_worker = zeros(BigFloat, 4)
+                Octopus._run_logical_workers(4) do i, _
+                    @assert precision(BigFloat) == p
+                    observed[i] = minimum(bits, names)
+                    for_worker[i] = exp(BigFloat(i)/7)
+                end
+                @assert minimum(observed) >= max(4096, 4p)
+                @assert for_worker == exp.(BigFloat.(1:4)./7)
+                @assert precision(BigFloat) == p
+                println("ENTRY ", p, " ", minimum(observed))
+            end
         end
         """
     buf = IOBuffer()
-    cmd = `$(Base.julia_cmd()) --startup-file=no --threads=1 --project=$(pkgdir(Octopus)) -e $(script)`
+    cmd = `$(Base.julia_cmd()) --startup-file=no --threads=4 --project=$(pkgdir(Octopus)) -e $(script)`
     proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-    wait(proc)
+    status = wait_or_kill(proc, 180; label="MPFR cache preparation", out=buf)
     text = String(take!(buf))
-    success(proc) || @info "the cache-reading child failed" out=last(text, 2000)
-    @test success(proc)
+    status.ok || @info "the cache-reading child failed" out=last(text, 2000)
+    @test status.ok
+    @test count("ENTRY ", text) == 3
     precisions = Dict(m[1] => parse(Int, m[2]) for m in eachmatch(r"CACHE (\w+) (\d+)", text))
     println("  MPFR's constant caches after `using Octopus` in a fresh process: ", precisions,
             " (warmed at ", O._DESIGN_MPFR_WARM_BITS, " bits)")
@@ -11520,4 +11543,26 @@ end
         Octopus._runtime_entries(t)
         @test_throws "extent" Octopus._refresh_plan!(Octopus._turn_plan(t),nothing,0)
     end
+end
+
+@testset "Gaussian ceilings catch a displaced arm and respect a pitched frame" begin
+    O = Octopus
+    lens(s, pitch) = GaussianStrongBeamSpec(; ns=1, kbb=1.e-10, beta=(1.,1.),
+        sigma=(s*sqrt(1.005/.995),s),x_pitch=pitch,y_pitch=pitch)
+    function shifted(snaps)
+        copy = deepcopy(snaps)
+        for r in values(copy)
+            r.py .+= 16384eps(O._rounding_maxabs(r)[4])
+        end
+        copy
+    end
+    for (s,limit) in ((1.e-4,O._GAUSSIAN_NEAR_LIMIT),(.002,O._GAUSSIAN_WIDE_LIMIT))
+        r = O._rounding_read("displaced arm",lens(s,0.),Float64;turns=1,cuda_series=shifted)
+        @test r.verified
+        @test any(v -> occursin("CUDA py",v) && occursin(limit.row,v),r.violations)
+    end
+    # The wrapper's own larger allowance on x, px, py still applies.
+    r = O._rounding_read("pitched Gaussian",lens(1.e-4,.01),Float64;turns=3,arms=:cpu)
+    @test r.verified && isempty(r.violations)
+    @test O._declared_exact(r.declared,Float64,:px) == 32768
 end
