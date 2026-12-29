@@ -169,7 +169,7 @@ end
 			slice_pxo,
 			slice_pyo,
 		)
-		x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz)
+		x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz, elem.field_evaluator)
 		lum += l * elem.slice_weight[i]
 	end
 	return x, px, y, py, z, pz, lum
@@ -230,7 +230,7 @@ if _HAS_CUDA
 			rep, lum, turns, ns, slice_center, slice_weight, slice_hoffset, slice_voffset,
 			slice_pxoffset, slice_pyoffset, has_slice_angles,
 			moments, kbb, klum, xo, yo, zo, pxo, pyo, pzo,
-			ppxo, ppyo, ppzo, virtual_drift,
+			ppxo, ppyo, ppzo, virtual_drift, evaluator,
 		)
 			start_index = (CUDA.blockIdx().x - 1) * CUDA.blockDim().x + CUDA.threadIdx().x
 			stride = CUDA.gridDim().x * CUDA.blockDim().x
@@ -252,7 +252,7 @@ if _HAS_CUDA
 								kbb * slice_weight[i], klum,
 								xo + slice_hoffset[i], yo + slice_voffset[i], zo + slice_center[i],
 								slice_pxo, slice_pyo, pzo,
-								ppxo, ppyo, ppzo, virtual_drift,
+								ppxo, ppyo, ppzo, virtual_drift, evaluator,
 							)
 							turn_lum += l * slice_weight[i]
 						end
@@ -400,7 +400,7 @@ so the implicit constructor infers it, and the thin view of `elem.thin`.
 the workspace.
 """
 struct GaussianStrongBeamDeviceView{T<:Number,P<:StrongTransverseMoments,
-                                    D<:AbstractVirtualDrift,A,V,W}
+                                    D<:AbstractVirtualDrift,A,V,W,E}
 	ns::Int
 	slice_center::V
 	slice_weight::V
@@ -409,6 +409,7 @@ struct GaussianStrongBeamDeviceView{T<:Number,P<:StrongTransverseMoments,
 	slice_pxoffset::W
 	slice_pyoffset::W
 	has_slice_angles::Val{A}
+	field_evaluator::Val{E}
 	thin::ThinStrongBeamDeviceView{T,P,D}
 end
 
@@ -443,7 +444,7 @@ end
 			t.kbb * e.slice_weight[i], t.klum,
 			t.xo + e.slice_hoffset[i], t.yo + e.slice_voffset[i], t.zo + e.slice_center[i],
 			slice_pxo, slice_pyo, t.pzo,
-			t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
+			t.ppxo, t.ppyo, t.ppzo, t.virtual_drift, e.field_evaluator)
 		lum += l * e.slice_weight[i]
 	end
 	contribution = _add_luminosity(mask, zero(lum), lum, x, px, y, py, z, pz)
@@ -480,7 +481,7 @@ if _HAS_ADAPT
 			return GaussianStrongBeamDeviceView(
 				e.ns, ws.slice_center, ws.slice_weight, ws.slice_hoffset, ws.slice_voffset,
 				ws.slice_pxoffset, ws.slice_pyoffset, Val(_has_slice_angles(e)),
-				_thin_strong_beam_device_view(e.thin, a.coupling))
+				e.field_evaluator, _thin_strong_beam_device_view(e.thin, a.coupling))
 		end
 		Adapt.@adapt_structure GaussianStrongBeamDeviceView
 	end
@@ -585,7 +586,7 @@ function _cuda_strong_beam_kernel(rep, elem::GaussianStrongBeam, turns, coupling
 		ws.slice_pxoffset, ws.slice_pyoffset, Val(_has_slice_angles(elem)),
 		_cuda_launch_moments(t.moments, coupling), t.kbb, t.klum,
 		t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
-		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
+		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift, elem.field_evaluator)
 	return CUDA.@cuda(launch=false, cuda_track_gaussian_strong_beam_kernel!(args...)), args, ws
 end
 _cuda_strong_beam_kernel_name(::ThinStrongBeam) = "the thin strong beam's kernel"
@@ -753,14 +754,14 @@ end
 @inline function _cuda_thin_strong_beam_track(
 	x, px, y, py, z, pz,
 	moments, kbb, klum, xo, yo, zo, pxo, pyo, pzo,
-	ppxo, ppyo, ppzo, virtual_drift,
+	ppxo, ppyo, ppzo, virtual_drift, evaluator=Val(:standard),
 )
 	(moments.a0 == 0 || moments.d0 == 0) && return x, px, y, py, z, pz, zero(x)
 	x, px, y, py, z, pz, S = _forward_virtual_drift(
 		virtual_drift, x, px, y, py, z, pz, zo)
 	x, px, y, py, z, pz, lum = _cuda_cp_kick(
 		x, px, y, py, z, pz, S,
-		moments, kbb, xo, yo, pxo, pyo, ppxo, ppyo,
+		moments, kbb, xo, yo, pxo, pyo, ppxo, ppyo, evaluator,
 	)
 	x, px, y, py, z, pz = _reverse_virtual_drift(
 		virtual_drift, x, px, y, py, z, pz, zo)
@@ -769,7 +770,7 @@ end
 
 @inline function _cuda_cp_kick(
 	x, px, y, py, z, pz, S,
-	moments, kbb, xo, yo, pxo, pyo, ppxo, ppyo,
+	moments, kbb, xo, yo, pxo, pyo, ppxo, ppyo, evaluator=Val(:standard),
 )
 	# The literal in the drift's working type (`oftype(S, 0.5)`), as the CPU
 	# twin: the Float64 `0.5` of the original code whenever the element or the
@@ -781,19 +782,19 @@ end
 	yy = y - yo + pyo * S - oftype(S, 0.5) * ppyo * S * S
 	px0, py0 = px, py
 	x, px, y, py, z, pz, density = _cuda_cp_covariance_kick(
-		moments, kbb, S, xx, yy, x, px, y, py, z, pz)
+		moments, kbb, S, xx, yy, x, px, y, py, z, pz, evaluator)
 	pz += oftype(S, 0.5) * ((px - px0) * (pxo - ppxo * S) +
 	                        (py - py0) * (pyo - ppyo * S))
 	return x, px, y, py, z, pz, density
 end
 
 @inline function _cuda_cp_covariance_kick(m::StrongTransverseMoments{T,false}, kbb,
-	S, xx, yy, x, px, y, py, z, pz) where {T}
+	S, xx, yy, x, px, y, py, z, pz, evaluator=Val(:standard)) where {T}
 	a, _, d, au, _, du = _transport_transverse_moments(m, S)
 	(a <= 0 || d <= 0) && return x, px, y, py, z, pz, zero(x)
 	sigx, sigy = sqrt(a), sqrt(d)
 	Kx, Ky, Hxx, Hyy =
-		_cuda_gaussian_beambeam_kick_response(kbb, sigx, sigy, xx, yy)
+		_cuda_gaussian_beambeam_kick_response(kbb, sigx, sigy, xx, yy, evaluator)
 	expterm = exp(-T(0.5) * (xx * xx / a + yy * yy / d))
 	px += kbb * Kx
 	py += kbb * Ky
@@ -802,7 +803,7 @@ end
 end
 
 @inline function _cuda_cp_covariance_kick(m::StrongTransverseMoments{T,true}, kbb,
-	S, xx, yy, x, px, y, py, z, pz) where {T}
+	S, xx, yy, x, px, y, py, z, pz, evaluator=Val(:standard)) where {T}
 	a, b, d, au, bu, du = _transport_transverse_moments(m, S)
 	detA = a * d - b * b
 	(a <= 0 || d <= 0 || detA <= 0) && return x, px, y, py, z, pz, zero(x)
@@ -810,10 +811,15 @@ end
 	D = hypot(adiff, 2 * b)
 	if D == zero(D)
 		sigma = sqrt((a + d) / 2)
-		Kx, Ky = _cuda_gaussian_beambeam_kick(sigma, sigma, xx, yy)
 		expterm = exp(-T(0.5) * (xx * xx + yy * yy) / (sigma * sigma))
+		if evaluator === Val(:quadrature)
+			Kx, Ky, Hxx, Hyy, L = _quadrature_response(kbb, sigma, sigma, xx, yy)
+			Hxy = -kbb * L
+		else
+			Kx, Ky = _cuda_gaussian_beambeam_kick(sigma, sigma, xx, yy)
+			Hxx, Hxy, Hyy = _round_gaussian_hessian(kbb, sigma, xx, yy, expterm)
+		end
 		Fx, Fy = kbb * Kx, kbb * Ky
-		Hxx, Hxy, Hyy = _round_gaussian_hessian(kbb, sigma, xx, yy, expterm)
 		px += Fx
 		py += Fy
 		pz += T(0.25) * (Hxx * au + 2 * Hxy * bu + Hyy * du)
@@ -828,7 +834,10 @@ end
 	yh = -s * xx + c * yy
 	eta = D / (a + d)
 	inner, _ = _near_round_eta_bounds(eta)
-	if eta <= inner
+	if evaluator === Val(:quadrature)
+		Kxh, Kyh, H11, H22, L_over_D =
+			_quadrature_response(kbb, sig1, sig2, xh, yh)
+	elseif eta <= inner
 		Kxh, Kyh, H11, H22, L_over_D =
 			_near_round_series_response(kbb, (a + d) / 2, eta, xh, yh)
 	else
@@ -963,7 +972,8 @@ end
 	return Kx, Ky, H1, H2, L_over_D
 end
 
-@inline function _cuda_gaussian_beambeam_kick_response(kbb, sigx, sigy, x, y)
+@inline function _cuda_gaussian_beambeam_kick_response(kbb, sigx, sigy, x, y, evaluator=Val(:standard))
+	evaluator === Val(:quadrature) && return _quadrature_axes(kbb, sigx, sigy, x, y)
 	if sigx >= sigy
 		Kx, Ky, Hx, Hy, _ = _cuda_gaussian_beambeam_kick_response_principal(
 			kbb, sigx, sigy, x, y)

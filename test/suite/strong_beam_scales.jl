@@ -611,3 +611,149 @@ end
         compare((live,gauss(x_offset=first_turn(1e-5,0.))),((s,),(gauss(x_offset=1e-5),)))
     end
 end
+
+@testset "Gaussian quadrature differentiates the same potential across both transitions" begin
+    O = Octopus
+    # Exaggerate the difference between one and two panels. A production
+    # GL16 rule is too accurate to detect a missing derivative of the weight.
+    rule = O._gaussian_legendre_rule(2)
+    function potential(p)
+        x, y, l, m = p
+        v = (l + m)/2
+        eta = (l - m)/(l + m)
+        q = (x*x + y*y)/(l + m)
+        function panel(a, h)
+            sum(rule) do (u, w)
+                z = a + h*u
+                A, B = v + (l-m)*z/2, v - (l-m)*z/2
+                w*h*(v*exp(-z*(x*x/A + y*y/B)/2)/sqrt(A*B) - 1)/z
+            end
+        end
+        smooth(t) = (t = clamp(t, 0, 1); t^3*(10 - 15t + 6t^2))
+        r = smooth((q-4.5)/3.5)
+        s = smooth(4eta/(1-eta) - 1)
+        w = 1 - (1-r)*(1-s)
+        -log(v) + (1-w)*panel(0., 1.) + w*(panel(0., .5) + panel(.5, .5))
+    end
+    for (eta, q) in ((.25, 6.), (.005, 6.), (.25, 1.))
+        p = [sqrt(2q)*.8, sqrt(2q)*.6, 1+eta, 1-eta]
+        expected = ForwardDiff.gradient(potential, p) .* [-1, -1, 2, 2]
+        x, y, l, m = p
+        out = O._quadrature_response(1., sqrt(l), sqrt(m), x, y, rule)
+        @test maximum(abs, collect(out[1:4]) .- expected) < 2e-13
+        @test abs(out[5]*(l-m) - (out[1]*y-out[2]*x)) < 2e-15
+    end
+
+    # At unit mean variance probe both sides of each overlap, its
+    # intersection, the two further endpoint panels and the 100:1 limit.
+    for T in (Float64, Float32)
+        points = [(T(sqrt(1+e)), T(sqrt(1-e)), T(.8r), T(-.6r))
+                  for e in (0., .0003, .005, .19999, .2, .20001, .25, 1/3, .5, .8, .98, 9999/10001)
+                  for r in (0., 1e-6, .03, 1., 2.99999, 3., 3.00001, 3.5, 4., 6., 16.)]
+        # Widen the actual T inputs before evaluating Bassetti-Erskine.
+        refs = map(points) do p
+            O._gaussian_beambeam_kick_response_principal(big(1.), BigFloat.(p)...)
+        end
+        eval_point(p) = Octopus._quadrature_response(one(p[1]), p...)
+        function check(result)
+            for (i, r) in enumerate(result)
+                err = abs.(r .- refs[i])
+                @test maximum(err[1:2]) < 32eps(T)
+                @test maximum(err[3:5]) < 256eps(T)
+            end
+        end
+        check(eval_point.(points))
+        if O._HAS_CUDA && O.CUDA.functional()
+            check(Array(eval_point.(O.CUDA.CuArray(points))))
+        else
+            @test_skip "CUDA quadrature values across both overlaps require a device"
+        end
+    end
+end
+
+@testset "Gaussian field evaluator selection, precision, snapshots and continuation" begin
+    O = Octopus
+    make(; kwargs...) = GaussianStrongBeamSpec(; ns=1, kbb=1e-4, beta=(1.,1.),
+        sigma=(sqrt(1.005/.995)*.002,.002), kwargs...)
+    q = make(field_evaluator=:quadrature)
+    default = make()
+    point = (1e-4,0.,1e-4,0.,0.,0.)
+    standard = compile_runtime(default)(point...)
+    @test standard === compile_runtime(make(field_evaluator=:standard))(point...)
+    @test standard != compile_runtime(q)(point...)
+    m = Machine(_sbs_lattice(q))
+    @test parse_machine(machine_toml(m)) == m
+    width = TurnValue(Float32[0.001, 0.002]; name="sx", nominal=0.001)
+    moving = GaussianStrongBeamSpec(; name="G", kbb=1e-6, ns=3, sigz=0.1, beta=(1.,1.),
+                                    sigma=(width,0.002), field_evaluator=:quadrature)
+    mktempdir() do dir
+        path = joinpath(dir, "moving.toml")
+        write_machine(path, Machine(Lattice(BeamLine("PROGRAM", moving))))
+        saved = only(line_entries(read_machine(path)[:PROGRAM])).spec
+        @test getparam(saved, :field_evaluator) === :quadrature
+        @test getparam(saved, :_turn_inputs).field_evaluator === :quadrature
+    end
+    schema = parameter_schema(ElementSpec{:gaussian_strong_beam})[:field_evaluator]
+    @test schema.default === :standard
+    @test schema.alternatives == (:standard, :quadrature)
+    for query in (:gaussian_strong_beam, GaussianStrongBeamSpec)
+        io = IOBuffer()
+        element_help(query; io)
+        page = String(take!(io))
+        @test all(s -> occursin(s, page), ("field_evaluator", ":standard", ":quadrature"))
+    end
+    for solver in (GaussianPoissonSolver, GaussianPICPoissonSolver)
+        @test solver_option_schema(solver).field_evaluator.default === schema.default
+        @test solver_configuration(solver()).field_evaluator === schema.default
+        s = solver(; field_evaluator=:quadrature)
+        @test solver_configuration(s).field_evaluator === :quadrature
+        @test O._solver_field_tag(O._solver_at_type(s, Float32, "test")) === Val(:quadrature)
+        @test only(filter(e -> e.name === :field_evaluator, configuration_report(s))).resolved === :quadrature
+        for query in (solver, s)
+            io = IOBuffer()
+            solver_help(query; io)
+            page = String(take!(io))
+            @test all(x -> occursin(x, page), ("field_evaluator", ":standard", ":quadrature"))
+        end
+    end
+    for f in (make, GaussianPoissonSolver, GaussianPICPoissonSolver), bad in (:auto, "quadrature", false, nothing)
+        err = try f(; field_evaluator=bad); nothing catch e; e end
+        @test err isa ArgumentError && occursin("field_evaluator", sprint(showerror, err))
+    end
+    invalid = deepcopy(default)
+    params(invalid)[:field_evaluator] = :auto
+    @test_throws ArgumentError compile_runtime(invalid)
+    @test O._gaussian_field_tag(:quadrature, BigFloat) === Val(:standard)
+    @test O._field_name(compile_runtime(O._cross_backend_in_precision(q,BigFloat)).field_evaluator) === :standard
+    @test_throws ArgumentError O._gaussian_field_tag(:quadrature, Float16)
+    for policy in (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy())
+        gpu = policy isa CUDAExecutionPolicy
+        if gpu && !(O._HAS_CUDA && O.CUDA.functional())
+            @test_skip "CUDA Gaussian selector and artifact continuation require a device"
+            continue
+        end
+        mktempdir() do dir
+            path = joinpath(dir,"fields.h5")
+            rep = Phase6DRep(map(x -> gpu ? O.CUDA.fill(x,32) : fill(x,32), point)...)
+            task = TrackingTask((q,default); policy, artifact=RunArtifact(path; append=true))
+            @test getproperty.(configuration_report(task,rep).gaussian_fields, :resolved) == (:quadrature,:standard)
+            for i in 1:2
+                audit = with_execution_audit(() -> execute!(task,rep;turns=1))
+                selected = [r.values.field_evaluator for r in execution_receipts(audit) if r.consumer === :gaussian_field]
+                @test selected == [:quadrature, :standard]
+            end
+            rows = read(TaskOutput(path), :gaussian_fields)
+            @test rows.slot == [1,1,2,2]
+            @test rows.requested == rows.actual == repeat(["quadrature","standard"],2)
+            @test read(TaskOutput(path), :all).gaussian_fields == rows
+            # Compare the actual selected kick with an independent scalar
+            # integral at this cancellation-sensitive point.
+            p = Phase6DRep(map(x -> gpu ? O.CUDA.fill(x,32) : fill(x,32), point)...)
+            execute!(TrackingTask((q,); policy), p; turns=1)
+            ref = compile_runtime(O._cross_backend_in_precision(q, BigFloat))(BigFloat.(point)...)
+            py = first(Array(p.py))
+            @test abs(py-ref[4]) <= 10eps(Float64)*abs(ref[4])
+            @test abs(standard[4]-ref[4]) > 10eps(Float64)*abs(ref[4])
+        end
+    end
+end

@@ -1,0 +1,5 @@
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = true), status = :resolved, reason = "coupled (rotated) subtraction above the correlation threshold; CPU and the default CUDA indexed-wavefront route")
+(route = (batch_mode = :sequential, cuda_indexed_wavefront = false), status = :resolved, reason = "coupled (rotated) subtraction above the correlation threshold; CPU and the default CUDA indexed-wavefront route")
+(refused = true, recorded = @NamedTuple{batch_mode::Symbol, cuda_indexed_wavefront::Bool}[(batch_mode = :sequential, cuda_indexed_wavefront = 0)])
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = false), status = :resolved, reason = "coupled (rotated) subtraction above the correlation threshold; CPU and the default CUDA indexed-wavefront route")
+(refused = true, recorded = @NamedTuple{batch_mode::Symbol, cuda_indexed_wavefront::Bool}[(batch_mode = :wavefront, cuda_indexed_wavefront = 0)])

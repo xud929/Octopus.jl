@@ -1,0 +1,273 @@
+field maxima CPU Krel Kabs P L H chain, CUDA Krel Kabs P L chain, device difference
+Float64 0 4938 1.5914e-12 2.4654e-14 2.3527e-12 9.255e-13 1.9085e-12 5.1717e-14 1.4945e-12 2.6891e-14 1.953e-12 1.2008e-12 4.675e-14 1.2696e-12
+Float64 16 4938 5.9859e-15 3.3212e-15 2.7542e-14 1.5598e-16 2.8553e-14 2.7592e-16 5.8823e-15 3.354e-15 3.2837e-14 1.3551e-16 3.2954e-16 2.8425e-14
+Float64 24 4938 5.9571e-15 3.3966e-15 3.4433e-14 1.9102e-16 3.0583e-14 3.4548e-16 5.9262e-15 3.3643e-15 3.5361e-14 1.9102e-16 3.5393e-16 2.8425e-14
+Float32 0 4936 4.8121e-06 6.1825e-07 7.6671e-06 2.1881e-06 1.303e-05 9.3243e-08 5.9534e-06 7.6489e-07 1.0429e-05 2.0688e-06 1.1792e-07 7.6302e-06
+Float32 16 4936 2.4508e-06 1.3619e-06 1.6359e-05 6.6189e-08 1.2894e-05 1.7934e-07 2.4294e-06 1.3285e-06 1.8226e-05 8.881e-08 1.8192e-07 2.289e-05
+Float32 24 4936 3.2251e-06 1.7683e-06 2.0325e-05 8.881e-08 1.5241e-05 2.0358e-07 3.1675e-06 1.7683e-06 2.1242e-05 8.881e-08 2.1203e-07 2.289e-05
+reader standard 14 max cpu cuda cross 990.81 983.41 579
+reader candidate 14 max cpu cuda cross 25.402 25.913 35
+witness standard,0.002,0.005,py,1199.6189261965997,983.4143278271226,841.5
+witness standard,0.001,0.01,py,397.8816773866629,382.11946982858524,305.0
+witness quadrature,0.002,0.005,py,4.8218845955961385,5.729176032579475,4.0
+witness quadrature,0.001,0.01,py,4.642535060133675,5.017586634424252,4.0
+endpoint Float32 16 0.0001 2.4438e-06 2.0027e-05 8.1956e-07 1.0967e-05
+endpoint Float32 16 0.001 2.861e-06 2.2799e-05 7.9721e-07 9.2704e-06
+endpoint Float32 16 0.01 3.3081e-06 2.8715e-05 1.2115e-05 7.9751e-05
+endpoint Float32 24 0.0001 2.3842e-06 2.0504e-05 7.8976e-07 1.4685e-05
+endpoint Float32 24 0.001 2.563e-06 1.6212e-05 7.8976e-07 1.1747e-05
+endpoint Float32 24 0.01 4.0531e-06 2.0444e-05 1.1156e-05 8.0466e-05
+endpoint Float64 16 0.0001 3.0493e-12 2.1519e-11 1.1376e-11 8.0284e-11
+endpoint Float64 16 1.0e-5 7.9381e-15 9.9726e-14 1.1546e-14 8.2157e-14
+endpoint Float64 16 1.0e-6 8.3267e-15 6.0396e-14 3.0115e-15 3.1086e-14
+endpoint Float64 24 0.0001 3.0493e-12 2.1517e-11 1.1376e-11 8.0286e-11
+endpoint Float64 24 1.0e-5 3.8858e-15 5.2514e-14 1.163e-14 8.2379e-14
+endpoint Float64 24 1.0e-6 6.9944e-15 7.061e-14 2.9837e-15 2.931e-14
+edge standard 2.2179e-05 2.2179e-07 4.619e-08 5.3408e-07 4.8866e-06
+edge gl16 2.2179e-05 2.2179e-07 2.2204e-09 3.1172e-09 3.0965e-08
+edge gl24 2.2179e-05 2.2179e-07 2.2248e-09 3.0706e-09 3.8986e-08
+peak AD standard and quadrature 5.8412e-13 1.8666e-15
+field ns cpu Float64 0.005 3.0 standard 135.7428 bytes 0
+field ns cpu Float64 0.005 3.0 16 214.5077 bytes 0
+field ns cpu Float64 0.005 3.0 24 313.4978 bytes 0
+field ns cpu Float64 0.005 3.0 prod 237.3945 bytes 0
+field ns cpu Float64 0.005 8.0 standard 94.1189 bytes 0
+field ns cpu Float64 0.005 8.0 16 961.3158 bytes 0
+field ns cpu Float64 0.005 8.0 24 1399.9384 bytes 0
+field ns cpu Float64 0.005 8.0 prod 1052.3502 bytes 0
+field ns cpu Float64 0.98 3.0 standard 191.4388 bytes 0
+field ns cpu Float64 0.98 3.0 16 2404.277 bytes 0
+field ns cpu Float64 0.98 3.0 24 3500.7081 bytes 0
+field ns cpu Float64 0.98 3.0 prod 2646.5908 bytes 0
+field ns cpu Float32 0.005 3.0 standard 108.9297 bytes 0
+field ns cpu Float32 0.005 3.0 16 244.4629 bytes 0
+field ns cpu Float32 0.005 3.0 24 356.7291 bytes 0
+field ns cpu Float32 0.005 3.0 prod 276.8922 bytes 0
+field ns cpu Float32 0.005 8.0 standard 67.809 bytes 0
+field ns cpu Float32 0.005 8.0 16 1073.4485 bytes 0
+field ns cpu Float32 0.005 8.0 24 1575.9281 bytes 0
+field ns cpu Float32 0.005 8.0 prod 1177.7286 bytes 0
+field ns cpu Float32 0.98 3.0 standard 321.0386 bytes 0
+field ns cpu Float32 0.98 3.0 16 4626.4802 bytes 0
+field ns cpu Float32 0.98 3.0 24 6847.6285 bytes 0
+field ns cpu Float32 0.98 3.0 prod 5099.9592 bytes 0
+weak-cpu 64 matched repeats
+W/flat/cross/mixed/Float64 isolated 876.9154 6082.8898 (6.8653, 5.0763, 11.5094) bytes 120848.0 120848.0
+W/flat/cross/mixed/Float64 fused 618.058 5802.8653 (9.2487, 6.5434, 10.8771) bytes 178736.0 178736.0
+W/flat/cross/sorted/Float64 isolated 682.2 5734.9733 (8.0401, 5.6943, 10.5052) bytes 120848.0 120848.0
+W/flat/cross/sorted/Float64 fused 631.5026 5723.7579 (8.8299, 6.2985, 11.2934) bytes 178736.0 178736.0
+W/round/cross/mixed/Float64 isolated 728.7063 2037.6287 (2.9854, 1.9076, 3.1531) bytes 120848.0 120848.0
+W/round/cross/mixed/Float64 fused 585.3211 1798.2902 (2.9813, 2.5085, 3.7159) bytes 178736.0 178736.0
+W/round/cross/sorted/Float64 isolated 836.0684 1838.9236 (2.5562, 1.6233, 3.2071) bytes 120848.0 120848.0
+W/round/cross/sorted/Float64 fused 631.3393 1782.2744 (2.7657, 2.3057, 3.89) bytes 178736.0 178736.0
+survey/flat/cross/mixed/Float64 isolated 547.1025 4673.6494 (8.4485, 5.3691, 10.1477) bytes 34096.0 34096.0
+survey/flat/head/mixed/Float64 isolated 530.1342 4016.955 (7.5772, 3.6174, 10.3326) bytes 34096.0 34096.0
+survey/round/cross/mixed/Float64 isolated 566.265 698.3208 (1.1752, 0.8355, 2.232) bytes 34096.0 34096.0
+survey/round/head/mixed/Float64 isolated 582.5644 574.2172 (0.8419, 0.7544, 1.4414) bytes 34096.0 34096.0
+survey/flat/cross/sorted/Float64 isolated 535.6642 4387.7944 (7.7799, 4.9216, 8.8372) bytes 34096.0 34096.0
+survey/flat/head/sorted/Float64 isolated 546.2227 4267.4102 (7.6786, 3.3499, 9.3409) bytes 34096.0 34096.0
+survey/round/cross/sorted/Float64 isolated 627.3643 696.033 (1.1551, 0.7793, 2.2824) bytes 34096.0 34096.0
+survey/round/head/sorted/Float64 isolated 625.423 624.3209 (0.8212, 0.6577, 2.0121) bytes 34096.0 34096.0
+W/flat/cross/mixed/Float32 isolated 1031.0666 9101.3749 (8.7853, 6.7446, 11.7611) bytes 117776.0 117776.0
+W/flat/cross/mixed/Float32 fused 843.568 9028.741 (10.6599, 8.5852, 11.9902) bytes 143120.0 143120.0
+W/flat/cross/sorted/Float32 isolated 1110.2197 9161.8186 (8.2908, 7.1352, 8.9992) bytes 117776.0 117776.0
+W/flat/cross/sorted/Float32 fused 864.1469 9053.0753 (10.7024, 9.2317, 11.175) bytes 143120.0 143120.0
+W/round/cross/mixed/Float32 isolated 721.2325 2595.9098 (3.6972, 2.7869, 5.7738) bytes 117776.0 117776.0
+W/round/cross/mixed/Float32 fused 477.4323 2493.2502 (5.6473, 3.6367, 6.3687) bytes 143120.0 143120.0
+W/round/cross/sorted/Float32 isolated 530.3931 2416.1958 (4.6827, 2.7495, 5.9544) bytes 117776.0 117776.0
+W/round/cross/sorted/Float32 fused 537.1532 2318.8755 (4.3091, 3.8128, 5.6665) bytes 143120.0 143120.0
+survey/flat/cross/mixed/Float32 isolated 791.4609 7160.2307 (9.0025, 7.3817, 9.7242) bytes 33840.0 33840.0
+survey/flat/head/mixed/Float32 isolated 930.722 6788.3613 (7.4328, 4.4284, 9.127) bytes 33840.0 33840.0
+survey/round/cross/mixed/Float32 isolated 391.903 787.0809 (2.2252, 1.7033, 2.6486) bytes 33840.0 33840.0
+survey/round/head/mixed/Float32 isolated 457.6625 600.0427 (1.2979, 0.6835, 1.7833) bytes 33840.0 33840.0
+survey/flat/cross/sorted/Float32 isolated 813.4628 7388.4215 (9.0827, 7.1267, 10.8024) bytes 33840.0 33840.0
+survey/flat/head/sorted/Float32 isolated 921.2057 6673.0049 (7.4151, 6.8218, 9.6584) bytes 33840.0 33840.0
+survey/round/cross/sorted/Float32 isolated 397.1451 816.1957 (2.0659, 1.728, 2.9362) bytes 33840.0 33840.0
+survey/round/head/sorted/Float32 isolated 448.2281 546.4672 (1.2966, 0.5752, 1.5036) bytes 33840.0 33840.0
+long-cpu summary flat=false arm=(false, false) sec_per_turn=0.004501021203125 range=(0.004081628828125, 0.004687539703125)
+long-cpu summary flat=false arm=(false, true) sec_per_turn=0.003601658296875 range=(0.00331379534375, 0.0045894300234375)
+long-cpu summary flat=false arm=(true, false) sec_per_turn=0.0111456656484375 range=(0.01045780978125, 0.0120956630859375)
+long-cpu summary flat=false arm=(true, true) sec_per_turn=0.0086050566875 range=(0.0083818186953125, 0.0095322252109375)
+long-cpu summary flat=true arm=(false, false) sec_per_turn=0.0045542484140625 range=(0.0043202497578125, 0.0053182929296875)
+long-cpu summary flat=true arm=(false, true) sec_per_turn=0.003594334640625 range=(0.0035239971796875, 0.00386722834375)
+long-cpu summary flat=true arm=(true, false) sec_per_turn=0.0267401371875 range=(0.0259986531328125, 0.027373374890625)
+long-cpu summary flat=true arm=(true, true) sec_per_turn=0.02380584578125 range=(0.0235314296640625, 0.023994191484375)
+long-cpu coord 8.33123774646756e-14
+long-cpu emit 1.462925955308925e-16
+long-cpu tune 1.3877787807814457e-16
+long-cpu lum 6.661338147750939e-16
+long-cpu flat=false fused=false paired ratio (2.4271, 2.3234, 2.9634) median bytes 5148848 5148848
+long-cpu flat=false fused=true paired ratio (2.3548, 2.077, 2.6133) median bytes 7618736 7618736
+long-cpu flat=true fused=false paired ratio (5.7465, 4.9987, 6.3299) median bytes 5148848 5148848
+long-cpu flat=true fused=true paired ratio (6.5839, 6.0848, 6.8002) median bytes 7618736 7618736
+repeat-live-cpu control coord 0.0
+repeat-live-cpu control emit 0.0
+repeat-live-cpu control tune 0.0
+repeat-live-cpu control lum 0.0
+repeat-live-cpu candidate coord 1.770298859761488e-14
+repeat-live-cpu candidate emit 1.8200706049097885e-16
+repeat-live-cpu candidate tune 8.326672684688674e-17
+repeat-live-cpu candidate lum 6.547853234338042e-16
+timing (kind = :gaussian, regime = :near) (turns = 1, clock = :wall, sec_per_turn = [0.005590917, 0.006670945], range_sec = [(0.005378245, 0.006868384), (0.005685872, 0.007588179)], ratio = 1.1965594817272658, spread = (1.0485193618087312, 1.277665363302657), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :near) (turns = 64, clock = :wall, sec_per_turn = [0.006875973140625, 0.00802954590625], range_sec = [(0.390725893, 0.469817261), (0.468486537, 0.545967415)], ratio = 1.2000673909778485, spread = (1.0490810565127118, 1.3109674201863195), min_slow = true, max_fast = false)
+timing (kind = :hybrid, regime = :near) (turns = 1, clock = :wall, sec_per_turn = [0.046158736, 0.037371321], range_sec = [(0.027710646, 0.116756906), (0.032472356, 0.039282431)], ratio = 0.8490253819400033, spread = (0.30927347458145216, 1.1718368456657418), min_slow = false, max_fast = false)
+timing (kind = :hybrid, regime = :near) (turns = 64, clock = :wall, sec_per_turn = [0.01897175571875, 0.0216886095625], range_sec = [(1.164683698, 1.391033307), (1.224682636, 1.658810329)], ratio = 1.083911975558535, spread = (1.0073654327695554, 1.3668943713818995), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :flat) (turns = 1, clock = :wall, sec_per_turn = [0.005740873, 0.04739462], range_sec = [(0.005346452, 0.009959839), (0.038033154, 0.055849493)], ratio = 6.799136794090769, spread = (5.6074694580906375, 8.810696038738358), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :flat) (turns = 64, clock = :wall, sec_per_turn = [0.006720382453125, 0.04686057903125], range_sec = [(0.382576616, 0.475895482), (2.967456094, 3.107444737)], ratio = 6.967017327745696, spread = (6.378021325699411, 7.812838631517406), min_slow = true, max_fast = false)
+timing (kind = :hybrid, regime = :flat) (turns = 1, clock = :wall, sec_per_turn = [0.029345411, 0.120841958], range_sec = [(0.022655623, 0.032210214), (0.110411872, 0.146352433)], ratio = 4.072142942813049, spread = (3.670512558467137, 5.591458508997965), min_slow = true, max_fast = false)
+timing (kind = :hybrid, regime = :flat) (turns = 64, clock = :wall, sec_per_turn = [0.021040001265625, 0.113826199515625], range_sec = [(1.225620979, 1.421818096), (7.231643407, 7.506018637)], ratio = 5.418042211367173, spread = (5.136380026945194, 5.973478645880783), min_slow = true, max_fast = false)
+add-back cpu Standard 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 6.4643e-15
+add-back cpu Variant 4.8755e-16 1.2358e-14 1.6567e-16 1.3366e-14 0 1.3663e-15
+field ns gpu Float64 0.005 3.0 standard 5.6562 bytes 400
+field ns gpu Float64 0.005 3.0 16 4.1677 bytes 400
+field ns gpu Float64 0.005 3.0 24 6.0747 bytes 400
+field ns gpu Float64 0.005 3.0 prod 3.9991 bytes 400
+field ns gpu Float64 0.005 8.0 standard 4.3318 bytes 400
+field ns gpu Float64 0.005 8.0 16 51.9531 bytes 400
+field ns gpu Float64 0.005 8.0 24 77.4102 bytes 400
+field ns gpu Float64 0.005 8.0 prod 50.2578 bytes 400
+field ns gpu Float64 0.98 3.0 standard 4.4169 bytes 400
+field ns gpu Float64 0.98 3.0 16 41.2579 bytes 400
+field ns gpu Float64 0.98 3.0 24 61.4453 bytes 400
+field ns gpu Float64 0.98 3.0 prod 39.8242 bytes 400
+field ns gpu Float32 0.005 3.0 standard 0.4565 bytes 400
+field ns gpu Float32 0.005 3.0 16 0.1445 bytes 400
+field ns gpu Float32 0.005 3.0 24 0.2019 bytes 400
+field ns gpu Float32 0.005 3.0 prod 0.1483 bytes 400
+field ns gpu Float32 0.005 8.0 standard 0.4648 bytes 400
+field ns gpu Float32 0.005 8.0 16 1.48 bytes 400
+field ns gpu Float32 0.005 8.0 24 2.1953 bytes 400
+field ns gpu Float32 0.005 8.0 prod 1.415 bytes 400
+field ns gpu Float32 0.98 3.0 standard 0.1719 bytes 400
+field ns gpu Float32 0.98 3.0 16 1.8906 bytes 400
+field ns gpu Float32 0.98 3.0 24 2.7773 bytes 400
+field ns gpu Float32 0.98 3.0 prod 1.793 bytes 400
+weak-gpu 64 matched repeats
+W/flat/cross/mixed/Float64 isolated 38.4349 1191.2136 (30.9911, 30.9436, 31.017) bytes 48400.0 48400.0
+W/flat/cross/mixed/Float64 fused 42.4267 1191.3412 (28.078, 28.001, 28.0935) bytes 62416.0 62416.0
+W/flat/cross/sorted/Float64 isolated 28.7865 632.7526 (21.9945, 21.9653, 22.0048) bytes 48400.0 48400.0
+W/flat/cross/sorted/Float64 fused 30.2834 632.8177 (20.9003, 20.8571, 22.4274) bytes 62416.0 62416.0
+W/round/cross/mixed/Float64 isolated 101.2993 790.4635 (7.8031, 7.7973, 7.8065) bytes 48400.0 48400.0
+W/round/cross/mixed/Float64 fused 101.2701 790.7077 (7.8075, 7.8046, 7.8107) bytes 62416.0 62416.0
+W/round/cross/sorted/Float64 isolated 61.8203 351.1465 (5.6797, 5.6759, 5.6825) bytes 48400.0 48400.0
+W/round/cross/sorted/Float64 fused 61.8306 351.2256 (5.6803, 5.6788, 5.6848) bytes 62416.0 62416.0
+survey/flat/cross/mixed/Float64 isolated 36.2578 523.4297 (14.4363, 14.4197, 14.4458) bytes 10592.0 10592.0
+survey/flat/head/mixed/Float64 isolated 36.2732 350.9141 (9.6748, 9.6596, 9.6786) bytes 10592.0 10592.0
+survey/round/cross/mixed/Float64 isolated 215.2969 214.9668 (0.9986, 0.9982, 0.9996) bytes 10592.0 10592.0
+survey/round/head/mixed/Float64 isolated 228.75 69.9219 (0.3057, 0.3056, 0.3059) bytes 10592.0 10592.0
+survey/flat/cross/sorted/Float64 isolated 33.2656 413.7734 (12.4368, 12.4284, 12.4423) bytes 10592.0 10592.0
+survey/flat/head/sorted/Float64 isolated 28.6094 327.3918 (11.447, 11.4304, 11.4529) bytes 10592.0 10592.0
+survey/round/cross/sorted/Float64 isolated 152.0469 124.8816 (0.8213, 0.8211, 0.8219) bytes 10592.0 10592.0
+survey/round/head/sorted/Float64 isolated 186.1172 43.2969 (0.2326, 0.2325, 0.2328) bytes 10592.0 10592.0
+W/flat/cross/mixed/Float32 isolated 1.3854 97.2992 (70.3183, 70.0848, 70.7293) bytes 43456.0 43504.0
+W/flat/cross/mixed/Float32 fused 1.7109 421.1776 (246.6421, 237.8574, 248.0555) bytes 47200.0 47248.0
+W/flat/cross/sorted/Float32 isolated 1.151 44.5103 (38.6448, 38.1228, 38.8739) bytes 43456.0 43504.0
+W/flat/cross/sorted/Float32 fused 1.3958 107.2655 (76.9623, 76.2103, 77.1889) bytes 47200.0 47248.0
+W/round/cross/mixed/Float32 isolated 8.8558 57.5599 (6.4959, 6.4154, 6.5736) bytes 43504.0 43504.0
+W/round/cross/mixed/Float32 fused 12.1667 112.9271 (9.2817, 9.2663, 9.2964) bytes 47248.0 47248.0
+W/round/cross/sorted/Float32 isolated 4.6192 24.7083 (5.3479, 5.314, 5.4299) bytes 43504.0 43504.0
+W/round/cross/sorted/Float32 fused 6.489 51.4167 (7.9234, 7.8967, 7.9702) bytes 47248.0 47248.0
+survey/flat/cross/mixed/Float32 isolated 1.3054 46.125 (35.3155, 35.0363, 36.2822) bytes 9984.0 10000.0
+survey/flat/head/mixed/Float32 isolated 1.3213 35.9287 (27.1988, 26.732, 27.4618) bytes 9984.0 10000.0
+survey/round/cross/mixed/Float32 isolated 4.2598 16.373 (3.8496, 3.7652, 4.0931) bytes 10000.0 10000.0
+survey/round/head/mixed/Float32 isolated 5.1016 7.7031 (1.51, 1.4783, 1.5311) bytes 10000.0 10000.0
+survey/flat/cross/sorted/Float32 isolated 1.2585 37.1719 (29.5356, 29.0004, 29.8931) bytes 9984.0 10000.0
+survey/flat/head/sorted/Float32 isolated 1.1777 24.5078 (20.796, 20.3766, 21.2206) bytes 9984.0 10000.0
+survey/round/cross/sorted/Float32 isolated 2.8438 10.3057 (3.6291, 3.5155, 3.6967) bytes 10000.0 10000.0
+survey/round/head/sorted/Float32 isolated 2.8906 3.5391 (1.2213, 1.2135, 1.2481) bytes 10000.0 10000.0
+long-gpu summary flat=false arm=(false, false) sec_per_turn=0.00176061 range=(0.0017596810546875, 0.00176607915625)
+long-gpu summary flat=false arm=(false, true) sec_per_turn=0.00175264596875 range=(0.0017504671015625, 0.0017547347734375)
+long-gpu summary flat=false arm=(true, false) sec_per_turn=0.01171043390625 range=(0.0116968950625, 0.0124676160625)
+long-gpu summary flat=false arm=(true, true) sec_per_turn=0.0116949349140625 range=(0.0116736848359375, 0.011861413421875)
+long-gpu summary flat=true arm=(false, false) sec_per_turn=0.00062976784375 range=(0.0006029758359375, 0.0006331548828125)
+long-gpu summary flat=true arm=(false, true) sec_per_turn=0.00066797096875 range=(0.0006592157734375, 0.0006758265546875)
+long-gpu summary flat=true arm=(true, false) sec_per_turn=0.017193879015625 range=(0.01715487575, 0.0173102754375)
+long-gpu summary flat=true arm=(true, true) sec_per_turn=0.017268926828125 range=(0.0170745565390625, 0.017880894328125)
+long-gpu coord 7.532351935162452e-14
+long-gpu emit 1.462925955308925e-16
+long-gpu tune 1.3877787807814457e-16
+long-gpu lum 5.551115123125783e-16
+long-gpu flat=false fused=false paired ratio (6.6506, 6.6426, 7.0813) median bytes 2057840 2057840
+long-gpu flat=false fused=true paired ratio (6.681, 6.6665, 6.7609) median bytes 2635376 2635376
+long-gpu flat=true fused=false paired ratio (27.3376, 27.0943, 28.7081) median bytes 2056304 2057840
+long-gpu flat=true fused=true paired ratio (25.8425, 25.5456, 27.0221) median bytes 2635440 2635376
+live-gpu control coord 2.205885552887012e-14
+live-gpu control emit 1.8200706049097885e-16
+live-gpu control tune 5.551115123125783e-17
+live-gpu control lum 4.386486598101646e-16
+live-gpu candidate coord 2.2192263218062666e-14
+live-gpu candidate emit 1.8200706049097885e-16
+live-gpu candidate tune 1.1102230246251565e-16
+live-gpu candidate lum 4.362791637662864e-16
+timing (kind = :gaussian, regime = :near) (turns = 1, clock = :wall, sec_per_turn = [0.002848489, 0.003631988], range_sec = [(0.00275826, 0.003080133), (0.00342715, 0.004198429)], ratio = 1.2746300203751642, spread = (1.220934602878743, 1.377100104236442), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :near) (turns = 64, clock = :wall, sec_per_turn = [0.002054148828125, 0.0031577375625], range_sec = [(0.127628831, 0.186093393), (0.154337033, 0.21059237)], ratio = 1.4981805669443926, spread = (0.867384742856422, 1.5834604330114095), min_slow = false, max_fast = false)
+timing (kind = :hybrid, regime = :near) (turns = 1, clock = :wall, sec_per_turn = [0.035737603, 0.03294904], range_sec = [(0.034812536, 0.037793721), (0.015941258, 0.040962729)], ratio = 0.9237770860664872, spread = (0.43062830463293095, 1.1766660435194956), min_slow = false, max_fast = false)
+timing (kind = :hybrid, regime = :near) (turns = 64, clock = :wall, sec_per_turn = [0.018157505640625, 0.019944820421875], range_sec = [(1.092293875, 1.208503398), (1.248802607, 1.313459527)], ratio = 1.0960531030230285, spread = (1.057340708189914, 1.1716758816394535), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :flat) (turns = 1, clock = :wall, sec_per_turn = [0.003223029, 0.006450829], range_sec = [(0.00320307, 0.003329371), (0.006203361, 0.007212834)], ratio = 2.0014802845397917, spread = (1.8632231133147974, 2.241277367953315), min_slow = true, max_fast = false)
+timing (kind = :gaussian, regime = :flat) (turns = 64, clock = :wall, sec_per_turn = [0.003008365609375, 0.0060416205625], range_sec = [(0.14272778, 0.196993079), (0.345318162, 0.409501526)], ratio = 2.1205840703716436, spread = (1.7878227539151261, 2.784152688448744), min_slow = true, max_fast = false)
+timing (kind = :hybrid, regime = :flat) (turns = 1, clock = :wall, sec_per_turn = [0.029537289, 0.050243364], range_sec = [(0.013652156, 0.030235272), (0.03519661, 0.052111231)], ratio = 1.7235244650684802, spread = (1.1915992019443626, 3.7268983741469115), min_slow = true, max_fast = false)
+timing (kind = :hybrid, regime = :flat) (turns = 64, clock = :wall, sec_per_turn = [0.0163041775625, 0.04456465909375], range_sec = [(1.020256263, 1.058025075), (2.756214952, 2.887811463)], ratio = 2.7344568370613316, spread = (2.63282208947491, 2.792410396982835), min_slow = true, max_fast = false)
+add-back gpu Standard 4.8755e-16 2.0442e-14 1.6567e-16 2.0953e-14 0 7.1204e-15
+add-back gpu Variant 4.8755e-16 1.2358e-14 1.6567e-16 2.0953e-14 0 1.3663e-15
+host overhead 1 0.9162972622632992 0.9737733136869693 0.05747605142367007
+host overhead 2 1.0057595669393606 3.5382848680634424 2.532525301124082
+host overhead 3 0.922652720454451 1.0684345582816661 0.1457818378272151
+host overhead 4 0.9163745670886101 1.0270426273384032 0.11066806024979314
+host overhead 5 0.900902470443846 1.0033623437262769 0.10245987328243089
+host overhead 6 0.8980956890393479 0.9489738792117848 0.05087819017243689
+sequence greatest within-variant spread 1 (0.04490038036716015, 'p', 0.9288729333198091, 0.9737733136869693)
+sequence greatest within-variant spread 2 (2.516122640965449, 'a', 1.0057595669393606, 3.5218822079048095)
+sequence greatest within-variant spread 3 (0.1345627590704055, 'tree', 0.9338717992112606, 1.0684345582816661)
+sequence greatest within-variant spread 4 (0.09351010931777637, 'tree', 0.9163745670886101, 1.0098846764063865)
+sequence greatest within-variant spread 5 (0.10007917326998594, 'tree', 0.9032831704562909, 1.0033623437262769)
+sequence greatest within-variant spread 6 (0.05087819017243689, 'weid', 0.8980956890393479, 0.9489738792117848)
+plain greatest within-variant spread 1 (1.0282610000000005, 'pc', 32.208041, 33.236302)
+plain greatest within-variant spread 2 (0.9515810000000045, 'p', 158.012447, 158.964028)
+plain greatest within-variant spread 3 (0.08803000000000338, 'a', 64.054703, 64.142733)
+plain greatest within-variant spread 4 (0.0862380000000087, 'p', 66.733009, 66.819247)
+plain greatest within-variant spread 5 (0.07396599999999864, 'b', 33.527471, 33.601437)
+plain greatest within-variant spread 6 (0.07799899999999838, 'pc', 30.538443, 30.616442)
+inlining baseline Float32 true false 255 200 97.3281
+inlining baseline Float32 true true 255 832 418.8203
+inlining baseline Float32 false false 255 200 57.625
+inlining baseline Float32 false true 255 832 112.5166
+inlining half Float32 true false 179 112 151.8999
+inlining half Float32 true true 236 544 223.7566
+inlining half Float32 false false 179 112 79.75
+inlining half Float32 false true 236 544 100.0703
+inlining integral Float32 true false 232 72 110.8821
+inlining integral Float32 true true 255 536 111.4663
+inlining integral Float32 false false 232 72 62.3906
+inlining integral Float32 false true 255 536 62.6797
+inlining response Float32 true false 234 96 238.6941
+inlining response Float32 true true 255 552 476.4609
+inlining response Float32 false false 234 96 74.2656
+inlining response Float32 false true 255 552 141.6399
+inlining panel Float32 true false 141 512 100.25
+inlining panel Float32 true true 214 944 102.2812
+inlining panel Float32 false false 141 512 59.8437
+inlining panel Float32 false true 214 944 61.3513
+inlining baseline Float64 true false 188 32 1190.9301
+inlining baseline Float64 true true 250 744 1190.937
+inlining baseline Float64 false false 188 32 791.1718
+inlining baseline Float64 false true 250 744 791.5547
+inlining half Float64 true false 204 192 674.0625
+inlining half Float64 true true 255 912 674.1352
+inlining half Float64 false false 204 192 558.2891
+inlining half Float64 false true 255 912 532.4687
+inlining integral Float64 true false 242 112 1225.3203
+inlining integral Float64 true true 255 928 1226.039
+inlining integral Float64 false false 242 112 813.414
+inlining integral Float64 false true 255 928 944.6328
+inlining response Float64 true false 238 152 1225.2366
+inlining response Float64 true true 255 944 1225.8125
+inlining response Float64 false false 238 152 813.7031
+inlining response Float64 false true 255 944 814.2188
+inlining panel Float64 true false 210 992 1267.2969
+inlining panel Float64 true true 255 1816 1268.7501
+inlining panel Float64 false false 210 992 844.2556
+inlining panel Float64 false true 255 1816 845.3352
+Float32 1.0e-12 18 distinct 12 largest normalized difference 4.3992944e-08 relative luminosity 1.3143445598551295e-07
+Float32 1.0e-10 18 distinct 18 largest normalized difference 4.4406455e-08 relative luminosity 6.571744393113477e-08
+paired stores verified (strength = 1.0e-12, counts = [(t = 1, impulse = 2782, store = 2), (t = 2, impulse = 2775, store = 0)]
+paired stores verified (strength = 1.0e-10, counts = [(t = 1, impulse = 2711, store = 83), (t = 2, impulse = 2732, store = 164)]

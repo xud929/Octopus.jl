@@ -50,21 +50,6 @@ if _HAS_CUDA
             end
         end
 
-        # The coupled (rotated) subtraction of docs Section 7 exists on the CPU
-        # and default indexed-wavefront paths. Throw rather than silently running
-        # uncoupled on either CUDA reference path, which would ignore a
-        # non-default request (AGENTS.md).
-        function _cuda_gpic_require_uncoupled(solver)
-            isfinite(solver.coupling_tol) && throw(ArgumentError(
-                "GaussianPICPoissonSolver(coupling_tol=$(solver.coupling_tol)) selects the " *
-                "coupled (rotated) Gaussian subtraction. On CUDA this is implemented for " *
-                "the default indexed-wavefront route only; the non-indexed wavefront and " *
-                "sequential reference paths do not support it. Use the defaults " *
-                "(batch_mode=:wavefront, cuda_indexed_wavefront=true), set coupling_tol=Inf, " *
-                "or run on CPUThreadsBackend."))
-            return nothing
-        end
-
         function _cuda_gpic_entry!(solver, beam1, beam2, ctx)
             workspace = _cuda_pic_workspace(solver.pic, eltype(beam1.rep.x))
             return _cuda_gpic_collide!(solver, beam1, beam2, workspace, ctx)
@@ -106,6 +91,7 @@ if _HAS_CUDA
             route = _cuda_gpic_route(gsolver)
             wavefront = route.batch_mode === :wavefront
             indexed = route.cuda_indexed_wavefront
+            _check_gpic_coupling(gsolver, route)
             # The two options this route does read must be observable at their
             # declared consumer, as they are for the plain PIC routes: the
             # receipt IS the route it selected on. Until plan step 5b it also
@@ -113,6 +99,7 @@ if _HAS_CUDA
             # which this route refuses unless at their defaults (the `:cuda`
             # rows above), so those fields always read `true` and recorded
             # nothing that ran (the owner's answer of 2026-12-06, question 9).
+            _record_gaussian_field!(gsolver, CUDABackend)
             _record_execution!(:cuda_pic_algorithm, CUDABackend, route)
             # Reset and read back the dropped-charge counter around every
             # route, as the CPU gpic twin does (gaussian_pic.jl, U10-2) and
@@ -132,6 +119,7 @@ if _HAS_CUDA
             else
                 _cuda_gpic_collide_sequential!(gsolver, beam1, beam2, workspace, ctx)
             end
+            pic.green_cache && _cuda_pic_report_mesh_green_cache(workspace.mesh_green_cache)
             _cuda_pic_report_dropped(workspace)
             return lum
         end
@@ -188,7 +176,6 @@ if _HAS_CUDA
                 compute_luminosity && (luminosity += lum)
             end
             CUDA.synchronize(CUDA.stream())
-            _cuda_pic_report_mesh_green_cache(workspace.mesh_green_cache)
             _cuda_pic_report_wavefront_timing(timing, pair_count, batch_count, max_batch)
             return luminosity
         end
@@ -450,7 +437,7 @@ if _HAS_CUDA
                     @view(phi_batch[1:nx, 1:ny, off + 2]), @view(Ex_batch[:, :, off + 2]), @view(Ey_batch[:, :, off + 2]),
                     @view(phi_batch[1:nx, 1:ny, off + 3]), @view(Ex_batch[:, :, off + 3]), @view(Ey_batch[:, :, off + 3]),
                     @view(phi_batch[1:nx, 1:ny, off + 4]), @view(Ex_batch[:, :, off + 4]), @view(Ey_batch[:, :, off + 4]),
-                    stream,
+                    stream, _solver_field_tag(gsolver),
                 )
             end
             CUDA.synchronize(stream)
@@ -529,7 +516,6 @@ if _HAS_CUDA
         function _cuda_gpic_collide_wavefront!(gsolver::GaussianPICPoissonSolver,
                                                beam1::Beam, beam2::Beam, workspace, ctx)
             pic = gsolver.pic
-            _cuda_gpic_require_uncoupled(gsolver)
             # Coarse phase timing, as the indexed route reports it: a timing
             # request on this route was previously accepted and silently
             # dropped (audit part 7, C3).
@@ -729,7 +715,7 @@ if _HAS_CUDA
                     ns12, T(p12.mom.mpx), T(p12.mom.mpy),
                     T(p12.bL.sigx), T(p12.bL.sigy), T(p12.bL.mux), T(p12.bL.muy),
                     T(p12.bR.sigx), T(p12.bR.sigy), T(p12.bR.mux), T(p12.bR.muy),
-                    T(p12.bL.rx), T(p12.bL.ry), T(p12.bR.rx), T(p12.bR.ry), stream,
+                    T(p12.bL.rx), T(p12.bL.ry), T(p12.bR.rx), T(p12.bR.ry), stream, _solver_field_tag(gsolver),
                 )
                 _cuda_gpic_launch_kick!(
                     pic, item.slice1.coords, item.p2.center, item.p1, kbb1, p21.field_grid,
@@ -738,7 +724,7 @@ if _HAS_CUDA
                     ns21, T(p21.mom.mpx), T(p21.mom.mpy),
                     T(p21.bL.sigx), T(p21.bL.sigy), T(p21.bL.mux), T(p21.bL.muy),
                     T(p21.bR.sigx), T(p21.bR.sigy), T(p21.bR.mux), T(p21.bR.muy),
-                    T(p21.bL.rx), T(p21.bL.ry), T(p21.bR.rx), T(p21.bR.ry), stream,
+                    T(p21.bL.rx), T(p21.bL.ry), T(p21.bR.rx), T(p21.bR.ry), stream, _solver_field_tag(gsolver),
                 )
             end
             CUDA.synchronize(stream)
@@ -746,7 +732,7 @@ if _HAS_CUDA
         end
 
         # Gaussian-parameter tuple for a prepared direction (isbits, kernel-passable).
-        @inline function _cuda_gpic_gtuple(::Type{T}, prep) where {T}
+        @inline function _cuda_gpic_gtuple(::Type{T}, prep, evaluator=Val(:standard)) where {T}
             # `coupled` is decided once per directed interaction exactly as on
             # the CPU. cmom is the full transverse covariance; the device kick
             # transports it with S = -s and applies the rotated Bassetti-Erskine
@@ -774,7 +760,7 @@ if _HAS_CUDA
                     T(m.varx), zero(T), T(m.vary),
                     T(m.cxpx), zero(T), zero(T), T(m.cypy),
                     T(m.varpx), zero(T), T(m.varpy))
-            return (ns = prep.do_gauss ? T(prep.mom.n) : zero(T),
+            return (evaluator=evaluator, ns = prep.do_gauss ? T(prep.mom.n) : zero(T),
                     mpx=T(prep.mom.mpx), mpy=T(prep.mom.mpy),
                     sigxL=T(prep.bL.sigx), sigyL=T(prep.bL.sigy), muxL=T(prep.bL.mux), muyL=T(prep.bL.muy),
                     sigxR=T(prep.bR.sigx), sigyR=T(prep.bR.sigy), muxR=T(prep.bR.mux), muyR=T(prep.bR.muy),
@@ -786,7 +772,7 @@ if _HAS_CUDA
                 pic, rep1, idx1, sc1, pf1, kbb1, fg1, prep1,
                 rep2, idx2, sc2, pf2, kbb2, fg2, prep2,
                 phi12L, Ex12L, Ey12L, phi12R, Ex12R, Ey12R,
-                phi21L, Ex21L, Ey21L, phi21R, Ex21R, Ey21R, stream)
+                phi21L, Ex21L, Ey21L, phi21R, Ex21R, Ey21R, stream, evaluator)
             T = eltype(rep1.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(max(length(idx1), length(idx2)), threads)
@@ -796,7 +782,7 @@ if _HAS_CUDA
             hzi2, zbias2 = _slice_interpolation_parameters(T(pf2.lb), T(pf2.rb))
             x01 = T(fg1.x0); y01 = T(fg1.y0); hx1 = T(fg1.width) / T(nx - 1); hy1 = T(fg1.height) / T(ny - 1)
             x02 = T(fg2.x0); y02 = T(fg2.y0); hx2 = T(fg2.width) / T(nx - 1); hy2 = T(fg2.height) / T(ny - 1)
-            g1 = _cuda_gpic_gtuple(T, prep1); g2 = _cuda_gpic_gtuple(T, prep2)
+            g1 = _cuda_gpic_gtuple(T, prep1, evaluator); g2 = _cuda_gpic_gtuple(T, prep2, evaluator)
             if pic.longitudinal_kick
                 _cuda_launch_capped!(_cuda_gpic_kick_pair_indexed_longitudinal_kernel!, (threads=threads, blocks=blocks), stream,
                     
@@ -854,9 +840,9 @@ if _HAS_CUDA
             zt = zero(kbb)
             if g.coupled
                 _, pxL, _, pyL, _, pzL, _ = _cuda_cp_covariance_kick(
-                    g.cmom, kbb_eff, g.SL, x - g.muxL, y - g.muyL, x, zt, y, zt, zt, zt)
+                    g.cmom, kbb_eff, g.SL, x - g.muxL, y - g.muyL, x, zt, y, zt, zt, zt, g.evaluator)
                 _, pxR, _, pyR, _, pzR, _ = _cuda_cp_covariance_kick(
-                    g.cmom, kbb_eff, g.SR, x - g.muxR, y - g.muyR, x, zt, y, zt, zt, zt)
+                    g.cmom, kbb_eff, g.SR, x - g.muxR, y - g.muyR, x, zt, y, zt, zt, zt, g.evaluator)
                 dpxa = zL * pxL + zR * pxR; dpya = zL * pyL + zR * pyR
                 newpx = oldpx + kick_scale * Kx + dpxa
                 newpy = oldpy + kick_scale * Ky + dpya
@@ -864,9 +850,9 @@ if _HAS_CUDA
                 pz += zL * pzL + zR * pzR
             else
                 beLx, beLy, HxxL, HyyL = _cuda_gaussian_beambeam_kick_response(
-                    kbb_eff, g.sigxL, g.sigyL, x - g.muxL, y - g.muyL)
+                    kbb_eff, g.sigxL, g.sigyL, x - g.muxL, y - g.muyL, g.evaluator)
                 beRx, beRy, HxxR, HyyR = _cuda_gaussian_beambeam_kick_response(
-                    kbb_eff, g.sigxR, g.sigyR, x - g.muxR, y - g.muyR)
+                    kbb_eff, g.sigxR, g.sigyR, x - g.muxR, y - g.muyR, g.evaluator)
                 Kxa = half_ns * (zL * beLx + zR * beRx)
                 Kya = half_ns * (zL * beLy + zR * beRy)
                 dpxa = kick_scale * Kxa
@@ -914,16 +900,18 @@ if _HAS_CUDA
                 zt = zero(kbb)
                 kbb_eff = 2 * kbb * half_ns
                 _, pxL, _, pyL, _, _, _ = _cuda_cp_covariance_kick(
-                    g.cmom, kbb_eff, g.SL, x - g.muxL, y - g.muyL, x, zt, y, zt, zt, zt)
+                    g.cmom, kbb_eff, g.SL, x - g.muxL, y - g.muyL, x, zt, y, zt, zt, zt, g.evaluator)
                 _, pxR, _, pyR, _, _, _ = _cuda_cp_covariance_kick(
-                    g.cmom, kbb_eff, g.SR, x - g.muxR, y - g.muyR, x, zt, y, zt, zt, zt)
+                    g.cmom, kbb_eff, g.SR, x - g.muxR, y - g.muyR, x, zt, y, zt, zt, zt, g.evaluator)
                 newpx = oldpx + 2 * kbb * Kx + (zL * pxL + zR * pxR)
                 newpy = oldpy + 2 * kbb * Ky + (zL * pyL + zR * pyR)
             else
-            beLx, beLy = _cuda_gaussian_beambeam_kick(g.sigxL, g.sigyL, x - g.muxL, y - g.muyL)
-            beRx, beRy = _cuda_gaussian_beambeam_kick(g.sigxR, g.sigyR, x - g.muxR, y - g.muyR)
-            Kxa = half_ns * (zL * beLx + zR * beRx); Kya = half_ns * (zL * beLy + zR * beRy)
-            newpx = oldpx + 2 * kbb * (Kx + Kxa); newpy = oldpy + 2 * kbb * (Ky + Kya)
+                beLx, beLy = _gaussian_force(_cuda_gaussian_beambeam_kick, g.evaluator,
+                    g.sigxL, g.sigyL, x - g.muxL, y - g.muyL)
+                beRx, beRy = _gaussian_force(_cuda_gaussian_beambeam_kick, g.evaluator,
+                    g.sigxR, g.sigyR, x - g.muxR, y - g.muyR)
+                Kxa = half_ns * (zL * beLx + zR * beRx); Kya = half_ns * (zL * beLy + zR * beRy)
+                newpx = oldpx + 2 * kbb * (Kx + Kxa); newpy = oldpy + 2 * kbb * (Ky + Kya)
             end
             s2 = typeof(source_center)(0.5) * (source_center - oldz)
             xarr[particle] = x + s2 * newpx; yarr[particle] = y + s2 * newpy
@@ -1042,7 +1030,6 @@ if _HAS_CUDA
         function _cuda_gpic_collide_sequential!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                                                 workspace, ctx)
             pic = gsolver.pic
-            _cuda_gpic_require_uncoupled(gsolver)
             # Coarse phase timing and the green-cache report, as the indexed
             # route emits them: this route used the cache but never reported
             # it, and a timing request was accepted and silently dropped
@@ -1093,9 +1080,6 @@ if _HAS_CUDA
                 _cuda_pic_add_time!(timing, :interaction, t_int)
             end
             CUDA.synchronize(CUDA.stream())
-            if pic.green_cache
-                _cuda_pic_report_mesh_green_cache(workspace.mesh_green_cache)
-            end
             _cuda_pic_report_wavefront_timing(timing, pair_count, pair_count, 1)
             return luminosity
         end
@@ -1143,7 +1127,7 @@ if _HAS_CUDA
                 phiL, ExL, EyL, phiR, ExR, EyR,
                 T(mom.n), T(mom.mpx), T(mom.mpy),
                 T(bL.sigx), T(bL.sigy), T(bL.mux), T(bL.muy), T(bR.sigx), T(bR.sigy), T(bR.mux), T(bR.muy),
-                T(bL.rx), T(bL.ry), T(bR.rx), T(bR.ry), CUDA.stream(),
+                T(bL.rx), T(bL.ry), T(bR.rx), T(bR.ry), CUDA.stream(), _solver_field_tag(gsolver),
             )
             return nothing
         end
@@ -1177,7 +1161,7 @@ if _HAS_CUDA
         function _cuda_gpic_launch_kick!(pic::PICPoissonSolver, field, source_center, param_field,
                                          kbb, field_grid, phiL, ExL, EyL, phiR, ExR, EyR,
                                          ns, mpx, mpy, sigxL, sigyL, muxL, muyL,
-                                         sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR, stream)
+                                         sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR, stream, evaluator)
             T = eltype(field.x)
             threads = _cuda_pic_threads(:kick)
             blocks = cld(length(field.x), threads)
@@ -1193,7 +1177,7 @@ if _HAS_CUDA
                     field.x, field.px, field.y, field.py, field.z, field.pz,
                     phiL, ExL, EyL, phiR, ExR, EyR, x0, y0, hx, hy, Int32(nx), Int32(ny), method_code,
                     T(source_center), hzi, zbias, T(kbb),
-                    ns, mpx, mpy, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR,
+                    ns, mpx, mpy, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR, evaluator,
                 )
             else
                 _cuda_launch_capped!(_cuda_gpic_kick_kernel!, (threads=threads, blocks=blocks), stream,
@@ -1202,7 +1186,7 @@ if _HAS_CUDA
                     field.x, field.px, field.y, field.py, field.z,
                     phiL, ExL, EyL, phiR, ExR, EyR, x0, y0, hx, hy, Int32(nx), Int32(ny), method_code,
                     T(source_center), hzi, zbias, T(kbb),
-                    ns, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR,
+                    ns, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR, evaluator,
                 )
             end
             return nothing
@@ -1213,7 +1197,7 @@ if _HAS_CUDA
                                          phiL, ExL, EyL, phiR, ExR, EyR,
                                          x0, y0, hx, hy, nx::Int32, ny::Int32, method_code::Int32,
                                          source_center, field_hzi, field_zbias, kbb,
-                                         ns, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR)
+                                         ns, sigxL, sigyL, muxL, muyL, sigxR, sigyR, muxR, muyR, evaluator)
             index = (CUDA.blockIdx().x - 1) * CUDA.blockDim().x + CUDA.threadIdx().x
             stride = CUDA.gridDim().x * CUDA.blockDim().x
             hxi = inv(hx); hyi = inv(hy)
@@ -1233,9 +1217,9 @@ if _HAS_CUDA
                     newpx = fpx[index] + 2 * kbb * Kx
                     newpy = fpy[index] + 2 * kbb * Ky
                 else
-                    beLx, beLy = _cuda_gaussian_beambeam_kick(
+                    beLx, beLy = _gaussian_force(_cuda_gaussian_beambeam_kick, evaluator,
                         sigxL, sigyL, x - muxL, y - muyL)
-                    beRx, beRy = _cuda_gaussian_beambeam_kick(
+                    beRx, beRy = _gaussian_force(_cuda_gaussian_beambeam_kick, evaluator,
                         sigxR, sigyR, x - muxR, y - muyR)
                     Kxa = half_ns * (zL * beLx + zR * beRx)
                     Kya = half_ns * (zL * beLy + zR * beRy)
@@ -1258,7 +1242,7 @@ if _HAS_CUDA
                                                       x0, y0, hx, hy, nx::Int32, ny::Int32, method_code::Int32,
                                                       source_center, field_hzi, field_zbias, kbb,
                                                       ns, mpx, mpy, sigxL, sigyL, muxL, muyL,
-                                                      sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR)
+                                                      sigxR, sigyR, muxR, muyR, rxL, ryL, rxR, ryR, evaluator)
             index = (CUDA.blockIdx().x - 1) * CUDA.blockDim().x + CUDA.threadIdx().x
             stride = CUDA.gridDim().x * CUDA.blockDim().x
             hxi = inv(hx); hyi = inv(hy)
@@ -1284,9 +1268,9 @@ if _HAS_CUDA
                     pz += kick_scale * Kz * field_hzi
                 else
                     beLx, beLy, HxxL, HyyL = _cuda_gaussian_beambeam_kick_response(
-                        kbb_eff, sigxL, sigyL, x - muxL, y - muyL)
+                        kbb_eff, sigxL, sigyL, x - muxL, y - muyL, evaluator)
                     beRx, beRy, HxxR, HyyR = _cuda_gaussian_beambeam_kick_response(
-                        kbb_eff, sigxR, sigyR, x - muxR, y - muyR)
+                        kbb_eff, sigxR, sigyR, x - muxR, y - muyR, evaluator)
                     Kxa = half_ns * (zL * beLx + zR * beRx)
                     Kya = half_ns * (zL * beLy + zR * beRy)
                     dpxa = kick_scale * Kxa; dpya = kick_scale * Kya

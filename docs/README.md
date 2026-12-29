@@ -945,6 +945,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Choosing a Gaussian kick and checking its neighbors](history/audit_gaussian_selection_2026_12_28.md)
+  covers the smooth quadrature, the two default accuracy limits, GPU
+  timings, and the evaluator recorded by each task. The [reproduction guide](history/gaussian_selection_2026_12_28_evidence/README.md)
+  identifies the probes, controls and raw measurements.
+<!-- indexed-wholesale: history/audit_gaussian_selection_2026_12_28_unit_reports -->
+<!-- indexed-wholesale: history/gaussian_selection_2026_12_28_evidence -->
+
 - [Gaussian field results and neighbor audit](history/audit_gaussian_2026_12_28.md)
   reports the reference fixes, CPU and CUDA comparisons, luminosity
   allocations and execution measurements. The [evidence guide](history/gaussian_2026_12_28_evidence/README.md)

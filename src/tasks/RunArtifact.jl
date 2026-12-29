@@ -3366,11 +3366,17 @@ function _ra_check_luminosity_channels(file, ctx)
     return nothing
 end
 
+function _ra_check_gaussian_fields(file, ctx)
+    haskey(file, "gaussian_fields") && _ra_column_table_valid(file["gaussian_fields"], _RA_GAUSSIAN_FIELD_COLUMNS)
+    return nothing
+end
+
 const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_luminosity_channels, _ra_check_ledger,
                             _ra_check_ledger_columns, _ra_check_partial_slots,
                             _ra_check_loss_apertures, _ra_check_turn_values,
                             _ra_check_beam_references, _ra_check_lock_events,
-                            _ra_check_beam_recipes, _ra_check_pic_mesh_cells)
+                            _ra_check_beam_recipes, _ra_check_pic_mesh_cells,
+                            _ra_check_gaussian_fields)
 
 """
 Record one collision's luminosity for one turn. Rows land on THIS label's own
@@ -4332,6 +4338,7 @@ read(out, :snapshot; name="inj", turn=2)     # one fired block
 read(out, :snapshot; name="inj", particle_id=7)  # one particle's rows across the blocks
 read(out, :losses)                           # rows + apertures + summary
 read(out, :execution)                        # one ledger row per execute!
+read(out, :gaussian_fields)                  # requested and bound Gaussian evaluators
 read(out, :turn_values)                  # turn-value provenance per execute!
 read(out, :all)                              # every product, nested by kind
 ```
@@ -4438,7 +4445,7 @@ const _RA_GROUPS = (luminosity=:named, moments=:named, snapshot=:named, bpm=:nam
                     reset_trials=:named, reset_losses=:named,
                     losses=:single, execution=:single, turn_values=:slotted,
                     beam_references=:single, pic_mesh_cells=:single, lock_events=:single,
-                    beam_recipes=:single)
+                    beam_recipes=:single, gaussian_fields=:single)
 const _RA_NAMED_KINDS = Tuple(k for (k, shape) in pairs(_RA_GROUPS) if shape === :named)
 const _RA_PROBE_KINDS = Tuple(k for k in _RA_NAMED_KINDS if k !== :luminosity)
 const _RA_KINDS = keys(_RA_GROUPS)
@@ -5106,16 +5113,31 @@ function _ra_write_pic_mesh_cells!(art::RunArtifact, rows)
     f = art.file
     (f === nothing || isempty(rows)) && return nothing
     g = _ra_pic_mesh_cells_group!(f)
-    n = _ra_column_table_cursor!(g, _RA_PIC_MESH_CELL_COLUMNS)
+    _ra_append_slot_rows!(art, g, _RA_PIC_MESH_CELL_COLUMNS, rows)
+end
+
+# Compiled evaluator selection, one row per analytic source per window.
+# Rows describe the bound map (both beams for a collision), not a kick count.
+const _RA_GAUSSIAN_FIELD_COLUMNS = (("slot", Int64), ("beam", Int64), ("label", String),
+                                    ("source", String), ("requested", String), ("actual", String))
+
+function _ra_write_gaussian_fields!(art, rows)
+    (art === nothing || art.file === nothing || isempty(rows)) && return nothing
+    g = _ra_column_table_group!(art.file, "gaussian_fields", _RA_GAUSSIAN_FIELD_COLUMNS)
+    _ra_append_slot_rows!(art, g, _RA_GAUSSIAN_FIELD_COLUMNS, rows)
+end
+
+function _ra_append_slot_rows!(art, g, columns, rows)
+    n = _ra_column_table_cursor!(g, columns)
     for (i, row) in enumerate(rows)
-        for (name, T) in _RA_PIC_MESH_CELL_COLUMNS
+        for (name, T) in columns
             d = g[name]
             HDF5.set_extent_dims(d, (n + i,))
             d[n + i] = convert(T, name == "slot" ? art.execution_slot : getproperty(row, Symbol(name)))
         end
         _ra_set_attr!(g, "rows_valid", Int64(n + i))
     end
-    HDF5.flush(f)
+    HDF5.flush(art.file)
     return nothing
 end
 
@@ -5463,6 +5485,12 @@ counts and event IDs. These products are present only for reset tasks and
 replace the permanent-loss product for those tasks. A partial failed trial
 has `completed == 0`; its local failure accounting has `folded == 0`.
 
+`:gaussian_fields` returns columns `slot`, `beam`, `label`, `source`,
+`requested` and `actual`, empty if absent. Each row names the method bound
+to analytic kicks on one beam at one source. The binding applies even when
+a degenerate Gaussian PIC slice takes no analytic kick. With `append=true`
+the table spans all recorded windows.
+
 `:losses` returns the per-loss rows as column vectors (pre-kill coordinates),
 the per-aperture names/counts/arc positions, and the reconciliation summary
 when the run recorded one (`nothing` otherwise); for a `StrongStrongTask`
@@ -5559,6 +5587,8 @@ function Base.read(out::TaskOutput, kind::Symbol;
         # An absent /beam_recipes is the empty table: no window of this file recorded a recipe (a file
         # written before the group existed; plan step 9 part (c)).
         kind === :beam_recipes && return _ra_beam_recipes(f)
+        kind === :gaussian_fields && return haskey(f, "gaussian_fields") ?
+            _ra_column_table(f["gaussian_fields"], _RA_GAUSSIAN_FIELD_COLUMNS) : _ra_empty_column_table(_RA_GAUSSIAN_FIELD_COLUMNS)
         kind === :pic_mesh_cells && return _ra_pic_mesh_cells(_ra_require_group(f, out, kind))
         # An absent /lock_events is the documented empty answer, the
         # column table with no row: no take of this file found an event (the
@@ -5593,7 +5623,9 @@ function Base.read(out::TaskOutput, kind::Symbol;
                                        extra=extra, exclude=exclude)
                 push!(wanted, symbol(m))
             end
-            rows = (; (k => rows[k] for k in wanted if haskey(rows, k))...)
+            # Capture the input, so the generator does not box its own output.
+            source = rows
+            rows = (; (k => source[k] for k in wanted if haskey(source, k))...)
         end
         column === nothing && return rows
         return _ra_select_column(rows, column, "$(kind)/$(name)")
@@ -5638,6 +5670,8 @@ function Base.read(out::TaskOutput)
                 toc[k] = _ra_losses_toc(obj)
             elseif k == "beam_references"
                 toc[k] = _ra_beam_references_toc(obj)
+            elseif k == "gaussian_fields"
+                toc[k] = _ra_column_table_toc(obj, _RA_GAUSSIAN_FIELD_COLUMNS)
             elseif k == "pic_mesh_cells"
                 toc[k] = _ra_pic_mesh_cells_toc(obj)
             elseif k == "lock_events"

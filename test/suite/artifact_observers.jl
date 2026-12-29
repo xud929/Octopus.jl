@@ -4044,6 +4044,11 @@ end
                          g = Octopus._ra_column_table_group!(f, "beam_recipes", Octopus._RA_BEAM_RECIPE_COLUMNS)
                          HDF5.delete_attribute(g, "rows_valid")
                      end, ["ip"], (;), "/beam_recipes at"),
+                Octopus._ra_check_gaussian_fields =>
+                    (p -> HDF5.h5open(p, "r+") do f
+                         g = Octopus._ra_column_table_group!(f, "gaussian_fields", Octopus._RA_GAUSSIAN_FIELD_COLUMNS)
+                         HDF5.delete_attribute(g, "rows_valid")
+                     end, ["ip"], (;), "/gaussian_fields at"),
                 Octopus._ra_check_pic_mesh_cells =>
                     (p -> HDF5.h5open(p, "r+") do f
                          g = Octopus._ra_column_table_group!(f, "pic_mesh_cells", Octopus._RA_PIC_MESH_CELL_COLUMNS)

@@ -1,0 +1,7 @@
+Gaussian quadrature differentiates the same potential across both transitions
+Gaussian field evaluator selection, precision, snapshots and continuation
+Gaussian kick choices reach both live beams and the analytic PIC add-back
+Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route
+A Gaussian-PIC task under the multi-process policy is the task it composes
+Rank-deficient GaussianPIC reference falls back to PIC
+GaussianPIC solver construction and metadata

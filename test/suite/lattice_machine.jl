@@ -3137,10 +3137,10 @@ end
     pic = PICPoissonSolver(; grid=(32, 48), slicing=sl, slicing1=LongitudinalSlicing(nslices=2),
                            luminosity_schedule=EveryNSteps(step=10), backend_configurations=(launch,),
                            luminosity_grid=(16, 16), min_transverse_extent=(1e-6, 2e-6), deposit_method=:TSC)
-    gauss = GaussianPoissonSolver(; virtual_drift=ChromaticDrift(), luminosity_schedule=AtTurns([1, 2]),
+    gauss = GaussianPoissonSolver(; field_evaluator=:quadrature, virtual_drift=ChromaticDrift(), luminosity_schedule=AtTurns([1, 2]),
                                   include_sigma_xy=true, kbb1=0.5, slicing=sl, batch_mode=:sequential)
     spectral = SpectralPoissonSolver(; grid=(16, 24), domain_factor=8.0, method=:grid_free, slicing2=sl)
-    gpic = GaussianPICPoissonSolver(; grid=(16, 16), margin_sigma=4.0, deposit_method=:TSC, coupling_tol=0.5, slicing=sl)
+    gpic = GaussianPICPoissonSolver(; field_evaluator=:quadrature, grid=(16, 16), margin_sigma=4.0, deposit_method=:TSC, coupling_tol=0.5, slicing=sl)
     instances = Any[
         AlwaysSchedule(), EveryNSteps(start=3, stop=20, step=5), AtTurns(Set([1, 4, 9])),
         MomentObserver(; name="md4b_moments", orders=(1,), extra=(Moment(; z=2), Moment(; x=1, px=1))),

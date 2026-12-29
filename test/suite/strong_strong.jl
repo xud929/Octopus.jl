@@ -1114,7 +1114,14 @@ end
     # migration stage 6 (ruling 41; only its RECEIPT is conditional on a movable reference).
     # ... and `/beam_recipes` with its texts since plan step 9 part (c).
     @test Octopus.HDF5.h5open(f -> sort(String.(keys(f))), pss) ==
-          ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "losses", "luminosity"]
+          ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "gaussian_fields", "losses", "luminosity"]
+    # The collision has zero strength but binds a Gaussian field for each
+    # beam. The aperture-only control has no such binding.
+    fields = read(TaskOutput(pss), :gaussian_fields)
+    @test fields.beam == [1, 2] && fields.label == ["ip", "ip"]
+    @test fields.requested == fields.actual == ["standard", "standard"]
+    @test isempty(read(TaskOutput(ptt), :gaussian_fields).slot)
+    @test !haskey(read(TaskOutput(ptt)), "gaussian_fields")
     @test read(TaskOutput(pss))["losses"].beam_1.apertures == ["COLL_A"]
     @test read(TaskOutput(pss), :all).losses == lss
     # The receipts say what each line's compile bound, per beam, with the
@@ -3496,23 +3503,25 @@ end
         slicing=slicing,
     )
     pic1, pic2 = deepcopy(initial1), deepcopy(initial2)
-    gpic1, gpic2 = deepcopy(initial1), deepcopy(initial2)
     luminosity_pic = collide!(
         PICPoissonSolver(; common...), pic1, pic2, CPUThreadsBackend)
-    luminosity_gpic = collide!(
-        GaussianPICPoissonSolver(; common..., coupling_tol=0.0),
-        gpic1, gpic2, CPUThreadsBackend)
+    for method in Octopus._GAUSSIAN_FIELDS
+        gpic1, gpic2 = deepcopy(initial1), deepcopy(initial2)
+        luminosity_gpic = collide!(
+            GaussianPICPoissonSolver(; common..., coupling_tol=0.0, field_evaluator=method),
+            gpic1, gpic2, CPUThreadsBackend)
 
-    # CPU fallback directly invokes the embedded ordinary-PIC interaction, so
-    # equality here also verifies the longitudinal-kick route.
-    @test luminosity_gpic == luminosity_pic
-    for (expected, actual) in zip(
-            coordinate_arrays(pic1), coordinate_arrays(gpic1))
-        @test actual == expected
-    end
-    for (expected, actual) in zip(
-            coordinate_arrays(pic2), coordinate_arrays(gpic2))
-        @test actual == expected
+        # CPU fallback directly invokes the embedded ordinary-PIC interaction, so
+        # equality here also verifies the longitudinal-kick route.
+        @test luminosity_gpic == luminosity_pic
+        for (expected, actual) in zip(
+                coordinate_arrays(pic1), coordinate_arrays(gpic1))
+            @test actual == expected
+        end
+        for (expected, actual) in zip(
+                coordinate_arrays(pic2), coordinate_arrays(gpic2))
+            @test actual == expected
+        end
     end
 end
 @testset "GaussianPIC beats PIC toward the soft-Gaussian kick" begin
@@ -11066,5 +11075,115 @@ end
         @test isfinite(collide!(solver, a, b, CPUThreadsBackend))
         @test a.rep.px != old
         @test all(x -> all(isfinite, x), (coordinate_arrays(a)..., coordinate_arrays(b)...))
+    end
+end
+
+@testset "Gaussian kick choices reach both live beams and the analytic PIC add-back" begin
+    O = Octopus
+    function pair(policy)
+        # Four corners per beam keep the PIC deposits repeatable. The small
+        # beam samples the cancellation-sensitive core of the wide one.
+        function one_beam(w)
+            u = w*sqrt(1.005/.995)
+            x = repeat([u,u,-u,-u], 16)
+            y = repeat([w,-w,w,-w], 16)
+            z = collect(range(-.001,.001;length=64))
+            arrays = (x,zeros(64),y,zeros(64),z,zeros(64))
+            cuda = policy isa CUDAExecutionPolicy
+            rep = Phase6DRep((cuda ? map(O.CUDA.CuArray,arrays) : arrays)...)
+            Beam(rep, cuda ? CUDABackend : CPUThreadsBackend; npart=1e9)
+        end
+        return one_beam(1e-4), one_beam(.002)
+    end
+    function observe(family, policy, options, method, longitudinal)
+        beams = pair(policy)
+        extra = family === GaussianPICPoissonSolver ? (;grid=(16,16)) : (;)
+        solver = family(; kbb1=1e-10,kbb2=1e-10,luminosity_scale=1.,
+            slicing=LongitudinalSlicing(nslices=1,method=:equal_count), field_evaluator=method,
+            longitudinal_kick=longitudinal, extra..., options...)
+        ip = StrongStrongCollision(:select;poisson_solver=solver)
+        art = RunArtifact(;storage=:memory,append=true)
+        task = StrongStrongTask((ip,),(ip,); policy,artifact=art)
+        n = isempty(options) && longitudinal ? 2 : 1
+        for i in 1:n
+            audit = with_execution_audit(() -> execute!(task,beams...;turns=1))
+            receipt = only(r for r in execution_receipts(audit) if r.consumer === :gaussian_field)
+            @test receipt.values.requested === receipt.values.field_evaluator === method
+            @test receipt.values.solver === nameof(family)
+            @test receipt.backend === backend_type(policy)
+        end
+        rows = read(TaskOutput(art), :gaussian_fields)
+        @test rows.slot == repeat(1:n;inner=2)
+        @test rows.beam == repeat([1,2],n)
+        @test rows.requested == rows.actual == fill(String(method),2n)
+        @test all(==("select"), rows.label)
+        @test all(==(String(nameof(family))),rows.source)
+        @test all(b -> all(a -> all(isfinite, Array(a)), coordinate_arrays(b)),beams)
+        return map(b -> Array(b.rep.py), beams)
+    end
+    for family in (GaussianPoissonSolver, GaussianPICPoissonSolver)
+        for policy in (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy())
+            cuda = policy isa CUDAExecutionPolicy
+            if cuda && !(O._HAS_CUDA && O.CUDA.functional())
+                @test_skip "CUDA Gaussian live evaluator routes require a device"
+                continue
+            end
+            routes = cuda ? map(r -> r.options, O._cuda_interaction_routes(family)) :
+                     ((;), (;batch_mode=:sequential))
+            for options in routes, longitudinal in (false,true)
+                a = observe(family,policy,options,:standard,longitudinal)
+                b = observe(family,policy,options,:quadrature,longitudinal)
+                # Compare the two methods at the same turn. A request reaching
+                # neither kick or only the reverse one must fail here.
+                @test a[1] != b[1]
+                for i in 1:2
+                    @test maximum(abs, a[i] .- b[i]) < 2e-11 * maximum(abs,a[i])
+                end
+            end
+        end
+    end
+end
+
+@testset "Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route" begin
+    O = Octopus
+    for r in O._cuda_interaction_routes(GaussianPICPoissonSolver)
+        build(;kw...) = GaussianPICPoissonSolver(;grid=(16,16), kbb1=1e-12, kbb2=1e-12,
+            slicing=LongitudinalSlicing(nslices=2, method=:normal_quantile), r.options..., kw...)
+        coupled = build(coupling_tol=0.0)
+        entry(backend) = only(e for e in configuration_report(coupled;backend) if e.name === :coupling_tol)
+        @test entry(CPUThreadsBackend).status === :resolved
+        available = r.route.cuda_indexed_wavefront
+        @test entry(CUDABackend).status === (available ? :resolved : :inactive_dependency)
+        if !(O._HAS_CUDA && O.CUDA.functional())
+            @test_skip "Gaussian PIC route diagnostics need CUDA"
+            continue
+        end
+        function fresh()
+            set_global_rng!(seed=11, method=:philox)
+            ntuple(i -> Beam(1024, CUDABackend, Float64; rng_id=i, beta=(1.,1.,1.),
+                             emit=(1e-8,1e-8,1e-6), npart=2e9), 2)
+        end
+        if !available
+            audit = ExecutionAudit()
+            @test_throws ArgumentError with_execution_audit(audit) do
+                collide!(coupled, fresh()..., CUDABackend)
+            end
+            @test !any(r -> r.consumer in (:cuda_pic_algorithm,:gaussian_field), execution_receipts(audit))
+        end
+        for (cache,stats) in ((true,true),(true,false),(false,true))
+            ip = StrongStrongCollision(:ip;poisson_solver=build(green_cache=cache))
+            t = StrongStrongTask((ip,), (ip,); policy=CUDAExecutionPolicy(),
+                diagnostics=StrongStrongDiagnostics(cache_stats=stats))
+            receipts, text = mktemp() do path, io
+                a = redirect_stdout(io) do
+                    with_execution_audit(() -> execute!(t,fresh()...;turns=1))
+                end
+                flush(io)
+                (execution_receipts(a), read(path,String))
+            end
+            @test only(x.values for x in receipts if x.consumer === :cuda_pic_algorithm) == r.route
+            @test only(x.values for x in receipts if x.consumer === :strong_strong_diagnostics).cache_stats === stats
+            @test count("CUDA PIC Green cache:", text) == Int(cache && stats)
+        end
     end
 end

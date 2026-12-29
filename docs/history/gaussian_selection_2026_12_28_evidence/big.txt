@@ -1,0 +1,7 @@
+Precompiling packages...
+  57599.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 59 seconds. 156 already precompiled.
+report ConfigurationEntry(:field_evaluator, :quadrature, :standard, :resolved, "Gaussian kick on CPU and CUDA. Use :standard (default, Bassetti-Erskine) for flat beams. Set field_evaluator=:quadrature for near-round or wide-core cancellation in Float64. The smooth 16-node rule also supports Float32, where flat-beam covariance error can grow. BigFloat references use :standard. At eta=0.005 within three rms radii the Float64 field took 4.17 vs 5.66 ns on RTX 4500 Ada and 215 vs 136 ns on one Sapphire Rapids CPU core (quadrature vs standard). Extra panels make tails and flat beams substantially slower. See docs/history/audit_gaussian_selection_2026_12_28.md for task timings. The number of panels depends on live coordinates.", :gaussian_field)
+receipt (beam = 1, label = "strong_beam_1", requested = :quadrature, field_evaluator = :standard)
+receipt (beam = 1, label = "strong_beam_1", requested = :quadrature, field_evaluator = :standard)
+artifact (slot = [1, 2], beam = [1, 1], label = ["strong_beam_1", "strong_beam_1"], source = ["GaussianStrongBeam", "GaussianStrongBeam"], requested = ["quadrature", "quadrature"], actual = ["standard", "standard"])

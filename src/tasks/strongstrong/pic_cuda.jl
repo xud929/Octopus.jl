@@ -1479,7 +1479,7 @@ if _HAS_CUDA
                         beam1.rep, beam2.rep, perm1, perm2, seg_beam, seg_off, seg_len,
                         seg_mcol, seg_center, seg_kbb, seg_lumoff, seg_scale, seg_complum,
                         device_kmoments, device_means, lum, solver.virtual_drift,
-                        nsegments, Val(LONGITUDINAL))
+                        nsegments, Val(LONGITUDINAL), _solver_field_tag(solver))
                 if lum_offset > 0
                     Base.sum!(batch_lum, @view lum[1:lum_offset])
                     luminosity_acc .+= batch_lum
@@ -5375,6 +5375,7 @@ if _HAS_CUDA
                           ::Type{CUDABackend})
             _cuda_collision_ready(solver, beam1, beam2) ||
                 return _collide_resolved(solver, beam1, beam2, CUDABackend)
+            _record_gaussian_field!(solver, CUDABackend)
             if _cuda_route(solver).batch_mode === :wavefront
                 return _cuda_gaussian_collide_wavefront!(solver, beam1, beam2)
             end
@@ -5451,14 +5452,14 @@ if _HAS_CUDA
                     moments2, slices2.center[j],
                     slices2.weight[j] * kbb1,
                     solver.virtual_drift, Val(LONGITUDINAL),
-                    !sample_beam1, 0, one(MT),
+                    !sample_beam1, 0, one(MT), _solver_field_tag(solver),
                 )
                 _cuda_launch_capped!(_cuda_slice_kick_kernel!, launch2, nothing,
                     beam2.rep, slices2.indices[j], lum,
                     moments1, slices1.center[i],
                     slices1.weight[i] * kbb2,
                     solver.virtual_drift, Val(LONGITUDINAL),
-                    sample_beam1, 0, one(MT),
+                    sample_beam1, 0, one(MT), _solver_field_tag(solver),
                 )
                 # Each pair's term in MT, the accumulator's type, as the CPU
                 # twin stores each pair's term in its MT `lum_parts`: the
@@ -6217,7 +6218,7 @@ if _HAS_CUDA
                                           kbb_slice, virtual_drift,
                                           longitudinal_kick::Val{LONGITUDINAL},
                                           compute_lum::Bool, lum_offset,
-                                          lum_scale) where {LONGITUDINAL}
+                                          lum_scale, evaluator) where {LONGITUDINAL}
             start_index = (CUDA.blockIdx().x - 1) * CUDA.blockDim().x + CUDA.threadIdx().x
             stride = CUDA.gridDim().x * CUDA.blockDim().x
             position = start_index
@@ -6239,7 +6240,7 @@ if _HAS_CUDA
                     px0, py0, pz0 = px, py, pz
                     x, px, y, py, z, pz, density = _cuda_cp_covariance_kick(
                         moments2.moments, kbb_slice, S, xx, yy,
-                        x, px, y, py, z, pz)
+                        x, px, y, py, z, pz, evaluator)
                     if LONGITUDINAL
                         pz += oftype(S, 0.5) * ((px - px0) * moments2.mpx +
                                                 (py - py0) * moments2.mpy)
@@ -6398,7 +6399,7 @@ if _HAS_CUDA
                                                    seg_scale, seg_complum,
                                                    kmoments, means, lum, virtual_drift,
                                                    nsegments,
-                                                   longitudinal_kick::Val{LONGITUDINAL}) where {LONGITUDINAL}
+                                                   longitudinal_kick::Val{LONGITUDINAL}, evaluator) where {LONGITUDINAL}
             seg = CUDA.blockIdx().y
             seg > nsegments && return nothing
             @inbounds beam1 = seg_beam[seg] == Int32(1)
@@ -6436,7 +6437,7 @@ if _HAS_CUDA
                     yy = y - mmy + mmpy * S
                     px0, py0, pz0 = px, py, pz
                     x, px, y, py, z, pz, density = _cuda_cp_covariance_kick(
-                        mstruct, kbb_slice, S, xx, yy, x, px, y, py, z, pz)
+                        mstruct, kbb_slice, S, xx, yy, x, px, y, py, z, pz, evaluator)
                     if LONGITUDINAL
                         pz += oftype(S, 0.5) * ((px - px0) * mmpx + (py - py0) * mmpy)
                     else

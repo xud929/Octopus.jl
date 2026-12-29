@@ -1,0 +1,17 @@
+No method grows a Core.Box outside the argued allowlist
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason
+CPU solver stack is thread-count invariant
+CUDA GaussianPIC coupled subtraction matches CPU
+Soft-Gaussian weak-strong map equivalence and coupling
+The CPU soft-Gaussian reads batch_mode and the two schedules agree
+CUDA GaussianPIC honours green_cache=true
+CPU fused luminosity allocates per chunk independently of particle count
+Near-round Gaussian transition
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W)
+Weak-strong luminosity is thread-count invariant
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count
+Gaussian reference keeps the small variance difference and higher moments at working precision
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals
+Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart
+Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1)
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name

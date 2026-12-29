@@ -1,0 +1,38 @@
+Precompiling packages...
+  56629.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 58 seconds. 156 already precompiled.
+[ Info: new Core.Box: #2587 @ RunArtifact.jl:5577
+ERROR: LoadError: Some tests did not pass: 7 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at string:1
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/select_gaussian/core.jl:3
+No method grows a Core.Box outside the argued allowlist: Test Failed at string:124
+  Expression: isempty(offenders)
+   Evaluated: isempty(["#2587 @ RunArtifact.jl:5577"])
+
+Stacktrace:
+ [1] top-level scope
+   @ string:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ string:124 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+No method grows a Core.Box outside the argued allowlist: Test Failed at string:157
+  Expression: any((m->begin
+            #= string:157 =#
+            any(expr_has_box, (Base.uncompressed_ir(m)).code)
+        end), call_methods(typeof(captured_positive)))
+
+Stacktrace:
+ [1] top-level scope
+   @ string:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ string:157 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                           | Pass  Fail  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7     2      9  5.7s
+RNG of the outermost testset: Xoshiro(0x27e4987d9521a432, 0xa6ae28e3ba962136, 0x487712cf195230a0, 0xbadd57f959970f9d, 0xa24fd905b6a0683f)

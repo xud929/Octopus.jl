@@ -1,0 +1,20 @@
+rejoin_eager.sass fallthrough after 2805 @P0 BRA P2, `(.L_x_166) ;
+rejoin_eager.sass fallthrough after 3667 @P0 BRA P2, `(.L_x_201) ;
+rejoin_eager.sass fallthrough after 10088 @P0 BRA P2, `(.L_x_548) ;
+rejoin_eager.sass fallthrough after 10950 @P0 BRA P2, `(.L_x_583) ;
+rejoin_q.sass target(s) .L_x_165 branch(es) at 2801 2814 pre-CF sync none
+rejoin_q.sass target(s) .L_x_200 branch(es) at 3809 3822 pre-CF sync none
+rejoin_q.sass target(s) .L_x_546 branch(es) at 10379 10392 pre-CF sync none
+rejoin_q.sass target(s) .L_x_581 branch(es) at 11398 11411 pre-CF sync none
+rejoin_tree.sass target(s) .L_x_166 branch(es) at 2800 2813 pre-CF sync none
+rejoin_tree.sass target(s) .L_x_203 branch(es) at 3676 3689 pre-CF sync none
+rejoin_tree.sass target(s) .L_x_552 branch(es) at 10111 10124 pre-CF sync none
+rejoin_tree.sass target(s) .L_x_589 branch(es) at 10987 11000 pre-CF sync none
+rejoin_tu.sass target(s) .L_x_165 branch(es) at 2789 2802 pre-CF sync none
+rejoin_tu.sass target(s) .L_x_199 branch(es) at 3788 3801 pre-CF sync none
+rejoin_tu.sass target(s) .L_x_544 branch(es) at 10333 10346 pre-CF sync none
+rejoin_tu.sass target(s) .L_x_578 branch(es) at 11332 11345 pre-CF sync none
+rejoin_uq.sass target(s) .L_x_165 .L_x_166 branch(es) at 2795 2808 pre-CF sync B8
+rejoin_uq.sass target(s) .L_x_201 .L_x_202 branch(es) at 3757 3770 pre-CF sync B8
+rejoin_uq.sass target(s) .L_x_548 .L_x_549 branch(es) at 10281 10294 pre-CF sync B8
+rejoin_uq.sass target(s) .L_x_584 .L_x_585 branch(es) at 11243 11256 pre-CF sync B8

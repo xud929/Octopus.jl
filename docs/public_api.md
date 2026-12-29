@@ -310,6 +310,37 @@ cleanup, owner decision 6 of 2026-12-05, and is refused by name with
 one in a line or a task is refused by name).
 
 
+**Choosing a Gaussian field.** All three constructors accept
+`field_evaluator=:standard` (the default) or `:quadrature`. The latter
+avoids near-round cancellation in the Float64 kick and its covariance
+response. Keep the standard field for flat beams or a workload dominated
+by tails. Quadrature refines both ends of its integration interval and
+can cost much more in those regimes. On an RTX 4500 Ada a seven-slice
+head-on round-beam survey fell from 229 to 70 ns per particle-turn
+with quadrature, while a flat crossing case with boosts rose from 38 to
+1,191 ns. These are Float64 device timings. Both run on CPU and CUDA in Float32
+and Float64. Float32 covariance errors can be larger with quadrature.
+BigFloat references explicitly resolve to `:standard`. See the
+[derivation](theory/near_round_bassetti_erskine_switch.md#12-optional-quadrature-with-smooth-panel-refinement)
+and [accuracy and timing measurements](history/audit_gaussian_selection_2026_12_28.md).
+
+```julia
+lens = GaussianStrongBeamSpec(; ns=1, beta=(1.,1.), sigma=(0.00201,0.002),
+                               kbb=1e-4, field_evaluator=:quadrature)
+soft = GaussianPoissonSolver(; field_evaluator=:quadrature)
+hybrid = GaussianPICPoissonSolver(; field_evaluator=:quadrature)
+element_help(:gaussian_strong_beam)
+solver_help(hybrid)
+solver_configuration(soft).field_evaluator
+```
+
+For Gaussian PIC this selects only the analytic add-back. A degenerate
+slice taking the ordinary PIC path has no analytic contribution.
+`configuration_report(task, beam)` lists the weak lenses in order in
+`gaussian_fields`. The two-beam report includes the lenses of each line
+and the collision choices under `solvers`. The number of panels depends
+on the live coordinates and moments.
+
 The two cavities take a reference particle (the one the beam is built on) in
 place of their flat reference keywords, on either route and in the typed and `harmon` forms, the
 recommended spelling since the reference batch (design D12; record
@@ -813,6 +844,16 @@ programmed ring with local accelerating stations, and `"none"` without a
 program. It describes the prepared plan for that beam even when the window
 fails. Earlier rows without this field read as `"unknown"` and keep that
 value on continuation.
+
+`read(out, :gaussian_fields)` lists the Gaussian field bindings for
+each execution `slot`, with `beam`, `label`, `source`, `requested` and
+`actual`. Each weak lens contributes a row. A collision contributes a
+row for each beam. The strings name the request and the evaluator bound
+to analytic kicks in that window. A window with no usable Gaussian
+reference can bind an evaluator without taking any analytic kicks.
+Older artifacts return empty columns. Continuing a file with
+`append=true` retains earlier slots. The corresponding execution
+receipt is `:gaussian_field`.
 
 Every artifact also holds `/beam_recipes`, with one row per beam at each
 `execute!`'s start. Each row records the `slot`, `beam`, first `turn` and

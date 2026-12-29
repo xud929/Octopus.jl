@@ -6840,7 +6840,7 @@ _default_solver_option_alternatives() = Dict{Symbol,Any}(
         :slicing1 => LongitudinalSlicing(nslices=5, method=:equal_width),
         :slicing2 => LongitudinalSlicing(nslices=5, method=:equal_width),
         :min_sigma => 1.0e-3,
-        :gaussian_when_luminosity => 1,
+        :gaussian_when_luminosity => 1, :field_evaluator => :quadrature,
         :ignore_centroid1 => true, :ignore_centroid2 => true,
         :longitudinal_kick => false,
         :virtual_drift => :chromatic,
@@ -6854,6 +6854,7 @@ _default_solver_option_alternatives() = Dict{Symbol,Any}(
     :PICPoissonSolver => _pic_family_alternatives(),
     :GaussianPICPoissonSolver => merge(_pic_family_alternatives(), Dict{Symbol,Any}(
         :margin_sigma => 2.0, :neutralize => false, :coupling_tol => 0.0,
+        :field_evaluator => :quadrature,
         # The probe sets :TSC (the docstring recommends it for the hybrid), so
         # these alternatives have to move away from the probe, not from the
         # schema default -- luminosity_deposit_method inherits deposit_method,

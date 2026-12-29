@@ -1,0 +1,40 @@
+2026-12-28T21:11:00-05:00
+full lane, four threads, parallel=8
+head 0ca058edce43aa85ee755bf950b0bc1d2c5d613c
+tree 3bbcd1684a4a60c02c5c4f7875479557e7bcc6f1
+julia version 1.12.4
+name
+NVIDIA RTX 4500 Ada Generation
+pid, process_name
+2026-12-28T21:21:16-05:00
+exit 1
+43971803cc8610a7f41b92a704a6da481d8b27feab7bb5bd5625c0b726712b0e  /home/cfsd/dxu/Library/Julia/Octopus/result/select_gaussian/full/full.log
+tree after 3bbcd1684a4a60c02c5c4f7875479557e7bcc6f1
+worktree equals index
+
+Archived in result/select_gaussian/first/full/ after the driver ended.
+
+=== PARALLEL GATE: 30 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [6.6 min]: strong_strong.jl ended: failed (exit 1) after 6.6 min
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/strong_strong.jl:1116
+  Expression: Octopus.HDF5.h5open((f->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/test/suite/strong_strong.jl:1116 =#
+                sort(String.(keys(f)))
+            end), pss) == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "losses", "luminosity"]
+   Evaluated: ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "gaussian_fields", "losses", "luminosity"] == ["beam_recipe_texts", "beam_recipes", "beam_references", "execution", "losses", "luminosity"]
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/strong_strong.jl:938
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/test/suite/strong_strong.jl:1116 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                          | Pass  Fail  Total     Time
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   49     1     50  2m14.9s
+RNG of the outermost testset: Xoshiro(0x82e61afc962a668e, 0x52a2551158ecbb3f, 0xff8300b5affeb88c, 0x693cd3f8e63a6c27, 0x5905e98b5c832818)
+ERROR: LoadError: Some tests did not pass: 49 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/suite/strong_strong.jl:923
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/test/runtests.jl:440

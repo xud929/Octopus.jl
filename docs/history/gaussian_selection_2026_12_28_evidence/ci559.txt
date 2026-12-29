@@ -1,0 +1,352 @@
+CI 559 | push 3f64ae5346afaabd0400363343ec9e4ad2b29623 | completed success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548
+
+Join the shards' accounting | 162161199736 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162161199736
+Complete job name: Join the shards' accounting
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+  pattern: shard-report-*
+Filtering artifacts by pattern 'shard-report-*'
+- shard-report-4 (ID: 18103320303, Size: 14646, Expected Digest: sha256:18b6d428708f30c8abbb3925452636c7663bc9b8effacf1b2f2cb8a068491a86)
+- shard-report-1 (ID: 18102698231, Size: 2637, Expected Digest: sha256:0f996c7ea165a5e768387139433ca6044110e1ef75a603ee28d454161f7319af)
+- shard-report-5 (ID: 18102695418, Size: 12952, Expected Digest: sha256:86139302a310f6a938737cb282279932eeba091eee149e84ef82091936d47c89)
+- shard-report-3 (ID: 18102556550, Size: 9626, Expected Digest: sha256:d5ddac714ec069c45916074332d2a0c8c4b701b2a5f0d7224191a195ce67d609)
+- shard-report-6 (ID: 18100974284, Size: 12935, Expected Digest: sha256:8dd1df9c6b87871bfe35e8526b21cf2988fc0dcb8e9afd2c25b418ba43a2bb7d)
+- shard-report-2 (ID: 18100188290, Size: 15812, Expected Digest: sha256:d3f8478a6e0537b81b2d41ee3c4c7c2b91cb98411dc4aabbb5d5fa8e3bdcccba)
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-4
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-2
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-6
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-3
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-1
+Starting download of artifact to: /home/runner/work/_temp/reports/shard-report-5
+mapfile -t reports < <(find "$RUNNER_TEMP/reports" -name shard_report.tsv | sort)
+julia --startup-file=no test/join_shard_reports.jl auto "${reports[@]}"
+=== SHARD JOIN: 6 reports for 6 shards; this checkout (3f64ae5346afaabd0400363343ec9e4ad2b29623): 30 files, 1081 testset units, suite digest c30edd19efc66731b9a361456828f817c3236dc17ccbc58445f6e79026023ae5 ===
+  shard 1/6 (/home/runner/work/_temp/reports/shard-report-1/shard_report.tsv): lane full, 1 workers
+  shard 2/6 (/home/runner/work/_temp/reports/shard-report-2/shard_report.tsv): lane full, 5 workers
+  shard 3/6 (/home/runner/work/_temp/reports/shard-report-3/shard_report.tsv): lane full, 6 workers
+  shard 4/6 (/home/runner/work/_temp/reports/shard-report-4/shard_report.tsv): lane full, 6 workers
+  shard 5/6 (/home/runner/work/_temp/reports/shard-report-5/shard_report.tsv): lane full, 6 workers
+  shard 6/6 (/home/runner/work/_temp/reports/shard-report-6/shard_report.tsv): lane full, 6 workers
+SHARD JOIN: green: 6 shards, 30 files, 1081 testset units, each exactly once, one suite, one set of settings
+Skipped workflow steps: none
+
+Julia 1.12 CPU full gate, shard 1 | 162122610061 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122610061
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=1/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 1 suite files, at most 1 workers at a time, lane=full ===
+  shard 1/6 of the suite files (pw_shards, the cpu minutes): mpi.jl
+PARALLEL GATE [10.0 min]: running mpi.jl for 10.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [20.0 min]: running mpi.jl for 20.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [30.0 min]: running mpi.jl for 30.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [40.1 min]: running mpi.jl for 40.1 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [50.1 min]: running mpi.jl for 50.1 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [60.1 min]: running mpi.jl for 60.1 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [70.1 min]: running mpi.jl for 70.1 min, in "The multi-process seam runs under an MPI launcher"
+    MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 4 CPUs available to this process (Sys.CPU_THREADS = 4): at most 4 rank threads at once, a launch heavier than that alone
+    MPI seam launch at 1 rank ended after 479.2 s (479.3 s into the seam)
+    MPI seam launch at 2 ranks ended after 596.4 s (1075.7 s into the seam)
+    MPI seam launch at 4 ranks ended after 1043.0 s (2118.6 s into the seam)
+    MPI seam launch at 3 ranks, shard = :balanced ended after 850.5 s (2969.2 s into the seam)
+    MPI seam launch at 2 ranks, shard = :balanced ended after 604.1 s (3573.3 s into the seam)
+    MPI seam launch at 3 ranks ended after 9.9 s (3583.2 s into the seam)
+    MPI seam launch at 1 rank: exited 0, 479.2 s
+    MPI seam launch at 2 ranks: exited 0, 596.4 s
+    MPI seam launch at 4 ranks: exited 0, 1043.0 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 850.5 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 604.1 s
+    MPI seam launch at 3 ranks: exited non-zero, 9.9 s
+    MPI seam: 6 launches, 4 CPUs, 3583.3 s wall
+    MPI PIC contract: ranks (1, 2), launching
+    MPI PIC contract: ranks (1, 2), passed after 154.0 s
+    MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+    MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 173.5 s
+The multi-process seam runs under an MPI launcher | 3085   3085  65m46.7s
+=== PARALLEL GATE SUMMARY: 1 workers, at most 1 at a time, wall 77.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  mpi.jl                      ok         77.8 min    25     0     0     4338       0        0       0
+  testset units expected: 25; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.3s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Julia 1.12 CPU full gate, shard 2 | 162122610342 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122610342
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=2/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 5 suite files, at most 1 workers at a time, lane=full ===
+  shard 2/6 of the suite files (pw_shards, the cpu minutes): elements_tracking.jl, machine_composition.jl, madx_translator.jl, element_constructors.jl, reference_preparation.jl
+=== PARALLEL GATE SUMMARY: 5 workers, at most 1 at a time, wall 36.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  elements_tracking.jl        ok         19.3 min   146     0     0    12308       0        0      32
+  machine_composition.jl      ok          1.9 min    22     0     0      226       0        0       1
+  madx_translator.jl          ok          1.0 min    18     0     0      258       0        0       0
+  element_constructors.jl     ok          2.4 min    13     0     0     1023       0        0       0
+  reference_preparation.jl    ok         11.8 min    67     0     0     1760       0        0      25
+  testset units expected: 266; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   19     19  0.3s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Julia 1.12 CPU full gate, shard 3 | 162122609847 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122609847
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=3/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  shard 3/6 of the suite files (pw_shards, the cpu minutes): artifact_observers.jl, madx_geometry.jl, lattice_identity.jl, emittance_interface.jl, beam_reference.jl, rounding_float64.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 56.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  artifact_observers.jl       ok         14.6 min    51     0     0     4523       0        0       8
+  madx_geometry.jl            ok          0.6 min     2     0     0       46       0        0       0
+  lattice_identity.jl         ok          2.8 min    15     0     0      258       0        0       2
+  emittance_interface.jl      ok          6.3 min    19     0     0      416       0        0       1
+  beam_reference.jl           ok          2.5 min    19     0     0      569       0        0       0
+  rounding_float64.jl         ok         28.8 min    14     0     0     3911       0        0       3
+  testset units expected: 120; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Julia 1.12 CPU full gate, shard 4 | 162122610069 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122610069
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=4/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  shard 4/6 of the suite files (pw_shards, the cpu minutes): core.jl, lattice_machine.jl, turn_modulation.jl, strong_beam_scales.jl, madx_reference.jl, task_selection.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 61.2 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    26     0     0      408       0        0       1
+  lattice_machine.jl          ok         22.4 min    94     0     0     5133       0        0       1
+  turn_modulation.jl          ok         25.1 min    72     0     0     8768       0        0      17
+  strong_beam_scales.jl       ok          3.5 min    21     0     0      501       0        0       0
+  madx_reference.jl           ok          1.0 min     6     0     0       81       0        0       0
+  task_selection.jl           ok          3.9 min    39     0     0      615       0        0       4
+  testset units expected: 258; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.3s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Julia 1.12 CPU full gate, shard 5 | 162122610274 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122610274
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=5/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  shard 5/6 of the suite files (pw_shards, the cpu minutes): analysis_twiss.jl, cuda.jl, contracts_metadata.jl, madx_ptc.jl, large_lattice_execution.jl, examples_validation.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 47.6 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  analysis_twiss.jl           ok          6.3 min   124     0     0   111240       0        0       0
+  cuda.jl                     ok          0.7 min    26     0     0      388       0        0      19
+  contracts_metadata.jl       ok         14.4 min    22     0     0     1383       0        0       6
+  madx_ptc.jl                 ok          1.8 min     2     0     0      161       0        0       0
+  large_lattice_execution.jl  ok          2.8 min    18     0     0      210       0        0       2
+  examples_validation.jl      ok         21.0 min     4     0     0      170       0        0       0
+  testset units expected: 196; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Julia 1.12 CPU full gate, shard 6 | 162122610159 | success
+https://github.com/xud929/Octopus.jl/actions/runs/52410965548/job/162122610159
+3f64ae5346afaabd0400363343ec9e4ad2b29623
+julia version 1.12.7
+julia --project=. --threads=4 -e "using Pkg; Pkg.test(test_args=[\"shard=6/6\", \"shard_report=$RUNNER_TEMP/shard_report.tsv\"], julia_args=[\"--threads=4\"])" 2>&1 | tee "$RUNNER_TEMP/test.log"
+=== PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+  shard 6/6 of the suite files (pw_shards, the cpu minutes): beam_core.jl, strong_strong.jl, madx_expressions.jl, ptc_elements.jl, cuda_validation.jl, rounding_float32.jl
+=== PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 58.3 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  beam_core.jl                ok          9.6 min    50     0     0     2609       0        0      10
+  strong_strong.jl            ok         21.9 min   145     0     0    34746       0        0      47
+  madx_expressions.jl         ok          0.7 min     2     0     0       59       0        0       0
+  ptc_elements.jl             ok          2.2 min    11     0     0      469       0        0       0
+  cuda_validation.jl          ok          0.3 min     1     0     0      231       0        0       1
+  rounding_float32.jl         ok         23.4 min     7     0     0     3672       0        0       4
+  testset units expected: 216; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+     Testing Octopus tests passed
+Skipped workflow steps: Name a crash from its core, Keep the crash report
+
+Six reports, 30 distinct files, 1081 units exactly once, 200480 passes, 184 broken/skipped assertions in worker summaries. CPU only.
+
+Julia 1.12 CPU full gate, shard 1 | testsets with broken or skipped assertions
+
+Julia 1.12 CPU full gate, shard 2 | testsets with broken or skipped assertions
+The CUDA LumpedRad route draws from the counter RNG |      1      1  0.0s
+The strong beam's removed spellings are refused by name with their replacement, nothing built, no warning (API cleanup, owner decision 6, 2026-12-05); ns = 1 is the one-slice kernel bit for bit |   66       1     67  8.6s
+Aperture ids thread through the frame wrappers and kept-whole lines |   30       1     31  20.0s
+A straight lattice magnet compiles with no bend map (plan step 7 (a)) |  419       1    420  24.4s
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  616       2    618  1m50.9s
+A Float32 magnet with every fringe computes in Float32 on both backends |    7       6     13  1.9s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  227       1    228  3.9s
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   21       1     22  9.6s
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends |   21       1     22  3.9s
+The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) |   10       1     11  6.1s
+An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends |   38       1     39  17.4s
+A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends |   12       1     13  3.6s
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) |   65       1     66  3.5s
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |   24       1     25  8.4s
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   36       1     37  9.7s
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |      1      1  0.0s
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) |   47       1     48  14.2s
+A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB) |  104       1    105  20.9s
+The luminosity tree reduction's power-of-two guard is enforced |   14       1     15  0.1s
+A task re-run on the other backend reallocates its loss record |      1      1  0.0s
+Lattice cells track and stay symplectic |   41       3     44  6.9s
+The straight drift's radicand is the source's fusion on both backends (fix batch 3b) |    6       1      7  0.3s
+A Float32 beam with an artifact reuses its loss record across execute! calls |   20       1     21  3.9s
+CUDA preflight covers the magnetic maps selected after a zero crossing |      1      1  0.0s
+Machine composition: structural nesting preserves available CUDA consumers |      1      1  0.0s
+Programmed ring stations agree with Xtrack through acceleration and deceleration |   17       4     21  8.7s
+Programmed rings scale a corrector between stations and close at the next entrance |   96       2     98  5.1s
+Programmed ring replay follows each station, finite cavity, harmonic and Gaussian |   66       2     68  12.0s
+Programmed ring observation positions and aperture losses use the surveyed arc |    8       2     10  8.7s
+Programmed ring RF losses reject the negative energy branch |    8       2     10  1.9s
+Programmed ring luminosity cannot reuse a previous beam on an empty turn |    2       1      3  2.6s
+A programmed boundary checks the ratio in coordinate precision before tracking |    6       2      8  1.8s
+Slow Float32 ramps preserve per-particle damping across windows |   72       8     80  1.6s
+Execution measurement continues the live Float32 ramp on private coordinates |    5       1      6  1.8s
+Replacing a beam discards only its own Float32 ramp corrections |    5       1      6  3.2s
+
+Julia 1.12 CPU full gate, shard 3 | testsets with broken or skipped assertions
+Observer finalizers, BPM noise keys, and the schedule planner | 2013       1   2014  31.2s
+RunArtifact stores the shared source outputs and physical construction inputs |  156       1    157  53.8s
+RunArtifact heartbeat at the live CPU and CUDA lock |   27       1     28  1.2s
+Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits |   19       1     20  51.8s
+Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole |      1      1  0.1s
+A Float32 beam's BPM centroid accumulates in Float64, as the moment observer does |    5       1      6  1.5s
+The coordinate snapshot copies npart particles, not the beam |    7       1      8  0.9s
+Fused CUDA moment row matches the CPU fold on every liveness path |      1      1  0.0s
+Composition holes: TrackingTask runs every holed spelling as the hole-free one, on CPU and CUDA |   18       1     19  1m00.1s
+Composition holes: StrongStrongTask runs holed lines as the hole-free pair, on CPU and CUDA |    8       1      9  45.5s
+Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G |      1      1  0.6s
+The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  19m54.6s
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |  107       2    109  1m23.0s
+
+Julia 1.12 CPU full gate, shard 4 | testsets with broken or skipped assertions
+CUDA coverage status |    2       1      3  0.7s
+Machine description: every registered kind expands through @elements, derived from the registry |  171       1    172  2.1s
+Turn modulation: the RF cavity by the same wrap |   54       1     55  2m30.6s
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   62       2     64  20.5s
+Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds |  111       1    112  49.7s
+Turn modulation: the one-particle probe verifies the loop per harmonic |  212       1    213  1m32.7s
+Turn modulation: CPU/CUDA identity and the device conversion |    7       1      8  2.6s
+Turn values refresh long lines in place with device-ready segments |   24       1     25  28.0s
+Turn values track live Gaussian covariance with mixed CUDA segments |      1      1  0.0s
+Lifted CUDA frames refresh cavities alongside strong beams |      1      1  0.0s
+Wrapped Gaussian covariance and preflight matrix |      1      1  0.0s
+A moving aperture keeps its task record and placement through turn refresh |   16       1     17  15.2s
+Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments |    8       1      9  15.8s
+Turn buffers preserve every row across windows, tasks and precisions | 2127       1   2128  29.1s
+A moving Gaussian keeps its handle, nominal fields and luminosity |   32       1     33  20.5s
+Bare and prepared frames cross zero without applying an identity patch |   52       1     53  20.1s
+The selected placement segment consumes its schedule decision once |    4       1      5  7.1s
+Joint spectral sources reach both task kinds, both beams and the writer |   74       1     75  22.9s
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   25       1     26  3.1s
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |      1      1  0.0s
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by G with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |      1      1  0.0s
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |      1      1  0.0s
+
+Julia 1.12 CPU full gate, shard 5 | testsets with broken or skipped assertions
+The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104) |   11       1     12  0.4s
+Every coverage-capped block count in src/ comes from one function (plan step 5b) |   13       1     14  1.4s
+CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched |      1      1  0.0s
+CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G |   30       1     31  6.1s
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling |   65       1     66  1.1s
+A launch the device accepts but the kernel cannot run |      1      1  0.0s
+The wavefront bounds reduction is exact at every block size, warp multiple or not |      1      1  0.0s
+Offset beams see the same CUDA PIC kick at field_threads=100 and 128 |      1      1  0.0s
+A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal |      1      1  0.0s
+count_live on a device beam is a device reduction: the host count, one integer back, no host copy |      1      1  0.0s
+Lost-particle masking agrees between CPU and CUDA |      1      1  0.0s
+Aperture losses are identical on CPU and CUDA |      1      1  0.0s
+Solenoid agrees on CPU and CUDA |      1      1  0.0s
+The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) |      1      1  0.0s
+GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer |      1      1  0.0s
+GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class |      1      1  0.0s
+GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked |      1      1  0.0s
+GPU line segments: measure_execution judges actual windows by G on both sides of the old calibration |      1      1  0.0s
+A CUDA placement checks the first nonempty beam and each loss mask before actions |      1      1  0.0s
+Solver option effectiveness |    7       2      9  1m29.9s
+Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts |  121       2    123  1m54.8s
+The PIC backend contract takes interaction_grid, and :node is contracted on both backends (plan step 5b) |   16       1     17  0.1s
+Turn-value buffering preserves the request through policy resolution and measurement |  126       1    127  4.7s
+Runtime entries distinguish strong-beam device views from host maps |    6       2      8  5.3s
+
+Julia 1.12 CPU full gate, shard 6 | testsets with broken or skipped assertions
+A CUDA beam is the CPU beam of the same seed and stream, bit for bit |      1      1  0.0s
+Bounded Beam preserves backend and policy semantics and the Gaussian default |   14       4     18  2.0s
+Uniform and grid beams track through a sliced weak-strong collision on CPU and CUDA |    4       2      6  2.9s
+Particle tunes: independent dense maps, runtime variants and backend precision |   69       1     70  23.9s
+Phase-space reset: independent one-turn oracle on CPU and CUDA |  130       1    131  1m27.3s
+Beam(recipe, policy_or_backend) rebuilds a reproducible beam bit for bit, both precisions and backends, without moving the global RNG settings |  204       1    205  7.1s
+A launch config a bare collide! cannot apply is not discarded silently |    4       1      5  1.2s
+Slicing degenerate conventions and the spectral charge tripwire |    8       1      9  57.4s
+Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28) |   24       1     25  0.8s
+CUDA equal_area histogram matches the CPU membership rule |      1      1  0.0s
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   46       1     47  1m10.7s
+The hybrid's inert PIC options are one table its refusals and its report both read (F-44) |   78       1     79  2.3s
+A finite extent whose Green table its type cannot represent is refused by name |   31       1     32  1.4s
+The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34) |    5       1      6  0.5s
+Slice moments are a function of the beam, not of the launch geometry |      1      1  0.0s
+CUDA :equal_count is equal-count even when z has ties |    3       1      4  0.5s
+The CUDA spectral Dirichlet box honours allow_lost_particles |      1      1  0.0s
+Gathered CUDA PIC routes carry pz; :node refuses silent degradation |      1      1  0.0s
+CUDA last_luminosity is the final turn's value, as on CPU |      1      1  0.0s
+CUDA luminosity reduces on the device and honors the live mask |      1      1  0.0s
+CUDA GaussianPIC coupled subtraction matches CPU |      1      1  0.0s
+domain_factor is finite at construction and an overflowed box names it (F-38) |   13       1     14  0.1s
+Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) |    9       1     10  1.1s
+The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) |      1      1  0.0s
+CUDA routes record the pair schedule for every solver |    1       1      2  0.2s
+The spectral pair-schedule receipt has one shape on every route and backend (F-39) |    9       1     10  1.6s
+The PIC pair-schedule receipt has one shape on every route and backend |   21       1     22  18.3s
+CUDA GPU-only block |    1       1      2  0.2s
+CUDA GaussianPIC honours green_cache=true |      1      1  0.0s
+CUDA GaussianPIC emits PIC phase timing records |      1      1  0.0s
+CUDA PIC parity across every execution route |      1      1  0.0s
+PIC :standard alignment tie is resolved by rule, not by rounding noise |   40       1     41  0.1s
+PIC green_type=:lattice |   10       1     11  25.1s
+Dropped PIC charge reaches a reader |   18       1     19  3.2s
+Slice moments choose the solver's working precision on both backends |   12       1     13  26.8s
+The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) |      1      1  0.0s
+PIC-family luminosity returns the beams' type on every backend and precision |    8       1      9  0.3s
+Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27) |    3       1      4  0.0s
+Flipping gaussian_when_luminosity moves luminosity and nothing else |    4       1      5  0.4s
+The spectral rms and Dirichlet box are bit-identical across backends |    1       1      2  0.2s
+The gpic direct collide! stamps real turns on CUDA |      1      1  0.0s
+The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19) |      1      1  0.0s
+CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19) |      1      1  0.0s
+Slice geometry is bit-identical across backends |    2       1      3  0.2s
+Float64 beams on a Float32 solver: the task records both types, keeps one pair of copies and agrees with the Float64 solver at the Float32 level (the owner's rule of 2026-12-24) |  104       1    105  1m47.4s
+Float64 beams on a Float32 solver: the CPU result does not depend on the thread count, and a device copy holds each slice in one piece (the owner's rule of 2026-12-24) |    4       1      5  28.5s
+Same-precision CUDA collisions preserve the original particle indices |    2       1      3  0.7s
+A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow) |    8       1      9  1.0s
+Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08) |   24       1     25  24.0s
+The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07) |    2       1      3  1.4s
+One numeric type through a collision on CUDA: every CUDA collide! method refuses a solver wider than the beams by name, runs an untyped one in the beams' type, and collides Float64 beams through Float32 copies under a Float32 one (the owner's rules of 2026-12-07 and 2026-12-24) |      1      1  0.0s
+Collision scales follow both local station sequences on every solver | 1094       2   1096  2m24.7s
+CUDA-requiring validation scripts run in the gate's CUDA arm |  231       1    232  1.0s
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  20m35.7s
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   95       3     98  1m12.2s
+
+Checked the pinned assertions at 3f64ae5346afaabd0400363343ec9e4ad2b29623.
+The passing 3085-assertion seam includes test/suite/mpi.jl:1957-1960 and 2144-2147.
+Tracking and strong-strong callback counts were one at a single rank and zero
+with explicit refusal at default two and balanced two and three. These are
+checked by the parent against child receipts. The job log prints the aggregate.
+The expected default three-rank failure must have three FAIL rows, the named
+64-chunk divisibility error and no success or tracking row (lines 1674-1685).
+The 184 broken/skipped assertions include the existing @elements exception.
+The six full CPU shards did not exercise CUDA or a multi-node cluster.

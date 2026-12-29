@@ -218,6 +218,7 @@ function configuration_report(task::TrackingTask, rep::Phase6DRep)
             reference_program=task.reference_program,
             record_turn_times=task.record_turn_times,
             luminosity_tracking=task.luminosity_tracking,
+            gaussian_fields=_line_field_report(task.elements),
             # The spec-level half of the binding, stated before the run (the
             # strong-strong report's `binding` twin): the aperture count and
             # the inert collision markers the line holds (R2, 2026-11-26); the
@@ -2214,7 +2215,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # three were equally blind to a wrapped beam, and fixing only the isolation
     # predicate would have left an artifact with channels it never filled. The
     # order is line order, matching `fusedTrackLuminous`' accumulator order.
-    strong_beams = art === nothing ? () : _strong_beams_of(runtime_elems)
+    strong_beams = art === nothing && _ACTIVE_EXECUTION_AUDIT[] === nothing ? () :
+                   _strong_beams_of(runtime_elems)
     _check_luminosity_isolation(task, runtime_elems)
     ramp = task.reference_program
     # The per-strong-beam luminosity channels (plan step 9, owner decision 17):
@@ -4449,10 +4451,56 @@ function _strong_beams_of(elems::Tuple)
     return Tuple(acc)
 end
 
+function _line_field_report(elements)
+    found = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(found, elements, Ref(0.0), Val((:gaussian_strong_beam, :__stamped_arc__)))
+    entries = ConfigurationEntry[]
+    for (_, _, item) in found
+        spec = item isa LineEntry ? _effective_spec(item) : item
+        if spec isa GaussianStrongBeam
+            request, tag = spec.requested_field_evaluator, spec.field_evaluator
+        elseif spec isa ElementSpec{:gaussian_strong_beam}
+            request = _declared_param(spec, :field_evaluator)
+            tag = _gaussian_field_tag(request, numeric_type(spec))
+        else
+            continue
+        end
+        push!(entries, ConfigurationEntry(:field_evaluator, request, _field_name(tag), :resolved,
+              _GAUSSIAN_FIELD_HELP * " The number of panels depends on live coordinates.", :gaussian_field))
+    end
+    return Tuple(entries)
+end
+
+function _line_field_rows(beams, labels, beam)
+    rows = NamedTuple[]
+    for (i, op) in pairs(beams)
+        op isa GaussianStrongBeam || continue
+        label = labels === nothing ? _ws_positional_label(i) : labels[i]
+        push!(rows, (; beam, label, source="GaussianStrongBeam",
+                     requested=String(op.requested_field_evaluator), actual=String(_field_name(op.field_evaluator))))
+    end
+    return rows
+end
+
+function _record_line_fields!(rows, policy)
+    _ACTIVE_EXECUTION_AUDIT[] === nothing && return
+    for row in rows
+        _record_execution!(:gaussian_field, backend_type(policy),
+            (beam=row.beam, label=row.label, requested=Symbol(row.requested), field_evaluator=Symbol(row.actual)))
+    end
+end
+
 # Apply replay to all bound products together, after first-row admission.
 function _admit_tracking_output!(task, runtime_entries, policy, turns, first_turn, segment_plan,
                              reset_state, tune_state, art, labels, artifact_diagnostics, strong_beams)
-    art === nothing || _agree_output(() -> commit_run_artifact!(art), art, "a rank refused the artifact's window")
+    fields = isempty(strong_beams) ? () : _line_field_rows(strong_beams, labels, 1)
+    if art !== nothing
+        _agree_output(art, "a rank refused the artifact's window") do
+            commit_run_artifact!(art)
+            _ra_write_gaussian_fields!(art, fields)
+        end
+    end
+    _record_line_fields!(fields, policy)
     if reset_state !== nothing
         reset_state.admission += 1
         _start_reset_trial_window!(reset_state.ledger)

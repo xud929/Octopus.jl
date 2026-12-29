@@ -1,0 +1,24 @@
+(family = GaussianPoissonSolver, gpu = false, route = NamedTuple(), longitudinal = false, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0), (0.0f0, 3.783789f-11, 0.0f0, 1.7425274f-10, 0.0f0, 0.0f0)), lum = 0.0, standard = "bb5772437d974d168e39da27e49705e177be847ded533305c0ced02e9ffcf0f5", selected = "245fe3f99cbaa0add6cc39e80368b141ef5fc42419c318ed220b93db38028696")
+(family = GaussianPoissonSolver, gpu = false, route = NamedTuple(), longitudinal = true, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0), (0.0f0, 3.783789f-11, 0.0f0, 1.7425274f-10, 0.0f0, 0.0f0)), lum = 0.0, standard = "f754ec81e0a6e346f819a7cd747388c6b1f86064424f527e7902f261a1e63d0e", selected = "00179f4d164b76f4e5d7c38b7910c9845a423c3bf8c5bc20aae6415b10654311")
+(family = GaussianPoissonSolver, gpu = false, route = (batch_mode = :sequential,), longitudinal = false, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0), (0.0f0, 3.783789f-11, 0.0f0, 1.7425274f-10, 0.0f0, 0.0f0)), lum = 0.0, standard = "bb5772437d974d168e39da27e49705e177be847ded533305c0ced02e9ffcf0f5", selected = "245fe3f99cbaa0add6cc39e80368b141ef5fc42419c318ed220b93db38028696")
+(family = GaussianPoissonSolver, gpu = false, route = (batch_mode = :sequential,), longitudinal = true, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0), (0.0f0, 3.783789f-11, 0.0f0, 1.7425274f-10, 0.0f0, 0.0f0)), lum = 0.0, standard = "f754ec81e0a6e346f819a7cd747388c6b1f86064424f527e7902f261a1e63d0e", selected = "00179f4d164b76f4e5d7c38b7910c9845a423c3bf8c5bc20aae6415b10654311")
+(family = GaussianPoissonSolver, gpu = true, route = NamedTuple(), longitudinal = false, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 1.2486041f-9, 0.0f0, 0.0f0), (0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)), lum = 0.0, standard = "abb96076b145832daede76b16b40982134886d02c11b0d126fea63dc27f8a57b", selected = "7decb73066b1c549cf39908715010577096ec695a7e621c29914b6182b9c4ddb")
+(family = GaussianPoissonSolver, gpu = true, route = NamedTuple(), longitudinal = true, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 1.2486041f-9, 0.0f0, 0.0f0), (0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)), lum = 0.0, standard = "4bbbe552668e48638d4a9ba068a3af93b97d8357aabae6f6cc2db40f4348016e", selected = "2f2194bd05049dcf7addfd1362fac42da75765b1394328a1973721eccf35bcb2")
+(family = GaussianPoissonSolver, gpu = true, route = (batch_mode = :sequential,), longitudinal = false, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 1.2486041f-9, 0.0f0, 0.0f0), (0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)), lum = 0.0, standard = "abb96076b145832daede76b16b40982134886d02c11b0d126fea63dc27f8a57b", selected = "7decb73066b1c549cf39908715010577096ec695a7e621c29914b6182b9c4ddb")
+(family = GaussianPoissonSolver, gpu = true, route = (batch_mode = :sequential,), longitudinal = true, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 1.2486041f-9, 0.0f0, 0.0f0), (0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)), lum = 0.0, standard = "4bbbe552668e48638d4a9ba068a3af93b97d8357aabae6f6cc2db40f4348016e", selected = "2f2194bd05049dcf7addfd1362fac42da75765b1394328a1973721eccf35bcb2")
+Precompiling packages...
+  56991.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 59 seconds. 156 already precompiled.
+ERROR: LoadError: AssertionError: a.hash != b.hash
+Stacktrace:
+ [1] main()
+   @ Main ~/Library/Julia/Octopus/result/select_gaussian/float32.jl:43
+ [2] top-level scope
+   @ ~/Library/Julia/Octopus/result/select_gaussian/float32.jl:51
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [5] _start()
+   @ Base ./client.jl:550
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/select_gaussian/float32.jl:51

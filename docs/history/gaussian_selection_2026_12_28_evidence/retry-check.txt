@@ -1,0 +1,23 @@
+Precompiling packages...
+  61969.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 64 seconds. 156 already precompiled.
+Precompiling packages...
+   8225.4 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+  10061.7 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/math/counter_rng.jl:317
+=== extracted: Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does (strong_strong.jl) ===
+Test Summary:                                                                                          | Pass  Total     Time
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   54     54  2m56.7s
+=== extracted: The run artifact carries the strong-strong luminosity channel (artifact_observers.jl) ===
+Test Summary:                                                 | Pass  Total     Time
+The run artifact carries the strong-strong luminosity channel |   93     93  1m37.9s
+=== extracted: RunArtifact stores the shared source outputs and physical construction inputs (artifact_observers.jl) ===
+Test Summary:                                                                 | Pass  Total     Time
+RunArtifact stores the shared source outputs and physical construction inputs |  161    161  1m26.0s
+=== extracted run finished; failed blocks: 0 ===

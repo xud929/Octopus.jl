@@ -1,0 +1,31 @@
+Precompiling packages...
+  57682.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 61 seconds. 156 already precompiled.
+Precompiling packages...
+   9195.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+  10005.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+=== extracted: Gaussian quadrature differentiates the same potential across both transitions (strong_beam_scales.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Gaussian quadrature differentiates the same potential across both transitions | 1062   1062  14.8s
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total     Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   53     53  1m28.3s
+=== extracted: Gaussian kick choices reach both live beams and the analytic PIC add-back (strong_strong.jl) ===
+Test Summary:                                                             | Pass  Total     Time
+Gaussian kick choices reach both live beams and the analytic PIC add-back |  402    402  5m14.2s
+=== extracted: Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route (strong_strong.jl) ===
+Test Summary:                                                                                        | Pass  Total   Time
+Gaussian PIC reports cache statistics and refuses unsupported coupling before recording a CUDA route |   37     37  17.4s
+=== extracted: A Gaussian-PIC task under the multi-process policy is the task it composes (mpi.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A Gaussian-PIC task under the multi-process policy is the task it composes |   56     56  26.8s
+=== extracted: Rank-deficient GaussianPIC reference falls back to PIC (strong_strong.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Rank-deficient GaussianPIC reference falls back to PIC |   32     32  5.3s
+=== extracted: GaussianPIC solver construction and metadata (strong_strong.jl) ===
+Test Summary:                                | Pass  Total  Time
+GaussianPIC solver construction and metadata |   13     13  1.2s
+=== extracted run finished; failed blocks: 0 ===

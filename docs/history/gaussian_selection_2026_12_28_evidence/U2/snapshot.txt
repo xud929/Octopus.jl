@@ -1,0 +1,2 @@
+Float32 (:thin, :ns, :kbb, :klum, :charge, :npart, :beta, :alpha, :sigma, :coupling, :optics, :center, :angle, :curvature, :virtual_drift, :sigma_delta, :slice_center, :slice_weight, :sigz, :covariance, :slice_method, :slice_width, :tracking_method, :name) sx(1)=0.0020000000949949026
+Float64 (:thin, :ns, :kbb, :klum, :charge, :npart, :beta, :alpha, :sigma, :coupling, :optics, :center, :angle, :curvature, :virtual_drift, :sigma_delta, :slice_center, :slice_weight, :sigz, :covariance, :slice_method, :slice_width, :tracking_method, :name) sx(1)=0.0020000000949949026

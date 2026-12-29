@@ -1,0 +1,2 @@
+(strength = 1.0e-12, counts = [(t = 1, impulse = 2782, store = 2), (t = 2, impulse = 2775, store = 0)], standard = "0eed87bf7996c4d61ea244ebe3bd2746a25a0272f1e6b5657dc106e1bf8fb115", selected = "0eed87bf7996c4d61ea244ebe3bd2746a25a0272f1e6b5657dc106e1bf8fb115")
+(strength = 1.0e-10, counts = [(t = 1, impulse = 2711, store = 83), (t = 2, impulse = 2732, store = 164)], standard = "3d62b851a6fc54075101b694cb0649236817551dcc8c575e01be32e046efb580", selected = "5ccbcf8d16375ef0b70f3c01cd8f14dc46048e725e18902f99371f12f899166a")

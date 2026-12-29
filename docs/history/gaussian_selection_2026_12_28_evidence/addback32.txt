@@ -1,0 +1,12 @@
+ERROR: LoadError: AssertionError: (a.hash != b.hash) == (counts[3] > 0)
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/select_gaussian/addback32.jl:35
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [4] _start()
+   @ Base ./client.jl:550
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/select_gaussian/addback32.jl:27
+(strength = 1.0e-12, counts = [8192, 5557, 2], standard = "0eed87bf7996c4d61ea244ebe3bd2746a25a0272f1e6b5657dc106e1bf8fb115", selected = "0eed87bf7996c4d61ea244ebe3bd2746a25a0272f1e6b5657dc106e1bf8fb115")

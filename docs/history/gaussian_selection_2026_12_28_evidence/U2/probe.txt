@@ -1,0 +1,25 @@
+┌ Warning: ElementSpec{:gaussian_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+│   kind = :gaussian_strong_beam
+│   unknown =
+│    1-element Vector{Symbol}:
+│     :field_evaluator
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/knowledge/Knowledge.jl:311
+effectiveness Dict{Symbol, Any}(:slice_method => :equal_width, :ns => 3, :tracking_method => WeakStrongBeamBeamMap(), :slice_center => nothing, :x_pitch => 0.0008, :tilt => 0.0009, :sigz => 0.01, :z_offset => 0.0005, :y_offset => -0.0007, :y_pitch => -0.0006, :covariance => nothing, :x_offset => 0.001, :slice_width => 0.003, :thin => ElementSpec{:thin_strong_beam}(Dict{Symbol, Any}(:virtual_drift => HirataParaxialDrift(), :curvature => (0.0, 0.0, 0.0), :tracking_method => WeakStrongBeamBeamMap(), :klum => 1.0, :angle => (0.0, 0.0, 0.0), :covariance => [4.0e-6 -0.0 0.0 0.0; -0.0 4.0e-6 0.0 0.0; 0.0 0.0 1.0e-6 -0.0; 0.0 0.0 -0.0 1.0e-6], :center => (0.0, 0.0, 0.0), :kbb => 0.0001)), :slice_weight => nothing)
+schema (:charge, :npart, :thin, :ns, :slice_center, :slice_weight, :slice_hoffset, :slice_voffset, :slice_pxoffset, :slice_pyoffset, :sigz, :covariance, :slice_method, :slice_width, :tracking_method, :name, :numeric_type, :x_offset, :y_offset, :z_offset, :x_pitch, :y_pitch, :tilt, :misalign_convention, :ref_tilt)
+eta=0.6000000000000001 q=(0.002266521857384933, 0.03377835201001516, -0.0016513561371016231, -0.048289063878223404, 0.001500892896940006, 0.001740420818517634)
+  request quadrature spec quadrature equal true
+  request unsupported spec unsupported equal true
+eta=0.005000000000000015 q=(0.0022720694906157475, 0.028091117544432526, -0.0016784097766827822, -0.021715486962897167, 0.0015003314971956695, 0.0011976340594401552)
+  request quadrature spec quadrature equal true
+  request unsupported spec unsupported equal true
+ThinStrongBeam scale log 0 comparison true
+ElementSpec scale log 1 comparison true
+experimental GL24
+eta=0.6000000000000001 q=(0.002266521857384933, 0.03377835201001516, -0.0016513561371016231, -0.048289063878223404, 0.001500892896940006, 0.001740420818517634)
+  request quadrature spec quadrature equal true
+  request unsupported spec unsupported equal true
+eta=0.005000000000000015 q=(0.002272069490615747, 0.028091117544432533, -0.0016784097766827822, -0.021715486962897157, 0.0015003314971956695, 0.0011976340594401552)
+  request quadrature spec quadrature equal true
+  request unsupported spec unsupported equal true
+record (:thin, :ns, :kbb, :klum, :charge, :npart, :beta, :alpha, :sigma, :coupling, :optics, :center, :angle, :curvature, :virtual_drift, :sigma_delta, :slice_center, :slice_weight, :sigz, :covariance, :slice_method, :slice_width, :tracking_method, :name)
+roundtrip preserved, incompatible after unconditional key insertion true

@@ -860,6 +860,7 @@ end
                                             slicing=slc; kw...)
     variants = (
         (:default, gpic()),
+        (:quadrature, gpic(field_evaluator=:quadrature)),
         (:coupled, gpic(coupling_tol=1.0e-3)),     # the rotated subtraction
         (:nomargin, gpic(margin_sigma=0.0)),       # no Gaussian margin on the mesh
         (:noneutral, gpic(neutralize=false)),      # the amplitude that is NOT the grid total
@@ -895,6 +896,7 @@ end
          collect(lum.value), sched)
     end
     series = Dict{Symbol,Vector{Float64}}()
+    states = Dict{Symbol,Any}()
     # Warnings CAPTURED per run and counted, not silenced (the PIC sibling's
     # repair, 2026-10-18 audit F-216/U34-7, applied to its twin): no
     # Gaussian-PIC variant warns on either policy.
@@ -920,12 +922,16 @@ end
         @test !isempty(mp[4]) && all(s -> s.exchange === :sliced, mp[4])
         @test !isempty(cpu[4]) && all(s -> s.exchange === :none, cpu[4])
         series[name] = cpu[3]
+        states[name] = cpu[1:2]
     end
     for (name, _) in variants
         # `:sequential` is the same physics on the other loop, so it is the
         # one arm that must MATCH the default rather than differ from it.
         if name === :sequential
             @test series[name] == series[:default]
+        elseif name === :quadrature
+            # Luminosity is insensitive to roundoff in the analytic add-back.
+            @test states[name] != states[:default]
         elseif name !== :default
             @test series[name] != series[:default]
         end

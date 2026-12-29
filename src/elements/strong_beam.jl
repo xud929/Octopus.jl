@@ -880,11 +880,19 @@ const _ThinStrongKickSource = Union{ThinStrongBeam,ThinStrongBeamSlice}
                                       optics=nothing | beta, alpha=(0,0), sigma | covariance (4 x 4),
                                       coupling=nothing, center=(0,0,0), angle=(0,0,0),
                                       curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing,
-                                      ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing,
+                                      ns, sigz=nothing, field_evaluator=:standard,
+                                      slice_method=:sqrt_density, slice_width=nothing,
                                       slice_center=nothing, slice_weight=nothing,
                                       covariance (6 x 6)=nothing,
                                       tracking_method=WeakStrongBeamBeamMap(), kwargs...)
     GaussianStrongBeamSpec{T=Float64}(; thin, ns, ...)
+
+$(_GAUSSIAN_FIELD_HELP)
+
+For example, `GaussianStrongBeamSpec(; ns=1, kbb=1e-4, beta=(1.,1.),
+sigma=(0.00201,0.002), field_evaluator=:quadrature)` selects the same
+field throughout the element. In the `thin=` form set `field_evaluator`
+on the Gaussian element. The stored kernel still owns the source moments.
 
 Turn values can set the scale, centroid, transverse distribution, bunch
 length, and entries of fixed-shape slice and covariance data. Counts,
@@ -903,7 +911,7 @@ point (`optics`, with `sigma`), as the `beta`/`alpha`/`sigma` pairs or as a
 `center`, `angle`, `curvature`, `virtual_drift`, with the meanings the kernel's
 docstring (`?ThinStrongBeamSpec`, the removed constructor's, kept for them)
 gives them in detail. `ns = 1` is the 4D
-single-kick case, bit for bit the one-slice kernel. The second form takes the
+single-kick case, bit for bit the one-slice kernel at the default. The second form takes the
 per-slice kernel ready-made, `thin` an `ElementSpec{:thin_strong_beam}` (the
 kernel another Gaussian element stores, or one read from a snapshot) or a
 compiled `ThinStrongBeam`, and is exclusive with the strong beam's own
@@ -1037,6 +1045,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                                             sigz=nothing,
                                             mean=_NOT_GIVEN,
                                             covariance=nothing,
+                                            field_evaluator=_DEFAULT_GAUSSIAN_FIELD,
                                             slice_method=:sqrt_density,
                                             slice_width=nothing,
                                             hvoffset=_NOT_GIVEN,
@@ -1047,6 +1056,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
     # and `mean` are refused on every other route (`_REMOVED_STORED_KEYS`).
     _refuse_removed_gaussian_keywords(; hvoffset, mean,
                                       offsets=(; slice_hoffset, slice_voffset, slice_pxoffset, slice_pyoffset))
+    _check_gaussian_field(field_evaluator)
     ns isa AbstractKnobExpression && _has_turn_value(ns) && throw(ArgumentError(
         "GaussianStrongBeamSpec ns is a fixed slice count, not a turn value"))
     # Numeric inputs are retained on the spec wherever possible. Only the
@@ -1069,7 +1079,8 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
             (; (k => v for (k, v) in pairs(derivation) if !_has_turn_value(v))...))
         inputs = (; thin, ns, kbb, klum, charge, npart, beta, alpha, sigma, coupling, optics,
                     center, angle, curvature, virtual_drift, sigma_delta, slice_center, slice_weight,
-                    sigz, covariance, slice_method, slice_width, tracking_method, kwargs...)
+                    sigz, covariance, slice_method, slice_width, tracking_method,
+                    (field_evaluator === _DEFAULT_GAUSSIAN_FIELD ? (;) : (; field_evaluator))..., kwargs...)
         # The non-derived fields keep expressions so a placement override
         # and a scale on the embedded kernel go through the usual readers.
         numeric = merge(inputs, _turn_nominal(derivation),
@@ -1226,6 +1237,7 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
     return ElementSpec{:gaussian_strong_beam}(_stamp_numeric_type!(
         _spec_params(;
             thin=thin_spec,
+            field_evaluator=field_evaluator,
             ns=Int(ns),
             element_scale...,
             sigz=sigz === nothing ? nothing : _as_number_or_expression(T, sigz),
@@ -1262,7 +1274,7 @@ luminosity in `last_luminosity`. The runtime layer is an implementation detail
 """
 mutable struct GaussianStrongBeam{M<:AbstractTrackingMethod,T<:Number,
                                   P<:StrongTransverseMoments,
-                                  D<:AbstractVirtualDrift,SliceAngles} <: AbstractTrackOp
+                                  D<:AbstractVirtualDrift,SliceAngles,E} <: AbstractTrackOp
     method::M
     ns::Int
     slice_center::Vector{T}
@@ -1272,6 +1284,8 @@ mutable struct GaussianStrongBeam{M<:AbstractTrackingMethod,T<:Number,
     slice_pxoffset::Vector{T}
     slice_pyoffset::Vector{T}
     thin::ThinStrongBeam{M,T,P,D}
+    requested_field_evaluator::Symbol
+    field_evaluator::Val{E}
     last_luminosity::T
 end
 
@@ -1316,6 +1330,7 @@ end
 const _DECLARED_NEAR_ROUND_ETA = 0.2
 const _DECLARED_WIDE_CORE_RADIUS = 1.0
 function _declared_class(op::GaussianStrongBeam)
+    op.field_evaluator === Val(:quadrature) && return nothing
     _strong_beam_round(op.thin.moments) && return nothing
     _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return nothing
     near = DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
@@ -1374,7 +1389,11 @@ function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
     # (`_with_numeric_type`), a thin RUNTIME of another type is refused rather
     # than mixed (fix H, 2026-10-16).
     T0 = numeric_type(spec)
+    requested = _declared_param(spec, :field_evaluator)
+    evaluator = _gaussian_field_tag(requested, T0)
     thin_raw = param(spec, :thin)
+    thin_raw isa ElementSpec && haskey(getfield(thin_raw, :params), :field_evaluator) &&
+        throw(ArgumentError("field_evaluator belongs on GaussianStrongBeamSpec, outside thin"))
     # The scale (S8): the element's own physics form, else the kernel's form
     # (explicit, or the kernel's own physics form), the receipt naming this
     # element either way; a compiled kernel carries its scale already.
@@ -1430,10 +1449,10 @@ function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
     T = promote_type(map(typeof, (centers..., weights..., hoff..., voff..., pxoff..., pyoff...))...)
     slice_angles = any(!iszero, pxoff) || any(!iszero, pyoff)
     return GaussianStrongBeam{typeof(method),T,typeof(thin.moments),
-                              typeof(thin.virtual_drift),slice_angles}(
+                              typeof(thin.virtual_drift),slice_angles,_field_name(evaluator)}(
         method, Int(param(spec, :ns)),
         T.(centers), T.(weights), T.(hoff), T.(voff),
-        T.(pxoff), T.(pyoff), thin, zero(T))
+        T.(pxoff), T.(pyoff), thin, requested, evaluator, zero(T))
 end
 
 @inline function track_particle(::WeakStrongBeamBeamMap, elem::ThinStrongBeam,
@@ -1455,7 +1474,7 @@ end
                                        y0 + elem.slice_voffset[i],
                                        z0 + elem.slice_center[i],
                                        slice_pxo, slice_pyo)
-        x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz)
+        x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz, elem.field_evaluator)
         lum += l * elem.slice_weight[i]
     end
     return x, px, y, py, z, pz
@@ -1493,7 +1512,7 @@ end
                                        y0 + elem.slice_voffset[i],
                                        z0 + elem.slice_center[i],
                                        slice_pxo, slice_pyo)
-        x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz)
+        x, px, y, py, z, pz, l = _thin_strong_beam_track(thin, x, px, y, py, z, pz, elem.field_evaluator)
         lum += l * elem.slice_weight[i]
     end
     contribution = _add_luminosity(mask, zero(lum), lum, x, px, y, py, z, pz)
@@ -1505,13 +1524,13 @@ end
 @inline (elem::GaussianStrongBeam)(x, px, y, py, z, pz) =
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
-function _thin_strong_beam_track(elem::_ThinStrongKickSource, x, px, y, py, z, pz)
+function _thin_strong_beam_track(elem::_ThinStrongKickSource, x, px, y, py, z, pz, evaluator=Val(:standard))
     # A kernel-side guard only: `_strong_transverse_moments` refuses a zero
     # position variance by name at compile (F-125), so no spec reaches this
     # return; it stays for the device twin's shape and a hand-built runtime.
     (elem.moments.a0 == 0 || elem.moments.d0 == 0) && return x, px, y, py, z, pz, zero(x)
     x, px, y, py, z, pz, S = _thin_strong_forward_virtual_drift(elem, x, px, y, py, z, pz)
-    x, px, y, py, z, pz, lum = _cp_kick(elem, S, x, px, y, py, z, pz)
+    x, px, y, py, z, pz, lum = _cp_kick(elem, S, x, px, y, py, z, pz, evaluator)
     x, px, y, py, z, pz = _thin_strong_reverse_virtual_drift(elem, x, px, y, py, z, pz)
     return x, px, y, py, z, pz, lum * elem.klum
 end
@@ -1703,7 +1722,7 @@ end
     return x, px, y, py, z, pz
 end
 
-@inline function _cp_kick(elem::_ThinStrongKickSource, S, x, px, y, py, z, pz)
+@inline function _cp_kick(elem::_ThinStrongKickSource, S, x, px, y, py, z, pz, evaluator=Val(:standard))
     # The literal in the drift's working type (`oftype(S, 0.5)`): the Float64
     # `0.5` of the original code whenever the element or the beam is Float64,
     # a Float32 one only when both are -- the bare Float64 literal promoted a
@@ -1713,7 +1732,7 @@ end
     yy = y - elem.yo + elem.pyo * S - oftype(S, 0.5) * elem.ppyo * S * S
     px0, py0 = px, py
     x, px, y, py, z, pz, density = _cp_covariance_kick(
-        elem.moments, elem.kbb, S, xx, yy, x, px, y, py, z, pz)
+        elem.moments, elem.kbb, S, xx, yy, x, px, y, py, z, pz, evaluator)
     centroid_u_x = elem.pxo - elem.ppxo * S
     centroid_u_y = elem.pyo - elem.ppyo * S
     pz += oftype(S, 0.5) * ((px - px0) * centroid_u_x + (py - py0) * centroid_u_y)
@@ -1721,12 +1740,12 @@ end
 end
 
 @inline function _cp_covariance_kick(m::StrongTransverseMoments{T,false}, kbb,
-                                     S, xx, yy, x, px, y, py, z, pz) where {T}
+                                     S, xx, yy, x, px, y, py, z, pz, evaluator=Val(:standard)) where {T}
     a, _, d, au, _, du = _transport_transverse_moments(m, S)
     (a <= 0 || d <= 0) && return x, px, y, py, z, pz, zero(x)
     sigx, sigy = sqrt(a), sqrt(d)
     Kx, Ky, Hxx, Hyy =
-        _gaussian_beambeam_kick_response(kbb, sigx, sigy, xx, yy)
+        _gaussian_beambeam_kick_response(kbb, sigx, sigy, xx, yy, evaluator)
     expterm = exp(-T(0.5) * (xx * xx / (sigx * sigx) + yy * yy / (sigy * sigy)))
     Fx, Fy = Kx * kbb, Ky * kbb
     px += Fx
@@ -1736,7 +1755,7 @@ end
 end
 
 @inline function _cp_covariance_kick(m::StrongTransverseMoments{T,true}, kbb,
-                                     S, xx, yy, x, px, y, py, z, pz) where {T}
+                                     S, xx, yy, x, px, y, py, z, pz, evaluator=Val(:standard)) where {T}
     a, b, d, au, bu, du = _transport_transverse_moments(m, S)
     detA = a * d - b * b
     (a <= 0 || d <= 0 || detA <= 0) && return x, px, y, py, z, pz, zero(x)
@@ -1744,10 +1763,15 @@ end
     D = hypot(adiff, 2 * b)
     if D == zero(D)
         sigma = sqrt((a + d) / 2)
-        Kx, Ky = gaussian_beambeam_kick(sigma, sigma, xx, yy)
         expterm = exp(-T(0.5) * (xx * xx + yy * yy) / (sigma * sigma))
+        if evaluator === Val(:quadrature)
+            Kx, Ky, Hxx, Hyy, L = _quadrature_response(kbb, sigma, sigma, xx, yy)
+            Hxy = -kbb * L
+        else
+            Kx, Ky = gaussian_beambeam_kick(sigma, sigma, xx, yy)
+            Hxx, Hxy, Hyy = _round_gaussian_hessian(kbb, sigma, xx, yy, expterm)
+        end
         Fx, Fy = kbb * Kx, kbb * Ky
-        Hxx, Hxy, Hyy = _round_gaussian_hessian(kbb, sigma, xx, yy, expterm)
         px += Fx
         py += Fy
         pz += T(0.25) * (Hxx * au + 2 * Hxy * bu + Hyy * du)
@@ -1763,7 +1787,10 @@ end
     yh = -s * xx + c * yy
     eta = D / (a + d)
     inner, _ = _near_round_eta_bounds(eta)
-    if eta <= inner
+    if evaluator === Val(:quadrature)
+        Kxh, Kyh, H11, H22, L_over_D =
+            _quadrature_response(kbb, sig1, sig2, xh, yh)
+    elseif eta <= inner
         Kxh, Kyh, H11, H22, L_over_D =
             _near_round_series_response(kbb, (a + d) / 2, eta, xh, yh)
     else
@@ -2257,7 +2284,8 @@ end
     return Kx, Ky, H1, H2, L_over_D
 end
 
-@inline function _gaussian_beambeam_kick_response(kbb, sigx, sigy, x, y)
+@inline function _gaussian_beambeam_kick_response(kbb, sigx, sigy, x, y, evaluator=Val(:standard))
+    evaluator === Val(:quadrature) && return _quadrature_axes(kbb, sigx, sigy, x, y)
     if sigx >= sigy
         Kx, Ky, Hx, Hy, _ = _gaussian_beambeam_kick_response_principal(
             kbb, sigx, sigy, x, y)
@@ -2293,8 +2321,8 @@ particles stay in the core of a wide strong beam and whose kick sets the
 momenta's scale (the rounding reader declares it as the wide core, its reader's
 particles inside the strong beam's sigma, measured on such a beam at eta 0.01;
 deeper in the core it grows without a useful bound). Physically
-small (1e-12 of the kick); a near-axis representation without the difference
-is proposed, not implemented.
+small (1e-12 of the kick); the tracking option `field_evaluator=:quadrature` avoids this
+difference. This standalone function always evaluates the standard field.
 """
 function gaussian_beambeam_kick(sigx, sigy, x, y)
     (sigx == 0 || sigy == 0) && return zero(x), zero(y)
@@ -3178,9 +3206,9 @@ function _turn_base(spec::ElementSpec{:gaussian_strong_beam},
     thin = (varies4 || varies6) ? _variable_moments(b.thin) : b.thin
     angles = A || varies6 || _turns_on(spec, :slice_pxoffset) || _turns_on(spec, :slice_pyoffset) ||
              (_turns_on(spec, :slice_center) && getparam(spec, :covariance, nothing) !== nothing)
-    return GaussianStrongBeam{M,T,typeof(thin.moments),D,angles}(
+    return GaussianStrongBeam{M,T,typeof(thin.moments),D,angles,_field_name(b.field_evaluator)}(
         b.method, b.ns, b.slice_center, b.slice_weight, b.slice_hoffset, b.slice_voffset,
-        b.slice_pxoffset, b.slice_pyoffset, thin, b.last_luminosity)
+        b.slice_pxoffset, b.slice_pyoffset, thin, b.requested_field_evaluator, b.field_evaluator, b.last_luminosity)
 end
 
 _strong_read(::Type{T}, xs::Tuple) where {T} =
@@ -3533,6 +3561,8 @@ end
         slice_pyoffset=ParamMeta(type=Union{Nothing,Tuple{Vararg{Real}}}, meaning="per-slice vertical-angle offsets [rad], the stored form offset_slices! and offset_slices write, absent for none (the constructor stores none); the constructor keyword was removed in the API cleanup (owner decision 6, 2026-12-05) and is refused by name, `nothing` included, and a stored nothing, the form the constructor wrote until plan step 6, is refused on every route (the owner's answer 8 of 2026-12-07): drop it"),
         sigz=ParamMeta(type=Union{Nothing,Real}, meaning="strong-beam longitudinal rms size; required unless explicit slice_center and slice_weight are supplied, a 6 x 6 covariance is stored (then sqrt(cov[5,5])), or ns = 1 (one slice sits at z = 0 with weight 1 for every slice_method but :equal_width, which keeps requiring sigz and slice_width)"),
         covariance=ParamMeta(type=Union{Nothing,AbstractMatrix}, meaning="optional 6 x 6 Gaussian covariance, given or built by the constructor from a LinearOptics point carrying dispersion with sigz and sigma_delta (design S2; the constructor also takes a 4 x 4, the slice's transverse covariance, which goes into thin); slices use conditional transverse moments"),
+        field_evaluator=ParamMeta(type=Symbol, default=_DEFAULT_GAUSSIAN_FIELD,
+            alternatives=_GAUSSIAN_FIELDS, meaning=_GAUSSIAN_FIELD_HELP),
         slice_method=ParamMeta(type=Symbol, default=:sqrt_density, alternatives=SLICE_METHODS, meaning="longitudinal slicing rule: :sqrt_density (default, Furman #4), :equal_area (#2), :equal_area_centroid (#3), :min_cdf_area (#5), :equal_spacing_density (#1), :gauss_hermite, or :equal_width; see docs/theory/gaussian_longitudinal_slicing.md"),
         slice_width=ParamMeta(type=Union{Nothing,Real}, meaning="positive finite slice width for :equal_width. Other methods ignore a static width and refuse a turn-dependent width"),
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=WeakStrongBeamBeamMap(), meaning="per-element tracking method"),
@@ -3543,7 +3573,7 @@ end
     # electron bunch with its 7 mm length (validation/eic_emittance_benchmark.jl); kbb 1e-4 m, 1 mm round, sigz 1 cm
     # until then.
     example = GaussianStrongBeamSpec(kbb=-9.0e-10, beta=(0.55, 0.056), sigma=(106.0e-6, 9.5e-6), ns=3, sigz=0.7e-2)
-    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, covariance (6 x 6)=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case, bit for bit the one-slice kernel. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ElementSpec{:thin_strong_beam}, ns, ...), takes a kernel ready-made (another Gaussian element's stored thin, or one read from a snapshot), spells the same spec and is exclusive with the strong beam's own parameters; ThinStrongBeamSpec, which built a kernel alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and the kernel kind is not a line element. A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset, slice_hoffset, slice_voffset, slice_pxoffset and slice_pyoffset keywords and mean were removed in the API cleanup (owner decision 6, 2026-12-05): given at all (nothing included) it is refused by name with its replacement (offset_slices! or offset_slices; center and angle); the four slice offset tuples stay parameters (what the functions write, absent for none: the constructor stores none of them, and a stored nothing, which it wrote until plan step 6, is refused on every route, a machine file written before included: drop the line), while mean and hvoffset are no keys: their stored forms are refused by name on every route, a machine file written before the cleanup included (drop the two lines, or re-export the machine). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. The crab-waveform Dict of offset_slices!: the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor, recommended form (design docs/design/strong_beam_element.md): GaussianStrongBeamSpec{T}(; charge, npart | kbb, klum=1, optics=o::LinearOptics | beta, alpha=(0,0), sigma | covariance (4 x 4), coupling=nothing, center=(0,0,0), angle=(0,0,0), curvature=(0,0,0), virtual_drift=:hirata, sigma_delta=nothing, ns, sigz=nothing, field_evaluator=:standard, slice_method=:sqrt_density, slice_width=nothing, slice_center=nothing, slice_weight=nothing, covariance (6 x 6)=nothing, tracking_method=WeakStrongBeamBeamMap(), kwargs...); ns=1 is the 4D single-kick case, bit for bit the one-slice kernel. The scale takes ONE of two forms (design S8): the physics form, charge and npart of the strong bunch, from which the compile derives kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak and klum = npart * npart_weak / n_macro from the Beam the task tracks (execute!(task, beam)) and records both in the :strong_beam_scale receipt -- the form for a machine description, where a placement override reaches npart and charge; or the explicit form, kbb with klum (default 1), the two numbers given directly, for kick scans and unit tests. The thin= form, GaussianStrongBeamSpec{T}(; thin::ElementSpec{:thin_strong_beam}, ns, ...), takes a kernel ready-made (another Gaussian element's stored thin, or one read from a snapshot), spells the same spec and is exclusive with the strong beam's own parameters; ThinStrongBeamSpec, which built a kernel alone, was removed in the API cleanup (owner decision 6, 2026-12-05) and the kernel kind is not a line element. A LinearOptics point carrying dispersion needs sigma_delta and sigz and builds the 6 x 6 covariance through gaussian_strong_beam_covariance (S2). Slice offsets: the covariance's crab slope times the slice centre is the bunch's own tilt and always applies; the user's per-slice offsets are written by offset_slices!(spec, shape; mode=:add|:replace) in place or offset_slices(spec, shape; mode) on a copy, shape a NamedTuple of per-slice tuples (hoffset, voffset, pxoffset, pyoffset), a function z -> (x, px, y, py), or the crab-waveform Dict (S3); the constructor's hvoffset, slice_hoffset, slice_voffset, slice_pxoffset and slice_pyoffset keywords and mean were removed in the API cleanup (owner decision 6, 2026-12-05): given at all (nothing included) it is refused by name with its replacement (offset_slices! or offset_slices; center and angle); the four slice offset tuples stay parameters (what the functions write, absent for none: the constructor stores none of them, and a stored nothing, which it wrote until plan step 6, is refused on every route, a machine file written before included: drop the line), while mean and hvoffset are no keys: their stored forms are refused by name on every route, a machine file written before the cleanup included (drop the two lines, or re-export the machine). A 6 x 6 covariance alone describes the strong beam (S6): the kernel's stored transverse covariance is then its transverse block, replaced at compile by each slice's conditional covariance. ns=1 needs no sigz (every rule puts one slice at z = 0 with weight 1), except :equal_width, which keeps requiring sigz and slice_width. A 6 x 6 covariance is conditioned on each longitudinal slice. The crab-waveform Dict of offset_slices!: the Symbol keys dim (:x or :y), coef [m], frequency [Hz] and harmonics; coef and frequency are required and an unknown key is refused by name. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form GaussianStrongBeamSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 default_method(::Type{ElementSpec{:thin_strong_beam}}) = WeakStrongBeamBeamMap()

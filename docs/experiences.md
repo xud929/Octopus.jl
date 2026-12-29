@@ -5478,3 +5478,31 @@ was carried by its type. Compare at two particle counts on the same
 chunk grid. On the device, sort by both field arguments and time
 homogeneous inputs too. A change to the Horner code moved the cost of
 the unchanged continued fraction.
+
+## Differentiate the change of panel as well as its contents (2026-12-28)
+
+In the [Gaussian selection study](history/audit_gaussian_selection_2026_12_28.md)
+the difference between two accurate potentials was so small that dropping
+a weight derivative was hard to detect. The same code with two nodes per
+panel made the radial and anisotropy omissions visible at 0.095 and 0.324.
+Compare to AD of a separately written scalar potential. Keep a physical
+accuracy check on the actual rule as well.
+
+## A branch can have two entrances (2026-12-28)
+
+In the [continued-fraction experiment](history/audit_gaussian_selection_2026_12_28.md)
+all lanes took nine iterations of the same fraction. Half entered through
+the first predicate, half through the second. A change to a different
+polynomial moved a reconvergence instruction and changed the cost from
+4.25 to 2.94 ns. Grouping those same particles by entrance gave 2.91 and
+2.90 ns. Sort by the predicates that split lanes before attributing time
+to arithmetic inside a branch.
+
+## A captured worker has its own call method (2026-12-28)
+
+The [closure census](history/audit_gaussian_selection_2026_12_28.md)
+found 2,288 additional call methods in the local module. Looking at a
+closure type's constructors had missed both luminous workers and a box
+in the moment reader. Check the signature in the current world and include
+a known worker the old scan missed. The serial reader now captures the
+input rows separately from the selected result.

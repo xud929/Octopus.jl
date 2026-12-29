@@ -15,7 +15,7 @@ answer by itself:
 
 The procedure derived here is implemented in
 `src/elements/strong_beam.jl` and its CUDA counterpart in
-`src/track/strong_beam_track.jl`. The production evaluator now uses:
+`src/track/strong_beam_track.jl`. The default evaluator uses the following ingredients. [Section 12](#12-optional-quadrature-with-smooth-panel-refinement) derives the optional quadrature rule.
 
 - the invariant variance anisotropy $\eta$;
 - a third-order near-round potential expansion;
@@ -1328,3 +1328,90 @@ $3.1\times10^{-10}$; every Float32 number as on 2026-12-12
 (`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/near_round_gaussian_transition.out`).
 The near-axis residual between the radial series and the near-round switch is
 Section 5.3's.
+
+## 12. Optional quadrature with smooth panel refinement
+
+The standard evaluator retains the switch in Section 9. The alternative
+`field_evaluator=:quadrature` uses the integral of Section 2 for all aspect
+ratios. It differentiates a finite sum, including the weights that select
+its panels. There is no interface between a quadrature and a Faddeeva
+potential in a working-precision kick.
+
+For $v=s^2$, $b=1-\eta=\lambda_2/v$, put $A=1+\eta t$,
+$B=1-\eta t$ and
+$\rho=\exp[-t(X^2/A+Y^2/B)/2]/\sqrt{AB}$. Subtracting a
+covariance-independent reference before changing variables gives the
+finite potential, up to an additive constant,
+
+$$
+U = -\log v + \int_0^1 (\rho-1)\,dt/t .
+$$
+
+On any fixed partition let $Q$ be the sum of Gauss–Legendre rules on its
+panels. The force integrals are $I_x=Q[\rho/A]$ and $I_y=Q[\rho/B]$.
+Differentiating the same sum at fixed $v,x,y$ gives
+
+$$
+D=U_\eta=\tfrac12 Q\left[t\rho\left(
+  2\eta/(AB)+X^2/A^2-Y^2/B^2\right)\right].
+$$
+
+At fixed $\eta,x,y$, $V=v U_v=(X^2 I_x+Y^2 I_y)/2-1$. The
+$-1$ is the derivative of the logarithm. Thus the normalized kick is
+$(x I_x,y I_y)/v$ and twice the principal covariance derivatives, scaled
+by the strength $k$, are $k(V+bD)/v$ and $k(V-(1+\eta)D)/v$.
+Subtracting the two integrands analytically gives
+$(K_x y-K_y x)/(\lambda_1-\lambda_2)=-xy Q[t\rho/(AB)]/v^2$,
+including its limit at equal widths. The existing rotated response contracts
+these derivatives with the transported covariance. At exact degeneracy the
+off-diagonal term is minus $k$ times that limit.
+
+### 12.1 Panel selection and the chain rule
+
+A single 16-node panel covers $q\le4.5$ and $\eta\le0.2$. At large
+$q$, the force integral concentrates near $t=0$. At small $b$, the steep
+end is $t=1$, where the implementation evaluates $B=b+\eta(1-t)$
+using the node distance from that end. Computing $b$ directly from the
+smaller variance retains its digits on flat beams.
+
+For an interval of length $h$ touching the left or right endpoint,
+respectively, define
+
+$$
+r=S((hq-4.5)/3.5),\qquad a=S(4h\eta/b-1),
+$$
+
+where $S$ is the clamped quintic of Section 8. At the root $h=1$, use
+$w=r+a-ra$. On subsequent left panels use $w=r$, and on right panels
+use $w=a$. A zero weight takes the coarse panel. A unit weight uses
+its two halves. Continue splitting only the half adjacent to the relevant
+endpoint. Since $8/2<4.5$ and $(1/2)/2=1/4$, a partial weight never
+needs another refinement inside that same overlap. Refinement costs grow
+logarithmically with the two scale ratios. Once the root has split, the
+two ends can refine independently.
+
+Write $\Delta=U_{\rm fine}-U_{\rm coarse}$ on the interval being split.
+Combine its contributions with weights $(1-w,w)$. The extra contributions
+to $(I_x,I_y,D)$ are
+
+$$
+(-w_q\Delta,\ -w_q\Delta,\ w_\eta\Delta).
+$$
+
+Indeed $\partial_x q=x/v$, $\partial_y q=y/v$ and
+$v\partial_v q=-q$. Using the corrected $I_x,I_y$ in $V$ includes
+the last contribution exactly once. For the root,
+$w_q=(1-a)r_q$, $w_\eta=(1-r)a_\eta$. The inner derivatives are
+$h/3.5$ and $4h/b^2$. Rotation preserves both $q$ and $\eta$,
+so it adds no weight derivative. Together these give the longitudinal
+chain term in the same convention as Section 8. The value and first two
+derivatives of the partition match at both ends. The potential is
+therefore twice continuously differentiable in exact arithmetic.
+
+These breakpoints specify the numerical rule. They are independent of the
+rounding reader's guards. The [measurements](../history/audit_gaussian_selection_2026_12_28.md)
+cover both orders, endpoint traces, differentiated maps and a two-node
+fault control. Finite-precision subtraction in $\Delta$ can matter,
+especially for the Float32 covariance derivative. BigFloat references use
+the standard precision-scaled evaluator so the reference does not inherit
+the finite node table.

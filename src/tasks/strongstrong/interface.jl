@@ -1577,7 +1577,7 @@ end
                            slicing=LongitudinalSlicing(),
                            slicing1=nothing, slicing2=nothing,
                            min_sigma=0.0,
-                           gaussian_when_luminosity=2,
+                           field_evaluator=:standard, gaussian_when_luminosity=2,
                            ignore_centroid1=false,
                            ignore_centroid2=false,
                            longitudinal_kick=true,
@@ -1585,6 +1585,13 @@ end
                            include_sigma_xy=false,
                            batch_mode=:wavefront,
                            luminosity_schedule=nothing)
+
+$(_GAUSSIAN_FIELD_HELP)
+
+`GaussianPoissonSolver(; field_evaluator=:quadrature)` selects the analytic
+kick in both directions, with the same slice schedule and luminosity model.
+`solver_help(solver)` shows the request. `configuration_report` resolves it
+for the solver precision. Panel counts depend on the transported moments.
 
 Soft-Gaussian strong-strong collision solver. At each collision it computes
 longitudinal slices of both live beams, orders slice-pair collisions by
@@ -1679,6 +1686,7 @@ struct GaussianPoissonSolver{T<:Real,D<:AbstractVirtualDrift,Coupled,Longitudina
     requested_slicing1::Union{Nothing,LongitudinalSlicing}
     requested_slicing2::Union{Nothing,LongitudinalSlicing}
     min_sigma::T
+    field_evaluator::Symbol
     gaussian_when_luminosity::Int
     ignore_centroid1::Bool
     ignore_centroid2::Bool
@@ -1716,6 +1724,7 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
                                   slicing1=nothing,
                                   slicing2=nothing,
                                   min_sigma=zero(T),
+                                  field_evaluator=_DEFAULT_GAUSSIAN_FIELD,
                                   gaussian_when_luminosity::Integer=2,
                                   ignore_centroid1=false,
                                   ignore_centroid2=false,
@@ -1734,6 +1743,7 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
     sigma_floor = T(min_sigma)
     isfinite(sigma_floor) && sigma_floor >= zero(T) || throw(ArgumentError(
         "min_sigma must be finite and nonnegative; got $(min_sigma)."))
+    _gaussian_field_tag(field_evaluator, T)
     gaussian_when_luminosity in (1, 2) || throw(ArgumentError(
         "gaussian_when_luminosity must be 1 or 2"))
     batch_mode in (:sequential, :wavefront) || throw(ArgumentError(
@@ -1749,6 +1759,7 @@ function GaussianPoissonSolver{T}(; kbb1=nothing, kbb2=nothing,
         slicing1,
         slicing2,
         sigma_floor,
+        field_evaluator,
         Int(gaussian_when_luminosity),
         ignore_centroid1,
         ignore_centroid2,
@@ -1776,7 +1787,25 @@ function solver_configuration(solver::GaussianPoissonSolver)
     ))
 end
 
+_field_evaluator_option(extra="") = SolverOptionMeta(Symbol, _DEFAULT_GAUSSIAN_FIELD,
+    _GAUSSIAN_FIELD_HELP * extra; category=:accuracy_performance, consumer=:gaussian_field)
+_solver_field_tag(solver) = _gaussian_field_tag(solver.field_evaluator, _solver_numeric_type(solver))
+
+function _gaussian_field_entry(solver)
+    meta = solver_option_schema(solver).field_evaluator
+    return ConfigurationEntry(:field_evaluator, solver.field_evaluator, _field_name(_solver_field_tag(solver)),
+        :resolved, meta.meaning * " Panel counts depend on live particle coordinates and slice moments.", meta.consumer)
+end
+
+function _record_gaussian_field!(solver, backend)
+    _ACTIVE_EXECUTION_AUDIT[] === nothing && return nothing
+    _record_execution!(:gaussian_field, backend,
+        (solver=nameof(typeof(solver)), requested=solver.field_evaluator,
+         field_evaluator=_field_name(_solver_field_tag(solver))))
+end
+
 const _GAUSSIAN_SOLVER_OPTION_SCHEMA = (
+    field_evaluator=_field_evaluator_option(),
     kbb1=SolverOptionMeta(Union{Nothing,Real}, nothing,
         "Optional beam-1 kick-scale override."; category=:physics_override),
     kbb2=SolverOptionMeta(Union{Nothing,Real}, nothing,
@@ -2724,6 +2753,10 @@ function configuration_report(solver::GaussianPoissonSolver;
     configured = solver_configuration(solver)
     entries = ConfigurationEntry[]
     for (name, meta) in pairs(solver_option_schema(solver))
+        if name === :field_evaluator
+            push!(entries, _gaussian_field_entry(solver))
+            continue
+        end
         requested = getproperty(configured, name)
         if selected_backend !== nothing && !(selected_backend in meta.supported_backends)
             push!(entries, ConfigurationEntry(name, requested, requested, :inactive_backend,
@@ -3724,6 +3757,7 @@ function configuration_report(task::StrongStrongTask, beam1::Beam, beam2::Beam)
                                                backend=backend_type(policy)),
                           solver, beam1, beam2, moving) for solver in solvers),
         reference_programs=task.reference_programs,
+        gaussian_fields=(_line_field_report(task.line1), _line_field_report(task.line2)),
         # What each line's compile binds (`_bind_line_entries`): the spec-level
         # half -- aperture count, surveyed cavities, the circumference `ds_turn`
         # wraps -- which a report can state before the run. Whether a loss
@@ -4838,6 +4872,22 @@ function _execute_strong_strong_task!(
         # rule applied to every channel and bound probe at once (F-56/F-58).
         # Inside the same try, so a commit that fails closes the artifact too.
         task.artifact === nothing || commit_run_artifact!(task.artifact)
+        if task.artifact !== nothing || _ACTIVE_EXECUTION_AUDIT[] !== nothing
+            fields = NamedTuple[]
+            for (beam, blocks) in enumerate((blocks1, blocks2))
+                ops = _strong_beams_of(_strong_strong_physics_line(blocks))
+                append!(fields, _line_field_rows(ops, nothing, beam))
+            end
+            _record_line_fields!(fields, policy)
+            for (block, solver) in zip(blocks1, solvers)
+                solver isa Union{GaussianPoissonSolver,GaussianPICPoissonSolver} || continue
+                for beam in 1:2
+                    push!(fields, (; beam, label=String(block.collision.label), source=String(nameof(typeof(solver))),
+                                   requested=String(solver.field_evaluator), actual=String(_field_name(_solver_field_tag(solver)))))
+                end
+            end
+            _ra_write_gaussian_fields!(task.artifact, fields)
+        end
     catch err
         share && _mp_global_count(1)
         task.artifact === nothing || finalize_run_artifact!(task.artifact)
@@ -4975,6 +5025,7 @@ function _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1
         solvers[k] = solver
         _reject_undivided_solver(solver)
         if policy isa ResolvedCUDAExecutionPolicy
+            solver isa GaussianPICPoissonSolver && _check_gpic_coupling(solver)
             launch_solver = _pic_launch_solver(solver)
             launch_solver === nothing ||
                 _resolve_cuda_pic_configuration(launch_solver, policy)

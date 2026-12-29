@@ -19,6 +19,7 @@ function collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam, ::Typ
 end
 
 function _cpu_gaussian_collide!(solver::GaussianPoissonSolver, beam1::Beam, beam2::Beam)
+    _record_gaussian_field!(solver, CPUThreadsBackend)
     slices1 = longitudinal_slices(beam1.rep, solver.slicing1)
     slices2 = longitudinal_slices(beam2.rep, solver.slicing2)
     kbb1 = _strong_strong_kbb1(solver, beam1, beam2)
@@ -100,13 +101,13 @@ function _cpu_gaussian_slice_pair!(solver::GaussianPoissonSolver{T,D,COUPLED,LON
         rep1, slices1.indices[i], moments2, slices2.center[j],
         slices2.weight[j] * kbb1, slices2.weight[j] * klum1,
         solver.min_sigma, solver.virtual_drift, Val(LONGITUDINAL),
-        !sample_beam1,
+        !sample_beam1, _solver_field_tag(solver),
     )
     lum1 = _slice_slice_gaussian_kick!(
         rep2, slices2.indices[j], moments1, slices1.center[i],
         slices1.weight[i] * kbb2, slices1.weight[i] * klum2,
         solver.min_sigma, solver.virtual_drift, Val(LONGITUDINAL),
-        sample_beam1,
+        sample_beam1, _solver_field_tag(solver),
     )
     return sample_beam1 ? lum1 : lum2
 end
@@ -115,7 +116,7 @@ function _slice_slice_gaussian_kick!(rep::Phase6DRep, idx::Vector{Int}, moments2
                                      center2, kbb_slice, klum_slice, min_sigma,
                                      virtual_drift::AbstractVirtualDrift,
                                      longitudinal_kick::Val,
-                                     compute_luminosity::Bool)
+                                     compute_luminosity::Bool, evaluator=Val(:standard))
     # Luminosity accumulates at the working precision the solver's scalars
     # promote to (U3-4's convention; found by U6-7's measurement): the chunked
     # branch stored Float64 per-chunk sums into an eltype(rep.x) array, so a
@@ -133,7 +134,7 @@ function _slice_slice_gaussian_kick!(rep::Phase6DRep, idx::Vector{Int}, moments2
         for i in idx
             @inbounds lum += _apply_slice_kick_one!(
                 rep, i, moments2, center2, kbb_slice, min_sigma,
-                virtual_drift, longitudinal_kick, compute_luminosity)
+                virtual_drift, longitudinal_kick, compute_luminosity, evaluator)
         end
         return lum / TWOPI * klum_slice
     end
@@ -155,7 +156,7 @@ function _slice_slice_gaussian_kick!(rep::Phase6DRep, idx::Vector{Int}, moments2
         for pos in first_i:last_i
             @inbounds chunk_lum += _apply_slice_kick_one!(
                 rep, idx[pos], moments2, center2, kbb_slice, min_sigma,
-                virtual_drift, longitudinal_kick, compute_luminosity)
+                virtual_drift, longitudinal_kick, compute_luminosity, evaluator)
         end
         local_lum[chunk] = chunk_lum
     end
@@ -208,7 +209,7 @@ end
                                         kbb_slice, min_sigma,
                                         virtual_drift::AbstractVirtualDrift,
                                         longitudinal_kick::Val{LONGITUDINAL},
-                                        compute_luminosity::Bool) where {LONGITUDINAL}
+                                        compute_luminosity::Bool, evaluator=Val(:standard)) where {LONGITUDINAL}
     @inbounds begin
         x = rep.x[i]; px = rep.px[i]
         y = rep.y[i]; py = rep.py[i]
@@ -231,7 +232,7 @@ end
     px0, py0, pz0 = px, py, pz
     x, px, y, py, z, pz, density = _cp_covariance_kick(
         _soft_gaussian_covariance(moments2), kbb_slice, S, xx, yy,
-        x, px, y, py, z, pz)
+        x, px, y, py, z, pz, evaluator)
     if LONGITUDINAL
         # `oftype(S, 0.5)`: the drift's working type, as the weak-strong twins
         # `_cp_kick`/`_cuda_cp_kick` state it since fix H (2026-10-16) and the
@@ -427,21 +428,21 @@ so `sum(store)` afterwards is the identical fold whichever grid ran it.
 @inline function _cpu_gaussian_kick_chunk!(store, rep::Phase6DRep, task,
                                            chunk::Int, nchunks::Int, min_sigma,
                                            virtual_drift::AbstractVirtualDrift,
-                                           longitudinal::Val)
+                                           longitudinal::Val, evaluator=Val(:standard))
     idx = task.idx
     chunk_lum = zero(eltype(store))
     if nchunks == 1
         for i in idx
             @inbounds chunk_lum += _apply_slice_kick_one!(
                 rep, i, task.moments, task.center, task.kbb, min_sigma,
-                virtual_drift, longitudinal, task.compute_lum)
+                virtual_drift, longitudinal, task.compute_lum, evaluator)
         end
     else
         first_i, last_i = _chunk_bounds(length(idx), nchunks, chunk)
         for pos in first_i:last_i
             @inbounds chunk_lum += _apply_slice_kick_one!(
                 rep, idx[pos], task.moments, task.center, task.kbb, min_sigma,
-                virtual_drift, longitudinal, task.compute_lum)
+                virtual_drift, longitudinal, task.compute_lum, evaluator)
         end
     end
     @inbounds store[chunk] = chunk_lum
@@ -461,7 +462,7 @@ that true of the pairs.
 function _cpu_gaussian_run_kicks!(lum_parts, rep_a::Phase6DRep, tasks_a,
                                   rep_b::Phase6DRep, tasks_b, min_sigma,
                                   virtual_drift::AbstractVirtualDrift,
-                                  longitudinal::Val)
+                                  longitudinal::Val, evaluator=Val(:standard))
     ATa = promote_type(eltype(rep_a.x), typeof(first(tasks_a).kbb), typeof(min_sigma))
     ATb = promote_type(eltype(rep_b.x), typeof(first(tasks_b).kbb), typeof(min_sigma))
     grid_a = [_cpu_gaussian_kick_workers(length(t.idx)) for t in tasks_a]
@@ -486,11 +487,11 @@ function _cpu_gaussian_run_kicks!(lum_parts, rep_a::Phase6DRep, tasks_a,
             if worker <= nwa
                 _cpu_gaussian_kick_chunk!(store_a[t], rep_a, tasks_a[t], c,
                                           grid_a[t], min_sigma, virtual_drift,
-                                          longitudinal)
+                                          longitudinal, evaluator)
             else
                 _cpu_gaussian_kick_chunk!(store_b[t], rep_b, tasks_b[t], c,
                                           grid_b[t], min_sigma, virtual_drift,
-                                          longitudinal)
+                                          longitudinal, evaluator)
             end
         end
     end
@@ -560,7 +561,7 @@ function _cpu_gaussian_wavefront!(lum_parts, pair_pos,
                   for k in eachindex(batch)]
         _cpu_gaussian_run_kicks!(lum_parts, rep1, tasks1, rep2, tasks2,
                                  min_sigma, solver.virtual_drift,
-                                 Val(LONGITUDINAL))
+                                 Val(LONGITUDINAL), _solver_field_tag(solver))
     end
     return nothing
 end

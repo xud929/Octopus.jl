@@ -1,0 +1,77 @@
+Precompiling packages...
+  56592.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 58 seconds. 156 already precompiled.
+Precompiling packages...
+   9209.5 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+   9587.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 10 seconds
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 4698
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/strongstrong/pic_cpu.jl:645
+┌ Info: weak-strong fused tracking allocation
+│   n = (20000, 40000)
+│   bytes = (2656, 2656)
+└   ratio = 1.0
+┌ Info: weak-strong elementwise tracking allocation
+│   n = (20000, 40000)
+│   bytes = (34096, 34096)
+└   ratio = 1.0
+┌ Warning: TrackingTask: the luminosity of strong beam strong_beam_1 is NaN at turn 1. A particle with a non-finite coordinate takes part in the sum. Run under allow_lost_particles() do ... end if particles may be lost. The run artifact keeps the row. This prints once per task and beam.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1618
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.5s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.6s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total     Time
+CPU solver stack is thread-count invariant |  118    118  1m07.6s
+=== extracted: CUDA GaussianPIC coupled subtraction matches CPU (strong_strong.jl) ===
+Test Summary:                                    | Pass  Total     Time
+CUDA GaussianPIC coupled subtraction matches CPU |   14     14  2m10.8s
+=== extracted: Soft-Gaussian weak-strong map equivalence and coupling (strong_strong.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Soft-Gaussian weak-strong map equivalence and coupling |   12     12  3.6s
+=== extracted: The CPU soft-Gaussian reads batch_mode and the two schedules agree (strong_strong.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+The CPU soft-Gaussian reads batch_mode and the two schedules agree |   18     18  11.5s
+=== extracted: CUDA GaussianPIC honours green_cache=true (strong_strong.jl) ===
+Test Summary:                             | Pass  Total   Time
+CUDA GaussianPIC honours green_cache=true |    7      7  52.0s
+=== extracted: CPU fused luminosity allocates per chunk independently of particle count (elements_tracking.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+CPU fused luminosity allocates per chunk independently of particle count |    2      2  8.4s
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Test Summary:                  | Pass  Total   Time
+Near-round Gaussian transition |  137    137  10.7s
+=== extracted: The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) |   15     15  42.1s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  1.5s
+=== extracted: CPU weak-strong strong-beam tracking allocation does not scale with the particle count (elements_tracking.jl) ===
+Test Summary:                                                                          | Pass  Total  Time
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count |   10     10  1.0s
+=== extracted: Gaussian reference keeps the small variance difference and higher moments at working precision (elements_tracking.jl) ===
+Test Summary:                                                                                  | Pass  Total  Time
+Gaussian reference keeps the small variance difference and higher moments at working precision |    4      4  1.6s
+=== extracted: Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals (artifact_observers.jl) ===
+Test Summary:                                                                                             | Pass  Total     Time
+Run artifact receipts and slots: resolved output receipts, derived vocabularies and continuation refusals |  169    169  2m32.9s
+=== extracted: Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart (artifact_observers.jl) ===
+Test Summary:                                                                                                                               | Pass  Total   Time
+Run artifact replay: the prepare validates before it mutates, probe binds commit together, /losses follows the replay rule across a restart |  103    103  16.2s
+=== extracted: Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1) (artifact_observers.jl) ===
+Test Summary:                                                                                                                                                                                                                                              | Pass  Total  Time
+Every column table a window appends to after its ledger row is judged by the prepare's table: torn at its cursor or missing a column, a continuation is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review lead R1-1) |   33     33  1.3s
+=== extracted: Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name (lattice_machine.jl) ===
+Test Summary:                                                                                                                  | Pass  Total   Time
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name |  118    118  18.7s
+=== extracted: Gaussian field evaluator selection, precision, snapshots and continuation (strong_beam_scales.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Gaussian field evaluator selection, precision, snapshots and continuation |   55     55  42.2s
+=== extracted run finished; failed blocks: 0 ===

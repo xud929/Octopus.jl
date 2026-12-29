@@ -1,0 +1,20 @@
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = true), cache = true, stats = true, n = 8, emitted = 1)
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = true), cache = true, stats = false, n = 8, emitted = 0)
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = true), cache = false, stats = true, n = 0, emitted = 0)
+(route = (batch_mode = :sequential, cuda_indexed_wavefront = false), cache = true, stats = true, n = 8, emitted = 1)
+(route = (batch_mode = :sequential, cuda_indexed_wavefront = false), cache = true, stats = false, n = 8, emitted = 0)
+(route = (batch_mode = :sequential, cuda_indexed_wavefront = false), cache = false, stats = true, n = 0, emitted = 0)
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = false), cache = true, stats = true, n = 8, emitted = 0)
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = false), cache = true, stats = false, n = 8, emitted = 0)
+(route = (batch_mode = :wavefront, cuda_indexed_wavefront = false), cache = false, stats = true, n = 0, emitted = 0)
+ERROR: LoadError: AssertionError: all(res)
+Stacktrace:
+ [1] top-level scope
+   @ /tmp/select_u3/cache_stats.jl:38
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [4] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/select_u3/cache_stats.jl:38

@@ -305,7 +305,6 @@ end
     ])
     offenders = String[]
     hit = Set{Tuple{String,String}}()
-    nmethods = 0
     seen = Set{Method}()
     # Enumerate over EVERY loaded module's bindings, not just Octopus's own
     # (2026-08-05_b audit, U18-1). `names(Octopus)` cannot reach a method
@@ -338,6 +337,20 @@ end
         f isa Core.Builtin && continue
         push!(candidates, f)
     end
+    # methods(typeof(worker)) lists constructors. Captured closures also
+    # have a call method, which can itself introduce a box. Enumerate those
+    # signatures by their module-local callable types in the current world.
+    call_methods(F) = (match.method for match in
+                       Base._methods_by_ftype(Tuple{F,Vararg{Any}}, -1, Base.get_world_counter()))
+    captured = Set{Method}()
+    for name in names(Octopus; all=true)
+        isdefined(Octopus, name) || continue
+        F = getfield(Octopus, name)
+        F isa Type && F <: Function && parentmodule(F) === Octopus || continue
+        for m in call_methods(F)
+            m.module === Octopus && push!(captured, m)
+        end
+    end
     for f in candidates
         ms = try
             methods(f)
@@ -345,25 +358,27 @@ end
             continue
         end
         for m in ms
-            m.module === Octopus || continue
-            m in seen && continue
-            push!(seen, m)
-            nmethods += 1
-            ci = try
-                Base.uncompressed_ir(m)
-            catch
-                continue
-            end
-            ci === nothing && continue
-            any(expr_has_box, ci.code) || continue
-            file = basename(String(m.file))
-            file == "none" && continue          # @generated bodies: compile-time, serial
-            if (clean_name(m), file) in allowed
-                push!(hit, (clean_name(m), file))
-                continue
-            end
-            push!(offenders, "$(m.name) @ $(file):$(m.line)")
+            m.module === Octopus && push!(seen, m)
         end
+    end
+    @test any(m -> occursin("_track_fused_luminous!", string(m.name)), setdiff(captured, seen))
+    nmethods = length(seen)
+    union!(seen, captured)
+    for m in seen
+        ci = try
+            Base.uncompressed_ir(m)
+        catch
+            continue
+        end
+        ci === nothing && continue
+        any(expr_has_box, ci.code) || continue
+        file = basename(String(m.file))
+        file == "none" && continue          # @generated bodies: compile-time, serial
+        if (clean_name(m), file) in allowed
+            push!(hit, (clean_name(m), file))
+            continue
+        end
+        push!(offenders, "$(m.name) @ $(file):$(m.line)")
     end
     # Ratcheted to the structural count (U18-1): 2494 methods have
     # `m.module === Octopus`, against the 2224 the binding-based enumeration
@@ -394,6 +409,9 @@ end
         f(); acc[] += 1
         return acc[]
     end
+    # Confirm that the signature lookup sees a real captured box.
+    @test any(m -> any(expr_has_box, Base.uncompressed_ir(m).code),
+              call_methods(typeof(corebox_positive)))
     @test any(expr_has_box, Base.uncompressed_ir(only(methods(corebox_positive))).code)
     @test !any(expr_has_box, Base.uncompressed_ir(only(methods(corebox_negative))).code)
 end

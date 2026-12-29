@@ -24,14 +24,21 @@ implementation; the CUDA path lives in pic_cuda.jl.
 # ---------------------------------------------------------------------------
 """
     GaussianPICPoissonSolver(; margin_sigma=5.0, neutralize=true,
-                             coupling_tol=Inf, kwargs...)
+                             coupling_tol=Inf, field_evaluator=:standard, kwargs...)
+
+$(_GAUSSIAN_FIELD_HELP)
+
+`GaussianPICPoissonSolver(; field_evaluator=:quadrature)` selects the
+analytic kick added back at both slice boundaries. Deposition, subtraction,
+the residual solve and interpolation are unchanged. A plain PIC interaction
+with no usable Gaussian reference has no analytic kick.
 
 Gaussian-subtracted PIC strong-strong collision solver: a control-variate
 ("delta-f") hybrid of the analytic soft-Gaussian field and the grid PIC solver.
 For each directed slice interaction it deposits the source slice, subtracts the
 erf-integrated reference Gaussian (the slice's own drifted transverse moments)
 from the charge grid, solves the *residual* with the same integrated-log Green
-FFT as `PICPoissonSolver`, and adds the exact Bassetti-Erskine field back per
+FFT as `PICPoissonSolver`, and adds the selected Gaussian field back per
 field particle. This raises systematic field accuracy at a fixed grid; the hybrid
 error is nearly grid-independent. See `docs/theory/gaussian_subtracted_pic_solver.md`.
 
@@ -89,6 +96,7 @@ struct GaussianPICPoissonSolver{T<:Real} <: AbstractPoissonSolver
     margin_sigma::T
     neutralize::Bool
     coupling_tol::T
+    field_evaluator::Symbol
     # `:chosen` (the typed constructor), `:untyped` (the untyped one, before it
     # meets beams) or `:derived` (rebuilt in the beams' type at compile; the
     # beams' type at compile), `_resolve_solver_type`; the embedded `pic`
@@ -97,17 +105,18 @@ struct GaussianPICPoissonSolver{T<:Real} <: AbstractPoissonSolver
 end
 
 function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
-                                     coupling_tol=T(Inf), kwargs...) where {T<:Real}
+                                     coupling_tol=T(Inf), field_evaluator=_DEFAULT_GAUSSIAN_FIELD, kwargs...) where {T<:Real}
     # Under this solver's own name before the PIC keywords are forwarded (the
     # one table, `_REMOVED_OPTION_SPELLINGS`; owner decision 19).
     _refuse_removed_option_spellings(:GaussianPICPoissonSolver, kwargs; source="GaussianPICPoissonSolver")
     # An unknown keyword under this solver's own name too, listing its own
-    # keywords (the three above included), before the PIC door would answer for
+    # keywords (the Gaussian options included), before the PIC door would answer for
     # it (plan step 5's review, lead R1-6).
     _refuse_unknown_keywords(Base.structdiff(values(kwargs), NamedTuple{keys(_PIC_SOLVER_OPTION_SCHEMA)});
                              source="GaussianPICPoissonSolver",
                              known=(keys(_PIC_SOLVER_OPTION_SCHEMA)..., keys(_GAUSSIAN_PIC_EXTRA_OPTION_SCHEMA)...))
     _require_bool("GaussianPICPoissonSolver", :neutralize, neutralize)
+    _gaussian_field_tag(field_evaluator, T)
     pic = PICPoissonSolver{T}(; kwargs...)
     ms = T(margin_sigma)
     ct = T(coupling_tol)
@@ -121,7 +130,7 @@ function GaussianPICPoissonSolver{T}(; margin_sigma=5.0, neutralize=true,
     # silently running the uncoupled subtraction. (An earlier version of this
     # comment said "CPU path only", which the CUDA route contradicted --
     # audit part 7, G3.)
-    return GaussianPICPoissonSolver{T}(pic, ms, neutralize, ct, :chosen)
+    return GaussianPICPoissonSolver{T}(pic, ms, neutralize, ct, field_evaluator, :chosen)
 end
 
 GaussianPICPoissonSolver(; kwargs...) = _with_type_source(GaussianPICPoissonSolver{Float64}(; kwargs...), :untyped)
@@ -135,7 +144,7 @@ _solver_field_workspace_reason(::Type{<:GaussianPICPoissonSolver}) =
 # The hybrid's source is its own and its embedded PIC solver's alike.
 _with_type_source(solver::GaussianPICPoissonSolver{T}, source::Symbol) where {T} =
     GaussianPICPoissonSolver{T}(_with_type_source(solver.pic, source), solver.margin_sigma,
-                                solver.neutralize, solver.coupling_tol, source)
+                                solver.neutralize, solver.coupling_tol, solver.field_evaluator, source)
 
 # The grid solvers' one precision rule (`_collide_kick_scales`, slicing.jl): the
 # hybrid's scales are its PIC solver's.
@@ -143,9 +152,11 @@ _collide_raw_kick_scales(solver::GaussianPICPoissonSolver, beam1, beam2) =
     _collide_raw_kick_scales(solver.pic, beam1, beam2)
 
 # ---------------------------------------------------------------------------
-# Configuration metadata: the PIC schema plus the three Gaussian options.
+# Configuration metadata: the PIC schema plus the Gaussian options.
 # ---------------------------------------------------------------------------
 const _GAUSSIAN_PIC_EXTRA_OPTION_SCHEMA = (
+    field_evaluator = _field_evaluator_option(" Only the analytic add-back reads this option. " *
+        "A rank-deficient reference that uses plain PIC has no analytic contribution."),
     margin_sigma = SolverOptionMeta(Real, 5.0,
         "Minimum adaptive-box half-width in beam sigmas for containing the subtracted Gaussian; 0 keeps the particle-wrapping box.";
         category=:accuracy_performance, consumer=:gaussian_pic_subtraction),
@@ -165,6 +176,7 @@ _solver_divides(::GaussianPICPoissonSolver) = true    # multi-process step 4f
 function solver_configuration(solver::GaussianPICPoissonSolver)
     picconf = solver_configuration(solver.pic)
     return merge(picconf, (
+        field_evaluator=solver.field_evaluator,
         margin_sigma=solver.margin_sigma,
         neutralize=solver.neutralize,
         coupling_tol=solver.coupling_tol,
@@ -245,6 +257,22 @@ function _gpic_refuse_inert_options(pic::PICPoissonSolver, path::AbstractString,
     return nothing
 end
 
+# The coupled (rotated) subtraction of docs Section 7 exists on the CPU
+# and default indexed-wavefront paths. Throw rather than silently running
+# uncoupled on either CUDA reference path, which would ignore a
+# non-default request (AGENTS.md).
+_unsupported_gpic_coupling(solver, route) = isfinite(solver.coupling_tol) && !route.cuda_indexed_wavefront
+function _check_gpic_coupling(solver, route=_cuda_gpic_route(solver))
+    _unsupported_gpic_coupling(solver, route) && throw(ArgumentError(
+        "GaussianPICPoissonSolver(coupling_tol=$(solver.coupling_tol)) selects the " *
+        "coupled (rotated) Gaussian subtraction. On CUDA this is implemented for " *
+        "the default indexed-wavefront route only; the non-indexed wavefront and " *
+        "sequential reference paths do not support it. Use the defaults " *
+        "(batch_mode=:wavefront, cuda_indexed_wavefront=true), set coupling_tol=Inf, " *
+        "or run on CPUThreadsBackend."))
+    return nothing
+end
+
 function configuration_report(solver::GaussianPICPoissonSolver;
                               policy::Union{Nothing,AbstractExecutionPolicy}=nothing,
                               backend=nothing)
@@ -270,11 +298,18 @@ function configuration_report(solver::GaussianPICPoissonSolver;
         ConfigurationEntry(e.name, e.requested, e.resolved, :inactive_dependency,
             "not read by GaussianPICPoissonSolver: " * e.reason, e.consumer)
     end
-    extras = ConfigurationEntry[]
+    extras = ConfigurationEntry[_gaussian_field_entry(solver)]
     push!(extras, ConfigurationEntry(:margin_sigma, solver.margin_sigma, solver.margin_sigma,
         :resolved, "adaptive-box Gaussian containment margin in sigmas", :gaussian_pic_subtraction))
     push!(extras, ConfigurationEntry(:neutralize, solver.neutralize, solver.neutralize,
         :resolved, "discrete charge neutralization of the subtracted Gaussian", :gaussian_pic_subtraction))
+    selected = backend === nothing && policy !== nothing ? backend_type(policy) : backend
+    if selected === CUDABackend && _unsupported_gpic_coupling(solver, _cuda_gpic_route(solver))
+        push!(extras, ConfigurationEntry(:coupling_tol, solver.coupling_tol, nothing, :inactive_dependency,
+            "finite coupling_tol is refused on CUDA unless the indexed wavefront route is selected",
+            :gaussian_pic_subtraction))
+        return (pic_entries..., Tuple(extras)...)
+    end
     coupled_active = isfinite(solver.coupling_tol)
     push!(extras, ConfigurationEntry(:coupling_tol, solver.coupling_tol, solver.coupling_tol,
         coupled_active ? :resolved : :inactive_dependency,
@@ -291,7 +326,7 @@ end
 _pic_launch_solver(solver::GaussianPICPoissonSolver) = solver.pic
 _kick_solver(solver::GaussianPICPoissonSolver) = solver.pic
 _with_collision_kicks(s::GaussianPICPoissonSolver,kicks) =
-    typeof(s)(_with_collision_kicks(s.pic,kicks),s.margin_sigma,s.neutralize,s.coupling_tol,s.type_source)
+    typeof(s)(_with_collision_kicks(s.pic,kicks),s.margin_sigma,s.neutralize,s.coupling_tol,s.field_evaluator,s.type_source)
 
 # Luminosity scheduling and kbb/luminosity scales all reuse the PIC logic.
 _pic_compute_luminosity(solver::GaussianPICPoissonSolver, ctx) =
@@ -950,7 +985,7 @@ function _gpic_interaction!(gsolver::GaussianPICPoissonSolver, source, param_sou
         _gpic_apply_kick_range!(
             pic, field, field_grid, phiL, ExL, EyL, phiR, ExR, EyR,
             bndL, bndR, cmom, kick_scale, half_ns, kbb_eff, mpx, mpy,
-            hzi, zbias, T(param_source.center), use_coupled, T, first_i, last_i,
+            hzi, zbias, T(param_source.center), use_coupled, T, first_i, last_i, _solver_field_tag(gsolver),
         )
     end
 
@@ -983,7 +1018,7 @@ function _gpic_apply_kick_range!(pic::PICPoissonSolver, field, field_grid,
                                  bndL, bndR, cmom, kick_scale, half_ns, kbb_eff,
                                  mpx, mpy, hzi, zbias, source_center,
                                  use_coupled::Bool, ::Type{T},
-                                 first_i, last_i) where {T}
+                                 first_i, last_i, evaluator=Val(:standard)) where {T}
     @inbounds for i in first_i:last_i
         x = field.x[i]; y = field.y[i]
         zL = clamp(-T(field.z[i]) * hzi + zbias, zero(T), one(T))
@@ -998,9 +1033,9 @@ function _gpic_apply_kick_range!(pic::PICPoissonSolver, field, field_grid,
             # the coupled longitudinal physics the uncoupled branch cannot form.
             zpx = zero(T); zpy = zero(T); zpz = zero(T)
             _, pxL, _, pyL, _, pzL, _ = _cp_covariance_kick(
-                cmom, kbb_eff, -bndL.s, x - bndL.mux, y - bndL.muy, x, zpx, y, zpy, T(0), zpz)
+                cmom, kbb_eff, -bndL.s, x - bndL.mux, y - bndL.muy, x, zpx, y, zpy, T(0), zpz, evaluator)
             _, pxR, _, pyR, _, pzR, _ = _cp_covariance_kick(
-                cmom, kbb_eff, -bndR.s, x - bndR.mux, y - bndR.muy, x, zpx, y, zpy, T(0), zpz)
+                cmom, kbb_eff, -bndR.s, x - bndR.mux, y - bndR.muy, x, zpx, y, zpy, T(0), zpz, evaluator)
             dpx_a = zL * pxL + zR * pxR
             dpy_a = zL * pyL + zR * pyR
             field.px[i] += kick_scale * Kx_d + dpx_a
@@ -1013,13 +1048,13 @@ function _gpic_apply_kick_range!(pic::PICPoissonSolver, field, field_grid,
         else
             if pic.longitudinal_kick
                 beLx, beLy, HxxL, HyyL = _gaussian_beambeam_kick_response(
-                    kbb_eff, bndL.sigx, bndL.sigy, x - bndL.mux, y - bndL.muy)
+                    kbb_eff, bndL.sigx, bndL.sigy, x - bndL.mux, y - bndL.muy, evaluator)
                 beRx, beRy, HxxR, HyyR = _gaussian_beambeam_kick_response(
-                    kbb_eff, bndR.sigx, bndR.sigy, x - bndR.mux, y - bndR.muy)
+                    kbb_eff, bndR.sigx, bndR.sigy, x - bndR.mux, y - bndR.muy, evaluator)
             else
-                beLx, beLy = gaussian_beambeam_kick(
+                beLx, beLy = _gaussian_force(gaussian_beambeam_kick, evaluator,
                     bndL.sigx, bndL.sigy, x - bndL.mux, y - bndL.muy)
-                beRx, beRy = gaussian_beambeam_kick(
+                beRx, beRy = _gaussian_force(gaussian_beambeam_kick, evaluator,
                     bndR.sigx, bndR.sigy, x - bndR.mux, y - bndR.muy)
             end
             Kx_a = half_ns * (zL * beLx + zR * beRx)
@@ -1065,6 +1100,7 @@ function _gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::B
     isempty(workspaces) && throw(ArgumentError(
         "GaussianPIC CPU collide needs at least one scratch workspace; got an empty pool."))
     _require_linear_slice_interpolation(pic, "GaussianPICPoissonSolver")
+    _record_gaussian_field!(gsolver, CPUThreadsBackend)
     # Reset and report the dropped-charge counter, as the plain-PIC twin does
     # (2026-08-05_b audit, U10-2). This solver shares `_PICCPUWorkspace` and
     # calls into `_pic_interaction!`, which increments `workspace.dropped[]`,
@@ -1677,7 +1713,7 @@ function _sliced_kick!(fields, g::GaussianPICPoissonSolver, field, potentials,
         _gpic_apply_kick_range!(
             pic, field, field_grid, phiL, L.Ex, L.Ey, phiR, R.Ex, R.Ey,
             bndL, bndR, cmom, kick_scale, half_ns, kbb_eff, mom.mpx, mom.mpy,
-            hzi, zbias, center, mode === :coupled, T, first_i, last_i)
+            hzi, zbias, center, mode === :coupled, T, first_i, last_i, _solver_field_tag(g))
     end
     return nothing
 end
