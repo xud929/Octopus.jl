@@ -1,5 +1,6 @@
 """Offline workflow controls. Use python3 -B tools/harness/test_campaign.py -v."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -18,8 +19,8 @@ import campaign_publish as publication
 import campaign_run as runner
 import campaign_store as store
 from campaign_trial import FIRST, SECOND, FIXTURE, VERIFIER, setup, task, plan
-from catalog import ROOT, git
-from test_workflow import receipt
+from catalog import ROOT, digest, git
+from test_workflow import LOG, receipt
 import checks
 import routes
 
@@ -75,7 +76,7 @@ else:
             self.assertNotEqual(r.returncode, 0)
 
 
-class Queue(unittest.TestCase):
+class CampaignFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -107,6 +108,276 @@ class Queue(unittest.TestCase):
         request = SimpleNamespace(operation=op, batch=self.batch, **args)
         return publication.publish(self.db, self.root, self.state, request)
 
+
+class Recovery(CampaignFixture):
+    """Use live parent identities and disposable Git candidates. Gate output is synthetic."""
+
+    def stage(self):
+        self.approve()
+        self.assertEqual(self.run_batch(), "review")
+        self.target = self.publish()["tree"]
+        self.publish("stage", tree=self.target)
+        self.out = self.root / "result"
+        self.out.mkdir()
+
+    @contextmanager
+    def parent(self, name, status=0):
+        file = self.out / (name + ".receipt")
+        with subprocess.Popen([PYTHON, "-B", "-c", f"input(); exit({status})"], stdin=subprocess.PIPE) as child:
+            try:
+                file.write_text("process " + json.dumps(checks.process(child.pid)) + "\n")
+                yield dict(receipt=file, pid=child.pid)
+            finally:
+                child.communicate(b"done\n")
+        self.assertEqual(child.returncode, status)
+
+    def complete(self, file, status=0, log=None):
+        if log is None:
+            log = LOG if not status else LOG.replace("sample.jl ok", "sample.jl failed").replace(
+                "2 0 0 7 0 0 1", "1 0 1 6 1 0 1").split("Parallel gate:")[0] + (
+                    "ERROR: Package Octopus errored during testing\n")
+        if not file.with_suffix(".log").exists():
+            file.with_suffix(".log").write_text(log)
+        with file.open("a") as stream:
+            stream.write(f"full lane, four threads, parallel=1\ntree {self.target}\nexit {status}\n"
+                         f"{digest(log)}  {file.stem}.log\ntree after {self.target}\nworktree equals index\n")
+
+    def bound(self, status=1):
+        self.stage()
+        with self.parent("first", status) as args:
+            self.publish("bind", **args)
+        file = args["receipt"]
+        self.complete(file, status)
+        return file
+
+    def commit(self):
+        git("commit", "-q", "-F", str(self.folder / "message"), root=self.root)
+        return git("rev-parse", "HEAD", root=self.root)
+
+    def test_retry_publication(self):
+        old = self.bound()
+        prior = [old, old.with_suffix(".log")]
+        contents = [file.read_bytes() for file in prior]
+        with self.parent("retry") as fresh:
+            with self.assertRaisesRegex(ValueError, "already bound"):
+                self.publish("bind", **fresh)
+            self.publish("rebind", failed=old, **fresh)
+        self.complete(fresh["receipt"])
+        self.assertEqual(publication.tree(self.root), self.target)
+        head = self.commit()
+        with self.assertRaises(ValueError):
+            self.publish("confirm", receipt=old, commit=head)
+        for _ in range(2):
+            self.assertEqual(self.publish("confirm", receipt=fresh["receipt"], commit=head)["published"], head)
+        with self.parent("late") as late, self.assertRaises(ValueError):
+            self.publish("rebind", failed=fresh["receipt"], **late)
+        info = self.info()
+        self.assertEqual(len(info["attempts"]), 1)
+        events = info["events"]
+        self.assertEqual(sum(e["event"] == "published" for e in events), 1)
+        self.assertEqual(sum(e["event"] == "gate bound" for e in events), 2)
+        failure, = [json.loads(e["detail"]) for e in events if e["event"] == "gate failed"]
+        self.assertEqual((failure["receipt"], failure["exit"]), (str(old), 1))
+        self.assertEqual([failure["receipt_sha256"], failure["log_sha256"]], list(map(digest, contents)))
+        self.assertEqual([file.read_bytes() for file in prior], contents)
+
+    def test_live_uncertain_interrupted(self):
+        self.stage()
+        with self.parent("first", 1) as active:
+            self.publish("bind", **active)
+            old = active["receipt"]
+            self.complete(old, 1)
+            with self.parent("live") as live, self.assertRaisesRegex(ValueError, "live"):
+                self.publish("rebind", failed=old, **live)
+        with self.parent("retry") as fresh:
+            with patch("checks.liveness", return_value="unknown"), self.assertRaisesRegex(ValueError, "unknown"):
+                self.publish("rebind", failed=old, **fresh)
+            original = self.info()["events"]
+            with patch("campaign_store.event", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+                self.publish("rebind", failed=old, **fresh)
+            self.assertEqual(self.info()["events"], original)
+            self.publish("rebind", failed=old, **fresh)
+
+    def test_success_is_final(self):
+        old = self.bound(status=0)
+        with self.parent("retry") as fresh, self.assertRaisesRegex(ValueError, "exit"):
+            self.publish("rebind", failed=old, **fresh)
+        self.assertEqual(self.publish("confirm", receipt=old, commit=self.commit())["gate"]["units"], 2)
+
+    def test_failed_proof(self):
+        old = self.bound()
+        log = old.with_suffix(".log")
+        text, output = old.read_text(), log.read_text()
+        previous = self.info()["events"]
+        with self.parent("retry") as fresh:
+            for invalid in (text.replace("tree ", "head " + "0"*40 + "\ntree ", 1),
+                            text.split("exit")[0], text.replace("exit 1", "exit 0\nexit 1"),
+                            text.replace("exit 1", "exit -1"), text.replace("exit 1", "exit 999"),
+                            text.replace("exit 1", "exit 1\n" + text.splitlines()[0]),
+                            text.replace('"pid":', '"pid":-1,"pid":'),
+                            text.replace(self.target, git("rev-parse", "HEAD^{tree}", root=self.root)),
+                            text.replace(digest(output), "0"*64), text.replace("first.log", "wrong.log"),
+                            text.replace("parallel=1", "parallel=2"), text.replace("equals", "differs from")):
+                old.write_text(invalid)
+                with self.subTest(receipt=invalid), self.assertRaises(ValueError):
+                    self.publish("rebind", failed=old, **fresh)
+                self.assertEqual(self.info()["events"], previous)
+            for invalid in (LOG, output.split("ERROR:")[0], output + "Testing Octopus tests passed\n",
+                            output + "ERROR: Package Octopus errored during testing\n",
+                            output.replace("workers, at most 1", "workers, at most 2")):
+                old.write_text(text.replace(digest(output), digest(invalid)))
+                log.write_text(invalid)
+                with self.subTest(log=invalid), self.assertRaises(ValueError):
+                    self.publish("rebind", failed=old, **fresh)
+                self.assertEqual(self.info()["events"], previous)
+            old.write_text(text)
+            log.write_text(output)
+            with self.assertRaisesRegex(ValueError, "wrong receipt"):
+                self.publish("rebind", failed=fresh["receipt"], **fresh)
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                self.publish("rebind", failed=old, receipt=old, pid=fresh["pid"])
+            self.assertEqual(self.info()["events"], previous)
+            self.publish("rebind", failed=old, **fresh)
+
+    def test_stale_candidate(self):
+        old = self.bound()
+        original = self.info()["events"]
+        with self.parent("gone") as gone:
+            pass
+        with self.assertRaises((OSError, ValueError)):
+            self.publish("rebind", failed=old, **gone)
+        with self.parent("retry") as fresh:
+            args = dict(failed=old, **fresh)
+            new = fresh["receipt"]
+            good = new.read_text()
+            new.write_text(old.read_text().splitlines()[0] + "\n")
+            with self.assertRaisesRegex(ValueError, "unrelated"):
+                self.publish("rebind", **args)
+            new.write_text(good)
+            new.with_suffix(".log").symlink_to(self.out / "missing")
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                self.publish("rebind", **args)
+            new.with_suffix(".log").unlink()
+            attempt, = self.info()["attempts"]
+            for path in [self.state / f"{self.batch}-{FIRST}.txt", self.state / attempt["id"] / "check.txt",
+                         self.root / "loss.json"]:
+                data = path.read_bytes()
+                path.write_bytes(data + b"changed\n")
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    self.publish("rebind", **args)
+                path.write_bytes(data)
+            git("commit", "--allow-empty", "-q", "-F", str(self.folder / "message"), root=self.root)
+            with self.assertRaisesRegex(ValueError, "base"):
+                self.publish("rebind", **args)
+            self.assertEqual(self.info()["events"], original)
+
+    def test_competing_replacements(self):
+        old = self.bound()
+        with self.parent("left") as left, self.parent("right") as right:
+            def replace(fresh):
+                return subprocess.run([ROOT / "tools/agent", "campaign", "--state", self.state,
+                                       "rebind", self.batch, "--failed", old, "--pid", str(fresh["pid"]),
+                                       "--receipt", fresh["receipt"]], capture_output=True, text=True)
+            with ThreadPoolExecutor(2) as pool:
+                results = list(pool.map(replace, [left, right]))
+            self.assertEqual(sorted(r.returncode for r in results), [0, 1], results)
+            winner = next(json.loads(r.stdout)["pid"] for r in results if r.returncode == 0)
+            chosen, other = (left, right) if left["pid"] == winner else (right, left)
+            self.assertIn("wrong receipt", replace(other).stderr)
+        self.complete(chosen["receipt"])
+        self.assertEqual(self.publish("confirm", receipt=chosen["receipt"], commit=self.commit())["gate"]["units"], 2)
+        self.assertEqual(sum(e["event"] == "gate failed" for e in self.info()["events"]), 1)
+
+    def test_receipt_alias(self):
+        self.stage()
+        with self.parent("first") as args:
+            alias = self.out / "old.receipt"
+            alias.symlink_to(args["receipt"])
+            alias.with_suffix(".log").write_text(LOG)
+            self.publish("bind", **args)
+        self.complete(alias)
+        head = self.commit()
+        self.assertFalse(args["receipt"].with_suffix(".log").exists())
+        with self.assertRaises(ValueError):
+            self.publish("confirm", receipt=alias, commit=head)
+        self.assertEqual(self.info()["status"], "staged")
+
+    def test_process_stamp(self):
+        self.stage()
+        with self.parent("first") as args:
+            file = args["receipt"]
+            stamp = file.read_text()
+            for bad in [stamp.replace('"pid":', '"pid":-1,"pid":'),
+                        stamp.replace(f'"pid": {args["pid"]}', f'"pid": {args["pid"]}.0')]:
+                file.write_text(bad)
+                with self.subTest(stamp=bad), self.assertRaises(ValueError):
+                    self.publish("bind", **args)
+
+    def test_changed_program(self):
+        self.stage()
+        with self.parent("first") as args:
+            (self.folder / "fixture.py").write_text(FIXTURE + "# edited\n")
+            with self.assertRaisesRegex(ValueError, "executable"):
+                self.publish("bind", **args)
+
+    def test_changed_source(self):
+        self.stage()
+        with self.parent("first") as args:
+            self.db.execute("UPDATE inbox SET stale=1 WHERE id=?", (FIRST,))
+            with self.assertRaisesRegex(ValueError, "stale"):
+                self.publish("bind", **args)
+
+    def test_gate_reader(self):
+        identity = checks.process(os.getpid())
+        stamp = "process " + json.dumps(identity) + "\n"
+        path = receipt(self.root)
+        body = path.read_text()
+        for bad in [stamp + stamp, stamp.replace('"pid":', '"pid":-1,"pid":')]:
+            path.write_text(bad + body)
+            with self.subTest(stamp=bad), self.assertRaises(ValueError):
+                checks.gate(path, self.root)
+        for text in [stamp + body.replace("  full.log", "  other/full.log"),
+                     stamp + "worktree changed\n" + body,
+                     stamp.replace('"pid":', '"pid":-1,"pid":') + body,
+                     stamp + body.replace("worktree equals", "NOT worktree equals"),
+                     stamp + "full lane, four threads, parallel=0\n" + body,
+                     stamp + "fast lane, four threads, parallel=1\n" + body]:
+            path.write_text(text)
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                checks.gate(path, self.root, identity=identity)
+        path.write_text(body.replace("  full.log", "  " + str(path.with_suffix(".log"))))
+        self.assertEqual(checks.gate(path, self.root)["passed"], 7)
+        counts = "2 0 0 7 0 0 1"
+        for log in [LOG.replace("Testing Octopus", "NOT Testing Octopus"),
+                    LOG.replace("workers, at most 1", "workers, at most 42"),
+                    LOG.replace("at most 1", "at most 2").replace("    CUDA arm:",
+                        "at most 1 workers at a time, lane=full\n    CUDA arm:"),
+                    LOG.replace("    CUDA arm:", "  workers at a time: parallel=2\n    CUDA arm:"),
+                    LOG.replace(counts, "2 0 1 7 0 0 1 " + counts), LOG.replace(counts, counts[:-1] + "-1")]:
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                checks.gate(receipt(self.root, log), self.root)
+
+    def test_cuda_markers(self):
+        header, start, end, tail = LOG.split("\n", 3)
+        self.assertTrue(checks.gate_log(LOG, {"sample.jl"})["cuda"])
+        # The driver also prints the explicit request and sum of script times in a full run.
+        deployed = "\n".join((header, "  workers at a time: parallel=1", start,
+                              end[:-1] + "; their own times sum to 3.3 s)", tail))
+        self.assertTrue(checks.gate(receipt(self.root, deployed), self.root, gpu=True)["cuda"])
+        for parts in [(start, end, header, tail), (header, end, start, tail),
+                      (header, start, end.replace("1 at a time", "2 at a time"), tail)]:
+            with self.subTest(parts=parts):
+                self.assertFalse(checks.gate_log("\n".join(parts), {"sample.jl"})["cuda"])
+
+    def test_uncertain_observer(self):
+        foreign = dict(checks.process(os.getpid()), namespace="elsewhere")
+        with patch("checks.process", side_effect=PermissionError), patch(
+                "checks.os.kill", side_effect=ProcessLookupError) as probe:
+            self.assertEqual(checks.liveness(foreign), "unknown")
+            probe.assert_not_called()
+
+
+class Queue(CampaignFixture):
     def test_100_writers_and_dedup(self):
         def submit(i):
             with store.database(self.state) as (db, _):

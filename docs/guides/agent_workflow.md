@@ -103,8 +103,21 @@ format only. The sibling log has the same stem and a `.log` suffix.
 It checks the four-thread lane declaration, process exit, SHA-256,
 matching start and finish trees, current checkout, worker identities,
 counts, final accounting and package test result. `--gpu` additionally
-requires the completed CUDA script arm. Read all skipped assertions
-and the invocation yourself. The [verification matrix](../../AGENTS.md#verification-matrix)
+requires the completed CUDA script arm. The start and completion
+messages must occur in order between the gate header and summary,
+with matching script counts and concurrency. Read all skipped
+assertions and the invocation yourself.
+
+Use one line per receipt field. After the optional process stamp, record
+`full lane, four threads, parallel=N` and `tree TREE` with the actual
+worker limit and Git tree ID. After the run append `exit CODE`, the
+output of `sha256sum` on the sibling log, `tree after TREE` and a final
+`worktree equals index` only after checking that equality. The checksum
+may name the sibling by basename, path from the checkout or absolute
+path. Use a unique process stamp for an observed or campaign gate.
+Conflicting identities or lane declarations invalidate the receipt.
+For an authorized repeat see [failed campaign gates](campaign.md#retry-a-failed-staged-gate).
+The [verification matrix](../../AGENTS.md#verification-matrix)
 and [gate procedure](development_workflow.md) remain authoritative.
 For a compiler matrix, `tools/agent evidence FILE.tsv 28` compares unique
 fixture identities with output rows and the sibling process receipt.

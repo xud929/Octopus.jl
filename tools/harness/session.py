@@ -6,7 +6,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 from catalog import ROOT, git, require
-from checks import gate, liveness, process, source
+from checks import gate, liveness, process, require_stamp, source
 from routes import handoff
 
 QUESTIONS = {
@@ -92,8 +92,7 @@ def observe(pid, receipt, root=ROOT):
                 "conflicting process or receipt",
             )
         if receipt and receipt.exists():
-            stamps = [s[8:] for s in receipt.read_text().splitlines() if s.startswith("process ")]
-            require(len(stamps) == 1 and json.loads(stamps[0]) == identity, "unrelated receipt exists")
+            require_stamp(receipt.read_text(), identity)
         state["checks"].append(check)
 
 

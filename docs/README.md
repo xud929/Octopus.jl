@@ -969,6 +969,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Recovery of a failed campaign gate](history/audit_chat_recovery_2026_12_30.md)
+  covers the second coordinator, competing retries and receipt checks.
+<!-- indexed-wholesale: history/audit_chat_recovery_2026_12_30_unit_reports -->
+
 - [Coordinator transfer and review ownership](history/audit_chat_transfer_2026_12_30.md)
   records two live independent reviews and the interruption controls.
 <!-- indexed-wholesale: history/audit_chat_transfer_2026_12_30_unit_reports -->

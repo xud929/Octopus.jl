@@ -316,12 +316,14 @@ def parser(sub):
     cmd.add_parser("issues").add_argument("--repo", required=True)
     cmd.add_parser("status").add_argument("batch", nargs="?")
     cmd.add_parser("approve").add_argument("plan", type=Path)
-    for op in ("run", "resume", "retire", "export", "stage", "bind", "confirm"):
+    for op in ("run", "resume", "retire", "export", "stage", "bind", "rebind", "confirm"):
         q = cmd.add_parser(op)
         q.add_argument("batch")
         if op == "stage":
             q.add_argument("--tree", required=True)
-        if op == "bind":
+        if op == "rebind":
+            q.add_argument("--failed", type=Path, required=True, help="currently bound failed receipt")
+        if op in ("bind", "rebind"):
             q.add_argument("--pid", type=int, required=True)
             q.add_argument("--receipt", type=Path, required=True)
         if op == "confirm":

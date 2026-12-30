@@ -358,3 +358,43 @@ a documentation change. An ordinary Octopus edit outside the campaign
 continues to follow the normal verification matrix. A negative gate or
 an ambiguous staged checkout requires operator review. No campaign
 command commits to the execution branch, pushes or grants permission.
+
+### Retry a failed staged gate
+
+After reviewing a failure, keep the original receipt and log in place.
+For an authorized retry on the same staged candidate, start a **new**
+parent shell with a new receipt name. In that shell use the existing
+`campaign` helper and the batch ID. Run these commands before opening
+the new log.
+
+```sh
+set -o noclobber
+tools/agent identity "$$" > result/retry.receipt || exit 1
+campaign rebind "$batch" --failed result/full.receipt \
+  --pid "$$" --receipt result/retry.receipt || exit 1
+```
+
+Only after a successful response, run the authorized full gate in that
+shell. Append the [receipt fields](agent_workflow.md#recover-a-session)
+and use the new receipt for confirmation after the shell exits.
+`rebind` records the replacement. The operator still runs the gate.
+If a reply is lost, check `campaign status "$batch"` for the last
+`gate bound` path and inspect the corresponding process. Stop when
+the outcome is uncertain.
+
+The failed shell must be known to have ended. Its bound receipt must
+record one nonzero shell exit, matching trees, the final worktree
+assertion and the sibling log's SHA-256. The log must show a full
+parallel run with consistent worker limits, a summary and one
+`ERROR: Package Octopus errored during testing` after that summary.
+A success marker, a truncated log or a missing receipt needs operator
+reconciliation. Keep the approved base, index, worktree, task inputs,
+worker evidence and combined checks intact. Use regular files without
+aliases under `result/`.
+
+The private event history records the failed binding, exit, tree and
+both file digests in the same transaction as the new binding. It
+leaves the original files in place. Competing requests must still
+name the current failed receipt. No worker is rerun and the batch
+remains staged. This operation belongs only to the standalone
+publisher. A chat coordinator cannot publish through it.

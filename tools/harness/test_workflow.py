@@ -339,7 +339,10 @@ class Clients(unittest.TestCase):
                 line = subprocess.check_output(
                     ["tools/agent", "identity", str(child.pid)], cwd=self.root, text=True
                 )
-                path.write_text(line + path.read_text())
+                body = path.read_text()
+                path.write_text(line.replace('"pid":', '"pid":-1,"pid":') + body)
+                self.call("observe", str(child.pid), "--receipt", str(path), code=1)
+                path.write_text(line + body)
                 (check,) = self.call("observe", str(child.pid), "--receipt", str(path))["checks"]
                 self.assertEqual(check["gate"], "unverified")
             finally:

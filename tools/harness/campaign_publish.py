@@ -176,6 +176,72 @@ def candidate(db, state, batch, plan, root, records, guard=None):
         return target, git("diff", "--cached", "--binary", root=work, binary=True), final
 
 
+def gate_path(root, receipt, *, fresh=False):
+    """Use the same unaliased receipt/log pair from binding through confirmation."""
+    path = receipt.absolute()
+    log = path.with_suffix(".log")
+    require(path.is_relative_to(root / "result") and path.suffix == ".receipt"
+            and path.resolve() == path and path.is_file() and path.stat().st_nlink == 1,
+            "expected a regular local result receipt")
+    if fresh:
+        require(not log.is_symlink() and not log.exists(), "gate log already exists")
+    else:
+        require(not log.is_symlink() and log.is_file() and log.stat().st_nlink == 1,
+                "expected a regular sibling gate log")
+    return path
+
+
+def finished_gate(root, batch, plan, receipt, *, failed):
+    require(batch["gate"], "gate is not bound")
+    binding = json.loads(batch["gate"])
+    require(str(receipt.absolute()) == binding["receipt"]
+            and checks.liveness(binding["identity"]) in ("exited", "PID reused"),
+            "wrong receipt or gate still live or unknown")
+    path = gate_path(root, receipt)
+    evidence = checks.read_gate(path, root, binding["identity"], header=binding["header"],
+                                base=plan["head"], failed=failed)
+    require(evidence["tree"] == batch["candidate"], "wrong gate tree")
+    return evidence
+
+
+def current_inputs(db, plan):
+    for spec in plan["tasks"]:
+        require(not submission(db, spec)["stale"], "stale source, review the current issue")
+
+
+def bind_gate(db, root, batch, plan, args):
+    """Replace a proven failure directly, without a window for a second initial bind."""
+    name = batch["id"]
+    require(batch["status"] == "staged" and tree(root) == batch["candidate"], "wrong gate input")
+    require(git("rev-parse", "HEAD", root=root) == plan["head"], "gate needs the approved base")
+    failure = None
+    if args.operation == "rebind":
+        evidence = finished_gate(root, batch, plan, args.failed, failed=True)
+        failure = dict(json.loads(batch["gate"]), **evidence)
+    else:
+        require(not batch["gate"], "gate already bound")
+    path = gate_path(root, args.receipt, fresh=True)
+    identity = checks.process(args.pid)
+    header = path.read_text()
+    checks.require_stamp(header, identity)
+    require(header.endswith("\n") and not re.search(r"^\s*(?:exit\b|tree after\b|worktree\b|[a-f0-9]{64}  )",
+                                                  header, re.M), "expected a fresh live receipt")
+    binding = store.encode(dict(identity=identity, receipt=str(path), header=header))
+    with store.write(db):
+        current_inputs(db, plan)
+        require(not db.execute("SELECT 1 FROM events WHERE batch=? AND event='gate bound' AND detail=?",
+                               (name, str(path))).fetchone(), "previously used gate path")
+        require(checks.process(args.pid) == identity, "gate process changed")
+        cur = db.execute("""UPDATE batches SET gate=? WHERE id=? AND status='staged'
+                         AND gate IS ? AND candidate=? AND final=?""",
+                         (binding, name, batch["gate"], batch["candidate"], batch["final"]))
+        require(cur.rowcount == 1, "gate binding changed")
+        if failure:
+            store.event(db, "gate failed", name, detail=store.encode(failure))
+        store.event(db, "gate bound", name, detail=str(path))
+    return dict(batch=name, pid=args.pid)
+
+
 def publish(db, root, state, args, guard=None):
     name = args.batch
     batch, plan = store.get_batch(db, name)
@@ -184,44 +250,27 @@ def publish(db, root, state, args, guard=None):
     records = checked_runs(db, state, batch, plan)
     require(len(records) == len(plan["tasks"]), "incomplete batch")
     op = args.operation
-    if op == "bind":
+    if op in ("bind", "rebind", "confirm"):
         validate_final(state, batch, plan)
-        require(batch["status"] == "staged" and tree(root) == batch["candidate"], "wrong gate input")
-        require(not batch["gate"], "gate already bound")
-        require(git("rev-parse", "HEAD", root=root) == plan["head"], "gate needs the approved base")
-        identity = checks.process(args.pid)
-        path = args.receipt.resolve()
-        require(path.is_relative_to(root / "result") and path.suffix == ".receipt",
-                "gate receipt belongs in the local result directory")
-        header = path.read_text()
-        stamps = [json.loads(line[8:]) for line in header.splitlines() if line.startswith("process ")]
-        require(stamps == [identity] and not any(line.startswith("exit ") for line in header.splitlines())
-                and not path.with_suffix(".log").exists(), "expected a fresh live receipt before opening its log")
-        with store.write(db):
-            db.execute("UPDATE batches SET gate=? WHERE id=?",
-                       (store.encode(dict(identity=identity, receipt=str(path), header=header)), name))
-            store.event(db, "gate bound", name, detail=str(path))
-        return dict(batch=name, pid=args.pid)
+        check_programs(plan)
+    if op in ("bind", "rebind"):
+        return bind_gate(db, root, batch, plan, args)
     if op == "confirm":
-        validate_final(state, batch, plan)
-        require(batch["gate"], "gate is not bound")
-        binding = json.loads(batch["gate"])
-        require(str(args.receipt.resolve()) == binding["receipt"]
-                and args.receipt.read_text().startswith(binding["header"]) and
-                checks.liveness(binding["identity"]) in ("exited", "PID reused"), "wrong receipt or gate still live")
         require(batch["status"] in ("staged", "published"), "candidate was never staged")
         require(args.commit == git("rev-parse", "HEAD", root=root)
                 and git("rev-parse", "HEAD^{tree}", root=root) == batch["candidate"]
                 and git("rev-parse", "HEAD^", root=root) == plan["head"], "wrong delivery commit")
-        gate = checks.gate(args.receipt, root=root, gpu="gpu" in plan["resources"], identity=binding["identity"])
-        require(gate["tree"] == batch["candidate"], "wrong gate tree")
-        gate["log_sha256"] = digest(args.receipt.with_suffix(".log").read_bytes())
+        gate = finished_gate(root, batch, plan, args.receipt, failed=False)
+        require("gpu" not in plan["resources"] or gate["cuda"], "CUDA arm unverified")
         if batch["publication"]:
             previous, = db.execute("SELECT detail FROM events WHERE batch=? AND event='published'", (name,))
             require(json.loads(previous["detail"])["gate"] == gate, "published gate changed")
         with store.write(db):
             if not batch["publication"]:
-                db.execute("UPDATE batches SET status='published',publication=? WHERE id=?", (args.commit, name))
+                current_inputs(db, plan)
+                cur = db.execute("""UPDATE batches SET status='published',publication=?
+                                 WHERE id=? AND status='staged' AND gate=?""", (args.commit, name, batch["gate"]))
+                require(cur.rowcount == 1, "gate binding changed")
                 db.execute("UPDATE tasks SET status='published' WHERE batch=?", (name,))
                 store.event(db, "published", name, detail=store.encode(dict(commit=args.commit, gate=gate)))
             require(batch["publication"] in (None, args.commit), "conflicting publication")

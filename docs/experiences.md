@@ -107,3 +107,13 @@ Persist the assignment before launch and reconcile its client identity
 before acting on a retry. Measure overlap with the agents' actual work
 intervals. Keep one writer across the entire transfer and rerun earlier
 conditions on each combined commit.
+
+## A failed gate needs its own evidence (2026-12-30)
+
+The [recovery trial](history/audit_chat_recovery_2026_12_30.md)
+found that an exited parent and a nonzero status could accompany a
+passing log. Require a matching failure before replacing a binding.
+Compare every process field and worker limit, and check CUDA messages
+inside the gate in execution order. Keep the old files, record their
+digests and replace only the binding the operator reviewed. Exercise a
+second request after a competing writer has already won.

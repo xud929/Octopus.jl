@@ -47,37 +47,72 @@ def process(pid):
 def liveness(saved):
     try:
         here = process(os.getpid())
-        if any(saved[k] != here[k] for k in ("host", "boot", "namespace")):
-            return "unknown"
+    except (OSError, ValueError, IndexError):
+        # A local ESRCH is meaningful only after establishing the PID namespace.
+        return "unknown"
+    if (not isinstance(saved, dict) or saved.keys() != here.keys()
+            or any(saved[k] != here[k] for k in ("host", "boot", "namespace"))
+            or type(saved["pid"]) is not int or saved["pid"] <= 0 or type(saved["start"]) is not int):
+        return "unknown"
+    try:
         return "running" if saved == process(saved["pid"]) else "PID reused"
     except (OSError, ValueError, IndexError):
         try:
             os.kill(saved["pid"], 0)
         except ProcessLookupError:
             return "exited"
-        except OSError:
+        except (OSError, OverflowError):
             pass
         return "unknown"
 
 
-def gate_log(log, files):
-    header = re.findall(r"^=== PARALLEL GATE: (\d+) suite files, .*lane=full ===$", log, re.M)
+def require_stamp(text, identity):
+    """Bind exactly one unambiguous, type-correct process stamp to the observed process."""
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "duplicate process field")
+        return obj
+
+    stamps = re.findall(r"^\s*process\b(.*)$", text, re.M)
+    if identity is None and not stamps:
+        return  # Historical standalone receipts have no process stamp.
+    require(len(stamps) == 1, "expected one process stamp")
+    stamp = json.loads(stamps[0], object_pairs_hook=unique)
+    require(isinstance(stamp, dict) and type(stamp.get("pid")) is int and stamp["pid"] > 0
+            and type(stamp.get("start")) is int and stamp["start"] >= 0
+            and all(isinstance(stamp.get(k), str) and stamp[k] for k in ("host", "boot", "namespace"))
+            and (identity is None or stamp == identity), "unrelated gate process")
+
+
+def gate_sections(log, files, width):
+    header = re.search(r"^=== PARALLEL GATE: (\d+) suite files, at most ([1-9]\d*) workers at a time, "
+                       r"lane=full ===$", log, re.M)
     require(
-        files
-        and header == [str(len(files))]
+        files and header and header[1] == str(len(files))
         and log.count("=== PARALLEL GATE:") == 1
         and not re.search(r"^(?:=== ONLY|  shard \d+/|  keep_going=true|.*LANE SKIP)", log, re.M),
         "partial or diagnostic run",
     )
-    require(log.count("=== PARALLEL GATE SUMMARY:") == 1, "missing or repeated summary")
-    tail = log.split("=== PARALLEL GATE SUMMARY:")[1]
-    require(tail.startswith(f" {len(files)} workers,"), "wrong worker count")
+    declared = re.findall(r"^  workers at a time: parallel=(.*)$", log, re.M)
+    require((width is None or width == header[2]) and declared in ([], [header[2]]),
+            "inconsistent gate parallelism")
+    summary = re.search(r"^=== PARALLEL GATE SUMMARY: (\d+) workers, at most (\d+) at a time, wall .+ ===$",
+                        log, re.M)
+    require(summary and log.count("=== PARALLEL GATE SUMMARY:") == 1
+            and summary.start() > header.end() and summary.groups() == header.groups(),
+            "missing or inconsistent gate summary")
+    return log[header.end():summary.start()], log[summary.end():]
+
+
+def gate_log(log, files, width=None):
+    body, tail = gate_sections(log, files, width)
     totals = []
     for line in tail.splitlines():
         cells = line.split()
         if cells and cells[0].endswith(".jl"):
-            require(len(cells) >= 10 and cells[1] == "ok", "failed worker")
-            done, skip, fail, passed, failed, errored, broken = map(int, cells[-7:])
+            require(len(cells) == 11 and cells[1] == "ok" and cells[3] == "min"
+                    and all(n.isdecimal() for n in cells[4:]), "failed or malformed worker")
+            done, skip, fail, passed, failed, errored, broken = map(int, cells[4:])
             require(
                 done > 0 and passed > 0 and skip == fail == failed == errored == 0, "worker incomplete"
             )
@@ -93,10 +128,13 @@ def gate_log(log, files):
         len(accounted) == 1 and accounted[0][0] == accounted[0][1] and int(accounted[0][0]) > 0,
         "missing passing accounting testset",
     )
-    require(tail.rstrip().endswith("Testing Octopus tests passed"), "missing Pkg.test success")
-    gpu = re.findall(r"^    CUDA arm: (\d+) scripts,", log, re.M)
-    completed = re.findall(r"^    CUDA arm wall time: .*? s for (\d+) scripts ", log, re.M)
-    active = bool(len(gpu) == 1 and int(gpu[0]) > 0 and gpu == completed and "NO CUDA DEVICE" not in log)
+    require(tail.rstrip().split("\n")[-1].strip() == "Testing Octopus tests passed"
+            and "Package Octopus errored during testing" not in log, "missing Pkg.test success")
+    gpu = re.search(r"^    CUDA arm: ([1-9]\d*) scripts, ([1-9]\d*) at a time$", body, re.M)
+    completed = re.search(r"^    CUDA arm wall time: .*? s for (\d+) scripts \((\d+) at a time[;)]", body, re.M)
+    active = bool(gpu and completed and gpu.end() < completed.start() and gpu.groups() == completed.groups()
+                  and log.count("    CUDA arm: ") == log.count("    CUDA arm wall time: ") == 1
+                  and "NO CUDA DEVICE" not in log)
     return dict(
         workers=len(totals),
         units=units,
@@ -107,27 +145,38 @@ def gate_log(log, files):
     )
 
 
-def gate(receipt, root=ROOT, gpu=False, identity=None):
-    """Only the full parallel form. Never infer success from an exit code alone."""
-    text = receipt.read_text()
-    if identity is not None:
-        stamps = re.findall(r"^process (.*)$", text, re.M)
-        require(len(stamps) == 1 and json.loads(stamps[0]) == identity, "unrelated gate process")
-    raw = receipt.with_suffix(".log").read_bytes()
-    widths = re.findall(r"^full lane, four threads, parallel=([1-9]\d*)$", text, re.M)
-    require(
-        re.findall(r"^exit (.*)$", text, re.M) == ["0"]
-        and len(widths) == 1
-        and f"at most {widths[0]} workers at a time, lane=full" in raw.decode(),
-        "incomplete receipt",
-    )
-    (tree,) = re.findall(r"^tree ([a-f0-9]{40})$", text, re.M)
-    require(
-        re.findall(r"^tree after (.*)$", text, re.M) == [tree]
-        and text.rstrip().endswith("worktree equals index"),
-        "tree changed during run",
-    )
-    require(re.findall(r"^([0-9a-f]{64})  .*$", text, re.M) == [digest(raw)], "log digest mismatch")
+def read_gate(receipt, root, identity, *, header="", base=None, failed=False):
+    """Read the receipt and sibling log once. A failed run must have its own positive evidence."""
+    data = receipt.read_bytes()
+    text = data.decode()
+    require(text.startswith(header), "bound gate header changed")
+    require_stamp(text, identity)
+    log_file = receipt.with_suffix(".log")
+    raw = log_file.read_bytes()
+    log = raw.decode()
+    lines = text.rstrip().splitlines()
+    if base is not None:
+        heads = [s for s in lines if re.match(r"\s*head\b", s)]
+        require(heads in ([], ["head " + base]), "wrong receipt base")
+    lanes = [s for s in lines if re.match(r"\s*\w+ lane\b", s)]
+    lane = len(lanes) == 1 and re.fullmatch(r"full lane, four threads, parallel=([1-9]\d*)", lanes[0])
+    exits = [s for s in lines if re.match(r"\s*exit\b", s)]
+    require(lane and len(exits) == 1 and re.fullmatch(r"exit (0|[1-9]\d{0,2})", exits[0]), "incomplete receipt")
+    code = int(exits[0][5:])
+    require((1 <= code <= 255) if failed else code == 0, "unexpected gate exit")
+    trees = [s for s in lines if re.match(r"\s*tree\b", s)]
+    require(len(trees) == 2 and re.fullmatch(r"tree [a-f0-9]{40}", trees[0])
+            and trees[1] == "tree after " + trees[0][5:]
+            and lines[-1] == "worktree equals index"
+            and [s for s in lines if "worktree" in s.split()] == [lines[-1]],
+            "tree changed during run")
+    tree = trees[0][5:]
+    checksum = digest(raw)
+    sums = re.findall(r"^([0-9a-f]{64})  (.*)$", text, re.M)
+    require(len(sums) == 1 and sums[0][0] == checksum, "log digest mismatch")
+    named = Path(sums[0][1])
+    require(str(named) == log_file.name or (root / named).resolve() == log_file.resolve(),
+            "wrong sibling log")
     require(
         not hidden(root)
         and git("cat-file", "-t", tree, root=root) == "tree"
@@ -141,9 +190,22 @@ def gate(receipt, root=ROOT, gpu=False, identity=None):
         for s in (root / "test/suite_minutes.tsv").read_text().splitlines()
         if s and not s.startswith("#")
     }
-    result = gate_log(raw.decode(), files)
+    if failed:
+        _, tail = gate_sections(log, files, lane[1])
+        require("Testing Octopus tests passed" not in log
+                and log.count("Package Octopus errored during testing") == 1
+                and re.search(r"^ERROR: Package Octopus errored during testing\b", tail, re.M),
+                "missing or contradictory Pkg.test failure")
+        return dict(tree=tree, log_sha256=checksum, receipt_sha256=digest(data), exit=code)
+    return dict(tree=tree, log_sha256=checksum, **gate_log(log, files, lane[1]))
+
+
+def gate(receipt, root=ROOT, gpu=False, identity=None):
+    """Only the full parallel form. Never infer success from an exit code alone."""
+    result = read_gate(receipt, root, identity)
     require(not gpu or result["cuda"], "CUDA arm unverified")
-    return dict(tree=tree, **result)
+    del result["log_sha256"]
+    return result
 
 
 def evidence(tsv, expected):
