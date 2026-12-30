@@ -1,0 +1,22 @@
+windowsstandard 107 unchanged lines 107
+400 particles 14 max CPU/CUDA/cross 40.955464296007776 30.35236941025035 29.0
+windowscandidate 107 unchanged lines 107
+400 particles 14 max CPU/CUDA/cross 27.402376818143047 25.91280407528307 30.0
+witness 25 unchanged lines 25
+2000 particles 24 max CPU/CUDA/cross 6.037269371142527 6.037269371142527 4.0
+impulses 12 unchanged lines 12
+float32-check 36 unchanged lines 25
+changed hash 31 of 36
+first difference 25 (family = GaussianPICPoissonSolver, gpu = true, route = NamedTuple(), longitudinal = false, strength = 1.0e-12, moved = false, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f (family = GaussianPICPoissonSolver, gpu = true, route = NamedTuple(), longitudinal = false, strength = 1.0e-12, moved = true, method = :quadrature, precision = Float32, change = ((0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0
+store32 2 unchanged lines 2
+fields 63 unchanged lines 63
+transition 45 unchanged lines 45
+Float32 1.0e-12 18 distinct 13 largest normalized difference 9.6865e-09 relative luminosity 6.571722366288668e-08
+Float32 1.0e-10 18 distinct 18 largest normalized difference 8.880531e-08 relative luminosity 6.57174092921764e-08
+paired stores verified (strength = 1.0e-12, counts = [(t = 1, impulse = 2753, store = 2), (t = 2, impulse = 2743, store = 0)]
+paired stores verified (strength = 1.0e-10, counts = [(t = 1, impulse = 2662, store = 84), (t = 2, impulse = 2679, store = 172)]
+final production launches
+Float32 1.0e-12 18 distinct 14 largest normalized difference 9.6865e-09 relative luminosity 6.571722366288668e-08
+Float32 1.0e-10 18 distinct 18 largest normalized difference 4.4406455e-08 relative luminosity 6.571744393113477e-08
+paired stores verified (strength = 1.0e-12, counts = [(t = 1, impulse = 2753, store = 2), (t = 2, impulse = 2743, store = 0)]
+paired stores verified (strength = 1.0e-10, counts = [(t = 1, impulse = 2662, store = 84), (t = 2, impulse = 2679, store = 172)]

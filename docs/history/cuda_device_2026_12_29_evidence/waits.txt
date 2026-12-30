@@ -1,0 +1,28 @@
+('1', 'direct', 'false') 44.2716 44.0931 0.0497 0.0916 43.6011 0.4028 0.0 102464.0 nonzero JIT/GC 0
+('1', 'direct', 'true') 44.3194 44.1397 0.0491 0.1429 43.5935 0.403 43.6718 102496.0 nonzero JIT/GC 0
+('1', 'native', 'false') 44.6887 6.845 0.1349 0.2242 0.0008 44.0891 0.0 102624.0 nonzero JIT/GC 0
+('1', 'native', 'true') 44.7348 6.9302 0.131 0.3006 0.0008 44.0551 43.8114 102656.0 nonzero JIT/GC 0
+('1', 'whole', 'false') 44.7281 6.8773 0.0 0.0 0.0 0.0 0.0 104704.0 nonzero JIT/GC 0
+('1', 'worker', 'false') 45.1642 6.8566 0.1326 0.2177 43.7662 0.8133 0.0 102624.0 nonzero JIT/GC 0
+('1', 'worker', 'true') 45.2443 6.9129 0.1336 0.2931 43.7509 0.8258 43.7921 102656.0 nonzero JIT/GC 0
+('5', 'direct', 'false') 214.9582 214.0831 0.0505 0.0974 214.289 0.405 0.0 102464.0 nonzero JIT/GC 0
+('5', 'direct', 'true') 215.006 214.1542 0.0497 0.148 214.2766 0.4033 214.3569 102496.0 nonzero JIT/GC 0
+('5', 'native', 'false') 218.2977 9.8854 0.6262 0.6135 0.0025 216.6974 0.0 102624.0 nonzero JIT/GC 0
+('5', 'native', 'true') 218.4536 10.0522 0.6169 0.7673 0.0017 216.6132 214.8412 102656.0 nonzero JIT/GC 0
+('5', 'whole', 'false') 218.4738 10.0493 0.0 0.0 0.0 0.0 0.0 104704.0 nonzero JIT/GC 0
+('5', 'worker', 'false') 219.5781 9.8954 0.4335 0.3924 215.7822 2.746 0.0 102624.0 nonzero JIT/GC 0
+('5', 'worker', 'true') 219.8313 10.0195 0.4268 0.5357 215.7281 2.7227 214.645 102656.0 nonzero JIT/GC 0
+('1', 'direct', 'false') outside events or whole wall, block medians 44.2694 44.3559 44.2713 44.2731 44.279 44.2733 44.262 44.2608 span 0.0951
+('1', 'direct', 'true') outside events or whole wall, block medians 0.6414 0.7089 0.6451 0.6526 0.6431 0.641 0.6396 0.6443 span 0.0692
+('1', 'native', 'false') outside events or whole wall, block medians 44.681 44.695 44.671 44.689 44.6989 44.6859 44.6896 44.6925 span 0.0279
+('1', 'native', 'true') outside events or whole wall, block medians 0.9238 0.903 0.9334 0.9395 0.936 0.9277 0.9147 0.9067 span 0.0364
+('1', 'whole', 'false') outside events or whole wall, block medians 44.5356 44.7433 44.7102 44.7277 44.7275 44.7291 44.7125 44.7398 span 0.2077
+('1', 'worker', 'false') outside events or whole wall, block medians 45.1466 45.1602 45.1583 45.1709 45.1925 45.1549 45.1641 45.1609 span 0.0458
+('1', 'worker', 'true') outside events or whole wall, block medians 1.3684 1.5111 1.4253 1.4397 1.4607 1.4918 1.4539 1.4713 span 0.1427
+('5', 'direct', 'false') outside events or whole wall, block medians 215.0515 214.9152 214.9891 214.9745 214.9583 214.8994 214.958 214.8514 span 0.2002
+('5', 'direct', 'true') outside events or whole wall, block medians 0.5991 0.653 0.5929 0.6615 0.6009 0.6529 0.6223 0.6514 span 0.0685
+('5', 'native', 'false') outside events or whole wall, block medians 218.4957 217.8506 218.3126 218.3733 218.2091 218.3881 218.4083 218.4972 span 0.6465
+('5', 'native', 'true') outside events or whole wall, block medians 3.6241 3.6479 3.6681 3.6311 3.6071 3.5934 3.731 3.5223 span 0.2086
+('5', 'whole', 'false') outside events or whole wall, block medians 218.48 218.4113 218.6888 218.4901 218.3557 218.1882 218.5392 218.4677 span 0.5006
+('5', 'worker', 'false') outside events or whole wall, block medians 219.548 219.0349 219.8136 219.6081 218.9701 219.7001 219.9458 219.7456 span 0.9757
+('5', 'worker', 'true') outside events or whole wall, block medians 5.2598 5.1268 5.0638 5.1076 5.1915 5.0529 5.0943 5.1952 span 0.2069

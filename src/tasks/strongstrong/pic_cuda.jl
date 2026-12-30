@@ -83,8 +83,10 @@ if _HAS_CUDA
         go through here and, on a GPU, checks each such kernel's ceiling against
         the thread count its site can hand it (fix batch 2026-10-19, unit P).
         """
-        @inline function _cuda_launch_capped!(f::F, launch, stream, args...;
-                                              max_blocks::Integer=typemax(Int)) where {F}
+        @inline function _cuda_launch_capped!(f::F, launch, stream, args::Vararg{Any,N};
+                                              max_blocks::Integer=typemax(Int)) where {F,N}
+            # Specializing on N reduces host allocation when forwarding
+            # the same argument list repeatedly, especially for bounds.
             kernel = CUDA.@cuda launch = false f(args...)
             usable = CUDA.maxthreads(kernel)
             threads = min(launch.threads, usable)

@@ -1,0 +1,32 @@
+W/flat/cross/mixed/Float64 fused
+first-open-weak-cuda device 42.4375 [42.3385,42.5365] wall 44.2704 B 62416 ratio to repaired 0.9945 same output True 244/0.16666666666666666/744
+first-start-weak-cuda device 42.6711 [42.6094,42.7552] wall 44.4773 B 62416 ratio to repaired 1.0000 same output True 254/0.16666666666666666/744
+first-boundary-W-cuda device 42.3828 [42.2943,42.4167] wall 43.9428 B 62416 ratio to repaired 0.9932 same output True 255/0.16666666666666666/824
+W/flat/cross/mixed/Float64 isolated
+first-open-weak-cuda device 38.4193 [38.3359,38.4505] wall 40.0030 B 48400 ratio to repaired 0.9005 same output True 71/0.5/112,171/0.16666666666666666/32,72/0.5/400
+first-start-weak-cuda device 42.6641 [42.6120,42.6953] wall 44.1217 B 48400 ratio to repaired 1.0000 same output True 71/0.5/112,206/0.16666666666666666/32,72/0.5/400
+first-boundary-W-cuda device 38.3931 [38.3776,38.4218] wall 39.7052 B 48400 ratio to repaired 0.8999 same output True 71/0.5/112,175/0.16666666666666666/112,72/0.5/400
+W/flat/cross/sorted/Float64 fused
+first-open-weak-cuda device 30.2888 [30.1924,30.3099] wall 32.0804 B 62416 ratio to repaired 0.9921 same output True 244/0.16666666666666666/744
+first-start-weak-cuda device 30.5312 [30.4515,30.5439] wall 32.3373 B 62416 ratio to repaired 1.0000 same output True 254/0.16666666666666666/744
+first-boundary-W-cuda device 30.2370 [30.2023,30.2757] wall 31.8387 B 62416 ratio to repaired 0.9904 same output True 255/0.16666666666666666/824
+W/flat/cross/sorted/Float64 isolated
+first-open-weak-cuda device 28.7578 [28.6667,28.8197] wall 30.1268 B 48400 ratio to repaired 0.9431 same output True 71/0.5/112,171/0.16666666666666666/32,72/0.5/400
+first-start-weak-cuda device 30.4915 [30.4427,30.5175] wall 31.7492 B 48400 ratio to repaired 1.0000 same output True 71/0.5/112,206/0.16666666666666666/32,72/0.5/400
+first-boundary-W-cuda device 28.7243 [28.7135,28.7682] wall 30.0248 B 48400 ratio to repaired 0.9420 same output True 71/0.5/112,175/0.16666666666666666/112,72/0.5/400
+W/round/cross/mixed/Float64 fused
+first-open-weak-cuda device 101.2370 [101.0443,101.3385] wall 103.5175 B 62416 ratio to repaired 1.3396 same output False 244/0.16666666666666666/744
+first-start-weak-cuda device 75.5723 [75.3333,75.5964] wall 77.6943 B 62416 ratio to repaired 1.0000 same output True 254/0.16666666666666666/744
+first-boundary-W-cuda device 92.4114 [92.3615,92.4368] wall 94.8913 B 62416 ratio to repaired 1.2228 same output True 255/0.16666666666666666/824
+W/round/cross/mixed/Float64 isolated
+first-open-weak-cuda device 101.2734 [100.9922,101.3333] wall 103.3992 B 48400 ratio to repaired 1.3413 same output False 71/0.5/112,171/0.16666666666666666/32,72/0.5/400
+first-start-weak-cuda device 75.5052 [75.2495,75.5389] wall 77.1198 B 48400 ratio to repaired 1.0000 same output True 71/0.5/112,206/0.16666666666666666/32,72/0.5/400
+first-boundary-W-cuda device 92.3385 [92.3099,92.3534] wall 94.9738 B 48400 ratio to repaired 1.2229 same output True 71/0.5/112,175/0.16666666666666666/112,72/0.5/400
+W/round/cross/sorted/Float64 fused
+first-open-weak-cuda device 61.8099 [61.5868,61.8379] wall 63.9629 B 62416 ratio to repaired 1.3138 same output False 244/0.16666666666666666/744
+first-start-weak-cuda device 47.0469 [46.9472,47.0996] wall 48.7162 B 62416 ratio to repaired 1.0000 same output True 254/0.16666666666666666/744
+first-boundary-W-cuda device 51.3177 [51.2839,51.3516] wall 52.8073 B 62416 ratio to repaired 1.0908 same output True 255/0.16666666666666666/824
+W/round/cross/sorted/Float64 isolated
+first-open-weak-cuda device 61.8125 [61.6038,61.8490] wall 63.3767 B 48400 ratio to repaired 1.3147 same output False 71/0.5/112,171/0.16666666666666666/32,72/0.5/400
+first-start-weak-cuda device 47.0164 [46.8524,47.0443] wall 48.4014 B 48400 ratio to repaired 1.0000 same output True 71/0.5/112,206/0.16666666666666666/32,72/0.5/400
+first-boundary-W-cuda device 51.3099 [51.2860,51.3340] wall 52.5350 B 48400 ratio to repaired 1.0913 same output True 71/0.5/112,175/0.16666666666666666/112,72/0.5/400

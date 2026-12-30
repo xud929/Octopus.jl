@@ -112,7 +112,8 @@ never shares the host with a timed turn.
 
 OUTPUT. A printed table and a TSV (OCTOPUS_SURVEY_OUT, default
 result/gpu_element_survey/survey.tsv): a `#` header line with the source tree,
-its commit and whether its src/ was modified, the device, the sizes and the
+its commit and whether its src/ was modified (both unknown for a source
+archive outside version control), the device, the sizes and the
 date; the `# excluded` lines; then one row per kind and option row: label,
 kind, source (registry example / documented instance / tracking method /
 variant example / option row), instance (the first copy's parameters), N, K,
@@ -159,11 +160,18 @@ GATE-CUDA-ARM: env OCTOPUS_SURVEY_N=4096 OCTOPUS_SURVEY_K=1 OCTOPUS_SURVEY_TURNS
 # ---------------------------------------------------------------------------
 # Loading: OCTOPUS_SRC (a tree's `src/` directory) if set, else the tree this
 # script sits in; a process that already loaded Octopus (the gate's preload)
-# keeps it. The loaded source path is printed and written to the TSV header,
-# so a row always names the tree it measured.
+# keeps it. Resolve a relative request once, against the caller's working
+# directory. A preloaded package reports its actual path regardless of ENV.
 # ---------------------------------------------------------------------------
-if !isdefined(Main, :Octopus)
-    include(joinpath(get(ENV, "OCTOPUS_SRC", joinpath(@__DIR__, "..", "src")), "Octopus.jl"))
+const OCTOPUS_SOURCE = if isdefined(Main, :Octopus)
+    let p = pathof(Octopus)
+        p === nothing ? nothing : dirname(p)
+    end
+else
+    let src = abspath(get(ENV, "OCTOPUS_SRC", joinpath(@__DIR__, "..", "src")))
+        include(joinpath(src, "Octopus.jl"))
+        src
+    end
 end
 using .Octopus
 using Statistics, Printf
@@ -193,11 +201,6 @@ SURVEY.k >= 1 && SURVEY.n >= 1 && SURVEY.turns >= 1 && SURVEY.warmup >= 1 && SUR
 if SURVEY.backend === :cuda
     CUDA.functional(false) || error("gpu_element_survey: CUDA is not functional; the survey measures the CUDA backend " *
                                     "(OCTOPUS_SURVEY_BACKEND=cpu runs the plan and the physics on the CPU, untimed)")
-end
-# The source the module was loaded from: the package's file under a preload,
-# else the `src/` directory included above.
-const OCTOPUS_SOURCE = let p = pathof(Octopus)
-    p === nothing ? abspath(get(ENV, "OCTOPUS_SRC", joinpath(@__DIR__, "..", "src"))) : dirname(p)
 end
 
 # ---------------------------------------------------------------------------
@@ -587,17 +590,26 @@ end
 # The run.
 # ---------------------------------------------------------------------------
 _slug(s) = replace(lowercase(s), r"[^a-z0-9]+" => "_")
-_git(args...) = try
-    strip(read(Cmd(`git $(args)`; dir=OCTOPUS_SOURCE), String))
-catch
-    "unknown"
+function _survey_revision(source)
+    source === nothing && return ("unknown", "unknown")
+    # source is the loaded src/ itself. An archive under result/ can
+    # inherit a parent checkout whose HEAD says nothing about that copy.
+    git(args...) = readchomp(`git -C $source $args`)
+    try
+        git("ls-files", "--", "Octopus.jl") == "Octopus.jl" || return ("unknown", "unknown")
+        head = git("rev-parse", "HEAD")
+        status = git("status", "--porcelain", "--", ".")
+        return head, isempty(status) ? "clean" : "MODIFIED"
+    catch err
+        err isa InterruptException && rethrow()
+        return ("unknown", "unknown")
+    end
 end
 
 function run_survey()
     t_start = time()
-    commit = _git("rev-parse", "HEAD")
-    dirty = isempty(_git("status", "--porcelain", "--", "src")) ? "clean" : "MODIFIED"
-    println("gpu_element_survey: Octopus from ", OCTOPUS_SOURCE, " (commit ", commit, ", src/ ", dirty, ")")
+    commit, dirty = _survey_revision(OCTOPUS_SOURCE)
+    println("gpu_element_survey: Octopus from ", something(OCTOPUS_SOURCE, "unknown"), " (commit ", commit, ", src/ ", dirty, ")")
     println("backend=", SURVEY.backend, " N=", SURVEY.n, " K=", SURVEY.k, " turns=", SURVEY.turns, " warmup=",
             SURVEY.warmup, " repeats=", SURVEY.repeats, " sass=", SURVEY.sass, " seed=", SURVEY.seed,
             " threads=", Threads.nthreads())
@@ -698,7 +710,7 @@ function report_survey(s)
             "kernels", "registers", "stack_bytes", "spill_stores", "spill_loads", "sass_total", "fp64_class", "mufu",
             "mufu_rcp64h", "calls", "sass_per_element", "compile_s", "digest", "rms_x", "rms_pz"]
     out = IOBuffer()
-    println(out, "# gpu_element_survey octopus_source=", OCTOPUS_SOURCE, " commit=", s.commit, " src=", s.dirty,
+    println(out, "# gpu_element_survey octopus_source=", something(OCTOPUS_SOURCE, "unknown"), " commit=", s.commit, " src=", s.dirty,
             " device=", s.device, " arch=", s.arch, " backend=", SURVEY.backend, " N=", N, " K=", K,
             " turns=", SURVEY.turns, " warmup=", SURVEY.warmup, " repeats=", SURVEY.repeats, " seed=", SURVEY.seed,
             " threads=", Threads.nthreads(), " julia=", VERSION, " date=", Libc.strftime("%Y-%m-%dT%H:%M:%S", time()))

@@ -1,0 +1,36 @@
+src/tasks/Tasks.jl:2580:    line = _prepare_segment(rep,runtime_elems,policy,base_ctx)
+src/tasks/Tasks.jl:3098:    bound = _map_tuple_bounded(entry -> _bind_aperture_entry(entry, record, id), entries)
+src/tasks/Tasks.jl:3138:    CompositeLine(_map_tuple_bounded(o -> _aperture_rebind(o, record, id), op.ops))
+src/tasks/Tasks.jl:3229:    bound = _map_tuple_bounded(entry -> _bind_survey_entry(entry, rf_kicks, shares, rf_ents,
+src/tasks/Tasks.jl:3293:    CompositeLine(_map_tuple_bounded(o -> _survey_rebind(o, kicks, ds, ents, total, id, acc_id),
+src/tasks/Tasks.jl:3387:    return _map_tuple_bounded(entry -> _chain_rebind_entry(entry, replacements, id), entries)
+src/tasks/Tasks.jl:3439:    CompositeLine(_map_tuple_bounded(o -> _chain_rebind(o, replacements, id), op.ops))
+src/tasks/turn_segments.jl:15:@inline _bare_turn(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_bare_turn,w.ops))
+src/tasks/turn_segments.jl:62:function _prepare_segment(rep,elems,policy::ResolvedCPUExecutionPolicy,ctx)
+src/tasks/turn_segments.jl:68:_prepare_segment(rep,elems,policy,ctx) = nothing
+src/tasks/turn_segments.jl:75:struct _DeviceLine{T}
+src/tasks/turn_segments.jl:78:Adapt.adapt_structure(to, line::_DeviceLine) = line.ops
+src/tasks/turn_segments.jl:83:struct _SegmentInput
+src/tasks/turn_segments.jl:86:function Adapt.adapt_structure(to, input::_SegmentInput)
+src/tasks/turn_segments.jl:94:    return _map_tuple_indexed(Adapt.adapt(to),ops)
+src/tasks/turn_segments.jl:97:@inline function _convert_segment(ops::Tuple)
+src/tasks/turn_segments.jl:100:    input = length(ops) >= 32 && !(ops isa NTuple) ? _SegmentInput(ops) : ops
+src/tasks/turn_segments.jl:104:mutable struct _DevicePiece{H,D}
+src/tasks/turn_segments.jl:120:@inline _device_entry(w::CompositeLine) = CompositeLine(_map_tuple_bounded(_device_entry,w.ops))
+src/tasks/turn_segments.jl:126:    return :(_DeviceLine(($(entries...),)))
+src/tasks/turn_segments.jl:128:function _refresh_piece!(piece::_DevicePiece{H},ctx) where H
+src/tasks/turn_segments.jl:142:function _launch_ready!(rep,p::_DevicePiece,policy,ctx,stream)
+src/tasks/turn_segments.jl:154:Base.@nospecializeinfer function _prepare_segment(rep,@nospecialize(elems),policy::ResolvedCUDAExecutionPolicy,ctx)
+src/tasks/turn_segments.jl:165:        converted = _convert_segment(ops)
+src/tasks/turn_segments.jl:169:        ready = _DeviceLine(converted)
+src/tasks/turn_segments.jl:170:        n = _cuda_resolve_fused_blocks(policy,rep,ready,1,ctx)
+src/tasks/turn_segments.jl:171:        push!(pieces,_DevicePiece(ops,ready,n))
+src/tasks/turn_segments.jl:196:        line = _prepare_segment(rep,segment.elements[],policy,ctx)
+src/tasks/turn_segments.jl:221:        line = _prepare_segment(rep,ops,policy,ctx)
+src/track/Track.jl:19:@inline _map_tuple_bounded(mapper::F, entries::Tuple) where {F} = map(mapper, entries)
+src/track/Track.jl:20:Base.@nospecializeinfer function _map_tuple_bounded(mapper::F,
+src/track/Track.jl:22:	return _map_tuple_indexed(mapper, entries)
+src/track/Track.jl:27:Base.@nospecializeinfer function _map_tuple_indexed(mapper::F,
+src/track/phase6d_track.jl:924:		function _cuda_resolve_fused_blocks(policy::ResolvedCUDAExecutionPolicy,
+src/track/phase6d_track.jl:1178:			blocks = _cuda_resolve_fused_blocks(policy, rep, elems, turns, ctx)
+src/track/phase6d_track.jl:1202:			blocks = Tuple(_cuda_resolve_fused_blocks(policy, rep, piece, 1, ctx) for piece in pieces)

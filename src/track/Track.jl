@@ -19,6 +19,13 @@ end
 @inline _map_tuple_bounded(mapper::F, entries::Tuple) where {F} = map(mapper, entries)
 Base.@nospecializeinfer function _map_tuple_bounded(mapper::F,
 		@nospecialize(entries::_LongHostTuple)) where {F}
+	return _map_tuple_indexed(mapper, entries)
+end
+
+# Also used for kernel arguments below the host fusion limit, where the
+# generic tuple map already allocates one copy of the tuple per entry.
+Base.@nospecializeinfer function _map_tuple_indexed(mapper::F,
+		@nospecialize(entries::Tuple)) where {F}
 	Base.@noinline
 	mapped = Vector{Any}(undef, length(entries))
 	for i in 1:length(entries)

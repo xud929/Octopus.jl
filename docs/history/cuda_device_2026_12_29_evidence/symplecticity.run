@@ -1,0 +1,11 @@
+2026-12-29T17:44:22-05:00
+ 17:44:22 up 376 days,  6:56,  6 users,  load average: 26.01, 29.23, 35.16
+cba286ad0483c01b04752588fe3f02c5f464f5c0
+38e796e9bb1d89053b3304e1498683671e42c819e4befe5d488739b0d208d0f9  -
+CUDA_VISIBLE_DEVICES=0, CPU=32,33,35,36, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/gpudep:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+-L /home/cfsd/dxu/Library/Julia/Octopus/docs/history/gaussian_2026_12_28_evidence/U1/load.jl validation/symplecticity_validation.jl
+wall 70.61 cpu 106% maxrss 2044784 exit 0
+2026-12-29T17:45:34-05:00
+ 17:45:34 up 376 days,  6:57,  6 users,  load average: 26.69, 28.71, 34.54
+exit 0

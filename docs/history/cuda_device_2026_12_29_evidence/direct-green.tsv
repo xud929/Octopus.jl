@@ -1,0 +1,7 @@
+=== extracted: Prepared device arguments respect whole tuple adaptation (turn_modulation.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Prepared device arguments respect whole tuple adaptation |    5      5  5.1s
+=== extracted: Device argument conversion preserves live entries with linear storage (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+Device argument conversion preserves live entries with linear storage |    6      6  13.6s
+=== extracted run finished; failed blocks: 0 ===

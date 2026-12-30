@@ -1,0 +1,23 @@
+change 2 7.043818539553826e-7
+change 3 3.5257454866766125e-7
+change 4 4.936044377679139e-7
+submit 6 3 _cuda_collision_gather_kernel! 4 2 us (17.117, 19.5375, 39.075)
+submit 6 3 _cuda_pic_force_luminosity_bounds_indexed_kernel! 13 450 us (4.907, 5.669, 2785.436)
+submit 6 3 _cuda_pic_kick_pair_indexed_longitudinal_kernel! 45 225 us (70.78, 79.496, 19083.651)
+submit 6 3 _cuda_collision_scatter_kernel! 4 2 us (10.39, 14.692, 29.384)
+submit 6 4 _cuda_collision_gather_kernel! 4 2 us (17.015, 18.166, 36.332)
+submit 6 4 _cuda_pic_force_luminosity_bounds_indexed_kernel! 13 450 us (4.95, 5.7185, 2807.582)
+submit 6 4 _cuda_pic_kick_pair_indexed_longitudinal_kernel! 45 225 us (54.213, 61.041, 14855.917)
+submit 6 4 _cuda_collision_scatter_kernel! 4 2 us (9.789, 15.201, 30.402)
+submit 6 1 _cuda_collision_gather_kernel! 4 2 us (17.344, 18.289, 36.578)
+submit 6 1 _cuda_pic_force_luminosity_bounds_indexed_kernel! 13 450 us (11.875, 12.8605, 6287.99)
+submit 6 1 _cuda_pic_kick_pair_indexed_longitudinal_kernel! 45 225 us (73.919, 86.863, 20617.038)
+submit 6 1 _cuda_collision_scatter_kernel! 4 2 us (10.062, 14.7765, 29.553)
+submit 6 2 _cuda_collision_gather_kernel! 4 2 us (13.732, 16.7445, 33.489)
+submit 6 2 _cuda_pic_force_luminosity_bounds_indexed_kernel! 13 450 us (5.011, 5.714, 2797.066)
+submit 6 2 _cuda_pic_kick_pair_indexed_longitudinal_kernel! 45 225 us (71.965, 82.393, 19643.206)
+submit 6 2 _cuda_collision_scatter_kernel! 4 2 us (10.932, 15.4665, 30.933)
+1 per turn ms, bytes, GC ms and compile s per call 110.497 [103.6,113.911] 4.66617e+07 [4.66615e+07,4.66617e+07] 36.7177 [32.7711,39.5768] 0 [0,0] paired % 0.0 0 /6 faster
+2 per turn ms, bytes, GC ms and compile s per call 106.084 [93.6111,109.12] 4.54953e+07 [4.54947e+07,4.54959e+07] 37.1172 [27.8306,40.3673] 0 [0,0] paired % -3.38 6 /6 faster
+3 per turn ms, bytes, GC ms and compile s per call 102.976 [94.3065,107.702] 4.5065e+07 [4.50638e+07,4.50655e+07] 35.8347 [29.9996,40.4607] 0 [0,0] paired % -6.3 6 /6 faster
+4 per turn ms, bytes, GC ms and compile s per call 101.855 [95.9879,106.223] 3.03879e+07 [3.03877e+07,3.03886e+07] 38.4951 [34.4214,42.7867] 0 [0,0] paired % -7.1 6 /6 faster

@@ -1,0 +1,12 @@
+2026-12-29T14:50:10-05:00
+ 14:50:10 up 376 days,  4:02,  5 users,  load average: 33.79, 35.63, 37.09
+cba286ad0483c01b04752588fe3f02c5f464f5c0
+b7c1d77448c538d57c34d1bea8eff4ec02624a2b77fb84f473b7dce665db3480  -
+CUDA_VISIBLE_DEVICES=, CPU=4,5,6,7, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/convert-cpu:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/testdepot:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+321496, julia
+--check-bounds=yes test/run_extracted_testsets.jl Device argument conversion preserves live entries with linear storage Prepared device arguments respect whole tuple adaptation Small CPU lines retain allocation-free admitted tracking Large stochastic lines are thread-count invariant Large public tracking and optics use the same ordered maps Large host plans preserve value-based eligibility and aliased storage Large heterogeneous admission and composite walks allocate linearly Large flat and owned binding preserves callback order and linear allocation No method grows a Core.Box outside the argued allowlist Every allocation pin reads the least of several measurements, or is exempt by name with its reason
+wall 233.72 cpu 112% maxrss 2640584 exit 0
+2026-12-29T14:54:03-05:00
+ 14:54:03 up 376 days,  4:06,  5 users,  load average: 34.12, 35.53, 36.79
+exit 0

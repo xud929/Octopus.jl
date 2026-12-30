@@ -1,0 +1,15 @@
+/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+T = Float32
+n = 31
+bytes = 2624
+T = Float32
+n = 40
+bytes = 14080
+T = Float32
+n = 130
+bytes = 40752
+T = Float64
+n = 300
+bytes = 143624
+Test Summary:                                                         | Pass  Total   Time
+Device argument conversion preserves live entries with linear storage |    8      8  19.2s

@@ -1,0 +1,31 @@
+=== extracted: Device argument conversion preserves live entries with linear storage (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+Device argument conversion preserves live entries with linear storage |    8      8  21.1s
+=== extracted: Prepared device arguments respect whole tuple adaptation (turn_modulation.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Prepared device arguments respect whole tuple adaptation |    5      5  0.9s
+=== extracted: Small CPU lines retain allocation-free admitted tracking (large_lattice_execution.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Small CPU lines retain allocation-free admitted tracking |    2      2  1.8s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  4.2s
+=== extracted: Large public tracking and optics use the same ordered maps (large_lattice_execution.jl) ===
+Test Summary:                                              | Pass  Total     Time
+Large public tracking and optics use the same ordered maps |    9      9  1m26.0s
+=== extracted: Large host plans preserve value-based eligibility and aliased storage (large_lattice_execution.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Large host plans preserve value-based eligibility and aliased storage |   11     11  5.7s
+=== extracted: Large heterogeneous admission and composite walks allocate linearly (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+Large heterogeneous admission and composite walks allocate linearly |   10     10  4.5s
+=== extracted: Large flat and owned binding preserves callback order and linear allocation (large_lattice_execution.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Large flat and owned binding preserves callback order and linear allocation |   22     22  12.1s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.2s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.5s
+=== extracted run finished; failed blocks: 0 ===

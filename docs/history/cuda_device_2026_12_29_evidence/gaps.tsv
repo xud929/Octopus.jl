@@ -1,0 +1,58 @@
+/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl 1.12.4 4 NVIDIA RTX 4500 Ada Generation 6.3.1
+initial Float32 ("3dcfff99d7a98636f6dbdc75c224102608107cc93ceae6faf747220512aa82cf", "88263e02e5155e39dc0221c1215fc14fa496dd25b313324775c240a3c0673dba")
+strong_strong_collision (solver = :PICPoissonSolver, turn = 0, kbb1 = -9.908396f-9, kbb2 = -9.0078944f-10, numeric_type = Float32, type_source = :chosen, beam_type = Float64, slice_ordered = true, field_workspace_type = Float32)
+solver_runtime (solver = :PICPoissonSolver, configuration = (kbb1 = nothing, kbb2 = nothing, luminosity_scale = nothing, grid = (128, 128), deposit_method = :CIC, green_type = :integrated, green_cache = true, field_derivative = :second, slice_interpolation = :linear, interaction_grid = :slice_pair, grid_extent = :extrema, grid_extent_sigma = 6.0f0, min_transverse_extent = (0.0f0, 0.0f0), grid_quantize = 0.0f0, green_cache_min_ratio = 0.5f0, green_cache_growth = 0.25f0, longitudinal_kick = true, batch_mode = :wavefront, cuda_async = true, cuda_batch_fft = true, cuda_wavefront_fft = true, cuda_indexed_wavefront = true, luminosity_grid = nothing, luminosity_deposit_method = nothing, luminosity_schedule = nothing, slicing = LongitudinalSlicing(15, :normal_quantile, 100, :centroid, Float64[]), slicing1 = nothing, slicing2 = nothing, backend_configurations = (), numeric_type = (type = Float32, source = :chosen), resolved_slicing1 = LongitudinalSlicing(15, :normal_quantile, 100, :centroid, Float64[]), resolved_slicing2 = LongitudinalSlicing(15, :normal_quantile, 100, :centroid, Float64[]), resolved_luminosity_grid = (128, 128), resolved_luminosity_deposit_method = :CIC))
+pic_pair_schedule (batch_mode = :wavefront, requested = :wavefront, pairs = 225, batches = 29, widest_batch = 15, pair_workers = 1, inner_workers = 0, ranks = 1, exchange = :none, schedule = :none, device = true)
+cuda_pic_algorithm (batch_mode = :wavefront, cuda_async = true, cuda_batch_fft = true, cuda_wavefront_fft = true, cuda_indexed_wavefront = true, detailed_timing = false)
+lum Float32 [1.0256905198507781e30, 1.0336297623817785e30, 1.0440736725374293e30, 1.0531327581667115e30, 1.0600954153090545e30, 1.0652183140275352e30, 1.0686975269785224e30, 1.0704979197553835e30, 1.0711495307721558e30, 1.071516137526954e30, 1.0726832798479281e30, 1.0752758212680917e30, 1.0792958018497653e30, 1.0845390642451613e30, 1.0901096433062181e30] digest ("7b5cd51d6c1cd3c9ff6d9595c73d660bb85932373059b19846693e4c72617ca3", "06e29d2a4b3aa1484354c16f0c572bf9720ccd84c72cb7aa659619c956b955fc")
+window	0	false	false	121.67029439999999	43.0226342	4.59857184e7	0.014095222	0.125549996,0.119111668,0.11161712500000001,0.11675038900000001,0.12019474200000001	22cd05049330c1e540354e65a6a05256a122e7c0254b922c19d01f9ea661a82e	52c0e66fbed005b35c442837f95e932e8b64e51cad1e2f86343bc04294fd7e2e
+timeline (0, false) 16787 span busy idle gaps>=5ms (437.0323657989502, 42.32921600341797, 394.7031497955322, 317.38176345825195)
+window	0	true	false	437.1619428	229.66381020000003	4.64363104e7	0.099520309	0.38562556800000003,1.142952212,0.078762444,0.11376238400000001,0.463544624	55d967db733c195a05987f650e499224af8a367ee9d8ff4f9dd677da4b259209	f34ead9b33b64caaf10178089f3077d2fb5a8638cd47aebce906c88668939b32
+timeline (0, true) 17117 span busy idle gaps>=5ms (278.25207710266113, 41.74766540527344, 236.5044116973877, 4.337072372436523)
+window	0	true	true	278.363335	0.0	4.59169744e7	0.0	0.084217994,0.15218878300000002,0.39507231400000004,0.36570691800000005,0.393714016	6659c32dd60953f20b4326c1a3589a7270d31d107fe983cbf7e2997ca7104bba	68e5c8577c048995fb90bab7ce3e156c27b7ba0ba505395b8a7a33781fbe065f
+window	0	false	true	231.7669414	0.0	4.59034656e7	0.0	0.08120519500000001,0.19959176,0.18762303400000002,0.240207141,0.44930319700000004	4c0213297bfb3521c991ba1f9a0b7d2a32cc893f623faf7e06226d30bae331c4	404c2db6f2e897e9cded7bb9d885d6497be1420b641a5b59410edae5fdb2df6b
+window	1	false	true	173.72329440000001	0.0	4.59115104e7	0.0	0.089595939,0.20075705800000002,0.198726077,0.18875812,0.18986517700000002	fe74df22e621ec3873b7989d8c8c63f2a13ed97618e1c582914d1a9c07914e62	2e333dfe1b83c2a194649c2396175d212ceb6158fb6e0eff9643aa6166936ed6
+window	1	false	false	91.7407478	15.212240799999998	4.58989632e7	0.0	0.109469305,0.074592688,0.100020566,0.072424995,0.101293847	a83cb6af6465918441c686051a78a68d1843db9fc68f8c501fb8c3f0be45c83a	04b1175c7dadbe079de7dfcd0fc2b367242952334b0ba8514758ef6da2a7d41c
+timeline (1, false) 16669 span busy idle gaps>=5ms (146.4622974395752, 41.649723052978516, 104.81257438659668, 62.9488468170166)
+window	1	true	false	146.55436	53.2511398	4.5898496e7	0.0	0.077577351,0.278623192,0.077568888,0.22228608300000002,0.07581544900000001	9581e9f00e454c2ddfe18f8ad7457c6cb8d8ee745990d51ca74b00cd26a133eb	b6da2a123a9fef56181d85e1c4855820be7b9106c59cf772dd6e77ba42447cdc
+timeline (1, true) 16801 span busy idle gaps>=5ms (163.57874870300293, 41.95809364318848, 121.62065505981445, 8.398771286010742)
+window	1	true	true	163.7759384	0.0	4.58961952e7	0.0	0.09688305100000001,0.20500144,0.204769639,0.159989084,0.15130832400000002	1b562ae5b5de9641252bbf51f9abac2faffff8cebb71e2f4bf0be4736b384b54	f5a33aa60e8dbef05083685b4e716f1417d7670ac9426cda4311e2c53013a82d
+timeline (2, true) 16801 span busy idle gaps>=5ms (158.32500457763672, 42.31586456298828, 116.00914001464844, 1.0628223419189453)
+window	2	true	true	158.48876579999998	0.0	4.58961504e7	0.0	0.089766309,0.203730934,0.17246187100000002,0.152961561,0.17269230500000002	d4c14a99559982828fb4fc0c9eba9faffbdceb3509cf8b6cca1156164146c317	6870240eba00d0f3ae3b9d4175c6e2fd082ec13e0b27edf8225fa0c9ba927ef0
+window	2	false	true	151.1346304	0.0	4.58961664e7	0.0	0.08466643500000001,0.19215821800000002,0.18609966900000002,0.14304186600000002,0.14882578400000002	17d378628a992662079800e0e33750c011bd6fb516a5a844a8099e74e3d38796	d755ba2950369e96bbc4f2b286aaa270b2ecfd107b5e90b289a11715a4f8258c
+window	2	false	false	90.05328940000001	14.1547238	4.58978016e7	0.0	0.101760237,0.073663745,0.09446306600000001,0.104640123,0.07485824	450a8cf42270e009db0a384237be6a87389af082782e576a8250f8bb41c32b36	2e26a39528c3fefb7b992d9e03e0f7b1e8d00f6a148968b70d4faad5354aa58d
+timeline (2, false) 16645 span busy idle gaps>=5ms (108.26334953308105, 41.19820594787598, 67.06514358520508, 29.180622100830078)
+window	2	true	false	108.43849480000002	22.47272	4.59004288e7	0.0	0.120149982,0.077145657,0.12685675100000002,0.075010716,0.142114455	653b3b63480f0faaa5723af7623f4a546d3082a0f6a730ba758669f140f1f2d7	eac59a4eb948bcfe02ec40250d00942e01d8837df7c99637943f6a1d518362ba
+timeline (3, false) 16669 span busy idle gaps>=5ms (170.09739875793457, 41.224002838134766, 128.8733959197998, 74.64098930358887)
+window	3	true	false	170.2837834	62.952148799999996	4.58986144e7	0.0	0.12660548600000002,0.086058494,0.463140612,0.085981105,0.088652781	3dda21f323f4d1df39cfeea9be2b40a61cc3d716942071055b8cf2008c598115	8e12936c3764d2eb5569ede2d314b913b10e3927c8b7cf230b327589a6c63f64
+timeline (3, true) 16801 span busy idle gaps>=5ms (144.74101066589355, 41.38498306274414, 103.35602760314941, 0.0)
+window	3	true	true	144.90783000000002	0.0	4.5896144e7	0.0	0.08444415400000001,0.185979214,0.18000721800000002,0.14049196900000002,0.132792555	2aafa4663eaf0300dc801075b3ff846cf8d0a2b513eb9648f98275c1386d050b	e398f334d338950e48c03cf290c25dda82c4a77fa8fcaf8a9a6771733b71ecca
+window	3	false	true	147.31510480000003	0.0	4.589616e7	0.0	0.080725484,0.18711196700000002,0.166830574,0.15216321700000002,0.148905806	ac53e2293d43bfbd4fa10cf33864aaa67cfc3027bf347f979d4483e4de738048	729239fe11c8ee5c99e939908643116f13e2f579b0ee62abfc12445d34dd14db
+window	3	false	false	91.602567	15.768487200000001	4.58990304e7	0.0	0.10726619200000001,0.072969718,0.10118128600000001,0.07259902800000001,0.103042987	8c0bdcca7ca260db33b29ba7ab7bd1f46096cffb2a1a2cad6cbbc4b438fa7251	3ba4ac43a6db6cb3d6e8775a9d5dfb1d5f28362509a16bc755c45f2f3ef7778c
+window	4	false	false	93.5586348	15.9427732	4.58990432e7	0.0	0.110801624,0.07565943400000001,0.10513567400000001,0.07377767,0.101546627	8631969ceec5827106c99f3ddc4a9fd2f29c61ef404de7687258e834ce0fb7f1	832df7aeae0d3062f7cc88e23359a41c1439c4e18227a84603bf8fbda5821b3d
+timeline (4, false) 16669 span busy idle gaps>=5ms (265.00892639160156, 41.92795753479004, 223.08096885681152, 181.3232421875)
+window	4	true	false	265.1932308	130.2048334	4.5898608e7	0.0	0.14183342100000002,0.078087353,0.947848463,0.077403102,0.079854328	71cb7ba0addc1f7ce484ad90f7965023a3cb718d5357765f76f78f2116e13126	6ada4251085faff4b4b78885c6b4070998eb376b21166842d9663921f0e60e97
+timeline (4, true) 16767 span busy idle gaps>=5ms (214.76244926452637, 41.69058799743652, 173.07186126708984, 60.10332107543945)
+window	4	true	true	214.9472028	0.0	4.5894416e7	0.0	0.080224608,0.306380091,0.330487358,0.188039655,0.168729272	6fe4cc1dbb3f9233552c59154d9bd1c6eafad15ac47e75709ca199a117c218fe	dc33f8ea6ae62ff876639da7633b6a7d6749d287a89a9c0153a1331fe3cbc836
+window	4	false	true	169.5845296	0.0	4.58961376e7	0.0	0.08467286,0.221713977,0.22140906300000002,0.156046609,0.16324439000000002	282623fde7081d8f8ecab166c21204e14a0ea4bcef3f4d4d11712306941c57d1	4c83e563f6b18fb758f7f75d2499dbfefb8afb2573ef94c137ef61a0d43b02b2
+sample 0.003 114884
+bytes 54644 #_cuda_launch_capped!#3362@pic_cuda.jl:112/_cuda_launch_capped!@pic_cuda.jl:86
+bytes 37940 #_cuda_launch_capped!#3362@pic_cuda.jl:88/_cuda_launch_capped!@pic_cuda.jl:86
+bytes 1612 _cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1585/_cuda_pic_collide_wavefront!@pic_cuda.jl:455
+bytes 1304 _cuda_pic_deposit_drifted_indexed_plane_pair!@pic_cuda.jl:3371/#_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3142
+bytes 1304 #_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3192/_cuda_pic_solve_wavefront_fields_indexed_batched_fft!@pic_cuda.jl:3115
+bytes 1208 _cuda_pic_build_green_fft@pic_cuda.jl:3828/_cuda_pic_cached_green_prep!@pic_cuda.jl:2593
+bytes 1048 _cuda_indices_from_mask@pic_cuda.jl:942/#_cuda_slices_from_boundaries#3425@pic_cuda.jl:5914
+bytes 1024 #_cuda_launch_capped!#3362@pic_cuda.jl:86/_cuda_launch_capped!@pic_cuda.jl:86
+bytes 904 _cuda_pic_wavefront_luminosity_indexed@pic_cuda.jl:3901/_cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1541
+bytes 900 _cuda_pic_cached_green_prep!@pic_cuda.jl:2579/_cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1530
+bytes 768 _pic_green_entry_usable@pic_cpu.jl:2337/_cuda_pic_green_entry_usable@pic_cuda.jl:2614
+bytes 704 _cuda_pic_wavefront_luminosity_indexed@pic_cuda.jl:3905/_cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1541
+bytes 672 #_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3208/_cuda_pic_solve_wavefront_fields_indexed_batched_fft!@pic_cuda.jl:3115
+bytes 632 _cuda_launch_capped!@pic_cuda.jl:86/_cuda_pic_launch_kick_pair_indexed!@pic_cuda.jl:2535
+bytes 544 _cuda_pic_deposit_drifted_indexed_plane_pair!@pic_cuda.jl:3371/#_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3137
+bytes 512 _cuda_pic_wavefront_workspace!@pic_cuda.jl:2819/_cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1516
+bytes 480 _pic_interaction_grids@pic_cpu.jl:2136/_cuda_pic_finish_interaction_indexed@pic_cuda.jl:2032
+bytes 448 #_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3137/_cuda_pic_solve_wavefront_fields_indexed_batched_fft!@pic_cuda.jl:3115
+bytes 432 _cuda_pic_cached_green_prep!@pic_cuda.jl:2579/_cuda_pic_interaction_wavefront_indexed_batched_fft!@pic_cuda.jl:1526
+bytes 428 #_cuda_pic_solve_wavefront_fields_indexed_batched_fft!#3408@pic_cuda.jl:3142/_cuda_pic_solve_wavefront_fields_indexed_batched_fft!@pic_cuda.jl:3115

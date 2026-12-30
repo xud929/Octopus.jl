@@ -72,6 +72,27 @@ measured in that session's scratch and is recorded only here (stated
 
 ## Measure before designing, and record the negatives
 
+- Price conversion at the actual call boundary. On a 300-entry line,
+  passing the original tuple to the occupancy query converted it again
+  even with a warm occupancy cache. An indexed walk and a query on the
+  ready argument cut preparation from 14,960,192 to 262,184 B without
+  retaining a beam or loss record across windows. Test whole-tuple
+  extensions on both Adapt entry points. An outer Octopus wrapper can
+  hide the operation that makes a tuple method applicable.
+  [CUDA setup, 2026-12-29](history/audit_cuda_device_2026_12_29.md#3-short-cuda-windows-and-host-setup).
+- Bracket the profiler with ordinary windows. Tracing a million-particle
+  PIC run left device activity near 42 ms per turn but increased the
+  observed span from about 86 to 148 ms. Even a device-only trace added
+  gaps. In a separate experiment, removing all reported spills from a
+  repeated patch changed its numerical fingerprint with little change
+  in turn time. Compare complete calls and both endpoints before acting
+  on one hardware metric.
+  [CUDA measurements, 2026-12-29](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams).
+- Check the source actually loaded, including absolute and relative
+  paths and a preloaded package. Git run in a source directory can
+  report a clean nonexistent subdirectory or the commit enclosing an
+  untracked export. Verify the entry file is tracked before using HEAD.
+  [Survey correction, 2026-12-29](history/audit_cuda_device_2026_12_29.md#survey-provenance-correction).
 - The F16 velocity-slip closure shipped only on its third design; the first
   two were plausible and measurably wrong, and both dead ends are recorded in
   the theory note so nobody rediscovers them (arc_survey_and_velocity_slip.md §4).

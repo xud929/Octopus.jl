@@ -1,0 +1,9 @@
+Precompiling packages...
+  55208.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 57 seconds. 156 already precompiled.
+Precompiling packages...
+   7937.6 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+   9195.1 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds

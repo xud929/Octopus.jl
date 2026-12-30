@@ -1,0 +1,11 @@
+2026-12-29T14:53:24-05:00
+ 14:53:24 up 376 days,  4:05,  5 users,  load average: 34.57, 35.80, 36.94
+cba286ad0483c01b04752588fe3f02c5f464f5c0
+b7c1d77448c538d57c34d1bea8eff4ec02624a2b77fb84f473b7dce665db3480  -
+CUDA_VISIBLE_DEVICES=0, CPU=32,33,35,36, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/gpudep:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+--check-bounds=yes /home/cfsd/dxu/Library/Julia/Octopus/docs/history/turn_values_stage4_2026_12_21_evidence/precision.jl
+wall 144.56 cpu 117% maxrss 2762244 exit 0
+2026-12-29T14:55:51-05:00
+ 14:55:51 up 376 days,  4:07,  5 users,  load average: 35.03, 36.19, 36.95
+exit 0

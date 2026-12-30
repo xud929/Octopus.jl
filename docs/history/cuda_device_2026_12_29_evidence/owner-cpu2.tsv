@@ -1,0 +1,8 @@
+/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/setup-trial/src/Octopus.jl 1.12.4 4
+window 0 0.0009765625 1.52587890625e-5 1 ccbad844af251d0ec354f935719ed205226576371c5add6238c69af52091ed23
+window 1 0.001953125 0.0 1 d8b8edc66c5f8a9e555a1ee6414569f942202c8509dfb3349f22bbb4ed315301
+window 2 0.0009765625 1.52587890625e-5 0 47c5adf121c8c1f767ca74791f235f6626d8813fbbdbbf0914da9690b35e1e09
+window 3 0.0029296875 0.0 0 1c93bf6fa1a8482151bfccb42c2fc497c6729d8a0690f96c0fe03db70a388547
+window 4 0.001953125 1.52587890625e-5 1 ef56558c195ba2fff97c0ec84ad36420034ac834bc270fe42b6beab8e57c16ab
+Test Summary:                         | Pass  Total   Time
+Live arguments after a swap or retune |   30     30  36.0s

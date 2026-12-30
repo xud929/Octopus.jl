@@ -1,0 +1,19 @@
+repeat peak relative rms each beam 0.00012069526047087358 1.7322189801713223e-05
+repeat lum rel 6.33943534508505e-7
+Float64 peak relative rms each beam 9.438973507954717e-05 1.594556568063413e-05
+Float64 lum rel 4.976896730641393e-7
+Float32 turn ms 87.77 [87.44, 89.7] B/turn 4.617e+07 [4.617e+07, 4.629e+07] GC ms/turn 22.36 [22.27, 30.62] compile sec 0 [0, 0.5464] 60-turn s 5.503 [5.457, 6.522]
+Float64 turn ms 160.4 [159.7, 161.6] B/turn 4.803e+07 [4.803e+07, 4.813e+07] GC ms/turn 25.67 [22.8, 31.63] compile sec 0 [0, 0.5198] 60-turn s 10.03 [9.848, 10.88]
+Full traces, ms/turn, omit first, medians and ranges for span, busy, idle, API overlap and non-API gaps
+148.3 [139.7, 186.5] 41.91 [41.83, 42.58] 106.4 [97.9, 143.9] 24.08 [20.65, 27.64] 82.33 [77.25, 116.3]
+Window times (native with matched warmup) wall, GC ms/turn
+1 110.28390540000001 25.239959000000002 46048220.8 0.07439049
+2 85.6139964 12.799061400000001 45899020.8 0.0
+3 85.65516699999999 12.6312466 45899043.2 0.0
+4 86.7402866 12.7980764 45899024.0 0.0
+trace, GC disabled ('false', 'true') time and gc ms/turn, bytes/turn, JIT s 160.4 [147.3, 173.7] 0 [0, 0] 4.59e+07 [4.59e+07, 4.591e+07] 0 [0, 0]
+trace, GC disabled ('false', 'false') time and gc ms/turn, bytes/turn, JIT s 91.67 [90.05, 93.56] 15.49 [14.15, 15.94] 4.59e+07 [4.59e+07, 4.59e+07] 0 [0, 0]
+trace, GC disabled ('true', 'false') time and gc ms/turn, bytes/turn, JIT s 158.4 [108.4, 265.2] 58.1 [22.47, 130.2] 4.59e+07 [4.59e+07, 4.59e+07] 0 [0, 0]
+trace, GC disabled ('true', 'true') time and gc ms/turn, bytes/turn, JIT s 161.1 [144.9, 214.9] 0 [0, 0] 4.59e+07 [4.589e+07, 4.59e+07] 0 [0, 0]
+device trace, GC disabled False span busy idle long gaps ms/turn 158.3 [108.3, 265] 41.44 [41.2, 41.93] 116.8 [67.07, 223.1] 68.79 [29.18, 181.3]
+device trace, GC disabled True span busy idle long gaps ms/turn 161 [144.7, 214.8] 41.82 [41.38, 42.32] 118.8 [103.4, 173.1] 4.731 [0, 60.1]

@@ -1,0 +1,4 @@
+Precompiling packages...
+  57820.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 60 seconds. 156 already precompiled.
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation

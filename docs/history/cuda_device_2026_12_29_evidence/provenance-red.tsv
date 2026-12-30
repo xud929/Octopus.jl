@@ -1,0 +1,60 @@
+Element survey identifies the loaded source: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:29
+  Expression: receipt(src) == (head, "MODIFIED")
+   Evaluated: ("ad77c9565165523d09f09704c9cef98472fe38f8", "clean") == ("ad77c9565165523d09f09704c9cef98472fe38f8", "MODIFIED")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(root::String)
+   @ Main ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:29
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15 [inlined]
+Element survey identifies the loaded source: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:31
+  Expression: receipt(src) == (head, "MODIFIED")
+   Evaluated: ("ad77c9565165523d09f09704c9cef98472fe38f8", "clean") == ("ad77c9565165523d09f09704c9cef98472fe38f8", "MODIFIED")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(root::String)
+   @ Main ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:31
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15 [inlined]
+Element survey identifies the loaded source: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:34
+  Expression: receipt(alt) == ("unknown", "unknown")
+   Evaluated: ("ad77c9565165523d09f09704c9cef98472fe38f8", "clean") == ("unknown", "unknown")
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#2#3")(root::String)
+   @ Main ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:34
+ [3] mktempdir(fn::var"#2#3", parent::String; prefix::String)
+   @ Base.Filesystem ./file.jl:936
+ [4] mktempdir(fn::Function, parent::String)
+   @ Base.Filesystem ./file.jl:932
+ [5] top-level scope
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ ~/Library/Julia/Octopus/result/perf29/measure/survey_receipt.jl:15 [inlined]
+Test Summary:                               | Pass  Fail  Total  Time
+Element survey identifies the loaded source |    1     3      4  2.4s
+RNG of the outermost testset: Random.Xoshiro(0x23d8819174d636ad, 0x3bdf83d142bd9547, 0xd27bbc314fe244ed, 0xe1e5609172087034, 0x21275df5eab5608f)

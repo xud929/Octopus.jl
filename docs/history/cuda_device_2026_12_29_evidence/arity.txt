@@ -1,0 +1,13 @@
+stage 1 false _cuda_launch_capped!(f::F, launch, stream, args...; max_blocks) where F @ Octopus none:1
+stage 2 true _cuda_launch_capped!(f::F, launch, stream, args::Vararg{Any, N}; max_blocks) where {F, N} @ Octopus none:1
+change 2 5.6005285775651e-7
+stage 3 true _cuda_launch_capped!(f::F, launch, stream, args::Vararg{Any, N}; max_blocks) where {F, N} @ Octopus none:1
+change 3 1.0450219126711957e-6
+stage 4 false _cuda_launch_capped!(f::F, launch, stream, args...; max_blocks) where F @ Octopus none:1
+change 4 3.587289257866999e-7
+1 wall ms B GC ms compile s turn ms 106.332 [102.451,106.628] 4.58986e+07 [4.58985e+07,4.58986e+07] 40.6085 [38.3883,41.9555] 0 [0,0] 105.962 [102.819,106.915]
+2 wall ms B GC ms compile s turn ms 102.727 [100.269,105.44] 4.48652e+07 [4.48651e+07,4.48652e+07] 41.2039 [39.6658,42.7789] 0 [0,0] 102.613 [100.414,104.401]
+4 wall ms B GC ms compile s turn ms 105.687 [103.351,110.108] 4.58983e+07 [4.58983e+07,4.58984e+07] 40.8931 [39.5246,43.9111] 0 [0,0] 105.804 [103.425,109.697]
+3 wall ms B GC ms compile s turn ms 102.535 [100.75,104.276] 4.48651e+07 [4.48651e+07,4.48652e+07] 41.1454 [39.4053,42.0805] 0 [0,0] 102.492 [100.653,104.357]
+14 wall ms B GC ms compile s turn ms 106.087 [102.451,110.108] 4.58984e+07 [4.58983e+07,4.58986e+07] 40.6085 [38.3883,43.9111] 0 [0,0] 105.962 [102.819,109.697]
+23 wall ms B GC ms compile s turn ms 102.578 [100.269,105.44] 4.48651e+07 [4.48651e+07,4.48652e+07] 41.2039 [39.4053,42.7789] 0 [0,0] 102.492 [100.414,104.401]

@@ -1,0 +1,20 @@
+gpu_element_survey: Octopus from /home/cfsd/dxu/Library/Julia/Octopus/src (commit cba286ad0483c01b04752588fe3f02c5f464f5c0, src/ MODIFIED)
+backend=cpu N=256 K=1 turns=1 warmup=1 repeats=1 sass=false seed=123456789 threads=4
+coverage tripwire: 33 kinds measured + 2 excluded = 35 registered kinds (registered_element_specs)
+  excluded phase_space_reset: task-managed (`_requires_tracking_task`): a task holds one, at its line's head, so K copies cannot be built; it is this survey's per-turn restore, present in every arm, and its turn is the baseline arm B
+  excluded thin_strong_beam: the stored kernel of :gaussian_strong_beam, refused standalone in a line (`_refuse_stored_kernel`); measured inside its owner, alone in the row "gaussian_strong_beam ns=1"
+compiling the arms (reset alone, the drift reference, then every row):
+  compiled baseline B (reset alone)              15.6 s  digest 22e1382cafe96df1  rms_x 3.1623e-04  rms_pz 6.6332e-04
+  compiled drift reference D (L=2 m)              4.3 s  digest 383330c82149c2f9  rms_x 3.2635e-04  rms_pz 6.6332e-04
+  compiled linear6d                               3.1 s  digest 22e1382cafe96df1  rms_x 3.1623e-04  rms_pz 6.6332e-04
+timing: 1 rounds of 1 rows, each followed by the drift reference
+  round 1 done (baseline 0.0333 ms/turn)
+
+row                                kind                       ns/pe          [min, max] x/drift  regs  spill     SASS    FP64  MUFU  SASS/el  compile  digest
+linear6d                           linear6d                306.2695 [306.2695, 306.2695]    0.16    -1     -1       -1      -1    -1      NaN     3.1s  22e1382cafe96df1
+
+drift reference (DriftSpec(L=2.0)): 1856.4922 ns per particle-element (median over every pair)
+baseline B (the reset alone): 0.0333 ms per turn (median over rounds)
+TSV -> /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/path-local-data.tsv
+wall 34.0 s
+SURVEY SUBSET rows=1 kinds_measured=1 kinds_excluded=2 backend=cpu N=256 K=1

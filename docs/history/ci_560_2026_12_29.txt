@@ -1,0 +1,141 @@
+repository xud929/Octopus.jl event push run 560 commit e0b80f5353ee013d86808d028fe54507db5df9d2
+
+52547798531 162581943948 Julia 1.12 CPU full gate, shard 5 completed success
+2026-12-29T15:03:19.5130687Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:23.9491629Z julia version 1.12.7
+2026-12-29T15:12:22.0701989Z === PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:12:22.1058720Z   shard 5/6 of the suite files (pw_shards, the cpu minutes): analysis_twiss.jl, cuda.jl, contracts_metadata.jl, madx_ptc.jl, large_lattice_execution.jl, examples_validation.jl
+2026-12-29T16:03:46.8766393Z === PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 51.4 min ===
+2026-12-29T16:03:46.8766880Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T16:03:46.8767295Z   analysis_twiss.jl           ok          7.1 min   124     0     0   111240       0        0       0
+2026-12-29T16:03:46.8767827Z   cuda.jl                     ok          0.7 min    26     0     0      388       0        0      19
+2026-12-29T16:03:46.8768204Z   contracts_metadata.jl       ok         15.0 min    22     0     0     1383       0        0       6
+2026-12-29T16:03:46.8768671Z   madx_ptc.jl                 ok          2.1 min     2     0     0      161       0        0       0
+2026-12-29T16:03:46.8769064Z   large_lattice_execution.jl  ok          3.1 min    18     0     0      210       0        0       2
+2026-12-29T16:03:46.8769480Z   examples_validation.jl      ok         23.0 min     4     0     0      170       0        0       0
+2026-12-29T16:03:46.8958568Z   testset units expected: 196; exactly-once violations: 0
+2026-12-29T16:03:47.1252941Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T16:03:47.6057272Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+2026-12-29T16:03:48.1710236Z      Testing Octopus tests passed
+
+52547798531 162581944351 Julia 1.12 CPU full gate, shard 4 completed success
+2026-12-29T15:03:21.4748730Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:25.9977570Z julia version 1.12.7
+2026-12-29T15:12:16.4041876Z === PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:12:16.4404189Z   shard 4/6 of the suite files (pw_shards, the cpu minutes): core.jl, lattice_machine.jl, turn_modulation.jl, strong_beam_scales.jl, madx_reference.jl, task_selection.jl
+2026-12-29T16:21:17.5295672Z === PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 69.0 min ===
+2026-12-29T16:21:17.5296101Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T16:21:17.5296470Z   core.jl                     ok          5.2 min    26     0     0      410       0        0       1
+2026-12-29T16:21:17.5296836Z   lattice_machine.jl          ok         26.6 min    94     0     0     5133       0        0       1
+2026-12-29T16:21:17.5297200Z   turn_modulation.jl          ok         27.1 min    72     0     0     8768       0        0      17
+2026-12-29T16:21:17.5297570Z   strong_beam_scales.jl       ok          4.4 min    28     0     0     1928       0        0       3
+2026-12-29T16:21:17.5297951Z   madx_reference.jl           ok          1.1 min     6     0     0       81       0        0       0
+2026-12-29T16:21:17.5298321Z   task_selection.jl           ok          4.2 min    39     0     0      615       0        0       4
+2026-12-29T16:21:17.5298653Z   testset units expected: 265; exactly-once violations: 0
+2026-12-29T16:21:17.7351705Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T16:21:18.1953292Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+2026-12-29T16:21:18.6654955Z      Testing Octopus tests passed
+
+52547798531 162581944470 Julia 1.12 CPU full gate, shard 6 completed success
+2026-12-29T15:03:21.3700146Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:26.6905486Z julia version 1.12.7
+2026-12-29T15:13:57.7446325Z === PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:13:57.7888518Z   shard 6/6 of the suite files (pw_shards, the cpu minutes): beam_core.jl, strong_strong.jl, madx_expressions.jl, ptc_elements.jl, cuda_validation.jl, rounding_float32.jl
+2026-12-29T16:14:13.5453746Z === PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 60.3 min ===
+2026-12-29T16:14:13.5454064Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T16:14:13.5454263Z   beam_core.jl                ok          9.6 min    50     0     0     2609       0        0      10
+2026-12-29T16:14:13.5454458Z   strong_strong.jl            ok         23.1 min   147     0     0    34950       0        0      52
+2026-12-29T16:14:13.5454661Z   madx_expressions.jl         ok          0.7 min     2     0     0       59       0        0       0
+2026-12-29T16:14:13.5454853Z   ptc_elements.jl             ok          2.2 min    11     0     0      469       0        0       0
+2026-12-29T16:14:13.5455044Z   cuda_validation.jl          ok          0.3 min     1     0     0      231       0        0       1
+2026-12-29T16:14:13.5455243Z   rounding_float32.jl         ok         24.0 min     7     0     0     3670       0        0       4
+2026-12-29T16:14:13.5455395Z   testset units expected: 218; exactly-once violations: 0
+2026-12-29T16:14:13.7121957Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T16:14:14.3051841Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.5s
+2026-12-29T16:14:14.8487522Z      Testing Octopus tests passed
+
+52547798531 162581944524 Julia 1.12 CPU full gate, shard 1 completed success
+2026-12-29T15:03:20.8306792Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:26.2579795Z julia version 1.12.7
+2026-12-29T15:15:14.7383329Z === PARALLEL GATE: 1 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:15:14.7873775Z   shard 1/6 of the suite files (pw_shards, the cpu minutes): mpi.jl
+2026-12-29T15:25:16.9107861Z PARALLEL GATE [10.0 min]: running mpi.jl for 10.0 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T15:35:17.5906735Z PARALLEL GATE [20.0 min]: running mpi.jl for 20.0 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T15:45:18.3069347Z PARALLEL GATE [30.0 min]: running mpi.jl for 30.0 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T15:55:19.0262230Z PARALLEL GATE [40.1 min]: running mpi.jl for 40.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:05:19.7642213Z PARALLEL GATE [50.1 min]: running mpi.jl for 50.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:15:20.4968497Z PARALLEL GATE [60.1 min]: running mpi.jl for 60.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:25:21.2282878Z PARALLEL GATE [70.1 min]: running mpi.jl for 70.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:35:21.9593499Z PARALLEL GATE [80.1 min]: running mpi.jl for 80.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:45:22.6598641Z PARALLEL GATE [90.1 min]: running mpi.jl for 90.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T16:55:23.3676789Z PARALLEL GATE [100.1 min]: running mpi.jl for 100.1 min, in "The multi-process seam runs under an MPI launcher"
+2026-12-29T17:14:19.8035441Z Serial MPI launches share a deadline and stop on a timeout |    7      7  3.2s
+2026-12-29T17:14:19.8037154Z     MPI seam: 6 launches of 2, 4, 8, 6, 4, 6 rank threads (30 in all); 4 CPUs available to this process (Sys.CPU_THREADS = 4): at most 4 rank threads at once, a launch heavier than that alone
+2026-12-29T17:14:19.8038092Z     MPI seam launch at 1 rank ended after 798.5 s (798.7 s into the seam)
+2026-12-29T17:14:19.8038542Z     MPI seam launch at 2 ranks ended after 935.6 s (1734.3 s into the seam)
+2026-12-29T17:14:19.8038999Z     MPI seam launch at 4 ranks ended after 1513.3 s (3247.6 s into the seam)
+2026-12-29T17:14:19.8039503Z     MPI seam launch at 3 ranks, shard = :balanced ended after 1347.7 s (4595.3 s into the seam)
+2026-12-29T17:14:19.8040409Z     MPI seam launch at 2 ranks, shard = :balanced ended after 913.9 s (5509.2 s into the seam)
+2026-12-29T17:14:19.8041395Z     MPI seam launch at 3 ranks ended after 13.7 s (5522.9 s into the seam)
+2026-12-29T17:14:19.8041984Z     MPI seam launch at 1 rank: exited 0, 798.5 s
+2026-12-29T17:14:19.8042488Z     MPI seam launch at 2 ranks: exited 0, 935.6 s
+2026-12-29T17:14:19.8043077Z     MPI seam launch at 4 ranks: exited 0, 1513.3 s
+2026-12-29T17:14:19.8043778Z     MPI seam launch at 3 ranks, shard = :balanced: exited 0, 1347.7 s
+2026-12-29T17:14:19.8044582Z     MPI seam launch at 2 ranks, shard = :balanced: exited 0, 913.9 s
+2026-12-29T17:14:19.8045246Z     MPI seam launch at 3 ranks: exited non-zero, 13.7 s
+2026-12-29T17:14:19.8045817Z     MPI seam: 6 launches, 4 CPUs, 5523.0 s wall
+2026-12-29T17:14:19.8046277Z     MPI PIC contract: ranks (1, 2), launching
+2026-12-29T17:14:19.8046609Z     MPI PIC contract: ranks (1, 2), passed after 229.0 s
+2026-12-29T17:14:19.8046982Z     MPI PIC contract: ranks (1, 3), shard = :balanced, launching
+2026-12-29T17:14:19.8047406Z     MPI PIC contract: ranks (1, 3), shard = :balanced, passed after 271.5 s
+2026-12-29T17:14:19.8048291Z The multi-process seam runs under an MPI launcher | 3085   3085  101m17.0s
+2026-12-29T17:14:19.8051852Z     MPI prepare broadcast: launch at 3 ranks exited after 133.8 s
+2026-12-29T17:14:19.8069919Z === PARALLEL GATE SUMMARY: 1 workers, at most 1 at a time, wall 119.1 min ===
+2026-12-29T17:14:19.8148371Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T17:14:19.8150063Z   mpi.jl                      ok        119.1 min    25     0     0     4346       0        0       0
+2026-12-29T17:14:19.8634823Z   testset units expected: 25; exactly-once violations: 0
+2026-12-29T17:14:20.1235668Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T17:14:20.6757214Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.4s
+2026-12-29T17:14:21.2771660Z      Testing Octopus tests passed
+
+52547798531 162581944563 Julia 1.12 CPU full gate, shard 3 completed success
+2026-12-29T15:03:19.3459893Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:23.7544368Z julia version 1.12.7
+2026-12-29T15:12:14.4408177Z === PARALLEL GATE: 6 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:12:14.4764065Z   shard 3/6 of the suite files (pw_shards, the cpu minutes): artifact_observers.jl, madx_geometry.jl, lattice_identity.jl, emittance_interface.jl, beam_reference.jl, rounding_float64.jl
+2026-12-29T15:59:28.9767024Z === PARALLEL GATE SUMMARY: 6 workers, at most 1 at a time, wall 47.2 min ===
+2026-12-29T15:59:28.9767256Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T15:59:28.9767435Z   artifact_observers.jl       ok         12.6 min    51     0     0     4534       0        0       8
+2026-12-29T15:59:28.9767585Z   madx_geometry.jl            ok          0.4 min     2     0     0       46       0        0       0
+2026-12-29T15:59:28.9767743Z   lattice_identity.jl         ok          2.5 min    15     0     0      258       0        0       2
+2026-12-29T15:59:28.9767909Z   emittance_interface.jl      ok          5.4 min    19     0     0      416       0        0       1
+2026-12-29T15:59:28.9768154Z   beam_reference.jl           ok          2.1 min    19     0     0      569       0        0       0
+2026-12-29T15:59:28.9768390Z   rounding_float64.jl         ok         23.8 min    15     0     0     3907       0        0       3
+2026-12-29T15:59:28.9768525Z   testset units expected: 121; exactly-once violations: 0
+2026-12-29T15:59:29.1331581Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T15:59:29.5921774Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.4s
+2026-12-29T15:59:30.0532764Z      Testing Octopus tests passed
+
+52547798531 162581944722 Julia 1.12 CPU full gate, shard 2 completed success
+2026-12-29T15:03:22.1677700Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T15:03:26.7154102Z julia version 1.12.7
+2026-12-29T15:12:44.9223559Z === PARALLEL GATE: 5 suite files, at most 1 workers at a time, lane=full ===
+2026-12-29T15:12:44.9591842Z   shard 2/6 of the suite files (pw_shards, the cpu minutes): elements_tracking.jl, machine_composition.jl, madx_translator.jl, element_constructors.jl, reference_preparation.jl
+2026-12-29T15:55:14.1455082Z === PARALLEL GATE SUMMARY: 5 workers, at most 1 at a time, wall 42.5 min ===
+2026-12-29T15:55:14.1455265Z   file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+2026-12-29T15:55:14.1455437Z   elements_tracking.jl        ok         22.9 min   147     0     0    12322       0        0      33
+2026-12-29T15:55:14.1455612Z   machine_composition.jl      ok          2.3 min    22     0     0      226       0        0       1
+2026-12-29T15:55:14.1455774Z   madx_translator.jl          ok          1.2 min    18     0     0      258       0        0       0
+2026-12-29T15:55:14.1456048Z   element_constructors.jl     ok          3.0 min    13     0     0     1023       0        0       0
+2026-12-29T15:55:14.1456227Z   reference_preparation.jl    ok         12.8 min    69     0     0     1814       0        0      25
+2026-12-29T15:55:14.1485655Z   testset units expected: 269; exactly-once violations: 0
+2026-12-29T15:55:14.4275118Z   shard report written: /home/runner/work/_temp/shard_report.tsv
+2026-12-29T15:55:14.9226012Z Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   19     19  0.4s
+2026-12-29T15:55:15.4345827Z      Testing Octopus tests passed
+
+52547798531 162667927337 Join the shards' accounting completed success
+2026-12-29T17:14:54.6636467Z Complete job name: Join the shards' accounting
+2026-12-29T17:14:58.4989552Z e0b80f5353ee013d86808d028fe54507db5df9d2
+2026-12-29T17:15:04.5698586Z julia version 1.12.7
+2026-12-29T17:15:11.7837363Z === SHARD JOIN: 6 reports for 6 shards; this checkout (e0b80f5353ee013d86808d028fe54507db5df9d2): 30 files, 1094 testset units, suite digest ada7befb5410aff2ba09bd75f683fc70bcc429e55cdf1e10e1df407387e15a0f ===
+2026-12-29T17:15:13.1033942Z SHARD JOIN: green: 6 shards, 30 files, 1094 testset units, each exactly once, one suite, one set of settings

@@ -1,0 +1,12 @@
+detail one (5, 'b') 0.19185 ms
+2 moved 0 outside=0.9283, wall_ms=49.6359, cpu_ms=6.7686, kick_ms=48.6914, setup_ms=0.1369, upload_ms=0.2289, launch_ms=0.3134, gap_ms=0.0253, reduction_excess=0.1902, kHz0=800000.0000, C6_count=14.0000, bytes=104640.0000
+1 moved 0 outside=1.1202, wall_ms=49.8792, cpu_ms=7.4085, kick_ms=48.7564, setup_ms=0.1942, upload_ms=0.2564, launch_ms=0.3879, gap_ms=0.0419, reduction_excess=0.2031, kHz0=799988.0000, C6_count=14.0000, bytes=104640.0000
+detail five (2, 'c') 2.26742 ms
+1 moved 0 outside=1.1662, wall_ms=159.8991, cpu_ms=7.1543, kick_ms=158.7672, setup_ms=0.1813, upload_ms=0.2524, launch_ms=0.3444, gap_ms=0.0373, reduction_excess=0.3132, kHz0=800000.0000, C6_count=19.0000, bytes=104640.0000
+2 moved 0 outside=3.4336, wall_ms=162.4423, cpu_ms=9.5161, kick_ms=159.0192, setup_ms=0.5337, upload_ms=0.3695, launch_ms=0.7033, gap_ms=0.1464, reduction_excess=1.5975, kHz0=800010.0000, C6_count=27.0000, bytes=104640.0000
+plain one (1, 'p') 1.04205 ms
+1 moved 0 outside=32.4874, wall_ms=32.4874, cpu_ms=6.6056, kHz0=800004.0000, C6_count=11.0000, bytes=104704.0000
+2 moved 0 outside=33.5295, wall_ms=33.5295, cpu_ms=6.6380, kHz0=800000.0000, C6_count=11.0000, bytes=104640.0000
+plain five (2, 'c') 2.42116 ms
+4 moved 0 outside=160.3791, wall_ms=160.3791, cpu_ms=7.3749, kHz0=799956.0000, C6_count=31.0000, bytes=104640.0000
+3 moved 0 outside=162.8002, wall_ms=162.8002, cpu_ms=9.3843, kHz0=800008.0000, C6_count=27.0000, bytes=104640.0000

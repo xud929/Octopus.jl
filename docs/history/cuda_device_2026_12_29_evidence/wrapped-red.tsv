@@ -1,0 +1,4 @@
+((a[1]).ops[1]).i = 32
+((b[1]).ops[1]).i = 1
+Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/wrapped.jl:14
+  Expression: a === b && ((first(a)).ops[1]).i == 32

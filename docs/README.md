@@ -945,6 +945,21 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [CUDA tracking costs and argument conversion](history/audit_cuda_device_2026_12_29.md)
+  covers host waits, moving frames, short windows, PIC launches,
+  validation time, the element survey and the flat W regression.
+  The [reproduction guide](history/cuda_device_2026_12_29_evidence/README.md)
+  links the measurements to the benchmark drivers. The
+  [device review](history/audit_cuda_device_2026_12_29_unit_reports/U4_report.md)
+  covers tuple adaptation, launch caps and survey provenance.
+<!-- indexed-wholesale: history/audit_cuda_device_2026_12_29_unit_reports -->
+<!-- indexed-wholesale: history/cuda_device_2026_12_29_evidence -->
+
+- [CI 560 receipts](history/ci_560_2026_12_29.txt) for the
+  [push of `e0b80f53`](https://github.com/xud929/Octopus.jl/actions/runs/52547798531)
+  record all six CPU shards, the MPI launches, both PIC contracts and
+  the join of 1,094 testset units across 30 files.
+
 - [CPU preparation and gate scheduling](history/audit_cuda_host_2026_12_29.md)
   covers the host fusion limit, programmed optics and cavity costs,
   native ESR preparation, CPU affinity, test selection and MPFR scratch.

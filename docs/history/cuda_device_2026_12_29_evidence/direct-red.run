@@ -1,0 +1,13 @@
+2026-12-29T14:42:38-05:00
+ 14:42:38 up 376 days,  3:54,  5 users,  load average: 35.99, 38.54, 38.49
+cba286ad0483c01b04752588fe3f02c5f464f5c0
+f4046c886f034c6e2e47c8ce1ce8790e8f2dfdd5e478fbdef579e85d4e9c1c49  -
+CUDA_VISIBLE_DEVICES=, CPU=24-26,28, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/convert-cpu:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/testdepot:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+319046, julia
+test/run_extracted_testsets.jl Prepared device arguments respect whole tuple adaptation
+Command exited with non-zero status 1
+wall 21.11 cpu 111% maxrss 1762556 exit 1
+2026-12-29T14:42:59-05:00
+ 14:42:59 up 376 days,  3:55,  5 users,  load average: 35.55, 38.28, 38.40
+exit 1

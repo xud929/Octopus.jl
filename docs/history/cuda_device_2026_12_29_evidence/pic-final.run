@@ -1,0 +1,11 @@
+2026-12-29T18:07:40-05:00
+ 18:07:40 up 376 days,  7:19,  6 users,  load average: 25.79, 25.92, 28.05
+cba286ad0483c01b04752588fe3f02c5f464f5c0
+38e796e9bb1d89053b3304e1498683671e42c819e4befe5d488739b0d208d0f9  -
+CUDA_VISIBLE_DEVICES=0, CPU=32,33,35,36, depot=/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/gpudep:/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/fix:/home/cfsd/dxu/.julia:
+pid, process_name
+/home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/pic.jl
+wall 306.28 cpu 122% maxrss 3387336 exit 0
+2026-12-29T18:12:48-05:00
+ 18:12:48 up 376 days,  7:24,  6 users,  load average: 25.99, 26.03, 27.49
+exit 0

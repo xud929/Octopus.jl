@@ -1,0 +1,33 @@
+repeat peak relative rms each beam 0.00012069526047087358 1.7322189801713223e-05
+repeat lum rel 6.33943534508505e-7
+Float64 peak relative rms each beam 9.438973507954717e-05 1.594556568063413e-05
+Float64 lum rel 4.976896730641393e-7
+Float32 turn ms 87.77 [87.44, 89.7] B/turn 4.617e+07 [4.617e+07, 4.629e+07] GC ms/turn 22.36 [22.27, 30.62] compile sec 0 [0, 0.5464] 60-turn s 5.503 [5.457, 6.522]
+Float64 turn ms 160.4 [159.7, 161.6] B/turn 4.803e+07 [4.803e+07, 4.813e+07] GC ms/turn 25.67 [22.8, 31.63] compile sec 0 [0, 0.5198] 60-turn s 10.03 [9.848, 10.88]
+Full traces, ms/turn, omit first, medians and ranges for span, busy, idle, API overlap and non-API gaps
+148.3 [139.7, 186.5] 41.91 [41.83, 42.58] 106.4 [97.9, 143.9] 24.08 [20.65, 27.64] 82.33 [77.25, 116.3]
+Window times (native with matched warmup) wall, GC ms/turn
+1 110.28390540000001 25.239959000000002 46048220.8 0.07439049
+2 85.6139964 12.799061400000001 45899020.8 0.0
+3 85.65516699999999 12.6312466 45899043.2 0.0
+4 86.7402866 12.7980764 45899024.0 0.0
+production repeat
+repeat peak relative rms each beam 0.00012684553585173294 1.8258819770716154e-05
+repeat lum rel 4.936044030076867e-7
+Float64 peak relative rms each beam 9.108303408365183e-05 1.4448582158465822e-05
+Float64 lum rel 4.272515117670569e-7
+Float32 turn ms 87.4 [87.04, 100.5] B/turn 4.514e+07 [4.514e+07, 4.526e+07] GC ms/turn 26.63 [25.62, 37.03] compile sec 0 [0, 0.5249] 60-turn s 5.763 [5.523, 6.736]
+Float64 turn ms 162.3 [160.3, 166.1] B/turn 4.692e+07 [4.692e+07, 4.703e+07] GC ms/turn 29.23 [26.4, 43.28] compile sec 0 [0, 0.6766] 60-turn s 10.26 [9.909, 11.88]
+Full traces, ms/turn, omit first, medians and ranges for span, busy, idle, API overlap and non-API gaps
+152.2 [151, 199.6] 41.84 [41.63, 42.12] 110.1 [109.4, 157.7] 21.16 [20.43, 34.06] 88.93 [88.89, 123.7]
+Window times (native with matched warmup) wall, GC ms/turn
+1 115.32632979999998 26.493819000000002 45014976.0 0.0933655
+2 85.80708419999999 15.510665 44865916.8 0.0
+3 84.3090224 14.870089000000002 44865920.0 0.0
+4 101.0292206 15.677965599999999 44865760.0 0.0
+matched all initial hashes, collision, solver, schedule and CUDA receipts
+max relative luminosity deviation across runs 0 3.654977172029561e-07
+max relative luminosity deviation across runs 1 9.992007221626409e-16
+max relative luminosity deviation across runs 2 3.6549782422845567e-07
+Float32 last four runs median B per turn and ms, old and new [46173504.13333333, 88.040088] [45140403.06666666, 87.3086]
+Float64 last four runs median B per turn and ms, old and new [48031040.666666664, 160.44315350000002] [46923177.599999994, 161.368972]

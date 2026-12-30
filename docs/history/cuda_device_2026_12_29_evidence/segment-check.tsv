@@ -1,0 +1,4 @@
+Julia=1.12.4 threads=4 device=hidden source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+host (Float32, 8, 7) 25aa612d703a32f3915d17d0a590565da5f4bd69373c06dde17fd23ab0b13e25
+host (Float32, :nested, 3) 638c23a0d490b12dbb6f137a54cec8cd9058e8c22d07cc605f68bb21337da76f
+host (Float32, :ten, 30) 7a390cfab10351df69394398370fb7d1f4c0dc3e3e92e5b16c79733abe1e46e4

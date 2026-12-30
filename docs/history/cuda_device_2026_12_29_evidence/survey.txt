@@ -1,0 +1,45 @@
+linear6d 0.820587 0.82602 c0bac03545943ede 56 0 0 4688
+linear6d variant 1 2.31861 2.32064 f94f572a566cbaa4 92 0 0 1656
+patch 0.831093 0.834835 97db8a78b3481329 255 1628 2092 3848
+label cut ('matched drift', '1') digest 9c17c639fc85e9aa
+before turn 3.3780 [3.3770,3.3820] ms 10-turn ms 34.2181 min bytes 262496 jit/gc 0 0
+after turn 3.3896 [3.3813,3.3959] ms 10-turn ms 34.4318 min bytes 262496 jit/gc 0 0
+label cut ('matched drift', '2') digest 9c17c639fc85e9aa
+before turn 3.3931 [3.3895,3.3992] ms 10-turn ms 34.3545 min bytes 300576 jit/gc 0 0
+after turn 3.4047 [3.4024,3.4070] ms 10-turn ms 34.5980 min bytes 300576 jit/gc 0 0
+label cut ('linear6d alone', '1') digest c0bac03545943ede
+before turn 14.3042 [14.2689,14.3339] ms 10-turn ms 143.3739 min bytes 336480 jit/gc 0 0
+after turn 14.2717 [14.2556,14.3472] ms 10-turn ms 143.2583 min bytes 336480 jit/gc 0 0
+label cut ('linear6d alone', '2') digest c0bac03545943ede
+before turn 14.6328 [14.5729,14.6685] ms 10-turn ms 146.7084 min bytes 374560 jit/gc 0 0
+after turn 14.5762 [14.5524,14.6221] ms 10-turn ms 146.4069 min bytes 374560 jit/gc 0 0
+label cut ('linear6d with drift', '1') digest 530eafc185d46c42
+before turn 7.6893 [7.6747,7.7180] ms 10-turn ms 77.5481 min bytes 299488 jit/gc 0 0
+after turn 7.6918 [7.6771,7.6937] ms 10-turn ms 77.4183 min bytes 299488 jit/gc 0 0
+label cut ('linear6d with drift', '2') digest 530eafc185d46c42
+before turn 3.2391 [3.2355,3.2502] ms 10-turn ms 32.9304 min bytes 337568 jit/gc 0 0
+after turn 3.2417 [3.2363,3.2494] ms 10-turn ms 33.0257 min bytes 337568 jit/gc 0 0
+label cut ('linear6d variant 1 alone', '1') digest f94f572a566cbaa4
+before turn 38.9321 [38.9039,38.9590] ms 10-turn ms 390.1102 min bytes 1477232 jit/gc 0 0
+after turn 38.9259 [38.8690,38.9715] ms 10-turn ms 389.9779 min bytes 1477232 jit/gc 0 0
+label cut ('linear6d variant 1 alone', '2') digest f94f572a566cbaa4
+before turn 38.9390 [38.8810,39.0073] ms 10-turn ms 390.0257 min bytes 1492752 jit/gc 0 0
+after turn 38.9750 [38.9270,39.0086] ms 10-turn ms 390.4261 min bytes 1492752 jit/gc 0 0
+label cut ('linear6d variant 1 with drift', '1') digest 5a0be1ea17ad8c0a
+before turn 22.1204 [22.0466,22.1586] ms 10-turn ms 221.7878 min bytes 1039040 jit/gc 0 0
+after turn 22.1296 [22.0739,22.1709] ms 10-turn ms 221.8305 min bytes 1039040 jit/gc 0 0
+label cut ('linear6d variant 1 with drift', '2') digest 5a0be1ea17ad8c0a
+before turn 22.0908 [22.0117,22.1502] ms 10-turn ms 221.6341 min bytes 1046880 jit/gc 0 0
+after turn 22.0908 [22.0507,22.1905] ms 10-turn ms 221.5932 min bytes 1046880 jit/gc 0 0
+label cut ('patch alone', '1') digest 97db8a78b3481329
+before turn 14.4348 [14.3777,14.5210] ms 10-turn ms 144.9290 min bytes 221584 jit/gc 0 0
+after turn 14.4570 [14.3814,14.5208] ms 10-turn ms 144.7622 min bytes 221584 jit/gc 0 0
+label cut ('patch alone', '2') digest d3ee78eddfc0e148
+before turn 14.3749 [14.3070,14.4519] ms 10-turn ms 144.1795 min bytes 259664 jit/gc 0 0
+after turn 14.3478 [14.2724,14.4037] ms 10-turn ms 143.8157 min bytes 259664 jit/gc 0 0
+label cut ('patch with drift', '1') digest c100cfa945aa8b66
+before turn 8.6635 [8.6525,8.6950] ms 10-turn ms 87.3814 min bytes 243488 jit/gc 0 0
+after turn 8.6440 [8.6355,8.6541] ms 10-turn ms 87.0456 min bytes 243488 jit/gc 0 0
+label cut ('patch with drift', '2') digest c100cfa945aa8b66
+before turn 8.6415 [8.6215,8.6553] ms 10-turn ms 87.0798 min bytes 281568 jit/gc 0 0
+after turn 8.6272 [8.6187,8.6420] ms 10-turn ms 86.7620 min bytes 281568 jit/gc 0 0

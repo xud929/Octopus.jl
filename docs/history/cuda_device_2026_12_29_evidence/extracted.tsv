@@ -1,0 +1,128 @@
+=== extracted: Runtime entries distinguish strong-beam device views from host maps (large_lattice_execution.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+Runtime entries distinguish strong-beam device views from host maps |   12     12  13.4s
+=== extracted: Prepared CPU lines reuse type checks and reconsider storage on each beam (large_lattice_execution.jl) ===
+Test Summary:                                                            | Pass  Total   Time
+Prepared CPU lines reuse type checks and reconsider storage on each beam |   10     10  12.0s
+=== extracted: CPU tracking serializes particle stores when storage can overlap (large_lattice_execution.jl) ===
+Test Summary:                                                    | Pass  Total  Time
+CPU tracking serializes particle stores when storage can overlap |   12     12  1.0s
+=== extracted: Extraction associates callable methods with their receiver type (large_lattice_execution.jl) ===
+Test Summary:                                                   | Pass  Total  Time
+Extraction associates callable methods with their receiver type |    7      7  0.0s
+=== extracted: The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                            | Pass  Total   Time
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   48     48  42.7s
+=== extracted: A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) (elements_tracking.jl) ===
+Test Summary:                                                                                                      | Pass  Total   Time
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) |  122    122  44.0s
+=== extracted: An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                              | Pass  Total   Time
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) |   59     59  10.2s
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   75     75  24.4s
+=== extracted: A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  16.9s
+=== extracted: A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |   20     20  31.1s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  1.8s
+=== extracted: Real bend series use bounded storage without touching the operands (elements_tracking.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+Real bend series use bounded storage without touching the operands |   93     93  0.8s
+=== extracted: Turn values refresh long lines in place with device-ready segments (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total     Time
+Turn values refresh long lines in place with device-ready segments |   57     57  1m28.1s
+=== extracted: Wrapped Gaussian covariance and preflight matrix (turn_modulation.jl) ===
+Test Summary:                                    | Pass  Total     Time
+Wrapped Gaussian covariance and preflight matrix |   14     14  1m04.6s
+=== extracted: Placement refresh keeps mixed frame bindings unboxed (turn_modulation.jl) ===
+Test Summary:                                        | Pass  Total  Time
+Placement refresh keeps mixed frame bindings unboxed |    4      4  7.1s
+=== extracted: Live frames follow fresh numeric maps through a curved assembly and task binds (turn_modulation.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Live frames follow fresh numeric maps through a curved assembly and task binds |   36     36  50.5s
+=== extracted: A Float32 linear map with a Float64 override refreshes as it compiles (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+A Float32 linear map with a Float64 override refreshes as it compiles |   30     30  18.2s
+=== extracted: Linear6D refresh with every optics tuple live uses the realiser workspace (turn_modulation.jl) ===
+Test Summary:                                                             | Pass  Total  Time
+Linear6D refresh with every optics tuple live uses the realiser workspace |    8      8  5.0s
+=== extracted: A mixed optics tuple with one live phase keeps its allocation bound (turn_modulation.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+A mixed optics tuple with one live phase keeps its allocation bound |    2      2  1.3s
+=== extracted: Reference preparation: a knob moved by a task action or line action recompiles exactly once (reference_preparation.jl) ===
+Test Summary:                                                                               | Pass  Total   Time
+Reference preparation: a knob moved by a task action or line action recompiles exactly once |    7      7  13.9s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total   Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  21.5s
+=== extracted: A program rebinds Gaussian readouts without restarting the observer window (reference_preparation.jl) ===
+Test Summary:                                                              | Pass  Total   Time
+A program rebinds Gaussian readouts without restarting the observer window |   36     36  12.7s
+=== extracted: Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position (task_selection.jl) ===
+Test Summary:                                                                                                                                                                 | Pass  Total  Time
+Task selection: a swap recompiles only a line whose loss record follows the beam, keeps a spectral table at an unchanged seed, and holds the new beam to the program position |    8      8  9.8s
+=== extracted: Every CUDA launch and kernel compile in src/ and ext/ takes a checked, capped or fixed thread count (a parser pin) (cuda.jl) ===
+Test Summary:                                                                                                      | Pass  Total  Time
+Every CUDA launch and kernel compile in src/ and ext/ takes a checked, capped or fixed thread count (a parser pin) |    8      8  0.5s
+=== extracted: GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked (cuda.jl) ===
+Test Summary:                                                                                                                     | Pass  Total     Time
+GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked |   26     26  1m46.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  2.9s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+=== extracted: Every allocation pin reads the least of several measurements, or is exempt by name with its reason (core.jl) ===
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.4s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Device argument conversion preserves live entries with linear storage (turn_modulation.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Device argument conversion preserves live entries with linear storage |    8      8  1.7s
+=== extracted: Turn modulation: CPU/CUDA identity and the device conversion (turn_modulation.jl) ===
+Test Summary:                                                | Pass  Total   Time
+Turn modulation: CPU/CUDA identity and the device conversion |   45     45  27.6s
+=== extracted: Prepared device arguments respect whole tuple adaptation (turn_modulation.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Prepared device arguments respect whole tuple adaptation |    5      5  0.3s
+=== extracted: GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer (cuda.jl) ===
+Test Summary:                                                                                          | Pass  Total   Time
+GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer |   50     50  38.5s
+=== extracted: GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class (cuda.jl) ===
+Test Summary:                                                                                                               | Pass  Total     Time
+GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class |   12     12  2m55.2s
+=== extracted: The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker (cuda.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker |    7      7  0.6s
+=== extracted: Every register-heavy kick launch goes through the thread cap (cuda.jl) ===
+Test Summary:                                                | Pass  Total  Time
+Every register-heavy kick launch goes through the thread cap |    5      5  0.1s
+=== extracted: Every kernel launched through the thread cap is grid-strided (F-42) (cuda.jl) ===
+Test Summary:                                                       | Pass  Total  Time
+Every kernel launched through the thread cap is grid-strided (F-42) |   40     40  5.6s
+=== extracted: Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling (cuda.jl) ===
+raw-launch ceiling check: 41 of 41 pinned kernels compiled in this process; not measured here: Symbol[]
+Test Summary:                                                                          | Pass  Total     Time
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling |  108    108  2m58.2s
+=== extracted: A launch the device accepts but the kernel cannot run (cuda.jl) ===
+Test Summary:                                         | Pass  Total  Time
+A launch the device accepts but the kernel cannot run |    6      6  3.7s
+=== extracted: Offset beams see the same CUDA PIC kick at field_threads=100 and 128 (cuda.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Offset beams see the same CUDA PIC kick at field_threads=100 and 128 |   10     10  1.2s
+=== extracted: A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal (cuda.jl) ===
+Test Summary:                                                                                 | Pass  Total  Time
+A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal |   10     10  0.7s
+=== extracted: The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) (cuda.jl) ===
+Test Summary:                                                                                    | Pass  Total     Time
+The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) |  189    189  1m21.0s
+=== extracted run finished; failed blocks: 0 ===

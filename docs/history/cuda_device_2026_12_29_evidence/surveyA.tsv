@@ -1,0 +1,31 @@
+gpu_element_survey: Octopus from /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/start/src (commit cba286ad0483c01b04752588fe3f02c5f464f5c0, src/ clean)
+backend=cuda N=1048576 K=16 turns=10 warmup=2 repeats=5 sass=true seed=123456789 threads=4
+coverage tripwire: 33 kinds measured + 2 excluded = 35 registered kinds (registered_element_specs)
+  excluded phase_space_reset: task-managed (`_requires_tracking_task`): a task holds one, at its line's head, so K copies cannot be built; it is this survey's per-turn restore, present in every arm, and its turn is the baseline arm B
+  excluded thin_strong_beam: the stored kernel of :gaussian_strong_beam, refused standalone in a line (`_refuse_stored_kernel`); measured inside its owner, alone in the row "gaussian_strong_beam ns=1"
+compiling the arms (reset alone, the drift reference, then every row):
+  compiled baseline B (reset alone)              30.4 s  digest c0bac03545943ede  rms_x 3.1623e-04  rms_pz 6.6332e-04
+  compiled drift reference D (L=2 m)             10.0 s  digest 9c17c639fc85e9aa  rms_x 1.0600e-03  rms_pz 6.6332e-04
+  compiled linear6d                               8.4 s  digest c0bac03545943ede  rms_x 3.1623e-04  rms_pz 6.6332e-04
+  compiled linear6d variant 1                    24.3 s  digest f94f572a566cbaa4  rms_x 1.3763e-04  rms_pz 6.9893e-03
+  compiled patch                                  7.5 s  digest 97db8a78b3481329  rms_x 3.1623e-04  rms_pz 6.6332e-04
+timing: 5 rounds of 3 rows, each followed by the drift reference
+  round 1 done (baseline 0.4068 ms/turn)
+  round 2 done (baseline 0.3939 ms/turn)
+  round 3 done (baseline 0.3989 ms/turn)
+  round 4 done (baseline 0.3929 ms/turn)
+  round 5 done (baseline 0.3918 ms/turn)
+static counts: ptxas -v and nvdisasm on 4 kernel module(s), arch sm_89
+
+row                                kind                       ns/pe          [min, max] x/drift  regs  spill     SASS    FP64  MUFU  SASS/el  compile  digest
+linear6d                           linear6d                  0.8206 [  0.8156,   0.8307]    4.75    56      0     3552     576     0    222.0     8.4s  c0bac03545943ede
+linear6d variant 1                 linear6d                  2.3186 [  2.3116,   2.3615]   13.44    92      0     2480      18     0    155.0    24.3s  f94f572a566cbaa4
+patch                              patch                     0.8311 [  0.8273,   0.8319]    4.82   255   2092     5312    1782    82    332.0     7.5s  97db8a78b3481329
+
+drift reference (DriftSpec(L=2.0)): 0.1727 ns per particle-element (median over every pair)
+baseline B (the reset alone): 0.3939 ms per turn (median over rounds)
+drift reference kernel: 66 registers, 3512 SASS (219.5 per element), 832 FP64-class, 66 MUFU
+TSV -> /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/surveyA-data.tsv
+kernels -> /home/cfsd/dxu/Library/Julia/Octopus/result/perf29/measure/surveyA-data_kernels
+wall 137.4 s
+SURVEY SUBSET rows=3 kinds_measured=2 kinds_excluded=2 backend=cuda N=1048576 K=16

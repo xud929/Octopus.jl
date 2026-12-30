@@ -1,0 +1,100 @@
+/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+T = Float32
+n = 40
+bytes = 149376
+Device argument conversion preserves live entries with linear storage: Test Failed at string:23
+  Expression: bytes <= 2048n
+   Evaluated: 149376 <= 81920
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] macro expansion
+    @ ./string:23 [inlined]
+  [3] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [4] top-level scope
+    @ ./string:16
+  [5] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [6] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+  [7] include_string
+    @ ./loading.jl:2880 [inlined]
+  [8] include_string(m::Module, txt::String)
+    @ Base ./loading.jl:2880
+  [9] top-level scope
+    @ ~/Library/Julia/Octopus/result/perf29/measure/convert_check.jl:15
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [12] _start()
+    @ Base ./client.jl:550
+T = Float32
+n = 130
+bytes = 1518032
+Device argument conversion preserves live entries with linear storage: Test Failed at string:23
+  Expression: bytes <= 2048n
+   Evaluated: 1518032 <= 266240
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] macro expansion
+    @ ./string:23 [inlined]
+  [3] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [4] top-level scope
+    @ ./string:16
+  [5] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [6] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+  [7] include_string
+    @ ./loading.jl:2880 [inlined]
+  [8] include_string(m::Module, txt::String)
+    @ Base ./loading.jl:2880
+  [9] top-level scope
+    @ ~/Library/Julia/Octopus/result/perf29/measure/convert_check.jl:15
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [12] _start()
+    @ Base ./client.jl:550
+T = Float64
+n = 300
+bytes = 13062472
+Device argument conversion preserves live entries with linear storage: Test Failed at string:23
+  Expression: bytes <= 2048n
+   Evaluated: 13062472 <= 614400
+
+Stacktrace:
+  [1] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [2] macro expansion
+    @ ./string:23 [inlined]
+  [3] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+  [4] top-level scope
+    @ ./string:16
+  [5] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [6] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+    @ Base ./loading.jl:2870
+  [7] include_string
+    @ ./loading.jl:2880 [inlined]
+  [8] include_string(m::Module, txt::String)
+    @ Base ./loading.jl:2880
+  [9] top-level scope
+    @ ~/Library/Julia/Octopus/result/perf29/measure/convert_check.jl:15
+ [10] include(mod::Module, _path::String)
+    @ Base ./Base.jl:306
+ [11] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:317
+ [12] _start()
+    @ Base ./client.jl:550
+Test Summary:                                                         | Pass  Fail  Total   Time
+Device argument conversion preserves live entries with linear storage |    3     3      6  20.0s
+RNG of the outermost testset: Xoshiro(0x613615b2098b3028, 0x4cd5dd01357c1c89, 0xac242b3d3df6188b, 0x0dcd6832b5a2969d, 0x050a5e4ad7401ec5)

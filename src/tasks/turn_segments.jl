@@ -77,6 +77,30 @@ struct _DeviceLine{T}
 end
 Adapt.adapt_structure(to, line::_DeviceLine) = line.ops
 
+# Adapt 4.7 maps a long tuple with Base.map. At 32 or more entries
+# that can box the whole tuple at every index. Keep one CUDA adaptor
+# for the complete argument and apply it to the same members in order.
+struct _SegmentInput
+    ops::Tuple
+end
+function Adapt.adapt_structure(to, input::_SegmentInput)
+    # A whole-tuple method can apply even when every outer entry is
+    # an Octopus wrapper. Only replace Adapt's own elementwise walk.
+    ops = input.ops
+    sig = Tuple{typeof(to),typeof(ops)}
+    if which(Adapt.adapt,sig).module !== Adapt || which(Adapt.adapt_structure,sig).module !== Adapt
+        return Adapt.adapt(to,ops)
+    end
+    return _map_tuple_indexed(Adapt.adapt(to),ops)
+end
+
+@inline function _convert_segment(ops::Tuple)
+    # Short and homogeneous tuples already adapt cheaply. Keep this
+    # choice inline to avoid boxing a second copy at the call boundary.
+    input = length(ops) >= 32 && !(ops isa NTuple) ? _SegmentInput(ops) : ops
+    return CUDA.cudaconvert(input)
+end
+
 mutable struct _DevicePiece{H,D}
     host::H
     ready::D
@@ -137,11 +161,14 @@ Base.@nospecializeinfer function _prepare_segment(rep,@nospecialize(elems),polic
     bounds = vcat(plan.starts,length(elems)+1)
     pieces = Any[]
     for j in eachindex(plan.starts)
-        ops = elems[bounds[j]:bounds[j+1]-1]
-        converted = CUDA.cudaconvert(ops)
+        ops = length(plan.starts) == 1 ? elems : elems[bounds[j]:bounds[j+1]-1]
+        converted = _convert_segment(ops)
         isbits(converted) || return nothing
-        n = _cuda_resolve_fused_blocks(policy,rep,ops,1,ctx)
-        push!(pieces,_DevicePiece(ops,_DeviceLine(converted),n))
+        # Query occupancy with the actual launch argument. Passing the
+        # original host tuple here would adapt it a second time.
+        ready = _DeviceLine(converted)
+        n = _cuda_resolve_fused_blocks(policy,rep,ready,1,ctx)
+        push!(pieces,_DevicePiece(ops,ready,n))
     end
     blocks = length(pieces) == 1 ? only(pieces).blocks : Tuple(p.blocks for p in pieces)
     changing = filter(p -> _line_needs_refresh(typeof(p.host)), pieces)

@@ -1,0 +1,5 @@
+# loaded /cfs/ad/dxu/Library/Julia/Octopus/result/perf29/split/src/Octopus.jl
+# Julia 1.12.4 N=131072 seed=123456789 threads=4 backend=cuda reps=9 turns=3 warmup=2 candidate_sha256=48deeb985a40e8609c472aedbfc1f9c2a2796d8095c7398ca5d46251453a7312
+# device NVIDIA RTX 4500 Ada Generation stream=default threads=256 blocks=256
+case	eval	path	n	turns	wall_ns_particle_turn	device_ns_particle_turn	host_bytes	wall_samples	device_samples	bytes_samples
+# case W/flat/cross/mixed/Float64 input=81939bf168cc7d8ab43ec9ec098dc5868cdeb6bfd7e840986602234038888f1e first_slice_inside=0/131072 first_slice_mixed_warps=0/4096

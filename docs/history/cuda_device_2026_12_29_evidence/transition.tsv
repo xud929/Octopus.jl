@@ -1,0 +1,45 @@
+Near-round Gaussian transition validation
+Float32
+  nominal conditioning factor = 8.0
+  eta interval = [0.019966973, 0.039933946]
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  max force natural-scale error = 1.1852304616962992e-6
+  max response natural-scale error = 1.1554600344477974e-5
+  transition-only max force relative error = 5.479682906508171e-6
+  transition-only max response relative error = 0.003064171132477767
+  transition-only max force natural-scale error = 1.1852304616962992e-6
+  transition-only max response natural-scale error = 1.1554600344477974e-5
+  outer series response natural-scale error = 3.385166966331234e-5
+  outer production response natural-scale error = 8.79257315748203e-6
+  outer elliptical response natural-scale error = 8.79257315748203e-6
+  observed outer conditioning factor = 2.945426005400283
+  max core-gradient relative error = 1.1920928955078125e-7
+  inner endpoint continuity = (force_value_gap = 8.67495698942993e-7, response_value_gap = 6.3084864542663445e-6, force_derivative_gap = 8.97194802824267e-5, response_derivative_gap = 0.0013104386829864568, force_value_gap_natural = 7.784341506128894e-7, response_value_gap_natural = 6.9510363278929e-7, force_derivative_gap_natural = 7.952251681189882e-5, response_derivative_gap_natural = 7.800014419343178e-5)
+  outer endpoint continuity = (force_value_gap = 1.672607780487622e-5, response_value_gap = 0.004000387203013913, force_derivative_gap = 0.001547416991643604, response_derivative_gap = 0.6087185648358221, force_value_gap_natural = 2.9310246953155243e-6, response_value_gap_natural = 2.4999876688971766e-5, force_derivative_gap_natural = 0.000271689134449563, response_derivative_gap_natural = 0.004582945512986898)
+Float64
+  nominal conditioning factor = 8.0
+  eta interval = [0.00013117308738080347, 0.00026234617476160693]
+  max force relative error = 3.3617835384755185e-14
+  max response relative error = 1.675585243241174e-11
+  max force natural-scale error = 9.247491787271521e-15
+  max response natural-scale error = 2.088754136785361e-14
+  transition-only max force relative error = 1.7399595935353187e-14
+  transition-only max response relative error = 1.675585243241174e-11
+  transition-only max force natural-scale error = 9.247491787271521e-15
+  transition-only max response natural-scale error = 2.088754136785361e-14
+  outer series response natural-scale error = 9.576230070995945e-12
+  outer production response natural-scale error = 2.088754136785361e-14
+  outer elliptical response natural-scale error = 2.806280407015754e-12
+  observed outer conditioning factor = 3.315626292012799
+  max core-gradient relative error = 4.440892098500626e-16
+  inner endpoint continuity = (force_value_gap = 3.442361507239091e-14, response_value_gap = 1.9019451000588435e-11, force_derivative_gap = 4.5531347831333115e-12, response_derivative_gap = 3.5234302378814626e-9, force_value_gap_natural = 1.8221535391660382e-14, response_value_gap_natural = 4.861430864690306e-14, force_derivative_gap_natural = 2.4311606814478764e-12, response_derivative_gap_natural = 6.345635167610414e-12)
+  outer endpoint continuity = (force_value_gap = 4.314899482903696e-14, response_value_gap = 4.4535180716134774e-11, force_derivative_gap = 5.286510125450568e-12, response_derivative_gap = 3.88557782071914e-9, force_value_gap_natural = 2.314202572100095e-14, response_value_gap_natural = 6.136363039639918e-14, force_derivative_gap_natural = 2.822763873732219e-12, response_derivative_gap_natural = 7.519026071071817e-12)
+  6D symplectic residual = 1.0210984835445913e-11
+CUDA parity Float32: max relative error = 2.6733734907223174e-6, max natural-scale error = 2.7861983836015732e-6
+CUDA parity Float64: max relative error = 3.249674516117268e-16, max natural-scale error = 3.3766115072321297e-16
+Phase 12: the recorded x1.1 evaluator defect, re-fed
+  force relative error, x1.1 over t in [0.30, 0.40] = 0.1000000000000145
+  inner endpoint force value gap, x1.1 over t in [0.01, 0.04] = 0.10000013119924384
+  force relative error under the same edge injection (the sampling's blind spot, reported) = 3.3617835384755185e-14
+  outer endpoint force value gap, x1.1 over t in [0.96, 0.99] = 0.10000000000010177
