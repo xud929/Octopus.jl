@@ -1,8 +1,7 @@
 # Agent harness refactor and TODO cleanup
 
-**Status: awaiting approval, 2026-12-29.** The owner chose this work for
-the next round. Verify the transfer, present the implementation plan and
-collect the startup approvals together before editing. See the
+**Status: approved, 2026-12-29.** Transfer verified at 9276e119.
+See the approval below and the
 [session guide](guides/session_handoff.md).
 
 ## 1. Verify the transfer
@@ -115,3 +114,21 @@ guidance failed, the smallest preventive change and how to verify it.
 A justified no-change outcome is valid.
 
 ## 8. Approval
+
+On 2026-12-29 the owner replied “Approved. Please fan-out subagents
+to finish the harness refactor.” The agreed scope covers the five
+stages above, one writer here and parallel read-only reviews of
+ledger integrity, knowledge retrieval and session recovery. Include
+scoped fixes and local commits. Test opt-in adapters without installing
+clients or activating hooks. Push after the full four-thread gate passes
+on the final tree, then watch CI through MPI and the shard join.
+No new worktrees, history rewrites, edits to frozen records or external
+backup transfers.
+
+Approved wording for the reading rule after route verification:
+
+> Before the first edit, read `docs/experiences.md` in full, then read the topic sections and standing decisions it identifies for every matching task and affected component. If a route is missing or ambiguous, search `docs/experiences/` by task and symbol and check the relevant decision records.
+
+For the “Understand current work or choose the next task” reading cell:
+
+> `docs/todo.md` and `docs/experiences.md` in full, then the applicable topic sections and standing decisions
