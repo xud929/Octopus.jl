@@ -13,6 +13,12 @@ measured in that session's scratch and is recorded only here (stated
 
 ## A check must be able to fail
 
+- A lesson can still apply long after its heading was written. On
+  2026-12-29 the [compiler probe](history/audit_cuda_device_2026_12_29.md#smaller-call-boundaries)
+  exited successfully with four of 28 expected rows. Its reader caught
+  the omission. The [agent harness plan](history/agent_harness_plan_2026_12_29.md)
+  uses that case to check whether a future agent finds and applies this
+  lesson. Preserve the evidence when moving a lesson or revising its scope.
 - The effectiveness contract's original success message counted 353 checked
   while 112 declared parameters were dropped by two `continue`s with no trace —
   an unrun check reported as a pass, in the file whose job is to forbid that

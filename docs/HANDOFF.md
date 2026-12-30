@@ -1,78 +1,117 @@
-# CUDA profiling and host preparation
+# Agent harness refactor and TODO cleanup
 
-**Status: consumed, 2026-12-29.** The owner approved the
-[twelve investigations](history/cuda_performance_plan_2026_12_29.md)
-and transferred the CI watch. This handoff starts no new work.
+**Status: awaiting approval, 2026-12-29.** The owner chose this work for
+the next round. Verify the transfer, present the implementation plan and
+collect the startup approvals together before editing. See the
+[session guide](guides/session_handoff.md).
 
-## 1. Check the state
+## 1. Verify the transfer
 
-The session began on clean `main` at `b85044ca` above the delivered
-`e0b80f53`. Both worktree and index matched the handoff. The prior
-gate's two tree IDs and log digest agreed with the receipt in
-`efcb2ea1`. The paper checkout at `800d7465` stayed outside the work.
-The approved handoff is copied to
-`result/handoff/2026_12_29_cuda_performance_approved.md`.
+Expect clean `main` with one local Markdown handoff commit above
+`157e138387393d3856429f158133a22b75fbce03`, the delivered `origin/main`.
+The paper checkout at `800d7465` is outside scope. The consumed handoff
+was copied to `result/handoff/2026_12_29_cuda_performance_consumed.md`.
+No previous suite or CI watch is pending. Report any differences and
+preserve subsequent work.
 
 ```bash
 git status -sb
-git log -6 --oneline --decorate
+git log -5 --oneline --decorate
 git worktree list
-git rev-parse HEAD 'HEAD^{tree}' origin/main
-git log -2 --format=%B
+git rev-parse HEAD HEAD^ origin/main '157e1383^{tree}'
+git diff --name-only HEAD^ HEAD
+git log -1 --format=%B
+git show 157e1383:docs/todo.md | nl -ba
 cat result/perf29/full/full.receipt
 sha256sum result/perf29/full/full.log
 ```
 
+Check the previous log against `git log -1 --format=%B 6f677d4c`.
+Both receipt trees should equal `3c8187d8e71fb833249255601ac6164af20689bb`.
+The local archive and receipts may be absent on another checkout.
+
 ## 2. Completed work
 
-The [host investigation](history/audit_cuda_host_2026_12_29.md) in
-`cba286ad` covers targets 7–11. The [device investigation](history/audit_cuda_device_2026_12_29.md)
-covers 1–6 and 12. The closing commit messages identify the shared
-four-thread CUDA gate, the tree it tested, its limits and its receipt.
-The [incoming CI 560 record](history/ci_560_2026_12_29.txt) is for
-`e0b80f53` only. For any later GitHub run check the exact push SHA,
-all shards, MPI and the accounting join.
+The [host](history/audit_cuda_host_2026_12_29.md) and
+[device](history/audit_cuda_device_2026_12_29.md) investigations finished
+all twelve targets. They closed five rows and four subitems. The full
+four-thread CUDA rerun passed 30 workers, 1,102 units exactly once and
+accounting 94/94. The [CI 561 record](history/agent_harness_plan_2026_12_29.md#delivery-baseline)
+confirms MPI and the six-shard CPU join for the delivered commit.
+Those gates cover the previous batch. This local transfer rides the
+next batch's gate before delivery.
 
 ## 3. Next work
 
-No follow-on campaign was assigned. The [ledger](todo.md) retains
-the intermittent one-slice host delay, remaining PIC host costs and
-the standard flat W regression. The three slicing studies remain
-separate. Use the applicable routing and verification rows in
-`AGENTS.md` for any future task.
+Implement the [five acceptance checks](history/agent_harness_plan_2026_12_29.md#five-acceptance-checks)
+for the **agent workflow**. Inventory first. Pilot the graph and routes
+on Gaussian beam–beam tracking, verify the pilot, then migrate the
+remaining guidance and reconcile every source item.
 
-## 4. Reproduction setup
+1. Separate actionable software work, owner decisions, deferred items
+   and private work. Verify the private boundary before moving content.
+2. Keep a short common reading path and linked topic lessons. Preserve
+   legacy references, all evidence and access to every document.
+3. Derive the software graph from existing authorities. Connect physics,
+   implementation, contracts, evidence and arguments in the pilot.
+4. Provide client-independent preparation, diagnostics, recovery and
+   one-command closeout. Keep Codex and Claude Code integrations thin.
+5. Test the workflow on historical failures and interruptions. Measure
+   whether required guidance is found and applied with less reading.
 
-See the [host](history/cuda_performance_2026_12_29_evidence/README.md)
-and [CUDA](history/cuda_device_2026_12_29_evidence/README.md) guides.
-Use Julia 1.12.4, four threads, private first depots and an available
-device. Reassess placement on the shared machine. The incoming
-research job finished before the CUDA measurements started.
+The [ledger](todo.md) has 36 inherited rows and one new project row.
+Target **one closure**, the harness row. No inherited row is guaranteed
+to close. Report independently verified closures separately from moves,
+splits and merges. Keep Julia test runners, gates, scientific kernels,
+profiling drivers and physical defaults unchanged.
 
-## 5. Read first
+Apply the `AGENTS.md` rows **Understand current work or choose the next
+task**, **Start or end a session of a multi-session plan**, **Change
+public documentation or APIs**, **Audit, correctness review, or
+post-campaign neighbour audit** and **Finish and commit any change**.
+Apply the defect route to confirmed fixes. Finish with a targeted
+neighbour audit, updated ledger and evidence, and the full four-thread
+gate on the final implementation tree before any authorized delivery.
+The implementation includes code and ignore rules.
 
-Read the [ledger](todo.md), [lessons](experiences.md), relevant
-measurement record and its reproduction guide. For a gate comparison
-include the [lane design](design/testing_lanes.md).
+## 4. Recommended setup
 
-## 6. Decisions
+Use a coding agent with high reasoning effort for design and verification.
+Keep one writer. Disjoint read-only reviews can cover ledger integrity,
+knowledge retrieval and session recovery. Use this checkout, Julia
+1.12.4, private first depots and one suite at a time. Allow several hours.
+Recheck resources before any gate. A GPU is unnecessary for the inventory.
 
-Keep the Gaussian repairs, numerical tolerances, field defaults,
-mesh, slicing, cap policy and observer lifecycle. Prepared arguments
-retain their owners. No new retention across public calls was added.
-Neither the static frame diagnostic nor the alternative Gaussian
-compiler layouts are production algorithms.
+## 5. Reading order
+
+Read `AGENTS.md`, this handoff, the [plan](history/agent_harness_plan_2026_12_29.md),
+[ledger](todo.md), and [experiences](experiences.md) in full under the
+current rule. Then use the [index](README.md), [documentation guide](guides/documentation.md),
+[development workflow](guides/development_workflow.md) and
+[audit protocol](comprehensive_audit.md) for their respective phases.
+
+## 6. Decisions and open approvals
+
+The owner wants portable tooling, durable lessons, a private local
+workspace and a tested closeout review. The first design uses Markdown
+and TOML with rebuildable SQLite indexes and a JSON-LD export. No
+automatic age decay. Preserve the authority of source, owner decisions
+and verification rules. No automatic pushes or unattended history edits.
+
+At startup present the exact proposed `AGENTS.md` wording, the staged
+implementation and review scope, and whether any real client integration
+needs installation. Confirm these together with any requested delivery
+and CI watch. The prior push authorization applied only to `157e1383`.
+No worktree changes or history rewrites are planned.
 
 ## 7. Risks
 
-Check that the source recorded in a profile is the one loaded.
-Distinguish measured device activity from host time under the profiler.
-Keep all cases in a comparison, especially the 2,000-particle
-witness, the impulses before storage and both live beams. One observed
-watchdog margin does not predict all shared loads.
+Five existing titles are keys for the rounding reader. Preserve them
+and verify their declarations. Keep private data out of public artifacts,
+including graph exports. Changing a file's location can break old
+headings and relative links. An interrupted closeout must remain
+recoverable. Require the review to identify what was missed, why the
+guidance failed, the smallest preventive change and how to verify it.
+A justified no-change outcome is valid.
 
 ## 8. Approval
-
-The owner approved the 2026-12-29 plan and the incoming watch.
-The session's delivery authorization applied to this tested batch.
-No history rewrite or change to a paper checkout was requested.

@@ -945,6 +945,11 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Agent harness and software ledger plan](history/agent_harness_plan_2026_12_29.md)
+  defines the next round's five acceptance checks, closure accounting
+  and the CI 561 baseline. The [handoff](HANDOFF.md) carries approval
+  status and startup checks.
+
 - [CUDA tracking costs and argument conversion](history/audit_cuda_device_2026_12_29.md)
   covers host waits, moving frames, short windows, PIC launches,
   validation time, the element survey and the flat W regression.
