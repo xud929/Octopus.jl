@@ -5,7 +5,7 @@ case "${1-}" in codex|claude) shift ;; *) echo 'expected codex or claude' >&2; e
 case "${1-}" in
     SessionStart) set -- resume ;;
     SessionEnd|Stop) set -- status ;;
-    tasks|prepare|status|doctor|resume|find|graph|observe|closeout|evidence|gate) ;;
+    tasks|prepare|status|doctor|resume|find|graph|observe|closeout|evidence|gate|campaign) ;;
     *) echo 'unsupported event or command' >&2; exit 2 ;;
 esac
 exec "$(dirname "$0")/agent" "$@"

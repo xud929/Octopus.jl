@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
 
 import checks
+import campaign
 import library
 import routes
 import session
@@ -22,6 +23,7 @@ from graph import pilot
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
+    campaign.parser(sub)
     sub.add_parser("tasks", help="list task phrases and component names")
     prep = sub.add_parser("prepare", help="plan required reading and checks")
     prep.add_argument("tasks", nargs="+", help="one or more unique task phrases")
@@ -60,6 +62,8 @@ def arguments():
 
 
 def main(a):
+    if a.cmd == "campaign":
+        return campaign.main(a)
     if a.cmd == "tasks":
         return dict(tasks=list(routes.tasks()), components={k: v[2] for k, v in routes.topics().items()})
     if a.cmd == "prepare":

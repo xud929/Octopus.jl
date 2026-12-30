@@ -972,6 +972,8 @@ reference material, not API docs; the implementing code links back to them.
   the matched CPU and CUDA loss traces, and the neighbour audit.
 <!-- indexed-wholesale: history/audit_survival_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/survival_2026_12_30_evidence -->
+- [Supervised campaigns](design/campaign.md) combines the orchestration
+  decision and the three-layer task and verification workflow.
 - [Multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md)
   records the owner's schedule and proposed checks for the round after
   the harness field trial.

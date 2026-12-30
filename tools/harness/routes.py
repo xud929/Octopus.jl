@@ -41,7 +41,7 @@ def topics():
     return routes
 
 
-def ledger(text):
+def ledger(text, *, named=False):
     for row in list(table(text))[1:]:
         require(len(row) == 4, "expected four ledger cells")
         title, state, action, source = row
@@ -49,6 +49,10 @@ def ledger(text):
         if match:
             require(match[1].split(".")[0] == match[2] and action.strip(), "bad ledger source")
             yield match[1], title, state, action
+        elif named:
+            ids = re.findall(r"<!-- task: (OCT-[a-zA-Z0-9-]+) -->", source)
+            require(len(ids) == 1 and action.strip(), "missing or duplicate task ID for " + title)
+            yield ids[0], title, state, action
 
 
 def check_keys(text):
@@ -61,9 +65,10 @@ def check_keys(text):
     )
 
 
-def handoff():
+def handoff(root=None):
+    text = read("docs/HANDOFF.md") if root is None else (root / "docs/HANDOFF.md").read_text()
     status = re.search(
-        r"^\*\*Status: (awaiting approval|approved|consumed)[,.]", read("docs/HANDOFF.md"), re.M
+        r"^\*\*Status: (awaiting approval|approved|consumed)[,.]", text, re.M
     )
     require(status, "unknown handoff status")
     return status[1]
@@ -94,10 +99,10 @@ def prepare(phrases, components, item):
         matches = [
             (path, title, state, action)
             for path in ("todo", "decisions", "deferred")
-            for key, title, state, action in ledger(read("docs/" + path + ".md"))
+            for key, title, state, action in ledger(read("docs/" + path + ".md"), named=True)
             if key == item
         ]
-        require(len(matches) == 1, "no unique inherited item")
+        require(len(matches) == 1, "no unique ledger item")
         path, title, state, action = matches[0]
         constraint = dict(title=title, state=state, action=action)
         if path != "todo":
