@@ -23,23 +23,26 @@ def location(root=ROOT):
     return path / "octopus-agent"
 
 
-def current(db):
+def current(db, name=None):
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sessions'").fetchone():
         return None
-    row = db.execute("SELECT data FROM sessions ORDER BY rowid DESC LIMIT 1").fetchone()
+    if name is None:
+        row = db.execute("SELECT data FROM sessions ORDER BY rowid DESC LIMIT 1").fetchone()
+    else:
+        row = db.execute("SELECT data FROM sessions WHERE name=?", (name,)).fetchone()
     return json.loads(row[0]) if row else None
 
 
-def snapshot(root=ROOT):
+def snapshot(root=ROOT, *, name=None):
     file = location(root) / "state.sqlite"
     if file.is_file():
         with closing(sqlite3.connect(file.as_uri() + "?mode=ro", uri=True)) as db:
-            return current(db)
+            return current(db, name)
 
 
 @contextmanager
 def transaction(root):
-    require(handoff() != "awaiting approval", "startup approval pending")
+    require(handoff(root) != "awaiting approval", "startup approval pending")
     directory = location(root)
     directory.mkdir(exist_ok=True, mode=0o700)
     with closing(sqlite3.connect(directory / "state.sqlite")) as db, db:
@@ -99,7 +102,7 @@ def observe(pid, receipt, root=ROOT):
 def status(root=ROOT):
     state = snapshot(root)
     result = dict(
-        handoff=handoff(),
+        handoff=handoff(root),
         revision=git("rev-parse", "HEAD", root=root),
         dirty=bool(git("status", "--porcelain", root=root)),
         source=source(root),

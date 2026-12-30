@@ -13,7 +13,9 @@ Follow the link for the original title, qualifications and measurements.
 The [first coordinator](history/audit_chat_transfer_2026_12_30.md) records
 the assignment checks. The [recovery audit](history/audit_chat_recovery_2026_12_30.md)
 closes OCT-CHAT-RECOVERY and accounts for U1-1, U2-1, U2-2 and
-the U3 and U4 reviews. The combined coordinator loop remains open.
+the U3 and U4 reviews. The [loop audit](history/audit_chat_audit_2026_12_30.md)
+closes OCT-CHAT-AUDIT. OCT-CHAT remains open for the original
+coordinator to reconcile the release and the combined gate.
 
 The [workflow review](history/audit_agent_harness_2026_12_29.md)
 accounts for the inherited items and the harness closure.
@@ -55,7 +57,6 @@ delay, PIC gaps and flat W performance remain open.
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
 | Coordinate campaigns from a coding session | Open | Keep one coordinator in the current conversation and delegate independent jobs to subagents. Show real overlap, dependency ordering, isolated proposals, recovery without duplicate work, stale and conflicting result rejection, and final verification with one writer. | [Owner request and acceptance](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT --> |
-| Verify the coordinator loop | Open | Recheck the integrated harness and exercise stop, replay, interrupted monitoring and eligibility controls across three coordinator rounds. | [OCT-CHAT scope](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT-AUDIT --> |
 | Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |
 | Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |
 | Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) <!-- task: OCT-GRAPH --> |

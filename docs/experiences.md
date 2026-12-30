@@ -117,3 +117,14 @@ Compare every process field and worker limit, and check CUDA messages
 inside the gate in execution order. Keep the old files, record their
 digests and replace only the binding the operator reviewed. Exercise a
 second request after a competing writer has already won.
+
+## Verify what crosses a session boundary (2026-12-30)
+
+The [third coordinator](history/audit_chat_audit_2026_12_30.md)
+reused a closed review from a different task in a disposable checkout.
+A second check also changed a log that the first check had already
+hashed. Both checks ran, yet the receipt was stale at issue. Tie a
+review to a fresh session, its base and its task. Verify earlier
+receipts before claiming work and compare every log again after the
+last check. If a verifier started and its outcome is missing,
+preserve the claim for reconciliation.

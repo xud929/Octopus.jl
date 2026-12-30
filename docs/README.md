@@ -969,6 +969,11 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- The [review of three coordinator rounds](history/audit_chat_audit_2026_12_30.md)
+  covers the final transfer, independent review, refusal cases and
+  combined verification before delivery.
+<!-- indexed-wholesale: history/audit_chat_audit_2026_12_30_unit_reports -->
+
 - [Recovery of a failed campaign gate](history/audit_chat_recovery_2026_12_30.md)
   covers the second coordinator, competing retries and receipt checks.
 <!-- indexed-wholesale: history/audit_chat_recovery_2026_12_30_unit_reports -->

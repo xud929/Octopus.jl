@@ -66,10 +66,18 @@ def check_keys(text):
 
 
 def handoff(root=None):
-    text = read("docs/HANDOFF.md") if root is None else (root / "docs/HANDOFF.md").read_text()
-    status = re.search(
-        r"^\*\*Status: (awaiting approval|approved|consumed)[,.]", text, re.M
-    )
+    if root is None:
+        text = read("docs/HANDOFF.md")
+    else:
+        path = root.resolve() / "docs/HANDOFF.md"
+        require(path.resolve() == path and path.is_file(), "missing or redirected handoff")
+        text = path.read_text()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    require(lines and sum(line.startswith("**Status:") for line in lines) == 1,
+            "missing or conflicting handoff status")
+    status = re.match(r"\*\*Status: (awaiting approval|approved|consumed)[,.]", lines[0])
     require(status, "unknown handoff status")
     return status[1]
 

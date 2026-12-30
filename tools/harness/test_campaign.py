@@ -15,6 +15,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import campaign
+import campaign_chat as chat
+import session
 import campaign_publish as publication
 import campaign_run as runner
 import campaign_store as store
@@ -418,6 +420,15 @@ class Queue(CampaignFixture):
         with patch.object(routes, "handoff", return_value="awaiting approval"), self.assertRaises(ValueError):
             self.approve()
 
+    def test_ambiguous_plan(self):
+        file = self.folder / "plan.json"
+        body = json.dumps(plan(self.root, self.worker, [self.first]))
+        file.write_text('{"seconds":1,' + body[1:])
+        args = SimpleNamespace(operation="approve", state=self.state, plan=file)
+        with self.assertRaisesRegex(ValueError, "duplicate plan field"):
+            campaign.main(args)
+        self.assertFalse(store.status(self.db)["batches"])
+
     def test_protected_ledger_entry(self):
         title = (ROOT / "tools/harness/protected.tsv").read_text().splitlines()[0].split("\t")[1]
         row, = [r for r in self.rows.values() if r["title"] == title]
@@ -805,7 +816,7 @@ else:
 
 
 
-class Chat(unittest.TestCase):
+class ChatFixture(unittest.TestCase):
     """Exercise the CLI boundary on disposable commits, without launching a provider."""
 
     def setUp(self):
@@ -831,7 +842,7 @@ class Chat(unittest.TestCase):
             argv.append(self.batch)
         proc = subprocess.run([*argv, *args], cwd=self.root, capture_output=True, text=True)
         if error:
-            self.assertNotEqual(proc.returncode, 0, proc.stdout)
+            self.assertNotEqual(proc.returncode, 0, f"unexpected success for {action}")
             self.assertIn(error, proc.stderr)
             return
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -863,19 +874,37 @@ class Chat(unittest.TestCase):
             self.call("report", owner, key, j["unit"], j["job"], client, error="stale")
         return key
 
-    def commit_round(self, owner, final=False):
-        import session
-        with patch("session.handoff", return_value="approved"), session.transaction(self.root) as record:
-            record.update(name=owner, review={"no_change": "fixture"})
+    def commit(self):
+        git("add", ".", root=self.root)
+        git("commit", "-q", "-F", str(self.folder / "message"), root=self.root)
+        return git("rev-parse", "HEAD", root=self.root)
+
+    def closeout(self, owner, task):
+        _, title, state, action = store.ledger(self.root)[task]
+        item = dict(title=title, state=state, action=action)
+        session.begin(owner, dict(blocked=False, routes=[], topics=[], item=item), self.root)
+        session.review(dict(no_change="fixture"), owner, self.root)
+
+    def commit_round(self, owner, final=False, *, review=True, close=True):
+        current = self.call("status")["rounds"][-1]
+        if review:
+            self.closeout(owner, current["task"])
         handoff = self.root / "docs/HANDOFF.md"
         text = handoff.read_text()
         if final:
             text = text.replace("approved,", "awaiting approval,")
         handoff.write_text(text + owner + "\n")
-        with (self.root / "docs/todo.md").open("a") as f:
-            f.write("\nChecked by " + owner + "\n")
-        git("add", ".", root=self.root)
-        git("commit", "-q", "-F", str(self.folder / "message"), root=self.root)
+        todo = self.root / "docs/todo.md"
+        rows = todo.read_text().splitlines(keepends=True)
+        if close:
+            marker = f'<!-- task: {current["task"]} -->'
+            rows = [line for line in rows if marker not in line]
+        todo.write_text("".join(rows) + "\nChecked by " + owner + "\n")
+        return self.commit()
+
+
+class Chat(ChatFixture):
+    """Two-round CLI contract without launching a provider."""
 
     def test_transfer(self):
         key = self.reviews("one", self.begin())
@@ -913,6 +942,309 @@ class Chat(unittest.TestCase):
             self.call("finish", "two", second, error="combined check failed " + FIRST)
         self.call("finish", "two", second, error="limit reached")
         self.assertIsNone(self.call("status")["rounds"][-1]["result"])
+
+
+class Loop(ChatFixture):
+    """Integrated coordinator controls on disposable repositories."""
+
+    def test_three_rounds(self):
+        todo = self.root / "docs/todo.md"
+        with todo.open("a") as out:
+            out.write("| End trial | Open | Check earlier rounds | trial <!-- task: OCT-END --> |\n")
+        self.plan["head"] = self.commit()
+        with store.database(self.state) as (db, root):
+            store.import_ledger(db, root)
+            last = next(i for i in store.status(db)["inbox"] if i["id"] == "OCT-END")
+        self.plan["tasks"].append(dict(self.plan["tasks"][0], id=last["id"], digest=last["digest"],
+                                      reviews={u: f"docs/history/end/{u}.md" for u in ("A", "B")}))
+        expected = [FIRST, SECOND, last["id"]]
+        for task in self.plan["tasks"]:
+            task["check"] = [PYTHON, "-c", "from pathlib import Path; import sys; "
+                             "sys.exit(1) if Path(sys.argv[1]).exists() else print('verified')", task["id"]]
+        first = self.begin()
+        ticket = first
+        for i, owner in enumerate(("one", "two", "three")):
+            if i:
+                self.call("take", owner, first, error="spent")
+            key = self.reviews(owner, ticket)
+            if i == 2:
+                (self.root / SECOND).touch()
+            head = self.commit_round(owner, final=i == 2)
+            if i == 2:
+                self.call("finish", owner, key, error="combined check failed " + SECOND)
+                self.assertIsNone(self.call("status")["rounds"][-1]["result"])
+                (self.root / SECOND).unlink()
+                head = self.commit()
+            result = self.call("finish", owner, key)
+            self.assertEqual(result["head"], head)
+            self.assertEqual([c["task"] for c in result["checks"]], expected[:i + 1])
+            for c in result["checks"]:
+                self.assertEqual(c["exit"], 0)
+                self.assertEqual((self.state / c["log"]).read_bytes(), b"verified\n")
+                self.assertEqual(c["hash"], digest(b"verified\n"))
+            ticket = result["ticket"]
+        self.assertIsNone(ticket)
+        self.assertIsNone(result["next"])
+        self.call("take", "four", first, error="no active")
+        self.assertEqual(self.call("status")["status"], "review")
+        with store.database(self.state) as (db, root):
+            s = store.status(db, self.batch)
+            self.assertEqual([a["status"] for a in s["attempts"]], ["verified"] * 3)
+            self.assertEqual(sum(e["event"] == "writer released" for e in s["events"]), 3)
+            with self.assertRaisesRegex(ValueError, "never publishes"):
+                publication.publish(db, root, self.state, SimpleNamespace(batch=self.batch))
+
+    def test_claim_and_monitor(self):
+        ticket = self.begin()
+        base = [ROOT / "tools/agent", "campaign", "--state", self.state, "chat"]
+
+        def race(action, *args):
+            def run(_):
+                return subprocess.run([*base, action, self.batch, "one", *args],
+                                      capture_output=True, text=True, cwd=self.root)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                a, b = sorted(pool.map(run, range(2)), key=lambda p: p.returncode)
+            self.assertEqual((a.returncode, b.returncode), (0, 1))
+            self.assertRegex(b.stderr, "busy|spent|already dispatched")
+            return json.loads(a.stdout)
+
+        key = race("take", ticket)["attempt"]
+        job = race("send", key, "A")
+        before = self.call("status")
+        # Lose only the reader after one complete observation. A missing client
+        # means the launch is unresolved and cannot be repeated.
+        code = ("import subprocess,sys,time; "
+                "print(subprocess.check_output(sys.argv[1:]).decode().replace('\\n',' '),flush=True); "
+                "time.sleep(30)")
+        with subprocess.Popen([PYTHON, "-c", code, *base, "status", self.batch],
+                              stdout=subprocess.PIPE, text=True, cwd=self.root) as monitor:
+            try:
+                self.assertEqual(json.loads(monitor.stdout.readline()), before)
+            finally:
+                monitor.terminate()
+                monitor.wait(timeout=5)
+        self.assertEqual(monitor.returncode, -15)
+        self.assertEqual(self.call("status"), before)
+        self.call("send", "one", key, "A", error="already dispatched")
+        self.call("attach", "one", key, "A", "old", "client", error="stale")
+        self.call("attach", "one", key, "A", job["job"], "client")
+        self.call("attach", "one", key, "A", job["job"], "other", error="duplicate")
+        self.assertEqual(self.call("status")["rounds"][0]["jobs"][0]["client"], "client")
+
+    def test_limits_and_eligibility(self):
+        original = self.plan["tasks"]
+        self.plan["tasks"] = []
+        self.begin(error="empty")
+        self.plan["tasks"] = [dict(original[0], id="missing")]
+        self.begin(error="no eligible")
+        self.plan["tasks"] = original
+        todo = self.root / "docs/todo.md"
+        text = todo.read_text()
+        todo.write_text(text.replace("Trace exits | Open", "Trace exits | Blocked"))
+        self.plan["head"] = self.commit()
+        self.begin(error="blocked")
+        todo.write_text(text)
+        self.plan["head"] = self.commit()
+        ticket = self.begin()
+        with store.database(self.state) as (db, root):
+            _, approved = store.get_batch(db, self.batch)
+            self.assertEqual((approved["retries"], approved["no_progress"]), (1, 2))
+            deadline = self.call("status")["deadline"]
+            args = SimpleNamespace(action="take", batch=self.batch, ticket=ticket, coordinator="one")
+            with patch("campaign_chat.time.time", return_value=deadline), self.assertRaisesRegex(ValueError, "limit"):
+                chat.act(db, root, self.state, args, None)
+            self.assertFalse(store.status(db, self.batch)["attempts"])
+        key = self.reviews("one", ticket)
+        (self.root / "invalidate").touch()
+        self.commit_round("one")
+        for count in (1, 2):
+            self.call("finish", "one", key, error="combined check failed " + FIRST)
+            self.assertEqual(self.call("status")["failures"], count)
+        self.call("finish", "one", key, error="limit reached")
+        self.assertEqual(len(self.call("status")["rounds"]), 1)
+
+    def test_identity_roles(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one")
+        ticket = self.call("finish", "one", k)["ticket"]
+        self.call("take", "oneA", ticket, error="identity")
+        k = self.call("take", "two", ticket)["attempt"]
+        j = self.call("send", "two", k, "A")
+        self.call("attach", "two", k, "A", j["job"], "one", error="identity")
+        self.call("attach", "two", k, "A", j["job"], "fresh")
+
+    def test_duplicate_fields(self):
+        plan = self.folder / "plan.json"
+        plan.write_text('{"seconds":1,' + json.dumps(self.plan)[1:])
+        self.call("start", plan, error="duplicate")
+        plan.write_text(json.dumps(self.plan).replace('"A":', '"A":"docs/history/other.md","A":', 1))
+        self.call("start", plan, error="duplicate")
+        with store.database(self.state) as (db, _):
+            self.assertFalse(store.status(db)["batches"])
+
+    def test_report_reservations(self):
+        a = self.plan["tasks"][0]["reviews"]
+        a["B"] = a["A"] + "/inner.md"
+        self.begin(error="conflicting")
+        a["A"], a["B"] = a["B"], a["A"]
+        self.begin(error="conflicting")
+
+    def test_distinct_units(self):
+        a = self.plan["tasks"][0]["reviews"]
+        a[" A"] = a.pop("B")
+        self.begin(error="unit")
+
+    def test_reused_closeout(self):
+        self.closeout("old", SECOND)
+        ticket = self.begin()
+        self.call("take", "old", ticket, error="session")
+        self.assertIsNone(self.call("status")["rounds"][0]["attempt"])
+        self.call("take", "new", ticket)
+
+    def test_other_item(self):
+        k = self.reviews("one", self.begin())
+        self.closeout("one", SECOND)
+        self.commit_round("one", review=False)
+        self.call("finish", "one", k, error="closeout")
+
+    def test_wrong_root(self):
+        p = self.root / "docs/HANDOFF.md"
+        p.write_text(p.read_text().replace("approved,", "awaiting approval,"))
+        with patch("routes.read", return_value="**Status: approved, fixture.**"):
+            self.assertEqual(session.status(self.root)["handoff"], "awaiting approval")
+            with self.assertRaisesRegex(ValueError, "startup approval"):
+                self.closeout("one", FIRST)
+        self.assertIsNone(session.snapshot(self.root))
+
+    def test_ambiguous_handoff(self):
+        p = self.root / "docs/HANDOFF.md"
+        p.write_text(p.read_text() + "**Status: awaiting approval, fixture.**\n")
+        self.plan["head"] = self.commit()
+        self.begin(error="handoff")
+
+    def test_report_type(self):
+        k = self.reviews("one", self.begin())
+        p = self.root / self.plan["tasks"][0]["reviews"]["A"]
+        data = p.read_text()
+        p.unlink()
+        p.symlink_to(data)
+        self.commit_round("one")
+        self.call("finish", "one", k, error="changed review")
+
+    def test_retained_logs(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one")
+        r = self.call("finish", "one", k)
+        log = self.state / r["checks"][0]["log"]
+        saved = log.read_bytes()
+        log.write_text("missing\n")
+        self.call("take", "two", r["ticket"], error="evidence")
+        log.write_bytes(saved)
+        self.call("take", "two", r["ticket"])
+
+    def test_combined_logs(self):
+        # Model a later verifier tidying another check's output in the same run.
+        self.plan["tasks"][1]["check"] = [
+            PYTHON, "-c", "from pathlib import Path; import sys; "
+            "[p.write_text('changed') for p in Path(sys.argv[1]).glob('*.txt') if p.stat().st_size]; "
+            "print('verified')", str(self.state)]
+        key = self.reviews("one", self.begin())
+        self.commit_round("one")
+        key = self.reviews("two", self.call("finish", "one", key)["ticket"])
+        self.commit_round("two", final=True)
+        self.call("finish", "two", key, error="evidence")
+        self.assertIsNone(self.call("status")["rounds"][-1]["result"])
+
+    def test_ledger_transition(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one", close=False)
+        self.call("finish", "one", k, error="still in ledger")
+        todo = self.root / "docs/todo.md"
+        todo.write_text(todo.read_text().replace("Verify the handoff | Open", "Verify the handoff | Blocked"))
+        self.commit_round("one", review=False)
+        self.call("finish", "one", k, error="blocked")
+        self.assertEqual(len(self.call("status")["rounds"]), 1)
+
+    def test_expired_dispatch(self):
+        k = self.call("take", "one", self.begin())["attempt"]
+        deadline = self.call("status")["deadline"]
+        clock = SimpleNamespace(time=lambda: deadline - 1)
+
+        def slow_clone(*args):
+            runner.clone(*args)
+            clock.time = lambda: deadline
+
+        args = SimpleNamespace(action="send", batch=self.batch, coordinator="one", attempt=k, unit="A")
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock:
+            with patch.object(chat, "clone", slow_clone), patch.object(chat, "time", clock):
+                with self.assertRaisesRegex(ValueError, "expired"):
+                    chat.act(db, root, self.state, args, lock)
+        self.assertIsNone(self.call("status")["rounds"][0]["jobs"][0]["sent"])
+
+    def test_stale_source(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one")
+        with store.database(self.state) as (db, _):
+            db.execute("UPDATE inbox SET stale=1 WHERE id=?", (FIRST,))
+        self.call("finish", "one", k, error="stale source")
+        self.assertIsNone(self.call("status")["rounds"][0]["result"])
+
+    def test_future_report(self):
+        k = self.reviews("one", self.begin())
+        future = self.root / self.plan["tasks"][1]["reviews"]["A"]
+        future.parent.mkdir(parents=True)
+        future.write_text("occupied\n")
+        self.commit_round("one")
+        self.call("finish", "one", k, error="conflicting")
+
+    def test_redirected_handoff(self):
+        handoff = self.root / "docs/HANDOFF.md"
+        target = handoff.with_name("prior.md")
+        handoff.rename(target)
+        handoff.symlink_to(target.name)
+        with self.assertRaisesRegex(ValueError, "redirected"):
+            self.closeout("one", FIRST)
+        self.assertIsNone(session.snapshot(self.root))
+
+    def test_pending_session(self):
+        session.begin("pending", dict(blocked=False, routes=[], topics=[], item=None), self.root)
+        ticket = self.begin()
+        self.call("take", "one", ticket, error="pending")
+        self.assertIsNone(self.call("status")["rounds"][0]["attempt"])
+        session.review(dict(no_change="fixture"), "pending", self.root)
+        self.call("take", "one", ticket)
+
+    def test_lost_verdict(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one")
+        args = SimpleNamespace(action="finish", batch=self.batch, coordinator="one", attempt=k)
+
+        def lose_reply(*args, on_start, **kwargs):
+            on_start(checks.process(os.getpid()))
+            raise InterruptedError("no exit status")
+
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock:
+            with patch.object(chat, "invoke", side_effect=lose_reply) as invoke:
+                with self.assertRaises(InterruptedError):
+                    chat.act(db, root, self.state, args, lock)
+                attempt, = store.status(db, self.batch)["attempts"]
+                self.assertEqual(attempt["status"], "checking")
+                with self.assertRaisesRegex(ValueError, "already claimed"):
+                    chat.act(db, root, self.state, args, lock)
+                self.assertEqual(invoke.call_count, 1)
+
+    def test_interrupted_check(self):
+        k = self.reviews("one", self.begin())
+        self.commit_round("one")
+        args = SimpleNamespace(action="finish", batch=self.batch, coordinator="one", attempt=k)
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock:
+            with patch.object(chat, "invoke", side_effect=[KeyboardInterrupt, ValueError("relaunched")]) as invoke:
+                with self.assertRaises(KeyboardInterrupt):
+                    chat.act(db, root, self.state, args, lock)
+                with self.assertRaisesRegex(ValueError, "already claimed"):
+                    chat.act(db, root, self.state, args, lock)
+                self.assertEqual(invoke.call_count, 1)
+            self.assertEqual(store.status(db, self.batch)["attempts"][0]["status"], "checking")
 
 
 if __name__ == "__main__":

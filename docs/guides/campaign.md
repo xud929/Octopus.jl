@@ -79,6 +79,11 @@ ordered list of tasks. Each task has the following fields.
 | `reviews` | Two unit names mapped to distinct new Markdown report paths under `docs/history/` |
 | `check`, `expect` | Operator-approved absolute command and arguments, and its required exact stdout line after a zero exit |
 
+Both plan readers reject duplicate JSON fields, including nested ones.
+Use unit names without surrounding whitespace. Reserve regular files
+with distinct paths. A report cannot be another report's directory.
+Leave later rounds' paths free.
+
 The [offline tests](../../tools/harness/test_campaign.py) build small
 plans and try to invalidate an earlier check. Select a real independent
 verifier for each task. Its command must fail on a contrary control.
@@ -98,8 +103,11 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
 
 - Start once on the correct machine. Give the first ticket to the
   first coordinator. Verify the base, handoff, ledger and prior checks.
-  Take one ticket, then open a local review with `tools/agent prepare`
-  and `--begin COORDINATOR`. Use a unique name per session.
+  Resolve pending reviews first. Take one ticket, then run
+  `tools/agent prepare` with the applicable task phrases,
+  `--item TASK_ID` and `--begin COORDINATOR` at the claimed revision.
+  Use a fresh local session name. Keep reviewer and coordinator
+  identities distinct across all rounds.
 - For each unit reserve with `send` before spawning. Give that reviewer
   the returned clone, revision, unit, job ID and read-only scope. Attach
   the client identity immediately. Use distinct identities. Record real
@@ -109,12 +117,17 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
 - The reviewer replies to the coordinator. Only the coordinator writes
   the approved report path. Include the job ID alone on a line, then
   register with `report`. Reproduce the leads before integrating fixes.
-  Close the local review, preserve the consumed handoff, update the
-  ledger and evidence and commit the next handoff with the work.
+  Close the matching local review and preserve the consumed handoff.
+  Move the completed item out of the live ledger and into its dated
+  record. Keep later tasks eligible with their approved text.
+  Commit the evidence and next handoff with the work.
 - Finish only from a clean descendant commit. The final handoff must
   await approval. An intermediate one must carry the explicit remaining
   approval. A failed check with a known outcome allows one reviewed
-  retry within budget. An ambiguous verifier needs investigation.
+  retry within budget. Two consecutive failures stop the round.
+  A verifier registered without an exit result keeps its claim.
+  Inspect `campaign status BATCH` for the attempt and process identity.
+  Reconcile the outcome before taking any further action.
   A successful finish relinquishes the writer and returns either a
   single new ticket with the next eligible task, or no successor.
   Launch exactly one new client thread for that ticket. Pass the state
@@ -122,7 +135,10 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
   and ticket privately. An inherited working directory may differ.
   The prior coordinator remains read-only. A lost ticket or uncertain
   launch requires operator reconciliation. No background service runs.
-- Preserve the private evidence. The last round ends in review.
+- Preserve the private evidence. Take checks earlier receipts and logs.
+  Finish rechecks the committed reports and all completed checks'
+  logs, including those just produced. It also checks the remaining
+  reservations and source status. The last round ends in review.
   Use a dedicated state directory for this bounded sequence. The
   approved integration writer checks the combined result against the
   public checkout, runs the required gate and handles any separately

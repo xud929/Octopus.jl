@@ -35,6 +35,15 @@ def command(argv):
             "approved commands need an absolute executable and an argument list")
 
 
+def read_plan(path):
+    """Reject ambiguous fields at every level before freezing either kind of plan."""
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "duplicate plan field")
+        return obj
+    return json.loads(path.read_text(), object_pairs_hook=unique)
+
+
 def programs(plan):
     """Pin absolute program and script arguments. Repository files are bound by HEAD."""
     result = {}
@@ -359,7 +368,7 @@ def main(a):
                 return admit(db, root, state, a.id, a.digest, a.head)
         if op == "approve":
             with store.lock(str(root)):
-                return approve(db, root, json.loads(a.plan.read_text()))
+                return approve(db, root, read_plan(a.plan))
         if op in ("run", "resume"):
             return supervise(db, root, state, a.batch, op == "resume")
         from campaign_publish import publish
