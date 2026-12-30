@@ -1,0 +1,22 @@
+test_bound_receipt (__main__.Clients.test_bound_receipt) ... ok
+test_clean_public_copy (__main__.Clients.test_clean_public_copy) ... ok
+test_interrupted_review (__main__.Clients.test_interrupted_review) ... ok
+test_old_receipt (__main__.Clients.test_old_receipt) ... ok
+test_privacy (__main__.Clients.test_privacy) ... ok
+test_process (__main__.Clients.test_process) ... ok
+test_rejected_observation (__main__.Clients.test_rejected_observation) ... ok
+test_route_change (__main__.Clients.test_route_change) ... ok
+test_argument_controls (__main__.Records.test_argument_controls) ... ok
+test_checkout_and_receipts (__main__.Records.test_checkout_and_receipts) ... ok
+test_declarations_and_item_coverage (__main__.Records.test_declarations_and_item_coverage) ... ok
+test_direct_query (__main__.Records.test_direct_query) ... ok
+test_evidence_and_legacy (__main__.Records.test_evidence_and_legacy) ... ok
+test_historical_compiler_reader (__main__.Records.test_historical_compiler_reader) ... ok
+test_rebuild (__main__.Records.test_rebuild) ... ok
+test_routes (__main__.Records.test_routes) ... ok
+test_wrong_provenance (__main__.Records.test_wrong_provenance) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 37.866s
+
+OK

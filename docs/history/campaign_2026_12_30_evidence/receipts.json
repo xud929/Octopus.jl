@@ -1,0 +1,73 @@
+{
+  "batch": "a40764b6d9bd44b6b59948729facd0b7",
+  "status": "staged",
+  "candidate": "72463b5c78f5b2e9c67245ee9649bb5cb1d87df1",
+  "publication": null,
+  "plan_sha256": "df8c6573f2783b4a4242acf11f234ad6adde844764240764a91c9fa6b6e9e0b8",
+  "limits": {
+    "max_attempts": 3,
+    "no_progress": 2,
+    "retries": 1,
+    "seconds": 1800,
+    "threads": 2
+  },
+  "events": {
+    "approved": 1,
+    "claimed": 2,
+    "exported": 1,
+    "rechecking": 2,
+    "review": 1,
+    "staged": 1,
+    "started": 2,
+    "submitted": 149,
+    "verified": 2
+  },
+  "attempts": [
+    {
+      "task_id": "OCT-EXIT",
+      "attempt_id": "f5e100067ab54fd396df21bcb968c336",
+      "head": "f8cda4bc370d14c66ae3779ea47e0ce03367b805",
+      "spec": "b2cce3600e3bacd51f454788efb89c4b9ee72a4ab3663ff2dd2d3c485831b092",
+      "input_tree": "afa7f39988e81a41ef2ae47557a6b33322dda9fa",
+      "tree": "ebf93f47bf71211169cfaae12dc55620c15c098d",
+      "summary": "Extracted corrector and aperture counts from exits.txt.",
+      "expect": "verified loss.json",
+      "exit": 0,
+      "hashes": {
+        "change.patch": "0f2b87f2c6c9d79afc022393d13fb6984f21c535067f6bfa94e6ac9a6ffdc750",
+        "check.txt": "4eec2abd61f28fc10c5d48fda972c51f61d265abe9a46db81e0e7b7037918b67",
+        "request.json": "564ebf1c1514e0c3322e6583085574070eacb4ccb10c33696f6cf2cfc32c8308",
+        "response.json": "73883293a4f450cfd5dba1834db97618caf2784feb20e66f443e9654773d0f33"
+      },
+      "parents": [],
+      "session_sha256": "bc93b97e2e391dc48a60a1c1d6aa2752f5107019756b9827b976ebbac2e6b5b9",
+      "elapsed_seconds": 10.555808305740356,
+      "verifier_identity_sha256": "6cd8372198c3e737edd4bd5c0c0850d0427083a4aad2b5efd48b3c01372add5a",
+      "assembly_check": "4eec2abd61f28fc10c5d48fda972c51f61d265abe9a46db81e0e7b7037918b67"
+    },
+    {
+      "task_id": "OCT-COUNT",
+      "attempt_id": "e1157f78e835415cb6bf0bdaf2ae158c",
+      "head": "f8cda4bc370d14c66ae3779ea47e0ce03367b805",
+      "spec": "f5ac501c612caca32eab3fe311f2935d989b402c16b4dcec2bc228d68caf774c",
+      "input_tree": "ebf93f47bf71211169cfaae12dc55620c15c098d",
+      "tree": "e75789ff60b8b808a3884d9ef9a5feda52117a67",
+      "summary": "Calculated 895 lost particles and 5370 coordinates from loss.json.",
+      "expect": "verified coordinates.json",
+      "exit": 0,
+      "hashes": {
+        "change.patch": "ec2fc8c858516fc37792bbaa8783ff675c20590347bf4e73e8ddcec8068187ff",
+        "check.txt": "d420859f90a74c54d260dd602cf8266d233a55f8f70c74ec5546fbd618388562",
+        "request.json": "6a6b526998f62ff5f44ae3aa8ca088c233c9edf9be64718dd6477d21ad779d3a",
+        "response.json": "1d64bd3f0a4b596165809f1523614ace2c0eaa0d10cdbfb6e09e461d2e2a5835"
+      },
+      "parents": [
+        "f5e100067ab54fd396df21bcb968c336"
+      ],
+      "session_sha256": "abee8963b1c94dc4dd83ba5f8f10f9b70376cca40386f264ba0565cf11c21c58",
+      "elapsed_seconds": 6.044662714004517,
+      "verifier_identity_sha256": "1a9fb30b068793d934187813b6b16ecb25b87431a26e8e263658df8af3528143",
+      "assembly_check": "d420859f90a74c54d260dd602cf8266d233a55f8f70c74ec5546fbd618388562"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+Scope frozen on c94c3746. Python queue and orchestration, GitHub import,
+client adapters and tests, CLI routing, guides, authorizations, ledger,
+handoff and report. No changes to Julia, physics, CUDA kernels, public
+issues, remote services or standing authorizations. Exercise 100 submissions,
+idempotency, two consumers, blocked decisions, frozen approvals, isolated
+workers, completion evidence, resource/time budgets, bounded retry and
+interruption during a verifier. Test missing and contrary evidence and
+crash recovery before declaring any closure. Read-only reviewers cover the
+scheduler/worker and the ledger/publication/permissions seams. Only the
+writer reproduces and fixes. Then protected manifest, docs, tests, full
+CUDA gate, push only on success and pinned CI watch.

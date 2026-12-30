@@ -20,12 +20,14 @@ from pathlib import Path
 trace = Path("exits.txt").read_text()
 counts = {name: int(re.search(name + r" count=(\d+)", trace)[1])
           for name in ("corrector", "aperture")}
-assert json.loads(Path("loss.json").read_text()) == counts
+if json.loads(Path("loss.json").read_text()) != counts:
+    sys.exit("wrong exit attribution")
 if sys.argv[1] == "loss.json":
     time.sleep(4)  # deterministic monitor interruption window
 else:
     n = sum(counts.values())
-    assert json.loads(Path("coordinates.json").read_text()) == {"particles":n,"coordinates":6*n}
+    if json.loads(Path("coordinates.json").read_text()) != {"particles":n,"coordinates":6*n}:
+        sys.exit("wrong coordinate count")
 print("verified " + sys.argv[1])
 '''
 
@@ -123,12 +125,12 @@ def trial(folder, adapter, binary):
     monitor = subprocess.Popen([*base, "run", batch], stdout=subprocess.DEVNULL)
     try:
         first = wait_phase(read, "checking")["attempts"][0]
-        require(first["liveness"] == "running" and first["task"] == FIRST, "missing live check")
+        require(first["verifier_liveness"] == "running" and first["task"] == FIRST, "missing live check")
         require("busy" in call("run", batch, code=1), "competing scheduler admitted")
         monitor.terminate()
         monitor.wait(timeout=10)
         again = read()["attempts"][0]
-        require(again["owner"] == first["owner"] and again["liveness"] == "running",
+        require(again["verifier"] == first["verifier"] and again["verifier_liveness"] == "running",
                 "lost the original worker")
         print("monitor interrupted, competing consumer refused, same verifier still live", flush=True)
         with ThreadPoolExecutor(max_workers=20) as pool:

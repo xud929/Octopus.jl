@@ -15,6 +15,26 @@ on:
 # one place the number of shards is written: each job reads it as
 # `strategy.job-total`, the join from the reports.
 jobs:
+  harness:
+    name: Offline workflow and campaign controls
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The workflow fixtures compare the current ledger with its
+          # delivered migration and the pre-migration lesson collection.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test client adapters and a generic worker in disposable repositories
+        run: |
+          python3 -B tools/harness/test_workflow.py -v
+          python3 -B tools/harness/test_campaign.py -v
+          python3 -B tools/harness/replay.py
+          python3 -B tools/harness/campaign_trial.py
+
   test:
     name: Julia 1.12 CPU full gate, shard ${{ matrix.shard }}
     runs-on: ubuntu-latest

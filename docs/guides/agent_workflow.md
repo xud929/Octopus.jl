@@ -5,6 +5,11 @@ Git and Python 3.11+ with SQLite FTS5 and JSON support. Use a POSIX
 shell for the optional client bridge. Process identity checks use
 Linux procfs. No server, client installation or hook is required.
 
+For concurrent submissions, use the [campaign inbox](campaign.md).
+A queue proposal does not start a checkout session. The optional
+Codex and Claude adapters use the same worker contract as an external
+executable.
+
 ## Start a task
 
 ```sh

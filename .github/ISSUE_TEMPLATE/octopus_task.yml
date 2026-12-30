@@ -1,0 +1,17 @@
+name: Octopus task
+description: Propose public work for the supervised campaign inbox.
+title: "[octopus-task] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This submission is public. Keep unpublished physics and private
+        data in the local inbox. A proposal does not authorize execution.
+  - type: textarea
+    id: completion
+    attributes:
+      label: Completion condition
+      description: Give the observable result, input or example, checks and numerical tolerance where relevant.
+      placeholder: Reproduce the result on a named input, reject a contrary control and link the evidence.
+    validations:
+      required: true

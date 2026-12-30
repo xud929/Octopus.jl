@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from catalog import digest, git, require
-from campaign import submission
+from campaign import check_programs, submission
 import checks
 import campaign_store as store
 
@@ -35,6 +35,8 @@ def tree(work):
 def checked_runs(db, state, batch, plan):
     """Revalidate evidence before using it as an input or publishing a candidate."""
     records = []
+    project = Path(db.execute("SELECT root FROM project").fetchone()[0])
+    previous = git("rev-parse", plan["head"] + "^{tree}", root=project)
     tasks = {t["id"]: t for t in plan["tasks"]}
     rows = db.execute("""SELECT a.*,t.attempt FROM attempts a JOIN tasks t
         ON t.batch=a.batch AND t.id=a.task WHERE a.batch=? AND a.status='verified' ORDER BY a.rowid""",
@@ -50,13 +52,17 @@ def checked_runs(db, state, batch, plan):
                 and evidence["owner"] == json.loads(row["owner"]) and evidence["head"] == plan["head"]
                 and evidence["session"] == row["session"] and evidence["exit"] == 0
                 and evidence["check"] == spec["check"] and evidence["expect"] == spec["expect"]
-                and evidence["end"] <= batch["deadline"]
+                and evidence["worker"] == json.loads(row["worker"])
+                and evidence["verifier"] == json.loads(row["verifier"])
+                and evidence["input_tree"] == previous
+                and row["born"] <= evidence["end"] <= min(batch["deadline"], row["born"] + spec["timeout"])
                 and evidence["parents"] == [r["attempt_id"] for r in records], "unrelated evidence")
         for name in ("check.txt", "change.patch", "response.json", "request.json"):
             file = loc / name
             require(file.resolve() == file and digest(file.read_bytes()) == evidence["hashes"][name],
                     "stale evidence " + name)
         require(spec["expect"] in (loc / "check.txt").read_text().splitlines(), "missing verdict")
+        previous = evidence["tree"]
         records.append(evidence)
     return records
 
@@ -68,29 +74,91 @@ def update(db, key, owner, status):
         require(cur.rowcount == 1, "lost attempt ownership")
 
 
-def invoke(db, key, owner, phase, argv, cwd, input_file, output, deadline, env):
+# The shim retains its PID across exec. Wait for durable registration before
+# starting any worker or verifier, even one that exits immediately.
+SHIM = """
+import os, sys, time
+fd=int(sys.argv[1])
+go=os.read(fd,1)
+os.close(fd)
+if go!=b'1' or time.time()>=float(sys.argv[2]):
+    sys.exit(124)
+os.sched_setaffinity(0,sorted(os.sched_getaffinity(0))[:int(sys.argv[3])])
+os.execv(sys.argv[4],sys.argv[4:])
+"""
+LOCKS = ()
+
+
+def kill_group(pid):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def invoke(db, key, owner, phase, argv, cwd, input_file, output, deadline, env,
+           *, locks=None, threads=None, on_start=None):
+    """Run an approved foreground command. Treat surviving children as failure."""
     require(time.time() < deadline, "time budget exhausted")
-    update(db, key, owner, phase)
+    if on_start is None:
+        update(db, key, owner, "working")
+    locks = LOCKS if locks is None else locks
     with open(input_file, "rb") as stdin, output.open("xb") as stdout:
-        child = subprocess.Popen(argv, cwd=cwd, stdin=stdin, stdout=stdout, env=env,
-                                 start_new_session=True)
+        require(time.time() < deadline, "expired before launch")
+        rd, wr = os.pipe()
         try:
+            child = subprocess.Popen([sys.executable, "-I", "-S", "-c", SHIM, str(rd), str(deadline),
+                                      str(threads or len(os.sched_getaffinity(0))), *argv],
+                                     cwd=cwd, stdin=stdin, stdout=stdout, env=env, start_new_session=True,
+                                     pass_fds=(*locks, rd))
+        except BaseException:
+            os.close(wr)
+            raise
+        finally:
+            os.close(rd)
+        try:
+            with os.fdopen(wr, "wb") as signal_pipe:
+                identity = checks.process(child.pid)
+                if on_start:
+                    on_start(identity)
+                else:
+                    field = "worker" if phase == "working" else "verifier"
+                    with store.write(db):
+                        cur = db.execute(f"""UPDATE attempts SET {field}=?,status=? WHERE id=? AND owner=?
+                                             AND status='working'""", (store.encode(identity), phase, key, owner))
+                        require(cur.rowcount == 1, "stale launch")
+                require(time.time() < deadline, "expired before execution")
+                signal_pipe.write(b"1")
             while True:
                 budget = deadline - time.time()
                 if budget <= 0:
                     raise TimeoutError("time budget exhausted")
                 try:
-                    return child.wait(timeout=min(3, budget))
+                    code = child.wait(timeout=min(3, budget))
+                    require(not kill_group(child.pid), "command left running descendants")
+                    return code
                 except subprocess.TimeoutExpired:
-                    update(db, key, owner, phase)
+                    if not on_start:
+                        update(db, key, owner, phase)
         except BaseException:
             if child.poll() is None:
-                try:
-                    os.killpg(child.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
+                kill_group(child.pid)
                 child.wait()
             raise
+
+
+def environment(spec, folder):
+    env = os.environ.copy()
+    for k in ("GITHUB_TOKEN", "GH_TOKEN", "SSH_AUTH_SOCK", "GIT_DIR", "GIT_WORK_TREE",
+              "GIT_INDEX_FILE", "PYTHONOPTIMIZE", "PYTHONPATH"):
+        env.pop(k, None)
+    for k in ("JULIA_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        env[k] = str(spec["threads"])
+    env["JULIA_DEPOT_PATH"] = f"{folder}/depot:{Path.home()}/.julia:"
+    if "gpu" not in spec["resources"]:
+        env["CUDA_VISIBLE_DEVICES"] = ""
+    return env
 
 
 def deliver(work, task, answer):
@@ -115,14 +183,7 @@ def execute(db, root, state, batch, plan, spec, attempt, owner):
     client.mkdir()
     deadline = min(batch["deadline"], attempt["born"] + spec["timeout"])
     os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:spec["threads"]])
-    env = os.environ.copy()
-    for k in ("GITHUB_TOKEN", "GH_TOKEN", "SSH_AUTH_SOCK", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
-        env.pop(k, None)
-    for k in ("JULIA_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
-        env[k] = str(spec["threads"])
-    env["JULIA_DEPOT_PATH"] = f"{folder}/depot:{Path.home()}/.julia:"
-    if "gpu" not in spec["resources"]:
-        env["CUDA_VISIBLE_DEVICES"] = ""
+    env = environment(spec, folder)
     clone(root, plan["head"], work)
     parents = checked_runs(db, state, batch, plan)
     for parent in parents:
@@ -141,6 +202,7 @@ def execute(db, root, state, batch, plan, spec, attempt, owner):
                    outputs=spec["outputs"], prior=[{k: p[k] for k in ("task_id", "attempt_id", "tree", "summary")}
                                                   for p in parents])
     (folder / "request.json").write_text(store.encode(request))
+    check_programs(plan)
     code = invoke(db, key, owner, "working", plan["worker"], client, folder / "request.json",
                   folder / "response.json", deadline, env)
     if code == 75:
@@ -150,14 +212,16 @@ def execute(db, root, state, batch, plan, spec, attempt, owner):
     require(isinstance(answer, dict) and set(answer) == {"task_id", "attempt_id", "files", "summary", "session"}
             and answer["attempt_id"] == key and answer["task_id"] == item["id"], "unrelated worker reply")
     session, summary = store.line(answer["session"], 256), store.line(answer["summary"])
-    require(not db.execute("SELECT 1 FROM attempts WHERE session=?", (session,)).fetchone(),
-            "session was reused")
+    # Reserve the session even when its proposal or independent check fails.
+    with store.write(db):
+        db.execute("UPDATE attempts SET session=? WHERE id=? AND owner=?", (session, key, owner))
     require(tree(work) == base, "worker changed checkout directly")
     deliver(work, spec, answer)
     result = tree(work)
     require(result != base, "worker produced no change")
     patch = git("diff", "--binary", base, result, root=work, binary=True)
     (folder / "change.patch").write_bytes(patch)
+    check_programs(plan)
     code = invoke(db, key, owner, "checking", spec["check"], work, os.devnull,
                   folder / "check.txt", deadline, env)
     require(code == 0 and spec["expect"] in (folder / "check.txt").read_text().splitlines(),
@@ -169,7 +233,9 @@ def execute(db, root, state, batch, plan, spec, attempt, owner):
     require(end <= deadline, "verification exceeded budget")
     hashes = {p: digest((folder / p).read_bytes())
               for p in ("check.txt", "change.patch", "response.json", "request.json")}
-    return "verified", dict(batch=batch["id"], plan=batch["digest"], spec=item["digest"],
+    live = db.execute("SELECT worker,verifier FROM attempts WHERE id=?", (key,)).fetchone()
+    return "verified", dict(worker=json.loads(live["worker"]), verifier=json.loads(live["verifier"]),
+                            batch=batch["id"], plan=batch["digest"], spec=item["digest"],
                             task_id=item["id"], attempt_id=key, owner=json.loads(owner),
                             session=session, head=plan["head"], input_tree=base, tree=result,
                             check=spec["check"], expect=spec["expect"], exit=code, hashes=hashes,
@@ -193,9 +259,9 @@ def run(state, name, key):
         except Exception as exc:
             outcome, result = "failed", {"error": f"{type(exc).__name__}: {exc}"[:1000]}
         with store.write(db):
-            cur = db.execute("""UPDATE attempts SET status=?,receipt=?,session=?,heartbeat=?
+            cur = db.execute("""UPDATE attempts SET status=?,receipt=?,heartbeat=?
                                 WHERE id=? AND owner=? AND status IN ('working','checking')""",
-                             (outcome, store.encode(result), result.get("session"), time.time(), key, owner))
+                             (outcome, store.encode(result), time.time(), key, owner))
             require(cur.rowcount == 1, "stale worker")
             count = db.execute("SELECT count(*) FROM attempts WHERE batch=? AND task=?",
                                (name, spec["id"])).fetchone()[0]
@@ -213,4 +279,5 @@ def run(state, name, key):
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]), *sys.argv[2:])
+    LOCKS = tuple(map(int, sys.argv[4:]))
+    run(Path(sys.argv[1]), *sys.argv[2:4])

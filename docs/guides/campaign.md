@@ -1,0 +1,234 @@
+# Running a supervised campaign
+
+Octopus owns the queue, schedule, checks and published evidence. An
+agent proposes files over [a JSON interface](#worker-interface). It
+does not need to understand SQLite or manage a Git branch. See the
+[design](../design/campaign.md), [trial](../history/audit_campaign_2026_12_30.md)
+and [single-session workflow](agent_workflow.md).
+
+## Operating boundary
+
+Use a trusted Linux host, Git, Python 3.11 or later, procfs and GNU
+stat. Use one designated execution checkout and one private state
+directory per project. Keep the state on persistent **local** storage
+outside the repository. The local SQLite rollback journal uses short
+immediate transactions. The per-worktree review database under Git
+and the disposable knowledge index are separate. The host directory
+holds potentially private requests, outputs, logs and clones. Back it
+up with the coordinator stopped. Check available space and local
+retention policy. A scratch directory is appropriate for a trial.
+
+Other sessions can submit while a check runs. Neither intake command
+changes the checkout. Always use the same absolute state directory.
+For a durable deployment replace the example location with one approved
+for that host. Initialize the directory once.
+
+```sh
+state="/var/tmp/octopus-$(id -u)-inbox"
+campaign() { tools/agent campaign --state "$state" "$@"; }
+campaign init --checkout "$PWD"
+campaign ledger
+campaign status
+```
+
+The locks coordinate participating processes on **one machine under
+one user**. They do not stop a shell, different host or different
+user from writing directly. Keep discussion clients read-only on the
+execution checkout. Enforce stronger boundaries with separate accounts
+or an intake service. Workers and verifiers are trusted executables.
+A clone and a path list protect against accidental changes. Neither
+provides an OS sandbox for a malicious program. Inspect the executable,
+configuration, data disclosure and verification command before approval.
+
+## Propose work
+
+Use a stable producer key for repeat delivery. Matching submissions
+return the same ID. A changed local payload under the same key fails.
+Titles and conditions must be nonempty single lines. The CLI bridges
+`tools/client codex campaign` and `tools/client claude campaign` forward
+the same arguments. Other clients call `tools/agent campaign` directly.
+
+```sh
+campaign submit --key optics-2026-12-30-01 \
+  --title "Compare the two stored dispersion measurements" \
+  --completion "From the two named input tables report the common rows and reject any missing coordinate"
+campaign issues --repo xud929/Octopus.jl
+campaign status
+```
+
+The [public issue form](../../.github/ISSUE_TEMPLATE/octopus_task.yml)
+uses the title prefix `[octopus-task]`. The importer also recognizes
+the `octopus-task` label. It uses unauthenticated GitHub GET requests,
+skips pull requests and requires a section headed `### Completion condition`.
+It imports the title and condition. No comments, arbitrary commands,
+automatic issue closures, outbound status updates or subscriptions
+are involved. A subsequent import updates an unapproved proposal
+under its original ID. An observed edit during a reviewed batch flags
+the source for review and preserves the frozen inputs. Recheck the
+original issue before approving. Deleted, hidden or unlabelled
+issues may no longer appear in the selected results. Import cannot
+establish that a task was withdrawn, completed or authorized.
+Keep private research in the local inbox.
+
+The ledger importer preserves numeric source keys and recognizes
+`<!-- task: OCT-... -->` in the Source cell of a new row. It reports
+decisions and deferred items separately. If a condition in the live
+ledger changes, a stale digest needs explicit reconciliation. Never
+edit the database to force an approval.
+
+## Review and freeze
+
+The operator works under the [session guide](session_handoff.md).
+A committed, approved handoff and clean base are required to start
+execution. Intake is deliberately independent. An operator may stage
+one reviewed proposal as an open row with
+`campaign admit ID --digest DIGEST --head SHA`. Inspect the public
+text first. That operation stages the ledger only. Follow the usual
+record, gate, commit and delivery rules before a new batch.
+
+Write the approved JSON plan outside Git. The following shape illustrates
+one generic worker invocation. Substitute the actual full
+revision, ID, submission digest, existing inputs, verifier and absolute
+program paths. For a runnable two-task example see
+[the trial driver](../../tools/harness/campaign_trial.py).
+
+```json
+{
+  "goal": "Reconcile the stored exit counts",
+  "head": "FULL_APPROVED_COMMIT",
+  "seconds": 1800,
+  "max_attempts": 3,
+  "no_progress": 2,
+  "retries": 1,
+  "threads": 2,
+  "resources": [],
+  "worker": ["/absolute/path/to/my-adapter"],
+  "tasks": [
+    {
+      "id": "OCT-EXIT",
+      "digest": "SUBMISSION_DIGEST",
+      "priority": 5,
+      "needs": [],
+      "threads": 1,
+      "resources": [],
+      "timeout": 300,
+      "inputs": ["exits.txt"],
+      "outputs": ["loss.json"],
+      "check": ["/usr/bin/python3", "-B", "verify.py", "loss.json"],
+      "expect": "verified loss.json"
+    }
+  ]
+}
+```
+
+- Pick independent verifiers that read the result and fail on a contrary
+  control. They run in the clone. Do not use a command that simply
+  prints the expected text. Pin the executable and script arguments
+  to trusted files. Review imported modules and interpreters too.
+- `needs` lists other IDs in the same acyclic plan. Among eligible
+  tasks the highest priority (0–100) wins, with task ID breaking ties.
+  Disjoint output paths are required. Use explicit input paths for
+  dependency outputs. The host reserves CPU affinity and sets Julia,
+  OpenMP and OpenBLAS thread counts. Request `gpu` or `suite` in both
+  resource lists where needed. A GPU request needs a visible idle
+  device. Suite work checks for live Julia test drivers. Cooperative
+  locks are held through the attempt. Agent calls hide CUDA by default.
+- The wall budget starts at approval. An attempt includes the worker
+  and its check. No-progress counts consecutive unsuccessful attempts.
+  Exit 75 from a worker alone requests retry with bounded backoff.
+  Red verifiers and malformed results block that task. Independent
+  work can continue within the remaining limits. Any unfinished
+  required task prevents publication of the batch.
+
+```sh
+campaign approve /absolute/path/plan.json
+campaign run BATCH
+campaign status BATCH
+campaign resume BATCH
+```
+
+An alternative foreground command, `campaign watch --seconds 300`,
+waits for the next approved batch or available resources. It drains
+one approved batch under its own wall limit and exits. It never turns
+unreviewed submissions into work. It installs no service. Read the
+returned status. A waiting, stopped or uncertain campaign earns no
+verification credit.
+
+## Worker interface
+
+Give the command in `worker` as an argument array. No shell parses
+proposals. The worker runs outside the execution checkout. Standard
+input is one JSON object with `version` 1, `task_id`, `attempt_id`,
+`head`, `title`, `completion`, `inputs` (path to UTF-8 text), `outputs`
+(list of permitted paths) and `prior` (verified attempt IDs, tasks,
+trees and summaries). The coordinator replays prior patches and checks
+their trees before making inputs available. The worker must return a
+fresh session ID and echo both IDs. Standard output contains one object.
+
+```json
+{
+  "task_id": "OCT-EXIT",
+  "attempt_id": "ID_FROM_REQUEST",
+  "session": "UNIQUE_CLIENT_INVOCATION_ID",
+  "summary": "Extracted two counts from the supplied exit trace.",
+  "files": {"loss.json": "{\"corrector\": 259, \"aperture\": 636}\n"}
+}
+```
+
+All requested files must be present as complete text, at most one MiB
+each. Omitted, extra, escaping, hidden and protected paths are refused.
+Send diagnostics to stderr. Private logs can contain sensitive data.
+Use a foreground command without daemonized descendants. For the bundled
+[adapters](../../tools/worker) set `worker` to either
+`["/absolute/path/tools/worker","codex","--binary","/path/to/codex"]`
+or the equivalent with `claude`. Each requires its own login. The
+[Codex noninteractive interface](https://developers.openai.com/codex/noninteractive/)
+uses a new ephemeral read-only session and JSON events. The
+[Claude Code print interface](https://code.claude.com/docs/en/headless)
+uses JSON, no tools and no session persistence. Approval or authentication
+problems must be resolved by the operator. Any other agent can implement
+the same one-request, one-response process interface. Client names,
+transcripts and provider sessions do not control scheduling or closure.
+
+## Recovery and delivery
+
+`resume` waits for the active owner within the batch deadline. A
+disconnected monitor can be restarted. Each attempt registers its
+runner and child identity before executing and records progress in
+SQLite. Lost ownership without a durable outcome is uncertain. Do
+not infer termination from age or start a replacement by hand.
+`campaign retire BATCH` explicitly abandons an unstaged stopped or
+reviewed plan after checking process identity and a clean base. It
+retains the attempts, releases the tasks for fresh review and publishes
+nothing. Unknown processes require investigation. Preserve any
+partially staged work for the owner.
+
+1. `campaign export BATCH` replays verified changes, prepares an indexed
+   history report and ledger diff, and runs all completion checks on
+   that assembled candidate. Inspect the private patch and its tree.
+   Review the scientific claims, scope, negative controls, neighbour
+   audit, ledger and all evidence the publication will disclose.
+2. With explicit staging authority, `campaign stage BATCH --tree TREE`
+   verifies the reviewed candidate and applies the exact patch to
+   the index and worktree. Repeating after an interrupted Git apply
+   recognizes an already matching tree. A changed tree stops delivery.
+3. Use a new receipt in the checkout's ignored `result/` directory.
+   In the parent shell that will run the full gate, record
+   `tools/agent identity "$$"` in the receipt and bind it with
+   `campaign bind BATCH --pid "$$" --receipt PATH` before opening the
+   log or starting the gate. See [receipt requirements](agent_workflow.md#recover-a-session).
+   Preserve the staged tree throughout the run. The bound shell
+   must finish before confirmation.
+4. Under the existing [commit rules](development_workflow.md#committing)
+   commit the exact tested tree as one child of the approved base.
+   `campaign confirm BATCH --receipt PATH --commit SHA` checks the
+   process-bound parallel full gate and Git tree and records the
+   commit exactly once. Repeat after a crash between commit and
+   confirmation. This records local publication. Remote push and
+   CI remain independent, explicitly authorized steps.
+
+The campaign accepts only the parallel full receipt format, even for
+a documentation change. An ordinary Octopus edit outside the campaign
+continues to follow the normal verification matrix. A negative gate or
+an ambiguous staged checkout requires operator review. No campaign
+command commits to the execution branch, pushes or grants permission.

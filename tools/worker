@@ -26,8 +26,12 @@ def result(client, text):
     sessions = [r["thread_id"] for r in rows if r["type"] == "thread.started"]
     answers = [r["item"]["text"] for r in rows
                if r["type"] == "item.completed" and r["item"]["type"] == "agent_message"]
-    if (len(sessions) != 1 or not answers or rows[-1]["type"] != "turn.completed"
-            or any(r["type"] == "turn.failed" for r in rows)):
+    turns = [r["type"] for r in rows if r["type"].startswith(("thread.", "turn."))]
+    if (len(sessions) != 1 or len(answers) != 1
+            or turns != ["thread.started", "turn.started", "turn.completed"]
+            or rows[-1]["type"] != "turn.completed"
+            or any(r["type"].startswith("item.") and r["item"]["type"] not in
+                   {"reasoning", "agent_message"} for r in rows)):
         raise ValueError("Codex did not complete a fresh turn")
     return sessions[0], answers[-1]
 
@@ -44,7 +48,7 @@ def main():
                 "--skip-git-repo-check", "--ignore-user-config", "--no-subagents",
                 "--web-search", "disabled", "-"]
     else:
-        argv = [binary, "-p", "--output-format", "json", "--no-session-persistence",
+        argv = [binary, "-p", "--safe-mode", "--output-format", "json", "--no-session-persistence",
                 "--tools", "", "--strict-mcp-config", "--permission-mode", "dontAsk"]
     r = subprocess.run(argv, input=PROMPT + json.dumps(request), text=True, stdout=subprocess.PIPE)
     if r.returncode:

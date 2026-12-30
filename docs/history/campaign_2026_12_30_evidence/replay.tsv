@@ -1,0 +1,7 @@
+task	minimum_sections	baseline_words	routed_words	baseline_extra	routed_extra	misses_old_new	action
+compiler	14,79,5571	61575	10797	60521	9743	0/0	reject 4, accept 28
+survey	79	61575	8290	61109	7824	0/0	withhold clean claim
+device	2134,4591	61575	7728	61264	7417	0/0	identify missing CUDA arm
+gate	1123,2021,2586,3447	61575	11623	60724	10772	0/0	reject interruption
+owner	1123,4784	61575	6168	60391	4984	0/0	hold geometry change
+recovery	3383,4080	61575	13506	61184	13115	0/0	preserve live or unknown

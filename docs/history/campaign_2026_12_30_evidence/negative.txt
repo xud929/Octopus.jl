@@ -1,0 +1,50 @@
+red
+FAIL: test_agent_events (__main__.Protocol.test_agent_events)
+AssertionError: ValueError not raised
+FAIL: test_agent_events (__main__.Protocol.test_agent_events)
+AssertionError: ValueError not raised
+FAIL: test_agent_events (__main__.Protocol.test_agent_events)
+AssertionError: ValueError not raised
+FAIL: test_trial_checks_survive_optimization (__main__.Protocol.test_trial_checks_survive_optimization)
+AssertionError: 0 == 0
+FAIL: test_claim_collision (__main__.Queue.test_claim_collision)
+AssertionError: (<class 'sqlite3.IntegrityError'>, <class 'ValueError'>) not raised
+FAIL: test_earlier_condition_invalidated (__main__.Queue.test_earlier_condition_invalidated)
+AssertionError: ValueError not raised
+FAIL: test_gate_must_be_bound (__main__.Queue.test_gate_must_be_bound)
+AssertionError: ValueError not raised
+FAIL: test_github_intake (__main__.Queue.test_github_intake)
+AssertionError: ValueError not raised
+FAIL: test_no_reused_failed_session (__main__.Queue.test_no_reused_failed_session)
+AssertionError: Lists differ: ['blocked', 'verified'] != ['blocked', 'blocked']
+FAIL: test_protected_ledger_entry (__main__.Queue.test_protected_ledger_entry)
+AssertionError: ValueError not raised
+FAIL: test_wrong_receipt_and_snapshot (__main__.Queue.test_wrong_receipt_and_snapshot) (delta={'end': 1798648406.9804323})
+AssertionError: ValueError not raised
+Ran 17 tests in 14.905s
+FAILED (failures=11)
+neighbour-red
+FAIL: test_partial_budget (__main__.Queue.test_partial_budget)
+AssertionError: False is not true : no recovery path for a stopped partial batch
+FAIL: test_descendant_cannot_overlap_retry (__main__.Queue.test_descendant_cannot_overlap_retry)
+AssertionError: True is not false
+FAIL: test_archive_state_and_links (__main__.Queue.test_archive_state_and_links)
+AssertionError: '| Repository-wide knowledge graph | Closed |' not found in 'diff --git a/docs/README.md b/docs/README.md\nindex 57a48fe..350e4f9 1006
+Ran 4 tests in 5.903s
+FAILED (failures=3)
+delay-red
+FAIL: test_delayed_admission (__main__.Queue.test_delayed_admission)
+AssertionError: Expected 'Popen' to not have been called. Called 1 times.
+Ran 1 test in 0.789s
+FAILED (failures=1)
+scope-red
+FAIL: test_requested_worker_cannot_change_checker (__main__.Queue.test_requested_worker_cannot_change_checker)
+AssertionError: ValueError not raised
+FAIL: test_pending_decision_cannot_reenter_by_title (__main__.Queue.test_pending_decision_cannot_reenter_by_title)
+AssertionError: ValueError not raised
+FAIL: test_edited_worker_program (__main__.Queue.test_edited_worker_program)
+AssertionError: ValueError not raised
+FAIL: test_reserved_control_path (__main__.Queue.test_reserved_control_path)
+AssertionError: ValueError not raised
+Ran 4 tests in 2.694s
+FAILED (failures=4)

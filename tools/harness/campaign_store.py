@@ -20,14 +20,14 @@ SCHEMA = """
 CREATE TABLE project(root TEXT NOT NULL, host TEXT NOT NULL);
 CREATE TABLE inbox(
     id TEXT PRIMARY KEY, source TEXT UNIQUE NOT NULL, title TEXT NOT NULL,
-    completion TEXT NOT NULL, digest TEXT NOT NULL, received REAL NOT NULL
+    completion TEXT NOT NULL, digest TEXT NOT NULL, received REAL NOT NULL, stale INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE batches(
     id TEXT PRIMARY KEY, plan TEXT NOT NULL, digest TEXT NOT NULL, created REAL NOT NULL,
     deadline REAL NOT NULL, status TEXT NOT NULL, failures INTEGER NOT NULL DEFAULT 0,
-    candidate TEXT, publication TEXT
+    candidate TEXT, publication TEXT, gate TEXT, final TEXT
 );
-CREATE UNIQUE INDEX one_batch ON batches((1)) WHERE status IN ('ready','running','review','staged');
+CREATE UNIQUE INDEX one_batch ON batches((1)) WHERE status IN ('ready','running','review','staged','uncertain','assembling');
 CREATE TABLE tasks(
     batch TEXT NOT NULL REFERENCES batches, id TEXT NOT NULL REFERENCES inbox,
     status TEXT NOT NULL, attempt TEXT, due REAL NOT NULL DEFAULT 0, reason TEXT,
@@ -35,7 +35,7 @@ CREATE TABLE tasks(
 );
 CREATE TABLE attempts(
     id TEXT PRIMARY KEY, batch TEXT NOT NULL, task TEXT NOT NULL, born REAL NOT NULL,
-    status TEXT NOT NULL, owner TEXT, heartbeat REAL, receipt TEXT, session TEXT UNIQUE,
+    status TEXT NOT NULL, owner TEXT, heartbeat REAL, receipt TEXT, session TEXT UNIQUE, worker TEXT, verifier TEXT,
     FOREIGN KEY(batch,task) REFERENCES tasks(batch,id)
 );
 CREATE UNIQUE INDEX one_attempt ON attempts((1)) WHERE status IN ('starting','working','checking');
@@ -64,10 +64,11 @@ def line(value, limit=1000):
 def private(path, create=False):
     path = Path(path).absolute()
     require(path.resolve() == path, "state paths cannot contain symlinks or ..")
+    filesystem = subprocess.check_output(["stat", "-f", "-c", "%T", path if path.exists() else path.parent],
+                                         text=True).strip()
+    require(filesystem in {"ext2/ext3", "xfs", "btrfs", "zfs", "overlayfs", "tmpfs"},
+            "choose a known local filesystem outside the checkout")
     if create:
-        filesystem = subprocess.check_output(["stat", "-f", "-c", "%T", path.parent], text=True).strip()
-        require(filesystem in {"ext2/ext3", "xfs", "btrfs", "zfs", "overlayfs", "tmpfs"},
-                "choose a known local filesystem outside the checkout")
         path.mkdir(mode=0o700, exist_ok=True)
     info = path.stat()
     require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and info.st_mode & 0o077 == 0,
@@ -136,10 +137,20 @@ def submit(db, source, title, completion, task_id=None):
     with write(db):
         old = db.execute("SELECT * FROM inbox WHERE source=?", (source,)).fetchone()
         if old:
-            require(old["digest"] == key, "source changed, review a new revision before resubmitting")
+            if source.startswith("github:") and (old["digest"] != key or old["stale"]):
+                # Freeze the submission that any outstanding plan has reviewed.
+                busy = db.execute("""SELECT 1 FROM tasks t JOIN batches b ON t.batch=b.id
+                                    WHERE t.id=? AND b.status NOT IN ('retired','stopped')""",
+                                  (old["id"],)).fetchone()
+                require(not busy, "issue changed after review")
+                db.execute("UPDATE inbox SET title=?,completion=?,digest=?,received=?,stale=0 WHERE id=?",
+                           (title, completion, key, time.time(), old["id"]))
+                event(db, "revised", task=old["id"], detail=key)
+                return dict(db.execute("SELECT * FROM inbox WHERE source=?", (source,)).fetchone())
+            require(old["digest"] == key, "source changed, use a new submission key")
             return dict(old)
         name = task_id or "OCT-" + identifier()
-        db.execute("INSERT INTO inbox VALUES(?,?,?,?,?,?)",
+        db.execute("INSERT INTO inbox(id,source,title,completion,digest,received) VALUES(?,?,?,?,?,?)",
                    (name, source, title, completion, key, time.time()))
         event(db, "submitted", task=name)
         return dict(db.execute("SELECT * FROM inbox WHERE id=?", (name,)).fetchone())
@@ -159,7 +170,13 @@ def import_ledger(db, root):
     accepted, blocked = [], {}
     for key, (page, title, state, condition) in ledger(root).items():
         if page == "todo" and state.startswith("Open"):
-            accepted.append(submit(db, "ledger:" + key, title, condition, key)["id"])
+            present = db.execute("SELECT * FROM inbox WHERE id=?", (key,)).fetchone()
+            if present and present["source"] != "ledger:" + key:
+                require((present["title"], present["completion"]) == (title, condition),
+                        "published text differs from intake " + key)
+                accepted.append(key)
+            else:
+                accepted.append(submit(db, "ledger:" + key, title, condition, key)["id"])
         else:
             blocked[key] = state
     return dict(proposed=accepted, blocked=blocked)
@@ -169,13 +186,16 @@ def issue_pages(repo):
     require(re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII) and ".." not in repo, "expected owner/repo")
     for page in range(1, 101):
         url = (f"https://api.github.com/repos/{repo}/issues?"
-               f"labels=octopus-task&state=open&sort=created&direction=asc&per_page=100&page={page}")
+               f"state=all&sort=created&direction=asc&per_page=100&page={page}")
         request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
                                                        "User-Agent": "octopus-inbox"})
         with urllib.request.urlopen(request, timeout=20) as response:
             data = json.load(response)
         require(isinstance(data, list), "expected a GitHub issue list")
-        yield from data
+        for issue in data:
+            if issue["title"].lower().startswith("[octopus-task]") or any(
+                    label["name"] == "octopus-task" for label in issue["labels"]):
+                yield issue
         if len(data) < 100:
             return
     raise ValueError("GitHub page limit reached, import incomplete")
@@ -185,16 +205,20 @@ def import_issues(db, repo):
     proposed, skipped = [], {}
     for issue in issue_pages(repo):
         number = issue["number"]
-        if "pull_request" in issue or issue["state"] != "open":
-            skipped[number] = "pull request or inactive"
+        if "pull_request" in issue:
+            skipped[number] = "pull request"
             continue
+        source = f"github:{repo.lower()}#{int(number)}"
         body = issue.get("body") or ""
         match = re.search(r"^### Completion condition\s*\n(.*?)(?=^### |\Z)", body, re.M | re.S)
         try:
             require(match and match[1].strip() not in ("", "_No response_"), "missing completion condition")
-            source = f"github:{repo.lower()}#{int(number)}"
-            proposed.append(submit(db, source, issue["title"], " ".join(match[1].split()))["id"])
+            require(issue["state"] == "open", "inactive")
+            title = re.sub(r"^\[octopus-task\]\s*", "", issue["title"], flags=re.I)
+            proposed.append(submit(db, source, title, " ".join(match[1].split()))["id"])
         except ValueError as exc:
+            with write(db):
+                db.execute("UPDATE inbox SET stale=1 WHERE source=?", (source,))
             skipped[number] = str(exc)
     return dict(proposed=proposed, skipped=skipped)
 
@@ -224,6 +248,10 @@ def status(db, name=None):
         for row in info["attempts"]:
             if row["owner"]:
                 row["liveness"] = checks.liveness(json.loads(row["owner"]))
+            for proc in ("worker", "verifier"):
+                if row[proc]:
+                    row[proc] = json.loads(row[proc])
+                    row[proc + "_liveness"] = checks.liveness(row[proc])
             if row["receipt"]:
                 row["receipt"] = json.loads(row["receipt"])
     return info

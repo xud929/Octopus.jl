@@ -1,0 +1,35 @@
+Protected titles and registry, Julia 1.12.4
+cb4338893cf498870b631b8ca55d6ce2ab5e9c4d1bdb8439e28469253c87429e
+Extracted blocks with CUDA hidden
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m07.8s
+=== extracted: No tracked source or document holds a control character other than newline and tab (core.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  2.8s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  1.0s
+=== extracted run finished; failed blocks: 0 ===
+
+Prior delivery receipt check after changing the source, exit 1
+agent: gate does not cover checkout
+
+Standalone backend validation, four Julia threads, GPU required, gate sample
+  status = passed
+  n_particles = 2000
+  seed = 123456789
+  turns = 2
+  status = passed
+  n_particles = 2000
+  seed = 123456789
+  turns = 2
+  CPU/GPU tracking backend consistency: G JUDGED, within it: x=14.0 px=15.0 y=9.5 py=7.5 z=2.0 pz=4.0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  per-instance arm: 1021.9 s
+  311 in Float64 and 311 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+a3fbbb85f4a98c7dfe4d751e13edc93f9ae391e3e87809dcd929f5a2dc2631b7

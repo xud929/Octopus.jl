@@ -1,0 +1,48 @@
+test_agent_events (__main__.Protocol.test_agent_events) ... ok
+test_real_adapter_entry_points (__main__.Protocol.test_real_adapter_entry_points) ... ok
+test_trial_checks_survive_optimization (__main__.Protocol.test_trial_checks_survive_optimization) ... ok
+test_100_writers_and_dedup (__main__.Queue.test_100_writers_and_dedup) ... ok
+test_admit_proposal_and_rescan (__main__.Queue.test_admit_proposal_and_rescan) ... ok
+test_alias_and_binding (__main__.Queue.test_alias_and_binding) ... ok
+test_archive_state_and_links (__main__.Queue.test_archive_state_and_links) ... ok
+test_blocked_and_inactive (__main__.Queue.test_blocked_and_inactive) ... ok
+test_check_changes_candidate (__main__.Queue.test_check_changes_candidate) ... ok
+test_checkout_and_state_boundaries (__main__.Queue.test_checkout_and_state_boundaries) ... ok
+test_claim_collision (__main__.Queue.test_claim_collision) ... ok
+test_command_timeout (__main__.Queue.test_command_timeout) ... ok
+test_delayed_admission (__main__.Queue.test_delayed_admission) ... ok
+test_descendant_cannot_overlap_retry (__main__.Queue.test_descendant_cannot_overlap_retry) ... ok
+test_earlier_condition_invalidated (__main__.Queue.test_earlier_condition_invalidated) ... ok
+test_edited_worker_program (__main__.Queue.test_edited_worker_program) ... ok
+test_exit_and_receipt_recovery (__main__.Queue.test_exit_and_receipt_recovery) ... ok
+test_expired_batch (__main__.Queue.test_expired_batch) ... ok
+test_gate_must_be_bound (__main__.Queue.test_gate_must_be_bound) ... ok
+test_github_intake (__main__.Queue.test_github_intake) ... ok
+test_held_check_resists_duplicate_consumer (__main__.Queue.test_held_check_resists_duplicate_consumer) ... ok
+test_interchangeable_adapters_to_staging (__main__.Queue.test_interchangeable_adapters_to_staging) ... ok
+test_issue_form_and_label (__main__.Queue.test_issue_form_and_label) ... ok
+test_mixed_agents_submit_same_key (__main__.Queue.test_mixed_agents_submit_same_key) ... ok
+test_no_credit_for_zero_exit_without_verdict (__main__.Queue.test_no_credit_for_zero_exit_without_verdict) ... ok
+test_no_progress_stops_before_retry (__main__.Queue.test_no_progress_stops_before_retry) ... ok
+test_no_reused_failed_session (__main__.Queue.test_no_reused_failed_session) ... ok
+test_partial_budget (__main__.Queue.test_partial_budget) ... ok
+test_pending_decision_cannot_reenter_by_title (__main__.Queue.test_pending_decision_cannot_reenter_by_title) ... ok
+test_protected_ledger_entry (__main__.Queue.test_protected_ledger_entry) ... ok
+test_published_once_after_commit (__main__.Queue.test_published_once_after_commit) ... ok
+test_reject_altered_final_check (__main__.Queue.test_reject_altered_final_check) ... ok
+test_requested_worker_cannot_change_checker (__main__.Queue.test_requested_worker_cannot_change_checker) ... ok
+test_reserved_control_path (__main__.Queue.test_reserved_control_path) ... ok
+test_resource_wait (__main__.Queue.test_resource_wait) ... ok
+test_retry_and_stop (__main__.Queue.test_retry_and_stop) ... ok
+test_tampered_log (__main__.Queue.test_tampered_log) ... ok
+test_transaction_after_interrupted_stage (__main__.Queue.test_transaction_after_interrupted_stage) ... ok
+test_unapproved_outputs (__main__.Queue.test_unapproved_outputs) ... ok
+test_wait_and_resource_priority (__main__.Queue.test_wait_and_resource_priority) ... ok
+test_worker_and_verifier_affinity (__main__.Queue.test_worker_and_verifier_affinity) ... ok
+test_worker_contract_on_stdin (__main__.Queue.test_worker_contract_on_stdin) ... ok
+test_wrong_receipt_and_snapshot (__main__.Queue.test_wrong_receipt_and_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 51.706s
+
+OK

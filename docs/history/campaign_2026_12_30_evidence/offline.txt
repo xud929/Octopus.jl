@@ -1,0 +1,3 @@
+monitor interrupted, competing consumer refused, same verifier still live
+100 distinct concurrent submissions outside the approved batch
+{"adapter": "fixture", "sessions": ["80593d32f42c774da29227305e01254d4350ed86dc3fc80afa8b8ced7b4487e8", "127cd4884e6a7b9449006f94b8345ea0ace104d82099c7ee081364670587a8b7"], "attempts": 2, "verified": ["verified loss.json", "verified coordinates.json"], "tree": "6fcc8d4a0fc31bac50b589d1b23842a8778c755f", "staged": true, "published": false, "counts": {"particles": 895, "coordinates": 5370}}

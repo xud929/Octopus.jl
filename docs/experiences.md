@@ -79,3 +79,13 @@ placed assembly as well as its magnets. Opposite kicks can cancel at
 the exit. A reference comparison requires the same nonempty survivor
 set at both precisions. Skipping every nonfinite pair once produced a
 zero gap without comparing any surviving particle.
+
+## A later task can invalidate an earlier result (2026-12-30)
+
+In the [campaign trial](history/audit_campaign_2026_12_30.md), the
+first check required a file to be absent. The second task created it.
+Each passed in its own workspace. Rerun every completion predicate on
+the assembled candidate, including the ledger and history changes.
+Keep the process identity of the actual verifier when a monitor is
+interrupted. A worker session remains spent even when its verifier
+fails. See [recovery and delivery](guides/campaign.md#recovery-and-delivery).

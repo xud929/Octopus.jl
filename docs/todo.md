@@ -15,7 +15,10 @@ accounts for the inherited items and the harness closure.
 The [survival and loss trial](history/audit_survival_2026_12_30.md)
 closes 57.14, 57.12, 51.5 and the reproduced placement error in 57.13.
 The [trial plan](history/harness_field_trial_2026_12_30.md) records the
-preliminary evidence. The next campaign is listed below.
+preliminary evidence. The [supervised campaign](history/audit_campaign_2026_12_30.md)
+closes OCT-CAMPAIGN. New tasks carry explicit OCT identifiers in their
+source cells. See [campaign operations](guides/campaign.md) for intake,
+approval, verification and publication.
 
 The [2026-12-28 review](history/audit_correctness_2026_12_28.md) records
 the five corrections and the disposition of the previous ledger. The
@@ -46,7 +49,8 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
-| Multi-session campaign orchestration | Open, supervised trial in progress | Apply the [combined design](design/campaign.md) and use the [trial findings](history/audit_survival_2026_12_30.md#lessons-for-orchestration) to automate selection of eligible TODOs, verification, closeout and handoff to a fresh Codex session. Demonstrate a supervised campaign that recovers after interruption without duplicating work, respects approvals and resource limits, and closes items only on verified evidence. | [Owner decision and acceptance checks](history/campaign_orchestration_2026_12_30.md) <!-- task: OCT-CAMPAIGN --> |
+| Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |
+| Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |
 | Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) <!-- task: OCT-GRAPH --> |
 | Standard Float64 Gaussian flat W CUDA regression | Open | Recover the mixed flat seven-slice CUDA timing (38.419 → 42.664 ns per particle-turn). Keep both Float64 repairs. Compare round, sorted, fused and live controls on the same build. The compact call lost 22.29% on mixed round inputs. | [47](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L47) [record](history/audit_cuda_device_2026_12_29.md#12-the-standard-flat-w-lens) |
 | Moderate cancellations the rounding triage found | Open | Repeat large-turn bend, pitched momentum, translation, near-pi solenoid, damping inside dispersion maps and tilted faced bend Float32 z scans. Keep declared bounds until a measured rewrite. Exclude the resolved pitched face z offset. | [49](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L49) [record](history/rounding_triage_2026_12_08.md) [2](history/faces_offset_horner_2026_12_13.md) |

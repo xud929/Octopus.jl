@@ -922,6 +922,8 @@ reference material, not API docs; the implementing code links back to them.
 
 - [Software work](todo.md), [pending owner decisions](decisions.md) and
   [deferred work and triggers](deferred.md).
+- [Running a supervised campaign](guides/campaign.md) covers submission,
+  task approval, client adapters, recovery, verification and publication.
 - [Agent workflow](guides/agent_workflow.md) — terminal commands, search,
   graph, client adapters, interruptions and closeout.
 - [Experiences](experiences.md) — start here for task-specific reading.
@@ -972,6 +974,10 @@ reference material, not API docs; the implementing code links back to them.
   the matched CPU and CUDA loss traces, and the neighbour audit.
 <!-- indexed-wholesale: history/audit_survival_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/survival_2026_12_30_evidence -->
+- [Supervised campaign trial and neighbour audit](history/audit_campaign_2026_12_30.md)
+  records concurrent intake, two fresh sessions, controls and delivery limits.
+<!-- indexed-wholesale: history/audit_campaign_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/campaign_2026_12_30_evidence -->
 - [Supervised campaigns](design/campaign.md) combines the orchestration
   decision and the three-layer task and verification workflow.
 - [Multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md)

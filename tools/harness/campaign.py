@@ -1,5 +1,6 @@
 """Operator-approved batches. Producers can only propose work via the inbox."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -30,8 +31,25 @@ def strings(values):
 
 def command(argv):
     require(isinstance(argv, list) and argv and all(isinstance(v, str) and "\0" not in v for v in argv)
-            and Path(argv[0]).is_absolute() and os.access(argv[0], os.X_OK),
+            and Path(argv[0]).is_absolute() and Path(argv[0]).is_file() and os.access(argv[0], os.X_OK),
             "approved commands need an absolute executable and an argument list")
+
+
+def programs(plan):
+    """Pin absolute program and script arguments. Repository files are bound by HEAD."""
+    result = {}
+    for argv in [plan["worker"], *(t["check"] for t in plan["tasks"])]:
+        for arg in argv:
+            path = Path(arg)
+            if not path.is_absolute() or arg in result or not path.is_file():
+                continue
+            with path.open("rb") as f:
+                result[arg] = hashlib.file_digest(f, "sha256").hexdigest()
+    return result
+
+
+def check_programs(plan):
+    require(plan["programs"] == programs(plan), "approved executable or script changed")
 
 
 def relative(name):
@@ -62,13 +80,18 @@ def approve(db, root, plan):
     require(isinstance(plan["tasks"], list) and plan["tasks"], "empty batch")
     eligible = store.ledger(root)
     names, outputs = set(), set()
+    protected = {s.split("\t")[1] for s in (ROOT / "tools/harness/protected.tsv").read_text().splitlines()}
     for t in plan["tasks"]:
         require(isinstance(t, dict) and set(t) == TASK, "expected task fields " + str(sorted(TASK)))
         item = submission(db, t)
         key = item["id"]
+        require(not item["stale"], "stale source, review the current issue")
+        require(item["title"] not in protected, "protected declaration needs manual review")
+        require(not any(title == item["title"] and other != key
+                        for other, (_, title, _, _) in eligible.items()), "use the existing ledger ID")
         require(key not in names, "duplicate task")
         names.add(key)
-        if item["source"].startswith("ledger:"):
+        if item["source"].startswith("ledger:") or key in eligible:
             require(key in eligible and eligible[key][0] == "todo" and eligible[key][2].startswith("Open")
                     and (eligible[key][1], eligible[key][3]) == (item["title"], item["completion"]),
                     "blocked or changed ledger item " + key)
@@ -84,10 +107,15 @@ def approve(db, root, plan):
             relative(name)
         require(t["outputs"], "each task must produce a reviewable file")
         for name in t["outputs"]:
-            require(name not in outputs and name not in {"AGENTS.md", "docs/todo.md", "docs/README.md",
+            require(Path(name).name != "AGENTS.md" and name not in outputs and name not in {"docs/todo.md", "docs/README.md",
                     "docs/HANDOFF.md", "docs/decisions.md", "docs/deferred.md", "docs/registry_snapshot.md"}
                     and not name.startswith(("docs/history/", "tools/")), "protected or repeated output " + name)
             outputs.add(name)
+    for t in plan["tasks"]:
+        for arg in t["check"][1:]:
+            if arg.endswith((".py", ".jl", ".rb", ".sh", ".js", ".pl")):
+                require(os.path.normpath(arg) not in outputs, "worker cannot replace its verifier")
+    plan = {**plan, "programs": programs(plan)}
     # The plan is a fixed dependency graph. A worker cannot extend it.
     remaining = {t["id"]: set(t["needs"]) for t in plan["tasks"]}
     while remaining:
@@ -96,6 +124,8 @@ def approve(db, root, plan):
         remaining = {k: deps - ready for k, deps in remaining.items() if k not in ready}
     batch, body, now = store.identifier(), store.encode(plan), time.time()
     with store.write(db):
+        for t in plan["tasks"]:
+            require(not submission(db, t)["stale"], "source changed during approval")
         for key in names:
             require(not db.execute("SELECT 1 FROM tasks WHERE id=? AND status IN ('verified','published')",
                                    (key,)).fetchone(), "already verified or published " + key)
@@ -120,7 +150,7 @@ def resources(stack, task):
         for proc in Path("/proc").glob("[0-9]*/cmdline"):
             try:
                 argv = proc.read_bytes().split(b"\0")
-            except (OSError, PermissionError):
+            except OSError:
                 continue
             if b"julia" in argv[0] and any(b"Pkg.test(" in arg or b"runtests.jl" in arg for arg in argv):
                 raise ValueError("Julia suite already active")
@@ -128,8 +158,9 @@ def resources(stack, task):
 
 
 def claim(db, batch, name):
-    now, attempt = time.time(), store.identifier()
+    attempt = store.identifier()
     with store.write(db):
+        now = time.time()
         row, plan = store.get_batch(db, batch)
         count = db.execute("SELECT count(*) FROM attempts WHERE batch=?", (batch,)).fetchone()[0]
         require(row["status"] in ("ready", "running") and now < row["deadline"]
@@ -160,6 +191,7 @@ def dispatch(db, root, state, batch, guard):
         if row["status"] not in ("ready", "running"):
             return dict(batch=batch, status=row["status"])
         store.checkout(root, plan["head"])
+        check_programs(plan)
         tasks = {r["id"]: r for r in db.execute("SELECT * FROM tasks WHERE batch=?", (batch,))}
         # No surviving lock holder and no durable outcome. A lost heartbeat
         # alone cannot authorize a retry, even after a host reboot.
@@ -188,8 +220,9 @@ def dispatch(db, root, state, batch, guard):
                 attempt = claim(db, batch, t["id"])
                 runner = Path(__file__).with_name("campaign_run.py")
                 with (state / (attempt + ".log")).open("xb") as log:
-                    child = subprocess.Popen([sys.executable, "-B", str(runner), state, batch, attempt],
-                                             pass_fds=(guard, *fds), stdin=subprocess.DEVNULL,
+                    locks = (guard, *fds)
+                    child = subprocess.Popen([sys.executable, "-B", str(runner), state, batch, attempt,
+                                              *map(str, locks)], pass_fds=locks, stdin=subprocess.DEVNULL,
                                              stdout=log, stderr=log, start_new_session=True)
                     child.wait()
             break
@@ -216,6 +249,38 @@ def supervise(db, root, state, batch, resume):
             return dispatch(db, root, state, batch, guard)
 
 
+def retire(db, root, batch):
+    """Release a stopped plan explicitly. Keep evidence, never change Git."""
+    row, plan = store.get_batch(db, batch)
+    store.checkout(root, plan["head"])
+    require(row["status"] in {"stopped", "review", "ready", "uncertain", "assembling"},
+            "cannot retire a staged, running or published batch")
+    for attempt in store.status(db, batch)["attempts"]:
+        for k in ("liveness", "worker_liveness", "verifier_liveness"):
+            require(attempt.get(k, "exited") in ("exited", "PID reused"), "process running or unknown")
+    with store.write(db):
+        db.execute("UPDATE batches SET status='retired' WHERE id=?", (batch,))
+        db.execute("UPDATE tasks SET status='retired' WHERE batch=?", (batch,))
+        db.execute("""UPDATE attempts SET status='interrupted' WHERE batch=?
+                      AND status IN ('working','starting','checking')""", (batch,))
+        store.event(db, "retired", batch)
+    return dict(retired=batch)
+
+
+def watch(db, root, state, seconds):
+    """Wait for admission. An executing plan retains its own independent limits."""
+    number(seconds)
+    until = time.monotonic() + seconds
+    while time.monotonic() < until:
+        active = db.execute("SELECT id FROM batches WHERE status IN ('ready','running')").fetchone()
+        if active:
+            result = supervise(db, root, state, active["id"], False)
+            if result["status"] != "waiting":
+                return result
+        time.sleep(min(1, max(0, until - time.monotonic())))
+    return dict(status="idle", reason="bounded wait elapsed")
+
+
 def parser(sub):
     p = sub.add_parser("campaign", help="bounded single-consumer task queue")
     p.add_argument("--state", required=True, type=Path, help="private local directory outside the checkout")
@@ -225,14 +290,23 @@ def parser(sub):
     for name in ("key", "title", "completion"):
         q.add_argument("--" + name, required=True)
     cmd.add_parser("ledger")
+    admit = cmd.add_parser("admit", help="attended staging of one reviewed open proposal")
+    admit.add_argument("id")
+    admit.add_argument("--head", required=True)
+    admit.add_argument("--digest", required=True)
+    watch = cmd.add_parser("watch", help="wait for an approved plan or free resources, then drain once")
+    watch.add_argument("--seconds", type=int, required=True)
     cmd.add_parser("issues").add_argument("--repo", required=True)
     cmd.add_parser("status").add_argument("batch", nargs="?")
     cmd.add_parser("approve").add_argument("plan", type=Path)
-    for op in ("run", "resume", "export", "stage", "confirm"):
+    for op in ("run", "resume", "retire", "export", "stage", "bind", "confirm"):
         q = cmd.add_parser(op)
         q.add_argument("batch")
         if op == "stage":
             q.add_argument("--tree", required=True)
+        if op == "bind":
+            q.add_argument("--pid", type=int, required=True)
+            q.add_argument("--receipt", type=Path, required=True)
         if op == "confirm":
             q.add_argument("--receipt", type=Path, required=True)
             q.add_argument("--commit", required=True)
@@ -252,11 +326,19 @@ def main(a):
             return store.status(db, a.batch)
         if op == "ledger":
             return store.import_ledger(db, root)
+        if op == "watch":
+            return watch(db, root, state, a.seconds)
+        if op == "admit":
+            from campaign_publish import admit
+            with store.lock(str(root)):
+                return admit(db, root, state, a.id, a.digest, a.head)
         if op == "approve":
             with store.lock(str(root)):
                 return approve(db, root, json.loads(a.plan.read_text()))
         if op in ("run", "resume"):
             return supervise(db, root, state, a.batch, op == "resume")
         from campaign_publish import publish
-        with store.lock(str(root)):
-            return publish(db, root, state, a)
+        with store.lock(str(root)) as guard:
+            if op == "retire":
+                return retire(db, root, a.batch)
+            return publish(db, root, state, a, guard=guard)

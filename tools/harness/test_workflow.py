@@ -142,9 +142,12 @@ class Records(unittest.TestCase):
         self.assertEqual(sum(items["destinations"].values()), items["items"])
         current = markdown()
         routes.check_keys(current["docs/todo.md"])
-        report = current["docs/history/audit_survival_2026_12_30.md"]
-        archive = report.split("## Ledger archive\n")[1].split("\n## ")[0]
-        closed = list(routes.ledger(archive))
+        closed = []
+        for path, report in current.items():
+            if path.startswith("docs/history/") and "## Ledger archive\n" in report:
+                section = report.split("## Ledger archive\n")[1].split("\n## ")[0]
+                if "| Item | State | " in section:
+                    closed.extend(routes.ledger(section))
         self.assertTrue(closed and all(state == "Closed" for _, _, state, _ in closed))
         for page in ("todo", "decisions", "deferred"):
             path = f"docs/{page}.md"

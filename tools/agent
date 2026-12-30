@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Workflow assistant for Octopus. No client, server, network or hooks needed."""
+"""Octopus workflow assistant. Client adapters and GitHub intake are opt-in."""
 import argparse
 import json
 import sqlite3
@@ -13,10 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
 
 import checks
 import campaign
+import campaign_store
 import library
 import routes
 import session
-from catalog import git, inspect, markdown, read, require, tracked
+from catalog import ROOT, git, inspect, markdown, read, require, tracked
 from graph import pilot
 
 
@@ -28,7 +29,7 @@ def arguments():
     prep = sub.add_parser("prepare", help="plan required reading and checks")
     prep.add_argument("tasks", nargs="+", help="one or more unique task phrases")
     prep.add_argument("--topic", action="append", default=[], help="additional component, repeatable")
-    prep.add_argument("--item", help="inherited ledger number, for example 50.1")
+    prep.add_argument("--item", help="ledger ID, for example 50.1 or OCT-DEPLOY")
     prep.add_argument("--begin", metavar="NAME", help="explicitly open a local session")
     for cmd in ("status", "resume", "doctor"):
         sub.add_parser(
@@ -63,7 +64,11 @@ def arguments():
 
 def main(a):
     if a.cmd == "campaign":
-        return campaign.main(a)
+        result = campaign.main(a)
+        if a.operation in ("run", "resume", "watch") and result["status"] not in ("review", "staged", "published"):
+            print(json.dumps(result, indent=2))
+            return 2
+        return result
     if a.cmd == "tasks":
         return dict(tasks=list(routes.tasks()), components={k: v[2] for k, v in routes.topics().items()})
     if a.cmd == "prepare":
@@ -84,6 +89,7 @@ def main(a):
             state["next"] = "review pending" if state["pending"] else "review recorded"
         if a.cmd == "doctor":
             routes.check_keys(read("docs/todo.md"))
+            state["ledger_items"] = len(campaign_store.ledger(ROOT))
             state["topics"] = len(routes.topics())
             state["documents"], broken = inspect(markdown(), tracked())
             require(not broken, f"broken document references: {broken[:3]}")
@@ -149,7 +155,7 @@ if __name__ == "__main__":
         IndexError,
         OSError,
         sqlite3.Error,
-        subprocess.CalledProcessError,
+        subprocess.SubprocessError,
         EOFError,
     ) as e:
         sys.exit(f'agent: {e or "interrupted review, still pending"}')
