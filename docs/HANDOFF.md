@@ -1,7 +1,7 @@
 # Start an Octopus campaign inside a coding session
 
-**Status: awaiting approval, 2026-12-30.** The owner selected instructions
-only in the preceding round. The next proposed task is **OCT-CHAT**.
+**Status: approved, 2026-12-30.** The owner authorized one three-session
+OCT-CHAT campaign. Section 8 limits the approval.
 Use the [session guide](guides/session_handoff.md) before editing.
 
 ## Start here
@@ -143,3 +143,36 @@ cross-client testing (OCT-CLIENTS) and graph expansion remain separate.
 Complete closeout before replacing an approved handoff.
 
 ## 8. Approval
+
+On 2026-12-30 the owner replied “Approve three sessions and gated push.”
+The primary objective is to repeat the coordinator workflow across
+three real Codex sessions, with exactly two automatic launches. This
+approval covers the two successors without further interviews for
+these tasks. Each must verify its handoff and claim exclusive ownership.
+The campaign starts at 14:11 local time on acnlinj4 and expires at
+18:11 EST on the same date. Stop on a blocking owner decision, a stop
+request, uncertain ownership or launch, no eligible work, an exhausted
+budget or two attempts without progress. Permit one transient retry per
+task. No fourth session. No permanent permission or service.
+
+1. This chat coordinates durable assignments and single-writer transfer.
+2. Its fresh successor implements and verifies failed-gate recovery
+   and the controls for stale and conflicting results and interruption.
+3. The next fresh successor verifies integration, audits neighbours,
+   checks stopping and duplicate-launch controls, and drafts the handoff.
+
+Each coordinator selects eligible OCT-CHAT work from the ledger, runs
+two independent read-only subagents in isolated workspaces, reproduces
+leads, integrates serially, verifies and records evidence and closeout.
+Use private local clones, selected project inputs and disposable fixtures.
+Back up and test restoration of the local inbox before any update.
+Allow harness, test, documentation, ledger, evidence and handoff edits
+and local commits. Keep physics, standing policy, the paper checkout,
+old records and existing CI retries intact. No installs or new worktrees.
+
+Only this original chat may integrate back to main after release,
+run the final four-thread CUDA gate with private first depot and at
+most eight workers, and make one attended fast-forward push including
+the two deferred commits if the gate passes and origin/main is unchanged.
+Run one suite at a time. Watch that push's CI for up to 90 additional
+minutes. No successor may push. No unattended shared-history authority.
