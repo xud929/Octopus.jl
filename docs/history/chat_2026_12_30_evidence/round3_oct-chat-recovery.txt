@@ -1,0 +1,18 @@
+test_changed_program (__main__.Recovery.test_changed_program) ... ok
+test_changed_source (__main__.Recovery.test_changed_source) ... ok
+test_competing_replacements (__main__.Recovery.test_competing_replacements) ... ok
+test_cuda_markers (__main__.Recovery.test_cuda_markers) ... ok
+test_failed_proof (__main__.Recovery.test_failed_proof) ... ok
+test_gate_reader (__main__.Recovery.test_gate_reader) ... ok
+test_live_uncertain_interrupted (__main__.Recovery.test_live_uncertain_interrupted) ... ok
+test_process_stamp (__main__.Recovery.test_process_stamp) ... ok
+test_receipt_alias (__main__.Recovery.test_receipt_alias) ... ok
+test_retry_publication (__main__.Recovery.test_retry_publication) ... ok
+test_stale_candidate (__main__.Recovery.test_stale_candidate) ... ok
+test_success_is_final (__main__.Recovery.test_success_is_final) ... ok
+test_uncertain_observer (__main__.Recovery.test_uncertain_observer) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 17.635s
+
+OK

@@ -978,13 +978,17 @@ reference material, not API docs; the implementing code links back to them.
   covers the second coordinator, competing retries and receipt checks.
 <!-- indexed-wholesale: history/audit_chat_recovery_2026_12_30_unit_reports -->
 
+- [Three live coordinator sessions](history/audit_chat_delivery_2026_12_30.md)
+  closes OCT-CHAT and indexes the [receipt summary](history/chat_2026_12_30_evidence/verified.tsv).
+<!-- indexed-wholesale: history/chat_2026_12_30_evidence -->
+
 - [Coordinator transfer and review ownership](history/audit_chat_transfer_2026_12_30.md)
   records two live independent reviews and the interruption controls.
 <!-- indexed-wholesale: history/audit_chat_transfer_2026_12_30_unit_reports -->
 
 - [Starting a campaign from a coding session](history/chat_campaign_start_2026_12_30.md)
   records the requested direct interaction, existing client boundary
-  and the [prompt for the next session](guides/campaign.md#start-from-a-coding-session).
+  and the [startup prompt](guides/campaign.md#start-from-a-coding-session).
 
 - [Survival, rounding verification and loss attribution](history/audit_survival_2026_12_30.md)
   records the manual and assisted reviews, placement and reference fixes,

@@ -1,0 +1,9 @@
+test_block_other_dispatch (__main__.Chat.test_block_other_dispatch) ... ok
+test_invalidation (__main__.Chat.test_invalidation) ... ok
+test_reject_collisions (__main__.Chat.test_reject_collisions) ... ok
+test_transfer (__main__.Chat.test_transfer) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 14.809s
+
+OK

@@ -1,0 +1,27 @@
+test_ambiguous_handoff (__main__.Loop.test_ambiguous_handoff) ... ok
+test_claim_and_monitor (__main__.Loop.test_claim_and_monitor) ... ok
+test_combined_logs (__main__.Loop.test_combined_logs) ... ok
+test_distinct_units (__main__.Loop.test_distinct_units) ... ok
+test_duplicate_fields (__main__.Loop.test_duplicate_fields) ... ok
+test_expired_dispatch (__main__.Loop.test_expired_dispatch) ... ok
+test_future_report (__main__.Loop.test_future_report) ... ok
+test_identity_roles (__main__.Loop.test_identity_roles) ... ok
+test_interrupted_check (__main__.Loop.test_interrupted_check) ... ok
+test_ledger_transition (__main__.Loop.test_ledger_transition) ... ok
+test_limits_and_eligibility (__main__.Loop.test_limits_and_eligibility) ... ok
+test_lost_verdict (__main__.Loop.test_lost_verdict) ... ok
+test_other_item (__main__.Loop.test_other_item) ... ok
+test_pending_session (__main__.Loop.test_pending_session) ... ok
+test_redirected_handoff (__main__.Loop.test_redirected_handoff) ... ok
+test_report_reservations (__main__.Loop.test_report_reservations) ... ok
+test_report_type (__main__.Loop.test_report_type) ... ok
+test_retained_logs (__main__.Loop.test_retained_logs) ... ok
+test_reused_closeout (__main__.Loop.test_reused_closeout) ... ok
+test_stale_source (__main__.Loop.test_stale_source) ... ok
+test_three_rounds (__main__.Loop.test_three_rounds) ... ok
+test_wrong_root (__main__.Loop.test_wrong_root) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 60.365s
+
+OK

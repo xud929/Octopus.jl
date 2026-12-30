@@ -128,3 +128,12 @@ review to a fresh session, its base and its task. Verify earlier
 receipts before claiming work and compare every log again after the
 last check. If a verifier started and its outcome is missing,
 preserve the claim for reconciliation.
+
+## Recover the same coordinator when the client stops (2026-12-30)
+
+In the [live three-session trial](history/audit_chat_delivery_2026_12_30.md)
+the client stopped during the final review. Its thread, task claim and
+two review assignments were still identifiable. Continue that thread
+when the owner permits recovery. Compare the actual sessions with the
+queue events before counting a launch. A returned ticket alone cannot
+establish that another session started.

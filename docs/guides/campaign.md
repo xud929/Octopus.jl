@@ -10,16 +10,20 @@ and [single-session workflow](agent_workflow.md).
 
 Open the Octopus repository in your coding agent and paste this message.
 
-> Start the Octopus handoff for OCT-CHAT. Coordinate the campaign
-> from this chat. Delegate independent jobs to subagents in parallel.
-> Handle setup, verification and integration for me. Keep one writer
-> for the shared checkout and ledger. Ask for approval once before editing.
+> Start from the current Octopus handoff. Propose a bounded campaign
+> of three coordinator sessions using eligible items from docs/todo.md.
+> Ask once for approval covering the work, limits, two automatic successor
+> launches and delivery. Each session should verify the handoff, delegate
+> independent reviews in parallel, integrate with one writer and record
+> its checks. Transfer ownership once per round. Stop after session three.
 
 This message is for a coding agent that supports delegation. The
 owner supplies the goal, decisions and permissions. The coordinator
 handles the plan and commands. No slash command or hand-written JSON
 is required from the owner.
 
+The [three-session trial](../history/audit_chat_delivery_2026_12_30.md)
+shows how an interrupted client resumed its original assignments.
 The standalone scheduler runs one executable worker at a time. The
 [chat route](#a-bounded-sequence-of-coordinators) binds parallel
 reviews and a chain of fresh coordinators to one approved plan.
@@ -69,9 +73,9 @@ launch a replacement from a missing reply.
 Use a private local clone without a push remote and the state setup
 below. Run the following commands through the coordinator. The operator
 reviews the plan before starting it. Reuse the ledger IDs and digests
-from the inbox. The plan has a goal, a clean approved head, an integer
-number of seconds remaining in the authorization, and a nonempty
-ordered list of tasks. Each task has the following fields.
+from the inbox. The JSON plan has four fields. Set `goal` to the approved goal,
+`head` to the full commit ID of a clean approved checkout, `seconds` to
+the remaining whole seconds and `tasks` to a nonempty ordered list. Each task has the following fields.
 
 | Field | Meaning |
 |---|---|
@@ -135,8 +139,8 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
   and ticket privately. An inherited working directory may differ.
   The prior coordinator remains read-only. A lost ticket or uncertain
   launch requires operator reconciliation. No background service runs.
-- Preserve the private evidence. Take checks earlier receipts and logs.
-  Finish rechecks the committed reports and all completed checks'
+- Preserve the private evidence. The `take` command checks earlier
+  receipts and logs. The `finish` command rechecks the committed reports and all completed checks'
   logs, including those just produced. It also checks the remaining
   reservations and source status. The last round ends in review.
   Use a dedicated state directory for this bounded sequence. The
