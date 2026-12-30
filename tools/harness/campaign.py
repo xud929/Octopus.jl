@@ -38,7 +38,7 @@ def command(argv):
 def programs(plan):
     """Pin absolute program and script arguments. Repository files are bound by HEAD."""
     result = {}
-    for argv in [plan["worker"], *(t["check"] for t in plan["tasks"])]:
+    for argv in [plan.get("worker", []), *(t["check"] for t in plan["tasks"])]:
         for arg in argv:
             path = Path(arg)
             if not path.is_absolute() or arg in result or not path.is_file():
@@ -67,6 +67,21 @@ def submission(db, task):
     return dict(row)
 
 
+def eligible_task(db, t, eligible, protected, names):
+    item = submission(db, t)
+    key = item["id"]
+    require(not item["stale"], "stale source, review the current issue")
+    require(item["title"] not in protected, "protected declaration needs manual review")
+    require(not any(title == item["title"] and other != key
+                    for other, (_, title, _, _) in eligible.items()), "use the existing ledger ID")
+    require(key not in names, "duplicate task")
+    names.add(key)
+    if item["source"].startswith("ledger:") or key in eligible:
+        require(key in eligible and eligible[key][0] == "todo" and eligible[key][2].startswith("Open")
+                and (eligible[key][1], eligible[key][3]) == (item["title"], item["completion"]),
+                "blocked or changed ledger item " + key)
+
+
 def approve(db, root, plan):
     require(isinstance(plan, dict) and set(plan) == PLAN, "expected plan fields " + str(sorted(PLAN)))
     store.checkout(root, plan["head"])
@@ -83,18 +98,7 @@ def approve(db, root, plan):
     protected = {s.split("\t")[1] for s in (ROOT / "tools/harness/protected.tsv").read_text().splitlines()}
     for t in plan["tasks"]:
         require(isinstance(t, dict) and set(t) == TASK, "expected task fields " + str(sorted(TASK)))
-        item = submission(db, t)
-        key = item["id"]
-        require(not item["stale"], "stale source, review the current issue")
-        require(item["title"] not in protected, "protected declaration needs manual review")
-        require(not any(title == item["title"] and other != key
-                        for other, (_, title, _, _) in eligible.items()), "use the existing ledger ID")
-        require(key not in names, "duplicate task")
-        names.add(key)
-        if item["source"].startswith("ledger:") or key in eligible:
-            require(key in eligible and eligible[key][0] == "todo" and eligible[key][2].startswith("Open")
-                    and (eligible[key][1], eligible[key][3]) == (item["title"], item["completion"]),
-                    "blocked or changed ledger item " + key)
+        eligible_task(db, t, eligible, protected, names)
         for k in ("resources", "inputs", "outputs", "needs"):
             strings(t[k])
         require(set(t["resources"]) <= set(plan["resources"]), "unapproved resource")
@@ -122,6 +126,10 @@ def approve(db, root, plan):
         ready = {k for k, deps in remaining.items() if not deps}
         require(ready, "unknown dependency or cycle")
         remaining = {k: deps - ready for k, deps in remaining.items() if k not in ready}
+    return freeze(db, plan, names)
+
+
+def freeze(db, plan, names, *, on_freeze=None):
     batch, body, now = store.identifier(), store.encode(plan), time.time()
     with store.write(db):
         for t in plan["tasks"]:
@@ -133,6 +141,8 @@ def approve(db, root, plan):
                    (batch, body, digest(body), now, now + plan["seconds"]))
         db.executemany("INSERT INTO tasks(batch,id,status) VALUES(?,?,'ready')",
                        ((batch, key) for key in sorted(names)))
+        if on_freeze is not None:
+            on_freeze(batch)
         store.event(db, "approved", batch, detail=digest(body))
     return dict(batch=batch, digest=digest(body), deadline=now + plan["seconds"])
 
@@ -157,11 +167,12 @@ def resources(stack, task):
     return fds
 
 
-def claim(db, batch, name):
+def claim(db, batch, name, *, on_claim=None):
     attempt = store.identifier()
     with store.write(db):
         now = time.time()
         row, plan = store.get_batch(db, batch)
+        require((plan.get("kind") == "chat") == (on_claim is not None), "wrong claim route")
         count = db.execute("SELECT count(*) FROM attempts WHERE batch=?", (batch,)).fetchone()[0]
         require(row["status"] in ("ready", "running") and now < row["deadline"]
                 and row["failures"] < plan["no_progress"] and count < plan["max_attempts"],
@@ -173,6 +184,8 @@ def claim(db, batch, name):
         db.execute("INSERT INTO attempts(id,batch,task,born,status) VALUES(?,?,?,?,'starting')",
                    (attempt, batch, name, now))
         db.execute("UPDATE batches SET status='running' WHERE id=?", (batch,))
+        if on_claim is not None:
+            on_claim(attempt, now)
         store.event(db, "claimed", batch, name, attempt)
     return attempt
 
@@ -188,6 +201,7 @@ def dispatch(db, root, state, batch, guard):
     """Called under the checkout lock. The detached runner inherits that lock."""
     while True:
         row, plan = store.get_batch(db, batch)
+        require(plan.get("kind") != "chat", "use chat status to resume delegated work")
         if row["status"] not in ("ready", "running"):
             return dict(batch=batch, status=row["status"])
         store.checkout(root, plan["head"])
@@ -252,6 +266,7 @@ def supervise(db, root, state, batch, resume):
 def retire(db, root, batch):
     """Release a stopped plan explicitly. Keep evidence, never change Git."""
     row, plan = store.get_batch(db, batch)
+    require(plan.get("kind") != "chat", "chat work needs attended reconciliation")
     store.checkout(root, plan["head"])
     require(row["status"] in {"stopped", "review", "ready", "uncertain", "assembling"},
             "cannot retire a staged, running or published batch")
@@ -285,6 +300,8 @@ def parser(sub):
     p = sub.add_parser("campaign", help="bounded single-consumer task queue")
     p.add_argument("--state", required=True, type=Path, help="private local directory outside the checkout")
     cmd = p.add_subparsers(dest="operation", required=True)
+    import campaign_chat
+    campaign_chat.parser(cmd)
     cmd.add_parser("init").add_argument("--checkout", type=Path, default=ROOT)
     q = cmd.add_parser("submit")
     for name in ("key", "title", "completion"):
@@ -316,6 +333,12 @@ def main(a):
     op = a.operation
     state = a.state.absolute()
     with store.database(state, a.checkout if op == "init" else None) as (db, root):
+        if op == "chat":
+            import campaign_chat
+            if a.action == "status":
+                return campaign_chat.status(db, a.batch)
+            with store.lock(str(root)) as guard:
+                return campaign_chat.act(db, root, state, a, guard)
         if op == "init":
             return dict(root=str(root), state=str(state))
         if op == "submit":

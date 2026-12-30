@@ -533,5 +533,116 @@ else:
             self.publish("confirm", receipt=file, commit=git("rev-parse", "HEAD", root=self.root))
 
 
+
+class Chat(unittest.TestCase):
+    """Exercise the CLI boundary on disposable commits, without launching a provider."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.root = setup(self.folder)
+        self.state = self.folder / "state"
+        with store.database(self.state, self.root) as (db, root):
+            store.import_ledger(db, root)
+            rows = {r["id"]: r for r in store.status(db)["inbox"]}
+        self.plan = dict(head=git("rev-parse", "HEAD", root=self.root), seconds=600, goal="test transfer",
+                         tasks=[dict(id=key, digest=rows[key]["digest"],
+                                     reviews={u: f"docs/history/{key}/{u}.md" for u in ("A", "B")},
+                                     check=[PYTHON, "-c", "from pathlib import Path; import sys; "
+                                            "sys.exit(2) if Path('invalidate').exists() else print('verified')"],
+                                     expect="verified") for key in (FIRST, SECOND)])
+        self.batch = None
+
+    def call(self, action, *args, error=None):
+        argv = [str(ROOT / "tools/agent"), "campaign", "--state", self.state, "chat", action]
+        if self.batch:
+            argv.append(self.batch)
+        proc = subprocess.run([*argv, *args], cwd=self.root, capture_output=True, text=True)
+        if error:
+            self.assertNotEqual(proc.returncode, 0, proc.stdout)
+            self.assertIn(error, proc.stderr)
+            return
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
+
+    def begin(self, **kwargs):
+        path = self.folder / "plan.json"
+        path.write_text(json.dumps(self.plan))
+        result = self.call("start", path, **kwargs)
+        if result:
+            self.batch = result["batch"]
+            return result["ticket"]
+
+    def reviews(self, owner, ticket):
+        taken = self.call("take", owner, ticket)
+        key = taken["attempt"]
+        self.call("take", "duplicate", ticket, error="spent")
+        jobs = [self.call("send", owner, key, u) for u in ("A", "B")]
+        self.assertNotEqual(jobs[0]["workspace"], jobs[1]["workspace"])
+        self.call("send", owner, key, "A", error="already dispatched")
+        for j in jobs:
+            client = owner + j["unit"]
+            self.call("attach", owner, key, j["unit"], j["job"], client)
+            file = self.root / j["report"]
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(j["job"] + "\n")
+            self.call("report", owner, key, j["unit"], j["job"], "stale", error="wrong client")
+            self.call("report", owner, key, j["unit"], j["job"], client)
+            self.call("report", owner, key, j["unit"], j["job"], client, error="stale")
+        return key
+
+    def commit_round(self, owner, final=False):
+        import session
+        with patch("session.handoff", return_value="approved"), session.transaction(self.root) as record:
+            record.update(name=owner, review={"no_change": "fixture"})
+        handoff = self.root / "docs/HANDOFF.md"
+        text = handoff.read_text()
+        if final:
+            text = text.replace("approved,", "awaiting approval,")
+        handoff.write_text(text + owner + "\n")
+        with (self.root / "docs/todo.md").open("a") as f:
+            f.write("\nChecked by " + owner + "\n")
+        git("add", ".", root=self.root)
+        git("commit", "-q", "-F", str(self.folder / "message"), root=self.root)
+
+    def test_transfer(self):
+        key = self.reviews("one", self.begin())
+        self.commit_round("one")
+        result = self.call("finish", "one", key)
+        self.assertEqual(result["next"], SECOND)
+        self.call("finish", "one", key, error="stale coordinator")
+        key = self.reviews("two", result["ticket"])
+        self.commit_round("two", final=True)
+        final = self.call("finish", "two", key)
+        self.assertIsNone(final["ticket"])
+        self.assertEqual([r["task"] for r in final["checks"]], [FIRST, SECOND])
+        self.call("finish", "two", key, error="no active")
+
+    def test_reject_collisions(self):
+        self.plan["tasks"][1]["reviews"]["B"] = self.plan["tasks"][0]["reviews"]["A"]
+        self.begin(error="conflicting")
+
+    def test_block_other_dispatch(self):
+        ticket = self.begin()
+        with store.database(self.state) as (db, root):
+            with self.assertRaisesRegex(ValueError, "chat status"):
+                campaign.supervise(db, root, self.state, self.batch, False)
+            self.assertFalse(store.status(db, self.batch)["attempts"])
+        self.call("take", "one", ticket)
+        self.assertEqual(len(self.call("status")["rounds"]), 1)
+
+    def test_invalidation(self):
+        first = self.reviews("one", self.begin())
+        self.commit_round("one")
+        second = self.reviews("two", self.call("finish", "one", first)["ticket"])
+        (self.root / "invalidate").touch()
+        self.commit_round("two", final=True)
+        for _ in range(2):
+            self.call("finish", "two", second, error="combined check failed " + FIRST)
+        self.call("finish", "two", second, error="limit reached")
+        self.assertIsNone(self.call("status")["rounds"][-1]["result"])
+
+
 if __name__ == "__main__":
     unittest.main()

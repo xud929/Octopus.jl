@@ -179,6 +179,7 @@ def candidate(db, state, batch, plan, root, records, guard=None):
 def publish(db, root, state, args, guard=None):
     name = args.batch
     batch, plan = store.get_batch(db, name)
+    require(plan.get("kind") != "chat", "chat review never publishes")
     require(batch["status"] in ("review", "staged", "published"), "batch has no verified candidate")
     records = checked_runs(db, state, batch, plan)
     require(len(records) == len(plan["tasks"]), "incomplete batch")
