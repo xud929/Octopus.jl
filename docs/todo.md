@@ -6,12 +6,14 @@ before adopting a change. The [archive](history/todo_ledger_archive.md)
 resolves historical U numbers. Record closures with their evidence in
 a new dated history record. Preserve open titles used by rounding declarations.
 
-The first number in each source link is the line in the delivered ledger
+For inherited items the first number in each source link is the line in the delivered ledger
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
 The [workflow review](history/audit_agent_harness_2026_12_29.md)
 accounts for the inherited items and the harness closure.
+The [next batch](history/harness_field_trial_2026_12_30.md) proposes
+57.14, 57.12 and 51.5, with 57.13 as a neighbouring investigation.
 
 The [2026-12-28 review](history/audit_correctness_2026_12_28.md) records
 the five corrections and the disposition of the previous ledger. The
@@ -42,6 +44,7 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
+| Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) |
 | Standard Float64 Gaussian flat W CUDA regression | Open | Recover the mixed flat seven-slice CUDA timing (38.419 → 42.664 ns per particle-turn). Keep both Float64 repairs. Compare round, sorted, fused and live controls on the same build. The compact call lost 22.29% on mixed round inputs. | [47](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L47) [record](history/audit_cuda_device_2026_12_29.md#12-the-standard-flat-w-lens) |
 | Moderate cancellations the rounding triage found | Open | Repeat large-turn bend, pitched momentum, translation, near-pi solenoid, damping inside dispersion maps and tilted faced bend Float32 z scans. Keep declared bounds until a measured rewrite. Exclude the resolved pitched face z offset. | [49](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L49) [record](history/rounding_triage_2026_12_08.md) [2](history/faces_offset_horner_2026_12_13.md) |
 | MPI launch weight | Open | Compare measured load across ranks and threads with the current product before changing launch weights. | [50.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L50) [record](history/design_signals_2026_12_10.md) [2](history/simplification_batch_s1_2026_12_11.md) |

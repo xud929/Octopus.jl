@@ -967,6 +967,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Harness field trial on survival and loss reports](history/harness_field_trial_2026_12_30.md)
+  selects three main tasks and a neighbouring investigation. It records
+  the reading comparison, the separate repository-wide graph TODO and
+  the CI 562 delivery baseline.
 - [Agent workflow and ledger review](history/audit_agent_harness_2026_12_29.md)
   closes the [five-part plan](history/agent_harness_plan_2026_12_29.md).
   The [paired replay](history/agent_harness_2026_12_29_replay.tsv) records

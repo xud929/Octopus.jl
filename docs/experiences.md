@@ -23,7 +23,7 @@ Use every matching task below and add the topics for the components
 you touch. The exact task names, required guides, permissions and checks
 come from [AGENTS.md](../AGENTS.md). See the [terminal guide](guides/agent_workflow.md)
 for preparation, lookup, recovery and closeout. A missing route calls for
-a search by symbol and task in these files.
+a [search by symbol and task](history/harness_field_trial_2026_12_30.md#what-was-measured-in-preparation) in these files.
 
 | Topic | Task phrase | Also read when working on |
 |---|---|---|
