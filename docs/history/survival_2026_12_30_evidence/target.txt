@@ -1,0 +1,53 @@
+Targeted checkpoint only. Four Julia threads per worker.
+tree 8afc3b70a5df1f65730bb2bd29f306fbc7b7648c
+exit 0
+tree after 8afc3b70a5df1f65730bb2bd29f306fbc7b7648c
+worktree equals index
+2df5e0205b8e30687fda0a730d64593b14f7477bfec851a5ca5840c8d02aff20
+rounding reader, Float64: 313 instances, 2 on the CPU arm alone, CUDA active
+Survival search, placed line and empty reference in Float64 |   63     63  22.2s
+rounding reader, Float32: 313 instances, 2 on the CPU arm alone, CUDA active
+Survival search, placed line and empty reference in Float32 |   63     63  24.3s
+=== PARALLEL GATE SUMMARY: 6 workers, at most 5 at a time, wall 39.3 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          6.2 min    26     0     0      416       0        0       0
+  elements_tracking.jl        ok         32.2 min   148     0     0    12847       0        0       0
+  beam_core.jl                ok         13.1 min    50     0     0     3097       0        0       0
+  turn_modulation.jl          ok         39.3 min    76     0     0    11361       0        0       0
+  rounding_float64.jl         ok         34.2 min    16     0     0     3972       0        0       0
+  rounding_float32.jl         ok         29.5 min     8     0     0     3736       0        0       0
+  testset units expected: 324; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+
+=== ONLY rounding_float32,rounding_float64,turn_modulation,elements_tracking,beam_core: 24 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed

@@ -84,7 +84,7 @@ _declared_class(elem::RefTilted, turns::Integer, tracked) = _declared_class(elem
 
 # The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a design-rolled magnet: the wrap
 # tracked whole, the enclosed magnet's curvature and precision.
-_survival_magnet(elem::RefTilted) = _survival_magnet(elem.inner)
+_survival_magnet(elem::RefTilted) = _placed_survival_magnet(elem.inner)
 function _lattice_survives(elem::RefTilted, turns::Integer)
     m = _survival_magnet(elem)
     m === nothing && throw(ArgumentError("_lattice_survives: a design roll of a $(nameof(typeof(elem.inner))), no lattice magnet"))

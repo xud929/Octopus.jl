@@ -1225,6 +1225,27 @@ CompositeLine(ops::T) where {T<:Tuple} = CompositeLine{T}(ops)
 # a line holds a curved body when a member does (`_holds_bend`, misalignment.jl: a misaligned girder's declared class)
 _holds_bend(op::CompositeLine) = any(_holds_bend, op.ops)
 
+# A placement enclosing a line acts once, around the entire assembly. Use the
+# enclosed magnet only for the survival probes' type and curvature. A line of
+# straight magnets has one such scale too (h = 0). Other maps, mixed scales
+# and multiple curved bodies keep the member rule: no common probe geometry
+# is established for them. In particular never run an aperture as a magnet.
+_placed_survival_magnet(op) = _survival_magnet(op)
+function _placed_survival_magnet(line::CompositeLine)
+    anchor = nothing
+    for op in line.ops
+        _tracks_as_identity(op) && continue
+        m = _placed_survival_magnet(op)
+        m === nothing && return nothing
+        if anchor === nothing
+            anchor = m
+        elseif !(iszero(anchor.h) && iszero(m.h) && typeof(anchor.h) === typeof(m.h))
+            return nothing
+        end
+    end
+    return anchor
+end
+
 # The beam element type a kept-whole line requires (`_required_beam_eltype`,
 # src/track/Track.jl): its members' common type, so a misaligned line's frame
 # changes are built in it (`_wrap_numeric_type`); `nothing` when no member has

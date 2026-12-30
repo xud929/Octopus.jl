@@ -1,0 +1,168 @@
+diff --git a/src/contracts/rounding_reader.jl b/src/contracts/rounding_reader.jl
+index a040a225..46ac74b7 100644
+--- a/src/contracts/rounding_reader.jl
++++ b/src/contracts/rounding_reader.jl
+@@ -127,14 +127,17 @@ function _rounding_frame(op)
+     end
+     return op
+ end
+-function _rounding_declared_walk!(found, op, ::Type{T}, turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
+-    d = _declared_for(_declared_class(op, turns), T)   # the causes that bound something in T (review lead RV-13)
++function _rounding_declared_walk!(found, op, ::Type{T}, turns::Integer=_DECLARED_SURVIVAL_TURNS, tracked=op) where {T}
++    d = _declared_for(_declared_class(op, turns, tracked), T)   # the causes that bound something in T (review lead RV-13)
+     d !== nothing && push!(found, (op, d))
+     frame = _rounding_frame(op)
+     inner = frame isa MisalignedElement ? _rounding_frame(frame.inner) : frame
+     if inner isa CompositeLine
++        # Keep each member's own causes, but gate them on the very same
++        # placement the turn selector probes when the whole line qualifies.
++        placed = _survival_magnet(tracked) !== nothing
+         for m in _element_boundary_plan(inner)
+-            _rounding_declared_walk!(found, m, T, turns)
++            _rounding_declared_walk!(found, m, T, turns, placed ? tracked : m)
+         end
+     end
+     return found
+@@ -355,7 +358,7 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
+     pairs = 0; judged = 0; worst = 0.0; silent = 0; at = "none"
+     gap = NaN
+     if isempty(idx)
+-        push!(problems, "the per-coordinate nudge has no particle the reference keeps: nothing verified")
++        push!(problems, "empty sample at turn $(turns): nudge and 512-bit comparison NOT RUN")
+     else
+         r0 = tracked(big_el, b)
+         a_in, a_out = coordinate_arrays(b), coordinate_arrays(r0)
+@@ -410,7 +413,8 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
+         gap < 2.0^-100 || push!(problems, "the 512-bit run differs by $(_rounding_fmt(gap)) of scale")
+     end
+     nudge = (particles=length(idx), pairs=pairs, judged=judged, worst=worst, at=at, silent=silent)
+-    sentence = "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
++    sentence = isempty(idx) ? join(problems, "; ") :
++               "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
+                "; each input coordinate nudged alone by 2^$(small) and by +-2^$(large) on $(length(idx)) particles: " *
+                "$(judged) of $(pairs) responses above the floor, |log2(ratio) - $(expected)| at most " *
+                "$(_rounding_fmt(worst)) (tolerance $(_rounding_fmt(_NUDGE_TOLERANCE)); $(at)), $(silent) silent; " *
+@@ -464,6 +468,9 @@ function _rounding_exact_inner(element, ::Type{T}, base, turns, runtime_label, r
+     built.ok || return (big_el=nothing, ref=nothing, verified=false, problem=built.el, check="not built")
+     ref = _rounding_reference_series(built.el, base, turns; rng=rng)
+     check = _exact_reference_check(built.el, base, turns, rebuild; sample=_rounding_check_sample(ref.snaps[turns]))
++    # An empty final sample prevents verification, even if earlier turns had survivors.
++    check.nudge.particles == 0 && return (big_el=built.el, ref=ref, verified=false,
++        problem="the 256-bit reference has no survivors at turn $(turns)", check=check.sentence)
+     check.problem === nothing || return (big_el=built.el, ref=ref, verified=false,
+                                          problem="the 256-bit reference failed its verification: $(check.problem)",
+                                          check=check.sentence)
+@@ -797,7 +804,7 @@ function _rounding_verdict(r; row_turns::Integer=r.turns)
+     unattributed = sort!([t for (t, l) in r.losses if l.dead > l.stopped])
+     reasons = String[]
+     turns_ok || push!(reasons, "the row's turns are $(row_turns): a lattice magnet of the row does not survive one pass")
+-    reference_ok || push!(reasons, "the 256-bit reference did not verify")
++    reference_ok || push!(reasons, "no verified 256-bit reference")
+     isempty(unattributed) || push!(reasons, "the CPU arm's beam loses particles no aperture stopped at turns $(unattributed)")
+     append!(reasons, r.violations)
+     return (green=isempty(reasons), reasons=reasons, named=r.named,
+@@ -1065,7 +1072,8 @@ end
+ # (`MisalignedElement`, `RefTilted`) is the wrap, its frame change included in the survival check (`_survival_magnet`,
+ # `_lattice_survives(::MisalignedElement, turns)`; unit D of the batch's fourth session, its reviewer's finding: the
+ # displaced beam of a strong translated magnet dies where the bare magnet's probes survive); a turn-modulated element
+-# its nominal base's; a wrapped line's members alone (the wrap's frame change then not included).
++# its nominal base's. A placed magnet assembly with a common probe scale is tracked whole
++# (`_placed_survival_magnet`); for other lines only the individual members are checked.
+ function _rounding_magnets(ops)
+     out = Any[]
+     for op in ops
+@@ -1309,7 +1317,8 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
+     # turns (`_lattice_survives`) lies just beyond `_LATTICE_SURVIVAL_THRESHOLD`, bisected on the row as built in T
+     # (it grows with |k1| there).
+     function survival_edge_k1()
+-        surv(k1) = _lattice_survives(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
++        survives = _ROUNDING_SURVIVAL[]
++        surv(k1) = survives(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
+         target = _LATTICE_SURVIVAL_THRESHOLD * (1 + 1.0e-4)
+         lo, hi = -1.0, -4.0
+         (surv(lo) < target < surv(hi)) || error("survival_edge_k1: the bracket (-1, -4) no longer holds the threshold $(target)")
+diff --git a/src/elements/beam_line.jl b/src/elements/beam_line.jl
+index 20438c5b..199cd491 100644
+--- a/src/elements/beam_line.jl
++++ b/src/elements/beam_line.jl
+@@ -1225,6 +1225,27 @@ CompositeLine(ops::T) where {T<:Tuple} = CompositeLine{T}(ops)
+ # a line holds a curved body when a member does (`_holds_bend`, misalignment.jl: a misaligned girder's declared class)
+ _holds_bend(op::CompositeLine) = any(_holds_bend, op.ops)
+
++# A placement enclosing a line acts once, around the entire assembly. Use the
++# enclosed magnet only for the survival probes' type and curvature. A line of
++# straight magnets has one such scale too (h = 0). Other maps, mixed scales
++# and multiple curved bodies keep the member rule: no common probe geometry
++# is established for them. In particular never run an aperture as a magnet.
++_placed_survival_magnet(op) = _survival_magnet(op)
++function _placed_survival_magnet(line::CompositeLine)
++    anchor = nothing
++    for op in line.ops
++        _tracks_as_identity(op) && continue
++        m = _placed_survival_magnet(op)
++        m === nothing && return nothing
++        if anchor === nothing
++            anchor = m
++        elseif !(iszero(anchor.h) && iszero(m.h) && typeof(anchor.h) === typeof(m.h))
++            return nothing
++        end
++    end
++    return anchor
++end
++
+ # The beam element type a kept-whole line requires (`_required_beam_eltype`,
+ # src/track/Track.jl): its members' common type, so a misaligned line's frame
+ # changes are built in it (`_wrap_numeric_type`); `nothing` when no member has
+diff --git a/src/elements/lattice_magnets.jl b/src/elements/lattice_magnets.jl
+index f6d71dab..530ca91e 100644
+--- a/src/elements/lattice_magnets.jl
++++ b/src/elements/lattice_magnets.jl
+@@ -2797,9 +2797,9 @@ _lattice_survival_exempt(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,OR
+ """
+     _survival_magnet(op) -> Union{LatticeMagnet,Nothing}
+
+-The lattice magnet the survival check reads `op` by: `op` itself, the magnet a placement wrap
+-(`MisalignedElement`, `RefTilted`) encloses, `nothing` for any other op (a kind with no
+-survival check).
++The lattice magnet supplying the survival probes' precision and curvature: `op`
++itself, or the magnet selected inside its placement by `_placed_survival_magnet`.
++The probes track the whole placement. Returns `nothing` when no such check applies.
+ """
+ _survival_magnet(op::LatticeMagnet) = op
+ _survival_magnet(::Any) = nothing
+@@ -2809,7 +2809,8 @@ _survival_magnet(::Any) = nothing
+
+ The survival check every reader of a magnet's survival goes through, `_lattice_survives` (one
+ route, review lead RV2-10): the instance set's turns (`_rounding_survival_turns`) and the
+-lattice magnets' declaration gate (`_lattice_survives_declared`). A test scopes another one
++lattice magnets' declaration gate (`_lattice_survives_declared`), including the
++instance set's survival-edge bisection. A test scopes another one
+ (`Base.ScopedValues.with`) to show that a magnet surviving one pass less, or one more, moves
+ its row off its pinned turns (`_ROUNDING_ROW_TURNS`) and the set's build red by name (the
+ first review pass's lead RV-14), or its declaration with it.
+diff --git a/src/elements/misalignment.jl b/src/elements/misalignment.jl
+index 73c96511..97cc5c8d 100644
+--- a/src/elements/misalignment.jl
++++ b/src/elements/misalignment.jl
+@@ -561,7 +561,7 @@ _holds_bend(op::MisalignedElement) = _holds_bend(op.inner)
+ # The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a misaligned magnet: the wrap tracked
+ # whole, its frame change included, the enclosed magnet's curvature and precision (the fourth session's reviewer: a
+ # translation pushing the beam into a strong magnet kills it where the bare magnet's probes survive).
+-_survival_magnet(elem::MisalignedElement) = _survival_magnet(elem.inner)
++_survival_magnet(elem::MisalignedElement) = _placed_survival_magnet(elem.inner)
+ function _lattice_survives(elem::MisalignedElement, turns::Integer)
+     m = _survival_magnet(elem)
+     m === nothing && throw(ArgumentError("_lattice_survives: a misaligned $(nameof(typeof(elem.inner))), no lattice magnet"))
+diff --git a/src/elements/ref_tilt.jl b/src/elements/ref_tilt.jl
+index 929ef262..1173c537 100644
+--- a/src/elements/ref_tilt.jl
++++ b/src/elements/ref_tilt.jl
+@@ -84,7 +84,7 @@ _declared_class(elem::RefTilted, turns::Integer, tracked) = _declared_class(elem
+
+ # The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a design-rolled magnet: the wrap
+ # tracked whole, the enclosed magnet's curvature and precision.
+-_survival_magnet(elem::RefTilted) = _survival_magnet(elem.inner)
++_survival_magnet(elem::RefTilted) = _placed_survival_magnet(elem.inner)
+ function _lattice_survives(elem::RefTilted, turns::Integer)
+     m = _survival_magnet(elem)
+     m === nothing && throw(ArgumentError("_lattice_survives: a design roll of a $(nameof(typeof(elem.inner))), no lattice magnet"))

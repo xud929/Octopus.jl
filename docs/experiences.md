@@ -68,3 +68,14 @@ also found a source edit that ordinary Git status hid. Match the process
 identity as well as the tree and log, and refuse a coverage claim when
 Git suppresses file checks. Test a [stale receipt](history/campaign_orchestration_2026_12_30.md#proposed-acceptance-checks)
 with a live, unrelated process and repeat after that process exits.
+
+## Losses and empty comparisons (2026-12-30)
+
+The [survival trial](history/audit_survival_2026_12_30.md) corrected the
+aperture attribution in [L4472](experiences/rounding.md#small-lessons-of-the-rounding-simplification-batchs-first-session).
+Trace the first nonfinite exit by particle and turn before assigning a
+cause. Count particle IDs separately from NaN coordinates. Check a
+placed assembly as well as its magnets. Opposite kicks can cancel at
+the exit. A reference comparison requires the same nonempty survivor
+set at both precisions. Skipping every nonfinite pair once produced a
+zero gap without comparing any surviving particle.

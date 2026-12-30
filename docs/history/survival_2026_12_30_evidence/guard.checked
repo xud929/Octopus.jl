@@ -1,0 +1,49 @@
+Precompiling packages...
+  44457.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 46 seconds. 156 already precompiled.
+T = Float32
+k1 = 0.375
+k2 = -0.375
+O._rounding_survival_turns(P(a)) = 0
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.375
+O._lattice_survives(op, 1) = 0.0
+length(O._rounding_declared_members([op], T; turns = 1)) = 1
+T = Float32
+k1 = 0.1875
+k2 = 0.1875
+O._rounding_survival_turns(P(a)) = 1
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.1875
+O._lattice_survives(op, 1) = 0.375
+length(O._rounding_declared_members([op], T; turns = 1)) = 0
+T = Float32
+n = 4
+calls[] = 1
+T = Float32
+n = 8
+calls[] = 1
+T = Float64
+k1 = 0.375
+k2 = -0.375
+O._rounding_survival_turns(P(a)) = 0
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.375
+O._lattice_survives(op, 1) = 0.0
+length(O._rounding_declared_members([op], T; turns = 1)) = 1
+T = Float64
+k1 = 0.1875
+k2 = 0.1875
+O._rounding_survival_turns(P(a)) = 1
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.1875
+O._lattice_survives(op, 1) = 0.375
+length(O._rounding_declared_members([op], T; turns = 1)) = 0
+T = Float64
+n = 4
+calls[] = 1
+T = Float64
+n = 8
+calls[] = 1
+Test Summary:          | Pass  Total   Time
+Retain member survival |   12     12  26.4s

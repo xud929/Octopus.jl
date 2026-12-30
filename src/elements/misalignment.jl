@@ -561,7 +561,7 @@ _holds_bend(op::MisalignedElement) = _holds_bend(op.inner)
 # The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a misaligned magnet: the wrap tracked
 # whole, its frame change included, the enclosed magnet's curvature and precision (the fourth session's reviewer: a
 # translation pushing the beam into a strong magnet kills it where the bare magnet's probes survive).
-_survival_magnet(elem::MisalignedElement) = _survival_magnet(elem.inner)
+_survival_magnet(elem::MisalignedElement) = _placed_survival_magnet(elem.inner)
 function _lattice_survives(elem::MisalignedElement, turns::Integer)
     m = _survival_magnet(elem)
     m === nothing && throw(ArgumentError("_lattice_survives: a misaligned $(nameof(typeof(elem.inner))), no lattice magnet"))

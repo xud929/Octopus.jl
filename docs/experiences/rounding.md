@@ -2,6 +2,12 @@
 
 [All topics and current decisions](../experiences.md). The L numbers mark the original sections in source order.
 
+**Correction to L4472, 2026-12-30.** On the third pass, 259 of the 895
+particles first became nonfinite at the corrector. The final aperture
+stopped 636. The first 16 survived. See the
+[particle traces](../history/audit_survival_2026_12_30.md#where-the-losses-occurred)
+before using the original attribution below.
+
 <!-- L3894 -->
 ## A bound in ulps of the output's scale does not compose over a line
 

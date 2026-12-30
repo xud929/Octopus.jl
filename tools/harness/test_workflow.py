@@ -134,12 +134,28 @@ class Records(unittest.TestCase):
                     checks.gate(path, root)
 
     def test_declarations_and_item_coverage(self):
-        docs = markdown()
+        # The migration fingerprint describes the queues at delivery. A
+        # verified closure moves an item out of the live queue, preserving
+        # its key and title in the audit's ledger archive.
+        docs = markdown("a6cbcc27374bb31d9129bb94425fca54e1f86838")
         items = reconcile.check_ledger(docs)
         self.assertEqual(sum(items["destinations"].values()), items["items"])
+        current = markdown()
+        routes.check_keys(current["docs/todo.md"])
+        report = current["docs/history/audit_survival_2026_12_30.md"]
+        archive = report.split("## Ledger archive\n")[1].split("\n## ")[0]
+        closed = list(routes.ledger(archive))
+        self.assertTrue(closed and all(state == "Closed" for _, _, state, _ in closed))
+        for page in ("todo", "decisions", "deferred"):
+            path = f"docs/{page}.md"
+            expected = [(key, title, state) for key, title, state, _ in routes.ledger(docs[path])]
+            actual = [(key, title, state) for key, title, state, _ in routes.ledger(current[path])]
+            if page == "todo":
+                actual.extend((key, title, "Open") for key, title, _, _ in closed)
+            self.assertCountEqual(expected, actual)
         for key in {l.split("\t")[1] for l in read("tools/harness/protected.tsv").splitlines()}:
             with self.assertRaisesRegex(ValueError, "rounding title"):
-                routes.check_keys(docs["docs/todo.md"].replace(key, key + "!"))
+                routes.check_keys(current["docs/todo.md"].replace(key, key + "!"))
         for item in ("56.3", "65", "69", "73", "81"):
             self.assertTrue(routes.prepare(["Understand"], [], item)["blocked"])
         with self.assertRaises(ValueError):
@@ -357,13 +373,22 @@ class Clients(unittest.TestCase):
 
     def test_clean_public_copy(self):
         # Same public index and export with no private folder and with a
-        # private topic, path, body and backlink. Copy only tracked inputs.
+        # private topic, path, body and backlink. Retain the disposable
+        # checkout's own handoff regardless of the source session's status.
+        handoff = self.root / "docs/HANDOFF.md"
         for name in tracked():
             dest = self.root / name
+            if dest == handoff:
+                continue
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, dest)
         git("add", "-f", ".", root=self.root)
         self.assertFalse((self.root / "local").exists())
+        fixture = handoff.read_text()
+        handoff.write_text(fixture.replace("Status: approved", "Status: awaiting approval"))
+        self.assertIn("startup approval pending", self.call("index", code=1))
+        self.assertFalse((session.location(self.root) / "library.sqlite").exists())
+        handoff.write_text(fixture)
         clean = self.call("index")
         export = self.call("export")
         marker = "fixture" + os.urandom(10).hex()

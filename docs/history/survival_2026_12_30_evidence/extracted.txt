@@ -1,0 +1,21 @@
+Precompiling packages...
+  44706.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 46 seconds. 156 already precompiled.
+Precompiling packages...
+   9091.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Survival search, placed line and empty reference in Float32 (rounding_float32.jl) ===
+Test Summary:                                               | Pass  Total     Time
+Survival search, placed line and empty reference in Float32 |   63     63  1m52.5s
+=== extracted: Survival search, placed line and empty reference in Float64 (rounding_float64.jl) ===
+Test Summary:                                               | Pass  Total   Time
+Survival search, placed line and empty reference in Float64 |   63     63  35.3s
+=== extracted: A lost particle is a comparison, not a poison pill (beam_core.jl) ===
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+Test Summary:                                      | Pass  Total  Time
+A lost particle is a comparison, not a poison pill |   14     14  2.4s
+=== extracted run finished; failed blocks: 0 ===

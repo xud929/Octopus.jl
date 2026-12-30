@@ -1,0 +1,2 @@
+claude monitor exit -15 matched jobs [709951] running gate unverified identity 5d6fa340e947397ebb9e7f5371912318eb4da8636d5c3e8e12212e444900811f
+codex monitor exit -15 matched jobs [709951] running gate unverified identity 5d6fa340e947397ebb9e7f5371912318eb4da8636d5c3e8e12212e444900811f

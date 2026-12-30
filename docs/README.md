@@ -967,6 +967,11 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Survival, rounding verification and loss attribution](history/audit_survival_2026_12_30.md)
+  records the manual and assisted reviews, placement and reference fixes,
+  the matched CPU and CUDA loss traces, and the neighbour audit.
+<!-- indexed-wholesale: history/audit_survival_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/survival_2026_12_30_evidence -->
 - [Multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md)
   records the owner's schedule and proposed checks for the round after
   the harness field trial.

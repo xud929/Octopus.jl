@@ -1,123 +1,110 @@
-# Testing the harness on rounding, survival and loss reports
+# Supervised campaigns across fresh sessions
 
-**Status: approved, 2026-12-30.** Scope and delivery limits are in section 8.
-Use the [session guide](guides/session_handoff.md).
+**Status: awaiting approval, 2026-12-30.** The owner scheduled
+orchestration for the round after the survival trial. Verify the
+transfer and take the single interview in the [session guide](guides/session_handoff.md)
+before editing or starting a session.
 
 ## 1. Verify the transfer
 
-Expect clean `main` with two local Markdown commits above
-`a6cbcc27374bb31d9129bb94425fca54e1f86838` on `origin/main`.
-The first is the field trial handoff (`948945c1`). The second records
-the owner's scheduling decision for the round after the trial.
-The detached paper checkout at `800d7465` is outside scope.
-The local archive and receipts may be absent elsewhere. Compare
-both receipt trees to the delivered tree, not the newer handoff.
+The survival trial started on `a8ee39e6`, with two Markdown commits
+above `a6cbcc27`. Approval is in `e6eafcb9`. Identify the delivery
+commit from the report. Expect clean main at that commit and the same
+tip on origin/main if delivery completed. Preserve and account for any
+later work. Leave the detached paper checkout at `800d7465` alone.
 
 ```sh
 git status -sb
-git log -4 --oneline --decorate
+git log -5 --oneline --decorate
 git worktree list
-git rev-parse HEAD HEAD^ HEAD~2 origin/main 'a6cbcc27^{tree}'
-git diff --name-only origin/main HEAD
-git log -1 --format=%B a6cbcc27
-git show a6cbcc27:docs/HANDOFF.md | cmp - result/handoff/2026_12_30_agent_harness_consumed.md
-cat result/agent29/full/full.receipt
-sha256sum result/agent29/full/full.log
+trial=$(git log -1 --format=%H -- docs/history/audit_survival_2026_12_30.md)
+git log -1 --format=%B "$trial"
+git rev-parse HEAD origin/main "$trial^{tree}"
+git ls-remote origin refs/heads/main
+git diff --name-only a6cbcc27 "$trial"
 tools/agent resume
 tools/agent doctor
 ```
 
-A previous session's receipt should be unverified against a changed
-tree. A fresh clone has no session state. The awaiting handoff itself
-blocks `prepare --begin` until approved. Preserve subsequent work and
-report differences.
+The local archive is `result/handoff/2026_12_30_survival_consumed.md`.
+For the local gate compare both receipt trees with the delivered tree
+and check the log digest and all skips. The message names the gate
+directory. On the delivered tree use `tools/agent gate <receipt> --gpu`.
+A changed or missing checkout cannot certify that receipt. Local
+receipts, state and archive may be absent on another host. Check the
+GitHub Actions push run for the **delivery SHA**. Verify the shard join
+and MPI job separately. CI has no GPU. A pending or failed job remains
+a delivery issue. Do not launch a duplicate job.
 
 ## 2. Completed and owed
 
-The [harness review](history/audit_agent_harness_2026_12_29.md) records
-one closure and no inherited closures. The release commit records the
-four-thread CUDA gate on `45c366e6`, all 30 files, 1,102 units exactly
-once and 94/94 accounting. The [delivery record](history/harness_field_trial_2026_12_30.md#delivery-baseline)
-covers CI 562. No previous suite or CI watch remains. This local handoff
-rides the next batch's gate before delivery.
+The [trial report](history/audit_survival_2026_12_30.md) records 57.14,
+57.12, 51.5 and 57.13. It covers the placement and reference fixes,
+the independent reviews and a replay of 895 losses. The
+[reproduction guide](history/survival_2026_12_30_evidence/README.md)
+includes the failing controls. This handoff is part of the batch
+submitted to the full four-thread CUDA gate. It precedes that gate and
+the CI watch. Read their actual outcomes as above. If no delivery
+commit exists, recover the staged trial and any running check first.
+The trial's delivery permission cannot authorize a new campaign.
 
-## 3. Next work
+## 3. Next task
 
-Use the [field trial plan](history/harness_field_trial_2026_12_30.md)
-and [software ledger](todo.md). Target **57.14** (hook bypass),
-**57.12** (empty reference) and **51.5** (loss attribution).
-Investigate **57.13** (wrapped line) alongside them. The source numbers
-are stable keys from the inherited ledger. They are not current lines.
+Implement the owner-scheduled [multi-session campaign](history/campaign_orchestration_2026_12_30.md)
+from the [software ledger](todo.md), subject to the interview. Run a
+bounded supervised demonstration. Identify eligible work, preserve
+blocked decisions and incomplete evidence, verify checks against their
+process and tree, close out once and hand off to a fresh session.
+Demonstrate interruption and exhaustion without duplicate execution or
+unearned closures. A terminal adapter reading state is only one part
+of a fresh-session demonstration.
 
-Freeze the initial guidance and expected tests, then produce independent
-witnesses in both precisions. Reproduce conflicting reports on matched
-inputs. Fix only confirmed defects within the agreed scope. Keep open
-items whose evidence remains incomplete. Report closures separately
-from tests, investigations and referrals. Publish the comparison table
-and a visual trace of the evidence that changed each decision. The
-repository-wide graph expansion is a separate approved TODO.
+Apply **Understand current work or choose the next task**, **Start or
+end a session of a multi-session plan**, **Change public documentation
+or APIs**, **Audit, correctness review, or post-campaign neighbour audit**
+and **Finish and commit any change**. Apply the additional routes of
+each approved item. Include fixture failures, a neighbour audit, the
+index, protected titles and registry checks. Code requires the full
+four-thread gate, CUDA active where required. Keep repository-wide
+graph expansion and unrelated physics changes separate.
 
-At closeout, carry the trial's findings into the next handoff for
-[multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md).
-The owner scheduled implementation for the round **after** this trial.
-The existing approval and delivery rules remain in force.
+## 4. Suggested setup
 
-Apply **Understand current work or choose the next task**, **Start or end
-a session of a multi-session plan**, **Diagnose or fix a defect**, **Audit,
-correctness review, or post-campaign neighbour audit**, **Change public
-documentation or APIs** and **Finish and commit any change**. Add the
-contract, validation, CUDA or element routes where applicable. Preserve
-precision guards, loss criteria, physical defaults and the five
-declaration titles. Rerun all affected checks and both rounding files,
-the backend comparison and the targeted neighbour audit. Code changes
-owe the full four-thread gate with CUDA active for device work.
-
-## 4. Recommended setup
-
-Use one high-reasoning writer and independent read-only reviewers for
-manual and assisted retrieval. Keep the same starting revision.
-Use this checkout, Julia 1.12.4, private first depots, one suite at
-a time and a free GPU for parity. Allow several hours. Recheck load
-before the gate.
+Use a single writer in this checkout, isolated disposable fixtures
+for session and delivery controls, Julia 1.12.4 and private first
+depots. Allow several hours and keep one suite active per machine.
+Verify the fresh-session mechanism before promising an end-to-end run.
+The owner decides whether to use read-only reviewers.
 
 ## 5. Reading order
 
-Start with [AGENTS.md](../AGENTS.md), this handoff, the
-[plan](history/harness_field_trial_2026_12_30.md), [ledger](todo.md),
-[common lessons](experiences.md) and [workflow guide](guides/agent_workflow.md).
-Read the selected topics and standing decisions. Use the commands in
-the plan for each item. Take the owner interview before recording a
-new local session. The handoff approval edit is the first tracked change.
+Read [AGENTS.md](../AGENTS.md), this file, the
+[campaign decision](history/campaign_orchestration_2026_12_30.md),
+[trial lessons](history/audit_survival_2026_12_30.md#lessons-for-orchestration),
+[ledger](todo.md), [common lessons](experiences.md), relevant topics
+and standing decisions, [pending choices](decisions.md) and
+[terminal guide](guides/agent_workflow.md). Inspect the current CLI,
+routes, session, receipt and test code before deciding which steps to
+automate.
 
-## 6. Decisions for the startup interview
+## 6. Decisions for the owner interview
 
-Confirm the three main targets and the conditional fourth, the comparison
-method, review roles, permission for scoped fixes, local commits, GPU
-time, push after a passing gate and CI watch. Clarify whether a changed
-wrapped-line survival rule is in scope or should remain a decision.
-No client installation, general graph expansion, new worktree, history
-rewrite or frozen-record edit is proposed. The previous push authorization
-was used for `a6cbcc27`.
+Agree on the demonstration task and eligible items, supervisor and
+fresh-session mechanism, review roles, resource and time ceilings,
+retry and no-progress limits, permissions per session, local edits
+and commits, GPU use, push after the applicable gate and CI watch.
+Identify any required installations, worktrees or irreversible
+operations up front. A campaign cannot issue itself new authority.
+No standing permission for unattended shared-history writes exists.
 
-## 7. Risks
+## 7. Risks from the trial
 
-[Placement](experiences/rounding.md#a-survival-check-on-the-bare-element-misses-what-its-placement-does)
-can change survival. A small sample can miss every loss. A particle
-and a coordinate count differ. An empty or unverified reference cannot
-pass. A blocked control must remain blocked. Test interruption and
-resume without starting a duplicate check, then run `tools/agent closeout`
-before context is lost.
+The [workflow exercise](history/audit_survival_2026_12_30.md#lessons-for-orchestration)
+found contradictory evidence in non-Markdown files. The migration
+fingerprint belongs to a fixed revision. Check live items against
+their archived disposition and source. Try pending item 69 after
+approval, a stale receipt, an unrelated process and a changed tree.
+The terminal harness refuses session writes after a handoff starts
+awaiting approval. Finish the review before replacing the handoff.
 
 ## 8. Approval
-
-On 2026-12-30 the owner approved the trial on 57.14, 57.12 and 51.5,
-the 57.13 probe, confirmed fixes, tests, documentation and local commits.
-One writer and two independent read-only reviewers compare manual and
-harness-guided lookup on the same starting revision, `a8ee39e6`. Record
-expected tests before probing and publish the evidence and next handoff.
-The owner permits a change to the wrapped-line rule only if matched
-tracking proves misclassification. GPU time is approved for CPU/CUDA
-comparison and the full four-thread gate. Push the batch including both
-local Markdown commits to `origin/main` only after a passing gate, then
-watch CI. No history rewrite, existing history edit, new worktree,
-installation, graph expansion or orchestration implementation.

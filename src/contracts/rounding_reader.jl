@@ -111,7 +111,8 @@ _rounding_compiled_ops(el) = el isa AbstractTrackOp ? Any[el] :
 
 # The ops a declared member may sit in: the top-level ops and, inside a wrapper of a line, its members; each op's
 # declaration at the `turns` the caller judges (a survival gate reads them, `_declared_class(op, turns)`; RV2-10).
-function _rounding_declared_members(ops, ::Type{T}; turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
+# Omit the precision to inventory all causes in the declaration coverage test.
+function _rounding_declared_members(ops, T=nothing; turns::Integer=_DECLARED_SURVIVAL_TURNS)
     found = Tuple{Any,DeclaredClass}[]
     for op in ops
         _rounding_declared_walk!(found, op, T, turns)
@@ -127,12 +128,19 @@ function _rounding_frame(op)
     end
     return op
 end
-function _rounding_declared_walk!(found, op, ::Type{T}, turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
-    d = _declared_for(_declared_class(op, turns), T)   # the causes that bound something in T (review lead RV-13)
-    d !== nothing && push!(found, (op, d))
+function _rounding_declared_walk!(found, op, T, turns::Integer)
+    d = _declared_class(op, turns)
+    selected = T === nothing ? d : _declared_for(d, T)
+    selected !== nothing && push!(found, (op, selected))
     frame = _rounding_frame(op)
     inner = frame isa MisalignedElement ? _rounding_frame(frame.inner) : frame
     if inner isa CompositeLine
+        # An outer declaration already passed the placement gate. Otherwise
+        # check it before descending: a dying assembly cannot borrow a member's
+        # declaration. Surviving assemblies still need every member's own gate.
+        if d === nothing && _survival_magnet(op) !== nothing && !_lattice_survives_declared(op, turns)
+            return found
+        end
         for m in _element_boundary_plan(inner)
             _rounding_declared_walk!(found, m, T, turns)
         end
@@ -322,9 +330,9 @@ reference rebuilt from the T instance) agreeing with the 256-bit one to below 2^
 coordinate's scale (`gap`). `sample` the particles of `base` the nudge and the 512-bit run
 take (the reader's: `_NUDGE_PARTICLES` the reference keeps at its last turn, spread over the
 beam), the first `_NUDGE_PARTICLES` by default. `problem` is `nothing` when all pass, else the
-failures in words (a nudge failure reads "a narrowed data path"; an empty sample or no
-response above the floor reads "nothing verified"); `sentence` states the numbers either way,
-for a log. Call inside `_with_exact_reference(T)` at 256 bits. A failure is red by name in
+failures in words. An empty sample leaves the nudge and 512-bit comparison unrun.
+A nonempty sample requires a response above the floor and matching survivor indices
+between the two precisions. `sentence` reports the measurements for a log. Call inside `_with_exact_reference(T)` at 256 bits. A failure is red by name in
 every reader, never a skipped check.
 
 Until RV-2 the nudge moved every input coordinate together by 2^-180 and required the output
@@ -354,8 +362,9 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
     expected = large - small
     pairs = 0; judged = 0; worst = 0.0; silent = 0; at = "none"
     gap = NaN
+    comparison = "empty sample at turn $(turns): nudge and 512-bit comparison NOT RUN"
     if isempty(idx)
-        push!(problems, "the per-coordinate nudge has no particle the reference keeps: nothing verified")
+        push!(problems, comparison)
     else
         r0 = tracked(big_el, b)
         a_in, a_out = coordinate_arrays(b), coordinate_arrays(r0)
@@ -399,22 +408,29 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
         r512 = setprecision(BigFloat, 512) do
             tracked(rebuild(), _rounding_widen(b, BigFloat))
         end
-        gap = 0.0
-        for (j, (x, y)) in enumerate(zip(a_out, coordinate_arrays(r512)))
-            S[j] == 0 && continue
-            for i in eachindex(x)
-                (isfinite(x[i]) && isfinite(y[i])) || continue
-                gap = max(gap, Float64(abs(y[i] - x[i])) / S[j])
+        kept, kept512 = _rounding_kept(r0), _rounding_kept(r512)
+        if isempty(kept) || kept != kept512
+            comparison = "no common verified sample: 256-bit survivors $(kept), 512-bit survivors $(kept512)"
+            push!(problems, comparison)
+        else
+            gap = 0.0
+            for (j, (x, y)) in enumerate(zip(a_out, coordinate_arrays(r512)))
+                S[j] == 0 && continue
+                for i in kept
+                    gap = max(gap, Float64(abs(y[i] - x[i])) / S[j])
+                end
             end
+            comparison = "the 512-bit run differs by $(_rounding_fmt(gap)) of scale"
+            gap < 2.0^-100 || push!(problems, comparison)
         end
-        gap < 2.0^-100 || push!(problems, "the 512-bit run differs by $(_rounding_fmt(gap)) of scale")
     end
     nudge = (particles=length(idx), pairs=pairs, judged=judged, worst=worst, at=at, silent=silent)
-    sentence = "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
+    sentence = isempty(idx) ? join(problems, "; ") :
+               "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
                "; each input coordinate nudged alone by 2^$(small) and by +-2^$(large) on $(length(idx)) particles: " *
                "$(judged) of $(pairs) responses above the floor, |log2(ratio) - $(expected)| at most " *
                "$(_rounding_fmt(worst)) (tolerance $(_rounding_fmt(_NUDGE_TOLERANCE)); $(at)), $(silent) silent; " *
-               "the 512-bit run within $(_rounding_fmt(gap)) of scale"
+               comparison
     return (problem=isempty(problems) ? nothing : join(problems, "; "), leaves=narrow, nudge=nudge, gap=gap,
             sentence=sentence)
 end
@@ -464,6 +480,9 @@ function _rounding_exact_inner(element, ::Type{T}, base, turns, runtime_label, r
     built.ok || return (big_el=nothing, ref=nothing, verified=false, problem=built.el, check="not built")
     ref = _rounding_reference_series(built.el, base, turns; rng=rng)
     check = _exact_reference_check(built.el, base, turns, rebuild; sample=_rounding_check_sample(ref.snaps[turns]))
+    # An empty final sample prevents verification, even if earlier turns had survivors.
+    check.nudge.particles == 0 && return (big_el=built.el, ref=ref, verified=false,
+        problem="the 256-bit reference has no survivors at turn $(turns): $(check.problem)", check=check.sentence)
     check.problem === nothing || return (big_el=built.el, ref=ref, verified=false,
                                          problem="the 256-bit reference failed its verification: $(check.problem)",
                                          check=check.sentence)
@@ -797,7 +816,7 @@ function _rounding_verdict(r; row_turns::Integer=r.turns)
     unattributed = sort!([t for (t, l) in r.losses if l.dead > l.stopped])
     reasons = String[]
     turns_ok || push!(reasons, "the row's turns are $(row_turns): a lattice magnet of the row does not survive one pass")
-    reference_ok || push!(reasons, "the 256-bit reference did not verify")
+    reference_ok || push!(reasons, "no verified 256-bit reference")
     isempty(unattributed) || push!(reasons, "the CPU arm's beam loses particles no aperture stopped at turns $(unattributed)")
     append!(reasons, r.violations)
     return (green=isempty(reasons), reasons=reasons, named=r.named,
@@ -1065,17 +1084,15 @@ end
 # (`MisalignedElement`, `RefTilted`) is the wrap, its frame change included in the survival check (`_survival_magnet`,
 # `_lattice_survives(::MisalignedElement, turns)`; unit D of the batch's fourth session, its reviewer's finding: the
 # displaced beam of a strong translated magnet dies where the bare magnet's probes survive); a turn-modulated element
-# its nominal base's; a wrapped line's members alone (the wrap's frame change then not included).
+# its nominal base's. Check a placed magnet assembly with a common probe scale as a whole
+# in addition to its members. Opposite kicks can cancel at the exit (`_placed_survival_magnet`).
 function _rounding_magnets(ops)
     out = Any[]
     for op in ops
         inner = op
-        if _survival_magnet(inner) !== nothing
-            push!(out, inner)
-            continue
-        end
+        _survival_magnet(op) === nothing || push!(out, op)
         while inner isa Union{MisalignedElement,RefTilted,TurnModulated}
-            inner = getfield(inner, :inner)
+            inner = inner isa TurnModulated ? _turn_numeric(inner.base) : inner.inner
         end
         inner isa CompositeLine && append!(out, _rounding_magnets(_element_boundary_plan(inner)))
     end
@@ -1090,7 +1107,8 @@ end
 
 The largest turn count up to `stated` at which every lattice magnet the instance holds
 survives as the line tracks it (`_rounding_magnets`: a misaligned or design-rolled magnet with
-its frame change; `_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`, through `_ROUNDING_SURVIVAL`),
+its frame change, a placed straight magnet line both whole and by member;
+`_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`, through `_ROUNDING_SURVIVAL`),
 a field-free curved frame exempt (`_lattice_survival_exempt`): the instance table's turns
 (the owner's answer 5 of 2026-12-11; the census's `U0/out/table_turns_025.out`), each
 pinned (`_ROUNDING_ROW_TURNS`); 0 when a magnet fails at one pass.
@@ -1309,7 +1327,8 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
     # turns (`_lattice_survives`) lies just beyond `_LATTICE_SURVIVAL_THRESHOLD`, bisected on the row as built in T
     # (it grows with |k1| there).
     function survival_edge_k1()
-        surv(k1) = _lattice_survives(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
+        survives = _ROUNDING_SURVIVAL[]
+        surv(k1) = survives(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
         target = _LATTICE_SURVIVAL_THRESHOLD * (1 + 1.0e-4)
         lo, hi = -1.0, -4.0
         (surv(lo) < target < surv(hi)) || error("survival_edge_k1: the bracket (-1, -4) no longer holds the threshold $(target)")

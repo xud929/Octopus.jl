@@ -1,0 +1,97 @@
+Original reader, final blocks
+   Evaluated: 0 == 62
+    Expected: "survival_edge_k1: the bracket"
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+  ArgumentError: _lattice_survives: a misaligned CompositeLine, no lattice magnet
+  ArgumentError: _lattice_survives: a misaligned CompositeLine, no lattice magnet
+   Evaluated: true == false
+   Evaluated: true == false
+   Evaluated: 0 == 62
+    Expected: "survival_edge_k1: the bracket"
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+   Evaluated: 2 == 1
+  ArgumentError: _lattice_survives: a misaligned CompositeLine, no lattice magnet
+  ArgumentError: _lattice_survives: a misaligned CompositeLine, no lattice magnet
+   Evaluated: true == false
+   Evaluated: true == false
+Test Summary: | Pass  Fail  Error  Total     Time
+Survival      |   76    46      4    126  2m09.2s
+  Float32     |   38    23      2     63  1m34.8s
+  Float64     |   38    23      2     63    34.3s
+
+Intermediate guard
+ERROR: LoadError: Some tests did not pass: 4 passed, 8 failed, 0 errored, 0 broken.
+T = Float32
+O._rounding_survival_turns(P(a)) = 0
+O._rounding_survival_turns(line) = 3
+O._lattice_survives(first(op.inner.ops), 1) = 0.375
+O._lattice_survives(op, 1) = 0.0
+length(O._rounding_declared_members([op], T; turns = 1)) = 2
+T = Float32
+O._rounding_survival_turns(P(a)) = 1
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.1875
+O._lattice_survives(op, 1) = 0.375
+length(O._rounding_declared_members([op], T; turns = 1)) = 0
+T = Float32
+n = 4
+calls[] = 5
+T = Float32
+n = 8
+calls[] = 9
+T = Float64
+O._rounding_survival_turns(P(a)) = 0
+O._rounding_survival_turns(line) = 3
+O._lattice_survives(first(op.inner.ops), 1) = 0.375
+O._lattice_survives(op, 1) = 0.0
+length(O._rounding_declared_members([op], T; turns = 1)) = 2
+T = Float64
+O._rounding_survival_turns(P(a)) = 1
+O._rounding_survival_turns(line) = 0
+O._lattice_survives(first(op.inner.ops), 1) = 0.1875
+O._lattice_survives(op, 1) = 0.375
+length(O._rounding_declared_members([op], T; turns = 1)) = 0
+T = Float64
+n = 4
+calls[] = 5
+T = Float64
+n = 8
+calls[] = 9
+Test Summary:          | Pass  Fail  Total   Time
+Retain member survival |    4     8     12  28.2s
+
+Intermediate verification
+ERROR: LoadError: Some tests did not pass: 2 passed, 6 failed, 0 errored, 0 broken.
+T = Float32
+reason = "no verified 256-bit referenceempty [Float32, 1 turn, 400 particles]: the 256-bit reference has no survivors at turn 1"
+T = Float32
+limit = 1.0
+r.verified = true
+T = Float32
+limit = 1.0e-9
+r.verified = true
+   Evaluated: true == false
+T = Float32
+limit = 6.0e-5
+r.verified = true
+   Evaluated: true == false
+T = Float64
+reason = "no verified 256-bit referenceempty [Float64, 1 turn, 400 particles]: the 256-bit reference has no survivors at turn 1"
+T = Float64
+limit = 1.0
+r.verified = true
+T = Float64
+limit = 1.0e-9
+r.verified = true
+   Evaluated: true == false
+T = Float64
+limit = 6.0e-5
+r.verified = true
+   Evaluated: true == false
+Test Summary:           | Pass  Fail  Total   Time
+No empty 512 comparison |    2     6      8  51.7s

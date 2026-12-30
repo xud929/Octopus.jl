@@ -33,3 +33,7 @@ end
 @testset "The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)" begin
     rounding_suite_turns(Float32)
 end
+
+@testset "Survival search, placed line and empty reference in Float32" begin
+    rounding_suite_survival(Float32)
+end

@@ -553,15 +553,9 @@ end
 function rounding_declared_causes(element, turns::Integer=Octopus._DECLARED_SURVIVAL_TURNS)
     O = Octopus
     out = O.DeclaredClass[]
-    function walk(op)
-        d = O._declared_class(op, turns)
-        d === nothing || append!(out, O._declared_causes(d))
-        frame = O._rounding_frame(op)
-        inner = frame isa O.MisalignedElement ? O._rounding_frame(frame.inner) : frame
-        inner isa O.CompositeLine && foreach(walk, O._element_boundary_plan(inner))
-        return nothing
+    for (_, d) in O._rounding_declared_members(O._rounding_compiled_ops(element); turns=turns)
+        append!(out, O._declared_causes(d))
     end
-    foreach(walk, O._rounding_compiled_ops(element))
     return out
 end
 
@@ -1230,4 +1224,113 @@ function rounding_g_on_runs(line, input, cpu_out, cuda_out; turns::Integer, rng=
         rep
     end
     return O._rounding_g(ops, input, cpu_out, cuda_out, member; turns=turns, label=label)
+end
+
+# Count bisection probes separately from selecting the finished row's turns.
+function rounding_suite_survival(::Type{T}) where {T}
+    O = Octopus
+    edge = only(filter(s -> occursin("just beyond the survival threshold", s), keys(O._ROUNDING_ROW_TURNS)))
+    under(f, predicate) = Base.ScopedValues.with(f, O._ROUNDING_SURVIVAL => predicate)
+    build() = only(O._rounding_instances(T; labels=[edge]))
+    events = Tuple{T,Int,Float64}[]
+    function probe(m, t)
+        v = O._lattice_survives(m, t)
+        push!(events, (m.kn[2], t, v))
+        return v
+    end
+    row = under(build, probe)
+    trace = copy(events)
+    empty!(events)
+    @test under(() -> O._rounding_survival_turns(row.element), probe) == row.turns == 2
+    @test last(trace, length(events)) == events
+    @test getindex.(events, 2) == [3, 2]
+    @test first(events)[3] > O._LATTICE_SURVIVAL_THRESHOLD >= last(events)[3]
+    search = first(trace, length(trace) - length(events))
+    @test length(search) == 2 + 60
+    @test first.(first(search, 2)) == T[-1, -4]
+    @test all(e -> e[2] == 3, search)
+    @test O.params(build().element)[:kn] == O.params(row.element)[:kn]
+    @test_throws "survival_edge_k1: the bracket" under(build, (m, t) -> 0.0)
+
+    # Compare actual survivor IDs. Wrapping F7 must give the direct placement,
+    # and both a short drift and a second quadrupole still lose beam on pass two.
+    args = (L=2.5, k1=2.5, nst=8, integrator_order=4)
+    offset = (x_offset=0.45e-3, y_offset=0.45e-3)
+    q = QuadrupoleSpec(; args...)
+    P(s) = O._cross_backend_in_precision(s, T)
+    cpu = O._contract_policy(CPUThreadsBackend)
+    beam = O._contract_default_initial_rep(400, T)
+    function kept(el)
+        series = O._rounding_series(el, cpu, beam, 2)
+        return [O._rounding_kept(series[t]) for t in 1:2]
+    end
+    direct = P(QuadrupoleSpec(; args..., offset...))
+    expected = kept(direct)
+    @test length(expected[1]) == 400 > length(expected[2]) > 0
+    @test O._rounding_survival_turns(direct) == 1
+    @test O._rounding_survival_turns(P(q)) == 2
+    @test length(last(kept(P(q)))) == 400
+    for members in ((q,), (q, MarkerSpec()), (q, DriftSpec(L=0.01)), (q, QuadrupoleSpec(L=0.01, k1=1.0)))
+        el = P(BeamLine("placed", members...; offset...))
+        op = only(O._rounding_compiled_ops(el))
+        @test op isa O.MisalignedElement{<:O.CompositeLine}
+        actual = kept(el)
+        @test length(actual[1]) == 400 > length(actual[2]) > 0
+        if length(members) == 1 || O.kind(last(members)) === :marker
+            @test actual == expected
+        end
+        @test O._rounding_survival_turns(el) == 1
+        @test O._declared_class(op, 1) !== nothing && O._declared_class(op, 2) === nothing
+        @test isempty(O._rounding_declared_members([op], T; turns=2))
+    end
+    # A non-magnet cannot be folded into a magnet probe. In particular an
+    # aperture's losses are judged separately, even inside a frame.
+    mixed = P(BeamLine("mixed", q, ApertureSpec(x_limit=1e-9, y_limit=1e-9); offset...))
+    @test O._rounding_survival_turns(mixed) == O._rounding_survival_turns(P(q))
+    @test O._survival_magnet(only(O._rounding_compiled_ops(mixed))) === nothing
+
+    # The two guards are independent. Opposite kicks cancel at the exit
+    # despite an unsafe member, and two individually safe kicks can add up.
+    for (k1, k2) in ((0.375, -0.375), (0.1875, 0.1875))
+        a = MultipoleSpec(L=1.0, kn=(k1,), x_offset=0.0005)
+        b = MultipoleSpec(L=1.0, kn=(k2,))
+        line = P(BeamLine("kicks", a, b; y_offset=0.0005))
+        op = only(O._rounding_compiled_ops(line))
+        @test O._lattice_survives(first(op.inner.ops), 1) == k1
+        @test O._lattice_survives(op, 1) == k1 + k2
+        @test O._rounding_survival_turns(line) == 0
+        # Only the outer translation can declare, and only for the cancelling pair.
+        ds = O._rounding_declared_members([op], T; turns=1)
+        @test first.(ds) == (k2 < 0 ? [op] : [])
+    end
+
+    # The old three-pass read had survivors on earlier turns. The empty final
+    # sample must stay red without reporting a numerical verification failure.
+    pitched = P(QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.01, y_pitch=0.01))
+    readrow(el, t; kw...) = O._rounding_read("reference", el, T; turns=t, arms=:cpu, kw...)
+    emptyrow = readrow(pitched, 3)
+    @test emptyrow.judged_turns == [1, 2] && emptyrow.alive[3] == 0
+    @test !emptyrow.verified && !O._rounding_verdict(emptyrow).green
+    @test any(v -> occursin("no survivors at turn 3", v), emptyrow.violations)
+    @test !any(v -> occursin("failed its verification", v), emptyrow.violations)
+    @test occursin("nudge and 512-bit comparison NOT RUN", emptyrow.reference_check)
+    @test readrow(pitched, 1).verified
+    drift = P(DriftSpec(L=0.35))
+    narrow = readrow(drift, 1; exact_build=() -> compile_runtime(DriftSpec(L=0.35)))
+    @test !narrow.verified && !O._rounding_verdict(narrow).green
+    @test any(v -> occursin("failed its verification: float leaves not BigFloat", v), narrow.violations)
+    both = readrow(drift, 1; exact_build=() -> compile_runtime(ApertureSpec(x_limit=1e-9, y_limit=1e-9)))
+    reasons = join(O._rounding_verdict(both).reasons)
+    @test occursin("no survivors", reasons) && occursin("float leaves not BigFloat", reasons)
+
+    # Change only the 512-bit rebuild, losing some or all sampled particles.
+    # A loop skipping nonfinite pairs used to report zero gap for both.
+    for limit in (1.0, 6e-5, 1e-9)
+        rebuild() = compile_runtime(ApertureSpec{BigFloat}(
+            x_limit=precision(BigFloat) == 256 ? 1.0 : limit, y_limit=1.0))
+        r = readrow(P(ApertureSpec(x_limit=1.0, y_limit=1.0)), 1; exact_build=rebuild)
+        @test r.verified == (limit == 1.0)
+        @test O._rounding_verdict(r).green == r.verified
+        @test any(v -> occursin("512-bit survivors", v), r.violations) == !r.verified
+    end
 end

@@ -759,3 +759,7 @@ end
             witness; open_rows=Dict("sample"=>"open")))
     end
 end
+
+@testset "Survival search, placed line and empty reference in Float64" begin
+    rounding_suite_survival(Float64)
+end

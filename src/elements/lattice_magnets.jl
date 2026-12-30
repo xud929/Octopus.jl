@@ -2797,9 +2797,9 @@ _lattice_survival_exempt(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,OR
 """
     _survival_magnet(op) -> Union{LatticeMagnet,Nothing}
 
-The lattice magnet the survival check reads `op` by: `op` itself, the magnet a placement wrap
-(`MisalignedElement`, `RefTilted`) encloses, `nothing` for any other op (a kind with no
-survival check).
+The lattice magnet supplying the survival probes' precision and curvature: `op`
+itself, or the magnet selected inside its placement by `_placed_survival_magnet`.
+The probes track the whole placement. Returns `nothing` when no such check applies.
 """
 _survival_magnet(op::LatticeMagnet) = op
 _survival_magnet(::Any) = nothing
@@ -2809,7 +2809,8 @@ _survival_magnet(::Any) = nothing
 
 The survival check every reader of a magnet's survival goes through, `_lattice_survives` (one
 route, review lead RV2-10): the instance set's turns (`_rounding_survival_turns`) and the
-lattice magnets' declaration gate (`_lattice_survives_declared`). A test scopes another one
+lattice magnets' declaration gate (`_lattice_survives_declared`), including the
+instance set's survival-edge bisection. A test scopes another one
 (`Base.ScopedValues.with`) to show that a magnet surviving one pass less, or one more, moves
 its row off its pinned turns (`_ROUNDING_ROW_TURNS`) and the set's build red by name (the
 first review pass's lead RV-14), or its declaration with it.
