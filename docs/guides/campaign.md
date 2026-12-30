@@ -20,10 +20,9 @@ owner supplies the goal, decisions and permissions. The coordinator
 handles the plan and commands. No slash command or hand-written JSON
 is required from the owner.
 
-The existing scheduler runs one executable worker at a time. A coding
-agent can already use its own subagents where available. Connecting
-those delegated jobs to durable Octopus claims and recovery is the
-[next implementation task](../history/chat_campaign_start_2026_12_30.md).
+The standalone scheduler runs one executable worker at a time. The
+[chat route](#a-bounded-sequence-of-coordinators) binds parallel
+reviews and a chain of fresh coordinators to one approved plan.
 
 ### Instructions for the coordinating agent
 
@@ -45,6 +44,90 @@ those delegated jobs to durable Octopus claims and recovery is the
    and delivery under the coordinator's control. State which workers
    actually ran and which checks were excluded. Complete closeout
    and preserve a verifiable handoff.
+
+### A bounded sequence of coordinators
+
+For a live cross-session trial, ask the owner to specify the eligible
+ledger items, the number of coordinator sessions and automatic launches,
+the execution host and checkout, the total time, recovery and stop
+rules, permitted inputs, edits, checks, and delivery. Record the answer
+in the handoff. A single approval only covers later sessions when the
+owner explicitly includes them. Keep the approval in each intermediate
+handoff. An awaiting handoff blocks execution. An unanswered question
+or uncertain launch stops the sequence. Do not give the queue
+permission to publish. Keep one writer throughout.
+
+The [chat commands](../../tools/harness/campaign_chat.py) provide a
+durable record for clients that can launch native subagents and start
+a fresh coordinator thread. A client without these capabilities can
+use the standalone executable route below. Only the client can report
+that a native session actually ran. Octopus reserves the launch and
+validates the returned evidence. After a lost response, inspect the
+existing session and the reservation. Never infer permission to
+launch a replacement from a missing reply.
+
+Use a private local clone without a push remote and the state setup
+below. Run the following commands through the coordinator. The operator
+reviews the plan before starting it. Reuse the ledger IDs and digests
+from the inbox. The plan has a goal, a clean approved head, an integer
+number of seconds remaining in the authorization, and a nonempty
+ordered list of tasks. Each task has the following fields.
+
+| Field | Meaning |
+|---|---|
+| `id`, `digest` | One eligible open ledger item with unchanged title and completion condition |
+| `reviews` | Two unit names mapped to distinct new Markdown report paths under `docs/history/` |
+| `check`, `expect` | Operator-approved absolute command and arguments, and its required exact stdout line after a zero exit |
+
+The [offline tests](../../tools/harness/test_campaign.py) build small
+plans and try to invalidate an earlier check. Select a real independent
+verifier for each task. Its command must fail on a contrary control.
+The coordinator runs all prior checks again after each integration.
+This route reserves a single CPU slot for that foreground verification.
+Run GPU and Julia suite checks separately under the project rules.
+
+```sh
+campaign chat start PLAN.json
+campaign chat take BATCH COORDINATOR TICKET
+campaign chat send BATCH COORDINATOR ATTEMPT UNIT
+campaign chat attach BATCH COORDINATOR ATTEMPT UNIT JOB CLIENT
+campaign chat status BATCH
+campaign chat report BATCH COORDINATOR ATTEMPT UNIT JOB CLIENT
+campaign chat finish BATCH COORDINATOR ATTEMPT
+```
+
+- Start once on the correct machine. Give the first ticket to the
+  first coordinator. Verify the base, handoff, ledger and prior checks.
+  Take one ticket, then open a local review with `tools/agent prepare`
+  and `--begin COORDINATOR`. Use a unique name per session.
+- For each unit reserve with `send` before spawning. Give that reviewer
+  the returned clone, revision, unit, job ID and read-only scope. Attach
+  the client identity immediately. Use distinct identities. Record real
+  start and end times to measure overlap. A sent timestamp by itself
+  does not establish that a worker ran. If monitoring stops, use
+  `status` and the client's live job list to continue with those jobs.
+- The reviewer replies to the coordinator. Only the coordinator writes
+  the approved report path. Include the job ID alone on a line, then
+  register with `report`. Reproduce the leads before integrating fixes.
+  Close the local review, preserve the consumed handoff, update the
+  ledger and evidence and commit the next handoff with the work.
+- Finish only from a clean descendant commit. The final handoff must
+  await approval. An intermediate one must carry the explicit remaining
+  approval. A failed check with a known outcome allows one reviewed
+  retry within budget. An ambiguous verifier needs investigation.
+  A successful finish relinquishes the writer and returns either a
+  single new ticket with the next eligible task, or no successor.
+  Launch exactly one new client thread for that ticket. Pass the state
+  and checkout locations, approved scope, deadline, expected commit
+  and ticket privately. An inherited working directory may differ.
+  The prior coordinator remains read-only. A lost ticket or uncertain
+  launch requires operator reconciliation. No background service runs.
+- Preserve the private evidence. The last round ends in review.
+  Use a dedicated state directory for this bounded sequence. The
+  approved integration writer checks the combined result against the
+  public checkout, runs the required gate and handles any separately
+  authorized delivery. The chat path cannot stage or confirm a release
+  through the standalone publisher.
 
 The remaining sections are the operator reference for the existing
 executable-worker path.

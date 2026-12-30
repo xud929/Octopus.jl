@@ -969,6 +969,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Coordinator transfer and review ownership](history/audit_chat_transfer_2026_12_30.md)
+  records two live independent reviews and the interruption controls.
+<!-- indexed-wholesale: history/audit_chat_transfer_2026_12_30_unit_reports -->
+
 - [Starting a campaign from a coding session](history/chat_campaign_start_2026_12_30.md)
   records the requested direct interaction, existing client boundary
   and the [prompt for the next session](guides/campaign.md#start-from-a-coding-session).

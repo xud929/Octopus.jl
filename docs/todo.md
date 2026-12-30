@@ -10,6 +10,9 @@ For inherited items the first number in each source link is the line in the deli
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
+The [first coordinator](history/audit_chat_transfer_2026_12_30.md) records
+the assignment checks. The next round covers U1-1, U2-1 and U2-2.
+
 The [workflow review](history/audit_agent_harness_2026_12_29.md)
 accounts for the inherited items and the harness closure.
 The [survival and loss trial](history/audit_survival_2026_12_30.md)
@@ -50,7 +53,6 @@ delay, PIC gaps and flat W performance remain open.
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
 | Coordinate campaigns from a coding session | Open | Keep one coordinator in the current conversation and delegate independent jobs to subagents. Show real overlap, dependency ordering, isolated proposals, recovery without duplicate work, stale and conflicting result rejection, and final verification with one writer. | [Owner request and acceptance](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT --> |
-| Durable review assignments and coordinator transfer | Open | Bind two isolated reviews to one queue attempt, verify their combined outcome, release one writer and grant one successor a single claim. | [OCT-CHAT scope](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT-TRANSFER --> |
 | Recover a failed campaign gate | Open | Preserve a failed receipt, reject stale, ambiguous and unrelated evidence, and prove a fresh gate can run safely on the same staged candidate. | [OCT-CHAT scope](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT-RECOVERY --> |
 | Verify the coordinator loop | Open | Recheck the integrated harness and exercise stop, replay, interrupted monitoring and eligibility controls across three coordinator rounds. | [OCT-CHAT scope](history/chat_campaign_start_2026_12_30.md) <!-- task: OCT-CHAT-AUDIT --> |
 | Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |

@@ -98,3 +98,12 @@ delegate independent jobs to subagents. Count queue owners separately
 from workers. Record actual overlap, each attempt's identity and the
 one writer that integrated the results when testing
 [delegation](history/chat_campaign_start_2026_12_30.md).
+
+## A reserved job can outlive its monitor (2026-12-30)
+
+The [first coordinator](history/audit_chat_transfer_2026_12_30.md)
+interrupted its status poller while two native reviewers continued.
+Persist the assignment before launch and reconcile its client identity
+before acting on a retry. Measure overlap with the agents' actual work
+intervals. Keep one writer across the entire transfer and rerun earlier
+conditions on each combined commit.
