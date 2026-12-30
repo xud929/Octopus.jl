@@ -1,8 +1,6 @@
 # Testing the harness on rounding, survival and loss reports
 
-**Status: awaiting approval, 2026-12-30.** The owner requested a batch
-of real TODO items to test the workflow. Verify the transfer and present
-the proposed scope and approvals together before making any changes.
+**Status: approved, 2026-12-30.** Scope and delivery limits are in section 8.
 Use the [session guide](guides/session_handoff.md).
 
 ## 1. Verify the transfer
@@ -111,3 +109,15 @@ resume without starting a duplicate check, then run `tools/agent closeout`
 before context is lost.
 
 ## 8. Approval
+
+On 2026-12-30 the owner approved the trial on 57.14, 57.12 and 51.5,
+the 57.13 probe, confirmed fixes, tests, documentation and local commits.
+One writer and two independent read-only reviewers compare manual and
+harness-guided lookup on the same starting revision, `a8ee39e6`. Record
+expected tests before probing and publish the evidence and next handoff.
+The owner permits a change to the wrapped-line rule only if matched
+tracking proves misclassification. GPU time is approved for CPU/CUDA
+comparison and the full four-thread gate. Push the batch including both
+local Markdown commits to `origin/main` only after a passing gate, then
+watch CI. No history rewrite, existing history edit, new worktree,
+installation, graph expansion or orchestration implementation.
