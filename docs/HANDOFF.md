@@ -1,9 +1,7 @@
 # Supervised campaigns across fresh sessions
 
-**Status: awaiting approval, 2026-12-30.** The owner scheduled
-orchestration for the round after the survival trial. Verify the
-transfer and take the single interview in the [session guide](guides/session_handoff.md)
-before editing or starting a session.
+**Status: approved, 2026-12-30.** The owner approved the combined
+plan and the supervised trial under the limits in section 8.
 
 ## 1. Verify the transfer
 
@@ -108,3 +106,17 @@ The terminal harness refuses session writes after a handoff starts
 awaiting approval. Finish the review before replacing the handoff.
 
 ## 8. Approval
+
+The owner approved implementation, documentation, tests and local
+commits by one writer with two read-only reviewers. Implement a Python
+consumer, machine-local SQLite intake and execution state, read-only
+GitHub Issues import, exclusive claims, resource and retry scheduling,
+recovery and verification receipts. No physics or graph changes.
+
+Use disposable repositories, two fresh Codex CLI sessions for harness
+tasks, 100 submissions and an interruption and competing-consumer test.
+Limit the live trial to 30 minutes, one retry and two attempts without
+progress. No installations, persistent service, issue posts, history
+rewrites or standing authority for unattended shared-history changes.
+The owner approved the full four-thread gate with the GPU when free,
+a push of this batch to `origin/main` only on success, and a CI watch.
