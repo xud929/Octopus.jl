@@ -969,6 +969,10 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Starting a campaign from a coding session](history/chat_campaign_start_2026_12_30.md)
+  records the requested direct interaction, existing client boundary
+  and the [prompt for the next session](guides/campaign.md#start-from-a-coding-session).
+
 - [Survival, rounding verification and loss attribution](history/audit_survival_2026_12_30.md)
   records the manual and assisted reviews, placement and reference fixes,
   the matched CPU and CUDA loss traces, and the neighbour audit.

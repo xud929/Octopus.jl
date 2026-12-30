@@ -6,6 +6,49 @@ does not need to understand SQLite or manage a Git branch. See the
 [design](../design/campaign.md), [trial](../history/audit_campaign_2026_12_30.md)
 and [single-session workflow](agent_workflow.md).
 
+## Start from a coding session
+
+Open the Octopus repository in your coding agent and paste this message.
+
+> Start the Octopus handoff for OCT-CHAT. Coordinate the campaign
+> from this chat. Delegate independent jobs to subagents in parallel.
+> Handle setup, verification and integration for me. Keep one writer
+> for the shared checkout and ledger. Ask for approval once before editing.
+
+This message is for a coding agent that supports delegation. The
+owner supplies the goal, decisions and permissions. The coordinator
+handles the plan and commands. No slash command or hand-written JSON
+is required from the owner.
+
+The existing scheduler runs one executable worker at a time. A coding
+agent can already use its own subagents where available. Connecting
+those delegated jobs to durable Octopus claims and recovery is the
+[next implementation task](../history/chat_campaign_start_2026_12_30.md).
+
+### Instructions for the coordinating agent
+
+1. Read AGENTS.md and the [handoff](../HANDOFF.md). Verify the checkout
+   and active jobs. Bring the owner one proposal covering scope,
+   subagents, checks, limits, authorized edits and delivery. Record
+   the decision before edits. Submission alone grants no permission.
+2. Keep one owner for the queue and shared checkout. Give independent
+   jobs to subagents in parallel when permitted, with separate inputs,
+   workspace boundaries, completion conditions and resource budgets.
+   Keep dependent work ordered. Reserve the shared GPU and Julia suite
+   separately. Do not start a second orchestrator.
+3. For example, one reviewer can examine failed-gate recovery while
+   another builds independent evidence against accepting stale results.
+   Collect their findings, reproduce them and integrate approved fixes
+   serially. Keep reviewers read-only under the audit protocol.
+4. Verify each proposal and then the assembled candidate. Show any
+   conflicts or missing evidence. Keep ledger edits, the release gate
+   and delivery under the coordinator's control. State which workers
+   actually ran and which checks were excluded. Complete closeout
+   and preserve a verifiable handoff.
+
+The remaining sections are the operator reference for the existing
+executable-worker path.
+
 ## Operating boundary
 
 Use a trusted Linux host, Git, Python 3.11 or later, procfs and GNU

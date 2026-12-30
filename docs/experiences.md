@@ -89,3 +89,12 @@ the assembled candidate, including the ledger and history changes.
 Keep the process identity of the actual verifier when a monitor is
 interrupted. A worker session remains spent even when its verifier
 fails. See [recovery and delivery](guides/campaign.md#recovery-and-delivery).
+
+## Distinguish the coordinator from the workers (2026-12-30)
+
+The [campaign trial](history/audit_campaign_2026_12_30.md) used two
+sequential worker processes. The owner wants to start in one chat and
+delegate independent jobs to subagents. Count queue owners separately
+from workers. Record actual overlap, each attempt's identity and the
+one writer that integrated the results when testing
+[delegation](history/chat_campaign_start_2026_12_30.md).
