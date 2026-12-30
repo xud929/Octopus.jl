@@ -1,6 +1,6 @@
 # Octopus after OCT-CHAT
 
-**Status: awaiting approval, 2026-12-30.** The three-session
+**Status: approved, 2026-12-30.** See section 8 for OCT-DEPLOY. The three-session
 campaign ended with no successor. No standing authority or fourth
 session follows from [the original approval](https://github.com/xud929/Octopus.jl/blob/0a7bad93/docs/HANDOFF.md#8-approval).
 
@@ -85,3 +85,44 @@ evidence before resuming. A registered verifier with an unknown exit
 needs reconciliation. Avoid reusing receipts from other trees.
 
 ## 8. Approval
+
+The owner replied “Approve OCT-DEPLOY for six hours, including automatic
+successors and gated attended push.” This single approval covers the
+startup proposal and all intermediate sessions from 2026-12-30 23:49:29
+UTC to 2026-12-31 05:49:29 UTC (Unix 1798674569 to 1798696169).
+It supersedes no standing rule. No service, scheduled work or continuing
+authority. The owner can stop the campaign at any time.
+
+Use acnlinj4, a dedicated private local clone and host-local state,
+backups with tested restore, trusted project files and evidence and
+read-only GitHub CI access. Keep one writer, one Julia suite and one
+GPU workload at a time. Use private first depots, four threads and at
+most eight gate workers. Use two or three concurrent read-only native
+reviewers in isolated clones with durable Octopus assignment IDs.
+
+Start with dynamic selection, time reserves and recovery, then CI
+monitoring. Run 57.8 as the deployment trial. Prioritize unfinished
+work then eligible engineering items by value and remaining time,
+including 71.8, 57.5 and 68.6. Allow related implementation, workflow,
+validation, tests, new evidence, guides, ledger, lessons and handoffs.
+Preserve scientific conventions, tolerances, protected titles, frozen
+history, the paper checkout and pending decisions including OCT-AUTH.
+No live external clients or unrelated research. Block owner questions
+and continue independent work.
+
+Up to eight coordinator sessions including this one. After verifying
+a handoff and releasing the writer, launch exactly one fresh Codex
+thread per successor ticket, at most seven launches. Record the actual
+claim. Recover identifiable interruptions in the same thread. Never
+duplicate a worker, gate, launch or CI attempt. One retry per task.
+Stop on uncertainty that cannot be reconciled, two consecutive attempts
+without progress, a blocking owner decision, no eligible work, exhausted
+time or session limit. Reserve verification and closeout time.
+
+Local commits allowed. Only the original attended chat may integrate
+back to main and make one fast-forward push on an unchanged remote
+after the combined tree passes its required gate. No unattended shared
+history writes. Watch the exact SHA and existing attempts within the
+same six hours. No CI changes to runs, cancellations or reruns. Record
+anything owed in the handoff. Keep OCT-DEPLOY open until its publication
+and CI conditions have been demonstrated.
