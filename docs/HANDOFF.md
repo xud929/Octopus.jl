@@ -7,8 +7,10 @@ Use the [session guide](guides/session_handoff.md).
 
 ## 1. Verify the transfer
 
-Expect clean `main` with one local Markdown handoff commit above
+Expect clean `main` with two local Markdown commits above
 `a6cbcc27374bb31d9129bb94425fca54e1f86838` on `origin/main`.
+The first is the field trial handoff (`948945c1`). The second records
+the owner's scheduling decision for the round after the trial.
 The detached paper checkout at `800d7465` is outside scope.
 The local archive and receipts may be absent elsewhere. Compare
 both receipt trees to the delivered tree, not the newer handoff.
@@ -17,8 +19,8 @@ both receipt trees to the delivered tree, not the newer handoff.
 git status -sb
 git log -4 --oneline --decorate
 git worktree list
-git rev-parse HEAD HEAD^ origin/main 'a6cbcc27^{tree}'
-git diff --name-only HEAD^ HEAD
+git rev-parse HEAD HEAD^ HEAD~2 origin/main 'a6cbcc27^{tree}'
+git diff --name-only origin/main HEAD
 git log -1 --format=%B a6cbcc27
 git show a6cbcc27:docs/HANDOFF.md | cmp - result/handoff/2026_12_30_agent_harness_consumed.md
 cat result/agent29/full/full.receipt
@@ -56,6 +58,11 @@ items whose evidence remains incomplete. Report closures separately
 from tests, investigations and referrals. Publish the comparison table
 and a visual trace of the evidence that changed each decision. The
 repository-wide graph expansion is a separate approved TODO.
+
+At closeout, carry the trial's findings into the next handoff for
+[multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md).
+The owner scheduled implementation for the round **after** this trial.
+The existing approval and delivery rules remain in force.
 
 Apply **Understand current work or choose the next task**, **Start or end
 a session of a multi-session plan**, **Diagnose or fix a defect**, **Audit,

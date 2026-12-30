@@ -967,6 +967,9 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Multi-session campaign orchestration](history/campaign_orchestration_2026_12_30.md)
+  records the owner's schedule and proposed checks for the round after
+  the harness field trial.
 - [Harness field trial on survival and loss reports](history/harness_field_trial_2026_12_30.md)
   selects three main tasks and a neighbouring investigation. It records
   the reading comparison, the separate repository-wide graph TODO and

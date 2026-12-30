@@ -66,5 +66,5 @@ A successful log in the expected location can belong to an earlier
 process. The [workflow review](history/audit_agent_harness_2026_12_29.md)
 also found a source edit that ordinary Git status hid. Match the process
 identity as well as the tree and log, and refuse a coverage claim when
-Git suppresses file checks. Test a stale receipt with a live, unrelated
-process and repeat after that process exits.
+Git suppresses file checks. Test a [stale receipt](history/campaign_orchestration_2026_12_30.md#proposed-acceptance-checks)
+with a live, unrelated process and repeat after that process exits.
