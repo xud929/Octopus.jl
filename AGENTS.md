@@ -21,8 +21,8 @@ document by default; read what the matching rows name.
 
 Each was paid for in a recorded session; the evidence is in the "Measured
 Lessons" of `docs/comprehensive_audit.md` and in `docs/experiences.md`, which
-also records what is deliberately not being done. Read `docs/experiences.md`
-before the first edit.
+also records what is deliberately not being done.
+Before the first edit, read `docs/experiences.md` in full, then read the topic sections and standing decisions it identifies for every matching task and affected component. If a route is missing or ambiguous, search `docs/experiences/` by task and symbol and check the relevant decision records.
 
 - A check only counts while it executes. Skips are visible, an unrun check is
   not a pass, and "green" names the testsets that ran.
@@ -121,7 +121,7 @@ Verification Matrix always remain in force. Guides live in `docs/guides/`.
 
 | Task | Read first | Guide | Finish with |
 |---|---|---|---|
-| Understand current work or choose the next task | `docs/todo.md`; `docs/experiences.md` whole | read-only | none; an opened or closed row changes with its work |
+| Understand current work or choose the next task | `docs/todo.md` and `docs/experiences.md` in full, then the applicable topic sections and standing decisions | read-only | none; an opened or closed row changes with its work |
 | Start or end a session of a multi-session plan | `docs/HANDOFF.md` (its status line) and the records it names | `session_handoff.md` | at the start, the owner's approval recorded in the handoff before any change; at the end, a new `docs/HANDOFF.md`, the superseded one copied to `result/handoff/` |
 | Run an example, harness, or script and explain the result | the script's header and `config`; the run-artifact reader in `docs/public_api.md` | read-only | none; report what the run recorded, not what you passed |
 | Audit, correctness review, or post-campaign neighbour audit | `docs/comprehensive_audit.md` in full | the protocol itself | the protocol's report, index entry, and `docs/todo.md` rows |

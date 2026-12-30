@@ -1,0 +1,23 @@
+# Curated physics and scope. Software edges come from the generated registry.
+subject = "GaussianStrongBeamSpec"
+physics = ["docs/theory/weak_strong_6d_model.md", "docs/theory/beam_beam_longitudinal_kick.md", "docs/theory/near_round_bassetti_erskine_switch.md"]
+declaration = "src/elements/strong_beam.jl"
+kernel = "src/track/strong_beam_track.jl"
+quadrature = "src/elements/gaussian_quadrature.jl"
+test = "test/suite/strong_beam_scales.jl"
+validation = "validation/tracking_backend_consistency.jl"
+evidence = "docs/history/cuda_device_2026_12_29_evidence"
+
+[compact]
+id = "decision:compact-call"
+question = "Should the Float64 W lens use a separate compact call?"
+decision = "Rejected compact call. A gain on flat beams must also preserve round controls. The flat regression remains open."
+domain = "Seven slices, three turns, crossing, isolated standard lens, Float64. Median device ns per particle-turn."
+record = "docs/history/audit_cuda_device_2026_12_29.md#12-the-standard-flat-w-lens"
+baseline = "b85044ca"
+variant = "call_boundary.py"
+arms = ["first-start-weak-cuda", "first-boundary-W-cuda"]
+supports = "flat"
+contradicts = "round"
+kernel_sha256 = "443c214ef2cee789805603c45b25c6d2a8dd72b631b6d2fac4cb3db191259691"
+manifest_sha256 = "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29"

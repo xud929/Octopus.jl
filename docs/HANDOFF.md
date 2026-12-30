@@ -1,8 +1,10 @@
 # Agent harness refactor and TODO cleanup
 
-**Status: approved, 2026-12-29.** Transfer verified at 9276e119.
-See the approval below and the
-[session guide](guides/session_handoff.md).
+**Status: consumed, 2026-12-29.** The [workflow review](history/audit_agent_harness_2026_12_29.md)
+records the implementation and ledger reconciliation. The release
+commit records the gate on its final tree. Use the [terminal guide](guides/agent_workflow.md)
+and [session guide](guides/session_handoff.md) for later sessions.
+The remainder is the incoming plan and its approval at `b0b09948`.
 
 ## 1. Verify the transfer
 

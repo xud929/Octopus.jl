@@ -920,11 +920,33 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Planning
 
-- [`todo.md`](todo.md) — open work ONLY: the live rows, the open study
-  questions, and the CI flake-tally watch.
-- [`experiences.md`](experiences.md) — the recurring lessons the completed
-  work taught, distilled and grounded in their incidents, plus the standing
-  deliberately-not-being-done decisions. Read it before starting a campaign.
+- [Software work](todo.md), [pending owner decisions](decisions.md) and
+  [deferred work and triggers](deferred.md).
+- [Agent workflow](guides/agent_workflow.md) — terminal commands, search,
+  graph, client adapters, interruptions and closeout.
+- [Experiences](experiences.md) — start here for task-specific reading.
+  - [Test design and coverage](experiences/checks.md)
+  - [Measurements and controls](experiences/benchmark.md)
+  - [Gaussian beam–beam tracking](experiences/gaussian.md)
+  - [Metadata, defaults and options](experiences/configuration.md)
+  - [External codes and lattice translation](experiences/interoperability.md)
+  - [Planning, reviews and evidence](experiences/workflow.md)
+  - [MPI ranks, collectives and schedules](experiences/mpi.md)
+  - [GPU kernels and backend checks](experiences/cuda.md)
+  - [Error scales and reference arithmetic](experiences/precision.md)
+  - [Optics, dispersion and conditioning](experiences/optics.md)
+  - [Dispatch, inference and allocation](experiences/julia.md)
+  - [Test drivers and gate accounting](experiences/gates.md)
+  - [RNG keys, claims and test isolation](experiences/rng.md)
+  - [Run artifacts, admission and observers](experiences/artifacts.md)
+  - [Beam state and ownership](experiences/beam.md)
+  - [Public names, migrations and snapshots](experiences/api.md)
+  - [Turn values, references and live inputs](experiences/turns.md)
+  - [Processes, locks and recovery](experiences/recovery.md)
+  - [Field solvers, caches and mesh](experiences/solvers.md)
+  - [Magnet kernels and derivatives](experiences/magnets.md)
+  - [Rounding declarations and witnesses](experiences/rounding.md)
+  - [Standing decisions and reopening conditions](experiences/decisions.md)
 - [`HANDOFF.md`](HANDOFF.md) — the latest handoff between sessions, with its
   status line (awaiting approval, approved, consumed); superseded handoffs
   live untracked in `result/handoff/` ([guide](guides/session_handoff.md)).
@@ -945,10 +967,14 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
-- [Agent harness and software ledger plan](history/agent_harness_plan_2026_12_29.md)
-  defines the next round's five acceptance checks, closure accounting
-  and the CI 561 baseline. The [handoff](HANDOFF.md) carries approval
-  status and startup checks.
+- [Agent workflow and ledger review](history/audit_agent_harness_2026_12_29.md)
+  closes the [five-part plan](history/agent_harness_plan_2026_12_29.md).
+  The [paired replay](history/agent_harness_2026_12_29_replay.tsv) records
+  required reading and measured actions. See the independent reviews of
+  [ledger integrity](history/audit_agent_harness_2026_12_29_unit_reports/U1_report.md),
+  [knowledge retrieval](history/audit_agent_harness_2026_12_29_unit_reports/U2_report.md)
+  and [recovery](history/audit_agent_harness_2026_12_29_unit_reports/U3_report.md).
+  The plan preserves the CI 561 baseline.
 
 - [CUDA tracking costs and argument conversion](history/audit_cuda_device_2026_12_29.md)
   covers host waits, moving frames, short windows, PIC launches,

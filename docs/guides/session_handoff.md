@@ -6,6 +6,13 @@ plan should end and hand its work to the next one. The rules were adopted by
 the owner on 2026-12-05 ([record](../history/owner_decisions_2026_12_05.md),
 section 4).
 
+The optional [terminal workflow](agent_workflow.md) shows pending
+reviews and checks with `tools/agent resume`. Verify the actual checkout
+and the owner's approval even when this command reports a known session.
+For a session opened with `prepare --begin`, use `tools/agent closeout`
+before leaving. Record any accepted correction in the project under the
+usual authorization and verification rules.
+
 ## Where a handoff lives
 
 - [`../HANDOFF.md`](../HANDOFF.md) is tracked and holds only the **latest**

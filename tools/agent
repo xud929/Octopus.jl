@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Workflow assistant for Octopus. No client, server, network or hooks needed."""
+import argparse
+import json
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
+
+import checks
+import library
+import routes
+import session
+from catalog import git, inspect, markdown, read, require, tracked
+from graph import pilot
+
+
+def arguments():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("tasks", help="list task phrases and component names")
+    prep = sub.add_parser("prepare", help="plan required reading and checks")
+    prep.add_argument("tasks", nargs="+", help="one or more unique task phrases")
+    prep.add_argument("--topic", action="append", default=[], help="additional component, repeatable")
+    prep.add_argument("--item", help="inherited ledger number, for example 50.1")
+    prep.add_argument("--begin", metavar="NAME", help="explicitly open a local session")
+    for cmd in ("status", "resume", "doctor"):
+        sub.add_parser(
+            cmd,
+            help="inspect local state" if cmd != "doctor" else "also verify routes, links and evidence",
+        )
+    watch = sub.add_parser("observe", help="remember an existing check for recovery")
+    watch.add_argument("pid", type=int)
+    watch.add_argument("--receipt", type=Path)
+    sub.add_parser("identity", help="print the process line for a gate receipt").add_argument(
+        "pid", type=int
+    )
+    close = sub.add_parser("closeout", help="review this session while context is available")
+    mode = close.add_mutually_exclusive_group()
+    mode.add_argument("--answers", type=argparse.FileType("r"), help="review JSON file, or - for stdin")
+    mode.add_argument("--no-change", metavar="REASON")
+    sub.add_parser("index", help="rebuild the disposable local SQLite index")
+    sub.add_parser("find", help="search by title, fragment, ID, path or phrase").add_argument("query")
+    graph = sub.add_parser("graph", help="walk the curated graph")
+    graph.add_argument("query")
+    export = sub.add_parser("export", help="write the public graph to stdout as JSON-LD")
+    for parser in (graph, export):
+        parser.add_argument("--environment", help="current measurement settings for comparison")
+    gate = sub.add_parser("gate", help="inspect a parallel full receipt against this checkout")
+    gate.add_argument("receipt", type=Path)
+    gate.add_argument("--gpu", action="store_true")
+    evidence = sub.add_parser("evidence", help="check a compiler matrix or clean survey receipt")
+    evidence.add_argument("tsv", type=Path)
+    evidence.add_argument("expected", help="required compiler case count, or survey")
+    return p.parse_args()
+
+
+def main(a):
+    if a.cmd == "tasks":
+        return dict(tasks=list(routes.tasks()), components={k: v[2] for k, v in routes.topics().items()})
+    if a.cmd == "prepare":
+        plan = routes.prepare(a.tasks, a.topic, a.item)
+        if a.begin is not None and not plan["blocked"]:
+            session.begin(a.begin, plan)
+        plan["session"] = session.status()
+        print(json.dumps(plan, indent=2, ensure_ascii=False))
+        return 2 if plan["blocked"] else 0
+    if a.cmd in ("status", "resume", "doctor"):
+        state = session.status()
+        if a.cmd == "resume" and state["session"]:
+            req = state["request"]
+            tasks = routes.tasks()
+            state["current_tasks"] = [
+                tasks.get(name, "Reclassify former task: " + name) for name in req["tasks"]
+            ]
+            state["next"] = "review pending" if state["pending"] else "review recorded"
+        if a.cmd == "doctor":
+            routes.check_keys(read("docs/todo.md"))
+            state["topics"] = len(routes.topics())
+            state["documents"], broken = inspect(markdown(), tracked())
+            require(not broken, f"broken document references: {broken[:3]}")
+            state["measurements_to_review"] = {
+                k: v["review"] for k, v in pilot().nodes.items() if v.get("review")
+            }
+            require(not git("ls-files", "--", "local/"), "private staging detected")
+            require(git("check-ignore", "--", "local/.probe"), "private boundary missing")
+        return state
+    if a.cmd == "identity":
+        print("process", json.dumps(checks.process(a.pid), sort_keys=True))
+        return 0
+    if a.cmd == "observe":
+        session.observe(a.pid, a.receipt)
+        return session.status()
+    if a.cmd == "closeout":
+        active = session.snapshot()
+        require(active, "no session. Use prepare --begin NAME")
+        if a.answers:
+            answers = json.load(a.answers)
+        elif a.no_change is not None:
+            answers = {"no_change": a.no_change}
+        else:
+            answers = active["review"] or session.interactive()
+        return session.review(answers, active["name"])
+    if a.cmd == "gate":
+        return checks.gate(a.receipt, gpu=a.gpu)
+    if a.cmd == "evidence":
+        return dict(verified=checks.evidence(a.tsv, a.expected))
+    if a.cmd == "export":
+        print(library.check_public(pilot(a.environment).export()))
+        return 0
+    if a.cmd == "index":
+        require(routes.handoff() != "awaiting approval", "startup approval pending")
+    with closing(
+        library.index(session.location(), a.cmd == "index", getattr(a, "environment", None))
+    ) as db:
+        if a.cmd == "find":
+            hits = list(library.describe(db, a.query))
+            require(hits, "no matches")
+            library.check_public(json.dumps(hits))
+            return hits
+        if a.cmd == "graph":
+            return [
+                dict(subject=s, relation=r, target=d, **json.loads(v))
+                for s, r, d, v in library.walk(db, a.query)
+            ]
+        return {
+            t: db.execute("SELECT count(*) FROM " + t).fetchone()[0]
+            for t in ("node", "edge", "lesson", "search", "ref")
+        }
+
+
+if __name__ == "__main__":
+    try:
+        result = main(arguments())
+        if isinstance(result, int):
+            sys.exit(result)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    except (
+        ValueError,
+        KeyError,
+        IndexError,
+        OSError,
+        sqlite3.Error,
+        subprocess.CalledProcessError,
+        EOFError,
+    ) as e:
+        sys.exit(f'agent: {e or "interrupted review, still pending"}')

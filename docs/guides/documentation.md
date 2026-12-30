@@ -37,14 +37,19 @@ analyses, policies, or keywords before the implementation exists.
   rewrite.
 - Top-level `docs/`: entry-point, generated, or volatile notes
   (`public_api.md`, `registry_snapshot.md`, `current_runtime.md`), the live
-  plan (`todo.md`), the lessons file (`experiences.md`), the audit protocol
+  software ledger (`todo.md`), pending choices (`decisions.md`), triggers
+  (`deferred.md`), the lessons index (`experiences.md`), the audit protocol
   (`comprehensive_audit.md`), and one grandfathered design note
   (`knob_control.md`, which predates `docs/design/`).
 
-Add every new document to the `docs/README.md` index. Not-yet-done items go
-in `todo.md`; when an item closes, move its record to `docs/history/` (rows
-land in `history/todo_ledger_archive.md` under a dated note) and add any
-reusable lesson to `experiences.md`.
+- `docs/experiences/` holds the lessons and standing decisions. Use the
+  [topic table](../experiences.md) to route a new lesson. Keep older
+  guidance accessible with a link to its replacement. Reserve the L
+  numbers for original sections.
+
+Add every new document to the [index](../README.md). When work closes,
+archive the evidence in a new dated history record and link reusable
+lessons from the common entry. The old TODO archive is frozen.
 
 ## `AGENTS.md` itself
 

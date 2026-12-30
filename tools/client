@@ -1,0 +1,11 @@
+#!/bin/sh
+# Opt-in terminal bridge. Event payloads and transcripts are never read.
+set -eu
+case "${1-}" in codex|claude) shift ;; *) echo 'expected codex or claude' >&2; exit 2 ;; esac
+case "${1-}" in
+    SessionStart) set -- resume ;;
+    SessionEnd|Stop) set -- status ;;
+    tasks|prepare|status|doctor|resume|find|graph|observe|closeout|evidence|gate) ;;
+    *) echo 'unsupported event or command' >&2; exit 2 ;;
+esac
+exec "$(dirname "$0")/agent" "$@"

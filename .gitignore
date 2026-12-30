@@ -41,3 +41,6 @@ __pycache__/
 # repository: agent instructions live in AGENTS.md and docs/, so the repo
 # stays independent of any one agent tool.
 .claude/
+
+# Personal working files, separate from the public document catalogue
+/local/

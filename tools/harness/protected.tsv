@@ -1,0 +1,10 @@
+Float32	A drift-kick or `:exact` body of many steps moves away from exact with its step count
+Float32	A misaligned curved element's frame change rounds beyond the exact bound
+Float32	Moderate cancellations the rounding triage found
+Float32	The drift-kick body with skew content reads beyond the exact bound
+Float32	The patch with offsets and angles reads beyond the exact bound at one turn
+Float64	A drift-kick or `:exact` body of many steps moves away from exact with its step count
+Float64	A misaligned curved element's frame change rounds beyond the exact bound
+Float64	Moderate cancellations the rounding triage found
+Float64	The drift-kick body with skew content reads beyond the exact bound
+Float64	The patch with offsets and angles reads beyond the exact bound at one turn
