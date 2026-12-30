@@ -1,9 +1,7 @@
 # Operating the supervised campaign harness
 
-**Status: awaiting approval, 2026-12-30.** The supervised prototype
-has run. The remaining decisions concern how to deploy it and which
-real work to entrust to it. Use the [session guide](guides/session_handoff.md)
-and take the owner interview before editing.
+**Status: approved, 2026-12-30, instructions only.** The owner selected
+preparation for the next coding session. See section 8.
 
 ## 1. Verify the transfer
 
@@ -118,3 +116,11 @@ inputs enter a public proposal or evidence file. Finish the local
 closeout before writing an awaiting handoff.
 
 ## 8. Approval
+
+Prepare instructions for the next session to start a campaign from
+inside the current coding agent. Use one writer, verify the documentation
+batch, commit locally, push after the gate and watch CI. Keep the
+existing delivery watch. No campaign execution, new worker, code change,
+installation, persistent service, physics change or standing authority
+for unattended delivery. The proposed four-hour, one-worker limits are
+input to the next interview.
