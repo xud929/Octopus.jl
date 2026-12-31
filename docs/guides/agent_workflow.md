@@ -12,6 +12,20 @@ executable.
 
 ## Start a task
 
+The [two conversational prompts](campaign.md#start-from-a-coding-session)
+are also task labels. To inspect either route without opening a session,
+use the exact label in quotes.
+
+```sh
+tools/agent prepare "Start the handoff"
+tools/agent prepare "Start the TODO closure loop"
+```
+
+These commands print the selected instructions. Exit 2 is expected
+when approval is pending. The coding agent handles the interview.
+Use a specific phrase since `Start` alone matches several tasks.
+For other tasks, select a route and any applicable topic or item.
+
 ```sh
 tools/agent status
 tools/agent prepare Benchmark CUDA-reachable --topic gaussian --item 47

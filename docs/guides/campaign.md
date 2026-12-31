@@ -8,16 +8,21 @@ and [single-session workflow](agent_workflow.md).
 
 ## Start from a coding session
 
-Open the Octopus checkout with the latest local handoff and say
+Open the Octopus checkout and give the coding agent one request.
+The owner need not repeat the launch instructions or write a queue plan.
 
-> Start the handoff.
+| Request | What the coordinator proposes |
+|---|---|
+| **Start the handoff** | Continue the plan in the [latest handoff](../HANDOFF.md), keeping its scope, order, outstanding work and acceptance criteria. |
+| **Start the TODO closure loop** | Work through the [engineering backlog](../todo.md). Reconcile carry-over first, then rank eligible items by value, dependencies and time available. |
 
-The coordinator reads [AGENTS.md](../../AGENTS.md) and
-[the current handoff](../HANDOFF.md) first. The handoff names the
-campaign, priorities, state to verify and decisions to present. The
-owner need not repeat the launch instructions or write a queue plan.
-This is a conversational request to begin the
+Treat capitalization and a final period as immaterial in conversation.
+Quoting or discussing a prompt does not start work. For either request,
+read [AGENTS.md](../../AGENTS.md) and the handoff first. Follow the
 [startup procedure](session_handoff.md#how-the-next-session-starts).
+If a campaign is already active, reconcile its owner and scope before
+doing anything else. Never replace the active plan or start a second
+writer because the other prompt was used.
 
 For an **awaiting approval** handoff, verify the checkout, earlier
 results, live work and resources read-only. Present discrepancies and
@@ -32,9 +37,33 @@ first. A valid successor covered by the recorded approval continues
 without another interview. Stop on ambiguous ownership or a spent
 handoff. An expired approval cannot start another campaign.
 
-The [OCT-LOOP design](../design/campaign.md#oct-loop) describes the
-next trial. Until each proposed check exists, use the current commands
-below and record any unmet requirement explicitly.
+### Running the TODO closure loop
+
+At startup, read the ledger and [lessons](../experiences.md) in full.
+Check [pending decisions](../decisions.md), [deferred triggers](../deferred.md)
+and [standing rules](../experiences/decisions.md). Show the owner a
+ranked pool, the first proposed item and its completion test, exclusions
+and reasons, and the time reserved for verification and closeout. A
+planned item in the handoff is a candidate. Keep any unrelated plan
+intact. Agree on the eligible scope and resources in the same interview
+as launch, commit, push and CI limits.
+
+After approval, apply the [round procedure](../design/campaign.md#one-round)
+to each selected item. Reproduce the issue, design and implement the
+change, test it, audit neighbours, and commit evidence, the ledger
+disposition and lessons. Close a row only when its completion test is
+met. Re-read the ledger after every round. Continue within the approved
+pool, recording blocked items and new findings separately. Group
+substantive commits under the agreed [batch rules](../design/campaign.md#batches-and-ci).
+Only an authorized attended writer may push the exact passing tree.
+
+Carry the objective and remaining limits into each handoff. Use a fresh
+coordinator only when the client supports it and the approval covers
+that launch. Stop on a stop request, uncertain ownership, exhausted
+limits or no eligible work that fits. Leave an awaiting handoff with
+results, open rows and outstanding checks. The [OCT-LOOP design](../design/campaign.md#oct-loop)
+includes capabilities still to implement. Use the existing supervised
+commands below, disclose gaps and keep frozen plans intact.
 
 The [three-session trial](../history/audit_chat_delivery_2026_12_30.md)
 shows how an interrupted client resumed its original assignments.

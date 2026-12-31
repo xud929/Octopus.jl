@@ -1,8 +1,10 @@
 # Software work
 
-The next campaign is [OCT-LOOP](design/campaign.md#oct-loop). Begin with
-OCT-LOOP-LESSONS. The [planning record](history/oct_loop_plan_2026_12_31.md)
-sets the order and the boundary for the trial.
+The [current handoff](HANDOFF.md) proposes [OCT-LOOP](design/campaign.md#oct-loop)
+beginning with OCT-LOOP-LESSONS. The [planning record](history/oct_loop_plan_2026_12_31.md)
+sets the order for that trial. For **Start the TODO closure loop**,
+use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
+and the completion tests below. Row order alone sets no priority.
 
 Closed OCT-DEPLOY after the [delivery and verified CI join](history/audit_deploy_delivery_2026_12_31.md).
 

@@ -1,9 +1,17 @@
 # OCT-LOOP · supervised development cycle
 
-**Status: approved, 2026-12-31.** The owner can say
-**“Start the handoff.”** Verify the transfer and present one startup
-interview covering the whole campaign. Start with **OCT-LOOP-LESSONS**
-after approval. The owner need not request each successor separately.
+**Status: awaiting approval, 2026-12-31.** The owner can start with
+either [request](guides/campaign.md#start-from-a-coding-session).
+
+- **Start the handoff** continues the recorded OCT-LOOP plan in
+  section 3. Propose OCT-LOOP-LESSONS first.
+- **Start the TODO closure loop** uses the [live ledger](todo.md).
+  Reconcile carry-over, then propose the highest-value eligible work
+  that fits. Follow the [backlog procedure](guides/campaign.md#running-the-todo-closure-loop)
+  in place of the OCT-LOOP task order.
+
+For either request, verify the state read-only and present one
+startup interview covering the selected objective and all limits.
 No campaign, launch, push or standing permission is active.
 
 ## 1. Verify the transfer
@@ -26,10 +34,11 @@ python3 -B docs/history/deploy_release_2026_12_30_evidence/verify.py
 python3 -B docs/history/deploy_streams_2026_12_30_evidence/verify.py validation/reference/fixture_streams.toml
 ```
 
-At preparation, shared main was clean at `e7d6128e`, one Markdown
-closeout beyond `origin/main` at `97b9a481`. Expect local documentation
-commits for this update too. Preserve later work and the detached
-paper checkout at `800d7465`. Check for active clients, queue claims,
+Before the two startup routes, shared main was clean at `e7cd04b3`,
+three local Markdown commits beyond `origin/main` at `97b9a481`.
+Expect additional local documentation commits for this update.
+Preserve later work and the detached paper checkout at `800d7465`.
+Check for active clients, queue claims,
 verifiers, Julia suites, GPU use and CI by SHA and attempt. Report
 differences. Reconcile uncertain ownership before any new execution.
 
@@ -50,7 +59,7 @@ push owes the fast lane. Implementation requires the full gate.
 
 ## 3. Next task
 
-Follow the [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md),
+For **Start the handoff**, follow the [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md),
 [design](design/campaign.md#oct-loop) and [ledger](todo.md). The first
 gap is at closeout. Require a dated, committed lesson tied to the task
 and evidence, or a documented, reviewable reason no new lesson emerged.
@@ -64,6 +73,12 @@ and evidence-based reporting. Exercise the improvements on real work.
 Start with **OCT-SHARD-HEADER**. Verify that the parser and join reject
 both identical and conflicting duplicate headers and accept a valid
 report. Continue with the highest-value eligible task that fits.
+
+For **Start the TODO closure loop**, use the current completion tests
+to propose a ranked pool. Identify blocked and deferred items. Preserve
+the recorded plan if independent backlog work takes priority. Continue
+through eligible items within the approved scope, checking the ledger
+after each round. Keep the same safeguards for both requests.
 
 Each coordinator verifies the incoming handoff, resumes unfinished
 work, designs a solution and defines acceptance checks. Delegate
@@ -83,9 +98,10 @@ batch, with CUDA active where required.
 
 ## 4. Recommended setup
 
-Propose a bounded 12-hour trial, with 24 hours as an option for the
-owner. Use a designated Linux host, a private execution clone, local
-state and tested backups. Use the current model at high effort for
+For the OCT-LOOP trial propose 12 hours, with 24 as an option.
+For backlog work estimate the budget from the proposed tasks.
+Use a designated Linux host, a private execution clone, local state
+and tested backups. Use the current model at high effort for
 the coordinator and two independent reviewers per round. Keep one
 writer, one suite per host, one GPU workload and private first depots.
 Price the gate and CI from the [previous delivery](history/audit_deploy_delivery_2026_12_31.md).
@@ -99,14 +115,14 @@ then the applicable topics, [standing decisions](experiences/decisions.md),
 [pending choices](decisions.md) and [deferred work](deferred.md).
 Read the plan and design in section 3, the [operator guide](guides/campaign.md),
 [local review procedure](guides/agent_workflow.md#close-out-once)
-and [audit protocol](comprehensive_audit.md). For the first task,
+and [audit protocol](comprehensive_audit.md). For OCT-LOOP-LESSONS,
 inspect `tools/harness/session.py`, `campaign_chat.py`,
 `campaign_publish.py` and their tests.
 
 ## 6. One startup interview
 
-Present a concrete proposal with defaults so the owner can approve
-it in one reply or amend individual limits. Cover all of the following.
+Name the selected objective. Present a proposal with defaults so the
+owner can approve it in one reply or amend individual limits.
 
 - Eligible work, permitted edits, handling of newly discovered tasks,
   roles, isolated workspaces, inputs, host, backups and compute limits.
@@ -125,7 +141,7 @@ it in one reply or amend individual limits. Cover all of the following.
   until the preceding watch is reconciled.
 
 Record the answer below and change the status before other edits.
-Carry it into approved intermediate handoffs. The startup prompt
+Carry the objective and approval into intermediate handoffs. The prompt
 alone grants no authority. OCT-AUTH remains pending. No unattended
 shared-history writes, service, scheduled runs or live client trials
 are authorized by this plan.
@@ -141,8 +157,3 @@ Report original closures, tasks opened and completed during the run,
 new follow-ups and pending items separately.
 
 ## 8. Approval
-
-The owner asked on 2026-12-31 to make “Start the handoff” and
-“Start the TODO closure loop” select the two agreed workflows.
-This approval covers recording and verifying those startup routes
-and local commits only. No campaign, launch or push was requested.

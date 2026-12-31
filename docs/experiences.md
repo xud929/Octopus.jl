@@ -32,19 +32,19 @@ a [search by symbol and task](history/harness_field_trial_2026_12_30.md#what-was
 | [Gaussian beam–beam tracking](experiences/gaussian.md) | component | weak–strong tracking, Gaussian fields or shared kick code |
 | [Metadata, defaults and options](experiences/configuration.md) | solver, an element, documentation | metadata, constructor defaults or public options |
 | [External codes and lattice translation](experiences/interoperability.md) | component | foreign reference data and converters |
-| [Planning, reviews and evidence](experiences/workflow.md) | Understand, Start or end, Audit, documentation, Finish | coordination, migrations and evidence |
+| [Planning, reviews and evidence](experiences/workflow.md) | Understand, Start, Audit, documentation, Finish | coordination, migrations and evidence |
 | [MPI ranks, collectives and schedules](experiences/mpi.md) | component | distributed execution and collectives |
 | [GPU kernels and backend checks](experiences/cuda.md) | CUDA-reachable | kernel launches, device conversion or GPU parity |
 | [Error scales and reference arithmetic](experiences/precision.md) | scientific validation | tolerances or changed numerical formulas |
 | [Optics, dispersion and conditioning](experiences/optics.md) | component | Twiss, stability or linear analysis |
 | [Dispatch, inference and allocation](experiences/julia.md) | tracking method, concurrent code | dispatch, allocations and caches |
-| [Test drivers and gate accounting](experiences/gates.md) | Finish, Start or end | suite infrastructure, CI or interpreting logs |
+| [Test drivers and gate accounting](experiences/gates.md) | Finish, Start | suite infrastructure, CI or interpreting logs |
 | [RNG keys, claims and test isolation](experiences/rng.md) | component | stream IDs, random draws or seeding |
 | [Run artifacts, admission and observers](experiences/artifacts.md) | Run an example, modify an example | files, loss recording or observer state |
 | [Beam state and ownership](experiences/beam.md) | component | particle storage, labels, loss and ownership |
 | [Public names, migrations and snapshots](experiences/api.md) | documentation | removals, serialization and compatibility |
 | [Turn values, references and live inputs](experiences/turns.md) | component | turn-dependent values, live knobs or reference changes |
-| [Processes, locks and recovery](experiences/recovery.md) | Start or end | interruption, process identity and locks |
+| [Processes, locks and recovery](experiences/recovery.md) | Start | interruption, process identity and locks |
 | [Field solvers, caches and mesh](experiences/solvers.md) | solver | mesh, field or cache comparisons |
 | [Magnet kernels and derivatives](experiences/magnets.md) | component | bends, fringe fields and automatic differentiation |
 | [Rounding declarations and witnesses](experiences/rounding.md) | component | declarations, precision guards and exact-reference witnesses |
@@ -241,3 +241,11 @@ lesson. Verify what a fresh checkout can recover from the task's
 commit, including the evidence and how to repeat the check. Keep the
 startup instructions in the handoff so the next coordinator can
 work without access to the conversation that chose the plan.
+
+## Put startup requests in the routing table (2026-12-31)
+
+The [startup check](history/startup_requests_2026_12_31.md) found
+that the guide described a handoff prompt that the task reader could
+not resolve. Put stable requests in the root routing table so a new
+handoff can replace the plan without losing the entry points. Verify
+each request reaches its intended guide and still respects approval.

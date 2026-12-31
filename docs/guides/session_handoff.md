@@ -69,10 +69,13 @@ The template, in this order:
 
 ## How the next session starts
 
-The owner can say **“Start the handoff.”** Use the latest tracked
-handoff to prepare the interview. For a campaign, include the
+**“Start the handoff”** selects the latest tracked plan.
+**“Start the TODO closure loop”** selects a
+[backlog campaign](campaign.md#running-the-todo-closure-loop).
+Both start with the transfer checks below. State the selected objective
+in the proposal and carry it into the next handoff. Include the
 [successor and delivery permissions](campaign.md#start-from-a-coding-session)
-in that interview. A successor already covered by a valid approval
+in the same interview. A successor already covered by a valid approval
 verifies the transfer and continues within the recorded limits.
 
 1. Read `AGENTS.md` and `docs/HANDOFF.md`.
