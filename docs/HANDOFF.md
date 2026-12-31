@@ -1,6 +1,6 @@
 # OCT-LOOP · supervised development cycle
 
-**Status: awaiting approval, 2026-12-31.** The owner can say
+**Status: approved, 2026-12-31.** The owner can say
 **“Start the handoff.”** Verify the transfer and present one startup
 interview covering the whole campaign. Start with **OCT-LOOP-LESSONS**
 after approval. The owner need not request each successor separately.
@@ -141,3 +141,8 @@ Report original closures, tasks opened and completed during the run,
 new follow-ups and pending items separately.
 
 ## 8. Approval
+
+The owner asked on 2026-12-31 to make “Start the handoff” and
+“Start the TODO closure loop” select the two agreed workflows.
+This approval covers recording and verifying those startup routes
+and local commits only. No campaign, launch or push was requested.
