@@ -4179,6 +4179,48 @@ end
     end
 end
 
+@testset "Copying a task preserves generator ownership across line recompilation" begin
+    O = Octopus
+    path = gensym(:copy_gain)
+    try
+        gain = O._knob_define!(path, 1.)
+        policy = CPUThreadsExecutionPolicy(threads=1,turn_value_buffer=2)
+        rep() = Phase6DRep(ntuple(_ -> [0.],6)...)
+        for source in (_tv_sequence(Int[])[1], RandomWalk(1e-6;rng_id=9120395),
+                       OrnsteinUhlenbeck(1e-6,4.;rng_id=9120396))
+            # A cached plan holds bare inputs. The spec holds a TurnSource.
+            # The same declaration has one owner through both representations.
+            set_knob!(gain,1.)
+            line = (KickerSpec(hkick=gain*source,vkick=delay(source,2)),)
+            task = TrackingTask(line;policy,loss_report=false)
+            beam = rep()
+            execute!(task,beam;turns=3)
+            other = deepcopy(task)
+            copy_beam = deepcopy(beam)
+            entrance = map(copy,coordinate_arrays(beam))
+            committed(t) = only(values(t.turn_streams.committed))
+            @test task.turn_streams.token !== other.turn_streams.token
+            @test committed(task).history !== committed(other).history
+            @test only(keys(other.turn_streams.committed)) === source.source.owner
+            for rebuild in (false,true)
+                old = O._turn_plan(other)
+                rebuild && set_knob!(gain,2.)
+                @test_throws "already belongs to another task" execute!(other,copy_beam;turns=2)
+                plan = O._turn_plan(other)
+                @test (plan !== old) == rebuild
+                @test all(x -> x === source.source, plan.row.inputs)
+                @test other.next_turn[] == committed(other).next == 3
+                @test coordinate_arrays(copy_beam) == entrance
+                @test isempty(other.turn_streams.pending)
+                execute!(task,beam;turns=2)
+                @test task.next_turn[] == committed(task).next == (rebuild ? 7 : 5)
+            end
+        end
+    finally
+        O._forget_knob!(path)
+    end
+end
+
 @testset "Turn generators survive rebinds and measurement copies" begin
     O = Octopus
     calls = Int[]

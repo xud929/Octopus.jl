@@ -1,0 +1,17 @@
+Copying a task preserves generator ownership across line recompilation
+Turn generators advance by Julia iteration or keyed Gaussian increments
+Turn generators commit on success and reject a competing owner
+Turn generators survive rebinds and measurement copies
+Generator validation, delayed history and buffer reservations respect ownership
+Scheduled segments share one generator and concurrent tasks admit one owner
+A generator rebind cannot manufacture missing delay history
+A refused window leaves the owner of a generator as it was
+Execution measurement keeps spectral tables and generator positions private
+A buffered recompile retapes prepared inputs without advancing the generator twice
+Paired programs carry shared generator rows through a retune, split and retry
+No method grows a Core.Box outside the argued allowlist
+Large stochastic lines are thread-count invariant
+Architecture integrity
+Automatic turn buffers shrink to available rows and fall back to live registers
+Turn buffers preserve every row across windows, tasks and precisions
+No docstring is detached by comment lines

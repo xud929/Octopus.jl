@@ -969,6 +969,12 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Generator ownership after copying a task](history/audit_deploy_generator_2026_12_30.md)
+  follows the generator declaration, committed state and delayed kicks
+  through a cached window and a line rebuild on both task types.
+<!-- indexed-wholesale: history/audit_deploy_generator_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_generator_2026_12_30_evidence -->
+
 - [Fixture streams and storage replay](history/audit_deploy_streams_2026_12_30.md)
   checks the particle-tune trials and both run artifact modes. It includes
   [repeat instructions](history/audit_deploy_streams_2026_12_30.md#supervised-repeat)

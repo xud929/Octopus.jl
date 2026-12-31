@@ -1,4 +1,4 @@
-# OCT-DEPLOY after the stream replay
+# OCT-DEPLOY after the generator ownership check
 
 **Status: approved, 2026-12-30.** The bounded campaign and its
 deadline in section 8 cover the next reserved successor.
@@ -20,7 +20,7 @@ tools/agent campaign --state "$state" chat status "$batch"
 ```
 
 The private branch is main with no remote. Its initial candidate
-was `7ad26e31`. The stream round started from clean `d2682059`. Check
+was `7ad26e31`. The generator round started from clean `43fc9b6b`. Check
 the released SHA and clean status before claiming. Leave the shared
 main and origin at the previously reported `ea66c1aa` and the paper
 checkout at `800d7465` alone. Reconcile active jobs, any verifier,
@@ -28,80 +28,94 @@ Julia suites and GPU use first.
 
 ## 2. Completed and owed
 
-The [first transfer](history/audit_deploy_output_2026_12_30.md) passed
-on its permitted retry. The [CI observer](history/audit_deploy_ci_2026_12_30.md)
-followed. Both release logs matched their hashes at intake with 10
-Schedule tests and nine DeliveryCI tests, exit zero and OK on stdout.
-Read this commit’s message and release receipts for the next checks.
+The [generator audit](history/audit_deploy_generator_2026_12_30.md)
+closes 71.8. On eight CPU cases the copy had duplicated a generator
+claim until recompilation. The repaired copies refused all 24 ordinary
+continuations and retained turn 3. The owners reached 7. Read this
+commit message for test outcomes and the release receipts for the
+four cumulative checks. Verify the current candidate and hashes
+before taking the next ticket.
 
-The [stream review](history/audit_deploy_streams_2026_12_30.md) closes
-OCT-DEPLOY-STREAMS only. Four starting counters gave eight distinct
-trial streams and eight matched file, live and saved triples. Partial draw
-reuse exposed an aggregate check’s limit. OCT-FIXTURE-RANGE records
-the upper-bound refusal separately. The [repeat instructions](history/audit_deploy_streams_2026_12_30.md#supervised-repeat)
-supply the JSON worker and offline verifier. A local worker preflight
-matched all 148432 bytes. The original coordinator owes the supervised
-57.8 repeat, the combined full four-thread CUDA gate, attended delivery
-and exact SHA CI. OCT-DEPLOY remains open.
+The [first transfer](history/audit_deploy_output_2026_12_30.md)
+used its one permitted retry. The [CI observer](history/audit_deploy_ci_2026_12_30.md)
+and [stream replay](history/audit_deploy_streams_2026_12_30.md)
+followed. At intake the 10 Schedule and nine DeliveryCI tests
+and the offline stream replay had matching logs and zero exits.
+The [repeat instructions](history/audit_deploy_streams_2026_12_30.md#supervised-repeat)
+supply the worker and verifier for the original coordinator. That
+coordinator owes the supervised 57.8 repeat, backend checks, full
+four-thread CUDA gate on the combined tree, attended delivery and
+exact SHA CI. OCT-DEPLOY stays open. Preserve the earlier evidence
+including the open OCT-FIXTURE-RANGE issue.
 
-Continue the [read-only watch](guides/campaign.md#observe-a-push-across-handoffs).
-At 00:39 UTC on December 31 the observer verified the harness and CPU
-shards 2 through 6 for [565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
-on `ea66c1aa` attempt 1 and [564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
-on `f88d8a49` attempt 2. Shard 1, MPI and join remained pending on
-both. [552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
-attempt 2 failed with MPI units 25–29 unrun. Preserve these attempts.
-The original coordinator owns monitoring through delivery.
+At 01:04 UTC on December 31, public run metadata showed
+[565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
+on `ea66c1aa` attempt 1 in progress and
+[564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
+on `f88d8a49` attempt 2 completed successfully. At transfer into
+this round the observer had checked the harness and CPU shards
+2–6 on both. Verify shard 1, MPI, join and artifact identity from
+the actual logs before counting a complete run. This metadata poll
+alone does not establish them.
+[552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
+attempt 2 remained failed with the earlier report of MPI units
+25–29 unrun.
+The original chat owns the [CI watch](guides/campaign.md#observe-a-push-across-handoffs).
+Keep existing attempts and evidence intact.
 
 ## 3. Next task
 
-The forecast is 71.8, generator ownership after copying a task.
-Check the released choice in the [ledger](todo.md). Reproduce
-[U3-6](history/audit_turn_values_2026_12_22_unit_reports/U3_report.md)
-on the current code. Advance the original and its deepcopy separately
-after execution and after forcing line recompilation. Check generator
-state, effective values and ownership in both orders. Distinguish a
-documented refusal from a shared or reset state. Test the verifier
-against a contrary control. Preserve decisions and scientific settings.
-The task needs committed measurements and the approved offline check.
+Verify the returned choice against the [ledger](todo.md). The forecast
+is 57.5, rectangular bend step warning. The [historical row](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57)
+mentions nst up to 62 for order 2. Recover the bend and test both
+sides of the 0.1 m threshold against the actual steps and warning.
+Check the boundary convention and surrounding settings. Require
+evidence of sensitivity to the wrong decision. Preserve physics,
+thresholds and pending owner choices. Commit the measurements, an
+offline verifier, both reviews, the scoped record and ledger update.
 
 Use Understand, Start or end, Audit, Diagnose, Perform scientific
-validation, Change public documentation and Finish and commit plus
-any affected component routes. The combined batch owes the full gate.
+validation, Run an example, Change public documentation and Finish
+and commit plus the routes for any affected component. The batch
+owes the full CUDA gate before delivery.
 
 ## 4. Setup and time
 
-Use the inherited model with one writer and two concurrent native
-read-only reviewers in separate clones. Stay on acnlinj4. At 00:40 UTC
-on December 31 about 18551 seconds remained including 13700 seconds
-reserved for verification and delivery. Recheck the clock. Finish
-all private rounds before 02:01:06 UTC. Allow 1650 seconds for
-71.8 including transfer. Keep a private first Julia depot.
+Use acnlinj4, the inherited model and effort, one writer and two
+concurrent native read-only reviewers in isolated clones. Use a
+private first Julia depot. At 01:06 UTC on December 31 about
+16984 seconds remained, including the 13700 second reserve.
+Check the clock again. Finish all private rounds by 02:01:06 UTC.
+Allow 960 seconds including verification and transfer for 57.5.
+The other remaining candidate is 68.6 with 1530 seconds budgeted.
 
 ## 5. Reading
 
 Read [AGENTS.md](../AGENTS.md), this handoff, [session procedure](guides/session_handoff.md),
 [ledger](todo.md), [lessons](experiences.md), applicable topics
-including [turn values](experiences/turns.md) and [RNG](experiences/rng.md),
-[standing decisions](experiences/decisions.md), [pending choices](decisions.md),
-[campaign guide](guides/campaign.md), [audit protocol](comprehensive_audit.md)
-and [budget](history/deploy_plan_2026_12_30_evidence/budget.json).
+including [magnet kernels](experiences/magnets.md) and
+[rounding](experiences/rounding.md), [standing decisions](experiences/decisions.md),
+[pending choices](decisions.md), [campaign guide](guides/campaign.md),
+[audit protocol](comprehensive_audit.md), [budget](history/deploy_plan_2026_12_30_evidence/budget.json)
+and the [historical source](history/simplification_batch_s4_2026_12_13.md).
 
 ## 6. Decisions
 
-Approval carries across these sessions. No new owner choices. Keep
-OCT-AUTH and scientific conventions unchanged. Record blocked work
-and continue independent authorized work where safe.
+The existing approval covers the next reserved launch. No new
+choices are needed. Preserve OCT-AUTH, scientific conventions and
+protected titles. Record owner questions and continue independently
+authorized work where safe.
 
 ## 7. Risks
 
-An executed task can reuse compiled state until the first cache miss.
-Check actual generator use through both paths. Earlier predicates
-recheck the combined tree and the stream witness binds the measured
-source files. A reserved launch needs an actual matching client. Do
-not replace one after an uncertain reply. A missing verifier outcome
-retains the claim. Keep private evidence and tickets outside Git.
-The CI observer needs exact job logs and the attempt dates.
+Check the length the integrator uses and capture warnings from
+the call that actually tests the step. Watch for repeated-log
+suppression. Earlier predicates recheck the combined tree, including
+the source hashes in both Julia probes. Verify the prior receipts,
+keep credentials and tickets outside Git and reconcile live owners.
+A reservation requires a matching client. Never replace a launch
+whose reply is uncertain. Keep the claim if a verifier outcome
+is missing.
 
 ## 8. Approval
 

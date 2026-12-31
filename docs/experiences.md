@@ -180,3 +180,14 @@ the wrong motion despite using the right stream. For storage comparisons,
 replay each assigned stream on the other storage and compare the
 continued rows too. A saved memory image can agree with its own live
 rows while leaving the independent file writer untested.
+
+## Copy a task across a cache miss (2026-12-30)
+
+The [generator audit](history/audit_deploy_generator_2026_12_30.md)
+found that two tasks gave identical kicks and had separate iterator
+states while each appeared to own the same declaration. A static gain
+change rebuilt the copy’s line. Only then did it lose its position.
+Check the declaration in the spec, the bare input in the cached plan
+and the key in the committed table. Reverse which task runs first
+and verify the actual plan replacement. A refused call must leave
+the owner able to advance, including through its delayed history.

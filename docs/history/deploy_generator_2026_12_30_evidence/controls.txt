@@ -1,0 +1,20 @@
+71.8 verified
+unfixed after.runs[0].initial.copy.declared got False, expected True
+wrong refusal after.runs[0].events[1].verdict got 'generator steps runs in order. Construct a new generator.', expected 'generator steps already belongs to another task. Construct a new generator.'
+reset cursor after.runs[0].events[0].copy.cursor got 0, expected 3
+false receipt after.runs[0].events[1].observed has 1 entries, expected 0
+extra owner after.runs[0].events[0].copy.owns got True, expected False
+shared state after.runs[0].events[0].separate got False, expected True
+stale plan after.runs[0].events[2].replaced[0] got False, expected True
+foreign key after.runs[0].events[0].copy.key_matches got False, expected True
+reset after.runs[0].events[0].copy.state got 0, expected 3
+torn ring after.runs[0].events[0].copy.ring[0] got 0.0, expected 0.0009765625
+copy moved after.runs[0].events[0].copy.phase[0][1] got 0.0, expected 0.005859375
+wrong gain after.runs[0].events[6].live.phase[0][1] got 0.02734375, expected 0.0400390625
+wrong lag after.runs[0].events[6].live.phase[0][3] got 0.01, expected 0.0146484375
+ownership lost after.runs[0].events[0].original_claim got False, expected True
+wrong order after.runs[0].events[0].actor_is_copy got True, expected False
+wrong buffer after.runs[2].entrance.observed[0][4] got 0, expected 2
+missing beam after.runs[4].events[2].replaced has 1 entries, expected 2
+truncated grid after.runs has 7 entries, expected 8
+source mismatch after.sources.src/tasks/turn_buffer.jl got '03f357137c26525779d7552ffd299831f651430e8dd5c943b65c6fe1f9cad434b', expected '3f357137c26525779d7552ffd299831f651430e8dd5c943b65c6fe1f9cad434b'

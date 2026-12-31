@@ -1,0 +1,2180 @@
+iterator = [true, true, false, true, true, false]
+julia = "1.12.4"
+ou = [true, true, false, true, true, false]
+probe = "34c37459dd138b13372c192fd8b543e865007d169b4ecac546d97a03a1487969"
+threads = 4
+walk = [true, true, false, true, true, false]
+
+[[runs]]
+buffer = 0
+copy_first = false
+paired = false
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 0, 0, 3]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 0
+copy_first = true
+paired = false
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 0, 0, 3]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 2
+copy_first = false
+paired = false
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 2, 2, 2]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 2
+copy_first = true
+paired = false
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 2, 2, 2]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 2
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 2
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 2
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 2
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 0
+copy_first = false
+paired = true
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 0, 0, 3], [2, 0, 3, 0, 0, 3]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 0, 0, 2], [2, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 0, 0, 2], [2, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 0, 0, 1], [2, 5, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 0, 0, 1], [2, 6, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0], [0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 0
+copy_first = true
+paired = true
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 0, 0, 3], [2, 0, 3, 0, 0, 3]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 0, 0, 2], [2, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 0, 0, 2], [2, 3, 2, 0, 0, 2]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 0, 0, 1], [2, 5, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 0, 0, 1], [2, 6, 1, 0, 0, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0], [0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 2
+copy_first = false
+paired = true
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 2, 2, 2], [2, 0, 3, 2, 2, 2]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 2, 2, 1], [2, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 2, 2, 1], [2, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 2, 1, 1], [2, 5, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 2, 1, 1], [2, 6, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0], [0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+[[runs]]
+buffer = 2
+copy_first = true
+paired = true
+
+    [runs.entrance]
+    observed = [[1, 0, 3, 2, 2, 2], [2, 0, 3, 2, 2, 2]]
+    verdict = "ok"
+
+    [[runs.events]]
+    actor_is_copy = true
+    observed = [[1, 3, 2, 2, 2, 1], [2, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 3, 2, 2, 2, 1], [2, 3, 2, 2, 2, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 0
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 5, 1, 2, 1, 1], [2, 5, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [true, true]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = true
+    observed = []
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "generator steps already belongs to another task. Construct a new generator."
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 6
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0], [0.0, 0.0263671875, 0.0, 0.009765625, 0.0, 0.0]]
+        position = 6
+        ring = [0.00390625, 0.0048828125, 0.005859375]
+        state = 6
+    [[runs.events]]
+    actor_is_copy = false
+    observed = [[1, 6, 1, 2, 1, 1], [2, 6, 1, 2, 1, 1]]
+    original_claim = true
+    replaced = [false, false]
+    separate = true
+    verdict = "ok"
+
+        [runs.events.copy]
+        bound = 4
+        clean = true
+        cursor = 5
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0], [0.0, 0.0146484375, 0.0, 0.005859375, 0.0, 0.0]]
+        position = 5
+        ring = [0.00390625, 0.0048828125, 0.0029296875]
+        state = 5
+
+        [runs.events.live]
+        bound = 4
+        clean = true
+        cursor = 7
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0], [0.0, 0.0400390625, 0.0, 0.0146484375, 0.0, 0.0]]
+        position = 7
+        ring = [0.0068359375, 0.0048828125, 0.005859375]
+        state = 7
+
+    [runs.initial]
+    original_claim = true
+    separate = true
+
+        [runs.initial.copy]
+        bound = 0
+        clean = true
+        cursor = 3
+        declared = false
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+        [runs.initial.live]
+        bound = 4
+        clean = true
+        cursor = 3
+        declared = true
+        inputs = 4
+        key_matches = true
+        owns = true
+        phase = [[0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0], [0.0, 0.005859375, 0.0, 0.0009765625, 0.0, 0.0]]
+        position = 3
+        ring = [0.0009765625, 0.001953125, 0.0029296875]
+        state = 3
+
+[sources]
+"Manifest.toml" = "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29"
+"Project.toml" = "0317b4fd6c3c42b4464f47774a6e043df9a3f35dd6ff66354a7646105214eee9"
+"src/elements/thin_elements.jl" = "9393d3765515dfb3322378ac066321171b9d30c92bbd47151c0fcc294d3aa521"
+"src/knobs/turn_generators.jl" = "78bca1d259124d43e76b4a27026a0e6bc139e4e801094c40d279b8f51b2729fc"
+"src/knobs/turn_values.jl" = "0a776c4a0ea385b5954f9ac926af0df0ee7760a46ab272131d36dc7b1ddbf56b"
+"src/policies/Policies.jl" = "62e3281e8990e093eaa41d016dd7f0351b9b8bd862dac6e705c63fabca33715c"
+"src/tasks/ExecutionMeasurement.jl" = "46f869be005a33e00f0c94b1fb698367179bfdeab0515b90a64ce1dc982f0b8b"
+"src/tasks/Tasks.jl" = "33e5353148f6c8e633e19e4ff5af73f96dd991bfa5c82c6a1a1fd459ea2697d2"
+"src/tasks/strongstrong/interface.jl" = "704f2b1e457127cbbfc572cbbcd7e443bfb2b216375e539d89b6a3c43f88bad1"
+"src/tasks/turn_buffer.jl" = "3c354a3690bd71e1a8c418b06b38db01c7886725a6869958b340c6bd36ca1412"
+"src/tasks/turn_plan.jl" = "3f499d08d212bdfd7487cebcbbeb96a4355317349fee175ea8d6a7b753781775"

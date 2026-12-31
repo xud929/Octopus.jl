@@ -1,5 +1,13 @@
 export RandomWalk, OrnsteinUhlenbeck
 
+# A generator's owner is also the identity key in the task's sequence
+# table. Keep that key through deepcopy, even when copied before the
+# declaration. The task token and the evolving sequence still copy.
+mutable struct _GeneratorOwner
+    token::Union{Nothing,Base.RefValue{Nothing}}
+end
+Base.deepcopy_internal(owner::_GeneratorOwner, ::IdDict) = owner
+
 # The declaration identifies a process, including through spec copies.
 # The task owns the evolving state. No state or ownership token belongs
 # in a source descriptor or in the key of a measured line.
@@ -7,7 +15,7 @@ mutable struct _TurnIterator{G,N} <: _TurnInput
     const name::String
     const iterator::G
     const nominal::NTuple{N,Float64}
-    const owner::Base.RefValue{Any}
+    const owner::_GeneratorOwner
 end
 abstract type _StochasticGenerator <: _TurnNoise end
 mutable struct _RandomWalk <: _StochasticGenerator
@@ -17,7 +25,7 @@ mutable struct _RandomWalk <: _StochasticGenerator
     const sigma::Float64
     const initial::Float64
     const nominal::NTuple{1,Float64}
-    const owner::Base.RefValue{Any}
+    const owner::_GeneratorOwner
 end
 mutable struct _OrnsteinUhlenbeck <: _StochasticGenerator
     const name::String
@@ -27,11 +35,15 @@ mutable struct _OrnsteinUhlenbeck <: _StochasticGenerator
     const tau::Float64
     const initial::Float64
     const nominal::NTuple{1,Float64}
-    const owner::Base.RefValue{Any}
+    const owner::_GeneratorOwner
 end
 
+# A cached plan holds the bare generator. Preserve the same declaration
+# as the TurnSource in the spec from which the plan will be rebuilt.
+const _TurnGenerator = Union{_TurnIterator,_StochasticGenerator}
+Base.deepcopy_internal(s::_TurnGenerator, ::IdDict) = s
 _is_turn_generator(::_TurnInput) = false
-_is_turn_generator(::Union{_TurnIterator,_StochasticGenerator}) = true
+_is_turn_generator(::_TurnGenerator) = true
 function _require_addressable(input)
     s = _base_turn_source(input)
     _is_turn_generator(s) && throw(ArgumentError(
@@ -73,7 +85,7 @@ function TurnValue(g; name=nothing, nominal=nothing)
         throw(ArgumentError("TurnValue generator $label needs a deterministic iterator with " *
                             "its state returned by iterate. Got $(typeof(g))."))
     end
-    return TurnSource(_TurnIterator(label, g, values, Ref{Any}(nothing)))
+    return TurnSource(_TurnIterator(label, g, values, _GeneratorOwner(nothing)))
 end
 
 """
@@ -93,7 +105,7 @@ Use one task and contiguous execution windows as for any generator.
 function RandomWalk(sigma; rng_id=nothing, lane=1, initial=0, name="random_walk")
     s = _RandomWalk(_source_name(name), _turn_stream_id("RandomWalk", rng_id),
         _noise_lane("RandomWalk", lane), _noise_sigma("RandomWalk", sigma),
-        _turn_scalar(Float64, initial, "RandomWalk initial"), (0.0,), Ref{Any}(nothing))
+        _turn_scalar(Float64, initial, "RandomWalk initial"), (0.0,), _GeneratorOwner(nothing))
     return _claim_turn_source(s)
 end
 RandomWalk(; sigma, rng_id=nothing, lane=1, initial=0, name="random_walk") =
@@ -125,7 +137,7 @@ function OrnsteinUhlenbeck(sigma, tau; rng_id=nothing, lane=1, initial=0, name="
     t > 0 || throw(ArgumentError("OrnsteinUhlenbeck tau must be positive, got $tau"))
     s = _OrnsteinUhlenbeck(_source_name(name), _turn_stream_id("OrnsteinUhlenbeck", rng_id),
         _noise_lane("OrnsteinUhlenbeck", lane), _noise_sigma("OrnsteinUhlenbeck", sigma), t,
-        _turn_scalar(Float64, initial, "OrnsteinUhlenbeck initial"), (0.0,), Ref{Any}(nothing))
+        _turn_scalar(Float64, initial, "OrnsteinUhlenbeck initial"), (0.0,), _GeneratorOwner(nothing))
     return _claim_turn_source(s)
 end
 OrnsteinUhlenbeck(; sigma, tau, rng_id=nothing, lane=1, initial=0, name="ornstein_uhlenbeck") =

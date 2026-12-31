@@ -1,0 +1,53 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Copying a task preserves generator ownership across line recompilation (turn_modulation.jl) ===
+Test Summary:                                                          | Pass  Total   Time
+Copying a task preserves generator ownership across line recompilation |   51     51  25.5s
+=== extracted: Turn generators advance by Julia iteration or keyed Gaussian increments (turn_modulation.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Turn generators advance by Julia iteration or keyed Gaussian increments |  339    339  3.8s
+=== extracted: Turn generators commit on success and reject a competing owner (turn_modulation.jl) ===
+Test Summary:                                                  | Pass  Total   Time
+Turn generators commit on success and reject a competing owner |   94     94  29.2s
+=== extracted: Turn generators survive rebinds and measurement copies (turn_modulation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Turn generators survive rebinds and measurement copies |    7      7  6.6s
+=== extracted: Generator validation, delayed history and buffer reservations respect ownership (turn_modulation.jl) ===
+Test Summary:                                                                   | Pass  Total   Time
+Generator validation, delayed history and buffer reservations respect ownership |   20     20  18.8s
+=== extracted: Scheduled segments share one generator and concurrent tasks admit one owner (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Scheduled segments share one generator and concurrent tasks admit one owner |    5      5  10.7s
+=== extracted: A generator rebind cannot manufacture missing delay history (turn_modulation.jl) ===
+Test Summary:                                               | Pass  Total  Time
+A generator rebind cannot manufacture missing delay history |    4      4  2.5s
+=== extracted: A refused window leaves the owner of a generator as it was (turn_modulation.jl) ===
+Test Summary:                                              | Pass  Total  Time
+A refused window leaves the owner of a generator as it was |   16     16  2.4s
+=== extracted: Execution measurement keeps spectral tables and generator positions private (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Execution measurement keeps spectral tables and generator positions private |   12     12  15.1s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  7.2s
+=== extracted: Paired programs carry shared generator rows through a retune, split and retry (reference_preparation.jl) ===
+Test Summary:                                                                 | Pass  Total   Time
+Paired programs carry shared generator rows through a retune, split and retry |   88     88  26.0s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  2.4s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  4.1s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m10.5s
+=== extracted: Automatic turn buffers shrink to available rows and fall back to live registers (turn_modulation.jl) ===
+Test Summary:                                                                   | Pass  Total   Time
+Automatic turn buffers shrink to available rows and fall back to live registers |  763    763  21.7s
+=== extracted: Turn buffers preserve every row across windows, tasks and precisions (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Broken  Total   Time
+Turn buffers preserve every row across windows, tasks and precisions | 2127       1   2128  29.9s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.1s
+=== extracted run finished; failed blocks: 0 ===

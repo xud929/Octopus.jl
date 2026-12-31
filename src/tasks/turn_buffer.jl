@@ -114,8 +114,8 @@ function _reserve_generators!(streams, turns)
     isempty(streams.pending) && return
     lock(_TURN_OWNER_LOCK) do
         for (key,h) in streams.pending
-            if key[] !== nothing
-                key[] === streams.token || throw(ArgumentError(
+            if key.token !== nothing
+                key.token === streams.token || throw(ArgumentError(
                     "generator $(_turn_name(h.source)) already belongs to another task. Construct a new generator."))
                 haskey(streams.committed,key) || throw(ArgumentError(
                     "generator $(_turn_name(h.source)) cannot restart after a gap in this task. " *
@@ -124,8 +124,8 @@ function _reserve_generators!(streams, turns)
         end
         if !streams.preview && turns > 0
             for key in keys(streams.pending)
-                key[] === nothing && push!(streams.claimed,key)
-                key[] = streams.token
+                key.token === nothing && push!(streams.claimed,key)
+                key.token = streams.token
             end
         end
     end
@@ -147,7 +147,7 @@ function _discard_turn_streams!(streams)
         # Give back only what this window took. A claim from an earlier
         # window stands, also when the generator has since left the line.
         for key in streams.claimed
-            key[] = nothing
+            key.token = nothing
         end
         empty!(streams.claimed)
         empty!(streams.pending)

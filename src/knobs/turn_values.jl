@@ -95,7 +95,9 @@ For random steps use [`RandomWalk`](@ref) or [`OrnsteinUhlenbeck`](@ref)
 with an explicit stream id. A vector or matrix always declares a table.
 
 Keep the returned source for every use of one generator. One task owns
-its state across contiguous `execute!` windows. To read values outside
+its state across contiguous `execute!` windows. Copying a task with
+`deepcopy` preserves the declaration. Construct a new generator for
+a second task starting at turn zero. To read values outside
 execution, record them with `record_turn_values=true`. To save a machine,
 supply a table in place of each generator.
 

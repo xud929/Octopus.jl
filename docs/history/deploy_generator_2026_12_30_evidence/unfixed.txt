@@ -1,0 +1,111 @@
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:23
+  Expression: only(keys(other.turn_streams.committed)) === source.source.owner
+   Evaluated: Base.RefValue{Any}(Base.RefValue{Nothing}(nothing)) === Base.RefValue{Any}(Base.RefValue{Nothing}(nothing))
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: already belongs to another task
+  No exception thrown
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30
+  Expression: all((x->begin
+            #= turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30 =#
+            x === source.source
+        end), plan.row.inputs)
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [0.015], [0.0], [0.08600000000000001], [0.0], [0.0]) == ([0.0], [0.006], [0.0], [0.081], [0.0], [0.0])
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: "already belongs to another task"
+     Message: "ArgumentError: generator pair runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [0.015], [0.0], [0.08600000000000001], [0.0], [0.0]) == ([0.0], [0.006], [0.0], [0.081], [0.0], [0.0])
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:23
+  Expression: only(keys(other.turn_streams.committed)) === source.source.owner
+   Evaluated: Base.RefValue{Any}(Base.RefValue{Nothing}(nothing)) === Base.RefValue{Any}(Base.RefValue{Nothing}(nothing))
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: already belongs to another task
+  No exception thrown
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30
+  Expression: all((x->begin
+            #= turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30 =#
+            x === source.source
+        end), plan.row.inputs)
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [3.6229465737402966e-6], [0.0], [2.3826159355472974e-6], [0.0], [0.0]) == ([0.0], [2.3826159355472974e-6], [0.0], [6.78112353613776e-7], [0.0], [0.0])
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: "already belongs to another task"
+     Message: "ArgumentError: generator random_walk runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [3.6229465737402966e-6], [0.0], [2.3826159355472974e-6], [0.0], [0.0]) == ([0.0], [2.3826159355472974e-6], [0.0], [6.78112353613776e-7], [0.0], [0.0])
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:23
+  Expression: only(keys(other.turn_streams.committed)) === source.source.owner
+   Evaluated: Base.RefValue{Any}(Base.RefValue{Nothing}(nothing)) === Base.RefValue{Any}(Base.RefValue{Nothing}(nothing))
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: already belongs to another task
+  No exception thrown
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30
+  Expression: all((x->begin
+            #= turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:30 =#
+            x === source.source
+        end), plan.row.inputs)
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [5.8969207940310955e-8], [0.0], [1.3876501840595464e-6], [0.0], [0.0]) == ([0.0], [1.3876501840595464e-6], [0.0], [3.185718055966964e-7], [0.0], [0.0])
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:27
+  Expression: execute!(other, copy_beam; turns = 2)
+    Expected: "already belongs to another task"
+     Message: "ArgumentError: generator ornstein_uhlenbeck runs in order, expected start_turn=0, got 5. Restarting from a saved state is not supported."
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:31
+  Expression: other.next_turn[] == (committed(other)).next == 3
+   Evaluated: 5 == 5 == 3
+
+Copying a task preserves generator ownership across line recompilation: Test Failed at turn_modulation.jl[Copying a task preserves generator ownership across line recompilation]:32
+  Expression: coordinate_arrays(copy_beam) == entrance
+   Evaluated: ([0.0], [5.8969207940310955e-8], [0.0], [1.3876501840595464e-6], [0.0], [0.0]) == ([0.0], [1.3876501840595464e-6], [0.0], [3.185718055966964e-7], [0.0], [0.0])
+
+Test Summary:                                                          | Pass  Fail  Total   Time
+Copying a task preserves generator ownership across line recompilation |   27    24     51  33.1s
+!!! block failed: Copying a task preserves generator ownership across line recompilation -- Some tests did not pass: 27 passed, 24 failed, 0 errored, 0 broken.

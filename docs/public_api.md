@@ -1332,10 +1332,14 @@ Exhaustion is an error at the first missing turn.
 
 Reuse one declaration across placements, delays and the two beams of a
 single task. A generator requires consecutive execution windows starting
-at zero. A second task needs a new declaration. `measure_execution` uses
-private copies of the current state. Use the recorded series to inspect
-generators. Direct `turn_value` queries, machine snapshots containing
-generators and restart from the reserved `state` group are unsupported.
+at zero. A second task needs a new declaration. A `deepcopy` of a task
+retains the same generator declarations. Once one task has claimed a
+generator, the other cannot advance it, even with a cached line. To
+compare execution policies from the current position, use
+`measure_execution`, which advances private copies of the state.
+Use the recorded series to inspect generators. Direct `turn_value`
+queries, machine snapshots containing generators and restart from
+the reserved `state` group are unsupported.
 
 All three execution policies accept `turn_value_buffer`. The default 0
 evaluates each row at its turn. A positive integer prepares at most that
