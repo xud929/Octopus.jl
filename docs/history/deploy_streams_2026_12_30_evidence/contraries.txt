@@ -1,0 +1,18 @@
+witness.toml 0 OCT-DEPLOY-STREAMS verified
+repeat.toml 1 witness rejected: trial assignments
+receipt.toml 1 witness rejected: trial receipt
+reuse.toml 1 witness rejected: consumed trial draw
+table.toml 1 witness rejected: bound histogram value
+rotation.toml 1 witness rejected: tracked rotation
+storage.toml 1 witness rejected: storage receipt
+continued.toml 1 witness rejected: file/live/saved payload mismatch
+saved.toml 1 witness rejected: file/live/saved payload mismatch
+file.toml 1 witness rejected: file/live/saved payload mismatch
+shared.toml 1 witness rejected: keyed phase
+dropped.toml 1 witness rejected: observer coverage
+counter.toml 1 witness rejected: counter coverage
+source.toml 1 witness rejected: changed source Project.toml
+worker task_id 1 expected one standalone CPU 57.8 request with four threads and one output
+worker prior 1 expected one standalone CPU 57.8 request with four threads and one output
+worker outputs 1 expected one standalone CPU 57.8 request with four threads and one output
+worker head 1 worker checkout changed

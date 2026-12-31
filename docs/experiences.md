@@ -167,3 +167,16 @@ and match the uploaded artifact IDs and digests to the join downloads.
 Inspect the MPI launcher rows and the final accounting verdict.
 The join prints timings even when it later reports missing units.
 Preserve every observation when the watch changes hands.
+
+## Check each particle and pair the same draws (2026-12-30)
+
+The [fixture replay](history/audit_deploy_streams_2026_12_30.md)
+gave trial two the first trial’s draws for three of four particles.
+The fourth still moved enough to pass the maximum-motion check.
+Trace the uniforms as well as the IDs. Julia’s histogram uses the
+low 52 bits of a random word and the normal sampler uses the upper
+52 with a half-bin offset. Replaying the wrong conversion predicted
+the wrong motion despite using the right stream. For storage comparisons,
+replay each assigned stream on the other storage and compare the
+continued rows too. A saved memory image can agree with its own live
+rows while leaving the independent file writer untested.

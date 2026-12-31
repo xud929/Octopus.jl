@@ -1,0 +1,19 @@
+VERSION = v"1.12.4"
+Threads.nthreads() = 4
+global_rng_seed() = 0x0000000000000000
+global_rng_method() = :philox
+start = 0
+r.passed = true
+r.message = "All seven particle-tune subsets and distinct stochastic streams reached tracking."
+r.metrics = Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f4240, 0x00000000000f4241), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.001060165611844073, :backend => CPUThreadsBackend, :subsets_checked => 7)
+Octopus._GLOBAL_RNG_ID_COUNTER[] = 0x0000000000000000
+start = 73
+r.passed = true
+r.message = "All seven particle-tune subsets and distinct stochastic streams reached tracking."
+r.metrics = Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f4289, 0x00000000000f428a), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.0013741988934820842, :backend => CPUThreadsBackend, :subsets_checked => 7)
+Octopus._GLOBAL_RNG_ID_COUNTER[] = 0x0000000000000049
+start = 4294967296
+r.passed = true
+r.message = "All seven particle-tune subsets and distinct stochastic streams reached tracking."
+r.metrics = Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000001000f4240, 0x00000001000f4241), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.0020854096301354424, :backend => CPUThreadsBackend, :subsets_checked => 7)
+Octopus._GLOBAL_RNG_ID_COUNTER[] = 0x0000000100000000

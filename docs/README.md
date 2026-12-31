@@ -969,6 +969,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Fixture streams and storage replay](history/audit_deploy_streams_2026_12_30.md)
+  checks the particle-tune trials and both run artifact modes. It includes
+  [repeat instructions](history/audit_deploy_streams_2026_12_30.md#supervised-repeat)
+  for the standalone 57.8 worker.
+<!-- indexed-wholesale: history/audit_deploy_streams_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_streams_2026_12_30_evidence -->
+
 - [CI observations across handoffs](history/audit_deploy_ci_2026_12_30.md)
   records the attempt and artifact checks, four push runs and the
   duplicate report header follow-up.

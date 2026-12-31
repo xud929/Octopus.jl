@@ -1,0 +1,42 @@
+extracted exit 1 (summary rows, errors and warnings)
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Architecture integrity (core.jl) ===
+Architecture integrity |   49     49  2m42.1s
+=== extracted: Counter RNG smoke tests (beam_core.jl) ===
+Counter RNG smoke tests |    9      9  0.3s
+=== extracted: Philox4x32-10 matches the Random123 known-answer vectors (beam_core.jl) ===
+Philox4x32-10 matches the Random123 known-answer vectors |    4      4  0.1s
+=== extracted: Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells (beam_core.jl) ===
+Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells |   43     43  4.2s
+=== extracted: Particle tunes: distributions, histogram masses and keyed preparation (beam_core.jl) ===
+  UndefVarError: `pt_probe_optics` not defined in `Main`
+Particle tunes: distributions, histogram masses and keyed preparation |     1      1  1.3s
+!!! block failed: Particle tunes: distributions, histogram masses and keyed preparation -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Particle tunes: shared stochastic source-band warnings (beam_core.jl) ===
+  UndefVarError: `pt_probe_optics` not defined in `Main`
+Particle tunes: shared stochastic source-band warnings |     1      1  0.0s
+!!! block failed: Particle tunes: shared stochastic source-band warnings -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched (artifact_observers.jl) ===
+The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched |   90     90  50.2s
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Particle tunes: distributions, histogram masses and keyed preparation
+  FAILED: Particle tunes: shared stochastic source-band warnings
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus src/elements/radiation.jl:499
+
+tunes exit 0 (summary rows, errors and warnings)
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: test/particle_tunes_probe.jl ===
+=== extracted: Particle tunes: distributions, histogram masses and keyed preparation (beam_core.jl) ===
+Particle tunes: distributions, histogram masses and keyed preparation |   51     51  45.4s
+=== extracted: Particle tunes: shared stochastic source-band warnings (beam_core.jl) ===
+Particle tunes: shared stochastic source-band warnings |    5      5  1.4s
+=== extracted run finished; failed blocks: 0 ===
+┌ Warning: rng_id 1, claimed explicitly by a particle_tunes consumer, is already held in this process by a particle_tunes consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :particle_tunes
+└ @ Octopus src/math/counter_rng.jl:317
