@@ -91,6 +91,9 @@ Leave later rounds' paths free.
 The [offline tests](../../tools/harness/test_campaign.py) build small
 plans and try to invalidate an earlier check. Select a real independent
 verifier for each task. Its command must fail on a contrary control.
+Test it with stdout and stderr captured separately. The campaign
+test script sends its unittest transcript to stdout. A verdict
+visible only on stderr cannot satisfy the plan.
 The coordinator runs all prior checks again after each integration.
 This route reserves a single CPU slot for that foreground verification.
 Run GPU and Julia suite checks separately under the project rules.

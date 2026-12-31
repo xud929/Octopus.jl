@@ -29,7 +29,9 @@ active attempt, verifier, Julia driver and GPU use before execution.
 
 [Round one](history/audit_deploy_plan_2026_12_30.md) records the
 reproductions, repairs, restore drill, isolated reviews and controls.
-Use the commit message for combined results and the private receipt
+The [first transfer check](history/audit_deploy_output_2026_12_30.md)
+failed with an empty stdout. Verify its retry and preserve that failure.
+Use the commit messages for combined results and the private receipt
 for the transfer verifier. No Julia gate started in this round. The
 original chat owes the four-thread full CUDA gate on the assembled
 candidate, attended delivery and exact commit CI. OCT-DEPLOY and

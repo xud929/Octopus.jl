@@ -11,7 +11,8 @@ at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
 The [deployment scheduler review](history/audit_deploy_plan_2026_12_30.md)
-closes OCT-DEPLOY-PLAN. The live trial and publication remain under OCT-DEPLOY.
+closes OCT-DEPLOY-PLAN. Its [verdict correction](history/audit_deploy_output_2026_12_30.md)
+records the first failed transfer. The live trial and publication remain under OCT-DEPLOY.
 
 The [first coordinator](history/audit_chat_transfer_2026_12_30.md) records
 the assignment checks. The [recovery audit](history/audit_chat_recovery_2026_12_30.md)

@@ -1086,6 +1086,18 @@ class Schedule(ChatFixture):
         self.call("recover", error="changed schedule")
         self.call("send", "one", k, "A", error="changed schedule")
 
+    def test_verdict_stream(self):
+        # Chat verifiers consume only stdout. Run a nonrecursive real case.
+        cmd = [PYTHON, "-B", str(ROOT / "tools/harness/test_campaign.py"), "-v",
+               "Protocol.test_trial_checks_survive_optimization"]
+        run = subprocess.run(cmd, cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("Ran 1 test ", run.stdout)
+        self.assertEqual(run.stdout.splitlines()[-1], "OK")
+        bad = subprocess.run([*cmd[:-1], "Protocol.missing"], cwd=self.root, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertNotIn("OK", bad.stdout.splitlines())
+
     def test_frozen_budget(self):
         k = self.call("take", "one", self.begin())["attempt"]
         args = self.policy["tasks"][SECOND]
@@ -1510,4 +1522,10 @@ class Loop(ChatFixture):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    class CampaignRunner(unittest.TextTestRunner):
+        """Emit the actual unittest transcript on the verifier's verdict stream."""
+
+        def __init__(self, **options):
+            super().__init__(stream=sys.stdout, **options)
+
+    unittest.main(testRunner=CampaignRunner)

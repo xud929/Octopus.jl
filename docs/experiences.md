@@ -149,3 +149,11 @@ another check. On recovery, match the commit and re-read the logs
 before using the saved results. A registered process with no exit
 still needs investigation. Derive the order of completed work from
 its actual transfers when the remaining priorities can change.
+
+## Exercise the same output channel as the reader (2026-12-30)
+
+A development run captured both streams in one file, while the
+[transfer verifier](history/audit_deploy_output_2026_12_30.md)
+captured stdout alone. The tests passed but the queue correctly
+refused the empty receipt. Exercise a real subprocess with the
+consumer's stream separation and check failure as well as success.

@@ -969,6 +969,8 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Verifier output and the first transfer](history/audit_deploy_output_2026_12_30.md)
+  records the failed receipt and the separate-stream regression.
 - [Bounded selection and recovery](history/audit_deploy_plan_2026_12_30.md)
   records the deployment scheduler, interrupted checks and tested queue restore.
 <!-- indexed-wholesale: history/audit_deploy_plan_2026_12_30_unit_reports -->
