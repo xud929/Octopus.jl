@@ -1,6 +1,6 @@
 # OCT-DEPLOY after the API migration comparison
 
-**Status: awaiting approval.** This is the last scheduled transfer.
+**Status: approved, delivery only.** This is the last scheduled transfer.
 The original attended coordinator retains the existing, time-limited
 deployment authority only. No new launch is authorized.
 
@@ -124,3 +124,12 @@ A matching luminosity history can coexist with different moments
 and a different final beam.
 
 ## 8. Approval
+
+On 2026-12-30 the owner answered “Approve OCT-DEPLOY for six hours,
+including automatic successors and gated attended push.” The original
+coordinator resumes the [existing approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval)
+for the supervised 57.8 repeat, integration checks, controlled gate
+recovery, final CUDA gate and one attended fast-forward delivery to
+unchanged main, with read-only CI monitoring. All six coordinator
+claims have been released. No further successor. No authority beyond
+the original deadline. No change to OCT-AUTH.
