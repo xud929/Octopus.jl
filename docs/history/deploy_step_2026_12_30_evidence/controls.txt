@@ -1,0 +1,19 @@
+rejected ('arc', 'rows'): arc: wrong length
+rejected ('arc', 'rows', 61, 'compiled', 'nst'): arc[61]: got 61, expected 62
+rejected ('arc', 'rows', 60, 'step'): arc 61 step: got 0.1, expected 0.03278688524590164
+rejected ('arc', 'rows', 60, 'warnings'): arc 61 warnings: got 0, expected 1
+rejected ('arc', 'rows', 61, 'warnings'): arc 62 warnings: got 1, expected 0
+rejected ('arc', 'rows', 60, 'exits', -1): arc 61: incomplete survivor
+rejected ('arc', 'rows', 61, 'exits', 29): arc 62: exit after loss
+rejected ('arc', 'twin_exits', 2): arc exact: exit after loss
+rejected ('arc', 'rows', 60, 'warnings', 0, 'lost_pass'): arc 61 log.lost_pass: got 29, expected 30
+rejected ('arc', 'rows', 60, 'warnings', 0, 'twin_pass'): arc 61 log.twin_pass: got 60, expected 0
+rejected ('arc', 'rows', 1, 'warnings', 0, 'nst_needed'): arc 2 log.nst_needed: got 63, expected 62
+rejected ('cap', 'rows', 4, 'warnings', 0, 'nst_needed'): cap 63 log.nst_needed: wrong type
+rejected ('above', 'rows', 5, 'warnings', 0, 'nst_needed'): above 64 log.nst_needed: wrong type
+rejected ('arc', 'rows', 1, 'warnings', 0, 'message'): arc 2 message
+rejected ('lost', 1): boundary[1]: got True, expected False
+rejected ('shared_logger',): same logger: wrong length
+rejected ('fresh_logger',): fresh logger: wrong length
+rejected ('chord', 'rows', 0, 'compiled', 'L'): chord[0].compiled.L: got 1.8177033600622243, expected 2.0
+rejected ('sources', 'src/elements/lattice_magnets.jl'): sources.src/elements/lattice_magnets.jl: got '0000000000000000000000000000000000000000000000000000000000000000', expected '14a9bc6f6dae7d622a7b1533fd7ad92b293f6009239789200368bf188b401643'

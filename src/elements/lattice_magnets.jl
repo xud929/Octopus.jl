@@ -3080,7 +3080,8 @@ median 0.19). 0.2 m leaves 72 off-axis twins; 0.05 m, read against the 1 m truth
 leaves silent two losses the 1 m criterion warns whose twins stay within 0.1 m.
 The remedies named grow where the drift-kick design's per-pass residual carries
 the probe out slowly: 120 of the 3551 warnings name an nst above 16, 96 of them
-rectangular bends at order 2 (1.5 rad at L 2 names 62, 3 at 1 m). Cost (pinned
+rectangular bends at order 2 (1.5 rad at L 2 names 62, 14 at 1 m on
+`df4f7f0`, corrected by `docs/history/audit_deploy_step_2026_12_30.md`). Cost (pinned
 to one core, one thread, three interleaved rounds against df4f7f0, load 22 to
 27): a fresh compile whose verdict both rules share unchanged within the rounds'
 spread; that rectangular bend's warned compile, its remedy search included,

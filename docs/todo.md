@@ -10,6 +10,9 @@ For inherited items the first number in each source link is the line in the deli
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
+The [rectangular bend audit](history/audit_deploy_step_2026_12_30.md)
+closes 57.5. A separate chord conversion issue remains open below.
+
 The [generator ownership audit](history/audit_deploy_generator_2026_12_30.md)
 closes 71.8. The one-task rule now holds when the copied task has a
 cached line and after a static knob change rebuilds it.
@@ -71,6 +74,7 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
+| Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Duplicate shard report headers | Open | Reject two headers in one shard report even when the last is valid. Exercise the parser and join with contradictory and identical duplicates and a valid control. | [CI audit](history/audit_deploy_ci_2026_12_30.md#duplicate-shard-headers) <!-- task: OCT-SHARD-HEADER --> |
 | Fixture stream search near the UInt64 limit | Open | Exercise the two trial and four artifact ID requests at the top of the registry, including occupied candidates and counter addition overflow. Require distinct valid claimed IDs or a named refusal before partial assignment. | [Streams audit](history/audit_deploy_streams_2026_12_30.md#independent-calculation-and-controls) <!-- task: OCT-FIXTURE-RANGE --> |
 | Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |
@@ -90,7 +94,6 @@ delay, PIC gaps and flat W performance remain open.
 | The drift-kick body with skew content reads beyond the exact bound | Open | Isolate coupling error in the kicked body and retest both orders including skew gradient 0.01 missed by 0.03. Preserve the guard for all content beyond dipole and normal gradient. | [55](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L55) [record](history/simplification_batch_s3_2026_12_12.md) |
 | RefTilted marker | Open | Compare the tilted marker against exact identity in both precisions and explain or eliminate the residual. | [57.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57) [record](history/simplification_batch_s4_2026_12_13.md) |
 | Zero-field wrappers and untouched x | Open | Test zero-length zero-field kinds and other x-preserving maps below 0.5 mm offsets. Explain the retained wrap and untouched-coordinate failures. | [57.2](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57) [record](history/simplification_batch_s4_2026_12_13.md) |
-| Rectangular bend step warning | Open | Sweep nst around 62 in order-2 rectangular bends and verify the warning against the 0.1 m criterion. | [57.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57) [record](history/simplification_batch_s4_2026_12_13.md) |
 | Counter-relative fixture streams | Open | Vary the starting counter and verify particle-tune trial separation and file/memory fixture agreement within runs. | [57.8](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57) [record](history/simplification_batch_s4_2026_12_13.md) |
 | Short pitch and the curved guard | Open | Explain the margin below 2^-15 pitch sine (RV4-8). The 3 m bend read 5.3–17.6 ulps in Float32 against 32768, about 1900 times the larger reading. The 1 m bend read 3074. Check both precisions before splitting. Neither bend angle nor axes residue explained it. | [58.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L58) [record](history/faces_offset_horner_2026_12_13.md) |
 | Intermittent one-slice host delay | Open | Look for a change between blocks on one slice before altering synchronization. Separate the 3 ms delay from the reproduced five-slice spread and the resolved item 4. | [58.3](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L58) [record](history/faces_offset_horner_2026_12_13.md) [2](history/audit_cuda_device_2026_12_29.md#1-waiting-for-the-one-slice-and-five-slice-lenses) [3](history/audit_gaussian_selection_2026_12_28.md) |

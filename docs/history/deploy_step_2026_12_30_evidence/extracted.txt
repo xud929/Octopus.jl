@@ -1,0 +1,13 @@
+Julia 1.12.4, four CPU threads. Pass, optional Broken (skip), Total, Time.
+Rectangular bend warning finds the first silent step count at order 2 |  129    129  6.8s
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) |   31     31  4.1s
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) |   59     59  12.0s
+The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) |   58     58  4.5s
+The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) |   10     10  0.9s
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) |   47       1     48  17.4s
+bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160) |   29     29  3.8s
+Thin elements, markers and RBEND |  114    114  14.9s
+A magnetic turn validates before tracking and warns once per window |   25     25  52.3s
+Architecture integrity |   49     49  2m07.9s
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+No docstring is detached by comment lines |   11     11  0.1s

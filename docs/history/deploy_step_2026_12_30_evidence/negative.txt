@@ -1,0 +1,17 @@
+Process-local 1 m rule. Extracted regression, expected failure.
+   Evaluated: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1  …  0, 0, 0, 0, 0, 0, 0, 0, 0, 0] == [1, 1, 1, 1, 1, 1, 1, 1, 1, 1  …  1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+   Evaluated: (1, 2, 1, 0, 14) == (1, 2, 1, 0, 62)
+   Evaluated: (2, 2, 3, 0, 14) == (2, 2, 1, 0, 62)
+   Evaluated: (3, 2, 6, 0, 14) == (3, 2, 2, 0, 62)
+   Evaluated: (4, 2, 8, 0, 14) == (4, 2, 2, 0, 62)
+   Evaluated: (5, 2, 10, 0, 14) == (5, 2, 3, 0, 62)
+   Evaluated: (6, 2, 13, 0, 14) == (6, 2, 3, 0, 62)
+   Evaluated: (7, 2, 15, 0, 14) == (7, 2, 4, 0, 62)
+   Evaluated: (8, 2, 18, 0, 14) == (8, 2, 4, 0, 62)
+   Evaluated: (9, 2, 20, 0, 14) == (9, 2, 5, 0, 62)
+   Evaluated: (10, 2, 23, 0, 14) == (10, 2, 5, 0, 62)
+   Evaluated: (11, 2, 25, 0, 14) == (11, 2, 6, 0, 62)
+   Evaluated: (12, 2, 28, 0, 14) == (12, 2, 6, 0, 62)
+   Evaluated: (13, 2, 30, 0, 14) == (13, 2, 7, 0, 62)
+Test Summary:                                                         | Pass  Fail  Total  Time
+Rectangular bend warning finds the first silent step count at order 2 |   67    14     81  9.6s

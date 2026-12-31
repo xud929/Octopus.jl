@@ -1,4 +1,4 @@
-# OCT-DEPLOY after the generator ownership check
+# OCT-DEPLOY after the rectangular bend sweep
 
 **Status: approved, 2026-12-30.** The bounded campaign and its
 deadline in section 8 cover the next reserved successor.
@@ -20,7 +20,7 @@ tools/agent campaign --state "$state" chat status "$batch"
 ```
 
 The private branch is main with no remote. Its initial candidate
-was `7ad26e31`. The generator round started from clean `43fc9b6b`. Check
+was `7ad26e31`. The bend round started from clean `0b058ae3`. Check
 the released SHA and clean status before claiming. Leave the shared
 main and origin at the previously reported `ea66c1aa` and the paper
 checkout at `800d7465` alone. Reconcile active jobs, any verifier,
@@ -28,94 +28,94 @@ Julia suites and GPU use first.
 
 ## 2. Completed and owed
 
-The [generator audit](history/audit_deploy_generator_2026_12_30.md)
-closes 71.8. On eight CPU cases the copy had duplicated a generator
-claim until recompilation. The repaired copies refused all 24 ordinary
-continuations and retained turn 3. The owners reached 7. Read this
-commit message for test outcomes and the release receipts for the
-four cumulative checks. Verify the current candidate and hashes
-before taking the next ticket.
+The [bend audit](history/audit_deploy_step_2026_12_30.md) closes
+57.5. The historical 2 m rectangular bend first meets the current
+30-pass warning criterion at 62 steps. It crosses 0.1 m on pass 31.
+The old 1 m rule first went silent at 14 steps. The live docstring
+now gives that comparison. An independent chord conversion issue
+is open as OCT-RBEND-CHORD. Read the commit message, verify the
+five combined check logs and their hashes and confirm the new
+candidate before claiming.
 
 The [first transfer](history/audit_deploy_output_2026_12_30.md)
-used its one permitted retry. The [CI observer](history/audit_deploy_ci_2026_12_30.md)
-and [stream replay](history/audit_deploy_streams_2026_12_30.md)
-followed. At intake the 10 Schedule and nine DeliveryCI tests
-and the offline stream replay had matching logs and zero exits.
-The [repeat instructions](history/audit_deploy_streams_2026_12_30.md#supervised-repeat)
-supply the worker and verifier for the original coordinator. That
-coordinator owes the supervised 57.8 repeat, backend checks, full
-four-thread CUDA gate on the combined tree, attended delivery and
-exact SHA CI. OCT-DEPLOY stays open. Preserve the earlier evidence
-including the open OCT-FIXTURE-RANGE issue.
+used its one retry. The [CI observer](history/audit_deploy_ci_2026_12_30.md),
+[stream replay](history/audit_deploy_streams_2026_12_30.md)
+and [generator fix](history/audit_deploy_generator_2026_12_30.md)
+followed. At intake, the 10 Schedule and nine DeliveryCI tests
+and both offline replays had matching logs and zero exits.
+The original coordinator owes the [supervised 57.8 repeat](history/audit_deploy_streams_2026_12_30.md#supervised-repeat),
+backend checks, full four-thread CUDA gate on the combined tree,
+attended delivery and CI on the delivered SHA. Keep 57.8 and
+OCT-DEPLOY open. Preserve the previous reports, OCT-SHARD-HEADER
+and OCT-FIXTURE-RANGE.
 
-At 01:04 UTC on December 31, public run metadata showed
+At 01:18 UTC on December 31 public metadata showed
 [565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
-on `ea66c1aa` attempt 1 in progress and
+on `ea66c1aa` attempt 1 completed successfully. At intake,
 [564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
-on `f88d8a49` attempt 2 completed successfully. At transfer into
-this round the observer had checked the harness and CPU shards
-2–6 on both. Verify shard 1, MPI, join and artifact identity from
-the actual logs before counting a complete run. This metadata poll
-alone does not establish them.
+on `f88d8a49` attempt 2 also showed success and
 [552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
 attempt 2 remained failed with the earlier report of MPI units
-25–29 unrun.
-The original chat owns the [CI watch](guides/campaign.md#observe-a-push-across-handoffs).
-Keep existing attempts and evidence intact.
+25–29 unrun. These are metadata checks only. The prior observer
+had checked the harness and CPU shards 2–6 on 564 and 565.
+Reconcile remaining evidence including shard 1, MPI, join and
+artifact identity with the original coordinator's
+[CI watch](guides/campaign.md#observe-a-push-across-handoffs).
+Keep existing attempts intact.
 
 ## 3. Next task
 
-Verify the returned choice against the [ledger](todo.md). The forecast
-is 57.5, rectangular bend step warning. The [historical row](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L57)
-mentions nst up to 62 for order 2. Recover the bend and test both
-sides of the 0.1 m threshold against the actual steps and warning.
-Check the boundary convention and surrounding settings. Require
-evidence of sensitivity to the wrong decision. Preserve physics,
-thresholds and pending owner choices. Commit the measurements, an
-offline verifier, both reviews, the scoped record and ledger update.
+Verify the returned task against the [ledger](todo.md). The
+forecast is 68.6, API migration record differences. Recover the
+[original observation](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68)
+and inspect `validation/api_migration_preservation.jl` and its
+reference data. Compare fresh and frozen records. Admit only the
+declared luminosity key (`ip` versus `strong_beam_1`), s and
+probe path differences. Demonstrate that an unrelated change fails.
+Keep frozen evidence intact. Commit measurements, executable
+offline verification, both reviews, the audit and ledger outcome.
 
 Use Understand, Start or end, Audit, Diagnose, Perform scientific
 validation, Run an example, Change public documentation and Finish
-and commit plus the routes for any affected component. The batch
-owes the full CUDA gate before delivery.
+and commit plus the routes for any affected component. The combined
+tree owes the full CUDA gate before delivery.
 
 ## 4. Setup and time
 
 Use acnlinj4, the inherited model and effort, one writer and two
 concurrent native read-only reviewers in isolated clones. Use a
-private first Julia depot. At 01:06 UTC on December 31 about
-16984 seconds remained, including the 13700 second reserve.
-Check the clock again. Finish all private rounds by 02:01:06 UTC.
-Allow 960 seconds including verification and transfer for 57.5.
-The other remaining candidate is 68.6 with 1530 seconds budgeted.
+private first Julia depot. At 01:19 UTC on December 31 about
+16206 seconds remained, including the reserve of 13700 seconds.
+Check the clock again. Allow 1530 seconds including verification
+and transfer. Finish by 02:01:06 UTC. The approved schedule has
+six rounds. This is the last planned private transfer.
 
 ## 5. Reading
 
 Read [AGENTS.md](../AGENTS.md), this handoff, [session procedure](guides/session_handoff.md),
 [ledger](todo.md), [lessons](experiences.md), applicable topics
-including [magnet kernels](experiences/magnets.md) and
-[rounding](experiences/rounding.md), [standing decisions](experiences/decisions.md),
+including [artifacts](experiences/artifacts.md) and
+[API migrations](experiences/api.md), [standing decisions](experiences/decisions.md),
 [pending choices](decisions.md), [campaign guide](guides/campaign.md),
 [audit protocol](comprehensive_audit.md), [budget](history/deploy_plan_2026_12_30_evidence/budget.json)
-and the [historical source](history/simplification_batch_s4_2026_12_13.md).
+and the [source record](history/machine_description_items_2026_12_09.md).
 
 ## 6. Decisions
 
-The existing approval covers the next reserved launch. No new
-choices are needed. Preserve OCT-AUTH, scientific conventions and
-protected titles. Record owner questions and continue independently
-authorized work where safe.
+The existing approval covers the reserved launch. Preserve OCT-AUTH,
+scientific conventions and protected titles. Record owner questions
+and continue independent authorized work. If no successor remains,
+leave a handoff awaiting approval for future work. The original
+attended chat retains only its existing deployment authority.
 
 ## 7. Risks
 
-Check the length the integrator uses and capture warnings from
-the call that actually tests the step. Watch for repeated-log
-suppression. Earlier predicates recheck the combined tree, including
-the source hashes in both Julia probes. Verify the prior receipts,
-keep credentials and tickets outside Git and reconcile live owners.
-A reservation requires a matching client. Never replace a launch
-whose reply is uncertain. Keep the claim if a verifier outcome
-is missing.
+A broad exception for a new column can hide a changed observation.
+Compare row identities, shapes and values before classifying any
+difference. Prior checks verify source hashes. Read their inputs
+before changing shared files. Reconcile jobs and the actual client,
+preserve the claim for an unknown verifier outcome, and never
+replace an uncertain launch. Keep private state outside Git.
 
 ## 8. Approval
 

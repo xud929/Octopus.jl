@@ -191,3 +191,14 @@ Check the declaration in the spec, the bare input in the cached plan
 and the key in the committed table. Reverse which task runs first
 and verify the actual plan replacement. A refused call must leave
 the owner able to advance, including through its delayed history.
+
+## Read the remedy separately from the loss pass (2026-12-30)
+
+In the [rectangular bend sweep](history/audit_deploy_step_2026_12_30.md)
+the old 1 m rule lost the probe on pass 3 and recommended 14 steps.
+A timing label gave 3 as the recommendation. Read both fields from
+the warning, then track the candidates independently. Under the
+0.1 m rule 62 steps first kept the probe through pass 30, but it
+crossed on pass 31. Check at least one pass beyond the window.
+A fresh logger per compile distinguishes silence from an earlier
+warning consuming the same logger's message allowance.

@@ -969,6 +969,12 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Rectangular bend step warning](history/audit_deploy_step_2026_12_30.md)
+  compares the measured losses with the warning at 61 and 62 steps,
+  and corrects the historical comparison with the former 1 m limit.
+<!-- indexed-wholesale: history/audit_deploy_step_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_step_2026_12_30_evidence -->
+
 - [Generator ownership after copying a task](history/audit_deploy_generator_2026_12_30.md)
   follows the generator declaration, committed state and delayed kicks
   through a cached window and a line rebuild on both task types.

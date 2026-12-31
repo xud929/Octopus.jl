@@ -6587,6 +6587,41 @@ end
     @test length(w) == 1 && occursin("beyond 0.1 m in x or y or not finite under either model", string(w[1].message))
 end
 
+@testset "Rectangular bend warning finds the first silent step count at order 2" begin
+    # F5 (57.5). Follow complete magnet exits, including one pass past the
+    # warning window. Compile the exact model separately so neither the
+    # survival helpers nor the warning's remedy search supplies the oracle.
+    function first_loss(m, limit)
+        v = (1e-4, 0.0, 1e-4, 0.0, 0.0, 0.0)
+        for k in 1:limit
+            v = m(v...)
+            (!all(isfinite, v) || max(abs(v[1]), abs(v[3])) > 0.1) && return k
+        end
+        return 0
+    end
+    spec(n, model) = RBendSpec(L=2.0, angle=1.5, nst=n, integrator_order=2, bend_model=model)
+    @test first_loss(compile_runtime(spec(2, :exact)), 100) == 0  # pure dipole, exact in one step
+    rows = map(1:64) do n
+        # A fresh logger per compile keeps maxlog from hiding a repeated warning.
+        logs, m = Test.collect_test_logs(() -> compile_runtime(spec(n, :drift_kick)))
+        @test (m.nst, m.L, m.e1, m.e2, typeof(m).parameters[4]) == (n, 2.0, 0.75, 0.75, 2)
+        lost = first_loss(m, 32)
+        warnings = filter(l -> l.level == Base.CoreLogging.Warn &&
+                              startswith(string(l.id), "lattice_dk_large_step_"), logs)
+        (lost=lost, warnings=warnings)
+    end
+    @test [r.lost for r in rows[60:64]] == [30, 30, 31, 31, 32]
+    expected = [0 < r.lost <= 30 for r in rows]  # the exact twin lives through 100
+    @test findfirst(!, expected) == 62
+    @test length.(getproperty.(rows, :warnings)) == Int.(expected)
+    for (n, r) in pairs(rows)
+        isempty(r.warnings) && continue
+        w = only(r.warnings).kwargs
+        @test (w[:nst], w[:integrator_order], w[:lost_pass], w[:twin_pass], w[:nst_needed]) ==
+              (n, 2, r.lost, 0, findnext(!, expected, n + 1))
+    end
+end
+
 @testset "The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)" begin
     # The owner's answer 1 at the simplification batch's second session (2026-12-11; docs/HANDOFF.md section 8):
     # the order-4 kernels rounded the four Float64 constants one by one (`T(_FR_D2) * hstep`, ...), so in Float32
