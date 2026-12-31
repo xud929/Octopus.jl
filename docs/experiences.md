@@ -214,3 +214,13 @@ Even the next lock receipt added a field with the value `"nothing"`.
 Keep the old probe position in the comparison when adding the new
 channel position. Change a single unrelated value in each window
 to make sure the reader reaches it.
+
+## Retire release authority on the reviewed tree (2026-12-30)
+
+The [deployment trial](history/audit_deploy_release_2026_12_30.md)
+needed an approved base to run its worker and an awaiting handoff
+after delivery. Editing the status after the gate changes the tested
+tree. Put that transition in the operator's plan and recheck it with
+the assembled change. A crash after Git applies the patch must be
+recoverable with the outgoing status. Keep the worker unable to
+write the handoff.

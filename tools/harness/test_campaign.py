@@ -337,6 +337,46 @@ class CampaignFixture(unittest.TestCase):
         return publication.publish(self.db, self.root, self.state, request)
 
 
+class CloseHandoff(CampaignFixture):
+    """The operator may narrow authority in the reviewed candidate, never in a worker."""
+
+    def test_staged_expiration(self):
+        path = self.root / "docs/HANDOFF.md"
+        base = path.read_bytes()
+        self.approve(close_handoff=True)
+        self.assertEqual(self.run_batch(), "review")
+        offer = self.publish()
+        self.assertEqual(path.read_bytes(), base)
+        with patch.object(publication, "staged", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            self.publish("stage", tree=offer["tree"])
+        self.assertEqual(path.read_bytes(), base.replace(b"Status: approved", b"Status: awaiting approval"))
+        self.assertEqual(routes.handoff(self.root), "awaiting approval")
+        self.assertEqual(self.publish("stage", tree=offer["tree"])["staged"], offer["tree"])
+        self.assertEqual(runner.tree(self.root), offer["tree"])
+        self.assertEqual(sum(r["event"] == "staged" for r in self.info()["events"]), 1)
+
+    def test_no_implicit_change(self):
+        for value in (1, "false", None):
+            with self.assertRaisesRegex(ValueError, "close_handoff"):
+                self.approve(close_handoff=value)
+        with self.assertRaisesRegex(ValueError, "protected"):
+            self.approve(dict(self.first, outputs=["docs/HANDOFF.md"]), close_handoff=True)
+        self.approve(close_handoff=False)
+        self.assertEqual(self.run_batch(), "review")
+        self.publish("stage", tree=self.publish()["tree"])
+        self.assertEqual(routes.handoff(self.root), "approved")
+
+    def test_assembled_verifier_sees_expiration(self):
+        cmd = [PYTHON, "-c", "from pathlib import Path; import sys; "
+               "sys.exit(19) if 'awaiting approval' in Path('docs/HANDOFF.md').read_text() else print('pass')"]
+        self.approve(dict(self.first, check=cmd), close_handoff=True)
+        self.assertEqual(self.run_batch(), "review")
+        with self.assertRaisesRegex(ValueError, "assembled"):
+            self.publish()
+        self.assertEqual(routes.handoff(self.root), "approved")
+        self.assertIsNone(self.info()["candidate"])
+
+
 class Recovery(CampaignFixture):
     """Use live parent identities and disposable Git candidates. Gate output is synthetic."""
 

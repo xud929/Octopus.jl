@@ -116,6 +116,10 @@ def validate_final(state, batch, plan):
                 and spec["expect"] in log.read_text().splitlines(), "assembled evidence changed")
 
 
+def outgoing_status(plan):
+    return "awaiting approval" if plan.get("close_handoff") else "approved"
+
+
 def candidate(db, state, batch, plan, root, records, guard=None):
     """Replay verified patches in order. Never promote a mutable worker directory."""
     name = batch["id"]
@@ -164,6 +168,15 @@ def candidate(db, state, batch, plan, root, records, guard=None):
         routes.check_keys(body)
         todo.write_text(body.rstrip() + f"\n\n{link} records the reviewed results.\n")
         index.write_text(index.read_text().rstrip() + f"\n\n- {link}\n")
+        # Only the reviewed plan may retire its own approval. Include the
+        # change in the patch, assembled checks, gate and crash reconciliation.
+        if plan.get("close_handoff"):
+            require(routes.handoff(work) == "approved", "expected the approved handoff")
+            handoff = work / "docs/HANDOFF.md"
+            updated = handoff.read_bytes().replace(b"**Status: approved", b"**Status: awaiting approval", 1)
+            handoff.write_bytes(updated)
+            require(routes.handoff(work) == outgoing_status(plan), "handoff did not close")
+            git("add", "docs/HANDOFF.md", root=work)
         git("add", "docs/todo.md", "docs/README.md", str(report.relative_to(work)), root=work)
         git("diff", "--cached", "--check", root=work)
         target = tree(work)
@@ -281,7 +294,7 @@ def publish(db, root, state, args, guard=None):
         require(batch["candidate"] and args.tree == batch["candidate"], "review the exported tree first")
         # Reconcile a crash between git apply and the state transaction.
         if (git("rev-parse", "HEAD", root=root) == plan["head"] and
-                tree(root) == args.tree and routes.handoff(root) == "approved"):
+                tree(root) == args.tree and routes.handoff(root) == outgoing_status(plan)):
             return staged(db, name, args.tree)
     store.checkout(root, plan["head"])
     target, patch, final = candidate(db, state, batch, plan, root, records, guard)

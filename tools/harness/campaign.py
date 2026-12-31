@@ -92,7 +92,9 @@ def eligible_task(db, t, eligible, protected, names):
 
 
 def approve(db, root, plan):
-    require(isinstance(plan, dict) and set(plan) == PLAN, "expected plan fields " + str(sorted(PLAN)))
+    require(isinstance(plan, dict) and set(plan) in (PLAN, PLAN | {"close_handoff"}),
+            "expected plan fields " + str(sorted(PLAN)) + " and optional close_handoff")
+    require(type(plan.get("close_handoff", False)) is bool, "close_handoff must be a boolean")
     store.checkout(root, plan["head"])
     store.line(plan["goal"])
     for k in ("seconds", "max_attempts", "no_progress", "threads"):

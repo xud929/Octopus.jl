@@ -1001,6 +1001,10 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [OCT-DEPLOY transfers and attended release](history/audit_deploy_release_2026_12_30.md)
+  covers six coordinator sessions, resumed CI watches and approval expiry.
+<!-- indexed-wholesale: history/deploy_release_2026_12_30_evidence -->
+
 - [Verifier output and the first transfer](history/audit_deploy_output_2026_12_30.md)
   records the failed receipt and the separate-stream regression.
 - [Bounded selection and recovery](history/audit_deploy_plan_2026_12_30.md)

@@ -338,6 +338,14 @@ program paths. For a runnable two-task example see
 }
 ```
 
+- An optional boolean `close_handoff` on the standalone plan defaults
+  to false. To end a time-limited approval with the delivered commit,
+  prepare the next handoff on the approved base and set it to true.
+  Keep the approval record accessible in Git. Only the publisher
+  changes the status from approved to awaiting approval, inside the
+  exported candidate. Examine that change before staging. It is part
+  of the assembled checks and the bound gate. A worker still cannot
+  propose any change to the handoff. This option grants no authority.
 - Pick independent verifiers that read the result and fail on a contrary
   control. They run in the clone. Do not use a command that simply
   prints the expected text. Pin the executable and script arguments

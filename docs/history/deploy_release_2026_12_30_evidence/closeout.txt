@@ -1,0 +1,14 @@
+test_assembled_verifier_sees_expiration (__main__.CloseHandoff.test_assembled_verifier_sees_expiration) ... ok
+test_no_implicit_change (__main__.CloseHandoff.test_no_implicit_change) ... ok
+test_staged_expiration (__main__.CloseHandoff.test_staged_expiration) ... ok
+test_blocked_and_inactive (__main__.Queue.test_blocked_and_inactive) ... ok
+test_transaction_after_interrupted_stage (__main__.Queue.test_transaction_after_interrupted_stage) ... ok
+test_reject_altered_final_check (__main__.Queue.test_reject_altered_final_check) ... ok
+test_published_once_after_commit (__main__.Queue.test_published_once_after_commit) ... ok
+test_ambiguous_plan (__main__.Queue.test_ambiguous_plan) ... ok
+test_ambiguous_handoff (__main__.Loop.test_ambiguous_handoff) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 17.923s
+
+OK

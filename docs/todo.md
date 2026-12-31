@@ -1,5 +1,9 @@
 # Software work
 
+The [deployment transfer review](history/audit_deploy_release_2026_12_30.md)
+accounts for the six private rounds. OCT-DEPLOY requires publication
+and the CI join on that publication before closure.
+
 Open engineering and numerical validation. Check the [pending decisions](decisions.md),
 [deferred work](deferred.md) and [standing rules](experiences/decisions.md)
 before adopting a change. The [archive](history/todo_ledger_archive.md)

@@ -1,0 +1,165 @@
+{
+  "sha": "f88d8a496c7f5f0f87d8dd262188686639143b42",
+  "run_id": 52810264324,
+  "attempt": 2,
+  "number": 564,
+  "status": "completed",
+  "conclusion": "success",
+  "verdict": "passed",
+  "checks": {
+    "harness": "passed",
+    "shard-1": "passed",
+    "shard-2": "passed",
+    "shard-3": "passed",
+    "shard-4": "passed",
+    "shard-5": "passed",
+    "shard-6": "passed",
+    "join": "passed",
+    "mpi": "passed"
+  },
+  "jobs": {
+    "harness": 163489565657,
+    "shard-5": 163489565905,
+    "shard-4": 163489565933,
+    "shard-6": 163489565935,
+    "shard-3": 163489565996,
+    "shard-2": 163489566137,
+    "shard-1": 163489566361,
+    "join": 163688758293
+  },
+  "issues": {},
+  "details": {
+    "harness": {
+      "tests": [
+        17,
+        43
+      ]
+    },
+    "shard-5": {
+      "files": [
+        "analysis_twiss.jl",
+        "cuda.jl",
+        "contracts_metadata.jl",
+        "madx_ptc.jl",
+        "large_lattice_execution.jl",
+        "examples_validation.jl"
+      ],
+      "artifact": "18289115942",
+      "sha256": "9bcdf3aa064cff1a0d53221908ca915778e15cf5fa3f8bc0d7f844d21840abc1",
+      "workers": 6,
+      "units": 199,
+      "passed": 113581,
+      "broken": 27,
+      "accounting": 22
+    },
+    "shard-4": {
+      "files": [
+        "core.jl",
+        "lattice_machine.jl",
+        "turn_modulation.jl",
+        "strong_beam_scales.jl",
+        "madx_reference.jl",
+        "task_selection.jl"
+      ],
+      "artifact": "18290290309",
+      "sha256": "a393d0fdcaa6ed840fb2fc36d16aa2bdb14389a5882b3ab9f44ac166b7b06b1b",
+      "workers": 6,
+      "units": 269,
+      "passed": 16963,
+      "broken": 26,
+      "accounting": 22
+    },
+    "shard-6": {
+      "files": [
+        "beam_core.jl",
+        "strong_strong.jl",
+        "madx_expressions.jl",
+        "ptc_elements.jl",
+        "cuda_validation.jl",
+        "rounding_float32.jl"
+      ],
+      "artifact": "18289907193",
+      "sha256": "faee08261c9cb30a8fe04b474c0f7c14d486409f3b29a2de1799add303900012",
+      "workers": 6,
+      "units": 219,
+      "passed": 42051,
+      "broken": 67,
+      "accounting": 22
+    },
+    "shard-3": {
+      "files": [
+        "artifact_observers.jl",
+        "madx_geometry.jl",
+        "lattice_identity.jl",
+        "emittance_interface.jl",
+        "beam_reference.jl",
+        "rounding_float64.jl"
+      ],
+      "artifact": "18289792833",
+      "sha256": "166ce1571df7beafbb1c07080e9a90fe8115abf712f25c1b6f25a6c83c6d11fe",
+      "workers": 6,
+      "units": 122,
+      "passed": 9793,
+      "broken": 14,
+      "accounting": 22
+    },
+    "shard-2": {
+      "files": [
+        "elements_tracking.jl",
+        "machine_composition.jl",
+        "madx_translator.jl",
+        "element_constructors.jl",
+        "reference_preparation.jl"
+      ],
+      "artifact": "18288059247",
+      "sha256": "c8dd8207d556ddb81a758d6d865af54c654e2c8bf2ae1593e0e6212f2c406c66",
+      "workers": 5,
+      "units": 270,
+      "passed": 15736,
+      "broken": 59,
+      "accounting": 19
+    },
+    "shard-1": {
+      "files": [
+        "mpi.jl"
+      ],
+      "artifact": "18292605860",
+      "sha256": "08dde1c99dbb2e0378903e0370307312419d069e5e8ee4e487f75e5d51819d04",
+      "workers": 1,
+      "units": 25,
+      "passed": 4346,
+      "broken": 0,
+      "accounting": 7
+    },
+    "mpi": {
+      "shard": "shard-1",
+      "passed": [
+        3085,
+        16,
+        10,
+        25,
+        12
+      ]
+    },
+    "not_run": [],
+    "verdict": [
+      "SHARD JOIN: green: 6 shards, 30 files, 1104 testset units, each exactly once, one suite, one set of settings"
+    ],
+    "join": {
+      "suite": "e61e81c9739df4ccc33400e904fdc32f3871b3a6fe850773118cfdf5e455a501",
+      "files": 30,
+      "units": 1104
+    }
+  },
+  "logs": {
+    "harness": "8a443e93e33ed658a40664a168f1b08fa253bc90a6ceb6da21cb61fda169b02b",
+    "shard-5": "3458edd0898264a1680916fa912bd4c57550eb5fc560946eff1e917a62069ed5",
+    "shard-4": "4674a0aa15db474aaf960557774698c1b67d294e7780e06c7ee9e14489f73bbe",
+    "shard-6": "9992c8d7d4dcf12111eaec4f0ce1cabe386241b9e342f1007847fe0184f73862",
+    "shard-3": "830cf7524099d360a213a6a534a8e66bac9a281e99c31abda59b94e782a59348",
+    "shard-2": "9552f80dd16a33ea15b28423d704084c02acfa6666c310235f23f7596f594caa",
+    "shard-1": "078a3bb164edc339ca05cd250a215ba6edb9164f0d58c60c47aa583179de7d8f",
+    "join": "3a625d6990b3a91b29fa1ea1e61d44889ce362f523bda0144aff1adcd7164c06"
+  },
+  "observation": "000002-a6c45e5aa1264968ffd42f5b4d7c3ac879b00eaef125a2b4f848a100204394ca.json"
+}

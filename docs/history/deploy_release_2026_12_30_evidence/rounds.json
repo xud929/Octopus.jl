@@ -1,0 +1,331 @@
+{
+  "batch": "9381c465afa548b099ee81e0df070670",
+  "digest": "f5f6901ee22684694c15c7922a662d109c7e25d1ea5ce224adf4d019f920fb62",
+  "deadline": 1798696166.6762338,
+  "schedule": "470ff49aac5f8d256d8d16505dbef3b73c2cfc26e0b1012e49aed99b20ea3d1f",
+  "rounds": [
+    {
+      "task": "OCT-DEPLOY-PLAN",
+      "base": "7ad26e31707fff4198cbc51fcab06505c208715f",
+      "head": "55fb0f11e433800991c63c31bfa11aca9bef4b83",
+      "attempt": "bae87b4fccdf4d6e923ca55e85bbd37f",
+      "claimed": 1798674707.035278,
+      "released": 1798675777.2794626,
+      "jobs": [
+        {
+          "assignment": "e726418ef4d24bda8d02ea97a0e45fba",
+          "report": "docs/history/audit_deploy_plan_2026_12_30_unit_reports/U1_report.md",
+          "sha256": "40bc93db0869b2ac54843ef5f21996960ed29e0ac9302d0d6c4a1335e2358c7f",
+          "work": [
+            1798674727,
+            1798674893
+          ]
+        },
+        {
+          "assignment": "7e4f9804764a4e109182533a8a2c3c3a",
+          "report": "docs/history/audit_deploy_plan_2026_12_30_unit_reports/U2_report.md",
+          "sha256": "c129b142eca80ac6609e73ff027b661e5cb10371a5928c3a43dfcd3420482589",
+          "work": [
+            1798674734,
+            1798674841
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "545660345838ae023164f5c6c653248811ac1c1fe472d14357e031c4bd5d37ab",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 37.302s\n\nOK\n"
+        }
+      ]
+    },
+    {
+      "task": "OCT-DEPLOY-CI",
+      "base": "55fb0f11e433800991c63c31bfa11aca9bef4b83",
+      "head": "d2682059901ad2c83e197cbd5c29b2769a9e541b",
+      "attempt": "06a6d3075cf34d59b7fc22ac6c67fa32",
+      "claimed": 1798675838.4532926,
+      "released": 1798676692.9159153,
+      "jobs": [
+        {
+          "assignment": "f37a40346ddf490c95be7b812ded336b",
+          "report": "docs/history/audit_deploy_ci_2026_12_30_unit_reports/U3_report.md",
+          "sha256": "f8fc7260f227f2e6b5870f5c8a4f47eaa245ebc49e9ea8f52893683c2f62779f",
+          "work": [
+            1798675868,
+            1798675911
+          ]
+        },
+        {
+          "assignment": "17952b9eba924d4cacc86f1cf2a520a5",
+          "report": "docs/history/audit_deploy_ci_2026_12_30_unit_reports/U4_report.md",
+          "sha256": "2a25575e1f60a1c0789e35dddb5c0cd8b65bdb9decef6679ec5a27dc63d325cc",
+          "work": [
+            1798675886,
+            1798675947
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "e39a96220af8bb557298f775cdee892483af613d316d79010f38b20359b44f75",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 38.042s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-CI",
+          "exit": 0,
+          "sha256": "6ba7170d540400e59fdc2486c843b44badcad85a6c8d5f3092a66d6e370c4b53",
+          "stdout": "test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok\ntest_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok\ntest_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok\ntest_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok\ntest_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok\ntest_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok\ntest_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok\ntest_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok\ntest_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.227s\n\nOK\n"
+        }
+      ],
+      "thread_sha256": "d3ca2aed078581b6fa6a00dd2153a57678bf8fe5044f5ff4e2efc025e77d12a5",
+      "reserved": 1798675784.9562662
+    },
+    {
+      "task": "OCT-DEPLOY-STREAMS",
+      "base": "d2682059901ad2c83e197cbd5c29b2769a9e541b",
+      "head": "43fc9b6b0dcd58b15ee12134a524c61d09d6af65",
+      "attempt": "7aad6e2029964cf3aa302dc966aae9f8",
+      "claimed": 1798676757.9764209,
+      "released": 1798677947.6810777,
+      "jobs": [
+        {
+          "assignment": "dc097fee1c5c439abf3256de5ea3f1f2",
+          "report": "docs/history/audit_deploy_streams_2026_12_30_unit_reports/U5_report.md",
+          "sha256": "028bdb0058e8431793b258c0df858d85c746707e163d01c4baaac2a02905e156",
+          "work": [
+            1798676808,
+            1798676905
+          ]
+        },
+        {
+          "assignment": "5ce4a1d2a3b74486b821baac1f7c158e",
+          "report": "docs/history/audit_deploy_streams_2026_12_30_unit_reports/U6_report.md",
+          "sha256": "47ed9ca4b07540624f4ecb54c7a72b070d40944647423d31b96e44efd1869565",
+          "work": [
+            1798676829,
+            1798676857
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "99c506b23aaaed1cfbb0ac8f1c356c975635bb2e8ef9517111d5a9e021807ebc",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 38.260s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-CI",
+          "exit": 0,
+          "sha256": "0d831b77ea3f9f1a48852fad82a210f7c0e9d2e16f3a17fcdf38b3c80b94f559",
+          "stdout": "test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok\ntest_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok\ntest_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok\ntest_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok\ntest_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok\ntest_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok\ntest_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok\ntest_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok\ntest_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.236s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-STREAMS",
+          "exit": 0,
+          "sha256": "1a24e188294c85528a20f2e27c4237242d94e8fd7b348b71c1bd7109d44fb223",
+          "stdout": "OCT-DEPLOY-STREAMS verified\n"
+        }
+      ],
+      "thread_sha256": "041acc5bf059fde235401581a9c2ee1f8ba2da9acd825edc05c79ae12c8d7bf1",
+      "reserved": 1798676699.6997933
+    },
+    {
+      "task": "71.8",
+      "base": "43fc9b6b0dcd58b15ee12134a524c61d09d6af65",
+      "head": "0b058ae3a77ad6b3b620b82a01343c510ba45b1f",
+      "attempt": "043e7c3cb9254e2fad2ab4b3e600916f",
+      "claimed": 1798678020.7746563,
+      "released": 1798679273.0647094,
+      "jobs": [
+        {
+          "assignment": "d9b8f3d46ea54555ba484f285e3c3d29",
+          "report": "docs/history/audit_deploy_generator_2026_12_30_unit_reports/U7_report.md",
+          "sha256": "3992544973970a8e490351cfd84b44e4fd4401d6f6d4ac2c204aee5b2f443de6",
+          "work": [
+            1798678055,
+            1798678083
+          ]
+        },
+        {
+          "assignment": "02f4e4e68a8d40799baa4a581b8bb7cf",
+          "report": "docs/history/audit_deploy_generator_2026_12_30_unit_reports/U8_report.md",
+          "sha256": "f4f27817285fab145dbb31e9e65de48eed009fcd1de606a5ef023cc465319855",
+          "work": [
+            1798678076,
+            1798678125
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "f897be31158b63f7e759b7c512a98c4f679d2ff17aad4959dbcc85dfe3add5dd",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 37.833s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-CI",
+          "exit": 0,
+          "sha256": "990a674fdd5b1c44b54c71929ae201a1f948de826a1ce5eb1796181beeef1733",
+          "stdout": "test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok\ntest_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok\ntest_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok\ntest_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok\ntest_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok\ntest_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok\ntest_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok\ntest_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok\ntest_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.231s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-STREAMS",
+          "exit": 0,
+          "sha256": "1a24e188294c85528a20f2e27c4237242d94e8fd7b348b71c1bd7109d44fb223",
+          "stdout": "OCT-DEPLOY-STREAMS verified\n"
+        },
+        {
+          "task": "71.8",
+          "exit": 0,
+          "sha256": "42ac1ba998d37d1cfec25523d614a8469944e069e88719922f54cab2ea53cd93",
+          "stdout": "71.8 verified\n"
+        }
+      ],
+      "thread_sha256": "4c9c97470314c5aff8096a5b26eddc18afba6b29b0d998f4fe2c3d91de12c038",
+      "reserved": 1798677954.5942883
+    },
+    {
+      "task": "57.5",
+      "base": "0b058ae3a77ad6b3b620b82a01343c510ba45b1f",
+      "head": "b60760fad2f6f4373a3e41b056d4ac87683e9aad",
+      "attempt": "af8499f1034f41edbe4cc0b57c13939b",
+      "claimed": 1798679334.698714,
+      "released": 1798680397.7119694,
+      "jobs": [
+        {
+          "assignment": "d24538fbf1954a6ab72061db1ad1d878",
+          "report": "docs/history/audit_deploy_step_2026_12_30_unit_reports/U10_report.md",
+          "sha256": "7e44ac3d49b612f183c942b254ecd4ee9a16f76133b37571cdd73846f93767ca",
+          "work": [
+            1798679401,
+            1798679441
+          ]
+        },
+        {
+          "assignment": "bf0fa08c24b34d42adf45fc01259da06",
+          "report": "docs/history/audit_deploy_step_2026_12_30_unit_reports/U9_report.md",
+          "sha256": "52fecce1c59b430c299fcb7d0088ad1ffb416cdca29396d8f9656380342c83c1",
+          "work": [
+            1798679377,
+            1798679433
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "6f1bbb263063fe2c459cab6f8f5bf390750267bab17d6d284b4fdb48d0040f75",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 37.752s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-CI",
+          "exit": 0,
+          "sha256": "b6a68a2bb44c143a2ed6712c16e2f9f5acd77d0383c1b5b99f07005222095096",
+          "stdout": "test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok\ntest_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok\ntest_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok\ntest_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok\ntest_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok\ntest_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok\ntest_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok\ntest_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok\ntest_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.237s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-STREAMS",
+          "exit": 0,
+          "sha256": "1a24e188294c85528a20f2e27c4237242d94e8fd7b348b71c1bd7109d44fb223",
+          "stdout": "OCT-DEPLOY-STREAMS verified\n"
+        },
+        {
+          "task": "71.8",
+          "exit": 0,
+          "sha256": "42ac1ba998d37d1cfec25523d614a8469944e069e88719922f54cab2ea53cd93",
+          "stdout": "71.8 verified\n"
+        },
+        {
+          "task": "57.5",
+          "exit": 0,
+          "sha256": "0773937ec75dbeca74c29ea997ad4ee0af6f45041e7128542f1638ae5f528e94",
+          "stdout": "57.5 verified\n"
+        }
+      ],
+      "thread_sha256": "1a87c676a88d6d2a39d9794ed750af6a2861206892e791ed21a9cff746a5817d",
+      "reserved": 1798679280.2178764
+    },
+    {
+      "task": "68.6",
+      "base": "b60760fad2f6f4373a3e41b056d4ac87683e9aad",
+      "head": "e31ad4ec7197b77fe154c209a355daa79a00a7f0",
+      "attempt": "78d3262957854037936cc4bde570706d",
+      "claimed": 1798680454.4649017,
+      "released": 1798682246.5121844,
+      "jobs": [
+        {
+          "assignment": "f3178b154da14c6cae6c3e88985061b5",
+          "report": "docs/history/audit_deploy_migration_2026_12_30_unit_reports/U11_report.md",
+          "sha256": "5713e35070f49d7941f401d2032cd9e67855d909932b6d0d42c809f454302bb3",
+          "work": [
+            1798680502,
+            1798680602
+          ]
+        },
+        {
+          "assignment": "22af7354ea414d26912d9e4fe657274d",
+          "report": "docs/history/audit_deploy_migration_2026_12_30_unit_reports/U12_report.md",
+          "sha256": "e23e598255e4beca766730fe4ff66705a674ac8cd2e293af7268ac3e83d8f038",
+          "work": [
+            1798680522,
+            1798680600
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "task": "OCT-DEPLOY-PLAN",
+          "exit": 0,
+          "sha256": "96ef3f580cfe484f4ddb84f7f912781fb6981b4dcca7d9111b0735a09423f462",
+          "stdout": "test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok\ntest_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok\ntest_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok\ntest_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok\ntest_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok\ntest_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok\ntest_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok\ntest_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok\ntest_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok\ntest_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 37.042s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-CI",
+          "exit": 0,
+          "sha256": "027b5c7fc46cbe13d2f4dfee4b570102cbda613516f0fe56b83f44c3c4fa0af0",
+          "stdout": "test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok\ntest_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok\ntest_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok\ntest_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok\ntest_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok\ntest_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok\ntest_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok\ntest_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok\ntest_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.223s\n\nOK\n"
+        },
+        {
+          "task": "OCT-DEPLOY-STREAMS",
+          "exit": 0,
+          "sha256": "1a24e188294c85528a20f2e27c4237242d94e8fd7b348b71c1bd7109d44fb223",
+          "stdout": "OCT-DEPLOY-STREAMS verified\n"
+        },
+        {
+          "task": "71.8",
+          "exit": 0,
+          "sha256": "42ac1ba998d37d1cfec25523d614a8469944e069e88719922f54cab2ea53cd93",
+          "stdout": "71.8 verified\n"
+        },
+        {
+          "task": "57.5",
+          "exit": 0,
+          "sha256": "0773937ec75dbeca74c29ea997ad4ee0af6f45041e7128542f1638ae5f528e94",
+          "stdout": "57.5 verified\n"
+        },
+        {
+          "task": "68.6",
+          "exit": 0,
+          "sha256": "90231387bff8f38399ab560cfe63a2a45c3d6a2e7ab22f896f14663be0d8acb6",
+          "stdout": "68.6 verified\n"
+        }
+      ],
+      "thread_sha256": "a1d315508ebc9ccd9e27a2b7bb0a2816e7f9de51ee4edea571493a3a6073a93f",
+      "reserved": 1798680407.0199797
+    }
+  ],
+  "failed": {
+    "task": "OCT-DEPLOY-PLAN",
+    "attempt": "bae87b4fccdf4d6e923ca55e85bbd37f",
+    "time": 1798675653.2416515,
+    "exit": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
