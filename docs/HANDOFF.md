@@ -1,6 +1,6 @@
 # Octopus after OCT-DEPLOY
 
-**Status: awaiting approval, 2026-12-31.** The campaign has ended.
+**Status: approved, 2026-12-31.** OCT-DEPLOY has ended.
 There is no successor, standing authority or second approved push.
 
 ## 1. Verify the transfer
@@ -84,3 +84,9 @@ An apparent CI status regression can be stale. A matching luminosity
 history does not establish matching endpoint coordinates.
 
 ## 8. Approval
+
+On 2026-12-31 the owner requested “Update the handoff.” Approval
+covers preparing OCT-LOOP, the short startup prompt, the software
+ledger, design, lessons, evidence and local documentation commits.
+Keep the next handoff awaiting a single campaign interview. No
+implementation, launch, scheduling, push or change to OCT-AUTH.
