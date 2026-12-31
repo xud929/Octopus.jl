@@ -43,7 +43,10 @@ Kinds: receipt_field (consumer, path, old/new presence, an optional new-value
 expectation), receipt_count (consumer whose receipt SET is unchanged while the
 count moves in the declared direction), receipt_consumer (a consumer present on
 one side only), output_key (an artifact outputs key present on one side only),
-compiled_text (regex normalizations that must make the two projections equal).
+compiled_text (regex normalizations that must make the two projections equal),
+weak_strong_artifact (the exact step-9 channel, position and probe path,
+including the receipt and every saved control window, deterministic CPU only).
+The last prediction must stand alone on its records and uses no device floors.
 
 Device floors (ruling 48, the CUDA arm). `--device-floors ARCHIVE` judges the
 records whose device reductions are not deterministic (the atomic deposits of
@@ -60,6 +63,7 @@ a record above its bound is `different`, never relaxed.
 """
 import argparse
 import collections
+import copy
 import fnmatch
 import hashlib
 import itertools
@@ -105,7 +109,7 @@ VOLATILE_RECEIPT_FIELDS = {
 NON_PHYSICS_OUTPUTS = ("execution", "machine", "beam_references")
 IDENTITY_KEYS = ("driver_sha256", "manifest_sha256", "julia", "source", "project", "threads",
                  "rank", "ranks", "cuda", "device", "placement", "config")
-DECLARATION_KINDS = ("receipt_field", "receipt_count", "receipt_consumer", "output_key", "compiled_text")
+DECLARATION_KINDS = ("receipt_field", "receipt_count", "receipt_consumer", "output_key", "compiled_text", "weak_strong_artifact")
 PHYSICS_SCALE_CONSUMERS = ("strong_beam_scale", "strong_strong_collision")
 
 
@@ -163,6 +167,9 @@ def load_declarations(path):
                 raise SystemExit(f"declaration {d['id']}: {d['kind']} predicts presence on exactly one side")
             if d["kind"] == "output_key" and "key" not in d:
                 raise SystemExit(f"declaration {d['id']}: output_key needs `key`")
+        if d["kind"] == "weak_strong_artifact":
+            if not same(d.get("old"), STEP9_OLD) or not same(d.get("new"), STEP9_NEW):
+                raise SystemExit(f"declaration {d['id']}: expected {STEP9_OLD} -> {STEP9_NEW}")
         if d["kind"] == "receipt_field" and (d.get("new_value") or {}).get("type") == "string_by_record":
             entries_by_record = d["new_value"].get("values")
             if not entries_by_record or not all(isinstance(e.get("records"), list) and e["records"] and isinstance(e.get("equals"), str)
@@ -623,6 +630,77 @@ def device_judgement(a, b, archive_value, coordinates, before_physics, after_phy
 
 # -------------------------------------------------------------------- compare
 
+# Plan step 9, owner decision 17 (ii)–(iv). The prediction belongs to the
+# preservation fixture, not to arbitrary artifacts or strong-strong IPs.
+STEP9_OLD = {"channel": "strong_beam_1"}
+STEP9_NEW = {"channel": "ip", "s": 0.125, "path": "ring1/beam1"}
+
+
+def step9_record(record, name, expected):
+    """Validate one CPU fixture and return a private copy in the old spelling."""
+    value = copy.deepcopy(record)
+    case, precision, turns = value["case"], value["precision"], value["turns"]
+    if (case not in ("ws_derived", "ws_explicit") or precision not in ("Float32", "Float64")
+            or name != f"{case}_{precision}_artifact_rank0.toml" or value["output"] is not True
+            or type(turns) is not int or turns < 1 or value["next_turn"] != turns
+            or beam_count(value) != 1 or control_floor(value) != 0):
+        raise ValueError("expected a deterministic weak-strong artifact on rank 0")
+    if any(set(r) != {"consumer", "backend", "values"} for r in value["receipts"]):
+        raise ValueError("unexpected receipt fields")
+    tracking = [r for r in value["receipts"] if r["consumer"] == "tracking_output"]
+    label = expected["channel"]
+    if (len(tracking) != 1 or tracking[0]["backend"] != "CPUThreadsBackend"
+            or tracking[0]["values"]["channels"] != [label]):
+        raise ValueError("tracking_output.channels does not identify the expected channel")
+    tracking[0]["values"]["channels"] = [STEP9_OLD["channel"]]
+
+    # append=false leaves only the second window of a split control. The
+    # primary and every whole control retain all turns. A missing control
+    # output (stage 0) cannot certify this later, stage-7 record format.
+    for i, item in enumerate([value, *value["controls"]]):
+        if i and (item["initial_digests"] != value["initial_hashes"] or item["digests"] != value["final_hashes"]):
+            raise ValueError(f"window {i}: wrong control endpoint")
+        start = int(i > 0 and item["split"])
+        out = item.get("outputs")
+        if not isinstance(out, dict):
+            raise ValueError(f"window {i}: missing artifact")
+        check_observers(out, turns, 1, start)
+        lum, probe = out["luminosity"], out["moments"]["beam1"]
+        if set(lum) != {label} or not same(probe.get("s"), STEP9_NEW["s"]):
+            raise ValueError(f"window {i}: wrong channel or existing probe position")
+        channel = lum.pop(label)
+        if expected == STEP9_NEW:
+            if not same(channel.pop("s", None), expected["s"]) or probe.pop("path", None) != expected["path"]:
+                raise ValueError(f"window {i}: wrong channel position or probe path")
+        if set(channel) != {"turn", "value"} or set(probe) != MOMENT_KEYS | {"turn", "attrs", "s"}:
+            raise ValueError(f"window {i}: unexpected observer fields")
+        if (not same(channel["turn"], list(range(start, turns)))
+                or not same(probe["turn"], list(map(float, range(start, turns))))):
+            raise ValueError(f"window {i}: wrong observer turn type")
+        lum[STEP9_OLD["channel"]] = channel
+        # Keep even the execution ledger except for its measured wall clock.
+        elapsed = out["execution"].pop("elapsed")
+        if (not isinstance(elapsed, list) or len(elapsed) != 1 or type(elapsed[0]) is not float
+                or not math.isfinite(elapsed[0]) or elapsed[0] < 0):
+            raise ValueError(f"window {i}: invalid execution time")
+    return value
+
+
+def step9_pair(a, b, name):
+    """Return matched records only when every other field also agrees."""
+    left = step9_record(a, name, STEP9_OLD)
+    right = step9_record(b, name, STEP9_NEW)
+    # Preserve the usual multiset ordering and path rules for receipts.
+    config = configuration(left, right)
+    changes = [d["consumer"] for d in config["differences"]]
+    for key in sorted((left.keys() | right.keys()) - {"receipts"}):
+        if key not in left or key not in right or not same(left[key], right[key]):
+            changes.append(key)
+    if changes:
+        raise ValueError("undeclared changes in " + ", ".join(changes))
+    return left, right
+
+
 def compare(old, new, decls=(), device=None, factor=2.0):
     before, after = records(old), records(new)
     archive = records(device) if device else {}
@@ -656,6 +734,10 @@ def compare(old, new, decls=(), device=None, factor=2.0):
                         "max_abs_difference": difference(arrays(left, a["precision"]), arrays(right, b["precision"]))})
         # The declarations of this record: their statuses, and the transforms they allow.
         declared = []
+        output_keys = [d["key"] for d in record_decls if d["kind"] == "output_key"]
+        if len(set(output_keys)) != len(output_keys):
+            raise ValueError(f"{name}: multiple declarations for the same output key")
+        step9 = None
         for d in record_decls:
             if d["kind"] == "receipt_field":
                 status, detail = receipt_field_status(d, a, b, name)
@@ -663,6 +745,16 @@ def compare(old, new, decls=(), device=None, factor=2.0):
                 status, detail = receipt_consumer_status(d, a, b)
             elif d["kind"] == "output_key":
                 status, detail = output_key_status(d, a, b)
+            elif d["kind"] == "weak_strong_artifact":
+                if len(record_decls) != 1 or device is not None:
+                    raise ValueError(f"{name}: weak_strong_artifact requires an exclusive exact comparison")
+                try:
+                    a, b = step9_pair(a, b, name)
+                except (KeyError, TypeError, ValueError) as exc:
+                    status, detail = "unmet", str(exc)
+                else:
+                    status, detail = "matched", None
+                    step9 = d["id"]
             else:
                 status, detail = "pending", None
             declared.append({"id": d["id"], "kind": d["kind"], "status": status, "detail": detail})
@@ -677,6 +769,8 @@ def compare(old, new, decls=(), device=None, factor=2.0):
         before_physics, after_physics = physical(a, scale_drops, excluded_outputs), physical(b, scale_drops, excluded_outputs)
         physics_equal = same(before_physics, after_physics)
         projection = compiled(old, new, a_path.stem, normalizers)
+        if step9 is not None and projection["status"] == "absent_on_both":
+            raise ValueError(f"{name}: weak_strong_artifact needs both compiled projections")
         for s, d in zip(declared, record_decls):
             if d["kind"] == "compiled_text":
                 s["status"] = "matched" if (not projection["raw_equal"] and projection["equal"]) else "unmet"
@@ -684,6 +778,9 @@ def compare(old, new, decls=(), device=None, factor=2.0):
         if projection["status"] != "absent_on_both":
             files[f"{a_path.stem}_compiled.txt"] = {"old": projection["old_sha256"], "new": projection["new_sha256"]}
         receipts = configuration(a, b, active)
+        if step9 is not None:
+            receipts["attributed"].append({"declaration": step9, "consumer": "tracking_output",
+                                           "old_receipts": 1, "new_receipts": 1})
         attributed_ids = {r["declaration"] for r in receipts["attributed"]}
         for s, d in zip(declared, record_decls):
             if d["kind"] in ("receipt_count",):
@@ -850,6 +947,29 @@ def self_controls():
                 item["outputs"]["luminosity"]["ip"]["turn"] = [0]
                 item["outputs"]["moments"] = {"beam1": {"turn": [0], **dict.fromkeys(MOMENT_KEYS, [0.0])}}
         return record
+    # The step-9 metadata change never excuses a changed probe or control.
+    def weak(named):
+        label = "ip" if named else "strong_beam_1"
+        channel = {"turn": [0], "value": [1.0]}
+        probe = {**dict.fromkeys(MOMENT_KEYS, [0.0]), "turn": [0.0], "s": 0.125, "attrs": {}}
+        if named:
+            channel["s"] = 0.125
+            probe["path"] = "ring1/beam1"
+        out = {"luminosity": {label: channel}, "moments": {"beam1": probe}, "execution": {"elapsed": [1.0]}}
+        receipt = {"consumer": "tracking_output", "backend": "CPUThreadsBackend", "values": {"channels": [label]}}
+        control = {"repeat": 1, "next_turn": 1, "split": False, "initial_digests": ["initial"],
+                   "digests": ["final"], "differences": [0.0], "outputs": copy.deepcopy(out)}
+        return dict(base, case="ws_derived", outputs=out, receipts=[receipt], controls=[control])
+
+    name = "ws_derived_Float64_artifact_rank0.toml"
+    old, new = weak(False), weak(True)
+    assert same(*step9_pair(old, new, name))
+    new["controls"][0]["outputs"]["moments"]["beam1"]["m100000"] = [1.0]
+    refused(step9_pair, old, new, name)
+    refused(step9_pair, old, old, name)
+    new = weak(True)
+    new["outputs"]["luminosity"]["ip"]["value"] = [math.nextafter(1.0, 2.0)]
+    refused(step9_pair, old, new, name)
     coords_ok = [{"stage": "initial", "beam": 1, "exact": True, "max_abs_difference": 0.0},
                  {"stage": "final", "beam": 1, "exact": False, "max_abs_difference": 1.9e-10}]
     valid = full([{"differences": [1e-10]}], [1.0])
@@ -886,7 +1006,10 @@ def main():
     self_controls()
     tool = Path(__file__).resolve()
     decls = load_declarations(args.declare) if args.declare else []
-    report = compare(args.old, args.new, decls, args.device_floors, args.tolerance_factor)
+    try:
+        report = compare(args.old, args.new, decls, args.device_floors, args.tolerance_factor)
+    except ValueError as exc:
+        parser.error(str(exc))
     report["provenance"] = {
         "tool": {"path": str(tool), "sha256": sha256(tool.read_bytes())},
         "old": {"root": str(Path(args.old).resolve()), "environments": environments(args.old)},

@@ -466,6 +466,25 @@ configuration difference unless `--allow-configuration-differences` (for a
 deliberate cross-thread comparison) records the relaxation; its report-only
 mode is explicitly not a preservation pass.
 
+For the step-9 weak-strong change, use the
+[recorded declaration](../docs/history/deploy_migration_2026_12_30_evidence/declarations.json)
+on matching CPU runs with both compiled projections and every control output.
+
+```sh
+python3 -B validation/api_migration_compare.py OLD NEW \
+  --declare docs/history/deploy_migration_2026_12_30_evidence/declarations.json
+```
+
+This predicts `strong_beam_1` becoming `ip` in the luminosity table and
+tracking receipt, the channel centre at 0.125 m and the probe path
+`ring1/beam1`. The probe already has its own position. The prediction
+stands alone on each applicable record. It compares the primary, split
+and whole windows, retaining the execution ledger except for elapsed
+time and using the usual receipt rules. Two declarations for the same
+output key in one record are refused. The ordinary comparator compares
+primary observables. See the [cross-tree audit](../docs/history/audit_deploy_migration_2026_12_30.md)
+for the isolated change and the later revisions that fail this rule.
+
 With `--device-floors ARCHIVE`, the comparator checks every beam at
 both stages and validates control coverage even when the primary records
 are identical. A malformed device record fails the comparison. Keep the

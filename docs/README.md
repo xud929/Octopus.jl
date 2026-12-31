@@ -969,6 +969,13 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [API migration record differences](history/audit_deploy_migration_2026_12_30.md)
+  compares the original weak-strong records across the step-9 change.
+  It checks the primary observation, retained split window and whole
+  repeat, and records the later changes that fail this comparison.
+<!-- indexed-wholesale: history/audit_deploy_migration_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_migration_2026_12_30_evidence -->
+
 - [Rectangular bend step warning](history/audit_deploy_step_2026_12_30.md)
   compares the measured losses with the warning at 61 and 62 steps,
   and corrects the historical comparison with the former 1 m limit.

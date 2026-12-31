@@ -1,0 +1,11 @@
+[
+  {
+    "id": "step9_channel_and_probe",
+    "kind": "weak_strong_artifact",
+    "records": ["ws_derived_Float*_artifact_rank0.toml", "ws_explicit_Float*_artifact_rank0.toml"],
+    "old": {"channel": "strong_beam_1"},
+    "new": {"channel": "ip", "s": 0.125, "path": "ring1/beam1"},
+    "reason": "Name the single channel and its tracking receipt for the strong beam. The only length is the 0.125 m drift. The beam1 probe is directly in ring1.",
+    "source": "docs/design/run_artifact.md, owner decision 17 (ii)–(iv)"
+  }
+]

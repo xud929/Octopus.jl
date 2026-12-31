@@ -10,6 +10,10 @@ For inherited items the first number in each source link is the line in the deli
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
+The [API migration comparison](history/audit_deploy_migration_2026_12_30.md)
+closes 68.6. The isolated channel and probe changes match the declaration.
+Later changes to receipts, coordinates and moments fail it.
+
 The [rectangular bend audit](history/audit_deploy_step_2026_12_30.md)
 closes 57.5. A separate chord conversion issue remains open below.
 
@@ -74,6 +78,8 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
+| Attached migration return count | Open | Check the number of returned beams before comparing identities. Probe empty, short, reordered, correct and overlong returns for one and two beams and recheck the attached route. | [U11-1](history/audit_deploy_migration_2026_12_30.md#neighbour-audit) <!-- task: OCT-MIGRATION-ARITY --> |
+| Repeat observations outside the step-9 comparison | Open | Exercise a one-value edit in whole and split outputs on the default API comparison. Specify coverage for pre-stage-7 controls without outputs and preserve device floor semantics. | [U12-1](history/audit_deploy_migration_2026_12_30.md#neighbour-audit) <!-- task: OCT-MIGRATION-REPEATS --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Duplicate shard report headers | Open | Reject two headers in one shard report even when the last is valid. Exercise the parser and join with contradictory and identical duplicates and a valid control. | [CI audit](history/audit_deploy_ci_2026_12_30.md#duplicate-shard-headers) <!-- task: OCT-SHARD-HEADER --> |
 | Fixture stream search near the UInt64 limit | Open | Exercise the two trial and four artifact ID requests at the top of the registry, including occupied candidates and counter addition overflow. Require distinct valid claimed IDs or a named refusal before partial assignment. | [Streams audit](history/audit_deploy_streams_2026_12_30.md#independent-calculation-and-controls) <!-- task: OCT-FIXTURE-RANGE --> |
@@ -110,7 +116,6 @@ delay, PIC gaps and flat W performance remain open.
 | Float16 damping-only validation | Open | Reproduce the LumpedRadSpec sigma = (−1, −1, −1) refusal and compare isolated and compiled validation on this host. | [68.3](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
 | Mixed-precision bare CUDA tracking | Open | Try a Float16 beam through a Float64 noisy cavity and test for a named refusal before device compilation. Compare the matched control, LumpedRad preflight and task rule. | [68.4](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) [2](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md#L130-L136) |
 | Lock namespace and reboot checks | Open | Check the visible skip when unprivileged namespaces are refused and rerun where allowed. Probe the same-name pre-boot holder ambiguity independently. | [68.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
-| API migration record differences | Open | Compare fresh and frozen records allowing only declared luminosity key (ip versus strong_beam_1), s and probe path differences. An unrelated change must fail. | [68.6](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
 | Float32 PIC waits on Float64 beams | Open | Account for both beams’ waits, copies and allocation at a million particles. Separate tracing bias from the remaining gap (about 42 ms device work in 88 ms). | [70.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |
 | Mesh-sensitive Float32 momentum error | Open | Compare centering before the transform for py and a direct solve for pz against higher precision across mesh sizes and near 100 million particles per beam. | [70.2](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |
 | Thick magnet named strengths | Open | Test set_param! on static and live lines for an effective change or named refusal. Compare kn and ks controls (U7). | [71.3](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L71) [record](history/audit_turn_values_2026_12_22.md) |

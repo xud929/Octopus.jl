@@ -202,3 +202,15 @@ the warning, then track the candidates independently. Under the
 crossed on pass 31. Check at least one pass beyond the window.
 A fresh logger per compile distinguishes silence from an earlier
 warning consuming the same logger's message allowance.
+
+## Compare the two revisions that bracket the change (2026-12-30)
+
+The [step-9 replay](history/audit_deploy_migration_2026_12_30.md)
+found the same three luminosity values on the frozen and current
+Float64 runs, while seven moment values and the final particle
+digest differed. The initial particles matched. Compare the parent
+and the first writer of the new fields, then try later versions.
+Even the next lock receipt added a field with the value `"nothing"`.
+Keep the old probe position in the comparison when adding the new
+channel position. Change a single unrelated value in each window
+to make sure the reader reaches it.

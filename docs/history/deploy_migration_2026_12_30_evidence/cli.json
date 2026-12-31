@@ -1,0 +1,192 @@
+{
+  "current": {
+    "exact": [],
+    "exit": 1,
+    "matched": [
+      []
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 2.9103830456733704e-11,
+      "ws_derived_Float32_bare_rank0.toml": 2.9103830456733704e-11,
+      "ws_derived_Float64_artifact_rank0.toml": 2.168404344971009e-19,
+      "ws_derived_Float64_bare_rank0.toml": 2.168404344971009e-19
+    },
+    "status": "different",
+    "unmet": 2
+  },
+  "explicit d03cafae": {
+    "exact": [
+      "ws_explicit_Float64_bare_rank0.toml"
+    ],
+    "exit": 0,
+    "matched": [
+      [
+        "ws_explicit_Float64_artifact_rank0.toml"
+      ]
+    ],
+    "max_coordinate_gap": {
+      "ws_explicit_Float64_artifact_rank0.toml": 0.0,
+      "ws_explicit_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "exact_after_declarations",
+    "unmet": 0
+  },
+  "explicit live": {
+    "exact": [],
+    "exit": 1,
+    "matched": [
+      []
+    ],
+    "max_coordinate_gap": {
+      "ws_explicit_Float64_artifact_rank0.toml": 5.421010862427522e-20,
+      "ws_explicit_Float64_bare_rank0.toml": 5.421010862427522e-20
+    },
+    "status": "different",
+    "unmet": 1
+  },
+  "identity": {
+    "exact": [
+      "ws_derived_Float32_artifact_rank0.toml",
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_artifact_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 0,
+    "matched": [],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "exact",
+    "unmet": 0
+  },
+  "later_lock": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 1,
+    "matched": [
+      []
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "different",
+    "unmet": 2
+  },
+  "overlap": {
+    "exit": 2,
+    "refusal": "requires an exclusive exact comparison"
+  },
+  "primary": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 1,
+    "matched": [
+      [
+        "ws_derived_Float32_artifact_rank0.toml"
+      ]
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "different",
+    "unmet": 1
+  },
+  "raw": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 1,
+    "matched": [],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "different",
+    "unmet": 0
+  },
+  "split": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 1,
+    "matched": [
+      [
+        "ws_derived_Float32_artifact_rank0.toml"
+      ]
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "different",
+    "unmet": 1
+  },
+  "step9": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 0,
+    "matched": [
+      [
+        "ws_derived_Float32_artifact_rank0.toml",
+        "ws_derived_Float64_artifact_rank0.toml"
+      ]
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "exact_after_declarations",
+    "unmet": 0
+  },
+  "two deletions": {
+    "exit": 2,
+    "refusal": "multiple declarations for the same output key"
+  },
+  "whole": {
+    "exact": [
+      "ws_derived_Float32_bare_rank0.toml",
+      "ws_derived_Float64_bare_rank0.toml"
+    ],
+    "exit": 1,
+    "matched": [
+      [
+        "ws_derived_Float32_artifact_rank0.toml"
+      ]
+    ],
+    "max_coordinate_gap": {
+      "ws_derived_Float32_artifact_rank0.toml": 0.0,
+      "ws_derived_Float32_bare_rank0.toml": 0.0,
+      "ws_derived_Float64_artifact_rank0.toml": 0.0,
+      "ws_derived_Float64_bare_rank0.toml": 0.0
+    },
+    "status": "different",
+    "unmet": 1
+  },
+  "wrong prediction": {
+    "exit": 1,
+    "refusal": "declaration step9_channel_and_probe: expected"
+  }
+}
