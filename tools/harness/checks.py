@@ -104,8 +104,8 @@ def gate_sections(log, files, width):
     return log[header.end():summary.start()], log[summary.end():]
 
 
-def gate_log(log, files, width=None):
-    body, tail = gate_sections(log, files, width)
+def worker_totals(tail, files):
+    """Shared Julia accounting rows. The caller checks full gate or CI shard scope."""
     totals = []
     for line in tail.splitlines():
         cells = line.split()
@@ -128,6 +128,18 @@ def gate_log(log, files, width=None):
         len(accounted) == 1 and accounted[0][0] == accounted[0][1] and int(accounted[0][0]) > 0,
         "missing passing accounting testset",
     )
+    return dict(
+        workers=len(totals),
+        units=units,
+        passed=sum(t[2] for t in totals),
+        broken=sum(t[3] for t in totals),
+        accounting=int(accounted[0][0]),
+    )
+
+
+def gate_log(log, files, width=None):
+    body, tail = gate_sections(log, files, width)
+    totals = worker_totals(tail, files)
     require(tail.rstrip().split("\n")[-1].strip() == "Testing Octopus tests passed"
             and "Package Octopus errored during testing" not in log, "missing Pkg.test success")
     gpu = re.search(r"^    CUDA arm: ([1-9]\d*) scripts, ([1-9]\d*) at a time$", body, re.M)
@@ -135,14 +147,7 @@ def gate_log(log, files, width=None):
     active = bool(gpu and completed and gpu.end() < completed.start() and gpu.groups() == completed.groups()
                   and log.count("    CUDA arm: ") == log.count("    CUDA arm wall time: ") == 1
                   and "NO CUDA DEVICE" not in log)
-    return dict(
-        workers=len(totals),
-        units=units,
-        passed=sum(t[2] for t in totals),
-        broken=sum(t[3] for t in totals),
-        accounting=int(accounted[0][0]),
-        cuda=active,
-    )
+    return dict(totals, cuda=active)
 
 
 def read_gate(receipt, root, identity, *, header="", base=None, failed=False):

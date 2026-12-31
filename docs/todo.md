@@ -10,6 +10,9 @@ For inherited items the first number in each source link is the line in the deli
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
+The [CI observer review](history/audit_deploy_ci_2026_12_30.md)
+closes OCT-DEPLOY-CI. The release watch stays under OCT-DEPLOY.
+
 The [deployment scheduler review](history/audit_deploy_plan_2026_12_30.md)
 closes OCT-DEPLOY-PLAN. Its [verdict correction](history/audit_deploy_output_2026_12_30.md)
 records the first failed transfer. The live trial and publication remain under OCT-DEPLOY.
@@ -60,7 +63,7 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
-| Monitor push runs across handoffs | Open | Record SHA, run and attempt. Verify the offline harness, CPU shards, MPI and accounting join separately. Test incomplete, mixed and failed evidence and resume without dispatch. | [OCT-DEPLOY approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval) <!-- task: OCT-DEPLOY-CI --> |
+| Duplicate shard report headers | Open | Reject two headers in one shard report even when the last is valid. Exercise the parser and join with contradictory and identical duplicates and a valid control. | [CI audit](history/audit_deploy_ci_2026_12_30.md#duplicate-shard-headers) <!-- task: OCT-SHARD-HEADER --> |
 | Reproduce fixture stream assignments for deployment | Open | Build and independently check the trial and artifact witness for 57.8. Demonstrate sensitivity to a repeated trial and mismatched storage. Leave the final repeat and publication to the supervised worker. | [OCT-DEPLOY approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval) <!-- task: OCT-DEPLOY-STREAMS --> |
 | Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |
 | Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |

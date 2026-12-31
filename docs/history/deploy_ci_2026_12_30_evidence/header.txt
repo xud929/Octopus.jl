@@ -1,0 +1,2 @@
+Julia 1.12.4, threads 4, private first depot verified
+2 headers read, parsed as (1, 1, "full", "expected")

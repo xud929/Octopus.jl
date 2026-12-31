@@ -969,6 +969,12 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [CI observations across handoffs](history/audit_deploy_ci_2026_12_30.md)
+  records the attempt and artifact checks, four push runs and the
+  duplicate report header follow-up.
+<!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
+
 - [Verifier output and the first transfer](history/audit_deploy_output_2026_12_30.md)
   records the failed receipt and the separate-stream regression.
 - [Bounded selection and recovery](history/audit_deploy_plan_2026_12_30.md)

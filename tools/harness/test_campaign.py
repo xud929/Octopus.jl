@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import campaign
+import delivery_ci as ci
 import campaign_chat as chat
 import session
 import campaign_publish as publication
@@ -28,6 +29,231 @@ import routes
 
 ADAPTER = runpy.run_path(str(ROOT / "tools/worker"))["result"]
 PYTHON = sys.executable
+
+
+class DeliveryCI(unittest.TestCase):
+    """No network. Real workflow, local source and observer with contrary GitHub evidence."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sha = git("rev-parse", "HEAD")
+        cls.model = ci.contract(cls.sha)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.start = "2026-12-30T01:02:00Z"
+        self.run = dict(id=71, head_sha=self.sha, run_number=9, run_attempt=2, head_branch="main",
+                        repository={"full_name": ci.REPO}, head_repository={"full_name": ci.REPO},
+                        event="push", path=ci.WORKFLOW, workflow_id=4, status="completed",
+                        conclusion="success", run_started_at=self.start)
+        specs, n, files, titles = self.model
+        self.jobs, self.paths = {}, {}
+        # Put MPI in the last shard. Derive the roster but do not assume its real partition.
+        groups = [sorted(files - {"mpi.jl"})[i::n] for i in range(n)]
+        groups[-1].append("mpi.jl")
+        self.mpi = f"shard-{n}"
+        body = {"harness": ["Ran 2 tests in 0.2s", "", "OK", "Ran 3 tests in 0.9s", "", "OK",
+                            "task\tmisses_old_new\taction", "gate\t0/0\tchecked",
+                            '{"adapter": "fixture", "attempts": 2, "published": false, "staged": true}']}
+        downloads, rows = [], []
+        for k, group in enumerate(groups, 1):
+            count, checksum = len(group), digest(str(k))
+            lines = [f"=== PARALLEL GATE: {count} suite files, at most 1 workers at a time, lane=full ===",
+                     f"  shard {k}/{n} of the suite files (pw_shards, the cpu minutes): " + ", ".join(group)]
+            if "mpi.jl" in group:
+                lines += ["===== worker log: mpi.jl (ok, 8.1 min) =====",
+                          *(t + " |   22   22  8m01.0s" for t in titles),
+                          "===== end of worker log: mpi.jl ====="]
+            lines += [f"=== PARALLEL GATE SUMMARY: {count} workers, at most 1 at a time, wall 10.0 min ===",
+                      *(f"  {f} ok 8.1 min 1 0 0 22 0 0 0" for f in group),
+                      f"  testset units expected: {count}; exactly-once violations: 0",
+                      "Parallel gate: every worker ran and every testset ran exactly once | 6 6 1s",
+                      f"=== SHARD {k}/{n}: {len(files)-count} suite files NOT RUN here ===",
+                      "     Testing Octopus tests passed ",
+                      f"SHA256 digest of uploaded artifact zip is {checksum}",
+                      f"Artifact shard-report-{k} has been successfully uploaded! Final size is 99 bytes. Artifact ID is {k}",
+                      f"Artifact download URL: https://github.com/{ci.REPO}/actions/runs/71/artifacts/{k}"]
+            body[f"shard-{k}"] = lines
+            downloads += [f"- shard-report-{k} (ID: {k}, Size: 99, Expected Digest: sha256:{checksum})",
+                          f"SHA256 digest of downloaded artifact is {checksum}"]
+            rows += [f"  shard {k}/{n} (/tmp/shard-report-{k}/shard_report.tsv): lane full, {count} workers",
+                     *(f"    {f:<28}ok     8.1 min" for f in group)]
+        counts = f"{len(files)} files, {len(files)} testset units"
+        body["join"] = downloads + [
+            f"=== SHARD JOIN: {n} reports for {n} shards; this checkout ({self.sha}): {counts}, suite digest {digest('suite')} ===",
+            *rows, f"SHARD JOIN: green: {n} shards, {counts}, each exactly once, one suite, one set of settings"]
+        for jid, (name, (key, required)) in enumerate(specs.items(), 10):
+            self.jobs[key] = dict(id=jid, run_id=71, run_attempt=2, head_sha=self.sha, head_branch="main",
+                                  name=name, run_url=ci.API + "71", started_at=self.start,
+                                  completed_at="2026-12-30T02:00:00Z", status="completed", conclusion="success",
+                                  steps=[dict(name=s, status="completed", conclusion="success") for s in required])
+            self.paths[key] = self.folder / f"{jid}.log"
+            lines = ["Complete job name: " + name, "[command]/usr/bin/git log -1 --format=%H", self.sha] + body[key]
+            self.paths[key].write_text("".join(f"{self.start} {s}\n" for s in lines))
+        self.page = dict(total_count=len(self.jobs), jobs=list(reversed(self.jobs.values())))
+        # Exercise inspect repeatedly with the same immutable source revision.
+        model = patch.object(ci, "contract", return_value=self.model)
+        model.start()
+        self.addCleanup(model.stop)
+
+    def inspect(self):
+        return ci.inspect(self.run, self.page, self.folder, self.sha, 71, 2)
+
+    def poll(self, extra=None):
+        with patch.object(ci, "get", side_effect=[self.run, self.page, extra or self.run]) as get:
+            result = ci.observe(self.folder, self.sha, 71, 2)
+            seen = [args[0][0] for args in get.call_args_list]
+            self.assertEqual(seen[:2], ["71", "71/attempts/2/jobs?per_page=100"])
+            self.assertEqual(seen[2:], ["71"] if result["verdict"] == "passed" else [])
+            return result
+
+    def test_read_only_and_resume(self):
+        from io import BytesIO
+        with patch("urllib.request.urlopen", return_value=BytesIO(b'{"jobs":[]}')) as fetch:
+            self.assertEqual(ci.get("71"), {"jobs": []})
+            req = fetch.call_args.args[0]
+            self.assertEqual((req.get_method(), req.full_url, req.data), ("GET", ci.API + "71", None))
+        path = self.paths["join"]
+        raw = path.read_bytes()
+        path.unlink()
+        first = self.poll()
+        self.assertEqual(first["verdict"], "pending")
+        self.assertEqual(first["issues"], {"join": "missing log"})
+        receipt = self.folder / "71-2" / first["observation"]
+        original = receipt.read_bytes()
+        path.write_bytes(raw)
+        complete = self.poll()
+        self.assertEqual(complete["verdict"], "passed")
+        self.assertEqual(set(complete["checks"].values()), {"passed"})
+        self.assertEqual(complete["details"]["mpi"]["shard"], self.mpi)
+        self.assertEqual(complete["details"]["mpi"]["passed"], [22] * len(self.model[3]))
+        self.assertEqual(complete["details"]["harness"]["tests"], [2, 3])
+        self.assertEqual(complete["details"]["join"]["files"], len(self.model[2]))
+        self.assertEqual(receipt.read_bytes(), original)
+        path.write_bytes(raw + b"\n")
+        with self.assertRaisesRegex(ValueError, "changed job log"):
+            self.poll()
+        receipt.write_bytes(original + b" ")
+        with self.assertRaisesRegex(ValueError, "observation"):
+            self.poll()
+
+    def test_exact_identity(self):
+        for obj, changes in [(self.run, dict(id=99, head_sha="b"*40, event="workflow_dispatch",
+                                             head_branch="other", path="other", run_attempt=1,
+                                             repository=dict(full_name="other/repo"))),
+                             (self.jobs["join"], dict(run_id=72, run_attempt=1, head_sha="b"*40,
+                                                      run_url=ci.API+"72", id=self.jobs["harness"]["id"],
+                                                      name=self.jobs["harness"]["name"])),
+                             (self.page, dict(total_count=200))]:
+            for key, value in changes.items():
+                with self.subTest(key=key), patch.dict(obj, {key: value}), self.assertRaises(ValueError):
+                    self.inspect()
+        with self.assertRaisesRegex(ValueError, "run changed"):
+            self.poll(dict(self.run, run_attempt=3))
+
+    def test_replaced_or_reused_job(self):
+        self.poll()
+        job = self.jobs["shard-1"]
+        with patch.dict(job, id=999), self.assertRaisesRegex(ValueError, "replaced"):
+            self.poll()
+        with patch.dict(job, started_at="2026-12-27T03:34:49Z"):
+            self.assertIn("predates", self.inspect()["issues"].get("shard-1", ""))
+            self.assertEqual(self.inspect()["verdict"], "pending")
+            with self.assertRaisesRegex(ValueError, "completed job"):
+                self.poll()
+
+    def test_every_job_and_required_step(self):
+        for key, job in self.jobs.items():
+            others = [j for j in self.page["jobs"] if j != job]
+            with self.subTest(key=key), patch.dict(self.page, jobs=others, total_count=len(others)):
+                self.assertEqual(self.inspect()["verdict"], "pending")
+            with patch.dict(job, conclusion="failure"):
+                self.assertEqual(self.inspect()["verdict"], "failed")
+            with patch.dict(job, status="in_progress", conclusion=None):
+                self.assertEqual(self.inspect()["verdict"], "pending")
+            for step in job["steps"]:
+                with self.subTest(step=step["name"]), patch.dict(step, conclusion="skipped"):
+                    self.assertEqual(self.inspect()["verdict"], "pending")
+        for conclusion in ("cancelled", "failure", "timed_out"):
+            with patch.dict(self.run, conclusion=conclusion):
+                self.assertEqual(self.inspect()["verdict"], "failed")
+
+    def test_log_contraries(self):
+        for key, old, change in [
+            ("harness", "OK", "FAILED (errors=1)"), ("harness", '"staged": true', '"staged": false'),
+            ("harness", self.sha, "0"*40), ("join", self.start, "2026-12-27T03:34:49Z"),
+            (self.mpi, "22   22", "22 1 23"), (self.mpi, "22   22", "22 21"),
+            (self.mpi, self.model[3][0], "skipped"), ("shard-1", "lane=full", "lane=fast"),
+            ("shard-1", "violations: 0", "violations: 1"), ("shard-1", "tests passed", "tests pending"),
+            ("shard-1", "Artifact ID is 1", "Artifact ID is 2"), ("shard-1", "/71/artifacts", "/72/artifacts"),
+            ("join", "SHARD JOIN: green", "SHARD JOIN: RED"), ("join", "mpi.jl", "absent.jl"),
+            ("join", "lane full", "lane fast"), ("join", "ID: 1,", "ID: 9,"),
+            ("join", digest("1"), digest("other")), ("join", "one suite,", "two suites,"),
+            ("join", "1/", "2/"), ("join", "this checkout (" + self.sha, "this checkout (" + "0"*40),
+        ]:
+            path = self.paths[key]
+            original = path.read_text()
+            with self.subTest(key=key, old=old):
+                self.assertIn(old, original)
+                path.write_text(original.replace(old, change, 1))
+                self.assertEqual(self.inspect()["verdict"], "pending")
+                path.write_text(original)
+
+    def test_ambiguous_evidence(self):
+        for key, extra in [
+            ("join", "    mpi.jl                      failed    8.1 min"),
+            ("harness", "Complete job name: another attempt"),
+            ("shard-1", "=== PARALLEL GATE: 2 suite files, at most 1 workers at a time, lane=fast ==="),
+            ("shard-1", "=== SHARD 9/9: 1 suite files NOT RUN here ==="),
+            ("shard-1", "     Testing Octopus tests passed "),
+            (self.mpi, "===== worker log: mpi.jl (failed, 8.1 min) ====="),
+        ]:
+            path = self.paths[key]
+            original = path.read_text()
+            path.write_text(original + self.start + " " + extra + "\n")
+            with self.subTest(key=key, extra=extra):
+                self.assertNotEqual(self.inspect()["verdict"], "passed")
+            path.write_text(original)
+
+    def test_change_during_last_read(self):
+        path = self.paths["harness"]
+        responses = iter([self.run, self.page])
+
+        def refresh(url):
+            value = next(responses, None)
+            if value is None:
+                self.assertEqual(url, "71")
+                path.write_text("changed")
+                return self.run
+            return value
+
+        with patch.object(ci, "get", side_effect=refresh):
+            with self.assertRaisesRegex(ValueError, "log changed"):
+                ci.observe(self.folder, self.sha, 71, 2)
+
+    def test_failed_mpi_diagnostics(self):
+        self.jobs["join"]["conclusion"] = "failure"
+        with self.paths["join"].open("a") as log:
+            log.write("  shard 1/6: mpi.jl ended failed\n  not run: mpi.jl unit 25 \"example\"\n")
+        result = self.inspect()
+        self.assertEqual(result["verdict"], "failed")
+        self.assertEqual(result["checks"]["mpi"], "failed")
+        self.assertEqual(result["details"]["not_run"], ["mpi.jl unit 25"])
+
+    def test_matrix_tripwire(self):
+        text = git("show", self.sha + ":" + ci.WORKFLOW)
+        specs, n = ci.workflow(text)
+        self.assertEqual(len(specs), n + 2)
+        self.assertIn("Offline workflow and campaign controls", specs)
+        self.assertIn("Join the shards' accounting", specs)
+        self.assertIn("Keep the shard report", specs[f"Julia 1.12 CPU full gate, shard {n}"][1])
+        self.assertIn("The multi-process seam runs under an MPI launcher", self.model[3])
+        with self.assertRaises(ValueError):
+            ci.workflow(text + "\n  other:\n    name: unexpected\n")
+        with self.assertRaises(ValueError):
+            ci.workflow(text.replace("shard: [1,", "shard: [9,"))
 
 
 class Protocol(unittest.TestCase):

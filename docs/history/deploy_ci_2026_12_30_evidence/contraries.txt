@@ -1,0 +1,7 @@
+attempt 1 assertion failures, 0 errors
+age 1 assertion failures, 0 errors
+required step 27 assertion failures, 0 errors
+MPI 4 assertion failures, 0 errors
+join 9 assertion failures, 0 errors
+log reread 1 assertion failures, 0 errors
+receipt 1 assertion failures, 0 errors

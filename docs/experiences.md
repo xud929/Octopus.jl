@@ -157,3 +157,13 @@ A development run captured both streams in one file, while the
 captured stdout alone. The tests passed but the queue correctly
 refused the empty receipt. Exercise a real subprocess with the
 consumer's stream separation and check failure as well as success.
+
+## A job can predate its reported attempt (2026-12-30)
+
+In [CI 552](history/audit_deploy_ci_2026_12_30.md#live-observations),
+GitHub returned six shard jobs as attempt 2. Each started three days
+before the new join. Compare the job times with the attempt start,
+and match the uploaded artifact IDs and digests to the join downloads.
+Inspect the MPI launcher rows and the final accounting verdict.
+The join prints timings even when it later reports missing units.
+Preserve every observation when the watch changes hands.

@@ -1,13 +1,13 @@
-# OCT-DEPLOY after scheduling and recovery
+# OCT-DEPLOY after CI observer verification
 
-**Status: approved, 2026-12-30.** Limited to this campaign and its
-deadline in section 8. A successor needs a single-use reservation.
+**Status: approved, 2026-12-30.** The bounded campaign and its
+deadline in section 8 cover the next reserved successor.
 
 ## 1. Verify the transfer
 
-Use the private execution clone specified in the launch. Do not
-operate in the client's inherited directory. Run the following
-after setting the private state and batch from the launch notes.
+Use only the private execution checkout in the launch. Set the state
+and batch from the private operating notes. Verify this release against
+its reservation, provider identity and combined check receipts.
 
 ```sh
 git status -sb
@@ -19,77 +19,79 @@ tools/agent campaign --state "$state" chat recover "$batch"
 tools/agent campaign --state "$state" chat status "$batch"
 ```
 
-The initial base was `7ad26e31`. Verify that the current clean HEAD
-matches the first release and your reservation. The private project
-has no remote. Shared main and origin were at `ea66c1aa`, and the
-detached paper checkout at `800d7465`. Leave both alone. Reconcile any
-active attempt, verifier, Julia driver and GPU use before execution.
+The private branch is main with no remote. Its initial candidate
+was `7ad26e31`. The CI round started from clean `55fb0f11`. Check
+the released SHA and clean status before claiming. Leave the shared
+main and origin at the previously reported `ea66c1aa` and the paper
+checkout at `800d7465` alone. Reconcile active jobs, any verifier,
+Julia suites and GPU use first.
 
 ## 2. Completed and owed
 
-[Round one](history/audit_deploy_plan_2026_12_30.md) records the
-reproductions, repairs, restore drill, isolated reviews and controls.
-The [first transfer check](history/audit_deploy_output_2026_12_30.md)
-failed with an empty stdout. Verify its retry and preserve that failure.
-Use the commit messages for combined results and the private receipt
-for the transfer verifier. No Julia gate started in this round. The
-original chat owes the four-thread full CUDA gate on the assembled
-candidate, attended delivery and exact commit CI. OCT-DEPLOY and
-57.8 stay open for the supervised repeat.
+The [first transfer](history/audit_deploy_output_2026_12_30.md)
+succeeded on its permitted retry. The saved log matched its hash
+and showed 10 Schedule tests in 37.302 seconds, exit zero and OK
+on stdout. The [CI observer audit](history/audit_deploy_ci_2026_12_30.md)
+closes OCT-DEPLOY-CI and records the parser follow-up. Check the
+commit message and release receipts for combined results. The
+observer round ran a standalone Julia parser probe and no suite.
+The original coordinator owes the combined full four-thread CUDA
+gate, supervised 57.8 repeat, attended delivery and exact SHA CI.
 
-Monitor [CI 565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
-on `ea66c1aa` attempt 1 and [CI 564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
-on `f88d8a49` attempt 2. Both harnesses passed, shards were running.
-[CI 552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
-attempt 2 failed the join with a shard 1 MPI failure and five unrun
-units. Preserve the attempts. Read job evidence even if the run has
-a conclusion.
+Continue the [read-only watch](guides/campaign.md#observe-a-push-across-handoffs).
+At 00:20 UTC the harness and four CPU shards were verified for each
+of [565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
+on `ea66c1aa` attempt 1 and [564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
+on `f88d8a49` attempt 2. Both lacked the final two shards, MPI and
+join verdicts. [552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
+attempt 2 failed with MPI units 25–29 unrun. Preserve those attempts.
+The original coordinator owns monitoring through delivery.
 
 ## 3. Next task
 
-OCT-DEPLOY-CI in the [ledger](todo.md) is the first forecast. Trust
-the actual released selection. Build a read-only monitor with durable
-run and attempt identity. Verify on these live runs and contrary
-fixtures. The approved check runs the DeliveryCI class in
-`tools/harness/test_campaign.py`. Use the [workflow](../.github/workflows/ci.yml)
-to derive the jobs. MPI runs inside a shard. The original chat can
-supply GitHub job log evidence through the connector. No CI changes
-are required. Apply Understand, Start or end, Audit, Diagnose,
-Change public documentation and Finish and commit. The batch owes
-the full gate.
+The forecast is OCT-DEPLOY-STREAMS. Use the actual released choice
+in the [ledger](todo.md). Build the independent Julia witness and
+offline verifier for the two parts of 57.8. Vary starting counters,
+verify the trial IDs and disjoint draw streams, and compare file and
+memory fixtures within runs. Demonstrate failure for repeated trials
+and mismatched storage. Leave 57.8 and OCT-DEPLOY open for the original
+coordinator. Provide repeat instructions and machine-readable evidence.
+Use Understand, Start or end, Audit, Diagnose, Perform scientific
+validation, Change public documentation and Finish and commit plus
+any affected component routes. The combined batch owes the full gate.
 
 ## 4. Setup and time
 
-Use the inherited model, one integration writer and two concurrent
-read-only reviewers per round. Work on this host only. At 00:04 UTC
-on December 31 about 345 minutes remained, including 13700 seconds
-reserved for verification, publication and closeout. Re-read the
-queue clock. Private rounds must finish before 02:01:06 UTC.
-Budget the combined checks before that cutoff. The next round is
-priced at 1100 seconds.
+Use the inherited model with one writer and two concurrent native
+read-only reviewers in separate clones. Stay on acnlinj4. At 00:23 UTC
+on December 31 about 19586 seconds remained including 13700 seconds
+reserved for verification and delivery. Recheck the clock. Finish
+all private rounds before 02:01:06 UTC. Allow 1750 seconds for the
+streams round including transfer. Keep a private first Julia depot.
 
 ## 5. Reading
 
 Read [AGENTS.md](../AGENTS.md), this handoff, [session procedure](guides/session_handoff.md),
-[ledger](todo.md), [lessons](experiences.md), relevant topics,
+[ledger](todo.md), [lessons](experiences.md), applicable topics
+including [RNG](experiences/rng.md) and [artifacts](experiences/artifacts.md),
 [standing decisions](experiences/decisions.md), [pending choices](decisions.md),
 [campaign guide](guides/campaign.md), [audit protocol](comprehensive_audit.md)
-and [schedule](history/deploy_plan_2026_12_30_evidence/budget.json).
+and [budget](history/deploy_plan_2026_12_30_evidence/budget.json).
 
 ## 6. Decisions
 
-No new physics or standing authority decisions. The original approval
-covers successors. Do not ask again. Record a blocked choice with
-its evidence, and continue independent authorized work when safe.
+Approval carries across these sessions. No new owner choices. Keep
+OCT-AUTH and scientific conventions unchanged. Record blocked work
+and continue independent authorized work where safe.
 
 ## 7. Risks
 
-A launch reservation cannot prove a client ran. Check actual client
-identities before recovery. Never duplicate execution. Use the same
-attempt for interrupted work. Keep tickets, private state and raw
-client details outside Git. A missing verdict retains the claim.
-Use the remaining time at the actual transfer. A green CPU shard
-alone cannot certify MPI or accounting.
+A reserved launch needs an actual matching client. Do not replace
+one after an uncertain reply. A missing verifier outcome retains
+the claim. Keep private evidence and tickets outside Git. Recheck
+assigned and consumed streams at the runtime boundary. A copied
+start counter alone cannot prove independent draws. The CI observer
+requires the exact job logs and attempt dates even on a green run.
 
 ## 8. Approval
 

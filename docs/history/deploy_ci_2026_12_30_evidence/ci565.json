@@ -1,0 +1,224 @@
+{
+  "repository": "xud929/Octopus.jl",
+  "workflow": ".github/workflows/ci.yml",
+  "event": "push",
+  "run_started_at": "2026-12-30T21:44:23Z",
+  "polls": [
+    {
+      "observed": "2026-12-31T00:16:44.659535+00:00",
+      "receipt": "000000-77b6d72bee1abfa74987bdc4c62c40fac050f4fc3a9fd966f2d0d6028f0f3c46.json",
+      "checks": {
+        "harness": "passed",
+        "join": "pending",
+        "mpi": "pending",
+        "shard-1": "pending",
+        "shard-2": "passed",
+        "shard-3": "passed",
+        "shard-4": "pending",
+        "shard-5": "pending",
+        "shard-6": "passed"
+      },
+      "issues": {}
+    },
+    {
+      "observed": "2026-12-31T00:20:37.883164+00:00",
+      "receipt": "000001-e1c340245daad3d4ea3ce143639941decd3e0890a0a79189587a78b6280f0d73.json",
+      "checks": {
+        "harness": "passed",
+        "join": "pending",
+        "mpi": "pending",
+        "shard-1": "pending",
+        "shard-2": "passed",
+        "shard-3": "passed",
+        "shard-4": "pending",
+        "shard-5": "passed",
+        "shard-6": "passed"
+      },
+      "issues": {}
+    }
+  ],
+  "result": {
+    "attempt": 1,
+    "checks": {
+      "harness": "passed",
+      "join": "pending",
+      "mpi": "pending",
+      "shard-1": "pending",
+      "shard-2": "passed",
+      "shard-3": "passed",
+      "shard-4": "pending",
+      "shard-5": "passed",
+      "shard-6": "passed"
+    },
+    "conclusion": null,
+    "details": {
+      "harness": {
+        "tests": [
+          17,
+          83
+        ]
+      },
+      "shard-2": {
+        "accounting": 19,
+        "artifact": "18289796415",
+        "broken": 59,
+        "files": [
+          "elements_tracking.jl",
+          "machine_composition.jl",
+          "madx_translator.jl",
+          "element_constructors.jl",
+          "reference_preparation.jl"
+        ],
+        "passed": 15736,
+        "sha256": "10b9f5d49435baa289adfdc4095d2d454eda7b60d5898b9336d7efa637a09d97",
+        "units": 270,
+        "workers": 5
+      },
+      "shard-3": {
+        "accounting": 22,
+        "artifact": "18288557901",
+        "broken": 14,
+        "files": [
+          "artifact_observers.jl",
+          "madx_geometry.jl",
+          "lattice_identity.jl",
+          "emittance_interface.jl",
+          "beam_reference.jl",
+          "rounding_float64.jl"
+        ],
+        "passed": 9793,
+        "sha256": "3c5716d166612be2f20a54cfcbd3df4065c2c2685ac2e9bb4d23babcfc68f966",
+        "units": 122,
+        "workers": 6
+      },
+      "shard-5": {
+        "accounting": 22,
+        "artifact": "18289752041",
+        "broken": 27,
+        "files": [
+          "analysis_twiss.jl",
+          "cuda.jl",
+          "contracts_metadata.jl",
+          "madx_ptc.jl",
+          "large_lattice_execution.jl",
+          "examples_validation.jl"
+        ],
+        "passed": 113581,
+        "sha256": "9ad26af29581b25efe2fcbfebea09ce00e7e6385ac1fb6e49ddb55e4cb0a1f0a",
+        "units": 199,
+        "workers": 6
+      },
+      "shard-6": {
+        "accounting": 22,
+        "artifact": "18288832116",
+        "broken": 67,
+        "files": [
+          "beam_core.jl",
+          "strong_strong.jl",
+          "madx_expressions.jl",
+          "ptc_elements.jl",
+          "cuda_validation.jl",
+          "rounding_float32.jl"
+        ],
+        "passed": 42051,
+        "sha256": "6322938e511a4094c567a8bcd29efa346f4b9a62da668fc5e4aceaf7e13f1d95",
+        "units": 219,
+        "workers": 6
+      }
+    },
+    "issues": {},
+    "jobs": {
+      "harness": 163591976508,
+      "shard-1": 163591977339,
+      "shard-2": 163591977202,
+      "shard-3": 163591977370,
+      "shard-4": 163591977174,
+      "shard-5": 163591977282,
+      "shard-6": 163591976948
+    },
+    "logs": {
+      "harness": "26090f1c18b9797e529b6d9a3f08b85f0e8061bfec53a40e99670ce4d190dc18",
+      "shard-2": "a34c47b1f42fc20fbe27003da49bcbdeeb1d78174636a74645ce08a7eeab1ce2",
+      "shard-3": "976ab723afd9d780ca1ec42c6d7a3aaebca3e546e398b85b1b367d6be27148b8",
+      "shard-5": "8f7dfca7779a50e1dcee71c8b513b68dae5b3fafe5e7a32491054d232a25689f",
+      "shard-6": "01f22eead96f59cc1489a40ac89e2fc0769faaa1293fd64061eec1be1acf27de"
+    },
+    "number": 565,
+    "run_id": 52846178548,
+    "sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+    "status": "in_progress",
+    "verdict": "pending"
+  },
+  "job_metadata": {
+    "harness": {
+      "id": 163591976508,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:14Z",
+      "completed_at": "2026-12-30T23:09:02Z",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "shard-6": {
+      "id": 163591976948,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:18Z",
+      "completed_at": "2026-12-31T00:05:54Z",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "shard-4": {
+      "id": 163591977174,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:17Z",
+      "completed_at": null,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "shard-2": {
+      "id": 163591977202,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:18Z",
+      "completed_at": "2026-12-31T00:08:11Z",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "shard-5": {
+      "id": 163591977282,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:18Z",
+      "completed_at": "2026-12-31T00:18:08Z",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "shard-1": {
+      "id": 163591977339,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:18Z",
+      "completed_at": null,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "shard-3": {
+      "id": 163591977370,
+      "run_id": 52846178548,
+      "run_attempt": 1,
+      "head_sha": "ea66c1aad560c67bd15b6c74b93cfd2986f68b16",
+      "started_at": "2026-12-30T23:07:18Z",
+      "completed_at": "2026-12-31T00:08:27Z",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  }
+}

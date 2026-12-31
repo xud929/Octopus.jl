@@ -1,0 +1,10 @@
+test_github_intake (__main__.Queue.test_github_intake) ... ok
+test_gate_reader (__main__.Recovery.test_gate_reader) ... ok
+test_verdict_stream (__main__.Schedule.test_verdict_stream) ... ok
+test_failed_proof (__main__.Recovery.test_failed_proof) ... ok
+test_success_is_final (__main__.Recovery.test_success_is_final) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 10.918s
+
+OK

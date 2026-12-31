@@ -489,3 +489,52 @@ leaves the original files in place. Competing requests must still
 name the current failed receipt. No worker is rerun and the batch
 remains staged. This operation belongs only to the standalone
 publisher. A chat coordinator cannot publish through it.
+
+### Observe a push across handoffs
+
+Use the [CI observer](../../tools/harness/delivery_ci.py) after an
+authorized push to `main` in `xud929/Octopus.jl`. Identify the CI push
+run for the **delivered full SHA** and its numeric attempt on GitHub.
+Use a checkout containing that commit and a private local directory
+outside Git. The monitor does one foreground poll. It only reads GitHub.
+It cannot dispatch, rerun, cancel or publish.
+
+```sh
+umask 077
+python3 -B tools/harness/delivery_ci.py "$evidence" "$sha" "$run_id" "$attempt"
+```
+
+1. The first read lists job IDs under `jobs`. Fetch the full log of
+   each completed job from the GitHub connector by ID. Use
+   `github_fetch_workflow_job_logs` for this repository and the exact
+   numeric `job_id`. Save its decoded content as UTF-8, with timestamps
+   and line breaks intact, in `$evidence/JOB_ID.log`. Stage the copy
+   under a temporary name and rename it when complete. Logs and API
+   responses can include private information. Keep them outside Git.
+2. Repeat the same command after new evidence arrives. Keep the log
+   files and the entire `RUN_ID-ATTEMPT` subdirectory across handoffs.
+   Each poll adds a numbered JSON observation named with its SHA-256.
+   Compare the last filename with the one recorded at transfer.
+   The observer checks the saved sequence, completed jobs and log
+   hashes. A different current attempt invalidates the old watch.
+   If already authorized to monitor the new attempt, use its number
+   explicitly and preserve the earlier history. Investigate contradictions
+   before continuing. Never replace an observed log in place.
+3. Exit 0 requires `verdict` equal to `passed`. Exit 1 reports a failure.
+   Exit 2 means pending or unverified. Read `checks`, `issues` and
+   `details` or the error on stderr. A missing log, unexpected workflow
+   format, unavailable API or changed identity earns no credit.
+   The one-page job query refuses a truncated result. Allow for the
+   unauthenticated API quota and respect the campaign deadline.
+
+The observer uses the workflow, suite minutes and MPI launcher
+testsets at the delivered commit. It requires the harness, each
+full CPU shard with its accounting, the MPI worker's launcher rows
+and a successful join. It compares report upload IDs and digests with
+the join downloads. A job starting before the attempt cannot verify
+it, even if GitHub labels the job with that attempt. Historical
+workflows without the harness cannot earn an overall pass. A trusted
+download by exact ID is essential. A log file alone cannot authenticate
+its origin. This observer checks the job outputs and trusts the Julia
+join for the contents of each report. CI does not cover CUDA.
+See the [live controls](../history/audit_deploy_ci_2026_12_30.md).

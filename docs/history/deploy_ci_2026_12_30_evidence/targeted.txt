@@ -1,0 +1,14 @@
+test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) ... ok
+test_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read) ... ok
+test_every_job_and_required_step (__main__.DeliveryCI.test_every_job_and_required_step) ... ok
+test_exact_identity (__main__.DeliveryCI.test_exact_identity) ... ok
+test_failed_mpi_diagnostics (__main__.DeliveryCI.test_failed_mpi_diagnostics) ... ok
+test_log_contraries (__main__.DeliveryCI.test_log_contraries) ... ok
+test_matrix_tripwire (__main__.DeliveryCI.test_matrix_tripwire) ... ok
+test_read_only_and_resume (__main__.DeliveryCI.test_read_only_and_resume) ... ok
+test_replaced_or_reused_job (__main__.DeliveryCI.test_replaced_or_reused_job) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.214s
+
+OK

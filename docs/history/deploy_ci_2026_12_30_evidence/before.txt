@@ -1,0 +1,17 @@
+AttributeError: module '__main__' has no attribute 'DeliveryCI'
+FAILED (errors=1)
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='join', extra='    mpi.jl                      failed    8.1 min')
+AssertionError: 'passed' == 'passed'
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='harness', extra='Complete job name: another attempt')
+AssertionError: 'passed' == 'passed'
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='shard-1', extra='=== PARALLEL GATE: 2 suite files, at most 1 workers at a time, lane=fast ===')
+AssertionError: 'passed' == 'passed'
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='shard-1', extra='=== SHARD 9/9: 1 suite files NOT RUN here ===')
+AssertionError: 'passed' == 'passed'
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='shard-1', extra='     Testing Octopus tests passed ')
+AssertionError: 'passed' == 'passed'
+FAIL: test_ambiguous_evidence (__main__.DeliveryCI.test_ambiguous_evidence) (key='shard-6', extra='===== worker log: mpi.jl (failed, 8.1 min) =====')
+AssertionError: 'passed' == 'passed'
+FAIL: test_change_during_last_read (__main__.DeliveryCI.test_change_during_last_read)
+AssertionError: ValueError not raised
+FAILED (failures=7)
