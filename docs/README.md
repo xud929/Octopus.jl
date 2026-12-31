@@ -1001,6 +1001,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [OCT-DEPLOY delivery and verification](history/audit_deploy_delivery_2026_12_31.md)
+  records the supervised worker, gate recovery and CI 566.
 - [OCT-DEPLOY transfers and attended release](history/audit_deploy_release_2026_12_30.md)
   covers six coordinator sessions, resumed CI watches and approval expiry.
 <!-- indexed-wholesale: history/deploy_release_2026_12_30_evidence -->

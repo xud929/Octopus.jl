@@ -224,3 +224,11 @@ tree. Put that transition in the operator's plan and recheck it with
 the assembled change. A crash after Git applies the patch must be
 recoverable with the outgoing status. Keep the worker unable to
 write the handoff.
+
+## An older summary can follow a newer job status (2026-12-31)
+
+The [CI 566 watch](history/audit_deploy_delivery_2026_12_31.md#ci-observation) received a
+queued summary with an earlier update time after seeing active
+jobs. The job IDs and attempt were unchanged. Keep the observations,
+match the delivered SHA, and inspect the completed logs and join.
+A stale summary cannot authorize another run.

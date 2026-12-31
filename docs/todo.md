@@ -1,8 +1,6 @@
 # Software work
 
-The [deployment transfer review](history/audit_deploy_release_2026_12_30.md)
-accounts for the six private rounds. OCT-DEPLOY requires publication
-and the CI join on that publication before closure.
+Closed OCT-DEPLOY after the [delivery and verified CI join](history/audit_deploy_delivery_2026_12_31.md).
 
 Open engineering and numerical validation. Check the [pending decisions](decisions.md),
 [deferred work](deferred.md) and [standing rules](experiences/decisions.md)
@@ -26,15 +24,15 @@ closes 71.8. The one-task rule now holds when the copied task has a
 cached line and after a static knob change rebuilds it.
 
 The [fixture stream replay](history/audit_deploy_streams_2026_12_30.md)
-closes OCT-DEPLOY-STREAMS. The supervised 57.8 repeat and OCT-DEPLOY
-publication remain open.
+closes OCT-DEPLOY-STREAMS. The [supervised repeat](history/campaign_506ff922c42743588865ba01e7e46533.md)
+closes 57.8.
 
 The [CI observer review](history/audit_deploy_ci_2026_12_30.md)
-closes OCT-DEPLOY-CI. The release watch stays under OCT-DEPLOY.
+closes OCT-DEPLOY-CI.
 
 The [deployment scheduler review](history/audit_deploy_plan_2026_12_30.md)
 closes OCT-DEPLOY-PLAN. Its [verdict correction](history/audit_deploy_output_2026_12_30.md)
-records the first failed transfer. The live trial and publication remain under OCT-DEPLOY.
+records the first failed transfer.
 
 The [first coordinator](history/audit_chat_transfer_2026_12_30.md) records
 the assignment checks. The [recovery audit](history/audit_chat_recovery_2026_12_30.md)
@@ -87,7 +85,6 @@ delay, PIC gaps and flat W performance remain open.
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Duplicate shard report headers | Open | Reject two headers in one shard report even when the last is valid. Exercise the parser and join with contradictory and identical duplicates and a valid control. | [CI audit](history/audit_deploy_ci_2026_12_30.md#duplicate-shard-headers) <!-- task: OCT-SHARD-HEADER --> |
 | Fixture stream search near the UInt64 limit | Open | Exercise the two trial and four artifact ID requests at the top of the registry, including occupied candidates and counter addition overflow. Require distinct valid claimed IDs or a named refusal before partial assignment. | [Streams audit](history/audit_deploy_streams_2026_12_30.md#independent-calculation-and-controls) <!-- task: OCT-FIXTURE-RANGE --> |
-| Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |
 | Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |
 | Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) <!-- task: OCT-GRAPH --> |
 | Standard Float64 Gaussian flat W CUDA regression | Open | Recover the mixed flat seven-slice CUDA timing (38.419 → 42.664 ns per particle-turn). Keep both Float64 repairs. Compare round, sorted, fused and live controls on the same build. The compact call lost 22.29% on mixed round inputs. | [47](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L47) [record](history/audit_cuda_device_2026_12_29.md#12-the-standard-flat-w-lens) |
