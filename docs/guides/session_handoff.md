@@ -69,6 +69,12 @@ The template, in this order:
 
 ## How the next session starts
 
+The owner can say **“Start the handoff.”** Use the latest tracked
+handoff to prepare the interview. For a campaign, include the
+[successor and delivery permissions](campaign.md#start-from-a-coding-session)
+in that interview. A successor already covered by a valid approval
+verifies the transfer and continues within the recorded limits.
+
 1. Read `AGENTS.md` and `docs/HANDOFF.md`.
 2. Verify the state it records with its commands and report every difference.
    A handoff is a claim to check, not a fact.

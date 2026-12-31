@@ -8,19 +8,33 @@ and [single-session workflow](agent_workflow.md).
 
 ## Start from a coding session
 
-Open the Octopus repository in your coding agent and paste this message.
+Open the Octopus checkout with the latest local handoff and say
 
-> Start from the current Octopus handoff. Propose a bounded campaign
-> of three coordinator sessions using eligible items from docs/todo.md.
-> Ask once for approval covering the work, limits, two automatic successor
-> launches and delivery. Each session should verify the handoff, delegate
-> independent reviews in parallel, integrate with one writer and record
-> its checks. Transfer ownership once per round. Stop after session three.
+> Start the handoff.
 
-This message is for a coding agent that supports delegation. The
-owner supplies the goal, decisions and permissions. The coordinator
-handles the plan and commands. No slash command or hand-written JSON
-is required from the owner.
+The coordinator reads [AGENTS.md](../../AGENTS.md) and
+[the current handoff](../HANDOFF.md) first. The handoff names the
+campaign, priorities, state to verify and decisions to present. The
+owner need not repeat the launch instructions or write a queue plan.
+This is a conversational request to begin the
+[startup procedure](session_handoff.md#how-the-next-session-starts).
+
+For an **awaiting approval** handoff, verify the checkout, earlier
+results, live work and resources read-only. Present discrepancies and
+one proposal with all permissions, including any automatic launches,
+batch size, delivery limits and CI watch. Wait for the answer, then
+record it in section 8 before other edits. The short prompt grants
+no execution or publication authority.
+
+For an **approved** transfer, verify the unexpired scope, expected
+revision, reservation and existing claims. Resume identifiable work
+first. A valid successor covered by the recorded approval continues
+without another interview. Stop on ambiguous ownership or a spent
+handoff. An expired approval cannot start another campaign.
+
+The [OCT-LOOP design](../design/campaign.md#oct-loop) describes the
+next trial. Until each proposed check exists, use the current commands
+below and record any unmet requirement explicitly.
 
 The [three-session trial](../history/audit_chat_delivery_2026_12_30.md)
 shows how an interrupted client resumed its original assignments.
@@ -57,8 +71,9 @@ the execution host and checkout, the total time, recovery and stop
 rules, permitted inputs, edits, checks, and delivery. Record the answer
 in the handoff. A single approval only covers later sessions when the
 owner explicitly includes them. Keep the approval in each intermediate
-handoff. An awaiting handoff blocks execution. An unanswered question
-or uncertain launch stops the sequence. Do not give the queue
+handoff. An awaiting handoff blocks execution. Defer work that needs
+an owner decision. Stop the sequence if the decision blocks safe
+continuation or a launch remains uncertain. Do not give the queue
 permission to publish. Keep one writer throughout.
 
 The [chat commands](../../tools/harness/campaign_chat.py) provide a

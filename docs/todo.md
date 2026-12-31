@@ -1,5 +1,9 @@
 # Software work
 
+The next campaign is [OCT-LOOP](design/campaign.md#oct-loop). Begin with
+OCT-LOOP-LESSONS. The [planning record](history/oct_loop_plan_2026_12_31.md)
+sets the order and the boundary for the trial.
+
 Closed OCT-DEPLOY after the [delivery and verified CI join](history/audit_deploy_delivery_2026_12_31.md).
 
 Open engineering and numerical validation. Check the [pending decisions](decisions.md),
@@ -80,6 +84,14 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
+| OCT-LOOP supervised endurance trial | Open | Exercise the cycle on real ledger work, starting with the harness. Verify fresh transfers, lesson checks, bounded recovery, authorized batch delivery and CI evidence. Report unfinished work and stop with an awaiting handoff. | [Trial](history/oct_loop_plan_2026_12_31.md) <!-- task: OCT-LOOP --> |
+| Enforce lesson persistence at closeout | Open | Require a committed, task-specific lesson and evidence or a justified no-new-lesson record. Test both outcomes at transfer and delivery. Reject a missing, empty, stale, unrelated or private-only disposition. | [First priority](design/campaign.md#lesson-persistence) <!-- task: OCT-LOOP-LESSONS --> |
+| Recover successive coordinators across batches | Open | Resume the owner and actual jobs after interruption. Restore queue, logs, checkout and review state together. Demonstrate one launch per authorized transfer and none after expiry, revocation or uncertain ownership. | [Round](design/campaign.md#one-round) <!-- task: OCT-LOOP-RECOVERY --> |
+| Accumulate verified commits before delivery | Open | Derive the batch from Git and task evidence. Test the agreed threshold, administrative and split commits, a changed tree or upstream, a failed gate and a lost push response. Verify one authorized delivery on the exact gated tree. | [Batches](design/campaign.md#batches-and-ci) <!-- task: OCT-LOOP-BATCH --> |
+| Estimate work from campaign timings | Open | Replay recorded durations and overruns. Show that estimates change which task fits without extending the deadline or consuming the verification and closeout reserve. | [Budget](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-BUDGET --> |
+| Continue independent work during a CI watch | Open | Bind each watch to the delivered commit and attempt. Demonstrate independent progress, restart, stale observations and a failed join that prevents the next publication. | [CI](design/campaign.md#batches-and-ci) <!-- task: OCT-LOOP-CI --> |
+| Admit discoveries within approved scope | Open | Admit an eligible finding into later work without editing a frozen plan. Reject changed, duplicate, protected, unapproved and decision-dependent proposals. | [Intake](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-INTAKE --> |
+| Generate campaign reports and handoffs from evidence | Open | Reconstruct the OCT-DEPLOY totals from receipts and Git. Distinguish initial closures, in-campaign completions and new open findings. Reject dropped or duplicated checks, jobs and transfers. | [Reporting](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-REPORT --> |
 | Attached migration return count | Open | Check the number of returned beams before comparing identities. Probe empty, short, reordered, correct and overlong returns for one and two beams and recheck the attached route. | [U11-1](history/audit_deploy_migration_2026_12_30.md#neighbour-audit) <!-- task: OCT-MIGRATION-ARITY --> |
 | Repeat observations outside the step-9 comparison | Open | Exercise a one-value edit in whole and split outputs on the default API comparison. Specify coverage for pre-stage-7 controls without outputs and preserve device floor semantics. | [U12-1](history/audit_deploy_migration_2026_12_30.md#neighbour-audit) <!-- task: OCT-MIGRATION-REPEATS --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |

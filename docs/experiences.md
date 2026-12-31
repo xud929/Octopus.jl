@@ -232,3 +232,12 @@ queued summary with an earlier update time after seeing active
 jobs. The job IDs and attempt were unchanged. Keep the observations,
 match the delivered SHA, and inspect the completed logs and join.
 A stale summary cannot authorize another run.
+
+## Check what survives the next session (2026-12-31)
+
+The [OCT-LOOP planning review](history/oct_loop_plan_2026_12_31.md#why-this-order)
+found that a completed local review can coexist with no committed
+lesson. Verify what a fresh checkout can recover from the task's
+commit, including the evidence and how to repeat the check. Keep the
+startup instructions in the handoff so the next coordinator can
+work without access to the conversation that chose the plan.

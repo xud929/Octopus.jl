@@ -922,8 +922,9 @@ reference material, not API docs; the implementing code links back to them.
 
 - [Software work](todo.md), [pending owner decisions](decisions.md) and
   [deferred work and triggers](deferred.md).
-- [Running a supervised campaign](guides/campaign.md) covers submission,
-  task approval, client adapters, recovery, verification and publication.
+- [Start the handoff](guides/campaign.md#start-from-a-coding-session)
+  opens the supervised campaign guide. The [OCT-LOOP design](design/campaign.md#oct-loop)
+  describes the proposed cycle and delivery checks.
 - [Agent workflow](guides/agent_workflow.md) — terminal commands, search,
   graph, client adapters, interruptions and closeout.
 - [Experiences](experiences.md) — start here for task-specific reading.
@@ -1001,6 +1002,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [OCT-LOOP planning decision](history/oct_loop_plan_2026_12_31.md)
+  records the short prompt, priorities and authority still to be agreed.
 - [OCT-DEPLOY delivery and verification](history/audit_deploy_delivery_2026_12_31.md)
   records the supervised worker, gate recovery and CI 566.
 - [OCT-DEPLOY transfers and attended release](history/audit_deploy_release_2026_12_30.md)
