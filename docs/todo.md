@@ -10,6 +10,9 @@ For inherited items the first number in each source link is the line in the deli
 at `157e1383`. A suffix preserves the original finding number.
 Follow the link for the original title, qualifications and measurements.
 
+The [deployment scheduler review](history/audit_deploy_plan_2026_12_30.md)
+closes OCT-DEPLOY-PLAN. The live trial and publication remain under OCT-DEPLOY.
+
 The [first coordinator](history/audit_chat_transfer_2026_12_30.md) records
 the assignment checks. The [recovery audit](history/audit_chat_recovery_2026_12_30.md)
 closes OCT-CHAT-RECOVERY and accounts for U1-1, U2-1, U2-2 and
@@ -56,7 +59,6 @@ delay, PIC gaps and flat W performance remain open.
 
 | item | state | Next step and completion test | Source |
 |---|---|---|---|
-| Bounded selection and recovery for chat campaigns | Open | Select among approved items by dependencies, priority and available time. Preserve one deadline and session cap. Recover the actual assigned work and reject duplicate or uncertain transfers. | [OCT-DEPLOY approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval) <!-- task: OCT-DEPLOY-PLAN --> |
 | Monitor push runs across handoffs | Open | Record SHA, run and attempt. Verify the offline harness, CPU shards, MPI and accounting join separately. Test incomplete, mixed and failed evidence and resume without dispatch. | [OCT-DEPLOY approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval) <!-- task: OCT-DEPLOY-CI --> |
 | Reproduce fixture stream assignments for deployment | Open | Build and independently check the trial and artifact witness for 57.8. Demonstrate sensitivity to a repeated trial and mismatched storage. Leave the final repeat and publication to the supervised worker. | [OCT-DEPLOY approval](https://github.com/xud929/Octopus.jl/blob/00f2445b/docs/HANDOFF.md#8-approval) <!-- task: OCT-DEPLOY-STREAMS --> |
 | Campaign deployment on the execution host | Open | Run one owner-selected engineering item through the [campaign workflow](guides/campaign.md) in a dedicated checkout. Verify a tested recovery from backup, release after a failed gate, bound GPU receipt, attended publication and the CI join on that commit. Keep unattended delivery disabled. | [Trial limits](history/audit_campaign_2026_12_30.md#remaining-work) <!-- task: OCT-DEPLOY --> |

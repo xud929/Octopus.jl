@@ -969,6 +969,11 @@ reference material, not API docs; the implementing code links back to them.
 
 ## Development history and records (`history/`)
 
+- [Bounded selection and recovery](history/audit_deploy_plan_2026_12_30.md)
+  records the deployment scheduler, interrupted checks and tested queue restore.
+<!-- indexed-wholesale: history/audit_deploy_plan_2026_12_30_unit_reports -->
+<!-- indexed-wholesale: history/deploy_plan_2026_12_30_evidence -->
+
 - The [review of three coordinator rounds](history/audit_chat_audit_2026_12_30.md)
   covers the final transfer, independent review, refusal cases and
   combined verification before delivery.

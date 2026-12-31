@@ -134,7 +134,9 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
   Reconcile the outcome before taking any further action.
   A successful finish relinquishes the writer and returns either a
   single new ticket with the next eligible task, or no successor.
-  Launch exactly one new client thread for that ticket. Pass the state
+  For [scheduled selection](#selecting-work-within-a-shared-deadline)
+  reserve the launch first. Launch exactly one new client thread for
+  that ticket. Pass the state
   and checkout locations, approved scope, deadline, expected commit
   and ticket privately. An inherited working directory may differ.
   The prior coordinator remains read-only. A lost ticket or uncertain
@@ -148,6 +150,72 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
   public checkout, runs the required gate and handles any separately
   authorized delivery. The chat path cannot stage or confirm a release
   through the standalone publisher.
+
+### Selecting work within a shared deadline
+
+A fixed plan follows its listed order. If the owner authorized dynamic
+selection, keep the same plan and first item. Before the first transfer,
+its coordinator can add restrictions **once** with
+`campaign chat schedule BATCH COORDINATOR ATTEMPT BUDGET.json`. Keep
+the budget beside the private plan. Here an initial OCT-PLAN task
+has two approved successors.
+
+```json
+{
+  "sessions": 3,
+  "reserve": 7200,
+  "tasks": {
+    "OCT-A": {"priority": 90, "seconds": 1200, "needs": ["OCT-PLAN"]},
+    "OCT-B": {"priority": 50, "seconds": 600, "needs": []}
+  }
+}
+```
+
+List each successor exactly once. Count the first coordinator in the
+session limit (1 to the smaller of eight and the plan length). Use
+positive whole seconds, priorities from 0 to 100, and acyclic dependencies
+within the approved pool. Deduct startup time **before** setting the
+original plan duration. The schedule cannot extend that deadline.
+Reserve time for final checks, publication, CI and closeout. Estimate
+a round including its repeated checks and transfer overhead. An
+estimate controls admission. The reserve also bounds the verifier.
+The coordinator must watch its own clock between commands.
+
+Run `campaign chat recover BATCH` at startup and before committing a
+handoff. It reads a single queue snapshot and verifies earlier check
+logs. Reconcile the current attempt, client and checkout first. Jobs
+marked `collect` have clients. A sent job missing a client requires
+reconciliation. Neither may be relaunched. A completed clone left by
+an interrupted, **unsent** preparation must match the original base
+before `send` can return it. When a monitor stops between checks, the
+same owner can use `campaign chat continue BATCH COORDINATOR ATTEMPT`
+after verifying the checkpoint, original commit and lack of a running
+owner. A registered verifier without an exit retains the claim even
+after its process exits. A live checkout lock still excludes a second
+consumer.
+
+The forecast assumes that the active task finishes successfully.
+To set aside untouched work use
+`campaign chat defer BATCH COORDINATOR ATTEMPT TASK "reason"`.
+Keep its row open and record the reason in the handoff. After each
+successful round, `finish` chooses the highest priority ready task
+that fits, breaking ties by ID. A dependent waits for every prerequisite.
+Use the **returned** selection and commit. The forecast can change as
+time passes. If no candidate fits or the session cap is reached,
+the handoff must await approval, remaining items stay open, and no
+ticket is issued.
+
+For a scheduled successor, the outgoing coordinator must run
+`campaign chat launch BATCH NEXT_COORDINATOR TICKET` **before** calling
+the client. This records a single reservation for that name. It starts
+no process. Only on success ask the client for one fresh thread, then
+verify the actual provider identity and claim. The incoming coordinator
+uses the same name and ticket with `take`. Both steps recheck the
+reserve. After a lost reply inspect the existing reservation and actual
+client. No replacement is implicit. On recovery, compare the schedule
+digest, original plan, deadline, prior outcomes and session number with
+the private records. The fixed route without a schedule keeps the
+original transfer commands.
 
 The remaining sections are the operator reference for the existing
 executable-worker path.

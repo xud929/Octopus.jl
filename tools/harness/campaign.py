@@ -123,19 +123,31 @@ def approve(db, root, plan):
             require(Path(name).name != "AGENTS.md" and name not in outputs and name not in {"docs/todo.md", "docs/README.md",
                     "docs/HANDOFF.md", "docs/decisions.md", "docs/deferred.md", "docs/registry_snapshot.md"}
                     and not name.startswith(("docs/history/", "tools/")), "protected or repeated output " + name)
+            require(not any(Path(name).is_relative_to(other) or Path(other).is_relative_to(name)
+                            for other in outputs), "overlapping output paths")
             outputs.add(name)
     for t in plan["tasks"]:
-        for arg in t["check"][1:]:
-            if arg.endswith((".py", ".jl", ".rb", ".sh", ".js", ".pl")):
+        # A script argument can be extensionless. Protect the first operand
+        # of an interpreter as well as conventional scripts anywhere in argv.
+        argv = t["check"]
+        interpreter = Path(argv[0]).name.lower().startswith(
+            ("python", "julia", "ruby", "bash", "sh", "node", "perl"))
+        operand = next((i for i, arg in enumerate(argv[1:], 1) if not arg.startswith("-")), None)
+        for i, arg in enumerate(argv[1:], 1):
+            if (interpreter and i == operand) or arg.lower().endswith((".py", ".jl", ".rb", ".sh", ".js", ".pl")):
                 require(os.path.normpath(arg) not in outputs, "worker cannot replace its verifier")
     plan = {**plan, "programs": programs(plan)}
-    # The plan is a fixed dependency graph. A worker cannot extend it.
-    remaining = {t["id"]: set(t["needs"]) for t in plan["tasks"]}
+    dependencies(plan["tasks"])
+    return freeze(db, plan, names)
+
+
+def dependencies(tasks):
+    """Require a closed acyclic graph before accepting either kind of schedule."""
+    remaining = {t["id"]: set(t["needs"]) for t in tasks}
     while remaining:
         ready = {k for k, deps in remaining.items() if not deps}
         require(ready, "unknown dependency or cycle")
         remaining = {k: deps - ready for k, deps in remaining.items() if k not in ready}
-    return freeze(db, plan, names)
 
 
 def freeze(db, plan, names, *, on_freeze=None):
@@ -186,6 +198,9 @@ def claim(db, batch, name, *, on_claim=None):
         require(row["status"] in ("ready", "running") and now < row["deadline"]
                 and row["failures"] < plan["no_progress"] and count < plan["max_attempts"],
                 "batch is not eligible")
+        # Intake can mark a source stale after approval and before this transaction.
+        for spec in plan["tasks"]:
+            require(not submission(db, spec)["stale"], "stale source, review the current issue")
         cur = db.execute("""UPDATE tasks SET status='running', attempt=?, reason=NULL
                             WHERE batch=? AND id=? AND status IN ('ready','retry') AND due<=?""",
                          (attempt, batch, name, now))
@@ -346,7 +361,11 @@ def main(a):
     with store.database(state, a.checkout if op == "init" else None) as (db, root):
         if op == "chat":
             import campaign_chat
-            if a.action == "status":
+            if a.action in ("status", "recover"):
+                # Read a single snapshot even while a verifier owns the checkout.
+                db.execute("BEGIN")
+                if a.action == "recover":
+                    return campaign_chat.recover(db, root, state, a.batch)
                 return campaign_chat.status(db, a.batch)
             with store.lock(str(root)) as guard:
                 return campaign_chat.act(db, root, state, a, guard)

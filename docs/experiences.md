@@ -137,3 +137,15 @@ two review assignments were still identifiable. Continue that thread
 when the owner permits recovery. Compare the actual sessions with the
 queue events before counting a launch. A returned ticket alone cannot
 establish that another session started.
+
+## Recover between verifiers as well as during them (2026-12-30)
+
+An interruption after one successful check left only its process
+identity on disk. A retry that stopped before launching the next
+check even showed the preceding failure's process. The
+[deployment audit](history/audit_deploy_plan_2026_12_30.md) reproduced
+both. Record the candidate and each verified result before starting
+another check. On recovery, match the commit and re-read the logs
+before using the saved results. A registered process with no exit
+still needs investigation. Derive the order of completed work from
+its actual transfers when the remaining priorities can change.

@@ -1,88 +1,93 @@
-# Octopus after OCT-CHAT
+# OCT-DEPLOY after scheduling and recovery
 
-**Status: approved, 2026-12-30.** See section 8 for OCT-DEPLOY. The three-session
-campaign ended with no successor. No standing authority or fourth
-session follows from [the original approval](https://github.com/xud929/Octopus.jl/blob/0a7bad93/docs/HANDOFF.md#8-approval).
+**Status: approved, 2026-12-30.** Limited to this campaign and its
+deadline in section 8. A successor needs a single-use reservation.
 
 ## 1. Verify the transfer
 
-Read [AGENTS.md](../AGENTS.md) and the [session guide](guides/session_handoff.md).
-Use the shared main checkout. Verify the actual release commit,
-gate and remote tip. Preserve later work and the detached paper
-checkout at `800d7465`.
+Use the private execution clone specified in the launch. Do not
+operate in the client's inherited directory. Run the following
+after setting the private state and batch from the launch notes.
 
 ```sh
 git status -sb
-git log -10 --oneline --decorate
-git worktree list
-delivery=$(git log -1 --format=%H -- docs/history/audit_chat_delivery_2026_12_30.md)
-git log -1 --format=%B "$delivery"
-git rev-parse HEAD origin/main "$delivery^{tree}"
-git ls-remote origin refs/heads/main
+git log -4 --oneline --decorate
+git remote -v
 tools/agent resume
 tools/agent doctor
-python3 -B docs/history/chat_2026_12_30_evidence/verify.py
+tools/agent campaign --state "$state" chat recover "$batch"
+tools/agent campaign --state "$state" chat status "$batch"
 ```
 
-If the delivery record is still staged, inspect `git diff --cached`
-and the gate process before taking any action. The local main review
-database and private clone have distinct session histories. Use the
-[receipt summary](history/chat_2026_12_30_evidence/verified.tsv) for
-the three private rounds.
+The initial base was `7ad26e31`. Verify that the current clean HEAD
+matches the first release and your reservation. The private project
+has no remote. Shared main and origin were at `ea66c1aa`, and the
+detached paper checkout at `800d7465`. Leave both alone. Reconcile any
+active attempt, verifier, Julia driver and GPU use before execution.
 
-## 2. Done and owed
+## 2. Completed and owed
 
-The [live record](history/audit_chat_delivery_2026_12_30.md) closes
-OCT-CHAT. It links the three audits, six reviewer reports and check
-logs. The two previously deferred Markdown commits are in this batch.
-Use the delivery commit message for the final tree, four-thread CUDA
-gate, receipt path and skips. Check the push-triggered CI run for
-that exact SHA. Verify the offline harness job, every CPU shard,
-MPI and the accounting join separately. Preserve the existing attempts
-of [CI 564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
-and [CI 552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534).
-Do not relaunch a queued or uncertain job.
+[Round one](history/audit_deploy_plan_2026_12_30.md) records the
+reproductions, repairs, restore drill, isolated reviews and controls.
+Use the commit message for combined results and the private receipt
+for the transfer verifier. No Julia gate started in this round. The
+original chat owes the four-thread full CUDA gate on the assembled
+candidate, attended delivery and exact commit CI. OCT-DEPLOY and
+57.8 stay open for the supervised repeat.
+
+Monitor [CI 565](https://github.com/xud929/Octopus.jl/actions/runs/52846178548)
+on `ea66c1aa` attempt 1 and [CI 564](https://github.com/xud929/Octopus.jl/actions/runs/52810264324)
+on `f88d8a49` attempt 2. Both harnesses passed, shards were running.
+[CI 552](https://github.com/xud929/Octopus.jl/actions/runs/52051354534)
+attempt 2 failed the join with a shard 1 MPI failure and five unrun
+units. Preserve the attempts. Read job evidence even if the run has
+a conclusion.
 
 ## 3. Next task
 
-Select the next eligible engineering item with the owner from the
-[ledger](todo.md). A possible next step is OCT-DEPLOY in a designated
-execution checkout. Require tested restore, failed gate recovery,
-a real bound GPU receipt, attended delivery and CI evidence there.
-The private chat exercise did not deploy a service or publish through
-the standalone campaign. OCT-CLIENTS needs separately approved live
-client inputs. OCT-GRAPH is also independent.
+OCT-DEPLOY-CI in the [ledger](todo.md) is the first forecast. Trust
+the actual released selection. Build a read-only monitor with durable
+run and attempt identity. Verify on these live runs and contrary
+fixtures. The approved check runs the DeliveryCI class in
+`tools/harness/test_campaign.py`. Use the [workflow](../.github/workflows/ci.yml)
+to derive the jobs. MPI runs inside a shard. The original chat can
+supply GitHub job log evidence through the connector. No CI changes
+are required. Apply Understand, Start or end, Audit, Diagnose,
+Change public documentation and Finish and commit. The batch owes
+the full gate.
 
-Apply Understand current work, Start or end a session, Audit, Change
-public documentation or APIs and Finish and commit, plus the selected
-item's routes. Determine the gate from the actual combined diff.
+## 4. Setup and time
 
-## 4. Suggested setup
-
-Choose the host, private local state and permitted data explicitly.
-Use isolated review workspaces, one writer, one suite per host and
-private Julia first depots. Agree on duration, resources, attempts,
-stop rules and delivery watch. The earlier local inbox belongs to
-its host. Inspect privately and back it up before changes.
+Use the inherited model, one integration writer and two concurrent
+read-only reviewers per round. Work on this host only. At 00:04 UTC
+on December 31 about 345 minutes remained, including 13700 seconds
+reserved for verification, publication and closeout. Re-read the
+queue clock. Private rounds must finish before 02:01:06 UTC.
+Budget the combined checks before that cutoff. The next round is
+priced at 1100 seconds.
 
 ## 5. Reading
 
-Read the [ledger](todo.md), [lessons](experiences.md), relevant topics,
-[standing rules](experiences/decisions.md), [pending choices](decisions.md),
-[operator guide](guides/campaign.md) and [live record](history/audit_chat_delivery_2026_12_30.md).
+Read [AGENTS.md](../AGENTS.md), this handoff, [session procedure](guides/session_handoff.md),
+[ledger](todo.md), [lessons](experiences.md), relevant topics,
+[standing decisions](experiences/decisions.md), [pending choices](decisions.md),
+[campaign guide](guides/campaign.md), [audit protocol](comprehensive_audit.md)
+and [schedule](history/deploy_plan_2026_12_30_evidence/budget.json).
 
-## 6. Owner decisions
+## 6. Decisions
 
-Use one startup interview to agree on scope, worker roles, edits,
-host, data, backups, checks, GPU, commits, delivery and CI watch.
-Any new automatic coordinator launches require explicit limits and
-permission. OCT-AUTH is still pending.
+No new physics or standing authority decisions. The original approval
+covers successors. Do not ask again. Record a blocked choice with
+its evidence, and continue independent authorized work when safe.
 
 ## 7. Risks
 
-A client can stop while work is live. Match the original claims and
-evidence before resuming. A registered verifier with an unknown exit
-needs reconciliation. Avoid reusing receipts from other trees.
+A launch reservation cannot prove a client ran. Check actual client
+identities before recovery. Never duplicate execution. Use the same
+attempt for interrupted work. Keep tickets, private state and raw
+client details outside Git. A missing verdict retains the claim.
+Use the remaining time at the actual transfer. A green CPU shard
+alone cannot certify MPI or accounting.
 
 ## 8. Approval
 

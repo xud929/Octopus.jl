@@ -1,0 +1,20 @@
+test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... ok
+test_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... ok
+test_frozen_budget (__main__.Schedule.test_frozen_budget) ... ok
+test_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... ok
+test_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ok
+test_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... ok
+test_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... ok
+test_schedule_integrity (__main__.Schedule.test_schedule_integrity) ... ok
+test_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... ok
+test_extensionless_checker (__main__.Admission.test_extensionless_checker) ... ok
+test_path_collisions (__main__.Admission.test_path_collisions) ... ok
+test_stale_claim (__main__.Admission.test_stale_claim) ... ok
+test_clone_interruption (__main__.Interrupted.test_clone_interruption) ... ok
+test_durable_prefix (__main__.Interrupted.test_durable_prefix) ... ok
+test_retry_clears_identity (__main__.Interrupted.test_retry_clears_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 60.613s
+
+OK

@@ -1,0 +1,11 @@
+{
+  "sessions": 6,
+  "reserve": 13700,
+  "tasks": {
+    "OCT-DEPLOY-CI": {"priority": 100, "seconds": 1100, "needs": ["OCT-DEPLOY-PLAN"]},
+    "OCT-DEPLOY-STREAMS": {"priority": 99, "seconds": 1750, "needs": ["OCT-DEPLOY-CI"]},
+    "71.8": {"priority": 85, "seconds": 1650, "needs": ["OCT-DEPLOY-STREAMS"]},
+    "57.5": {"priority": 75, "seconds": 960, "needs": ["OCT-DEPLOY-STREAMS"]},
+    "68.6": {"priority": 65, "seconds": 1530, "needs": ["OCT-DEPLOY-STREAMS"]}
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "batch": "9381c465afa548b099ee81e0df070670",
+  "status": "running",
+  "deadline": 1798696166.6762338,
+  "reserve": 13700,
+  "schedule": "470ff49aac5f8d256d8d16505dbef3b73c2cfc26e0b1012e49aed99b20ea3d1f",
+  "session": 1,
+  "task": "OCT-DEPLOY-PLAN",
+  "coordinator": "deploy-1",
+  "attempt": "bae87b4fccdf4d6e923ca55e85bbd37f",
+  "base": "7ad26e31707fff4198cbc51fcab06505c208715f",
+  "head": "7ad26e31707fff4198cbc51fcab06505c208715f",
+  "failures": 0,
+  "jobs": {
+    "e726418ef4d24bda8d02ea97a0e45fba": "recorded",
+    "7e4f9804764a4e109182533a8a2c3c3a": "recorded"
+  },
+  "forecast": {
+    "next": "OCT-DEPLOY-CI",
+    "ready": [
+      "OCT-DEPLOY-CI"
+    ],
+    "excluded": {
+      "57.5": "dependency",
+      "68.6": "dependency",
+      "71.8": "dependency",
+      "OCT-DEPLOY-STREAMS": "dependency"
+    }
+  },
+  "action": "resume owner"
+}

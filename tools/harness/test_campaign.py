@@ -944,6 +944,268 @@ class Chat(ChatFixture):
         self.assertIsNone(self.call("status")["rounds"][-1]["result"])
 
 
+class Admission(CampaignFixture):
+    def test_stale_claim(self):
+        item = store.submit(self.db, "github:a/b#1", "review data", "count")
+        self.approve(task(item))
+        issue = dict(number=1, state="closed", title=item["title"], body="### Completion condition\ncount")
+        with patch.object(store, "issue_pages", return_value=[issue]):
+            store.import_issues(self.db, "a/b")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            campaign.claim(self.db, self.batch, item["id"])
+        self.assertFalse(self.info()["attempts"])
+
+    def test_path_collisions(self):
+        for paths in (["out", "out/a"], ["out/a", "out"]):
+            with self.assertRaisesRegex(ValueError, "output"):
+                self.approve(dict(self.first, outputs=paths))
+
+    def test_extensionless_checker(self):
+        for name in ("verify", "verify.PY", "verify.py"):
+            with self.assertRaisesRegex(ValueError, "verifier"):
+                self.approve(dict(self.first, outputs=[name], check=[PYTHON, "-B", "./" + name]))
+
+
+class Interrupted(ChatFixture):
+    def test_clone_interruption(self):
+        key = self.call("take", "one", self.begin())["attempt"]
+        args = SimpleNamespace(batch=self.batch, action="send", coordinator="one", attempt=key, unit="A")
+
+        def stop(*args):
+            runner.clone(*args)
+            raise KeyboardInterrupt()
+
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock, \
+                patch.object(chat, "clone", side_effect=stop), self.assertRaises(KeyboardInterrupt):
+            chat.act(db, root, self.state, args, lock)
+        first = self.call("status")["rounds"][0]["jobs"][0]
+        self.assertIsNone(first["sent"])
+        job = self.call("send", "one", key, "A")
+        self.assertEqual(first["id"], job["job"])
+        self.call("send", "one", key, "A", error="already dispatched")
+
+    def test_durable_prefix(self):
+        key = self.reviews("one", self.begin())
+        self.commit_round("one")
+        second = self.reviews("two", self.call("finish", "one", key)["ticket"])
+        self.commit_round("two", final=True)
+        args = SimpleNamespace(batch=self.batch, action="finish", coordinator="two", attempt=second)
+        calls = []
+        def stop(*args, **kw):
+            if calls:
+                raise KeyboardInterrupt()
+            calls.append(runner.invoke(*args, **kw))
+            return calls[0]
+
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock:
+            with patch.object(chat, "invoke", side_effect=stop), self.assertRaises(KeyboardInterrupt):
+                chat.act(db, root, self.state, args, lock)
+            a = store.status(db, self.batch)["attempts"][-1]
+            self.assertEqual(calls, [0])
+            self.assertIsNotNone(a["receipt"])
+            self.assertIsNone(a["verifier"])
+        prefix = a["receipt"]["checks"][0]
+        self.assertEqual(self.call("recover")["action"], "continue checks")
+        self.call("finish", "two", second, error="already claimed")
+        log = self.state / prefix["log"]
+        before = log.read_bytes()
+        log.write_text("different")
+        self.call("continue", "two", second, error="evidence")
+        log.write_bytes(before)
+        result = self.call("continue", "two", second)
+        self.assertEqual(result["checks"][0], prefix)
+        self.assertEqual(len(result["checks"]), 2)
+        self.call("continue", "two", second, error="no active")
+
+    def test_retry_clears_identity(self):
+        key = self.reviews("one", self.begin())
+        (self.root / "invalidate").touch()
+        self.commit_round("one")
+        self.call("finish", "one", key, error="combined check failed")
+        (self.root / "invalidate").unlink()
+        self.commit()
+        args = SimpleNamespace(batch=self.batch, action="finish", coordinator="one", attempt=key)
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock:
+            with patch.object(chat, "invoke", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                chat.act(db, root, self.state, args, lock)
+            a = store.status(db, self.batch)["attempts"][0]
+            self.assertEqual(a["status"], "checking")
+            self.assertIsNone(a["verifier"])
+            self.assertEqual(a["receipt"]["checks"], [])
+
+
+class Schedule(ChatFixture):
+    """Exercise the real chat CLI including the commit and recovery boundaries."""
+
+    def setUp(self):
+        super().setUp()
+        self.path = self.folder / "budget.json"
+        self.policy = dict(sessions=2, reserve=60,
+                           tasks={SECOND: dict(priority=1, seconds=30, needs=[FIRST])})
+
+    def configure(self, key, error=None):
+        self.path.write_text(json.dumps(self.policy))
+        return self.call("schedule", "one", key, self.path, error=error)
+
+    def test_price_and_dependencies(self):
+        # Expensive work can fall out. A cheap dependent cannot replace its prerequisite.
+        tasks = dict(self.policy["tasks"])
+        tasks.update(low=dict(priority=0, seconds=2, needs=[]),
+                     high=dict(priority=100, seconds=2, needs=[SECOND]))
+        for available, expected in [(31, SECOND), (30, SECOND), (29, "low"), (1, None)]:
+            self.assertEqual(chat.schedule.choose(tasks, {FIRST}, available, 1)["next"], expected)
+        self.assertEqual(chat.schedule.choose(tasks, {FIRST, SECOND}, 3, 1)["next"], "high")
+        self.assertIsNone(chat.schedule.choose(tasks, {FIRST}, 100, 0)["next"])
+        tasks["a"] = dict(tasks["low"])
+        self.assertEqual(chat.schedule.choose(tasks, {FIRST}, 2, 1)["next"], "a")
+
+    def test_defer_keeps_ledger_and_dependencies(self):
+        k = self.reviews("one", self.begin())
+        self.configure(k)
+        self.call("defer", "one", k, FIRST, "claimed", error="untouched")
+        self.call("defer", "one", k, SECOND, "pending data")
+        self.call("defer", "one", k, SECOND, "again", error="untouched")
+        obs = self.call("recover")
+        self.assertIsNone(obs["forecast"]["next"])
+        self.assertEqual(obs["forecast"]["excluded"], {SECOND: "pending data"})
+        self.commit_round("one", final=True)
+        self.assertIsNone(self.call("finish", "one", k)["ticket"])
+        self.assertIn(SECOND, store.ledger(self.root))
+        self.assertEqual(chat.schedule.choose(self.policy["tasks"], set(), 60, 1,
+                                              {FIRST: "waiting"})["excluded"][SECOND], "dependency")
+
+    def test_schedule_integrity(self):
+        k = self.call("take", "one", self.begin())["attempt"]
+        self.configure(k)
+        with store.database(self.state) as (db, root):
+            row = db.execute("SELECT detail FROM events WHERE event='schedule frozen'").fetchone()
+            tampered = json.loads(row["detail"])
+            tampered["data"] = tampered["data"].replace('"reserve":60', '"reserve":30')
+            self.assertNotEqual(json.loads(row["detail"]), tampered)
+            db.execute("UPDATE events SET detail=? WHERE event='schedule frozen'", (json.dumps(tampered),))
+        self.call("recover", error="changed schedule")
+        self.call("send", "one", k, "A", error="changed schedule")
+
+    def test_frozen_budget(self):
+        k = self.call("take", "one", self.begin())["attempt"]
+        args = self.policy["tasks"][SECOND]
+        for field, bad in [("needs", [SECOND]), ("needs", ["fresh"]), ("seconds", 0),
+                           ("priority", True), ("priority", 101), ("seconds", 0.5)]:
+            old = args[field]
+            args[field] = bad
+            self.configure(k, error="dependency" if field == "needs" else "integer")
+            args[field] = old
+        self.policy["sessions"] = 9
+        self.configure(k, error="integer")
+        self.policy["sessions"] = 2
+        self.policy["tasks"]["other"] = {}
+        self.configure(k, error="approved")
+        del self.policy["tasks"]["other"]
+        before = self.call("status")
+        schedule = self.configure(k)
+        self.configure(k, error="frozen")
+        self.assertEqual(self.call("status"), before)
+        self.assertEqual(self.call("recover")["schedule"], schedule["schedule"])
+
+    def test_recover_does_not_dispatch(self):
+        ticket = self.begin()
+        k = self.call("take", "one", ticket)["attempt"]
+        self.configure(k)
+        self.assertEqual(self.call("recover")["attempt"], k)
+        job = self.call("send", "one", k, "A")["job"]
+        self.assertEqual(self.call("recover")["jobs"][job]["action"], "reconcile")
+        self.call("attach", "one", k, "A", job, "client")
+        observation = self.call("recover")
+        self.assertEqual(observation["jobs"][job], {"client": "client", "action": "collect"})
+        self.assertEqual(observation["coordinator"], "one")
+        self.assertEqual(self.call("status")["rounds"][0]["attempt"], k)
+        self.call("send", "one", k, "A", error="already dispatched")
+        self.call("take", "two", ticket, error="spent")
+
+    def test_no_transfer_on_reserve(self):
+        k = self.reviews("one", self.begin())
+        self.policy["tasks"][SECOND]["seconds"] = self.plan["seconds"]
+        self.configure(k)
+        self.assertIsNone(self.call("recover")["forecast"]["next"])
+        self.commit_round("one")
+        self.call("finish", "one", k, error="wrong outgoing")
+        self.commit_round("one", final=True, review=False)
+        self.assertIsNone(self.call("finish", "one", k)["ticket"])
+        self.assertEqual(self.call("recover")["action"], "review")
+        self.assertIn(SECOND, store.ledger(self.root))
+        with store.database(self.state) as (db, _):
+            tasks = {t["id"]: t["status"] for t in store.status(db, self.batch)["tasks"]}
+            self.assertEqual(tasks, {FIRST: "verified", SECOND: "deferred"})
+
+    def test_reordered_checks_and_single_launch(self):
+        todo = self.root / "docs/todo.md"
+        with todo.open("a") as out:
+            out.write("| Third | Open | Independent witness | trial <!-- task: OCT-THIRD --> |\n")
+        self.plan["head"] = self.commit()
+        with store.database(self.state) as (db, root):
+            store.import_ledger(db, root)
+            third = next(i for i in store.status(db)["inbox"] if i["id"] == "OCT-THIRD")
+        self.plan["tasks"].append(dict(self.plan["tasks"][0], id=third["id"], digest=third["digest"],
+                                      reviews={u: f"docs/history/third/{u}.md" for u in ("A", "B")}))
+        self.policy["tasks"][third["id"]] = dict(priority=10, seconds=20, needs=[])
+        k = self.reviews("one", self.begin())
+        self.configure(k)
+        self.commit_round("one")
+        result = self.call("finish", "one", k)
+        self.assertEqual(result["next"], third["id"])
+        ticket = result["ticket"]
+        self.assertEqual(self.call("recover")["action"], "reserve launch")
+        self.call("take", "two", ticket, error="launch")
+        self.call("launch", "two", "wrong", error="spent")
+        self.call("launch", "one", ticket, error="fresh coordinator session")
+        self.call("launch", "two", ticket)
+        self.call("launch", "two", ticket, error="reserved")
+        self.assertEqual(self.call("recover")["action"], "reconcile launch")
+        self.call("take", "other", ticket, error="launch")
+        key = self.reviews("two", ticket)
+        self.assertIsNone(self.call("recover")["forecast"]["next"])
+        self.commit_round("two", final=True)
+        end = self.call("finish", "two", key)
+        self.assertIsNone(end["ticket"])
+        self.assertEqual([r["task"] for r in end["checks"]], [FIRST, third["id"]])
+        self.assertEqual(self.call("recover")["action"], "review")
+        self.assertIn(SECOND, store.ledger(self.root))
+        (self.state / result["checks"][0]["log"]).write_text("changed")
+        self.call("recover", error="evidence")
+
+    def test_cap_after_handoff(self):
+        k = self.reviews("one", self.begin())
+        self.configure(k)
+        self.commit_round("one")
+        result = self.call("finish", "one", k)
+        ticket = result["ticket"]
+        self.call("launch", "two", ticket)
+        deadline = self.call("status")["deadline"]
+        args = SimpleNamespace(action="take", batch=self.batch, ticket=ticket, coordinator="two")
+        with store.database(self.state) as (db, root), patch("campaign_chat.time.time", return_value=deadline - 70):
+            with self.assertRaisesRegex(ValueError, "reserve"):
+                chat.act(db, root, self.state, args, None)
+            self.assertEqual(len(store.status(db, self.batch)["attempts"]), 1)
+
+    def test_unknown_exit_keeps_claim(self):
+        k = self.reviews("one", self.begin())
+        self.configure(k)
+        self.commit_round("one")
+        args = SimpleNamespace(action="finish", batch=self.batch, coordinator="one", attempt=k)
+        def interrupted(*args, on_start, **kwargs):
+            on_start(checks.process(os.getpid()))
+            raise KeyboardInterrupt()
+        with store.database(self.state) as (db, root), store.lock(str(root)) as lock, \
+                patch.object(chat, "invoke", side_effect=interrupted):
+            with self.assertRaises(KeyboardInterrupt):
+                chat.act(db, root, self.state, args, lock)
+        observation = self.call("recover")
+        self.assertEqual((observation["attempt"], observation["action"]), (k, "reconcile verifier"))
+        self.assertEqual(observation["verifier"]["pid"], os.getpid())
+        self.assertEqual(observation["liveness"], "running")
+        self.call("finish", "one", k, error="already claimed")
+
+
 class Loop(ChatFixture):
     """Integrated coordinator controls on disposable repositories."""
 

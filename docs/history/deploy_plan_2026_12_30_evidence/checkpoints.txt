@@ -1,0 +1,42 @@
+base.log
+Ran 83 tests in 220.257s
+OK
+
+basewf.log
+Ran 17 tests in 41.080s
+OK
+
+red1.log
+test_cap_after_handoff (__main__.Schedule.test_cap_after_handoff) ... FAIL
+test_frozen_budget (__main__.Schedule.test_frozen_budget) ... FAIL
+test_no_transfer_on_reserve (__main__.Schedule.test_no_transfer_on_reserve) ... FAIL
+test_price_and_dependencies (__main__.Schedule.test_price_and_dependencies) ... ERROR
+test_recover_does_not_dispatch (__main__.Schedule.test_recover_does_not_dispatch) ... FAIL
+test_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... FAIL
+test_unknown_exit_keeps_claim (__main__.Schedule.test_unknown_exit_keeps_claim) ... FAIL
+Ran 7 tests in 24.309s
+FAILED (failures=6, errors=1)
+
+red2.log
+test_extensionless_checker (__main__.Admission.test_extensionless_checker) ... FAIL
+test_path_collisions (__main__.Admission.test_path_collisions) ... FAIL
+test_stale_claim (__main__.Admission.test_stale_claim) ... FAIL
+test_clone_interruption (__main__.Interrupted.test_clone_interruption) ... FAIL
+test_durable_prefix (__main__.Interrupted.test_durable_prefix) ... FAIL
+test_retry_clears_identity (__main__.Interrupted.test_retry_clears_identity) ... FAIL
+Ran 6 tests in 19.860s
+FAILED (failures=6)
+
+target1.log
+test_reordered_checks_and_single_launch (__main__.Schedule.test_reordered_checks_and_single_launch) ... FAIL
+Ran 17 tests in 89.698s
+FAILED (failures=1)
+
+defer.red
+test_defer_keeps_ledger_and_dependencies (__main__.Schedule.test_defer_keeps_ledger_and_dependencies) ... FAIL
+Ran 2 tests in 6.167s
+FAILED (failures=1)
+
+reorder.log
+Ran 1 test in 10.948s
+OK
