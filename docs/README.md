@@ -2560,3 +2560,5 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
 - **Runnable precedents** → self-documenting top-of-file comments in `examples/`.
 - **Development rules for humans and AI agents** → `AGENTS.md` (invariants,
   task routing, verification matrix) and the guides in `guides/`.
+
+- [Campaign 506ff922c42743588865ba01e7e46533](history/campaign_506ff922c42743588865ba01e7e46533.md)

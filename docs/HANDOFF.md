@@ -1,6 +1,6 @@
 # Octopus after the OCT-DEPLOY transfer
 
-**Status: approved.** The original campaign has used all six scheduled
+**Status: awaiting approval.** The original campaign has used all six scheduled
 coordinators. No successor is reserved. Review the actual delivery
 and owner authority below before starting any further work.
 
