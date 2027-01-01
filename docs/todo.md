@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [translated bend review](history/audit_todo_translator_dipole_2027_01_01.md)
+closes 60.4. The historical 0.1% cutoff reproduced. The current
+reader judged every synthetic bend on both CPU and CUDA.
+
 The [migration coordinate review](history/audit_todo_migration_coordinates_2027_01_01.md)
 closes OCT-MIGRATION-COORDINATES. Each beam’s six vectors must
 match its local population at both endpoints.
@@ -166,7 +170,6 @@ delay, PIC gaps and flat W performance remain open.
 | Float32 composite line exceeds CUDA segment limit | Open | Choose safe planning or a named refusal with a working task remedy. Test the precision-helper ESR (398632 B, then 440464 B versus 32548 B) including bare compilation and the segmented Float64 task. | [59](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L59) [record](history/designs_at_compile_2026_12_10.md) |
 | Combined-function arc spills | Open | Compare Float64 fused exact order-4 curved potential and faced arc timing against R1-9. Recheck 24/16 B spill and 2064 B extra stack despite the speedup. | [60.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L60) [record](history/designs_at_compile_2026_12_10.md) |
 | Memoized designs after redefinition | Open | Identify what advances the world counter by one per line compile. Compare _design_memo_reset! with fresh formation on changed helpers before proposing a cache key. | [60.2](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L60) [record](history/designs_at_compile_2026_12_10.md) |
-| Translator dipole mismatch | Open | Exercise synthetic k0 values around 0.1% off angle/L. Verify b0 = k0 and the UNMEASURED boundary missing from the current lattices. | [60.4](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L60) [record](history/designs_at_compile_2026_12_10.md) |
 | Convert a built beam between precisions | Open | Compare a helper's result with a rebuilt beam including tracking, loss and reference. Check invalid inputs and metadata. Mixed beam pairs remain refused. | [61](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L61) [record](history/gpu_segments_2026_12_08.md) |
 | SAD's body shortening under `bend_fringe_model = :sad` | Open | Compare field and arc bookkeeping to BBSCL at beam amplitudes and 5 cm (Lpr differences 3.7e−8 and 4.0e−6), with the rectangular zero control. Restrict shortening to :sad and retain its soft edge. | [62](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L62) [record](history/gpu_segments_2026_12_08.md) |
 | Late-slope grid and particle convergence | Open | Scan grids 64, 128 and 256 against particle count. Quantify mesh dependence from turn 300 (about 1.1e−6 per turn at 64, higher at 128). Add a mesh-free control only if inconclusive. | [63](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L63) [record](history/gpu_segments_2026_12_08.md) |

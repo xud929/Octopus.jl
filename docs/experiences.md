@@ -390,3 +390,17 @@ could recover neither item. Under `## Ledger archive`, use the
 `Item | State` header with `Closed` in the row. Stage the report
 before running `Records.test_declarations_and_item_coverage` so the
 reader sees it with the matching removal from the live ledger.
+
+## Replay a retired threshold on the last reader that used it (2027-01-01)
+
+The [translated bend check](history/audit_todo_translator_dipole_2027_01_01.md)
+found a row still named for a 0.1% mismatch after the reader had
+dropped that cutoff. The former reader divided in the magnet's
+precision and compared with a Float64 constant. Even when the
+stored fields differed by exactly one part in a thousand, Float32
+rounded the ratio above that constant. Choose exactly representable
+fields, check the side by cross multiplication and step one float
+each way. Replay the old decision at its last revision. On the
+current tree check the judged turns, survivors and reference
+directly. An empty list of special declarations alone cannot
+establish that the reader made a comparison.

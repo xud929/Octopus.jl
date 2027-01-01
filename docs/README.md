@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [MAD-X bends at the former dipole mismatch limit](history/audit_todo_translator_dipole_2027_01_01.md)
+  compares the retired 0.1% cutoff with the current reader on
+  translated combined-function bends in both precisions.
+<!-- indexed-wholesale: history/audit_todo_translator_dipole_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_translator_dipole_2027_01_01_evidence -->
+
 - [Migration coordinates on each rank](history/audit_todo_migration_coordinates_2027_01_01.md)
   checks both endpoints against each beam’s local count, including
   unequal MPI shards and the archive used for CUDA comparisons.

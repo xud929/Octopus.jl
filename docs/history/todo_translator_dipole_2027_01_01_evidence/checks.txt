@@ -1,0 +1,196 @@
+Injected fallback, extracted block, exit 1
+12 failures, first pair
+  Expression: getparam(s, :b0) === expected
+   Evaluated: -0.1220703125 === -0.12219238281250001
+12 failures, first pair
+  Expression: op.kn === (expected, 0.25)
+   Evaluated: (-0.1220703125, 0.25) === (-0.12219238281250001, 0.25)
+!!! block failed: MAD-X source: combined-function bends retain dipole errors around one per mille -- Some tests did not pass: 56 passed, 24 failed, 0 errored, 0 broken.
+
+Changed Float64 equality decision, exit 1
+ERROR: LoadError: AssertionError: old[i] == tsv(key(r)..., ratio, eligible, eligible)
+
+Recorded rows, verifier exit 0
+48 stored and compiled fields checked against the archived boundary and live declarations
+60.4 verified
+
+Four threads, six workers, CUDA active, targeted package run, exit 0
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.8s
+=== PARALLEL GATE: 6 suite files, at most 6 workers at a time, lane=full ===
+  workers at a time: parallel=6
+  order (slowest first, measured cuda minutes): core.jl 5.1, madx_ptc.jl 1.9, madx_reference.jl 1.1, madx_translator.jl 0.9, madx_expressions.jl 0.6, madx_geometry.jl 0.4
+  a worker silent for 7200.0 s is stopped, and one running for 21600.0 s
+CUDA coverage status |    3      3  0.5s
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus src/elements/radiation.jl:495
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at src/tasks/BPMObserver.jl:510 overwritten at test/suite/core.jl:447.
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at test/suite/core.jl:447 overwritten at test/suite/core.jl:459.
+Architecture integrity |   49     49  3m21.7s
+every public configuration schema is exported |   28     28  1.5s
+No method grows a Core.Box outside the argued allowlist |    7      7  3.2s
+Every export is documented |    1      1  2.0s
+Observer schema keys must name public fields |    4      4  3.9s
+The module precompiles without overwriting its own methods |    5      5  45.2s
+Metadata queries and the validator check declarations, not themselves |   27     27  5.6s
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+The element registry's save and restore cover every container a registration writes |   10     10  5.8s
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.3s
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.7s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |    8      8  3.3s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  12.7s
+No docstring is detached by comment lines |   11     11  0.2s
+No tracked source or document holds a control character other than newline and tab |    3      3  0.2s
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.3s
+The documented configuration-status vocabulary is the real one |    9      9  2.0s
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Every registry type describes itself |   12     12  1.3s
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  26.0s
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |  113    113  14.8s
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+The run left every package image this process mapped in place |    2      2  0.3s
+MAD-X live RBEND geometry: removable zero-angle limit and knob sensitivity |   31     31  9.5s
+MAD-X live geometry keeps its zero-angle limit through Symbolics |   15     15  8.9s
+The run left every package image this process mapped in place |    2      2  0.2s
+MAD-X expression constants and powers match the independent source oracle |   50     50  2.3s
+MAD-X scalar conventions reach numeric fields and live native knobs |    9      9  23.8s
+The run left every package image this process mapped in place |    2      2  0.2s
+MAD-X source: immediate and deferred definitions, inheritance and native Julia |   28     28  37.3s
+MAD-X source: MATCH and macro bodies are indicated and never executed |    8      8  1.0s
+MAD-X source: implicit zero is loud, immediate values freeze and computed outputs stay unresolved |    8      8  0.3s
+MAD-X source: virtual include directory, line structure and range |    4      4  0.5s
+MAD-X source: LINE namespace takes precedence over a same-named element |    3      3  0.3s
+MAD-X source: emitted Julia preserves a momentum-given reference |    3      3  0.6s
+MAD-X source: emitted Julia preserves gamma and rigidity references |    6      6  0.6s
+MAD-X source: emitted comments and constructor labels stay data |   21     21  0.3s
+MAD-X source: SEQUENCE positions, refer conventions and RBEND chord |    6      6  1.5s
+MAD-X source: failures are located and no arbitrary program executes |   28     28  0.6s
+MAD-X source: bare real attributes keep source dictionary defaults |    3      3  0.4s
+MAD-X source: source-field conversion reaches finite-length constructors |   11     11  2.2s
+MAD-X source: the authoritative family table has executable conversion coverage |   79     79  14.1s
+MAD-X source: current PTC dipole fields and additive normalized multipoles |   11     11  0.9s
+MAD-X source: live geometry and source fallback sentinels reach their consumers |   13     13  1.5s
+MAD-X source: current PTC patch angles and longitudinal translation |    8      8  0.2s
+MAD-X source: unsupported thin dipole reference geometry is refused |   11     11  1.0s
+MAD-X source: failed conversion and conflicting imports preserve caller knobs |    7      7  0.5s
+MAD-X source: combined-function bends retain dipole errors around one per mille |   80     80  2.6s
+The run left every package image this process mapped in place |    2      2  0.2s
+MAD-X reference: defaults and current energy spelling |   14     14  13.2s
+MAD-X reference: source species and signed charge |   26     26  1.4s
+MAD-X reference: source snapshots, native output and refusals |   15     15  3.0s
+MAD-X reference: the BEAM reference is the translation's `reference` and the machine's saved design reference, never the lattice's |   10     10  16.0s
+MAD-X reference: a translated cavity tracks an Octopus :proton beam of its energy, the species from src/constants (FX-CV, R1-3) |   11     11  28.0s
+Particle constants have one source: no copy of a rest energy or the classical radius in src/ or ext/ (FX-CV, R1-3) |    5      5  1.9s
+The run left every package image this process mapped in place |    2      2  0.3s
+MAD-X PTC references contain active seeded fields and both supplied input families |  109    109  0.8s
+MADX-PTC BEGIN selected=32 defect=none
+MADX-PTC portable_000 PASS worst_ratio=0.002301065737525959 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 PASS worst_ratio=0.0014252469574213371 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_002 PASS worst_ratio=0.0012395577726646953 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_003 PASS worst_ratio=0.0014000639963613211 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_004 PASS worst_ratio=0.001211609765508279 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_005 PASS worst_ratio=0.001628378286911724 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_006 PASS worst_ratio=0.0009594733554671657 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_007 PASS worst_ratio=0.0023262977868818363 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_008 PASS worst_ratio=0.0013321254356012649 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_009 PASS worst_ratio=0.0007624011908605299 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_010 PASS worst_ratio=0.0007654408730782228 optics=passed surveyed=14 tracked=15
+┌ Warning: analyze: the expansion point is not a fixed point of the map (max-norm residual 9.834893815751616e-8 above closed_orbit_atol 1.4210854715202004e-14); the result is :degraded
+└ @ Octopus src/analysis/twiss_dispersion_analysis.jl:1093
+MADX-PTC portable_011 PASS worst_ratio=0.001157822366878015 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_012 PASS worst_ratio=0.0011339002017561367 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_013 PASS worst_ratio=0.001138075104242157 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_014 PASS worst_ratio=0.0008523269269853876 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_015 PASS worst_ratio=0.0014341326417020531 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_016 PASS worst_ratio=0.0013888995082239194 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_017 PASS worst_ratio=0.001623793923622016 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_018 PASS worst_ratio=0.0009419657788821104 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_019 PASS worst_ratio=0.0015370243539463832 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_020 PASS worst_ratio=0.0018922324818149152 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_021 PASS worst_ratio=0.0010831368280916057 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_022 PASS worst_ratio=0.0018097184434778387 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_023 PASS worst_ratio=0.0013846317255154891 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_024 PASS worst_ratio=0.001237650283947212 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_025 PASS worst_ratio=0.0014970362556436631 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_026 PASS worst_ratio=0.0009536247135734414 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_027 PASS worst_ratio=0.0016109275665557952 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_028 PASS worst_ratio=0.000743984059128002 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_029 PASS worst_ratio=0.002616145932366775 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_030 PASS worst_ratio=0.0008438826560618597 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_031 PASS worst_ratio=0.0019868460905460776 optics=passed surveyed=14 tracked=15
+MADX-PTC DIGEST cases=32 failures=0 periodic_agreement=32 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MAD-X source and emitted Julia agree with stored PTC tracking, survey and Twiss |    5      5  1m51.4s
+MADX-PTC BEGIN selected=2 defect=sextupole_factorial
+MADX-PTC portable_000 PASS worst_ratio=0.002301065737525959 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=2.319357671299488e6 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC BEGIN selected=2 defect=crab_sign
+MADX-PTC portable_000 PASS worst_ratio=0.002301065737525959 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=33668.1823044024 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC BEGIN selected=2 defect=rf_voltage
+MADX-PTC portable_000 PASS worst_ratio=0.002301065737525959 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 FAIL worst_ratio=856198.6996507939 optics=degraded surveyed=14 tracked=15
+MADX-PTC DIGEST cases=2 failures=1 periodic_agreement=1 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MAD-X PTC comparison detects sextupole, crab sign and RF normalization defects |    6      6  1.5s
+MAD-X survey coverage includes explicitly named drift_1 and rejects nonfinite rows |    6      6  0.7s
+MAD-X emitted Julia recreates knobs without translator state |    3      3  1.2s
+MAD-X current PTC frame-change signs and longitudinal path offsets |    9      9  1.9s
+MADX-PTC LIVE fields=5 configurations=32 particles=480 max_abs=7.468746893732683e-16
+MAD-X translated field knobs vary against every seeded PTC configuration |    3      3  0.7s
+MADX-PTC BEGIN selected=4 defect=none
+MADX-PTC portable_000 PASS worst_ratio=0.0007697835531399296 optics=degraded surveyed=14 tracked=15
+MADX-PTC portable_001 PASS worst_ratio=0.0005189054100936867 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_002 PASS worst_ratio=0.0009506576548937804 optics=passed surveyed=14 tracked=15
+MADX-PTC portable_003 PASS worst_ratio=0.0011992943390518682 optics=passed surveyed=14 tracked=15
+MADX-PTC DIGEST cases=4 failures=0 periodic_agreement=4 initial_value_agreement=0 instability_agreement=0 unavailable_periodic_references=0
+MADX-PTC LIVE fields=5 configurations=4 particles=60 max_abs=5.414776699935731e-16
+MAD-X default second-order integration agrees with independent PTC references |    6      6  2.6s
+MAD-X PTC optics classifier rejects printed beta at hyperbolic periodic points |   14     14  2.1s
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 6 workers, at most 6 at a time, wall 5.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.9 min    26     0     0      431       0        0       0
+  madx_geometry.jl            ok          0.6 min     2     0     0       46       0        0       0
+  madx_expressions.jl         ok          0.8 min     2     0     0       59       0        0       0
+  madx_translator.jl          ok          1.4 min    19     0     0      338       0        0       0
+  madx_reference.jl           ok          1.3 min     6     0     0       81       0        0       0
+  madx_ptc.jl                 ok          2.3 min     2     0     0      161       0        0       0
+  testset units expected: 57; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   22     22  0.5s
+The run left every package image this process mapped in place |    2      2  0.2s
+=== ONLY madx_expressions,madx_geometry,madx_ptc,madx_reference,madx_translator: 24 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: ptc_elements.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed

@@ -544,3 +544,35 @@ end
         end
     end
 end
+
+@testset "MAD-X source: combined-function bends retain dipole errors around one per mille" begin
+    mktempdir() do dir
+        # Both h and |h|/1000 are dyadic. Step one Float64 either side of
+        # exact equality without rounding a decimal percentage first.
+        for h in (-125/1024, 125/1024)
+            path = _madxtest_file(dir, """
+                beam,energy=3; field=0;
+                b:sbend,l=.5,angle=$(h/2),k0:=field,k1=.25;
+                ring:line=(b);
+                """)
+            t = translate_madx(path)
+            try
+                b = getfield(only(line_entries(t.lattice.line)), :spec)
+                for edge in (h - 1/8192, h + 1/8192), k in (prevfloat(edge), edge, nextfloat(edge), 0.0)
+                    set_knob!(t.variables["field"], k)
+                    s = resolve_knobs(b)
+                    expected = iszero(k) ? h : k
+                    @test getparam(s, :h) === h
+                    @test getparam(s, :b0) === expected
+                    # PTC model 1 carries the full field in the kick.
+                    op = compile_runtime(s)
+                    @test op.h === h && iszero(op.b0)
+                    @test op.kn === (expected, 0.25)
+                    @test isnothing(Octopus._declared_class(op))
+                end
+            finally
+                _madxtest_cleanup(t)
+            end
+        end
+    end
+end

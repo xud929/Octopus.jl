@@ -1,20 +1,24 @@
-# TODO closure loop · third batch
+# TODO closure loop · third batch ready for attended review
 
-**Status: approved, 2027-01-01.** Continue the approved final round
-of this plan under section 8. The original clock keeps running.
+**Status: awaiting approval, 2027-01-01.** Return to the original
+attended coordinator. The third plan ends here. No successor
+launch, shared edits or publication from this session.
 
 ## 1. Verify the transfer
 
-On acnlinj4 reconcile the actual fresh client, private reservation,
-attempt, job list, base commit and campaign clock. Check the stop
-file before acting. Expect a clean private main without a remote,
-and the migration coordinate review at its tip.
+On acnlinj4 check for a stop request and reconcile the private
+batch with its frozen schedule, the campaign clock and the live
+clients. Expect a clean private main with no remote. Match the
+tip to the last round's receipt. Confirm four successful checks,
+eight registered reviews, a released writer and no successor.
+Use the existing private round wrapper for recovery and status.
 
 ```sh
 git status -sb
 git log -8 --oneline --decorate
 git remote -v
 git worktree list
+git diff --stat 24a168d4..HEAD
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -22,70 +26,66 @@ date +%s
 
 ## 2. Done and owed
 
-The private batch has three substantive commits. The
-[CUDA admission review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
-closed 68.4 in `0006bb70`. The
-[damping review](history/audit_todo_float16_damping_2027_01_01.md)
-closed 68.3 in `ba3097e7`. The
-[coordinate review](history/audit_todo_migration_coordinates_2027_01_01.md)
-closed OCT-MIGRATION-COORDINATES on CPU, two MPI ranks and CUDA.
-Read the limits in those records. The [closure supplement](history/todo_precision_closures_2027_01_01.md)
-restores the two inherited statuses to the ledger check.
-Verify the three transfer predicates at intake and on the assembled
-commit. No reviewer or compute job carries over from this round.
+Four substantive changes follow the plan approval in `59c5f2f7`.
 
-The original attended writer owns the [second delivery CI watch](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
-on `24a168d4`, the full four-thread gate with CUDA active on the
-exact batch, reconciliation and publication. No shared edits or pushes
-by a successor. The targeted runs carry no gate credit.
+* `0006bb70` closed [68.4](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+  with a precision check before bare CUDA tracking.
+* `ba3097e7` closed [68.3](history/audit_todo_float16_damping_2027_01_01.md)
+  with damping regression coverage and corrected documentation.
+* `8b3e54fa` closed [OCT-MIGRATION-COORDINATES](history/audit_todo_migration_coordinates_2027_01_01.md)
+  and [recorded the two inherited closures](history/todo_precision_closures_2027_01_01.md).
+* The tip closes [60.4](history/audit_todo_translator_dipole_2027_01_01.md).
+  The historical cutoff reproduced and the live reader judged all
+  48 translated bends on CPU and CUDA.
+
+The targeted checks are recorded in the four reviews. No suite
+or reviewer is left running here. The original coordinator owns
+the [previous delivery's CI result](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
+at `24a168d4`. Reconcile its SHA, attempt and join before any
+publication. The four-thread full gate with CUDA active on the
+exact delivery batch remains due, including the backend and
+context scripts, thread invariance and both rounding files.
+The earlier targeted results carry no release authority.
 
 ## 3. Next work
 
-Use the returned selection. The only remaining scheduled task is
-[60.4](todo.md), priority 90. Exercise synthetic dipoles around the
-0.1% mismatch of `k0` from `angle/L`. Verify the translated `b0`
-and where the rounding reader returns `UNMEASURED`. Test both sides
-of the boundary with an independent control. Keep the declared
-tolerances and protected rows intact. Use public fixtures only.
+Review the combined diff and receipts. Follow Start the handoff,
+Start or end a session of a multi-session plan, Finish and commit
+any change and the verification matrix. Only the attended writer
+may reconcile and publish the passing batch with unchanged
+upstream and watch its CI through the join. Reprice further work
+from the live [ledger](todo.md) under the original clock and
+exclusions. Do not reuse this completed plan.
 
 ## 4. Setup
 
-Use the approved model at high effort, two independent read-only
-reviewers, one private writer and private first depots. Follow the
-existing operating instructions. Allow 70 minutes for the translator
-check including verification and closeout. Preserve the 18000-second
-reserve. Only the original attended writer reprices the next plan.
+Use the approved model at high effort, a private first depot,
+one host suite with four Julia threads and at most eight workers,
+and one GPU workload. Preserve the 18000-second reserve. Allow
+for the full gate, any reviewed retry, CI and closeout before
+admitting further engineering.
 
 ## 5. Reading
 
-Follow Start the TODO closure loop, Start or end a session, Understand
-current work, Audit, Diagnose, Change public documentation, Finish and
-commit, and the scientific validation route in AGENTS.md. Apply the
-element and CUDA routes for affected code. Use the private instructions,
-[campaign guide](guides/campaign.md), [ledger](todo.md),
-[lessons](experiences.md), [translation checks](experiences/interoperability.md),
-[rounding lessons](experiences/rounding.md) and
-[original record](history/designs_at_compile_2026_12_10.md).
-Check the actual translator, guard, declarations and test callers
-before planning any change.
+Read the four reviews above, [campaign guide](guides/campaign.md),
+[session transfer](guides/session_handoff.md), [testing lanes](design/testing_lanes.md)
+and [lessons](experiences.md). Check the private operating
+instructions for the approved recovery path.
 
 ## 6. Decisions
 
-Keep pending decisions, deferred work, protected declarations,
-OCT-LOOP, the new radiation rows and OCT-FRAME-PRECISION outside
-this plan. The two Gaussian timing flags from `tools/agent doctor`
-remain as documented in the CUDA admission review.
+The original owner terms below still govern the attended session.
+Do not reopen protected declarations, deferred items, pending
+decisions or OCT-LOOP. The three radiation follow-ups and
+OCT-FRAME-PRECISION stay open for separate prioritization.
 
 ## 7. Risks
 
-A printed percentage can round across a boundary. Record the actual
-stored coefficients and classification. Preserve the earlier ledger
-titles and use the exact `Item | State` header and `Closed` in the
-dated ledger archive. Run `Records.test_declarations_and_item_coverage`
-after staging it. This plan ends after 60.4. Reconcile all four checks,
-leave the handoff awaiting the original attended writer’s review
-and carry section 8 intact. Launch no further client from a terminal
-transfer.
+Keep the outgoing status on the tree being gated. Reconcile the
+two Gaussian timing flags in `tools/agent doctor` with the CUDA
+precision report. The earlier PIC warning concerns mesh coverage.
+The translator replay used public synthetic sources and stored
+references. No new private input or external PTC run was used.
 
 ## 8. Approval
 
