@@ -1,145 +1,112 @@
-# TODO closure loop · fourth batch for attended review
+# Octopus after the supervised TODO closure loop
 
-**Status: awaiting approval, 2027-01-01.** Return to the original
-attended coordinator for review under section 8 and its amendment.
-This ends the private sequence. No automatic launch is pending.
+**Status: awaiting approval, 2027-01-01.** The previous authorization
+is retired. All four plans ended in review and all four attended
+deliveries passed CI. No session, successor, background service or
+publication is authorized by this handoff.
 
 ## 1. Verify the transfer
 
-Use the private main without a remote on acnlinj4. Verify the recorded
-round heads, six independent reports, three cumulative verifier
-results, released writer and terminal scheduler state. Compare the
-actual tree with the release and check for any stop before acting.
-Keep the paper checkout untouched.
+Use shared main on acnlinj4. Expect a clean checkout with the local
+Markdown closeout above the delivered `4282e881`. Preserve any later
+work and the detached paper checkout at `800d7465`.
 
 ```sh
 git status -sb
-git log -8 --oneline --decorate
-git remote -v
+git log -12 --oneline --decorate
 git worktree list
+git rev-parse HEAD origin/main
+git ls-remote origin refs/heads/main
+git diff --name-only origin/main HEAD
 tools/agent resume
 tools/agent doctor
-date +%s
 ```
+
+Verify the [campaign counts](history/todo_closure_2027_01_01.md#reproduce-the-counts).
+Check [CI 570](https://github.com/xud929/Octopus.jl/actions/runs/53202786592)
+attempt 1 by SHA, jobs, MPI and join. The private queues, logs,
+backups and earlier immutable checkouts are on the execution host.
+An old queue's release may precede an administrative delivery record.
+Check the release on its own commit and the gate on its own tree.
+Do not repeat a launch or push based on an incomplete observation.
 
 ## 2. Done and owed
 
-The original attended coordinator reviewed the completed plan
-under the approval in section 8. [Delivery 3](history/todo_delivery_3_2027_01_01.md)
-and CI 569 attempt 1 are reconciled. The preceding gate and
-CI serve only the earlier commit. The assembled tree below still
-requires its own full gate and watch.
-
-Plan 4 has three substantive private changes after `ce3a242c`.
-The [method review](history/audit_todo_radiation_method_2027_01_01.md),
-[signature review](history/audit_todo_rng_signature_2027_01_01.md)
-and [emittance review](history/audit_todo_radiation_hint_2027_01_01.md)
-record each local checkpoint and its exclusions. No local Julia
-job carries over. The complete four-thread gate with CUDA active
-remains due on the exact assembled batch. No shared change or push
-was made here.
+The [campaign report](history/todo_closure_2027_01_01.md)
+records 15 task completions and one scheduler change. The
+[last delivery](history/todo_delivery_4_2027_01_01.md) passed
+the four-thread full Julia gate with CUDA on `4282e881` and CI 570.
+It includes a documented skip for the separate line construction.
+The local closing record and this handoff belong in the next
+authorized delivery. Recheck the actual unpushed diff. Use the
+fast lane only for qualifying Markdown alone and the full gate
+for a combined implementation batch.
 
 ## 3. Next task
 
-Only the original attended writer may reconcile
-[CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
-by SHA through the join and handle delivery. Verify the unchanged
-upstream, assembled evidence and all applicable matrix requirements
-including backend checks before pushing. Observe the new CI through
-the join. Apply Start or end a session of a multi-session plan,
-Audit, Change public documentation and Finish and commit any change
-as applicable.
+**Start the TODO closure loop** selects the [current ledger](todo.md).
+Reconcile unfinished work, then propose a ranked pool. Consider
+OCT-SUITE-BINDINGS first because it was excluded by the prior time
+reserve. Probe typed tuples, constants, explicit globals and
+semicolon groups in the ownership check, extracted runner and mover.
+Check ordinary tuples and annotated methods as controls.
+OCT-PARTICLE-TUNE-METHOD and OCT-RADIATION-PLACEMENT-HINT have
+direct reproductions and are further candidates.
 
-## 4. Resources and time
+**Start the handoff** continues the separate [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md).
+Propose OCT-LOOP-LESSONS first. Verify rejection of missing, stale,
+unrelated or private-only dispositions at transfer and delivery.
+Preserve positive, justified exception and interrupted controls.
+OCT-SHARD-HEADER was closed during the backlog campaign. Use the
+highest-value remaining eligible engineering example for the trial.
 
-Preserve 18,000 seconds for verification, delivery, CI and closeout.
-Use the current model at high effort, one writer, one suite and one
-GPU workload on the host. Use separate first depots, four Julia
-threads and at most eight suite workers. The original clock applies.
+Apply Start or end a session, Understand current work, Audit,
+Diagnose, Change public documentation and Finish and commit in
+AGENTS.md alongside each selected route. Test infrastructure
+requires the skip banner, layout checks and full gate.
 
-## 5. Read first
+## 4. Setup
 
-Read AGENTS.md, the [campaign guide](guides/campaign.md), the three
-records above and the [ledger](todo.md) with the relevant lessons.
-Verify the private recovery and status records under the host locks.
+Propose the current model at high effort, two independent read-only
+reviewers per task and one writer. Use a private clone and state
+on one approved Linux host with a tested backup. Reserve one Julia
+suite, one GPU workload and a private first depot. The [delivery
+table](history/todo_closure_2027_01_01.md#deliveries) gives gate and
+CI times. Include compilation, cumulative checks, CI delay,
+recovery and closeout when pricing a new window.
 
-## 6. Decisions
+## 5. Reading
 
-OCT-SUITE-BINDINGS remains open. Its 2,280-second estimate no longer
-fits before the reserve. Its [parser lead](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names)
-is distinct from signature scanning. Preserve the frozen schedule.
-The placement beta, excitation range and particle-tune stream cases
-are separate open items. Keep OCT-LOOP, deferred items and protected
-work outside this batch.
+Start with AGENTS.md and this handoff. Read the [session guide](guides/session_handoff.md),
+[campaign procedure](guides/campaign.md), [ledger](todo.md),
+[lessons](experiences.md), [standing decisions](experiences/decisions.md),
+[pending choices](decisions.md), [deferred work](deferred.md) and
+the components identified by the selected routes.
+For the suite binding issue see the [parser review](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names).
+The [campaign design](design/campaign.md) separates existing
+capabilities from future OCT-LOOP work.
+
+## 6. One startup interview
+
+Verify the transfer read-only and obtain one new approval covering
+scope and exclusions, findings, roles, edits, isolated workspaces,
+inputs, backups, compute and host. Include exact start and expiry,
+automatic launches, limits, retries, reserve, pause and revocation.
+Propose batches of three to five substantive commits with one
+attended writer, the authorized branch and delivery count, exact
+verified trees, unchanged upstream, CI by SHA and attempt and the
+next publication held until the preceding watch is reconciled.
+Record the answer below before other edits. No prior permission
+carries forward. OCT-AUTH remains pending.
 
 ## 7. Risks
 
-An accurate emittance hint can still exceed the range of a map’s
-intermediate product. The map and its tolerances have not changed.
-Recheck the live ledger, the prior checks on the combined revision
-and the actual CUDA coverage. A checkpoint alone cannot authorize
-delivery. A change to the tested tree requires another gate.
+Keep the two historical Gaussian timing flags under review. The
+[CUDA change](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+added host checks and made no new performance measurement.
+A corrected radiation hint cannot change an extreme tracking
+coefficient. The placement beta override has separate coverage
+to add. Do not change scientific thresholds or protected rows.
+Require the actual released tasks before replaying their checks.
 
 ## 8. Approval
-
-The owner approved the proposed TODO closure scope on December 31,
-extended the run to 24 hours and explicitly requested automatic fresh
-coordinators without a session count limit. Start at the first approval
-clock reading, 2027-01-01 01:42:08 UTC (1798767728). Expire at
-2027-01-02 01:42:08 UTC (1798854128), including verification, CI and
-closeout. No transfer, pause, retry or new plan resets this clock.
-
-Start with OCT-SHARD-HEADER, then prioritize OCT-MIGRATION-REPEATS,
-OCT-MIGRATION-ARITY and OCT-FIXTURE-RANGE. Each coordinator checks
-the live TODO ledger, ranks eligible engineering work by impact,
-dependencies and time, and carries on in fresh sessions while work
-fits. Use successive bounded plans with the existing scheduler.
-Review each completed plan before admitting the next from the live
-ledger. Keep frozen plans intact. Preserve the OCT-LOOP trial for
-its own approval. Exclude scientific rewrites, decisions, protected
-declarations, deferred work, private inputs and live client trials.
-Record discoveries separately and repair small confirmed defects
-within scope. Preserve all numerical tolerances.
-
-Use acnlinj4, a private execution clone without a push remote,
-local state with tested backups, project files and reproducible
-evidence. One writer integrates scoped fixes, tests, validation,
-indexed evidence, lessons, ledger and handoffs in local commits.
-Use the current model at high effort and two independent read-only
-reviewers in separate clones per round. Allow one suite on the host,
-one GPU workload, private first depots, four threads and up to eight
-suite workers. Require negative controls, targeted checks, neighbour
-audits and cumulative verification. Reconcile existing work on every
-transfer. Release the writer, reserve one launch, then verify the
-actual new client and claim. No speculative retries.
-
-Budget up to 19 hours for engineering and at least five hours total
-for verification, delivery, CI and closeout. Price these again as
-work progresses. Review batches at three to five substantive commits.
-Only the original attended coordinator may fast-forward shared main
-and push each 3–5 substantive commit batch to unchanged upstream
-after a passing four-thread full gate on the exact batch. Include the
-five local Markdown commits in the first delivery.
-Check CUDA and all applicable matrix requirements. Watch CI by SHA
-and attempt through the join. Prioritize failures. Independent work
-continues during CI. Reconcile its verdict before the next delivery.
-Carry a short batch forward locally.
-
-Allow one reviewed retry per task and one gate retry within time.
-Stop after two consecutive attempts without progress, on ambiguous
-ownership, pause, revocation, expiry or no eligible work that fits.
-Leave an awaiting handoff at a stop. No unattended shared-history
-writes, service, schedule, history rewrite or standing authority.
-
-### Owner amendment, December 31
-
-The owner requested incremental attended delivery after **every**
-three to five substantive commits, including multiple pushes during
-the original 24 hours. Do not wait for the deadline. Continue
-independent development during CI. Before the next publication verify
-the preceding CI result, the exact passing tree and unchanged upstream.
-The original deadline, resources, stop rules and other terms remain.
-The owner also requested removing the scheduler's eight-session ceiling.
-Keep each plan bounded by the eligible task count and any explicit
-lower owner limit. Test more than eight tasks, update the operator
-guide and preserve the current frozen schedule.

@@ -1087,6 +1087,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_migration_repeats_2026_12_31_unit_reports -->
 <!-- indexed-wholesale: history/todo_migration_repeats_2026_12_31_evidence -->
 
+- [Supervised TODO closure, January 1](history/todo_closure_2027_01_01.md)
+  reconciles the original ledger, discoveries, 15 completed tasks,
+  coordinator transfers, four deliveries and remaining work.
+- [TODO delivery 4 and CI 570](history/todo_delivery_4_2027_01_01.md)
+  records the three released tasks, one deferral, CUDA gate and CI join.
 - [TODO delivery 1 and CI 567](history/todo_delivery_1_2027_01_01.md)
   records the completed transfers, full CUDA gate, CPU shards and join.
 - [TODO delivery 2 and CI 568](history/todo_delivery_2_2027_01_01.md)

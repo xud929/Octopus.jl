@@ -1,5 +1,8 @@
 # Software work
 
+The [January 1 closure report](history/todo_closure_2027_01_01.md)
+reconciles the four deliveries and seven new open findings.
+
 See the [current handoff](HANDOFF.md) for the active objective.
 The [planning record](history/oct_loop_plan_2026_12_31.md) sets the order
 for the separate [OCT-LOOP trial](design/campaign.md#oct-loop), beginning

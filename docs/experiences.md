@@ -438,3 +438,13 @@ in wider arithmetic. Equal size and beta give a simple reference.
 Move beta one float each way to catch a shortcut that echoes the
 size. Check the placement’s own beta separately when an override
 is present.
+
+## Recheck the tasks actually released (2027-01-01)
+
+The [fourth delivery](history/todo_delivery_4_2027_01_01.md) had
+four proposals and three completed rounds. The assembly check tried
+to open a verifier for the time-deferred task. Derive the list and
+order from verified releases. Reconcile it with the frozen plan and
+require an explicit disposition for every task left over. Test the
+reader with a shorter successful sequence and a missing release
+that has no deferral. The first is valid. The second must fail.
