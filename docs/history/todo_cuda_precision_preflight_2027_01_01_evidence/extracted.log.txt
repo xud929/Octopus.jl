@@ -1,0 +1,44 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Bare CUDA tracking checks precision before device compilation or luminosity changes (cuda.jl) ===
+Test Summary:                                                                       | Pass  Total   Time
+Bare CUDA tracking checks precision before device compilation or luminosity changes |   29     29  35.1s
+=== extracted: The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104) (cuda.jl) ===
+Test Summary:                                                                                                               | Pass  Total  Time
+The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104) |   18     18  9.7s
+=== extracted: CUDA last_luminosity is the final turn's value, as on CPU (strong_strong.jl) ===
+Test Summary:                                             | Pass  Total  Time
+CUDA last_luminosity is the final turn's value, as on CPU |    4      4  2.7s
+=== extracted: The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker (cuda.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker |    7      7  0.6s
+=== extracted: The CUDA LumpedRad route draws from the counter RNG (elements_tracking.jl) ===
+Test Summary:                                       | Pass  Total  Time
+The CUDA LumpedRad route draws from the counter RNG |   13     13  3.6s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  2.0s
+=== extracted: One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form (elements_tracking.jl) ===
+one precision rule: Float32 cell vs Float64 twin, max |gap| / scale: transverse and pz 5.965925920815829e-7, z 3.2131290134624e-7
+one precision rule: Float32 cell CPU/CUDA, max |gap| / scale: transverse and pz 3.3007856732792133e-7, z 5.6848031770928e-8
+Test Summary:                                                                                                                                         | Pass  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  721    721  4m29.0s
+=== extracted: The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends (elements_tracking.jl) ===
+Test Summary:                                                                                                                    | Pass  Total  Time
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends |   24     24  7.7s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  0.5s
+=== extracted: The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element (beam_core.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element |  237    237  34.3s
+=== extracted: A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4) (beam_core.jl) ===
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total   Time
+A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4) |  130    130  21.0s
+=== extracted: Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam (turn_modulation.jl) ===
+precision policy: Float64 crab CPU digest 0x492c1c30b5967ac6
+precision policy: Float64 rf CPU digest 0xfc038cb162323105
+precision policy: Float64 rad CPU digest 0x09802b6943e3e9c6
+precision policy: Float32 crab cavity CPU/CUDA max ulps32 = 2.0 max |gap| = 5.820766091346741e-11
+Test Summary:                                                                                                                        | Pass  Total   Time
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   69     69  20.1s
+=== extracted run finished; failed blocks: 0 ===

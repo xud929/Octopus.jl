@@ -1,0 +1,12 @@
+Bare CUDA tracking checks precision before device compilation or luminosity changes
+The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104)
+CUDA last_luminosity is the final turn's value, as on CPU
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker
+The CUDA LumpedRad route draws from the counter RNG
+Large stochastic lines are thread-count invariant
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends
+Weak-strong luminosity is thread-count invariant
+The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element
+A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4)
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam

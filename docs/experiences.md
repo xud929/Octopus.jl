@@ -345,3 +345,14 @@ rank's environment and match the request to the record before
 allowing missing observations. Repeat the deletion on the device
 archive alone. Two intact comparison inputs can hide a damaged
 archive even when the endpoint floor is zero.
+
+## A draw check cannot establish matching precision (2027-01-01)
+
+The [CUDA precision review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+replayed a Float64 noisy RF cavity on Float16 coordinates. An older
+build failed at device compilation. This one changed two momenta.
+The bare call uses the nominal map, which draws nothing. Check the
+map's type independently of the draw type and stop a matched control
+at the planner to prove where a refusal occurs. Try an empty beam
+too. A strong beam can reset its stored luminosity without ever
+launching a kernel.

@@ -189,6 +189,12 @@ public policy option; see
 [`large_lattice_execution.md`](design/large_lattice_execution.md) for the
 decision and verification scope.
 
+Bare CUDA tracking uses the task's element precision check on the host,
+including for nested tuples and composite lines. The counter draw check
+runs first so a radiation element that needs an unsupported draw still
+identifies it. Both checks precede kernel planning and the empty-beam
+luminosity update. See the [device replay](history/audit_todo_cuda_precision_preflight_2027_01_01.md).
+
 Precision: ONE rule for every element kind (owner decision 2026-10-16; fix H
 of the crab-cavity noise neighbour audit). Every runtime compiles in
 `numeric_type(spec)`: the untyped friendly constructor stores its inputs as

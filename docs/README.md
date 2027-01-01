@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Mixed precision in bare CUDA tracking](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+  compares the noisy RF cavity, radiation and task checks and tests
+  the empty strong-beam paths before they reset luminosity.
+<!-- indexed-wholesale: history/audit_todo_cuda_precision_preflight_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_cuda_precision_preflight_2027_01_01_evidence -->
+
 - [Identifying missing migration observations](history/audit_todo_migration_format_2027_01_01.md)
   checks the driver identity for output-free controls on both comparison
   inputs and the device archive.

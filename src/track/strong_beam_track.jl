@@ -628,6 +628,7 @@ end
 
 function track!(rep, elem::ThinStrongBeam, turns, policy::ResolvedCUDAExecutionPolicy;
 				stream=nothing)
+	_check_cuda_tracking_types(rep, elem)
 	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
 	blocks = _cuda_resolve_coverage_blocks(policy, length(rep))
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,
@@ -664,6 +665,7 @@ end
 
 function track!(rep, elem::GaussianStrongBeam, turns, policy::ResolvedCUDAExecutionPolicy;
 				stream=nothing)
+	_check_cuda_tracking_types(rep, elem)
 	length(rep) == 0 && return _empty_strong_beam!(elem, turns)
 	blocks = _cuda_resolve_coverage_blocks(policy, length(rep))
 	_record_execution!(:cuda_weak_strong_launch, CUDABackend,

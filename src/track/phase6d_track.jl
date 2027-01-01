@@ -14,6 +14,9 @@ elements before each turn. See `docs/design/turn_values.md`.
 CPU particle tracking uses one worker when it cannot establish that
 different particles have independent coordinate storage, for example
 when a gather view repeats an index.
+On CUDA, bare `track!` applies the task precision check to the compiled
+elements before planning or compiling tracking kernels. Build each element
+in the coordinate type of `rep`.
 Task-managed operations such as [`PhaseSpaceResetSpec`](@ref) require
 [`TrackingTask`](@ref); this entry rejects them before tracking starts,
 including when they are nested in a runtime wrapper or composite line.
@@ -559,6 +562,15 @@ _counter_draw_what(op) = "the $(nameof(typeof(op))) in this line"
 
 # The coordinate type of a beam representation, as the draw preflight judges it.
 _coordinate_eltype(rep) = eltype(first(coordinate_arrays(rep)))
+
+# Check the whole line before CUDA preflight can compile a segment. Keep
+# the specific draw error first, as on the public keyword route. A nominal
+# turn value can draw nothing and still have the wrong element precision.
+function _check_cuda_tracking_types(rep, elems)
+	B = _coordinate_eltype(rep)
+	_refuse_undrawable_counter_draws(elems, B, "track!")
+	return _check_beam_eltype(elems, B)
+end
 
 # The host preflight applies even to context-aware tracking: a TrackingContext
 # carries stochastic keys, not the beam-level capture and loss lifecycle.
@@ -1290,6 +1302,7 @@ if _HAS_CUDA
 						stream=nothing)
 			_reject_task_only_tracking(elems, false)
 			_reject_contextless_tracking(elems)
+			_check_cuda_tracking_types(rep, elems)
 			_cuda_preflight!(rep, elems, turns, policy, nothing)
 			if _requires_cuda_elementwise(elems)
 				# Build the context ONCE and advance its turn, exactly as the
@@ -1324,7 +1337,7 @@ if _HAS_CUDA
 		function track!(rep, elems, turns, policy::ResolvedCUDAExecutionPolicy,
 						ctx::TrackingContext; stream=nothing)
 			_reject_task_only_tracking(elems)
-			_refuse_undrawable_counter_draws(elems, _coordinate_eltype(rep), "track!")
+			_check_cuda_tracking_types(rep, elems)
 			return _track_admitted!(rep, elems, turns, policy, ctx; stream=stream)
 		end
 

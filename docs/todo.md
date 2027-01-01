@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [CUDA precision review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+closes 68.4. Bare CUDA tracking rejects a mixed cavity before
+planning a kernel. The wider placement frame case remains open below.
+
 The [migration writer review](history/audit_todo_migration_format_2027_01_01.md)
 closes OCT-MIGRATION-FORMAT. Only a verified older writer can
 justify an entire set of output-free artifact controls.
@@ -161,7 +165,7 @@ delay, PIC gaps and flat W performance remain open.
 | Late-slope grid and particle convergence | Open | Scan grids 64, 128 and 256 against particle count. Quantify mesh dependence from turn 300 (about 1.1e−6 per turn at 64, higher at 128). Add a mesh-free control only if inconclusive. | [63](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L63) [record](history/gpu_segments_2026_12_08.md) |
 | Dispersion SVD margin | Open | Compare the census maps with higher-precision SVD. Replace the LAPACK p(8) ≤ 27 assumption in D32/D34 with measured margins or a justified bound. | [66](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L66) [record](history/thick_magnets_sad_fringe_2026_12_07.md) |
 | Float16 damping-only validation | Open | Reproduce the LumpedRadSpec sigma = (−1, −1, −1) refusal and compare isolated and compiled validation on this host. | [68.3](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
-| Mixed-precision bare CUDA tracking | Open | Try a Float16 beam through a Float64 noisy cavity and test for a named refusal before device compilation. Compare the matched control, LumpedRad preflight and task rule. | [68.4](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) [2](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md#L130-L136) |
+| Placement frame precision in the task check | Open | Compare a BigFloat x_offset and ref_tilt around a Float64 quadrupole with the Float64 controls. Check the task, lattice and bare CUDA routes against the wrapper type, preserving scalar differentiation, mixed-member diagnostics and Float32 frames. | [U2-2](history/audit_todo_cuda_precision_preflight_2027_01_01.md#wider-placement-frames) <!-- task: OCT-FRAME-PRECISION --> |
 | Lock namespace and reboot checks | Open | Check the visible skip when unprivileged namespaces are refused and rerun where allowed. Probe the same-name pre-boot holder ambiguity independently. | [68.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
 | Float32 PIC waits on Float64 beams | Open | Account for both beams’ waits, copies and allocation at a million particles. Separate tracing bias from the remaining gap (about 42 ms device work in 88 ms). | [70.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |
 | Mesh-sensitive Float32 momentum error | Open | Compare centering before the transform for py and a direct solve for pz against higher precision across mesh sizes and near 100 million particles per beam. | [70.2](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |

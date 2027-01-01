@@ -1,21 +1,21 @@
 # TODO closure loop · third batch
 
-**Status: approved, 2027-01-01.** Continue under the owner's
-24-hour approval and amendment in section 8. The original attended
-coordinator verified the preceding terminal review and publication.
+**Status: approved, 2027-01-01.** Continue under the original
+24-hour approval and amendment in section 8.
 
 ## 1. Verify the transfer
 
-Use the designated private checkout on acnlinj4. Match the clean
-base to the reservation, plan, returned ticket and actual client.
-The first coordinator takes the ticket issued by chat start. Every
-subsequent transfer requires a launch reservation and a new client.
-Check for stops and active jobs before taking the writer.
+On acnlinj4 check the designated private main, the reservation
+and the actual fresh client against the returned ticket and revision.
+The clean tip should contain the CUDA precision review. There is
+no push remote. Check the stop condition and active jobs before
+taking the writer.
 
 ```sh
 git status -sb
 git log -8 --oneline --decorate
 git remote -v
+git worktree list
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -23,63 +23,63 @@ date +%s
 
 ## 2. Done and owed
 
-The [first delivery](history/todo_delivery_1_2027_01_01.md)
-passed CI 567. The second plan completed 71.3, 71.6,
-OCT-RNG-TYPED-GLOBAL and OCT-MIGRATION-FORMAT, with eight
-reviews, ten check results and no remaining ticket. The original
-writer verified the full CUDA gate for `24a168d4` and the
-fast-forward push. The parent watches [CI 568 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
-on that exact commit. No suite or GPU job carries over.
-Work independently and leave all publication to the parent.
+The [first delivery](history/todo_delivery_1_2027_01_01.md) passed CI 567.
+The parent owns the [second delivery's CI watch](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
+on `24a168d4` and all shared integration.
+
+The [precision review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+closes 68.4 in the first substantive commit of this plan.
+The check at transfer must print `68.4 verified`. Repeat it on each
+combined tree. No Julia or GPU run carries over. The parent still
+owes the exact assembled tree's four-thread full gate with CUDA
+active, prior CI reconciliation and any delivery under section 8.
 
 ## 3. Next work
 
-Use the [ledger](todo.md) and the actual frozen forecast.
-First check 68.4, mixed-precision bare CUDA tracking. Try the
-Float16 beam and Float64 noisy cavity, looking for a named refusal
-before device compilation. Check the matching case, radiation
-preflight and task rules. Follow with the related Float16 validation
-in 68.3, the missing coordinate counts in OCT-MIGRATION-COORDINATES,
-and the translator boundary in 60.4. Verify the original evidence
-against current code before proposing a repair. Preserve tolerances,
-geometry rules and protected declarations. Use current task digests
-and record further findings separately.
+Take the eligible task selected by the frozen schedule. The forecast
+is 68.3, the Float16 damping-only validation. Compare the original
+negative-sigma report with the current emittance interface, isolated
+and compiled checks, including valid damping and invalid controls.
+Keep precision, geometry and tolerances intact. Leave the newly
+recorded OCT-FRAME-PRECISION for later review. The remaining planned
+items are OCT-MIGRATION-COORDINATES and 60.4.
 
 ## 4. Setup
 
-Estimate 85, 60, 75 and 70 minutes respectively, including review,
-verification and transfer. Deduct actual elapsed time at each round,
-including interruptions. This is the same campaign and expiry.
-Leave 18000 seconds reserved for verification, delivery, CI and closeout.
-Stop if no eligible work fits. The parent owns any repricing.
+Use the approved model, effort, two fresh independent read-only
+reviewers per task, one private writer and private first depots.
+Budget 60, 75 and 70 minutes respectively, including verification
+and transfer. Price against actual time and leave 18000 seconds
+reserved. The parent owns repricing and publication.
 
 ## 5. Reading
 
-Use Start the TODO closure loop, Start or end, Understand, Diagnose,
-Audit, Change public documentation and Finish and commit from AGENTS.md.
-Include the selected task's element, CUDA, contract, concurrency or
-validation routes. For 68.4 and 68.3 read the [original measurements](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md#L130-L136)
-and the [machine description record](history/machine_description_items_2026_12_09.md#9-not-verified).
-Read the [campaign guide](guides/campaign.md) and the private
-operating instructions.
+Read the private operating instructions and apply Start the TODO
+closure loop, Start or end, Understand, Diagnose, Audit, Change
+public documentation and Finish and commit from AGENTS.md, plus
+the task's applicable element, CUDA and validation routes. For 68.3
+check [the original report](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md)
+and [the machine description record](history/machine_description_items_2026_12_09.md#9-not-verified).
+Use [the ledger](todo.md), [lessons](experiences.md) and
+[campaign guide](guides/campaign.md).
 
 ## 6. Decisions
 
-The earlier [transfer review](history/todo_delivery_1_2027_01_01.md)
-covers the first delivery. Keep [pending choices](decisions.md),
-[deferred work](deferred.md), protected titles, live client trials
-and the separate OCT-LOOP implementation outside scope. A prior
-comparison may have been repaired by later work. Record which
-revision did so and prove the current result.
+Keep [pending choices](decisions.md), [deferred work](deferred.md),
+protected declarations and the OCT-LOOP implementation outside this
+plan. The reviewed precision change leaves the numerical kernels alone.
+The two existing Gaussian timing records flagged by `tools/agent doctor`
+are historical. The host admission calls changed the file fingerprint.
+Do not refresh those timings from this check.
 
 ## 7. Risks
 
-An unavailable GPU or an unexecuted case cannot support a pass.
-Read the actual policy, device and failure reason. Keep negative
-controls and rerun earlier checks at each release. Stop on uncertain
-ownership. Carry section 8 forward intact and leave an awaiting
-handoff at terminal review. The parent will verify the next batch
-on its exact assembled tree after reconciling the preceding CI watch.
+An old failure may now have a different cause. Use the current
+public spelling, check where the refusal happens, and separate
+compiler behavior from input validation. Preserve originals,
+reconcile active work before any retry, and stop on uncertain
+ownership. Carry section 8 intact and leave the final handoff
+awaiting the original attended coordinator's review.
 
 ## 8. Approval
 

@@ -1,0 +1,41 @@
+1.12.4 threads=4 CUDA.jl=6.3.1 runtime=13.0.0 device=NVIDIA RTX 4500 Ada Generation
+resolved=Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto, :auto, 0)
+aperture Aperture
+chromaticity_kick ChromaticityKick
+corrector Corrector
+crab_cavity CrabCavity
+crab_dispersion CrabDispersion
+drift LatticeMagnet
+gaussian_strong_beam GaussianStrongBeam
+hkicker ThinMultipole
+kicker ThinMultipole
+line LatticeMagnet
+linear6d Linear6D
+lorentz_boost LorentzBoost
+lumped_radiation LumpedRad
+marker Marker
+momentum_dispersion MomentumDispersion
+multipole LatticeMagnet
+octupole LatticeMagnet
+patch Patch
+phase_space_reset task-only
+quadrupole LatticeMagnet
+rev_lorentz_boost RevLorentzBoost
+rf_cavity RFCavity
+sbend LatticeMagnet
+sextupole LatticeMagnet
+solenoid Solenoid
+thin_accelerating_cavity ThinAcceleratingCavity
+thin_crab_cavity ThinCrabCavity
+thin_dipole ThinMultipole
+thin_multipole ThinMultipole
+thin_quadrupole ThinMultipole
+thin_rf_cavity ThinRFCavity
+thin_sextupole ThinMultipole
+thin_strong_beam ThinStrongBeam
+vkicker ThinMultipole
+xy_coupling XYCoupling
+registry entries=35 launches on refusal=0
+matched (threads = 64, blocks = 1, requested_blocks = :auto, particles = 3, stream = :default, segments = 1, segment_rule = :auto, segment_starts = (1,), segment_bytes = (120,), fixed_bytes = 248, limit_bytes = 32764)
+Test Summary:               | Pass  Total   Time
+Precision admission on CUDA |  147    147  45.5s

@@ -1554,6 +1554,12 @@ Only fused tracking traverses nested tuples. Use a compiled line for a
 nested operation in analysis. The host checks the call shape before the
 first operation runs. A callable can still fail on its actual arguments.
 
+Bare CUDA `track!` checks the compiled elements against the coordinate
+type before planning the first kernel. For a modulated cavity it checks
+the nominal map. Use a matching beam when an input such as the RF
+frequency would overflow in the narrower type. Bare CPU calls retain
+their existing conversion behavior.
+
 Precision, one rule for every element kind (owner decision 2026-10-16):
 `Beam(n, policy, Float32)` is a `Float32` beam, and it needs `Float32` elements
 everywhere. Every kind's untyped constructor compiles in the type its

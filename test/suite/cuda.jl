@@ -2052,3 +2052,79 @@ end
         @test length(task.plan_cache) == 2
     end
 end
+
+@testset "Bare CUDA tracking checks precision before device compilation or luminosity changes" begin
+    O = Octopus
+    failure(f) = try
+        f()
+        nothing
+    catch e
+        e
+    end
+    # The resolved entries can exit on an empty representation without a
+    # device. Even that path writes the stored luminosity on a valid turn.
+    resolved = O.ResolvedCUDAExecutionPolicy(0, 256, :auto)
+    for k in (:thin_strong_beam, :gaussian_strong_beam), args in ((), (TrackingContext(),))
+        op = compile_runtime(example_spec(ElementSpec{k}))
+        op.last_luminosity = 7
+        empty32 = Phase6DRep(ntuple(_ -> Float32[], 6)...)
+        err = failure(() -> track!(empty32, op, 1, resolved, args...))
+        @test err isa ArgumentError && occursin(string(nameof(typeof(op))), err.msg)
+        @test op.last_luminosity == 7
+        empty64 = Phase6DRep(ntuple(_ -> Float64[], 6)...)
+        @test track!(empty64, op, 1, resolved, args...) === nothing
+        @test iszero(op.last_luminosity)
+    end
+
+    if CUDA_TESTS_ACTIVE
+        CU = O.CUDA
+        device(T) = Phase6DRep(ntuple(d -> CU.CuArray(T[1e-4*d*i for i in 1:3]), 6)...)
+        snapshot(r) = map(Array, coordinate_arrays(r))
+        spec = ThinRFCavitySpec{Float64}(197e6; gamma0=100.,
+            strength=1e-4*(1 + WhiteNoise(5e-3; rng_id=O._unheld_rng_id(6804))))
+        cavity = compile_runtime(spec)
+        @test cavity isa TurnModulated && cavity.inner === cavity.base
+        half = device(Float16)
+        saved = snapshot(half)
+        policy = CUDAExecutionPolicy(launch=CUDALaunchConfig(threads=64))
+        task = TrackingTask((spec,); policy)
+        expected = failure(() -> execute!(task, half; turns=1))
+        @test expected isa ArgumentError && all(occursin(s, expected.msg) for s in
+            ("ThinRFCavity", "Float16", "Float64", "Remedy"))
+        @test task.next_turn[] == 0 && isequal(snapshot(half), saved)
+
+        drift = compile_runtime(DriftSpec{Float16}(L=0.5))
+        rad = compile_runtime(LumpedRadSpec(damping_turns=(4000.,4000.,2000.),
+            beta=(0.8,0.072,90.), alpha=(0.,0.,0.), emit=(1e-8,1e-9,1e-6),
+            rng_id=O._unheld_rng_id(6805)))
+        audit = with_execution_audit() do
+            for call in (r -> track!(r, cavity, 1),
+                         r -> track!(r, (drift, (cavity,)), 1; policy))
+                r = device(Float16)
+                err = failure(() -> call(r))
+                @test err isa ArgumentError && err.msg == expected.msg
+                @test isequal(snapshot(r), saved)
+            end
+            # Retain the more specific refusal for a draw in beam precision.
+            err = failure(() -> track!(half, (drift, rad), 1; policy))
+            @test err isa ArgumentError && all(occursin(s, err.msg) for s in
+                ("counter RNG", "LumpedRad", "Float16"))
+            @test isequal(snapshot(half), saved)
+            err = failure(() -> track!(device(Float64), compile_runtime(MarkerSpec{Float32}()), 1; policy))
+            @test err isa ArgumentError && occursin("Marker", err.msg)
+        end
+        @test !any(r -> r.consumer === :cuda_fused_launch, execution_receipts(audit))
+
+        matched = device(Float64)
+        before = snapshot(matched)
+        receipt = with_execution_audit() do
+            track!(matched, cavity, 1; policy)
+        end
+        launch = only(filter(r -> r.consumer === :cuda_fused_launch, execution_receipts(receipt)))
+        @test launch.values.threads == 64 && launch.values.particles == length(matched)
+        after = snapshot(matched)
+        @test all(a -> all(isfinite, a), after) && after[6] != before[6]
+    else
+        @test_skip "CUDA device unavailable for the mixed and matched bare cavity calls"
+    end
+end
