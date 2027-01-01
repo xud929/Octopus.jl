@@ -1041,6 +1041,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_migration_repeats_2026_12_31_unit_reports -->
 <!-- indexed-wholesale: history/todo_migration_repeats_2026_12_31_evidence -->
 
+- [TODO delivery 1 and CI 567](history/todo_delivery_1_2027_01_01.md)
+  records the completed transfers, full CUDA gate, CPU shards and join.
 - [Duplicate shard report headers](history/audit_todo_shard_header_2026_12_31.md)
   tests both join modes and the neighbouring setting checks.
 <!-- indexed-wholesale: history/audit_todo_shard_header_2026_12_31_unit_reports -->

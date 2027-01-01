@@ -25,6 +25,12 @@ date +%s
 
 ## 2. Done and owed
 
+The original attended coordinator reviewed the completed plan
+under the approval in section 8. [Delivery 1](history/todo_delivery_1_2027_01_01.md)
+and CI 567 attempt 1 are reconciled. The preceding gate and
+CI serve only the earlier commit. The assembled tree below still
+requires its own full gate and watch.
+
 The four substantive changes cover [magnet writes](history/audit_todo_magnet_strengths_2027_01_01.md)
 at `27c0d203`, [fixed cavity lengths](history/audit_todo_dual_cavities_2027_01_01.md)
 at `b299ecb8`, [typed global draws](history/audit_todo_typed_rng_2027_01_01.md)
