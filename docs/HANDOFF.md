@@ -1,23 +1,21 @@
-# TODO closure loop · second batch in review
+# TODO closure loop · third batch
 
-**Status: awaiting approval, 2027-01-01.** This bounded plan ends
-here. Return to the original attended coordinator under section 8.
+**Status: approved, 2027-01-01.** Continue under the owner's
+24-hour approval and amendment in section 8. The original attended
+coordinator verified the preceding terminal review and publication.
 
 ## 1. Verify the transfer
 
-On acnlinj4 expect one clean private main at the commit containing
-this handoff and no remote. Reconcile the four writer releases and
-eight review assignments with the private queue and client records.
-Check all ten cumulative results, the terminal review status and
-the absence of a next ticket. Check for a stop and reprice the
-remaining authority before delivery.
+Use the designated private checkout on acnlinj4. Match the clean
+base to the reservation, plan, returned ticket and actual client.
+The first coordinator takes the ticket issued by chat start. Every
+subsequent transfer requires a launch reservation and a new client.
+Check for stops and active jobs before taking the writer.
 
 ```sh
 git status -sb
-git log -6 --oneline --decorate
-git worktree list
+git log -8 --oneline --decorate
 git remote -v
-git diff --stat 442414bc..HEAD
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -25,66 +23,63 @@ date +%s
 
 ## 2. Done and owed
 
-The original attended coordinator reviewed the completed plan
-under the approval in section 8. [Delivery 1](history/todo_delivery_1_2027_01_01.md)
-and CI 567 attempt 1 are reconciled. The preceding gate and
-CI serve only the earlier commit. The assembled tree below still
-requires its own full gate and watch.
-
-The four substantive changes cover [magnet writes](history/audit_todo_magnet_strengths_2027_01_01.md)
-at `27c0d203`, [fixed cavity lengths](history/audit_todo_dual_cavities_2027_01_01.md)
-at `b299ecb8`, [typed global draws](history/audit_todo_typed_rng_2027_01_01.md)
-at `f8f83b40` and [migration controls](history/audit_todo_migration_format_2027_01_01.md)
-in this commit. The last review covered the archived and stripped
-records, live CPU and CUDA runs and the cumulative tracking checks.
-Two CPU-only case L rows per precision await the suite. See the
-individual reports for the targeted selections, omissions and
-superseded historical verifiers.
+The [first delivery](history/todo_delivery_1_2027_01_01.md)
+passed CI 567. The second plan completed 71.3, 71.6,
+OCT-RNG-TYPED-GLOBAL and OCT-MIGRATION-FORMAT, with eight
+reviews, ten check results and no remaining ticket. The original
+writer verified the full CUDA gate for `24a168d4` and the
+fast-forward push. The parent watches [CI 568 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
+on that exact commit. No suite or GPU job carries over.
+Work independently and leave all publication to the parent.
 
 ## 3. Next work
 
-The original attended coordinator owns the batch review, backups,
-publication evidence and the four-thread full gate with CUDA on
-the final delivery tree. Reconcile the preceding
-[CI 567 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
-on `9ce676c1` against the parent's receipts before publication.
-Confirm the unchanged upstream and exact passing tree. Watch the
-new CI run by SHA and attempt through its join. This plan issues
-no successor. Only the parent can admit another bounded plan
-from the [live ledger](todo.md) under the existing limits.
+Use the [ledger](todo.md) and the actual frozen forecast.
+First check 68.4, mixed-precision bare CUDA tracking. Try the
+Float16 beam and Float64 noisy cavity, looking for a named refusal
+before device compilation. Check the matching case, radiation
+preflight and task rules. Follow with the related Float16 validation
+in 68.3, the missing coordinate counts in OCT-MIGRATION-COORDINATES,
+and the translator boundary in 60.4. Verify the original evidence
+against current code before proposing a repair. Preserve tolerances,
+geometry rules and protected declarations. Use current task digests
+and record further findings separately.
 
 ## 4. Setup
 
-Use the same model at high effort. Keep one writer, one host suite,
-one GPU workload and private first depots. Use four Julia threads
-and up to eight suite workers. Keep the 18,000-second reserve for
-verification, delivery, CI and closeout. Check the time again
-after the gate. Reuse the parent's measured gate and CI durations
-for planning. No reviewer or Julia workload carries over.
+Estimate 85, 60, 75 and 70 minutes respectively, including review,
+verification and transfer. Deduct actual elapsed time at each round,
+including interruptions. This is the same campaign and expiry.
+Leave 18000 seconds reserved for verification, delivery, CI and closeout.
+Stop if no eligible work fits. The parent owns any repricing.
 
 ## 5. Reading
 
-Follow the Start or end a session, Start the TODO closure loop,
-Understand current work and Finish and commit routes in AGENTS.md.
-Read the private operations and closeout, the [handoff guide](guides/session_handoff.md),
-[campaign guide](guides/campaign.md), [ledger](todo.md),
-[lessons](experiences.md) and the four reports above.
+Use Start the TODO closure loop, Start or end, Understand, Diagnose,
+Audit, Change public documentation and Finish and commit from AGENTS.md.
+Include the selected task's element, CUDA, contract, concurrency or
+validation routes. For 68.4 and 68.3 read the [original measurements](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md#L130-L136)
+and the [machine description record](history/machine_description_items_2026_12_09.md#9-not-verified).
+Read the [campaign guide](guides/campaign.md) and the private
+operating instructions.
 
 ## 6. Decisions
 
-Retain the scientific, protected, pending, deferred, private-input,
-live-client and OCT-LOOP exclusions in section 8. Reassess the
-separate dual beam and reference-chain findings, signature draws,
-suite bindings and migration coordinate lengths only in later
-triage. None changes this frozen schedule.
+The earlier [transfer review](history/todo_delivery_1_2027_01_01.md)
+covers the first delivery. Keep [pending choices](decisions.md),
+[deferred work](deferred.md), protected titles, live client trials
+and the separate OCT-LOOP implementation outside scope. A prior
+comparison may have been repaired by later work. Record which
+revision did so and prove the current result.
 
 ## 7. Risks
 
-The same artifact format spans two generations of control writers.
-Keep the comparator with its [writer table](../validation/reference/api_migration_writers.json).
-Check every earlier predicate after preparing the final tree.
-The cavity verifier resolves ForwardDiff offline. Preserve access
-to the installed packages and keep the Julia depot exclusive.
+An unavailable GPU or an unexecuted case cannot support a pass.
+Read the actual policy, device and failure reason. Keep negative
+controls and rerun earlier checks at each release. Stop on uncertain
+ownership. Carry section 8 forward intact and leave an awaiting
+handoff at terminal review. The parent will verify the next batch
+on its exact assembled tree after reconciling the preceding CI watch.
 
 ## 8. Approval
 
