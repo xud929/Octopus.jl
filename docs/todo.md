@@ -6,6 +6,9 @@ sets the order for that trial. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [scheduler review](history/audit_todo_schedule_2026_12_31.md)
+closes the owner-requested removal of the eight-session ceiling.
+
 Closed OCT-DEPLOY after the [delivery and verified CI join](history/audit_deploy_delivery_2026_12_31.md).
 
 Open engineering and numerical validation. Check the [pending decisions](decisions.md),

@@ -1003,6 +1003,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Coordinator limits for the TODO closure loop](history/audit_todo_schedule_2026_12_31.md)
+  checks the plan size and explicit owner limits above eight sessions.
 - [Two startup requests](history/startup_requests_2026_12_31.md)
   records the distinction between continuing a plan and closing backlog items.
 - [OCT-LOOP planning decision](history/oct_loop_plan_2026_12_31.md)

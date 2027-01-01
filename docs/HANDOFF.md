@@ -194,14 +194,29 @@ Budget up to 19 hours for engineering and at least five hours total
 for verification, delivery, CI and closeout. Price these again as
 work progresses. Review batches at three to five substantive commits.
 Only the original attended coordinator may fast-forward shared main
-and push once to unchanged upstream after a passing four-thread full
-gate on the exact batch including the five local Markdown commits.
+and push each 3–5 substantive commit batch to unchanged upstream
+after a passing four-thread full gate on the exact batch. Include the
+five local Markdown commits in the first delivery.
 Check CUDA and all applicable matrix requirements. Watch CI by SHA
 and attempt through the join. Prioritize failures. Independent work
-may continue during CI. Short batches and later work stay local.
+continues during CI. Reconcile its verdict before the next delivery.
+Carry a short batch forward locally.
 
 Allow one reviewed retry per task and one gate retry within time.
 Stop after two consecutive attempts without progress, on ambiguous
 ownership, pause, revocation, expiry or no eligible work that fits.
 Leave an awaiting handoff at a stop. No unattended shared-history
 writes, service, schedule, history rewrite or standing authority.
+
+### Owner amendment, December 31
+
+The owner requested incremental attended delivery after **every**
+three to five substantive commits, including multiple pushes during
+the original 24 hours. Do not wait for the deadline. Continue
+independent development during CI. Before the next publication verify
+the preceding CI result, the exact passing tree and unchanged upstream.
+The original deadline, resources, stop rules and other terms remain.
+The owner also requested removing the scheduler's eight-session ceiling.
+Keep each plan bounded by the eligible task count and any explicit
+lower owner limit. Test more than eight tasks, update the operator
+guide and preserve the current frozen schedule.

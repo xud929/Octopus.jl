@@ -1364,6 +1364,41 @@ class Schedule(ChatFixture):
         self.assertNotEqual(bad.returncode, 0)
         self.assertNotIn("OK", bad.stdout.splitlines())
 
+    def test_session_budget_tracks_the_approved_pool(self):
+        # Exercise a real freeze and recovery above the old eight-session ceiling.
+        extra = [f"OCT-EXTRA-{i}" for i in range(3, 10)]
+        with (self.root / "docs/todo.md").open("a") as out:
+            for key in extra:
+                out.write(f"| Check {key} | Open | Verify {key} | trial <!-- task: {key} --> |\n")
+        self.plan["head"] = self.commit()
+        with store.database(self.state) as (db, root):
+            store.import_ledger(db, root)
+            rows = {r["id"]: r for r in store.status(db)["inbox"]}
+        tasks = self.plan["tasks"]
+        for key in extra:
+            self.policy["tasks"][key] = dict(priority=2, seconds=30, needs=[tasks[-1]["id"]])
+            tasks.append(dict(tasks[0], id=key, digest=rows[key]["digest"],
+                              reviews={u: f"docs/history/{key}/{u}.md" for u in ("A", "B")}))
+        attempt = self.call("take", "one", self.begin())["attempt"]
+        deadline = self.call("status")["deadline"]
+        self.policy["sessions"] = len(tasks) + 1
+        self.configure(attempt, error="integer")
+        self.policy["sessions"] = len(tasks)
+        frozen = self.configure(attempt)
+        recovered = self.call("recover")
+        self.assertEqual(recovered["schedule"], frozen["schedule"])
+        self.assertEqual(recovered["deadline"], deadline)
+        self.assertEqual(recovered["forecast"]["ready"], [SECOND])
+        with store.database(self.state) as (db, _):
+            row, plan = store.get_batch(db, self.batch)
+            policy = chat.schedule.load(db, row)
+            self.assertEqual(policy["sessions"], len(tasks))
+            forecast = chat.schedule.forecast
+            self.assertEqual(forecast(row, plan, policy, len(tasks) - 1)["next"], extra[-1])
+            limited = dict(policy, sessions=len(tasks) - 1)
+            self.assertIsNone(forecast(row, plan, limited, len(tasks) - 1)["next"])
+            self.assertIsNone(forecast(row, plan, policy, len(tasks))["next"])
+
     def test_frozen_budget(self):
         k = self.call("take", "one", self.begin())["attempt"]
         args = self.policy["tasks"][SECOND]
@@ -1373,8 +1408,9 @@ class Schedule(ChatFixture):
             args[field] = bad
             self.configure(k, error="dependency" if field == "needs" else "integer")
             args[field] = old
-        self.policy["sessions"] = 9
-        self.configure(k, error="integer")
+        for bad in (0, True, 1.5, len(self.plan["tasks"]) + 1):
+            self.policy["sessions"] = bad
+            self.configure(k, error="integer")
         self.policy["sessions"] = 2
         self.policy["tasks"]["other"] = {}
         self.configure(k, error="approved")

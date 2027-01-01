@@ -218,9 +218,14 @@ has two approved successors.
 }
 ```
 
-List each successor exactly once. Count the first coordinator in the
-session limit (1 to the smaller of eight and the plan length). Use
-positive whole seconds, priorities from 0 to 100, and acyclic dependencies
+List each successor exactly once. Count the first coordinator in
+`sessions`. Each task can consume one coordinator session. Set
+`sessions` to the number of tasks in the plan unless the owner sets
+a lower limit, in which case use that limit. A plan with nine tasks can
+therefore allow nine sessions. The owner must still authorize automatic
+launches. A new plan under the same approval inherits the time remaining,
+the reserve and any remaining owner limits. Use positive whole seconds,
+priorities from 0 to 100, and acyclic dependencies
 within the approved pool. Deduct startup time **before** setting the
 original plan duration. The schedule cannot extend that deadline.
 Reserve time for final checks, publication, CI and closeout. Estimate

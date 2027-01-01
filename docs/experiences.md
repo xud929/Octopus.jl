@@ -249,3 +249,12 @@ that the guide described a handoff prompt that the task reader could
 not resolve. Put stable requests in the root routing table so a new
 handoff can replace the plan without losing the entry points. Verify
 each request reaches its intended guide and still respects approval.
+
+## Test a limit with enough eligible work to reach it (2026-12-31)
+
+The [scheduler review](history/audit_todo_schedule_2026_12_31.md)
+found that requesting nine sessions for two tasks exercised both
+the plan length and the old ceiling. The refusal could survive either
+rule. Freeze a nine-task plan, test one session above its size, and
+check what the recovered schedule selects for the ninth round with
+and without a lower owner limit.

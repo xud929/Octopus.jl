@@ -17,7 +17,7 @@ def freeze(db, row, plan, current, policy):
     expected = {t["id"] for t in plan["tasks"][1:]}
     require(isinstance(tasks, dict) and set(tasks) == expected, "expected approved successors only")
     campaign.number(policy["reserve"], 1, plan["seconds"] - 1)
-    campaign.number(policy["sessions"], 1, min(8, len(plan["tasks"])))
+    campaign.number(policy["sessions"], 1, len(plan["tasks"]))
     for spec in tasks.values():
         require(isinstance(spec, dict) and set(spec) == {"seconds", "priority", "needs"},
                 "expected seconds, priority and needs")
