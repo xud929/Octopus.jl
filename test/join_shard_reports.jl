@@ -7,7 +7,7 @@ shards of the suite files (`pw_shards`), and wrote its report; this script,
 CI's last job, reads every report and holds them together
 (`pw_join_shards`, test/parallel_driver.jl):
 
-- exactly n reports, shards 1 to n each once, every one of the full lane;
+- exactly n reports, each with one header, shards 1 to n each once, all full lane;
 - every shard ran this checkout's commit and suite (the digest of the driver,
   the parser, `common.jl`, the minutes table and every suite file) under the
   same stable settings (the Julia version, every integer `Base.JLOptions`
@@ -45,11 +45,15 @@ function main(args)
     length(args) >= 1 && (args[1] == "auto" || tryparse(Int, args[1]) !== nothing) ||
         error("usage: julia --startup-file=no test/join_shard_reports.jl <n|auto> <report>...")
     paths = args[2:end]
+    reports = [pw_read_shard_report(p) for p in paths]
     if args[1] == "auto"
-        ns = unique(pw_read_shard_report(p).n for p in paths)
+        ns = unique(r.n for r in reports)
         if length(ns) != 1 || ns[1] === nothing
             println("SHARD JOIN: RED: ", isempty(paths) ? "no shard reports at all" :
                                          "the reports name different numbers of shards, or none: $(ns)")
+            for (p, r) in zip(paths, reports), err in r.errors
+                println("  ", p, ": ", err)
+            end
             get(ENV, "GITHUB_ACTIONS", "") == "true" &&
                 println("::error title=Shard join::no consistent number of shards in $(length(paths)) reports")
             return 1
@@ -66,7 +70,6 @@ function main(args)
     minutes = pw_read_minutes(joinpath(test_dir, "suite_minutes.tsv"))
     digest = pw_suite_digest(test_dir, suite_files)
     commit = pw_commit(dirname(test_dir))
-    reports = [pw_read_shard_report(p) for p in paths]
     println("=== SHARD JOIN: $(length(paths)) reports for $(n) shards; this checkout (", commit, "): ",
             length(suite_files), " files, ", length(expected), " testset units, suite digest ", digest, " ===")
     measured = Pair{String,Float64}[]

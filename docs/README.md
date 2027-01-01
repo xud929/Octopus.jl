@@ -1003,6 +1003,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Duplicate shard report headers](history/audit_todo_shard_header_2026_12_31.md)
+  tests both join modes and the neighbouring setting checks.
+<!-- indexed-wholesale: history/audit_todo_shard_header_2026_12_31_unit_reports -->
+<!-- indexed-wholesale: history/todo_shard_header_2026_12_31_evidence -->
+
 - [Coordinator limits for the TODO closure loop](history/audit_todo_schedule_2026_12_31.md)
   checks the plan size and explicit owner limits above eight sessions.
 - [Two startup requests](history/startup_requests_2026_12_31.md)

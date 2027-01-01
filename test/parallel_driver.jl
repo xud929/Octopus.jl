@@ -837,14 +837,19 @@ end
 """
     pw_fact_mismatches(parent_facts, r) -> Vector{String}
 
-Every fact the worker recorded that differs from the parent's, or that one of
-the two lacks: a worker that ran under other settings is a different run
+Every repeated worker fact or fact that differs from the parent's or that one
+of the two lacks: a worker that ran under other settings is a different run
 ("A configuration you set is not a configuration the code read").
 """
 function pw_fact_mismatches(parent_facts, r::PWResult)
-    worker = Dict{String,String}(l[2] => l[3] for l in r.report if l[1] == "fact" && length(l) >= 3)
+    worker = Dict{String,String}()
     parent = Dict{String,String}(parent_facts)
     out = String[]
+    for l in r.report
+        l[1] == "fact" && length(l) >= 3 || continue
+        haskey(worker, l[2]) && push!(out, "duplicate worker fact $(l[2])")
+        worker[l[2]] = l[3]
+    end
     for k in sort!(collect(union(keys(worker), keys(parent))))
         a, b = get(parent, k, nothing), get(worker, k, nothing)
         a == b || push!(out, "$(k): parent $(a === nothing ? "(none)" : repr(a)), worker $(b === nothing ? "(none)" : repr(b))")
@@ -1065,28 +1070,56 @@ end
 """
     pw_read_shard_report(path) -> NamedTuple
 
-A shard report read back: `k`, `n`, `lane`, `digest` (`nothing`s when the
-`shard` line is missing), `facts`, and `workers`, each `(file, verdict,
-seconds, report)` with `report` the worker's own lines.
+Read a single leading `shard` header, then the parent facts and workers.
+Each worker carries its own lines in `report`. A missing report or
+an error in the shard structure clears the identity (`k`, `n`, `lane`, `digest` are `nothing`).
+Keep format errors for the join, even if a valid header follows.
 """
 function pw_read_shard_report(path::AbstractString)
     lines = pw_read_report(path)
+    errors = String[]
     k = n = lane = digest = nothing
     facts = Pair{String,String}[]
     workers = NamedTuple{(:file, :verdict, :seconds, :report),Tuple{String,String,Float64,Vector{Vector{String}}}}[]
-    for l in lines
-        if l[1] == "shard" && length(l) >= 5
-            k, n, lane, digest = tryparse(Int, l[2]), tryparse(Int, l[3]), l[4], l[5]
-        elseif l[1] == "shard-fact" && length(l) >= 3
-            push!(facts, l[2] => l[3])
-        elseif l[1] == "shard-worker" && length(l) >= 4
+    seen_header = false
+    for (i, l) in enumerate(lines)
+        if l[1] == "shard"
+            if seen_header
+                push!(errors, "duplicate shard header")
+            elseif i != 1 || length(l) != 5
+                push!(errors, "expected a leading five-field shard header")
+            else
+                k, n, lane, digest = tryparse(Int, l[2]), tryparse(Int, l[3]), l[4], l[5]
+                (k === nothing || n === nothing) && push!(errors, "invalid shard number or count")
+            end
+            seen_header = true
+        elseif l[1] == "torn"
+            push!(errors, "torn record in shard report")
+        elseif l[1] == "shard-fact"
+            if length(l) == 3 && isempty(workers)
+                push!(facts, l[2] => l[3])
+            else
+                push!(errors, "malformed or misplaced shard fact")
+            end
+        elseif l[1] == "shard-worker"
+            if length(l) != 4
+                push!(errors, "malformed shard worker")
+                continue
+            end
             push!(workers, (file=l[2], verdict=l[3], seconds=something(tryparse(Float64, l[4]), NaN),
                             report=Vector{String}[]))
-        elseif !isempty(workers)
+        elseif isempty(workers)
+            push!(errors, "unexpected record before first shard worker")
+        else
             push!(workers[end].report, l)
         end
     end
-    return (; k, n, lane, digest, facts, workers)
+    seen_header || push!(errors, "missing shard header")
+    allunique(first, facts) || push!(errors, "duplicate shard fact")
+    if !isempty(errors)
+        k = n = lane = digest = nothing
+    end
+    return (; k, n, lane, digest, facts, workers, errors)
 end
 
 """
@@ -1110,7 +1143,8 @@ function pw_join_shards(reports, n::Integer; suite_files, expected, totals, minu
         c = count(==(k), ks)
         c == 1 || push!(v, "shard $(k)/$(n): $(c) reports")
     end
-    for r in reports
+    for (i, r) in enumerate(reports)
+        append!(v, ("report $(i): $(err)" for err in r.errors))
         label = "shard $(r.k === nothing ? "?" : r.k)/$(r.n === nothing ? "?" : r.n)"
         r.n == n || push!(v, "$(label): reports $(r.n === nothing ? "no" : r.n) shards, want $(n)")
         r.lane == "full" || push!(v, "$(label): lane $(repr(r.lane)), the gate is the full lane")

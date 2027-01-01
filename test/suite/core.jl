@@ -1899,6 +1899,29 @@ end
         @test joined([s1, s2]) == String[]
         @test joined([s2, s1]) == String[]                         # the order of the reports does not matter
         has(v, needle) = any(x -> occursin(needle, x), v)
+        # A second header inside one file must not disappear before the join
+        # counts reports. Keep the final header and every worker valid.
+        path = joinpath(dir, "duplicate_header.tsv")
+        pw_write_shard_report(path, 1, 2, "full", "D", facts, [a])
+        clean = read(path, String)
+        header = first(eachline(IOBuffer(clean); keep=true))
+        @test isempty(joined([pw_read_shard_report(path), s2]))
+        for prefix in (header, replace(header, "full" => "diagnostic-full"), "shard\n")
+            write(path, prefix * clean)
+            bad = pw_read_shard_report(path)
+            @test (bad.k, bad.n, bad.lane, bad.digest) == (nothing, nothing, nothing, nothing)
+            @test has(joined([bad, s2]), "duplicate shard header")
+        end
+        for text in (clean * header, clean * chomp(header), "shard\t1\t2\tfull\t\\q\n" * clean)
+            write(path, text)
+            @test !isempty(joined([pw_read_shard_report(path), s2]))
+        end
+        for value in ("4,1", "1,1")
+            repeated = vcat(["threads" => value], facts)
+            @test has(joined([shard(1, [a]; fs=repeated), s2]), "duplicate shard fact")
+            dup = wres("a.jl", [(1, "A1"), (2, "A2")]; fs=repeated)
+            @test has(joined([shard(1, [dup]), s2]), "duplicate worker fact")
+        end
         @test has(joined([s1]), "1 shard reports, want 2") && has(joined([s1]), "shard 2/2: 0 reports") &&
               has(joined([s1]), "not run: b.jl unit 1")
         @test has(joined([s1, s1]), "shard 1/2: 2 reports") && has(joined([s1, s1]), "shard 2/2: 0 reports")

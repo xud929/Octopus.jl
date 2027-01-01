@@ -1,161 +1,86 @@
-# OCT-LOOP · supervised development cycle
+# TODO closure loop · first batch
 
-**Status: approved, 2026-12-31.** Section 8 governs the active
-**Start the TODO closure loop** campaign. The original startup
-instructions below remain available for the next interview.
+**Status: approved, 2026-12-31.** The owner authorized automatic fresh
+coordinators under section 8. This is the supervised TODO route. The
+OCT-LOOP trial remains a separate plan.
 
-- **Start the handoff** continues the recorded OCT-LOOP plan in
-  section 3. Propose OCT-LOOP-LESSONS first.
-- **Start the TODO closure loop** uses the [live ledger](todo.md).
-  Reconcile carry-over, then propose the highest-value eligible work
-  that fits. Follow the [backlog procedure](guides/campaign.md#running-the-todo-closure-loop)
-  in place of the OCT-LOOP task order.
+## 1. Check the transfer
 
-For either request, verify the state read-only and present one
-startup interview covering the selected objective and all limits.
-The one-time approval below supersedes this startup step until it expires.
-
-## 1. Verify the transfer
-
-Read [AGENTS.md](../AGENTS.md) and this file first. Follow the
-[session guide](guides/session_handoff.md). Use the shared main
-checkout containing this plan. Check the actual state before editing.
+Use the private execution clone on acnlinj4 named in the reservation.
+Verify the exact commit against the claim before editing. The shared
+checkout at `7837e030` and detached paper checkout at `800d7465`
+remain separate. The original upstream was `97b9a481`.
 
 ```sh
 git status -sb
-git log -15 --oneline --decorate
-git worktree list
-git rev-parse HEAD origin/main
-git ls-remote origin refs/heads/main
-git diff --name-only origin/main HEAD
-git log -1 --format='%H %T%n%B' 97b9a481
+git log -10 --oneline --decorate
 tools/agent resume
 tools/agent doctor
 python3 -B docs/history/deploy_release_2026_12_30_evidence/verify.py
 python3 -B docs/history/deploy_streams_2026_12_30_evidence/verify.py validation/reference/fixture_streams.toml
 ```
 
-Before the two startup routes, shared main was clean at `e7cd04b3`,
-three local Markdown commits beyond `origin/main` at `97b9a481`.
-Expect additional local documentation commits for this update.
-Preserve later work and the detached paper checkout at `800d7465`.
-Check for active clients, queue claims,
-verifiers, Julia suites, GPU use and CI by SHA and attempt. Report
-differences. Reconcile uncertain ownership before any new execution.
+Use the [chat procedure](guides/campaign.md#selecting-work-within-a-shared-deadline)
+to recover the batch, check the earlier verifier logs and match the
+ticket to the actual client and assigned task. Verify current jobs,
+host and GPU before running. Stop and reconcile any ambiguity.
 
 ## 2. Done and owed
 
-[OCT-DEPLOY](history/audit_deploy_delivery_2026_12_31.md) closed after
-[six coordinator sessions](history/audit_deploy_release_2026_12_30.md)
-and [CI 566](https://github.com/xud929/Octopus.jl/actions/runs/52895616795).
-The full CUDA receipt covers `97b9a481` only. Verify it on that tree
-in the execution clone with `tools/agent gate result/octdeploy_1798674569/full.receipt --gpu`.
-Runs 564 and 565 passed. Preserve the historical failure of 552.
-No suite or successor was outstanding at preparation.
+Two substantive changes so far. The [scheduler](history/audit_todo_schedule_2026_12_31.md)
+now accepts a nine-task budget. The [shard reader](history/audit_todo_shard_header_2026_12_31.md)
+rejects duplicate headers and settings. Both independent reviews
+are recorded. The separate typed-global finding is on the live ledger.
+No launch or verifier retry has been spent in this round.
 
-Keep the local Markdown commits in the next authorized batch. They
-do not count toward the substantive commit threshold. Derive the
-gate from the entire unpushed diff. A qualifying Markdown-only
-push owes the fast lane. Implementation requires the full gate.
+Targeted tests are recorded with each change. The full four-thread
+gate with CUDA on the final tree, upstream recheck, attended push
+and CI watch are owed to the original coordinator. CI 566 and the
+previous CUDA receipt cover only `97b9a481`. The first delivery
+includes the five earlier local Markdown commits.
 
 ## 3. Next task
 
-For **Start the handoff**, follow the [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md),
-[design](design/campaign.md#oct-loop) and [ledger](todo.md). The first
-gap is at closeout. Require a dated, committed lesson tied to the task
-and evidence, or a documented, reviewable reason no new lesson emerged.
-Prove the harness rejects missing, stale, unrelated and private-only
-answers before writer release and delivery. Test a valid transfer,
-a justified exception and interruption. Preserve all existing checks.
+The priority selection at review is OCT-MIGRATION-REPEATS.
+Verify the live ledger and actual returned selection. Exercise the
+default comparison on a single changed observation in whole and
+split control outputs. Document how older controls without outputs
+are handled. Keep device floors, declarations and unrelated refusals.
+The subsequent priorities are OCT-MIGRATION-ARITY and OCT-FIXTURE-RANGE.
+Do not silently admit other work to this frozen plan. Reassess the
+[ledger](todo.md) and record new findings separately after each round.
 
-Then implement recoverable rounds, batched delivery, adaptive budgets,
-CI monitoring alongside independent work, admission of new findings
-and evidence-based reporting. Exercise the improvements on real work.
-Start with **OCT-SHARD-HEADER**. Verify that the parser and join reject
-both identical and conflicting duplicate headers and accept a valid
-report. Continue with the highest-value eligible task that fits.
+## 4. Setup
 
-For **Start the TODO closure loop**, use the current completion tests
-to propose a ranked pool. Identify blocked and deferred items. Preserve
-the recorded plan if independent backlog work takes priority. Continue
-through eligible items within the approved scope, checking the ledger
-after each round. Keep the same safeguards for both requests.
-
-Each coordinator verifies the incoming handoff, resumes unfinished
-work, designs a solution and defines acceptance checks. Delegate
-independent reviews to isolated read-only subagents. One writer
-implements, tests, audits neighbours, reviews the workflow and
-commits the evidence, ledger, lessons and next handoff. Carry forward
-the deadline, remaining authority, outstanding jobs, gates and CI.
-Release the writer before reserving and launching exactly one fresh
-coordinator per authorized successor ticket. Verify the actual claim.
-At a stop, leave an awaiting handoff and launch nobody.
-
-Apply Understand current work, Start or end a session, Audit, Diagnose,
-Change public documentation and Finish and commit, plus each selected
-task's routes. Test infrastructure requires the layout and skip checks.
-Run targeted checks before the four-thread full gate on the frozen
-batch, with CUDA active where required.
-
-## 4. Recommended setup
-
-For the OCT-LOOP trial propose 12 hours, with 24 as an option.
-For backlog work estimate the budget from the proposed tasks.
-Use a designated Linux host, a private execution clone, local state
-and tested backups. Use the current model at high effort for
-the coordinator and two independent reviewers per round. Keep one
-writer, one suite per host, one GPU workload and private first depots.
-Price the gate and CI from the [previous delivery](history/audit_deploy_delivery_2026_12_31.md).
-Reserve time for retries, transfer and closeout. Verify current client
-capabilities and scheduler limits before proposing a session count.
+Three tasks remain in this plan. The queue expires at Unix
+1798854125.4183612 and reserves 18000 seconds. The owner deadline
+in section 8 applies across all plans. The original attended writer
+reviews delivery after the plan ends and coordinates the next plan
+while observing CI. Use the approved resource limits below.
 
 ## 5. Reading
 
-Read the [ledger](todo.md) and [lessons](experiences.md) in full,
-then the applicable topics, [standing decisions](experiences/decisions.md),
-[pending choices](decisions.md) and [deferred work](deferred.md).
-Read the plan and design in section 3, the [operator guide](guides/campaign.md),
-[local review procedure](guides/agent_workflow.md#close-out-once)
-and [audit protocol](comprehensive_audit.md). For OCT-LOOP-LESSONS,
-inspect `tools/harness/session.py`, `campaign_chat.py`,
-`campaign_publish.py` and their tests.
+Use Start the TODO closure loop, Understand current work, Start or
+end a session, Diagnose, Audit, Change public documentation and
+Finish and commit in AGENTS.md. Include the selected task's component
+routes. Read the [migration review](history/audit_deploy_migration_2026_12_30.md#neighbour-audit)
+and the comparator's header and affected checks before changing
+any acceptance rule.
 
-## 6. One startup interview
+## 6. Decisions
 
-Name the selected objective. Present a proposal with defaults so the
-owner can approve it in one reply or amend individual limits.
-
-- Eligible work, permitted edits, handling of newly discovered tasks,
-  roles, isolated workspaces, inputs, host, backups and compute limits.
-- Exact start and expiry, session cap including the first coordinator,
-  explicit permission and count for automatic fresh-session launches,
-  pause and revocation. Propose one retry per task and a stop after
-  two consecutive attempts without progress.
-- Targeted checks, audits, verification reserve, gate recovery and
-  closeout. Agree on what remains local if time or authority runs out.
-- Local commits, a proposed **three to five substantive commits per
-  batch**, branch, maximum pushes, authorized attended publisher and
-  CI watch. Exclude administrative commits and artificial splits.
-  Carry short batches forward. Push only the exact verified tree after
-  a green gate and an unchanged upstream check. Allow independent
-  work during CI, prioritize failures and hold the next delivery
-  until the preceding watch is reconciled.
-
-Record the answer below and change the status before other edits.
-Carry the objective and approval into intermediate handoffs. The prompt
-alone grants no authority. OCT-AUTH remains pending. No unattended
-shared-history writes, service, scheduled runs or live client trials
-are authorized by this plan.
+Follow the [standing rules](experiences/decisions.md). Keep
+[pending decisions](decisions.md), [deferred work](deferred.md)
+and protected titles separate. No physics convention changes.
 
 ## 7. Risks and stops
 
-A ticket cannot prove a launch. A stale CI response or missing exit
-cannot justify repeating work. Preserve evidence and stop on unresolved
-ownership, a stop request, exhausted limits or no eligible work that
-fits the reserve. Record new owner decisions as blocked and continue
-independent work where possible. Do not weaken scientific tolerances.
-Report original closures, tasks opened and completed during the run,
-new follow-ups and pending items separately.
+Test an unchanged pair alongside each single change. A previous
+comparison missed an observation confined to a control. Verify
+the exact command used by the transfer, including stdout.
+At a terminal review leave an awaiting handoff and return to the
+original attended coordinator. Never issue an extra ticket or push
+from a successor.
 
 ## 8. Approval
 

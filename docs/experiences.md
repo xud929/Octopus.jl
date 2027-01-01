@@ -258,3 +258,13 @@ the plan length and the old ceiling. The refusal could survive either
 rule. Freeze a nine-task plan, test one session above its size, and
 check what the recovered schedule selects for the ninth round with
 and without a lower owner limit.
+
+## Check multiplicity before reducing a report (2026-12-31)
+
+In the [shard review](history/audit_todo_shard_header_2026_12_31.md)
+a diagnostic header disappeared under a later full header. Both
+joins saw exactly one file per shard. Duplicate settings disappeared
+the same way when converted to dictionaries. Keep the writer's
+cardinality and ordering checks at the reader. Change one row in
+a valid report with a matching digest and require a specific refusal
+through every join mode.
