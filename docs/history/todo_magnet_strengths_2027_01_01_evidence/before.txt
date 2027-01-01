@@ -1,0 +1,21 @@
+Julia 1.12.4, threads 4
+(alias = :k1, moving = false, live = false, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0009207999988891787, -0.00019599999997680002, 0.0004323200004624644, 8.160000000928e-5, -6.827456171804714e-9, 0.0))
+named ignored
+(alias = :k1, moving = false, live = true, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0009495999997497024, -5.20000000116e-5, 0.00041984000009777145, 1.9199999995360003e-5, -2.6272640209949068e-9, 0.0))
+named ArgumentError: quadrupole #1 (k1).k1 has no realiser reading its turn value
+(alias = :k1, moving = true, live = false, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0009247999991102717, -0.00017599999997680002, 0.000432320000401754, 8.160000000928e-5, -6.083456125745822e-9, 0.0))
+named effective
+(alias = :k1, moving = true, live = true, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0009475999997395617, -6.20000000116e-5, 0.00041984000009996023, 1.9199999995360003e-5, -2.741264021640998e-9, 0.0))
+named effective
+(alias = :k1s, moving = false, live = false, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0010328000004981078, 8.400000002320001e-5, 0.000480320001195459, 0.00020160000000927998, -7.089856191584384e-9, 0.0))
+named ignored
+(alias = :k1s, moving = false, live = true, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0010196000000954203, 1.7999999988400003e-5, 0.0004498400002445756, 4.919999999536001e-5, -2.5944640206615616e-9, 0.0))
+named ArgumentError: quadrupole #1 (k1s).k1s has no realiser reading its turn value
+(alias = :k1s, moving = true, live = false, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0010328000004337303, 8.400000002320001e-5, 0.00047632000096088363, 0.00018160000000928, -6.323456141118264e-9, 0.0))
+named effective
+(alias = :k1s, moving = true, live = true, zeroed = (0.001, 0.0, 0.0004, 0.0, 0.0, 0.0), good = (0.0010196000000973716, 1.7999999988400003e-5, 0.0004518400002537375, 5.919999999536e-5, -2.7028640211866895e-9, 0.0))
+named effective
+angle true unchanged true
+chord true unchanged true
+solenoid k1s (0.0010203467594390202, -4.597078250805172e-6, 0.00033870562332259787, -1.5260069579265024e-6, -2.6100000127726876e-9, 0.0) unchanged true
+thin_quadrupole k1l (0.001, -0.0005, 0.0004, 0.0002, 0.0, 0.0) unchanged false

@@ -1,0 +1,47 @@
+Julia 1.12.4, four threads, CUDA available. Extracted blocks only.
+ForwardDiff and MPICH_jll were unavailable in this project environment.
+
+Targeted checks
+Testset | Pass Total Time
+set_param! rejects construction-only magnet names before storage | 201 201 9.8s
+Thick magnet tuple updates reach cached static and live lines | 32 32 43.3s
+Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6) | 93 93 19.9s
+A named thin strength survives beside a live field | 16 16 1m00.9s
+Turn values in shared placements, folded strengths and machine overrides | 18 18 20.1s
+Named magnet strength keywords | 58 58 10.8s
+Solenoid with superimposed multipoles | 11 11 1.6s
+Thin elements, markers and RBEND | 114 114 6.6s
+MAD-X survey consistency | 20 20 3.3s
+Nested lines have length, reflection keeps state, folded sugar is rejected everywhere | 48 48 4.1s
+Unknown spec keys warn, placement keys bind, set_param! bumps the epoch | 8 8 0.9s
+Machine description: the class form derives a spec from a template of its kind on every friendly constructor, and the flexible form folds a named strength | 176 176 10.6s
+Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route | 272 272 41.4s
+Element parameter effectiveness | 121 121 2m45.8s
+Turn realisers reproduce every registered physical field after task binding | 2345 2345 5m53.8s
+
+Structural checks
+Testset | Pass Total Time
+Architecture integrity | 49 49 3m12.9s
+Every export is documented | 1 1 1.6s
+No docstring is detached by comment lines | 11 11 0.2s
+Every exported API name appears in the registry snapshot | 17 17 0.6s
+No tracked source or document holds a control character other than newline and tab | 3 3 0.2s
+CUDA coverage status | 3 3 0.1s
+
+Metadata and transfer check
+NVIDIA RTX 4500 Ada Generation
+element metadata passed, errors 0
+element_help multipole MultipoleSpec
+element_help octupole OctupoleSpec
+element_help quadrupole QuadrupoleSpec
+element_help sbend SBendSpec
+element_help sextupole SextupoleSpec
+element_help solenoid SolenoidSpec
+element_help thin_dipole ThinDipoleSpec
+element_help thin_multipole ThinMultipoleSpec
+element_help thin_quadrupole ThinQuadrupoleSpec
+element_help thin_sextupole ThinSextupoleSpec
+registry snapshot matches
+Test Summary:                                                    | Pass  Total   Time
+set_param! rejects construction-only magnet names before storage |  201    201  21.8s
+71.3 verified

@@ -1,85 +1,84 @@
-# TODO closure loop · second batch
+# TODO closure loop · second batch, round two
 
-**Status: approved, 2027-01-01.** Continued under the owner's
-24-hour authorization and amendment in section 8. The original
-attended writer has reviewed the preceding terminal transfer.
+**Status: approved, 2027-01-01.** Continue within the existing approval
+and amendment in section 8.
 
 ## 1. Verify the transfer
 
-Use the new private checkout on acnlinj4 and the reservation for
-this plan. Verify the actual client, claims, checks, current time
-and remaining authority before taking the first ticket. The first
-ticket comes from the new plan. It must match this clean approved
-base. Verify the workflow state, CPU and GPU jobs and earlier work.
+Use the private checkout on acnlinj4. Match the client, reservation,
+round, schedule digest and preceding verifier to the private records.
+Check for a stop, active Julia or GPU work and remaining authority
+before taking the ticket. Expect clean local main at the commit
+containing this handoff, no remote and the preceding review closed.
 
 ```sh
 git status -sb
-git log -12 --oneline --decorate
+git log -5 --oneline --decorate
+git worktree list
 git remote -v
 tools/agent resume
 tools/agent doctor
-git rev-parse 9ce676c1 '9ce676c1^{tree}'
+date +%s
 ```
 
 ## 2. Done and owed
 
-The previous four tasks closed with eight reviews and ten cumulative
-verifier results. The requested scheduler change also landed.
-The original attended writer verified the terminal state, backup,
-local full CUDA gate and first fast-forward delivery of `9ce676c1`.
-The [CI 567 watch](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
-is open on attempt 1. The parent watches it separately on that SHA.
-No previous worker, verifier or suite is assigned to this plan.
+[71.3](history/audit_todo_magnet_strengths_2027_01_01.md) closes
+with two independent reviews, a named refusal and positional
+controls on cached CPU and CUDA lines. The four-thread extractions
+and the single-thread verifier passed. The extracted runner could
+not load ForwardDiff or MPICH_jll. No suite or reviewer carries over.
+The original attended coordinator owns the full four-thread CUDA
+gate on the assembled batch, delivery and reconciliation of
+[CI 567, attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
+on `9ce676c1`. There has been no push from this plan.
 
 ## 3. Next work
 
-Priority order for independent engineering work on the [ledger](todo.md)
-is 71.3, 71.6, OCT-RNG-TYPED-GLOBAL and OCT-MIGRATION-FORMAT.
-The first two protect against lost inputs or unexpected compilation
-failures, followed by two omissions the first batch reproduced.
-Start with static and live thick magnet strengths. Check the actual
-effect of `set_param!` or a named refusal, with `kn` and `ks` controls.
-Re-read the live ledger and the forecast on each transfer. Keep the
-current pool frozen. Record further discoveries for later review.
+The forecast selects [71.6](todo.md), dual inputs in thin RF
+and accelerating cavities. Verify the stored length, bare compile
+and task result or a targeted refusal on both kinds. Check
+[U4-6](history/audit_turn_values_2026_12_22_unit_reports/U4_report.md)
+against current code. This compilation failure ranks ahead of
+OCT-RNG-TYPED-GLOBAL and OCT-MIGRATION-FORMAT. Preserve the
+remaining ledger rows and repeat the magnet verifier at transfer.
 
 ## 4. Setup
 
-One coordinator per task, two independent readers in clean clones.
-Use separate private first depots and the approved resource limits.
-The initial time allowances including transfers are 85, 85, 40 and
-55 minutes. Allow for compilation and repeat earlier predicates.
-Protect the 18000-second reserve. Keep the same absolute expiration.
-Review the actual costs at the next plan boundary.
+Use the approved model and effort, a single private writer and two
+independent read-only reviewers in clean clones. Use a private first
+depot for each, four threads for coordinator validation and one CPU
+thread per reviewer. Allow one host suite and one GPU workload.
+The remaining three estimates including transfers are 85, 40 and
+55 minutes. At Unix 1798783677 the plan had 70442 seconds left,
+including the protected 18000 seconds. Verify the live forecast.
 
 ## 5. Reading
 
-Apply the Start the TODO closure loop, Start or end, Understand,
-Diagnose, Audit, Change public documentation and Finish routes in
-AGENTS.md with the selected task's element, live-input, validation,
-CUDA, test infrastructure or other applicable routes. For 71.3 see
-[U7-4](history/audit_turn_values_2026_12_22_unit_reports/U7_report.md).
-Check the current source and prior tests before changing acceptance.
-Use [the campaign procedure](guides/campaign.md) and the actual queue
-and job identities supplied privately.
+Apply Start the TODO closure loop, Start or end a session,
+Understand current work, Audit, Diagnose, Change public documentation
+and Finish and commit in AGENTS.md. Include the element and
+CUDA routes as applicable. Read the [ledger](todo.md), [lessons](experiences.md),
+[campaign procedure](guides/campaign.md), private operations and
+the U4 record. Use the approved task-specific evidence paths.
 
 ## 6. Decisions
 
-The owner approved fresh priority-selected sessions throughout this
-window. No new physics adoption, tolerance change, inactive option,
-external client trial, standing authority or edit of a frozen record.
-Keep protected titles, pending decisions and deferred work separate.
-The original attended writer alone owns publication. Deliver only
-after a passing four-thread full CUDA gate on the complete frozen
-batch and reconciliation of the preceding CI watch.
+The frozen plan remains unchanged. Keep decisions, protected
+declarations, tolerance changes, scientific rewrites, live client
+trials and OCT-LOOP outside this work. Only the original attended
+coordinator owns shared delivery. The terminal handoff must await
+its review.
 
 ## 7. Risks
 
-Check that a changed magnet is actually used at the consumer and
-that reconstruction with a live placement does not change the outcome.
-Reproduce each lead independently. Test both success and refusal,
-check unchanged neighbours, and keep job and gate evidence. Transfer
-with the actual remaining limits, and leave an awaiting handoff for
-the original writer when the plan terminates.
+The nominal element and the survey can read different forms of
+length. Prove the actual consumer ran and compare primal values
+and derivatives with independent controls. Test both static and
+live inputs. Check the active ForwardDiff extension in package mode.
+The transfer verifier runs with the project environment alone,
+one CPU thread and CUDA hidden. Test its exact command with stdout
+and stderr separate. Verify the returned successor and claim once.
 
 ## 8. Approval
 

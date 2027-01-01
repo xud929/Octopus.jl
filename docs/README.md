@@ -1003,6 +1003,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Thick magnet strength updates](history/audit_todo_magnet_strengths_2027_01_01.md)
+  checks named refusals and tuple updates on static and moving magnets.
+<!-- indexed-wholesale: history/audit_todo_magnet_strengths_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_magnet_strengths_2027_01_01_evidence -->
+
 - [Stream ranges for effectiveness fixtures](history/audit_todo_fixture_range_2026_12_31.md)
   checks grouped claims, occupied IDs, counter overflow and storage replay.
 <!-- indexed-wholesale: history/audit_todo_fixture_range_2026_12_31_unit_reports -->

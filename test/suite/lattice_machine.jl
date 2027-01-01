@@ -5272,8 +5272,8 @@ end
     v = with_overrides(Lattice(fresh()), "GL/P" => (convention = :madx,))
     @test getparam(line_entries(v.line)[4], :convention) === :madx
     @test parse_machine(machine_toml(Machine(v)))[:GL] == v
-    # (5) Through the parser: every route calls the list (`_check_placement_override` or the table form), and no
-    #     function outside the list's adapters calls a guard by hand (the spec route's own `setproperty!` aside).
+    # (5) Placement routes must run the list. Only the two spec writers
+    # call the fold guard directly, and both must do so.
     calls(names) = _src_expr_sites(ex -> ex.head === :call && _callee_name(ex.args[1]) in names, _src_jl_files())
     routes = Set((s.file, s.func) for s in calls((:_check_placement_override, :_check_placement_overrides)))
     for r in (("src/elements/beam_line.jl", :setproperty!), ("src/elements/beam_line.jl", :LineEntry),
@@ -5281,12 +5281,12 @@ end
         @test r in routes
     end
     adapters = Set(nameof.(O._PLACEMENT_OVERRIDE_GUARDS))
-    by_hand = [(s.file, s.line, s.func) for s in calls((:_reject_hook_placement_override, :_reject_line_placement_override,
-                                                        :_reject_element_placement_name, :_reject_folded_override,
-                                                        :_reject_undeclared_override))
-               if _callee_name(s.expr.args[1]) !== s.func &&                      # not the definition's own signature
-                  !(s.func in adapters) && !(s.file == "src/knowledge/Knowledge.jl" && s.func === :setproperty!)]
-    @test isempty(by_hand)
+    guards = (:_reject_hook_placement_override, :_reject_line_placement_override,
+              :_reject_element_placement_name, :_reject_folded_override, :_reject_undeclared_override)
+    direct = Set((s.file, s.func, _callee_name(s.expr.args[1])) for s in calls(guards)
+                 if _callee_name(s.expr.args[1]) !== s.func && !(s.func in adapters))
+    @test direct == Set(("src/knowledge/Knowledge.jl", f, :_reject_folded_override)
+                        for f in (:setproperty!, :set_param!))
 end
 @testset "knob_report sees a line's own knob parameters and a placement's knob override (fix batch 3, F-130)" begin
     # A girder whose own x_offset is a knob expression, or whose placement

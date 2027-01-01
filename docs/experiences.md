@@ -299,3 +299,15 @@ group and keep the registry locked through the claims. Test a
 successful exact fit beside a one-short request. Read the counter,
 holder classes and actual receipts on both sides. Include a positive
 wrapped result as well as zero.
+
+## Keep a placement change independent of a strength edit (2027-01-01)
+
+In the [thick magnet review](history/audit_todo_magnet_strengths_2027_01_01.md)
+a fixed offset of 0.1 mm and a one-row table with the same offset
+gave different kicks. Rebuilding the moving body folded a stored
+`k1s` into `ks[2]`. The static path never read the name.
+Before accepting a post-construction write, check what the
+numeric map and the live binding each read. Compare both with a
+fresh numeric map at the same offset. A rejected write must leave
+the cached task usable. Test thin magnets separately because they
+read integrated names again when they compile.

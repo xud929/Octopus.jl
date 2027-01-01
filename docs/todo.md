@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [thick magnet review](history/audit_todo_magnet_strengths_2027_01_01.md)
+closes 71.3. The setter identifies the stored strength tuple before
+a constructor-only name can enter an existing magnet.
+
 The [fixture review](history/audit_todo_fixture_range_2026_12_31.md)
 closes OCT-FIXTURE-RANGE. The contract checks each stream group
 before claiming its first ID.
@@ -149,7 +153,6 @@ delay, PIC gaps and flat W performance remain open.
 | Lock namespace and reboot checks | Open | Check the visible skip when unprivileged namespaces are refused and rerun where allowed. Probe the same-name pre-boot holder ambiguity independently. | [68.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |
 | Float32 PIC waits on Float64 beams | Open | Account for both beams’ waits, copies and allocation at a million particles. Separate tracing bias from the remaining gap (about 42 ms device work in 88 ms). | [70.1](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |
 | Mesh-sensitive Float32 momentum error | Open | Compare centering before the transform for py and a direct solve for pz against higher precision across mesh sizes and near 100 million particles per beam. | [70.2](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L70) [record](history/float32_solver_on_float64_beams_2026_12_24.md) [2](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams) |
-| Thick magnet named strengths | Open | Test set_param! on static and live lines for an effective change or named refusal. Compare kn and ks controls (U7). | [71.3](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L71) [record](history/audit_turn_values_2026_12_22.md) |
 | Dual parameters in thin cavities | Open | Compile thin RF and accelerating cavities from dual inputs and verify stored length and task result or a targeted refusal (U4). | [71.6](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L71) [record](history/audit_turn_values_2026_12_22.md) [2](history/audit_turn_values_2026_12_22_unit_reports/U4_report.md) |
 | Typed Float32 static and live conversions | Open | Explain the last-bit differences in RBEND class versus static derivation and a Linear6D Float64 override versus turn value (U5 and U10). | [71.7](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L71) [record](history/audit_turn_values_2026_12_22.md) [2](history/audit_turn_values_2026_12_22_unit_reports/U4_report.md) [3](history/audit_turn_values_2026_12_22_unit_reports/U5_report.md) [4](history/audit_turn_values_2026_12_22_unit_reports/U10_report.md) [5](history/audit_turn_values_2026_12_22_unit_reports/U3_report.md) |
 | Beam factors for analysis | Open | Verify explicit charge, r0, mc2, E0, npart and macroparticle count or an untracked beam against a physics-form strong beam. Retain missing-input refusals. Separate absolute turn and entrance selection if a consumer appears. | [72](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L72) [record](history/api_migration_stages3_4_2026_12_02.md) |

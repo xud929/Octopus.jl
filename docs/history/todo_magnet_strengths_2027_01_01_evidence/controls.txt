@@ -1,0 +1,13 @@
+Transfer verifier at intake. Pass, fail, total and time.
+Expression: err isa ArgumentError && (occursin("`$(key)`", err.msg) && occursin(remedy, err.msg))
+Expression: isequal(params(spec), before) && O._spec_epoch() == epoch
+set_param! rejects construction-only magnet names before storage |   53   148    201  22.3s
+
+Raw write, skipped epoch. Pass, fail, total and time.
+Expression: actual == coordinate_arrays(reference) != coordinate_arrays(bare)
+Thick magnet tuple updates reach cached static and live lines |   16    16     32  46.0s
+
+Guard and tracking checks at intake. The tracking row reports pass, total and time.
+Expression: direct == Set((("src/knowledge/Knowledge.jl", f, :_reject_folded_override) for f = (:setproperty!, :set_param!)))
+Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6) |   92     1     93  26.3s
+Thick magnet tuple updates reach cached static and live lines |   32     32  1m02.3s

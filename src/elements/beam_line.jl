@@ -222,30 +222,29 @@ value that nothing reads, the silent no-op the parameter-effectiveness contract
 exists to catch. One spelling per strength: rejected at the point of
 assignment, where the message can say what to write instead.
 """
-function _reject_folded_override(spec, name::Symbol)
+function _reject_folded_override(spec, name::Symbol; allow_integrated=false)
     spec isa ElementSpec || return nothing
     # The stored key of a removed spelling (the one table, `_REMOVED_STORED_KEYS`:
     # a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
     # Gaussian strong beam's `mean` and `hvoffset`) is refused by name with
-    # its replacement on all three routes that run this guard (`spec.k = v`, a
-    # placement override, `with_overrides`).
+    # its replacement on spec writes and placement overrides.
     _refuse_removed_stored_key(spec, name)
     k = kind(spec)
     if k === :sbend && (name === :angle)
         throw(ArgumentError(
-            "`angle` is folded into `h` and `b0` when a bend is constructed, so a \
-             placement override named `angle` would never be read. Override `h` and \
-             `b0` instead."))
+            "`angle` is folded into `h` and `b0` at construction. Set `h` and `b0` on an existing bend."))
     end
     if k === :sbend && (name === :chord)
         throw(ArgumentError(
-            "`chord` is folded into the arc length `L` by RBendSpec at construction, \
-             so a placement override named `chord` would never be read. Override `L` \
-             with the arc length instead: L = chord * (angle/2) / sin(angle/2)."))
+            "`chord` is folded into the arc length `L` by RBendSpec at construction. " *
+            "Set `L` on an existing bend using the arc length L = chord * (angle/2) / sin(angle/2)."))
     end
     named = get(_FOLDED_NAMED_STRENGTHS, k, nothing)
     named === nothing && return nothing
     nk, sk = get(_FOLDED_TUPLE_KEYS, k, (:kn, :ks))
+    # Only set_param! permits integrated aliases. Both the static and
+    # live thin maps call _thin_strengths to fold them at compile time.
+    allow_integrated && (nk, sk) == (:knl, :ksl) && return nothing
     for (nkey, skey, idx) in named
         if name === nkey || name === skey
             tuple_name = String(name === nkey ? nk : sk)

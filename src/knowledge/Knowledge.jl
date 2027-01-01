@@ -404,12 +404,19 @@ end
 """
     set_param!(spec, key, value)
 
-Set any spec parameter or metadata key, bypassing the schema check but NOT
-the recompile epoch: a mutation through the raw `spec.params[key] = value`
-Dict never bumps `_SPEC_EPOCH`, so an already-built task would keep tracking
-the stale compile (2026-08-05 audit, U13-2). This is the deliberate door for
-out-of-schema metadata; schema-checked physics parameters read better as
-`spec.key = value`. The stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
+Set a stored spec parameter or metadata key and advance the recompile
+epoch. Use `spec.key = value` for schema-checked assignments and
+`set_param!` to add metadata outside the schema. Writing directly to
+`spec.params` skips the epoch update and can leave an existing task
+tracking its old settings (2026-08-05 audit, U13-2).
+
+On a thick magnet, supply the stored tuple instead of a constructor name.
+For example, `set_param!(q, :ks, (0.0, g))` sets a quadrupole's skew gradient.
+A solenoid stores skew multipoles in `kskew`. Named thick strengths and the
+bend inputs `angle` and `chord` are refused before mutation. Thin multipoles
+also read named integrated strengths such as `k1l` at compile time.
+
+The stored key of a removed spelling (`_REMOVED_STORED_KEYS`:
 a thin or PTC finite-length cavity's `beta0`, the radiation `sigma`, the
 Gaussian strong beam's `mean` and `hvoffset`) is refused by name here too, and
 a `nothing` on a cavity's reference key the spec does not store reads as absent, as
@@ -420,6 +427,7 @@ here too (`_check_bool_param`, the numbers 0 and 1 refused by name).
 function set_param!(spec::ElementSpec, key::Symbol, value)
     # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
     _refuse_removed_stored_key(spec, key; value=value)
+    _reject_folded_override(spec, key; allow_integrated=true)
     # A flag is a Bool on this door too (`_check_bool_param`; plan step 6, the owner's answer 5).
     _check_bool_param(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # The class form's label is a non-empty string here too (`_check_spec_label`).

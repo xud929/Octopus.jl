@@ -5124,6 +5124,80 @@ end
     @test placements(pair,beam(1),beam(2)) == [(1,2,"#2"),(1,4,"#4"),(2,2,"#2")]
 end
 
+@testset "set_param! rejects construction-only magnet names before storage" begin
+    O = Octopus
+    function refused(spec, key, value, remedy)
+        before = copy(params(spec))
+        epoch = O._spec_epoch()
+        err = try
+            set_param!(spec,key,value)
+            nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("`$key`",err.msg) && occursin(remedy,err.msg)
+        @test isequal(params(spec),before) && O._spec_epoch() == epoch
+    end
+    drive = TurnValue([0.25,-0.125]; nominal=0.0625,name="gradient")
+    # The fold registry is independently checked at each constructor. Only
+    # thin multipoles fold their integrated strengths again at compile.
+    for (k,aliases) in O._FOLDED_NAMED_STRENGTHS
+        thin = element_meta(k).runtime_type === ThinMultipole
+        normal, skew = get(O._FOLDED_TUPLE_KEYS,k,(:kn,:ks))
+        ctor = element_meta(k).friendly_constructor
+        kwargs = thin ? (;) : (;L=0.4)
+        for (n,s,i) in aliases, (key,slot) in ((n,normal),(s,skew))
+            spec = ctor(;kwargs...)
+            empty_map = compile_runtime(spec)
+            built = ctor(;kwargs...,key=>0.25)
+            if thin
+                set_param!(spec,key,0.25)
+            else
+                for value in (0.25,drive)
+                    refused(ctor(;kwargs...),key,value,"$slot[$(i+1)]")
+                end
+                set_param!(spec,slot,ntuple(j -> j == i+1 ? 0.25 : 0.0,i+1))
+            end
+            @test compile_runtime(spec) === compile_runtime(built) !== empty_map
+        end
+    end
+    for (name,slot) in ((:k1,:kn),(:k1s,:ks)), value in (0.25,drive)
+        q = QuadrupoleSpec(L=0.4,k1=0.1,x_offset=TurnValue([0.,1e-4];name="dx"))
+        refused(q,name,value,"$slot[2]")
+    end
+    refused(SBendSpec(L=0.4),:angle,0.1,"`h` and `b0`")
+    refused(RBendSpec(L=0.4,angle=0.1),:chord,0.5,"`L`")
+    q = QuadrupoleSpec(L=0.4)
+    set_param!(q,:survey_note,"west")
+    @test q.survey_note == "west"
+end
+
+@testset "Thick magnet tuple updates reach cached static and live lines" begin
+    cpu = CPUThreadsExecutionPolicy(threads=1)
+    for T in (Float32,Float64), (key,slot) in ((:k1,:kn),(:k1s,:ks)),
+        moving in (false,true), live in (false,true)
+        dx = moving ? TurnValue([1e-4,-1e-4];name="dx") : 1e-4
+        g = live ? TurnValue([0.25,-0.125];nominal=0.0625,name="gradient") : 0.25
+        q = QuadrupoleSpec{T}(;L=0.4,x_offset=dx)
+        task = TrackingTask((q,);policy=cpu)
+        bare, updated, reference = ntuple(_ -> _tv_coordinates(T,false),3)
+        execute!(task,bare;turns=2)
+        set_param!(q,slot,(0.,g))
+        execute!(task,updated;turns=2,start_turn=0)
+        # Independent numeric construction for each turn, including the
+        # actual offset and strength instead of their nominal values.
+        for turn in 1:2
+            offset = moving && turn == 2 ? -1e-4 : 1e-4
+            strength = live && turn == 2 ? -0.125 : 0.25
+            numeric = QuadrupoleSpec{T}(;L=0.4,x_offset=offset,key=>strength)
+            execute!(TrackingTask((numeric,);policy=cpu),reference)
+        end
+        actual = coordinate_arrays(updated)
+        @test all(a -> all(isfinite,a),actual)
+        @test actual == coordinate_arrays(reference) != coordinate_arrays(bare)
+    end
+end
+
 @testset "A named thin strength survives beside a live field" begin
     # The raw door stores `k1l` as given. Only the compile folds it, so
     # compare a live element with the numeric spec changed the same way.

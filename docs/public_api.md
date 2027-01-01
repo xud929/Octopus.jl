@@ -1239,8 +1239,15 @@ The same rule applies to thin and thick multipole coefficients, solenoids,
 apertures, optics and dispersion maps, boosts, radiation, cavities and the
 physical inputs of a Gaussian strong beam. Its `coupling` stays fixed, so
 vary the `covariance` instead. Use the stored strength tuple
-(e.g. `kn=(0.,drive)`) for a placement override. A named strength such as
-`k1` is a constructor spelling. An aperture's `dx` and `dy` can vary.
+(e.g. `kn=(0.,drive)`) for a placement override. On a thick magnet
+`set_param!` also requires the stored tuple. For example, after
+`q = QuadrupoleSpec(L=0.4)`, use `set_param!(q, :kn, (0.,drive))` for
+the normal gradient or `set_param!(q, :ks, (0.,drive))` for the skew
+gradient. Each write replaces the whole tuple. The constructor names
+`k1` and `k1s` are refused on an existing quadrupole. On a solenoid,
+use `kskew` for skew multipoles because `ks` sets the solenoid field.
+
+An aperture's `dx` and `dy` can vary.
 A patch can vary its time offset only. The frame follows the patch's spatial
 offsets and angles. A bend can vary its field `b0` at fixed curvature `h`.
 The angle spelling changes the curvature too, so it stays fixed.
