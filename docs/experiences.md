@@ -427,3 +427,14 @@ three. The default itself drew only on invocation. Match the RNG
 and task seed against a sequence of known states at both boundaries.
 Count the scanner’s reports separately. One statement can evaluate
 a type several times and still warrant one diagnostic.
+
+## Read the numbers in a migration message (2027-01-01)
+
+The [radiation size review](history/audit_todo_radiation_hint_2027_01_01.md)
+found that a refusal named the correct replacement and printed
+`(Inf, 0.0, 3.0)` for three representable emittances. Parse the
+suggested numbers and compare them with the quotient evaluated
+in wider arithmetic. Equal size and beta give a simple reference.
+Move beta one float each way to catch a shortcut that echoes the
+size. Check the placement’s own beta separately when an override
+is present.

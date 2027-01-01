@@ -1,0 +1,41 @@
+red3.out (exit 1)
+(identity, (Inf, 0.0, 3.0), (1.0e160, 1.0e-200, 3.0))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 3.0) == (1.0e160, 1.0e-200, 3.0)
+(collect, (Inf, 0.0, 3.0), (1.0e160, 1.0e-200, 3.0))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 3.0) == (1.0e160, 1.0e-200, 3.0)
+(identity, (Inf, 0.0, 3.0000000000000004), (1.0000000000000002e160, 1.0000000000000001e-200, 3.0000000000000004))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 3.0000000000000004) == (1.0000000000000002e160, 1.0000000000000001e-200, 3.0000000000000004)
+(collect, (Inf, 0.0, 3.0000000000000004), (1.0000000000000002e160, 1.0000000000000001e-200, 3.0000000000000004))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 3.0000000000000004) == (1.0000000000000002e160, 1.0000000000000001e-200, 3.0000000000000004)
+(identity, (Inf, 0.0, 2.9999999999999996), (9.999999999999999e159, 9.999999999999998e-201, 2.9999999999999996))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 2.9999999999999996) == (9.999999999999999e159, 9.999999999999998e-201, 2.9999999999999996)
+(collect, (Inf, 0.0, 2.9999999999999996), (9.999999999999999e159, 9.999999999999998e-201, 2.9999999999999996))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 2.9999999999999996) == (9.999999999999999e159, 9.999999999999998e-201, 2.9999999999999996)
+(identity, (Inf, 0.0, 0.0), (1.7976931348623157e308, 5.0e-324, 2.2250738585072014e-308))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 0.0) == (1.7976931348623157e308, 5.0e-324, 2.2250738585072014e-308)
+(collect, (Inf, 0.0, 0.0), (1.7976931348623157e308, 5.0e-324, 2.2250738585072014e-308))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 0.0) == (1.7976931348623157e308, 5.0e-324, 2.2250738585072014e-308)
+(identity, (Inf, 0.0, 0.0), (1.0e220, 9.999999999999999e-101, 0.0))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 0.0) == (1.0e220, 9.999999999999999e-101, 0.0)
+(collect, (Inf, 0.0, 0.0), (1.0e220, 9.999999999999999e-101, 0.0))
+  Expression: got == expected
+   Evaluated: (Inf, 0.0, 0.0) == (1.0e220, 9.999999999999999e-101, 0.0)
+(identity, (4.0e-6, 2.0e-6, 3.0e-6), (4.0e-6, 2.0e-6, 3.0e-6))
+(collect, (4.0e-6, 2.0e-6, 3.0e-6), (4.0e-6, 2.0e-6, 3.0e-6))
+Test Summary:              | Pass  Fail  Total  Time
+Radiation migration advice |   66    10     76  4.6s
+regred3.out (exit 1)
+  Expression: startswith(msg, "ArgumentError:") && endswith(msg, "here: emit = $(expected)")
+  Expression: startswith(msg, "ArgumentError:") && endswith(msg, "here: emit = $(expected)")
+  Expression: startswith(msg, "ArgumentError:") && endswith(msg, "here: emit = $(expected)")
+Test Summary:                                                                                       | Pass  Fail  Total  Time
+Stored radiation sizes give a representable emittance even when their squares overflow or underflow |    4     3      7  2.0s

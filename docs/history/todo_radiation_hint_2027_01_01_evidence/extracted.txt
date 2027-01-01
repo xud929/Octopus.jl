@@ -1,0 +1,36 @@
+Host slot, GPU and suite checked
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus src/elements/radiation.jl:504
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: docs/history/todo_radiation_hint_2027_01_01_evidence/checks.jl ===
+Julia 1.12.4 / 4 threads
+Test Summary:                         | Pass  Total   Time
+Radiation advice and tracking control |    7      7  23.4s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m32.8s
+=== extracted: Emittance interface: the Beam and LumpedRadSpec keyword sigma is refused by name with emit written out, before any stream, claim or policy effect, and in silence (emittance_interface.jl) ===
+Test Summary:                                                                                                                                                     | Pass  Total  Time
+Emittance interface: the Beam and LumpedRadSpec keyword sigma is refused by name with emit written out, before any stream, claim or policy effect, and in silence |   62     62  1.6s
+=== extracted: Emittance interface: the stored sigma is refused by name on every route, and its emit replacement compiles the unchanged source's radiation elements (emittance_interface.jl) ===
+Test Summary:                                                                                                                                        | Pass  Total  Time
+Emittance interface: the stored sigma is refused by name on every route, and its emit replacement compiles the unchanged source's radiation elements |   28     28  8.7s
+=== extracted: Stored radiation sizes give a representable emittance even when their squares overflow or underflow (emittance_interface.jl) ===
+Test Summary:                                                                                       | Pass  Total  Time
+Stored radiation sizes give a representable emittance even when their squares overflow or underflow |    7      7  0.1s
+=== extracted: Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace (emittance_interface.jl) ===
+Test Summary:                                                                                                                       | Pass  Total  Time
+Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace |    9      9  2.1s
+=== extracted: Emittance interface: the stored sentinel sigma is refused with excitation off written out, and an emit override on the element that replaced it excites (emittance_interface.jl) ===
+Test Summary:                                                                                                                                           | Pass  Total  Time
+Emittance interface: the stored sentinel sigma is refused with excitation off written out, and an emit override on the element that replaced it excites |    3      3  0.5s
+=== extracted: Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter (emittance_interface.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter |    9      9  0.2s
+=== extracted run finished; failed blocks: 0 ===

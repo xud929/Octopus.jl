@@ -21,7 +21,12 @@ stream is assigned. The particle-tune case remains open below.
 
 The [Float16 damping review](history/audit_todo_float16_damping_2027_01_01.md)
 closes 68.3. The current validator accepts the internal negative
-triple. The excitation range and size hint remain open below.
+triple. The excitation range remains open below.
+
+The [size conversion review](history/audit_todo_radiation_hint_2027_01_01.md)
+closes OCT-RADIATION-SIGMA-HINT. The stored size diagnostic now
+widens the calculation before squaring. The choice of beta for an
+existing placement override remains open.
 
 The [CUDA precision review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
 closes 68.4. Bare CUDA tracking rejects a mixed cavity before
@@ -182,7 +187,7 @@ delay, PIC gaps and flat W performance remain open.
 | Late-slope grid and particle convergence | Open | Scan grids 64, 128 and 256 against particle count. Quantify mesh dependence from turn 300 (about 1.1e−6 per turn at 64, higher at 128). Add a mesh-free control only if inconclusive. | [63](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L63) [record](history/gpu_segments_2026_12_08.md) |
 | Dispersion SVD margin | Open | Compare the census maps with higher-precision SVD. Replace the LAPACK p(8) ≤ 27 assumption in D32/D34 with measured margins or a justified bound. | [66](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L66) [record](history/thick_magnets_sad_fringe_2026_12_07.md) |
 | Particle-tune method validation and stream assignment | Open | Probe Linear6DSpec with a TuneDistribution, tracking_method=0 and Damping6DMap(). Verify a named refusal before automatic or explicit claims. Compare ordinary linear maps, raw specs, overrides and valid symplectic controls through the selected runtime. | [Neighbour](history/audit_todo_radiation_method_2027_01_01.md#particle-tunes) <!-- task: OCT-PARTICLE-TUNE-METHOD --> |
-| Emittance hint for a removed radiation size | Open | With sigma and beta both (1e160, 1e-200, 3), compare the printed replacement with a widened calculation. Keep the all-negative hint and ordinary inputs correct. Avoid suggesting infinite or zero emittances from intermediate rounding. | [U3-3](history/audit_todo_float16_damping_2027_01_01.md#size-conversion-advice) <!-- task: OCT-RADIATION-SIGMA-HINT --> |
+| Radiation size advice after a placement beta override | Open | Set beta on a LineEntry to (1, 4, 9) over a spec with (0.25, 2, 3). Check the refusal of sigma=(0.001, 0.002, 0.003) against the effective placement beta and preserve the existing overrides. Compare the spec, derived lattice and snapshot routes. | [U6-2](history/audit_todo_radiation_hint_2027_01_01.md#placement-beta) <!-- task: OCT-RADIATION-PLACEMENT-HINT --> |
 | Vanishing radiation excitation from a small product | Open | Compare the momentum coefficient with sqrt(-expm1(-2)) at unit damping turns and equal positive beta and emit. Try 2^-76 in Float32, 2^-540 in Float64 and 2^-13 for Float16 coefficient formation. Check static and live inputs, ordinary ranges and zero excitation before adopting a numerical change. | [U4-1](history/audit_todo_float16_damping_2027_01_01.md#excitation-range) <!-- task: OCT-RADIATION-EXCITATION-RANGE --> |
 | Placement frame precision in the task check | Open | Compare a BigFloat x_offset and ref_tilt around a Float64 quadrupole with the Float64 controls. Check the task, lattice and bare CUDA routes against the wrapper type, preserving scalar differentiation, mixed-member diagnostics and Float32 frames. | [U2-2](history/audit_todo_cuda_precision_preflight_2027_01_01.md#wider-placement-frames) <!-- task: OCT-FRAME-PRECISION --> |
 | Lock namespace and reboot checks | Open | Check the visible skip when unprivileged namespaces are refused and rerun where allowed. Probe the same-name pre-boot holder ambiguity independently. | [68.5](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L68) [record](history/machine_description_items_2026_12_09.md) |

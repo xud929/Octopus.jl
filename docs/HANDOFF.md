@@ -1,16 +1,16 @@
-# TODO closure loop · fourth batch, after the signature check
+# TODO closure loop · fourth batch for attended review
 
-**Status: approved, 2027-01-01.** Continue within section 8 and
-its amendment. The original clock and reserve still apply.
+**Status: awaiting approval, 2027-01-01.** Return to the original
+attended coordinator for review under section 8 and its amendment.
+This ends the private sequence. No automatic launch is pending.
 
 ## 1. Verify the transfer
 
-Use the private main on acnlinj4 without a remote. Match the actual
-client, coordinator, round, task, head and base with the reservation,
-status and recovery records. Confirm both prior verifiers, the four
-reviews and writer release. Check for a stop before each launch.
-Take the matching ticket once under the host lock. Reconcile any
-uncertain launch. Keep the shared and paper checkouts untouched.
+Use the private main without a remote on acnlinj4. Verify the recorded
+round heads, six independent reports, three cumulative verifier
+results, released writer and terminal scheduler state. Compare the
+actual tree with the release and check for any stop before acting.
+Keep the paper checkout untouched.
 
 ```sh
 git status -sb
@@ -24,66 +24,55 @@ date +%s
 
 ## 2. Done and owed
 
-The [signature review](history/audit_todo_rng_signature_2027_01_01.md)
-closes OCT-RNG-SIGNATURE in the second substantive private commit
-of plan 4, after the [radiation method review](history/audit_todo_radiation_method_2027_01_01.md).
-Both readers finished. No Julia check carries over. The four-thread
-package checkpoint and its exclusions are in the signature review.
-The full four-thread gate with CUDA active remains due on the assembled
-batch. The original attended writer alone owns that gate, delivery
-and reconciliation of
-[CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
-for the previous delivery. This session did not publish.
+Plan 4 has three substantive private changes after `ce3a242c`.
+The [method review](history/audit_todo_radiation_method_2027_01_01.md),
+[signature review](history/audit_todo_rng_signature_2027_01_01.md)
+and [emittance review](history/audit_todo_radiation_hint_2027_01_01.md)
+record each local checkpoint and its exclusions. No local Julia
+job carries over. The complete four-thread gate with CUDA active
+remains due on the exact assembled batch. No shared change or push
+was made here.
 
 ## 3. Next task
 
-OCT-RADIATION-SIGMA-HINT is the highest priority remaining eligible
-task. Check the printed remedy for retired `sigma` against a widened
-calculation for equal `sigma` and `beta` of `(1e160, 1e-200, 3)`.
-Check ordinary inputs and the negative sentinel as well. Keep this
-repair to the migration diagnostic. Preserve the numerical map and
-all tolerances. The element and documentation routes apply. The full
-gate is due before any push.
+Only the original attended writer may reconcile
+[CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
+by SHA through the join and handle delivery. Verify the unchanged
+upstream, assembled evidence and all applicable matrix requirements
+including backend checks before pushing. Observe the new CI through
+the join. Apply Start or end a session of a multi-session plan,
+Audit, Change public documentation and Finish and commit any change
+as applicable.
 
 ## 4. Resources and time
 
-Use the current model at high effort, one private writer and two
-independent read-only reviewers in reserved clones. Give each
-reviewer a private first depot and one CPU thread, no GPU and no
-suite. Keep one suite and one GPU workload on the host, four Julia
-threads and at most eight suite workers. The hint has a 26-minute
-estimate. The last task needs 38 minutes at its estimate. Check the
-live forecast before preparing the next handoff and again on release.
-Finish engineering before 15:42 Eastern today. Preserve 18,000
-seconds for verification, delivery, CI and closeout.
+Preserve 18,000 seconds for verification, delivery, CI and closeout.
+Use the current model at high effort, one writer, one suite and one
+GPU workload on the host. Use separate first depots, four Julia
+threads and at most eight suite workers. The original clock applies.
 
 ## 5. Read first
 
-Follow the Start the TODO closure loop, Start or end, Understand
-current, Audit, Diagnose, Add or modify an element, Change public
-documentation and Finish routes in AGENTS.md. Read the
-[campaign guide](guides/campaign.md), the
-[size conversion lead](history/audit_todo_float16_damping_2027_01_01.md#size-conversion-advice),
-the current tests and the private operations guide. Apply additional
-routes for any other affected surface.
+Read AGENTS.md, the [campaign guide](guides/campaign.md), the three
+records above and the [ledger](todo.md) with the relevant lessons.
+Verify the private recovery and status records under the host locks.
 
 ## 6. Decisions
 
-No new owner choice. Keep the approved priorities and exclusions.
-OCT-SUITE-BINDINGS is the only remaining candidate after the hint.
-Its [parser lead](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names)
-is separate from signature scanning. Leave excitation range,
-particle-tune streams, OCT-LOOP, deferred items and protected work
-outside the frozen schedule.
+OCT-SUITE-BINDINGS remains open. Its 2,280-second estimate no longer
+fits before the reserve. Its [parser lead](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names)
+is distinct from signature scanning. Preserve the frozen schedule.
+The placement beta, excitation range and particle-tune stream cases
+are separate open items. Keep OCT-LOOP, deferred items and protected
+work outside this batch.
 
 ## 7. Risks
 
-A suggested value can overflow before division even when the final
-result is finite. Check the actual printed text and exercise the
-remedy. Recheck the neighbours, ledger and every earlier predicate
-on the assembled candidate. If no next task fits, leave the handoff
-awaiting review by the original attended coordinator and keep any
-unfinished item open.
+An accurate emittance hint can still exceed the range of a map’s
+intermediate product. The map and its tolerances have not changed.
+Recheck the live ledger, the prior checks on the combined revision
+and the actual CUDA coverage. A checkpoint alone cannot authorize
+delivery. A change to the tested tree requires another gate.
 
 ## 8. Approval
 

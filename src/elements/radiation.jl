@@ -127,7 +127,7 @@ _register_removed_stored_key!(:lumped_radiation, :sigma,
 function _removed_stored_key_here(::Val{:lumped_radiation}, ::Val{:sigma}, value, siblings)
     numeric3(x) = x isa Union{Tuple,AbstractVector} && length(x) == 3 && all(v -> v isa Real && !(v isa Bool), x)
     numeric3(value) || return ""
-    s = Tuple(Float64.(collect(value)))
+    s = Tuple(value)
     if all(<(0), s)
         flag = siblings isa AbstractDict ? get(siblings, :is_excitation, nothing) : nothing
         return "drop `sigma` (negative in all three planes: excitation off, damping only)" *
@@ -135,7 +135,12 @@ function _removed_stored_key_here(::Val{:lumped_radiation}, ::Val{:sigma}, value
     end
     beta = siblings isa AbstractDict ? get(siblings, :beta, nothing) : nothing
     numeric3(beta) || return ""
-    return "emit = $(map((x, b) -> x^2 / b, s, Tuple(Float64.(collect(beta)))))"
+    # A size can square to Inf or zero even when its emittance fits.
+    # Widen before squaring and round only the final hint to Float64.
+    emit = setprecision(BigFloat, 256) do
+        map((x, b) -> Float64(BigFloat(x)^2 / BigFloat(b)), s, Tuple(beta))
+    end
+    return "emit = $emit"
 end
 function (::Type{LumpedRadSpec{T}})(;
                                     damping_turns,

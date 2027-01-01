@@ -1,0 +1,38 @@
+(v"1.12.4", 1, "1", "")
+ArgumentError: ElementSpec{:lumped_radiation}: `sigma` (sigma = (1.0e160, 1.0e-200, 3.0)) is the stored form of a lumped_radiation spelling removed in the API cleanup (owner decision 6, 2026-12-05), refused on every route since the owner's ruling of 2026-12-05 (no parameter of the kind reads it). Write emit = sigma .^ 2 ./ beta, the geometric rms equilibrium emittances, from which the compile forms sigma = sqrt(beta * emit) (with optics = o: sigma .^ 2 ./ o.twiss.beta); a sigma negative in all three planes, the old off switch, which every radiation element of a snapshot written 2026-11-25 to 12-02 stores as (-1, -1, -1), is no emittance at all: drop it for a damping-only element, with the is_excitation = true an older writer stored beside it (the sentinel switched off the excitation that flag requested; without an emittance an explicit true is refused); here: emit = (Inf, 0.0, 3.0)
+ArgumentError: ElementSpec{:lumped_radiation}: `sigma` (sigma = (-1, -1, -1)) is the stored form of a lumped_radiation spelling removed in the API cleanup (owner decision 6, 2026-12-05), refused on every route since the owner's ruling of 2026-12-05 (no parameter of the kind reads it). Write emit = sigma .^ 2 ./ beta, the geometric rms equilibrium emittances, from which the compile forms sigma = sqrt(beta * emit) (with optics = o: sigma .^ 2 ./ o.twiss.beta); a sigma negative in all three planes, the old off switch, which every radiation element of a snapshot written 2026-11-25 to 12-02 stores as (-1, -1, -1), is no emittance at all: drop it for a damping-only element, with the is_excitation = true an older writer stored beside it (the sentinel switched off the excitation that flag requested; without an emittance an explicit true is refused); here: drop `sigma` (negative in all three planes: excitation off, damping only) and the `is_excitation = true` beside it
+((Inf, 0.0, 3.0), (1.0e160, 1.0e-200, 3.0), 2)
+((Inf, 0.0, 3.0000000000000004), (1.0000000000000002e160, 1.0000000000000001e-200, 3.0000000000000004), 2)
+((Inf, 0.0, 2.9999999999999996), (9.999999999999999e159, 9.999999999999998e-201, 2.9999999999999996), 2)
+((0.125, 0.015625, 0.0), (0.125, 0.015625, 0.0), 0)
+((Inf, 0.0, 0.0), (1.7976931348623157e308, 5.0e-324, 2.2250738585072014e-308), 3)
+VERSION = v"1.12.4"
+Threads.nthreads() = 1
+ENV["OPENBLAS_NUM_THREADS"] = "1"
+ENV["CUDA_VISIBLE_DEVICES"] = ""
+(4.0e-6, 2.0e-6, 3.0e-6)
+emit = (4.0e-6, 2.0e-6, 3.0e-6)
+emit = (4.0e-6, 2.0e-6, 3.0e-6)
+emit = (4.0e-6, 2.0e-6, 3.0e-6)
+emit = (4.0e-6, 2.0e-6, 3.0e-6)
+(1.0e160, 1.0e-200, 3.0)
+emit = (Inf, 0.0, 3.0)
+emit = (Inf, 0.0, 3.0)
+emit = (Inf, 0.0, 3.0)
+emit = (Inf, 0.0, 3.0)
+drop `sigma` (negative in all three planes: excitation off, damping only) and the `is_excitation = true` beside it
+drop `sigma` (negative in all three planes: excitation off, damping only) and the `is_excitation = true` beside it
+drop `sigma` (negative in all three planes: excitation off, damping only) and the `is_excitation = true` beside it
+drop `sigma` (negative in all three planes: excitation off, damping only) and the `is_excitation = true` beside it
+drop `sigma` (negative in all three planes: excitation off, damping only)
+drop `sigma` (negative in all three planes: excitation off, damping only)
+drop `sigma` (negative in all three planes: excitation off, damping only)
+drop `sigma` (negative in all three planes: excitation off, damping only)
+VERSION = v"1.12.4"
+Threads.nthreads() = 1
+ENV["OPENBLAS_NUM_THREADS"] = "1"
+ENV["CUDA_VISIBLE_DEVICES"] = ""
+entry.overrides = Dict{Symbol, Any}(:beta => (1.0, 4.0, 9.0))
+(1.0e-6, 1.0e-6, 1.0e-6)
+emit = (4.0e-6, 2.0e-6, 3.0e-6)
+entry.overrides = Dict{Symbol, Any}(:beta => (1.0, 4.0, 9.0))

@@ -631,6 +631,21 @@ end
     @test isempty(_ei_warnings(logs))
 end
 
+@testset "Stored radiation sizes give a representable emittance even when their squares overflow or underflow" begin
+    sizes = (1e160, 1e-200, 3.0)
+    @test isinf(sizes[1]^2) && iszero(sizes[2]^2)
+    for beta in (sizes, prevfloat.(sizes), nextfloat.(sizes))
+        expected = setprecision(BigFloat, 512) do
+            Float64.(BigFloat.(sizes).^2 ./ BigFloat.(beta))
+        end
+        @test all(x -> isfinite(x) && x > 0, expected)
+        msg = setprecision(BigFloat, 32) do
+            _ei_refusal(() -> ElementSpec{:lumped_radiation}(; damping_turns=(4, 8, 16), beta, sigma=sizes))
+        end
+        @test startswith(msg, "ArgumentError:") && endswith(msg, "here: emit = $expected")
+    end
+end
+
 @testset "Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace" begin
     # Until plan step 4 emit and a stored sigma were one exclusive pair: both at once refused at compile for the
     # raw form, a placement override and a snapshot table, and the class form replaced a template's stored sigma

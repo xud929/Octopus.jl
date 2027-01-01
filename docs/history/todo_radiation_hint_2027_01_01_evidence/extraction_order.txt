@@ -1,0 +1,16 @@
+Architecture checked last, exit 1
+Radiation advice and tracking control |    7      7  22.9s
+Emittance interface: the Beam and LumpedRadSpec keyword sigma is refused by name with emit written out, before any stream, claim or policy effect, and in silence |   62     62  1.7s
+Emittance interface: the stored sigma is refused by name on every route, and its emit replacement compiles the unchanged source's radiation elements |   28     28  10.2s
+Stored radiation sizes give a representable emittance even when their squares overflow or underflow |    7      7  0.1s
+Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace |    9      9  2.1s
+Emittance interface: the stored sentinel sigma is refused with excitation off written out, and an emit override on the element that replaced it excites |    3      3  0.7s
+Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter |    9      9  0.2s
+  Expression: registry_snapshot_markdown() == read(snapshot_path, String)
+Architecture integrity |   48     1     49  2m29.8s
+Only difference between the tracked and generated snapshots:
+--- tracked
++++ with test fixture
+@@ -324 +324,2 @@
+ - `PlaceholderPolicy`
++- `_EICountingPolicy`

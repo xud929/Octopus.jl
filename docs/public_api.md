@@ -200,12 +200,18 @@ with no size keyword the decoupled sizes are 1. The radiation element takes
 its equilibrium emittance the same way (`LumpedRadSpec(; optics=o, emit)`).
 The size `sigma = (sx, sy, sz)`, the decoupled rms sizes, deprecated on both
 since stage 3, was removed in the API cleanup (owner decision 6, 2026-12-05)
-and is refused by name on both: `emit = sigma .^ 2 ./ o.twiss.beta` builds the
-same beam to rounding. The radiation element's STORED `sigma` (a raw spec, an
-override, a machine file written before the cleanup, whose sentinel
-`sigma = (-1, -1, -1)` meant damping only) is refused by name on every route
-too, with that replacement (the owner's ruling of 2026-12-05; see "Describe A
-Lattice" for the file's remedy). The beam's per-draw `seed`, deprecated for the global
+and is refused by name on both. For ordinary sizes, use
+`emit = sigma .^ 2 ./ o.twiss.beta`. A stored radiation `sigma` in a
+raw spec, override or old machine file also raises an error. When
+the diagnostic has numeric sizes and beta, it computes the suggested
+emittances in wider arithmetic before rounding them to Float64.
+This avoids overflow or underflow while squaring a size. Compilation
+still forms `beta[i] * emit[i]` in the element’s precision.
+For the old damping-only sentinel `sigma = (-1, -1, -1)`, drop
+`sigma` and any accompanying `is_excitation = true`. See “Describe A
+Lattice” for the file migration steps.
+
+The beam's per-draw `seed`, deprecated for the global
 seed, was removed in the same cleanup and is refused by name: seed the counter
 RNG once per process, `set_global_rng!(seed = ...)`, and give each beam its own
 stream with `rng_id`.
