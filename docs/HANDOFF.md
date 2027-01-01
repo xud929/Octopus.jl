@@ -1,88 +1,85 @@
-# TODO closure loop · first batch ready for attended review
+# TODO closure loop · second batch
 
-**Status: awaiting approval, 2026-12-31.** Plan 1 ends here.
-Only the original attended coordinator may review this batch for
-delivery under section 8. This handoff launches no successor.
+**Status: approved, 2027-01-01.** Continued under the owner's
+24-hour authorization and amendment in section 8. The original
+attended writer has reviewed the preceding terminal transfer.
 
 ## 1. Verify the transfer
 
-On acnlinj4, compare clean private main with the final plan receipt.
-Require terminal review, four checks on that commit, eight recorded
-review jobs and no new ticket. Compare the prior claims, logs,
-stop state and resource use. This checkout has no push remote.
-The attended coordinator must verify shared main at `7837e030` and
-upstream at `97b9a481` independently. Preserve the separate paper
-checkout at `800d7465`.
+Use the new private checkout on acnlinj4 and the reservation for
+this plan. Verify the actual client, claims, checks, current time
+and remaining authority before taking the first ticket. The first
+ticket comes from the new plan. It must match this clean approved
+base. Verify the workflow state, CPU and GPU jobs and earlier work.
 
 ```sh
 git status -sb
-git log -11 --oneline --decorate
+git log -12 --oneline --decorate
 git remote -v
-git diff --stat 97b9a481..HEAD
 tools/agent resume
 tools/agent doctor
-python3 -B docs/history/deploy_release_2026_12_30_evidence/verify.py
+git rev-parse 9ce676c1 '9ce676c1^{tree}'
 ```
 
 ## 2. Done and owed
 
-Five substantive commits cover the [scheduler](history/audit_todo_schedule_2026_12_31.md),
-[shard reader](history/audit_todo_shard_header_2026_12_31.md),
-[repeat observations](history/audit_todo_migration_repeats_2026_12_31.md),
-[returned beams](history/audit_todo_migration_arity_2026_12_31.md)
-and [fixture ranges](history/audit_todo_fixture_range_2026_12_31.md).
-See each record for the targeted runs, original failures and exclusions.
-
-The four-thread parallel full gate with CUDA and up to eight workers
-is owed on the exact batch including the earlier five Markdown commits.
-The attended coordinator owns the upstream check, authorized delivery
-and CI watch through the join. The previous full gate and CI 566 cover
-`97b9a481` only. This round left no suite or GPU job to continue.
+The previous four tasks closed with eight reviews and ten cumulative
+verifier results. The requested scheduler change also landed.
+The original attended writer verified the terminal state, backup,
+local full CUDA gate and first fast-forward delivery of `9ce676c1`.
+The [CI 567 watch](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
+is open on attempt 1. The parent watches it separately on that SHA.
+No previous worker, verifier or suite is assigned to this plan.
 
 ## 3. Next work
 
-Review and freeze the first batch. Follow Start or end a session,
-Start the TODO closure loop, Understand current work and Finish and
-commit in AGENTS.md. Resolve any gate or CI failure before the next
-delivery. Re-rank the [ledger](todo.md) after review. The typed
-global RNG check is a bounded follow-up with an existing reproduction.
-The migration format question needs independent producer evidence.
-Keep OCT-LOOP separate and preserve protected declarations.
+Priority order for independent engineering work on the [ledger](todo.md)
+is 71.3, 71.6, OCT-RNG-TYPED-GLOBAL and OCT-MIGRATION-FORMAT.
+The first two protect against lost inputs or unexpected compilation
+failures, followed by two omissions the first batch reproduced.
+Start with static and live thick magnet strengths. Check the actual
+effect of `set_param!` or a named refusal, with `kn` and `ks` controls.
+Re-read the live ledger and the forecast on each transfer. Keep the
+current pool frozen. Record further discoveries for later review.
 
 ## 4. Setup
 
-Section 8 specifies the machine, model, reviewers and delivery limits.
-Keep the original clock, including the five-hour reserve for checks,
-publication, CI and closeout. Reprice from actual timings before
-admitting another bounded plan. The first plan's last task estimate
-was 3900 seconds. No assignment carries into another plan automatically.
+One coordinator per task, two independent readers in clean clones.
+Use separate private first depots and the approved resource limits.
+The initial time allowances including transfers are 85, 85, 40 and
+55 minutes. Allow for compilation and repeat earlier predicates.
+Protect the 18000-second reserve. Keep the same absolute expiration.
+Review the actual costs at the next plan boundary.
 
-## 5. Reading and checks
+## 5. Reading
 
-Read the [campaign guide](guides/campaign.md#selecting-work-within-a-shared-deadline),
-the five records above and the [gate procedure](guides/development_workflow.md#lanes-and-the-gate).
-Use the frozen commands with separate stdout and stderr in a private
-first depot. For the fixture check, replay the
-[updated observations](history/audit_todo_fixture_range_2026_12_31.md#replaying-the-measurements).
-The old stream and migration verifiers pin their original sources.
+Apply the Start the TODO closure loop, Start or end, Understand,
+Diagnose, Audit, Change public documentation and Finish routes in
+AGENTS.md with the selected task's element, live-input, validation,
+CUDA, test infrastructure or other applicable routes. For 71.3 see
+[U7-4](history/audit_turn_values_2026_12_22_unit_reports/U7_report.md).
+Check the current source and prior tests before changing acceptance.
+Use [the campaign procedure](guides/campaign.md) and the actual queue
+and job identities supplied privately.
 
 ## 6. Decisions
 
-The [standing rules](experiences/decisions.md) and section 8 still
-apply. Exclude [pending decisions](decisions.md) and
-[deferred work](deferred.md). This terminal review confers no
-standing authority.
+The owner approved fresh priority-selected sessions throughout this
+window. No new physics adoption, tolerance change, inactive option,
+external client trial, standing authority or edit of a frozen record.
+Keep protected titles, pending decisions and deferred work separate.
+The original attended writer alone owns publication. Deliver only
+after a passing four-thread full CUDA gate on the complete frozen
+batch and reconciliation of the preceding CI watch.
 
 ## 7. Risks
 
-Preserve the plan, failed controls and successful receipts. Recheck
-the candidate tree after the gate, and watch CI by SHA and attempt.
-Reconcile uncertain process and client identities before acting.
-The stand-alone tracking check's output spanned 1363.5 seconds.
-Watch the [CUDA script guard](history/audit_todo_fixture_range_2026_12_31.md#targeted-checks-and-limits)
-at 1800 seconds under the full gate's different loading conditions.
-Never repeat a doubtful launch or push. A new plan requires review
-of this one and the time left under the same approval.
+Check that a changed magnet is actually used at the consumer and
+that reconstruction with a live placement does not change the outcome.
+Reproduce each lead independently. Test both success and refusal,
+check unchanged neighbours, and keep job and gate evidence. Transfer
+with the actual remaining limits, and leave an awaiting handoff for
+the original writer when the plan terminates.
 
 ## 8. Approval
 
