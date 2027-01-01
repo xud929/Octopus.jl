@@ -1189,10 +1189,31 @@ end
 const _PW_RNG_CALLS = (:seed!, :set_global_rng!, :rand, :randn, :rand!, :randn!, :randexp, :shuffle, :shuffle!,
                        :randperm, :randcycle, :randsubseq)
 
-# A short method defers its body even with a return type or where clause.
-# In x::T = value, both T and value are evaluated as the file loads.
-_pw_is_definition(ex) = ex isa Expr && (ex.head in (:function, :->, :macro, :struct, :abstract, :primitive) ||
-    (ex.head === :(=) && _su_signature_call(ex.args[1]) !== nothing))
+# Walk a definition's signature without treating its name as a call.
+# Julia evaluates argument types (including the receiver and keywords)
+# and where bounds now. Defaults and return types run on invocation.
+function _pw_signature_rng_calls!(acc, sig)
+    sig isa Expr || return acc
+    if sig.head === :where
+        _pw_signature_rng_calls!(acc, sig.args[1])
+        for bound in sig.args[2:end]
+            _pw_rng_calls!(acc, bound)
+        end
+    elseif sig.head === :(::) && length(sig.args) == 2 && _su_signature_call(sig) !== nothing
+        # f(x)::T wraps the method call. An unnamed argument ::T has
+        # just one child, which can itself be a call such as typeof(rand()).
+        _pw_signature_rng_calls!(acc, sig.args[1])
+    elseif sig.head in (:call, :tuple, :parameters)
+        for arg in sig.args
+            _pw_signature_rng_calls!(acc, arg)
+        end
+    elseif sig.head in (:kw, :(=))  # named method and anonymous function defaults
+        _pw_signature_rng_calls!(acc, sig.args[1])
+    else
+        _pw_rng_calls!(acc, sig)
+    end
+    return acc
+end
 
 # Whether a call's first argument names an explicit generator: a variable whose name
 # says rng, or a generator's constructor. A heuristic, stated: `rand(Float64)` reads
@@ -1204,7 +1225,12 @@ _pw_explicit_rng(a) = (a isa Symbol && occursin("rng", lowercase(string(a)))) ||
 function _pw_rng_calls!(acc, ex; statement=true)
     ex isa Expr || return acc
     ex.head === :quote && return acc
-    statement && _pw_is_definition(ex) && return acc
+    if statement
+        ex.head in (:struct, :abstract, :primitive) && return acc
+        if ex.head in (:function, :->, :macro) || (ex.head === :(=) && _su_signature_call(ex.args[1]) !== nothing)
+            return _pw_signature_rng_calls!(acc, ex.args[1])
+        end
+    end
     if ex.head === :call
         f = ex.args[1]
         name = f isa Symbol ? f : (f isa Expr && f.head === :(.) && f.args[end] isa QuoteNode ? f.args[end].value : nothing)
@@ -1228,15 +1254,13 @@ end
 """
     pw_rng_escapes(units_by_file) -> Vector{String}
 
-Every top-level statement of the given suite files that runs when its file loads
--- not a testset unit, not a function, macro or type definition -- and calls
-something that moves the state the bracket restores (`_PW_RNG_CALLS` without an
-explicit generator, or `set_global_rng!`): such a statement runs OUTSIDE the
-bracket, so what it leaves reaches every later unit (in the sequential form, every
-later file), the order dependence the bracket removes (audit lead U33-5; the stage 2
-review's L1). This syntax check skips method signatures with their bodies
-and cannot follow indirect calls or macro expansion. One line per statement,
-empty when there is none.
+Report calls that can move RNG state when a file loads outside a testset
+unit's bracket (`_PW_RNG_CALLS` without an explicit generator, or
+`set_global_rng!`). A reseed here can reach every later unit. Check method
+argument types and `where` bounds, skipping defaults, return types and bodies
+of stored functions. This syntax heuristic skips type definitions and cannot
+follow indirect calls or macro expansion. One line per statement, empty when
+there is none.
 """
 function pw_rng_escapes(units_by_file)
     out = String[]

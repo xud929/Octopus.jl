@@ -416,3 +416,14 @@ could claim a third one. Test each route with an unrelated holder
 immediately ahead of the counter, then inspect both holders and the
 next assignment. Keep omission, a stored `nothing` and an explicit
 compile argument separate. Only the first two select the default.
+
+## Count type evaluations separately from statements (2027-01-01)
+
+In the [signature review](history/audit_todo_rng_signature_2027_01_01.md)
+one positional type contained a single `rand()`. Defining the method
+used one draw. Adding a second argument with a default raised that
+count to two. Making the second argument a keyword raised it to
+three. The default itself drew only on invocation. Match the RNG
+and task seed against a sequence of known states at both boundaries.
+Count the scanner’s reports separately. One statement can evaluate
+a type several times and still warrant one diagnostic.

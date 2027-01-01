@@ -1,0 +1,44 @@
+source	call	load draws	call draws	reports before	reports after
+f(x::typeof(rand()))::Float64 = x	f(2.)	1	0	0	1
+function f(x::typeof(rand()))::Float64; x; end	f(2.)	1	0	0	1
+f(::typeof(Random.rand())) = 1.	f(2.)	1	0	0	1
+function f(::typeof(Random.rand())); 1.; end	f(2.)	1	0	0	1
+f(x::typeof(rand())=rand()) = x	f()	1	1	0	1
+function f(x::typeof(rand())=rand()); x; end	f()	1	1	0	1
+f(x::typeof(rand()), y=rand()) = y	f(2.)	2	1	0	1
+function f(x::typeof(rand()), y=rand()); y; end	f(2.)	2	1	0	1
+f(x::typeof(rand()); y=rand()) = y	f(2.)	3	1	0	1
+function f(x::typeof(rand()); y=rand()); y; end	f(2.)	3	1	0	1
+f(x; y::typeof(rand())=2.) = y	f(2.)	1	0	0	1
+function f(x; y::typeof(rand())=2.); y; end	f(2.)	1	0	0	1
+f(x; y::typeof(rand())=2.) = y	f(2.; y=3.)	1	1	0	1
+function f(x; y::typeof(rand())=2.); y; end	f(2.; y=3.)	1	1	0	1
+f(x::T) where T>:typeof(rand()) = x	f(2.)	1	0	0	1
+function f(x::T) where T>:typeof(rand()); x; end	f(2.)	1	0	0	1
+(f(x::T)::typeof(rand())) where {T<:typeof(rand())} = x	f(2.)	1	1	0	1
+function (f(x::T)::typeof(rand())) where {T<:typeof(rand())}; x; end	f(2.)	1	1	0	1
+f(x::typeof(rand())...) = x	f(2.)	1	0	0	1
+function f(x::typeof(rand())...); x; end	f(2.)	1	0	0	1
+f((x,y)::Tuple{typeof(rand()),Int}) = x	f((2.,1))	1	0	0	1
+function f((x,y)::Tuple{typeof(rand()),Int}); x; end	f((2.,1))	1	0	0	1
+Op{typeof(rand())}(x) = x	Op{Float64}(2.)	1	0	0	1
+function Op{typeof(rand())}(x); x; end	Op{Float64}(2.)	1	0	0	1
+(v::Op{typeof(rand())})(x) = x	Op{Float64}()(2.)	1	0	0	1
+function (v::Op{typeof(rand())})(x); x; end	Op{Float64}()(2.)	1	0	0	1
+f(x=rand(); y=rand()) = y	f()	0	2	0	0
+function f(x=rand(); y=rand()); y; end	f()	0	2	0	0
+f(x)::typeof(rand()) = x	f(2.)	0	1	0	0
+function f(x)::typeof(rand()); x; end	f(2.)	0	1	0	0
+f(x::typeof(rand(Xoshiro(7)))) = rand()	f(2.)	0	1	0	0
+function f(x::typeof(rand(Xoshiro(7)))); rand(); end	f(2.)	0	1	0	0
+rand(x::Float64) = x	rand(2.)	0	0	0	0
+function rand(x::Float64); x; end	rand(2.)	0	0	0	0
+cb = (x::typeof(rand())) -> rand()	cb(2.)	1	1	0	1
+cb = function (::typeof(rand())); rand(); end	cb(2.)	1	1	0	1
+cb = (x=rand()) -> x	cb()	0	1	0	0
+cb = (x::typeof(rand())=rand()) -> x	cb()	1	1	0	1
+cb = function (x::T) where T<:typeof(rand()); x; end	cb(2.)	1	0	0	1
+@inline f(x::typeof(rand())) = x	f(2.)	1	0	0	1
+global f(x::typeof(rand())) = x	f(2.)	1	0	0	1
+a::Float64 = rand()	a	1	0	1	1
+const a::typeof(rand()) = 1.	a	1	0	1	1

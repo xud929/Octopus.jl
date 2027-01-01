@@ -31,9 +31,13 @@ The [migration writer review](history/audit_todo_migration_format_2027_01_01.md)
 closes OCT-MIGRATION-FORMAT. Only a verified older writer can
 justify an entire set of output-free artifact controls.
 
+The [method signature review](history/audit_todo_rng_signature_2027_01_01.md)
+closes OCT-RNG-SIGNATURE. The layout check reports draws in argument
+types and `where` bounds when Julia defines a method.
+
 The [suite RNG review](history/audit_todo_typed_rng_2027_01_01.md)
 closes OCT-RNG-TYPED-GLOBAL. The layout check sees draws in typed
-initializers. The two separate parser findings remain open below.
+initializers. Cross-file ownership of typed bindings remains open.
 
 The [dual cavity review](history/audit_todo_dual_cavities_2027_01_01.md)
 closes 71.6 for the line survey. Beam factors and reference chains
@@ -149,7 +153,6 @@ delay, PIC gaps and flat W performance remain open.
 | Admit discoveries within approved scope | Open | Admit an eligible finding into later work without editing a frozen plan. Reject changed, duplicate, protected, unapproved and decision-dependent proposals. | [Intake](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-INTAKE --> |
 | Generate campaign reports and handoffs from evidence | Open | Reconstruct the OCT-DEPLOY totals from receipts and Git. Distinguish initial closures, in-campaign completions and new open findings. Reject dropped or duplicated checks, jobs and transfers. | [Reporting](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-REPORT --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
-| Draws in method argument types | Open | Detect a load-time draw in a positional argument type. Compare the default RNG before and after short and long definitions, including return annotations, optional arguments, where bounds and deferred bodies. | [U5-3](history/audit_todo_typed_rng_2027_01_01.md#method-signatures) <!-- task: OCT-RNG-SIGNATURE --> |
 | Cross-file references to typed suite bindings | Open | Check names and cross-file violations for typed tuple entries, typed constants, explicit globals and semicolon groups. Keep the ordinary tuple and method ownership controls. Verify extraction and moving on the same examples. | [U6-2](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names) <!-- task: OCT-SUITE-BINDINGS --> |
 | Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |
 | Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) <!-- task: OCT-GRAPH --> |

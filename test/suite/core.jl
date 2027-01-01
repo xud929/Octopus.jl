@@ -1998,6 +1998,25 @@ end
             "typed.jl:12 (top-level statement 12) calls rand outside any testset unit",
             "typed.jl:13 (top-level statement 13) calls rand outside any testset unit",
             "typed.jl:14 (top-level statement 14) calls rand outside any testset unit"]
+        # Julia evaluates argument types and where bounds when it defines
+        # the method. Defaults, return annotations and bodies run on calls.
+        signatures = suite_units("""
+            f(x::typeof(rand()))::typeof(randn()) = randexp()
+            function g(::typeof(Random.randn())...); rand(); end
+            (h(x::T)::typeof(rand())) where {T<:typeof(randexp())} = x
+            p(x::typeof(rand()) = randn()) = x
+            q(x; y::typeof(randn()) = rand()) = y
+            @inline (op::Op{typeof(rand())})(x) = randn()
+            cb = (x::typeof(rand())) -> randn()
+            anon = function (::typeof(rand())); randn(); end
+            r(x = rand(); y = randn())::typeof(randexp()) = rand()
+            function s(x::T)::typeof(rand()) where T; randn(); end
+            t(x::typeof(rand(rng))) = x
+            rand(x::Float64) = x
+            """; filename="sig.jl")
+        @test pw_rng_escapes(Dict("sig.jl" => signatures)) == [
+            "sig.jl:$i (top-level statement $i) calls $name outside any testset unit"
+            for (i, name) in enumerate((:rand, :randn, :randexp, :rand, :randn, :rand, :rand, :rand))]
         # The join's command line, with no report at all: red, and says so.
         out = IOBuffer()
         p = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(testdir, "join_shard_reports.jl")) auto`);

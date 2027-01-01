@@ -1019,6 +1019,12 @@ reference material, not API docs; the implementing code links back to them.
   supplies the closing rows for 68.3 and 68.4 alongside their original
   intake records.
 
+- [RNG calls in method signatures](history/audit_todo_rng_signature_2027_01_01.md)
+  compares the layout scanner with Julia’s RNG state after method
+  definition and invocation, including optional arguments.
+<!-- indexed-wholesale: history/audit_todo_rng_signature_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_rng_signature_2027_01_01_evidence -->
+
 - [Radiation methods and stream assignment](history/audit_todo_radiation_method_2027_01_01.md)
   traces invalid method choices through construction, placement and
   compilation and compares the streams and coordinates of valid calls.
