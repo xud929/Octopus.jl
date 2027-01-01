@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [migration writer review](history/audit_todo_migration_format_2027_01_01.md)
+closes OCT-MIGRATION-FORMAT. Only a verified older writer can
+justify an entire set of output-free artifact controls.
+
 The [suite RNG review](history/audit_todo_typed_rng_2027_01_01.md)
 closes OCT-RNG-TYPED-GLOBAL. The layout check sees draws in typed
 initializers. The two separate parser findings remain open below.
@@ -28,8 +32,7 @@ closes OCT-MIGRATION-ARITY. The migration driver checks the returned
 beam count before comparing object identities in order.
 
 The [repeat audit](history/audit_todo_migration_repeats_2026_12_31.md)
-closes OCT-MIGRATION-REPEATS. Identifying missing observations in
-the older format remains separate.
+closes OCT-MIGRATION-REPEATS.
 
 The [shard report review](history/audit_todo_shard_header_2026_12_31.md)
 closes OCT-SHARD-HEADER and records the separate RNG sweep gap.
@@ -125,7 +128,7 @@ delay, PIC gaps and flat W performance remain open.
 | Continue independent work during a CI watch | Open | Bind each watch to the delivered commit and attempt. Demonstrate independent progress, restart, stale observations and a failed join that prevents the next publication. | [CI](design/campaign.md#batches-and-ci) <!-- task: OCT-LOOP-CI --> |
 | Admit discoveries within approved scope | Open | Admit an eligible finding into later work without editing a frozen plan. Reject changed, duplicate, protected, unapproved and decision-dependent proposals. | [Intake](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-INTAKE --> |
 | Generate campaign reports and handoffs from evidence | Open | Reconstruct the OCT-DEPLOY totals from receipts and Git. Distinguish initial closures, in-campaign completions and new open findings. Reject dropped or duplicated checks, jobs and transfers. | [Reporting](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-REPORT --> |
-| Distinguish legacy and stripped migration controls | Open | Use independent producer evidence to identify early stage-7 records whose controls lost every output. Check two stripped records with the same turn_modulation format against genuine pre-stage-7 controls and report unavailable provenance explicitly. | [U4-2](history/audit_todo_migration_repeats_2026_12_31.md#older-records) <!-- task: OCT-MIGRATION-FORMAT --> |
+| Migration coordinate lengths against recorded particle counts | Open | Check all six arrays against each beam's local_n at both endpoints. Try identical short and empty payloads with matching hashes, one short component, valid unequal beams and a genuine MPI shard. Exercise exact and device comparisons. | [Size probe](history/audit_todo_migration_format_2027_01_01.md#coordinate-lengths) <!-- task: OCT-MIGRATION-COORDINATES --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Draws in method argument types | Open | Detect a load-time draw in a positional argument type. Compare the default RNG before and after short and long definitions, including return annotations, optional arguments, where bounds and deferred bodies. | [U5-3](history/audit_todo_typed_rng_2027_01_01.md#method-signatures) <!-- task: OCT-RNG-SIGNATURE --> |
 | Cross-file references to typed suite bindings | Open | Check names and cross-file violations for typed tuple entries, typed constants, explicit globals and semicolon groups. Keep the ordinary tuple and method ownership controls. Verify extraction and moving on the same examples. | [U6-2](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names) <!-- task: OCT-SUITE-BINDINGS --> |

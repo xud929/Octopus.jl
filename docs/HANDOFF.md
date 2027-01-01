@@ -1,21 +1,23 @@
-# TODO closure loop · second batch, round four
+# TODO closure loop · second batch in review
 
-**Status: approved, 2027-01-01.** Continue within the existing approval
-and amendment in section 8.
+**Status: awaiting approval, 2027-01-01.** This bounded plan ends
+here. Return to the original attended coordinator under section 8.
 
 ## 1. Verify the transfer
 
-On acnlinj4 use the private checkout. Expect a clean local main at
-the commit containing this handoff and no remote. Verify the fresh
-client, reservation, preceding closeout, three prior checks, schedule
-and remaining time against the private records. Check for a stop,
-active suites and GPU workloads before taking the ticket.
+On acnlinj4 expect one clean private main at the commit containing
+this handoff and no remote. Reconcile the four writer releases and
+eight review assignments with the private queue and client records.
+Check all ten cumulative results, the terminal review status and
+the absence of a next ticket. Check for a stop and reprice the
+remaining authority before delivery.
 
 ```sh
 git status -sb
-git log -5 --oneline --decorate
+git log -6 --oneline --decorate
 git worktree list
 git remote -v
+git diff --stat 442414bc..HEAD
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -23,69 +25,60 @@ date +%s
 
 ## 2. Done and owed
 
-This plan has three substantive commits. The reviews cover
-[magnet writes](history/audit_todo_magnet_strengths_2027_01_01.md),
-[fixed cavity lengths](history/audit_todo_dual_cavities_2027_01_01.md)
-and [typed global draws](history/audit_todo_typed_rng_2027_01_01.md).
-The first two passed targeted CPU and CUDA checks. Two CPU-only
-case L rows per precision remain for the suite. The RNG check
-passed 24 execution probes, six live checks and 126 neighbour checks.
-The targeted four-thread package run used one worker and active
-CUDA. The 26 core units passed 431 assertions. The fast lane
-skipped the CUDA validation scripts. The selection omitted the
-28 other files named in the [summaries](history/todo_typed_rng_2027_01_01_evidence/checkpoint.txt).
-The extracted negative control lacked ForwardDiff and MPICH_jll.
-The layout replay printed its one synthetic skip.
-
-The original attended coordinator owns the four-thread full CUDA
-gate on the assembled batch, delivery and reconciliation of
-[CI 567, attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
-on `9ce676c1`. No push from this plan. No suite or review carries over.
+The four substantive changes cover [magnet writes](history/audit_todo_magnet_strengths_2027_01_01.md)
+at `27c0d203`, [fixed cavity lengths](history/audit_todo_dual_cavities_2027_01_01.md)
+at `b299ecb8`, [typed global draws](history/audit_todo_typed_rng_2027_01_01.md)
+at `f8f83b40` and [migration controls](history/audit_todo_migration_format_2027_01_01.md)
+in this commit. The last review covered the archived and stripped
+records, live CPU and CUDA runs and the cumulative tracking checks.
+Two CPU-only case L rows per precision await the suite. See the
+individual reports for the targeted selections, omissions and
+superseded historical verifiers.
 
 ## 3. Next work
 
-Finish [OCT-MIGRATION-FORMAT](todo.md). Use evidence independent of
-the `turn_modulation` format to distinguish stripped stage-7 controls
-from real older controls. Test two stripped records and report missing
-provenance explicitly. Keep tolerances and archived inputs unchanged.
-Recheck all four task predicates on the assembled commit. Leave an
-awaiting handoff for the original attended coordinator to review
-the plan and deliver the batch. This is the last task in the plan.
+The original attended coordinator owns the batch review, backups,
+publication evidence and the four-thread full gate with CUDA on
+the final delivery tree. Reconcile the preceding
+[CI 567 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53094635893)
+on `9ce676c1` against the parent's receipts before publication.
+Confirm the unchanged upstream and exact passing tree. Watch the
+new CI run by SHA and attempt through its join. This plan issues
+no successor. Only the parent can admit another bounded plan
+from the [live ledger](todo.md) under the existing limits.
 
 ## 4. Setup
 
-Use the approved model at high effort, one private writer, two
-independent read-only reviewers in separate clones, private first
-depots, four threads for coordinator Julia tests and one CPU thread
-per reviewer. One suite and one GPU workload on the host. The
-remaining estimate is 55 minutes including transfer. The forecast
-showed 64,963 seconds left including the protected 18,000.
-Recheck on arrival.
+Use the same model at high effort. Keep one writer, one host suite,
+one GPU workload and private first depots. Use four Julia threads
+and up to eight suite workers. Keep the 18,000-second reserve for
+verification, delivery, CI and closeout. Check the time again
+after the gate. Reuse the parent's measured gate and CI durations
+for planning. No reviewer or Julia workload carries over.
 
 ## 5. Reading
 
-Use the Start the TODO closure loop, Start or end a session,
-Understand current work, Audit, Diagnose, Change public documentation
-and Finish and commit routes in AGENTS.md. Include the validation
-route for the comparison work. Read the private operations, the
-[ledger](todo.md), [lessons](experiences.md), [campaign guide](guides/campaign.md),
-[older records](history/audit_todo_migration_repeats_2026_12_31.md#older-records)
-and U4-2 there. Use the frozen evidence paths and verification matrix.
+Follow the Start or end a session, Start the TODO closure loop,
+Understand current work and Finish and commit routes in AGENTS.md.
+Read the private operations and closeout, the [handoff guide](guides/session_handoff.md),
+[campaign guide](guides/campaign.md), [ledger](todo.md),
+[lessons](experiences.md) and the four reports above.
 
 ## 6. Decisions
 
-Only the original attended coordinator owns shared delivery and
-the next plan. Preserve the open signature and suite binding checks
-for later triage. Exclude protected declarations, scientific rewrites,
-pending decisions, tolerance changes, live client trials and OCT-LOOP.
+Retain the scientific, protected, pending, deferred, private-input,
+live-client and OCT-LOOP exclusions in section 8. Reassess the
+separate dual beam and reference-chain findings, signature draws,
+suite bindings and migration coordinate lengths only in later
+triage. None changes this frozen schedule.
 
 ## 7. Risks
 
-The format name alone cannot date the producing code. Check what
-the producer recorded before interpreting missing output. Run
-the exact transfer command with one thread, CUDA hidden and
-separate output streams. Keep the Julia depot exclusive during
-each check. The 71.6 verifier loads ForwardDiff offline.
+The same artifact format spans two generations of control writers.
+Keep the comparator with its [writer table](../validation/reference/api_migration_writers.json).
+Check every earlier predicate after preparing the final tree.
+The cavity verifier resolves ForwardDiff offline. Preserve access
+to the installed packages and keep the Julia depot exclusive.
 
 ## 8. Approval
 

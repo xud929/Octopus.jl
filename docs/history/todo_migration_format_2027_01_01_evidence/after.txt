@@ -1,0 +1,18 @@
+legacy 0 exact {'new': 'pre_stage_7', 'old': 'pre_stage_7'} [] warnings 0
+legacy-device 0 exact {'archive': 'pre_stage_7', 'new': 'pre_stage_7', 'old': 'pre_stage_7'} [] warnings 0
+272301ee 0 exact {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} [] warnings 0
+272301ee-legacy-archive 0 exact {'archive': 'pre_stage_7', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} [] warnings 0
+272301ee-stripped 1 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+272301ee-device 1 different {'archive': 'stage_7_or_later', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+272301ee-archive 1 different {'archive': 'stage_7_or_later', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['archive'] warnings 0
+272301ee-report 0 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+272301ee-relaxed 1 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+missing 1 different {'new': 'unavailable', 'old': 'unavailable'} ['new', 'old'] warnings 2
+d03cafae 0 exact {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} [] warnings 0
+d03cafae-legacy-archive 0 exact {'archive': 'pre_stage_7', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} [] warnings 0
+d03cafae-stripped 1 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+d03cafae-device 1 different {'archive': 'stage_7_or_later', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+d03cafae-archive 1 different {'archive': 'stage_7_or_later', 'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['archive'] warnings 0
+d03cafae-report 0 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+d03cafae-relaxed 1 different {'new': 'stage_7_or_later', 'old': 'stage_7_or_later'} ['new', 'old'] warnings 0
+missing 1 different {'new': 'unavailable', 'old': 'unavailable'} ['new', 'old'] warnings 2

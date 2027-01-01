@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Identifying missing migration observations](history/audit_todo_migration_format_2027_01_01.md)
+  checks the driver identity for output-free controls on both comparison
+  inputs and the device archive.
+<!-- indexed-wholesale: history/audit_todo_migration_format_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_migration_format_2027_01_01_evidence -->
+
 - [Typed globals in the suite RNG check](history/audit_todo_typed_rng_2027_01_01.md)
   compares load-time RNG changes with the layout diagnostics for typed
   initializers, return annotations and callbacks.

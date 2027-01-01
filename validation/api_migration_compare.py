@@ -32,8 +32,11 @@ section).
 Exact comparisons include each recorded control's own window in repeat order.
 A split execution retains only the suffix from turn 1. control_output_counts
 reports saved windows per side (zero for older artifacts without repeat
-outputs, null for bare or non-root records). Two output-free sets compare
-primary observables only. One-sided or partial coverage fails exact comparison.
+outputs, null for bare or non-root records). Only a known pre-stage-7
+writer can omit every control output. control_output_provenance reports
+the generation from the rank environment and reference/api_migration_writers.json.
+Unknown provenance cannot justify missing observations, including in ARCHIVE.
+One-sided or partial coverage fails exact comparison.
 
 Declarations (API migration stage 7, ruling 50). A cross-tree comparison carries
 the differences the stages decided (a new receipt field, a new output group, a
@@ -314,10 +317,12 @@ def canonical_receipt(consumer, backend, values, drops=()):
     return json.dumps({"backend": backend, "values": kept}, sort_keys=True)
 
 
-def records(root):
+def records(root, identities=None):
     # A final omitted repeat leaves no gap in the repeat IDs. Only the
     # environment can distinguish it from a deliberately shorter run.
-    counts = {r["rank"]: int(r["config"]["repeats"]) for r in environments(root)
+    if identities is None:
+        identities = environments(root)
+    counts = {r["rank"]: int(r["config"]["repeats"]) for r in identities
               if r.get("config") and "repeats" in r["config"]}
     result = {}
     for path in Path(root).glob("*.toml"):
@@ -547,7 +552,41 @@ def check_observers(outputs, turns, beams, start):
                 raise ValueError(f"{name}/{k}: incomplete or nonfinite observer series")
 
 
-def control_artifacts(value):
+# Frozen by docs/history/todo_migration_format_2027_01_01_evidence/writers.py.
+# The driver can run against an older project. Its own bytes date the
+# repeat-output change, independently of the project's artifact format.
+WRITER_DATA = (Path(__file__).resolve().parent / "reference/api_migration_writers.json").read_bytes()
+WRITERS = json.loads(WRITER_DATA)
+
+
+def control_producer(name, record, identities):
+    """Match the rank-zero writer to the run before granting the legacy exception."""
+    if not isinstance(record.get("outputs"), dict):
+        return None  # Bare runs and other ranks save no observations.
+    filename = "environment_rank0.toml"
+    roots = [r for r in identities if r["rank"] == 0 or r["file"] == filename]
+    if len(roots) != 1 or name != f'{record["case"]}_{record["precision"]}_artifact_rank0.toml':
+        return "unavailable"
+    env, = roots
+    cfg, digest = env["config"], env["driver_sha256"]
+    if (env["file"] != filename or type(env["rank"]) is not int or env["rank"] != 0
+            or not isinstance(digest, str) or not isinstance(cfg, dict)
+            or cfg.get("mode") != "numerics" or cfg.get("case") not in ("all", record["case"])
+            or cfg.get("route", "explicit") != record.get("route", "explicit")
+            or cfg.get("precision") not in ("both", record["precision"].removeprefix("Float"))):
+        return "unavailable"
+    # The driver stores the original request strings, including any leading zeros.
+    try:
+        turns, repeats, particles = (int(cfg[key], 10) for key in ("turns", "repeats", "n"))
+    except (KeyError, TypeError, ValueError):
+        return "unavailable"
+    if (turns != record["turns"] or repeats != len(record.get("controls", ()))
+            or not record["initial_state"] or particles != record["initial_state"][0].get("global_n")):
+        return "unavailable"
+    return WRITERS.get(digest, "unavailable")
+
+
+def control_artifacts(value, producer="unavailable"):
     """Return controls with artifacts, allowing an output-free legacy set."""
     controls = value.get("controls", [])
     recorded = isinstance(value.get("outputs"), dict)
@@ -556,9 +595,13 @@ def control_artifacts(value):
             for r in value.get("receipts", []))):
         raise ValueError("missing run artifact")
     if not any("outputs" in c for c in controls):
-        # The turn_values format postdates the addition of control outputs.
-        if recorded and "turn_values" in value["outputs"]:
-            raise ValueError("missing control artifacts")
+        if recorded:
+            if "turn_values" in value["outputs"] or producer == "stage_7_or_later":
+                raise ValueError("missing control artifacts")
+            if producer != "pre_stage_7":
+                raise ValueError("missing control artifacts: writer provenance unavailable")
+            if not controls:
+                raise ValueError("missing repeat controls")
         return ()
     for i, c in enumerate(controls, 1):
         if isinstance(c.get("outputs"), dict) != recorded:
@@ -566,9 +609,9 @@ def control_artifacts(value):
     return controls if recorded else ()
 
 
-def output_floors(value, excluded_outputs=()):
+def output_floors(value, excluded_outputs=(), *, producer="unavailable"):
     """Validate every retained series. Only whole controls feed output floors."""
-    controls = control_artifacts(value)
+    controls = control_artifacts(value, producer)
     if isinstance(value.get("outputs"), dict) and "turns" in value:
         check_observers(value["outputs"], value["turns"], len(value["initial_hashes"]), 0)
     if not controls:
@@ -600,7 +643,8 @@ def output_floors(value, excluded_outputs=()):
     return floors
 
 
-def device_judgement(a, b, archive_value, coordinates, before_physics, after_physics, factor, excluded_outputs):
+def device_judgement(a, b, archive_value, coordinates, before_physics, after_physics, factor, excluded_outputs,
+                     *, producers=None):
     """Ruling 48: the partition by control floors and the per-record verdict."""
     n = beam_count(a)
     if beam_count(b) != n or (archive_value is not None and beam_count(archive_value) != n):
@@ -609,9 +653,11 @@ def device_judgement(a, b, archive_value, coordinates, before_physics, after_phy
     if len(coordinates) != len(expected) or {(c["stage"], c.get("beam")) for c in coordinates} != expected:
         raise ValueError("incomplete or duplicate coordinate comparisons")
     # Validate both records even for exact endpoints and a zero control floor.
-    old_floors, new_floors = output_floors(a, excluded_outputs), output_floors(b, excluded_outputs)
+    producers = producers or {}
+    old_floors = output_floors(a, excluded_outputs, producer=producers.get("old"))
+    new_floors = output_floors(b, excluded_outputs, producer=producers.get("new"))
     if archive_value is not None and archive_value is not a and archive_value is not b:
-        output_floors(archive_value, excluded_outputs)
+        output_floors(archive_value, excluded_outputs, producer=producers.get("archive"))
     floors = {"archive": control_floor(archive_value) if archive_value is not None else None,
               "old": control_floor(a), "new": control_floor(b)}
     f_r = max(v for v in floors.values() if v is not None)
@@ -722,8 +768,12 @@ def step9_pair(a, b, name):
 
 
 def compare(old, new, decls=(), device=None, factor=2.0):
-    before, after = records(old), records(new)
-    archive = records(device) if device else {}
+    roots = {"old": old, "new": new}
+    if device:
+        roots["archive"] = device
+    identities = {side: environments(path) for side, path in roots.items()}
+    before, after = records(old, identities["old"]), records(new, identities["new"])
+    archive = records(device, identities["archive"]) if device else {}
     missing, extra = sorted(before.keys() - after.keys()), sorted(after.keys() - before.keys())
     rows = []
     statuses = collections.defaultdict(list)       # declaration id -> [(record, status, detail)]
@@ -819,10 +869,24 @@ def compare(old, new, decls=(), device=None, factor=2.0):
                                              if not same(before_physics.get(k), after_physics.get(k))),
                "compiled": projection, "configuration": receipts, "declarations": declared,
                "physics_exact": physics_exact}
+        inputs = {"old": a, "new": b}
+        if name in archive:
+            inputs["archive"] = archive[name][1]
+        producers = row["control_output_provenance"] = {}
+        for side, record in inputs.items():
+            producers[side] = control_producer(name, record, identities[side])
+            try:
+                control_artifacts(record, producers[side])
+            except ValueError as exc:
+                row.setdefault("invalid_artifacts", {})[side] = str(exc)
+                row["physics_exact"] = physics_exact = False
         if device is not None:
             try:
-                judgement = device_judgement(a, b, archive.get(name, (None, None))[1], coordinates,
-                                             before_physics, after_physics, factor, excluded_outputs)
+                if "invalid_artifacts" in row:
+                    raise ValueError(", ".join(f"{side}: {error}" for side, error in row["invalid_artifacts"].items()))
+                judgement = device_judgement(a, b, inputs.get("archive"), coordinates,
+                                             before_physics, after_physics, factor, excluded_outputs,
+                                             producers=producers)
             except ValueError as exc:
                 judgement = {"class": "invalid", "accepted": False, "reason": str(exc)}
                 row["physics_exact"] = physics_exact = False
@@ -830,12 +894,6 @@ def compare(old, new, decls=(), device=None, factor=2.0):
             row["device_rule"] = judgement
             row["physics_accepted"] = judgement["accepted"]
         else:
-            for side, record in (("old", a), ("new", b)):
-                try:
-                    control_artifacts(record)
-                except ValueError as exc:
-                    row.setdefault("invalid_artifacts", {})[side] = str(exc)
-                    row["physics_exact"] = physics_exact = False
             row["physics_accepted"] = physics_exact
         row["exact"] = (physics_exact and receipts["equal"] and not receipts["attributed"] and projection["raw_equal"]
                         and not any(s["status"] == "matched" for s in declared))
@@ -861,6 +919,7 @@ def compare(old, new, decls=(), device=None, factor=2.0):
               "different" if not (physics_accepted and configuration_exact) else
               "within_device_floors" if physics_status == "within_device_floors" else "exact_after_declarations")
     return {"status": status, "physics_status": physics_status, "configuration_status": configuration_status,
+            "environments": identities,
             "declarations_status": ("none" if not decls else "unmet" if unmet or no_applicable else "met"),
             "declarations_unmet": unmet, "declarations_without_applicable_records": no_applicable,
             "declarations": declaration_rows,
@@ -952,7 +1011,8 @@ def self_controls():
         return {"controls": controls, "outputs": {"luminosity": {"ip": {"value": final}}}}
     assert control_floor({"final_hashes": ["a", "b"], "controls": [{"differences": [0.0, 2.0e-10]}]}) == 2.0e-10
     assert output_floors(rec([{"differences": [0.0], "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) == {"/luminosity/ip/value": 0.25}
-    assert output_floors(rec([{"differences": [0.0]}], [1.0])) is None
+    legacy = rec([{"differences": [0.0]}], [1.0])
+    assert output_floors(legacy, producer="pre_stage_7") is None
     # A split control's outputs feed no floor; a malformed whole control must fail.
     assert output_floors(rec([{"differences": [0.0], "split": True, "outputs": {"luminosity": {"ip": {"value": [1.25]}}}}], [1.0])) is None
     def refused(fn, *args):
@@ -961,6 +1021,8 @@ def self_controls():
         except ValueError:
             return
         raise AssertionError("incomplete comparison accepted")
+    refused(output_floors, legacy)
+    refused(control_artifacts, legacy, "stage_7_or_later")
     for xs in ([], [1.25, 1.0], [math.inf], [math.nan]):
         refused(output_floors, rec([{"outputs": {"luminosity": {"ip": {"value": xs}}}}], [1.0]))
     base = {"case": "ws_test", "precision": "Float64", "output": True, "turns": 1, "next_turn": 1,
@@ -1011,13 +1073,14 @@ def self_controls():
                          full([{"differences": [0.5e-10], "outputs": {"luminosity": {"ip": {"value": [1.0 + 1e-9]}}}}], [1.0 + 3e-9]),
                          None, coords_ok, physical(full([], [1.0])), physical(full([], [1.0 + 3e-9])), 2.0, ())
     assert j["class"] == "non_deterministic" and j["F_r"] == 1e-10 and j["final_accepted"] and j["outputs_accepted"] and j["accepted"]
+    legacy_pair = {"old": "pre_stage_7", "new": "pre_stage_7"}
     j2 = device_judgement(full([{"differences": [1e-10]}], [1.0]), full([{"differences": [0.5e-10]}], [1.0]), None,
                           [coords_ok[0], {**coords_ok[1], "max_abs_difference": 2.1e-10}],
-                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, ())
+                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, (), producers=legacy_pair)
     assert not j2["final_accepted"] and not j2["accepted"]
     j3 = device_judgement(full([{"differences": [0.0]}], [1.0]), full([{"differences": [0.0]}], [1.0]), None,
                           [coords_ok[0], {**coords_ok[1], "max_abs_difference": 1e-300}],
-                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, ())
+                          physical(full([], [1.0])), physical(full([], [1.0])), 2.0, (), producers=legacy_pair)
     assert j3["class"] == "deterministic" and not j3["accepted"]
 
 
@@ -1041,15 +1104,17 @@ def main():
         report = compare(args.old, args.new, decls, args.device_floors, args.tolerance_factor)
     except ValueError as exc:
         parser.error(str(exc))
+    identities = report.pop("environments")
     report["provenance"] = {
+        "writer_catalogue_sha256": sha256(WRITER_DATA),
         "tool": {"path": str(tool), "sha256": sha256(tool.read_bytes())},
-        "old": {"root": str(Path(args.old).resolve()), "environments": environments(args.old)},
-        "new": {"root": str(Path(args.new).resolve()), "environments": environments(args.new)},
+        "old": {"root": str(Path(args.old).resolve()), "environments": identities["old"]},
+        "new": {"root": str(Path(args.new).resolve()), "environments": identities["new"]},
         "declarations": (None if not args.declare else
                          {"path": str(Path(args.declare).resolve()), "sha256": sha256(Path(args.declare).read_bytes()),
                           "count": len(decls)}),
         "device_floors": (None if not args.device_floors else
-                          {"archive": str(Path(args.device_floors).resolve()), "environments": environments(args.device_floors),
+                          {"archive": str(Path(args.device_floors).resolve()), "environments": identities["archive"],
                            "tolerance_factor": args.tolerance_factor}),
         "volatile_receipt_fields": [{"consumer": c, "field": f, "treatment": t, "reason": r}
                                     for (c, f), (t, r) in sorted(VOLATILE_RECEIPT_FIELDS.items())],

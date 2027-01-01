@@ -334,3 +334,14 @@ as a method. Check the next RNG state in a fresh module for each
 form. Include a stored closure and the same closure called immediately.
 A macro's last argument can also be a definition while an earlier
 argument draws. Inspect each argument separately.
+
+## Date a missing observation by its writer (2027-01-01)
+
+Two writers saved the same primary `turn_modulation` group. Only
+one saved repeat observations. In the [migration comparison](history/audit_todo_migration_format_2027_01_01.md),
+removing both repeat outputs from that writer left exactly the
+keys of a genuine older control. Check the driver digest in the
+rank's environment and match the request to the record before
+allowing missing observations. Repeat the deletion on the device
+archive alone. Two intact comparison inputs can hide a damaged
+archive even when the endpoint floor is zero.

@@ -476,14 +476,36 @@ control. A changed repeat appears as `control_outputs` in
 `physics_differences`.
 
 Each case's `control_output_counts` gives the number of saved windows
-on each side. Bare and non-root records report `null`. Two artifact
-records with zero saved windows compare only primary observables,
-as required for pre-stage-7 runs. The older `turn_modulation` format
-alone cannot distinguish this case from two records stripped of
-all repeat outputs. One-sided coverage fails exact comparison.
-A partial set or missing controls for a `turn_values` artifact fails
-even if both records have the same omission. See the
-[repeat audit](../docs/history/audit_todo_migration_repeats_2026_12_31.md).
+on each side. Bare and non-root records report `null`. For artifacts,
+`control_output_provenance` gives the writer generation for each
+input, including a matching device archive. The reader checks the
+rank-zero environment and run settings against the record and looks
+up `driver_sha256` in the [writer table](reference/api_migration_writers.json).
+Keep that file with the comparator. The CLI reports its digest.
+
+Only `pre_stage_7` writers may omit outputs from every control.
+Two such records compare primary observations only. A
+`stage_7_or_later` writer must supply the observations even on an
+older project that still writes `turn_modulation`. Missing, mismatched
+or unrecognized provenance gives `unavailable`. Complete observations
+can still be compared. An output-free artifact control set then
+fails, with the affected side listed in `invalid_artifacts`. Partial
+coverage and missing control outputs on a `turn_values` artifact
+always fail. See the [writer review](../docs/history/audit_todo_migration_format_2027_01_01.md)
+and the [repeat audit](../docs/history/audit_todo_migration_repeats_2026_12_31.md).
+
+For a standalone floor calculation on an older artifact, load the
+rank environments with the records. A record alone cannot establish
+when a missing repeat output is legitimate.
+
+```python
+from validation import api_migration_compare as reader
+
+identities = reader.environments(root)
+for name, (path, record) in reader.records(root, identities).items():
+    writer = reader.control_producer(name, record, identities)
+    floors = reader.output_floors(record, producer=writer)
+```
 
 For the step-9 weak-strong change, use the
 [recorded declaration](../docs/history/deploy_migration_2026_12_30_evidence/declarations.json)
