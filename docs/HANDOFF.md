@@ -24,6 +24,12 @@ date +%s
 
 ## 2. Done and owed
 
+The original attended coordinator reviewed the completed plan
+under the approval in section 8. [Delivery 3](history/todo_delivery_3_2027_01_01.md)
+and CI 569 attempt 1 are reconciled. The preceding gate and
+CI serve only the earlier commit. The assembled tree below still
+requires its own full gate and watch.
+
 Plan 4 has three substantive private changes after `ce3a242c`.
 The [method review](history/audit_todo_radiation_method_2027_01_01.md),
 [signature review](history/audit_todo_rng_signature_2027_01_01.md)

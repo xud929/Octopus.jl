@@ -1091,6 +1091,8 @@ reference material, not API docs; the implementing code links back to them.
   records the completed transfers, full CUDA gate, CPU shards and join.
 - [TODO delivery 2 and CI 568](history/todo_delivery_2_2027_01_01.md)
   records the completed transfers, full CUDA gate, CPU shards and join.
+- [TODO delivery 3 and CI 569](history/todo_delivery_3_2027_01_01.md)
+  records the completed transfers, full CUDA gate, CPU shards and join.
 - [Duplicate shard report headers](history/audit_todo_shard_header_2026_12_31.md)
   tests both join modes and the neighbouring setting checks.
 <!-- indexed-wholesale: history/audit_todo_shard_header_2026_12_31_unit_reports -->
