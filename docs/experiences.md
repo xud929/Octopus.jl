@@ -369,3 +369,24 @@ process. Try both zero and a positive middle entry between negative
 values. The old validator correctly rejected zero there and silently
 accepted the positive value. The retired `sigma` keyword would have
 stopped at its own error before reaching the validator.
+
+## Count local particles before comparing coordinates (2027-01-01)
+
+The [migration reader](history/audit_todo_migration_coordinates_2027_01_01.md)
+reported an exact match for two sets of six empty arrays when both
+records described 257 particles. The file digests matched. On two MPI
+ranks the same beam occupied 128 and 129 slots, of which 117 and 119
+were live. Check each component against the local slot count saved
+for that beam and endpoint. A genuinely empty shard has six zero
+lengths. To exercise the count check, refresh every matching digest
+after shortening a single vector. Try the archive alone too. A device
+floor can affect the verdict even when the two compared files are intact.
+
+## Record the exit state of an inherited task (2027-01-01)
+
+Two reports recorded `Open` under `State on entry` and described
+the closure in prose. The [ledger check](history/todo_precision_closures_2027_01_01.md)
+could recover neither item. Under `## Ledger archive`, use the
+`Item | State` header with `Closed` in the row. Stage the report
+before running `Records.test_declarations_and_item_coverage` so the
+reader sees it with the matching removal from the live ledger.

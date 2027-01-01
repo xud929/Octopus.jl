@@ -29,6 +29,11 @@ summarized separately; the stage-7 performance comparison follows the owner
 ruling of 2026-12-01 (docs/design/api_reference_and_task_interfaces.md, last
 section).
 
+For OLD, NEW and any matching ARCHIVE record, verify each binary against
+its digest and all six component lengths against that endpoint's local_n
+for that beam and rank. Invalid coordinates identify the affected inputs
+and cannot contribute a distance or pass a device bound.
+
 Exact comparisons include each recorded control's own window in repeat order.
 A split execution retains only the suffix from turn 1. control_output_counts
 reports saved windows per side (zero for older artifacts without repeat
@@ -337,17 +342,79 @@ def records(root, identities=None):
 
 
 def arrays(path, precision):
-    data = path.read_bytes()
+    return _decode_arrays(path.read_bytes(), precision)
+
+
+def _decode_arrays(data, precision, local_n=None):
+    """Decode six length-prefixed vectors, checking each header before unpacking."""
+    if precision not in ("Float32", "Float64"):
+        raise ValueError(f"unsupported coordinate precision {precision!r}")
+    code, width = ("f", 4) if precision == "Float32" else ("d", 8)
     cursor = 0
     result = []
-    code, width = ("f", 4) if precision == "Float32" else ("d", 8)
-    while cursor < len(data):
+    for component in range(1, 7):
+        if cursor + 8 > len(data):
+            raise ValueError(f"missing coordinate length for component {component}")
         n = struct.unpack_from("<q", data, cursor)[0]
         cursor += 8
+        if local_n is not None and n != local_n:
+            raise ValueError(f"coordinate {component} has length {n}, expected local_n={local_n}")
+        if n < 0 or cursor + n * width > len(data):
+            raise ValueError(f"invalid coordinate payload for component {component}")
         result.append(struct.unpack_from(f"<{n}{code}", data, cursor))
         cursor += n * width
-    assert cursor == len(data) and len(result) == 6
+    if cursor != len(data):
+        raise ValueError("trailing coordinate data")
     return result
+
+
+def compare_coordinates(inputs):
+    """Return coordinate rows and file digests for the named (path, record) inputs.
+
+    ARCHIVE supplies a floor only. Its vectors must describe its own local
+    particles, but the distance is always between OLD and NEW.
+    """
+    try:
+        counts = [beam_count(record) for _, record in inputs.values()]
+        matching = len(set(counts)) == 1
+    except ValueError:
+        matching = False
+    if not matching:
+        beams = [len(record.get("final_hashes", ())) for _, record in inputs.values()]
+        return [{"stage": "all", "exact": False, "beams": beams}], {}
+
+    rows, files = [], {}
+    stem = inputs["old"][0].stem
+    for stage in ("initial", "final"):
+        for i in range(counts[0]):
+            filename = f"{stem}_{stage}_{i+1}.bin"
+            hashes = files[filename] = {}
+            decoded, invalid = {}, {}
+            for side, (path, record) in inputs.items():
+                try:
+                    data = path.with_name(filename).read_bytes()
+                    hashes[side] = sha256(data)
+                    if hashes[side] != record[stage + "_hashes"][i]:
+                        raise ValueError("coordinate bytes differ from the record's hash")
+                    state = record[stage + "_state"][i]
+                    local_n = state.get("local_n") if isinstance(state, dict) else None
+                    if type(local_n) is not int or local_n < 0:
+                        raise ValueError(f"invalid coordinate count local_n={local_n!r}")
+                    decoded[side] = _decode_arrays(data, record["precision"], local_n)
+                except FileNotFoundError:
+                    invalid[side] = f"missing coordinate file {filename}"
+                except ValueError as exc:
+                    invalid[side] = str(exc)
+            row = {"stage": stage, "beam": i+1}
+            if not invalid and len(decoded["old"][0]) != len(decoded["new"][0]):
+                invalid["pair"] = "different local_n across coordinate files"
+            if invalid:
+                row.update(exact=False, invalid=invalid)
+            else:
+                row.update(exact=hashes["old"] == hashes["new"],
+                           max_abs_difference=difference(decoded["old"], decoded["new"]))
+            rows.append(row)
+    return rows, files
 
 
 def physical(value, scale_drops=None, excluded_outputs=()):
@@ -376,9 +443,8 @@ def physical(value, scale_drops=None, excluded_outputs=()):
 
 def difference(left, right):
     maximum = 0.0
-    for a, b in zip(left, right):
-        assert len(a) == len(b)
-        for x, y in zip(a, b):
+    for a, b in zip(left, right, strict=True):
+        for x, y in zip(a, b, strict=True):
             if x == y or (math.isnan(x) and math.isnan(y)):
                 continue
             if not math.isfinite(x) or not math.isfinite(y):
@@ -652,6 +718,10 @@ def device_judgement(a, b, archive_value, coordinates, before_physics, after_phy
     expected = {(stage, i+1) for stage in ("initial", "final") for i in range(n)}
     if len(coordinates) != len(expected) or {(c["stage"], c.get("beam")) for c in coordinates} != expected:
         raise ValueError("incomplete or duplicate coordinate comparisons")
+    for c in coordinates:
+        if "invalid" in c:
+            detail = ", ".join(f"{side}: {reason}" for side, reason in c["invalid"].items())
+            raise ValueError(f"{c['stage']} beam {c['beam']}: {detail}")
     # Validate both records even for exact endpoints and a zero control floor.
     producers = producers or {}
     old_floors = output_floors(a, excluded_outputs, producer=producers.get("old"))
@@ -779,29 +849,13 @@ def compare(old, new, decls=(), device=None, factor=2.0):
     statuses = collections.defaultdict(list)       # declaration id -> [(record, status, detail)]
     for name in sorted(before.keys() & after.keys()):
         a_path, a = before[name]
-        b_path, b = after[name]
+        _, b = after[name]
         record_decls = [d for d in decls if applies(d, name)]
-        files = {name: {"old": sha256(a_path.read_bytes()), "new": sha256(b_path.read_bytes())}}
-        coordinates = []
-        try:
-            matching = beam_count(a) == beam_count(b)
-        except ValueError:
-            matching = False
-        if not matching:
-            coordinates.append({"stage": "all", "exact": False,
-                                "beams": [len(v.get("final_hashes", ())) for v in (a, b)]})
-        else:
-            for stage in ("initial", "final"):
-                for index in range(len(a["final_hashes"])):
-                    filename = f"{a_path.stem}_{stage}_{index + 1}.bin"
-                    left, right = Path(old) / filename, Path(new) / filename
-                    ah, bh = sha256(left.read_bytes()), sha256(right.read_bytes())
-                    # Verify each record refers to the actual bytes, then compare.
-                    assert ah == a[f"{stage}_hashes"][index], (str(left), "bytes differ from the record's hash")
-                    assert bh == b[f"{stage}_hashes"][index], (str(right), "bytes differ from the record's hash")
-                    files[filename] = {"old": ah, "new": bh}
-                    coordinates.append({"stage": stage, "beam": index + 1, "exact": ah == bh,
-                        "max_abs_difference": difference(arrays(left, a["precision"]), arrays(right, b["precision"]))})
+        sources = {"old": before[name], "new": after[name]}
+        if name in archive:
+            sources["archive"] = archive[name]
+        coordinates, files = compare_coordinates(sources)
+        files[name] = {side: sha256(path.read_bytes()) for side, (path, _) in sources.items()}
         # The declarations of this record: their statuses, and the transforms they allow.
         declared = []
         output_keys = [d["key"] for d in record_decls if d["kind"] == "output_key"]
@@ -1021,6 +1075,11 @@ def self_controls():
         except ValueError:
             return
         raise AssertionError("incomplete comparison accepted")
+    # An empty shard is valid only at its own recorded local count.
+    empty = struct.pack("<q", 0) * 6
+    assert _decode_arrays(empty, "Float64", 0) == [()] * 6
+    refused(_decode_arrays, empty, "Float64", 1)
+    refused(_decode_arrays, struct.pack("<qd", 1, 0.) * 5 + empty[:8], "Float64", 1)
     refused(output_floors, legacy)
     refused(control_artifacts, legacy, "stage_7_or_later")
     for xs in ([], [1.25, 1.0], [math.inf], [math.nan]):

@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [migration coordinate review](history/audit_todo_migration_coordinates_2027_01_01.md)
+closes OCT-MIGRATION-COORDINATES. Each beam’s six vectors must
+match its local population at both endpoints.
+
 The [Float16 damping review](history/audit_todo_float16_damping_2027_01_01.md)
 closes 68.3. The current validator accepts the internal negative
 triple. Three separate method and range checks remain open below.
@@ -136,7 +140,6 @@ delay, PIC gaps and flat W performance remain open.
 | Continue independent work during a CI watch | Open | Bind each watch to the delivered commit and attempt. Demonstrate independent progress, restart, stale observations and a failed join that prevents the next publication. | [CI](design/campaign.md#batches-and-ci) <!-- task: OCT-LOOP-CI --> |
 | Admit discoveries within approved scope | Open | Admit an eligible finding into later work without editing a frozen plan. Reject changed, duplicate, protected, unapproved and decision-dependent proposals. | [Intake](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-INTAKE --> |
 | Generate campaign reports and handoffs from evidence | Open | Reconstruct the OCT-DEPLOY totals from receipts and Git. Distinguish initial closures, in-campaign completions and new open findings. Reject dropped or duplicated checks, jobs and transfers. | [Reporting](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-REPORT --> |
-| Migration coordinate lengths against recorded particle counts | Open | Check all six arrays against each beam's local_n at both endpoints. Try identical short and empty payloads with matching hashes, one short component, valid unequal beams and a genuine MPI shard. Exercise exact and device comparisons. | [Size probe](history/audit_todo_migration_format_2027_01_01.md#coordinate-lengths) <!-- task: OCT-MIGRATION-COORDINATES --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Draws in method argument types | Open | Detect a load-time draw in a positional argument type. Compare the default RNG before and after short and long definitions, including return annotations, optional arguments, where bounds and deferred bodies. | [U5-3](history/audit_todo_typed_rng_2027_01_01.md#method-signatures) <!-- task: OCT-RNG-SIGNATURE --> |
 | Cross-file references to typed suite bindings | Open | Check names and cross-file violations for typed tuple entries, typed constants, explicit globals and semicolon groups. Keep the ordinary tuple and method ownership controls. Verify extraction and moving on the same examples. | [U6-2](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names) <!-- task: OCT-SUITE-BINDINGS --> |

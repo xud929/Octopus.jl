@@ -7,6 +7,8 @@ updated. The numerical comparison keeps the original factor of two on CUDA
 control distances and equality on CPU. Even differences expected from D8 are
 printed as differences. The exit code is 1 if any API numerical comparison
 fails, including a same-tree control. Inputs must have the original layout.
+Each API coordinate file must match its digest and each vector must contain
+the local_n particles recorded for that beam and stage.
 """
 
 import argparse
@@ -214,16 +216,12 @@ def compare_api(old, new, arm, backend, cases, failures, draws):
 
         diff = api.configuration(compatible(a), compatible(b))["differences"]
         configuration = ",".join(d["consumer"] for d in diff)
-        coordinates = []
-        require(api.beam_count(a) == api.beam_count(b), f"{name}: beam count")
-        for stage in ("initial", "final"):
-            for i in range(1, len(a["initial_hashes"]) + 1):
-                paths = [p.with_name(f"{p.stem}_{stage}_{i}.bin") for p in (pa, pb)]
-                hashes = [tv.sha(p) for p in paths]
-                require(hashes == [v[stage + "_hashes"][i - 1] for v in (a, b)], f"{name}: coordinate file")
-                require(stage != "initial" or hashes[0] == hashes[1], f"{name}: starting state")
-                delta = api.difference(*(api.arrays(p, a["precision"]) for p in paths))
-                coordinates.append(dict(stage=stage, beam=i, exact=hashes[0] == hashes[1], max_abs_difference=delta))
+        inputs = {"old": old_records[name], "new": new_records[name]}
+        coordinates, _ = api.compare_coordinates(inputs)
+        for c in coordinates:
+            require(c["stage"] != "all", f"{name}: beam count")
+            require("invalid" not in c, f"{name}: {c}")
+            require(c["stage"] != "initial" or c["exact"], f"{name}: starting state")
         physics = [api.physical(record, excluded_outputs=excluded) for record in (a, b)]
         exact = api.same(*physics) and all(c["exact"] for c in coordinates)
         rule = api.device_judgement(a, b, a, coordinates, *physics, 2.0, excluded) if gpu else {}

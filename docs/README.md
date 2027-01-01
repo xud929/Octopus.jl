@@ -1003,6 +1003,16 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Migration coordinates on each rank](history/audit_todo_migration_coordinates_2027_01_01.md)
+  checks both endpoints against each beam’s local count, including
+  unequal MPI shards and the archive used for CUDA comparisons.
+<!-- indexed-wholesale: history/audit_todo_migration_coordinates_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_migration_coordinates_2027_01_01_evidence -->
+
+- [Closure states for the two precision reviews](history/todo_precision_closures_2027_01_01.md)
+  supplies the closing rows for 68.3 and 68.4 alongside their original
+  intake records.
+
 - [Float16 damping and the internal size check](history/audit_todo_float16_damping_2027_01_01.md)
   traces the historical refusal to the validator, tests the earlier
   loop in isolation and checks damping through CPU and CUDA tracking.

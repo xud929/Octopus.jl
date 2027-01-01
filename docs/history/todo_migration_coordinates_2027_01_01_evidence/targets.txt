@@ -1,0 +1,47 @@
+Precompiling packages...
+   7006.3 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+   8392.4 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus src/elements/radiation.jl:495
+┌ Warning: PIC interaction mesh dropped particles: the mesh under-covered a beam, so these particles received no kick, or their charge is missing from the field they source, or both. On interaction_grid = :slice_pair this is the transverse extent estimator -- use grid_extent = :extrema, or raise grid_extent_sigma. On :node and :source_slice, grid_extent is already forced to :extrema and the cause is different: those meshes are built before the collision (at turn start, and at the source slice's first use) and deposited into after the intra-collision kicks move the particles, so coverage is not guaranteed by construction. There raise the slice count or the grid, or use :slice_pair.
+│   dropped = 4698
+└ @ Octopus src/tasks/strongstrong/pic_cpu.jl:645
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m57.9s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: No tracked source or document holds a control character other than newline and tab (core.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.2s
+=== extracted: Every exported API name appears in the registry snapshot (core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+=== extracted: The rank shard is a whole number of reduction chunks (mpi.jl) ===
+Test Summary:                                        | Pass  Total  Time
+The rank shard is a whole number of reduction chunks |  226    226  0.6s
+=== extracted: A balanced shard accepts any rank count and is the aligned rule where that divides the chunks (mpi.jl) ===
+Test Summary:                                                                                 | Pass  Total  Time
+A balanced shard accepts any rank count and is the aligned rule where that divides the chunks |  488    488  1.7s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  2.6s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.9s
+=== extracted: Weak-strong luminosity is thread-count invariant (elements_tracking.jl) ===
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  0.9s
+=== extracted: CPU solver stack is thread-count invariant (strong_strong.jl) ===
+Test Summary:                              | Pass  Total   Time
+CPU solver stack is thread-count invariant |  118    118  56.9s
+=== extracted run finished; failed blocks: 0 ===

@@ -467,6 +467,17 @@ configuration difference unless `--allow-configuration-differences` (for a
 deliberate cross-thread comparison) records the relaxation; its report-only
 mode is explicitly not a preservation pass.
 
+Each initial and final coordinate file must match its recorded digest.
+Every one of its six vectors must have the `local_n` entries recorded
+for that beam, rank and endpoint. Lost particles still occupy slots.
+A zero count permits six empty vectors. Supply the corresponding binary
+files for each matching record in a device archive too. The report lists
+their digests under `files`. A malformed file produces an `invalid`
+entry under `coordinates` for the affected input and no distance for
+that pair. The case fails even with a positive device floor.
+The [rank checks](../docs/history/audit_todo_migration_coordinates_2027_01_01.md)
+include a two-rank example.
+
 The exact comparison includes every saved repeat in order. It pairs
 whole runs with whole runs and compares the retained split suffix
 starting at turn 1 with its counterpart. The same exclusions for
