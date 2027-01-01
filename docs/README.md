@@ -1003,6 +1003,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Returned beams in the API migration driver](history/audit_todo_migration_arity_2026_12_31.md)
+  checks the number and order of beams returned by attached tasks.
+<!-- indexed-wholesale: history/audit_todo_migration_arity_2026_12_31_unit_reports -->
+<!-- indexed-wholesale: history/todo_migration_arity_2026_12_31_evidence -->
+
 - [Repeat observations in API comparisons](history/audit_todo_migration_repeats_2026_12_31.md)
   checks saved split and whole windows, older controls and device floors.
 <!-- indexed-wholesale: history/audit_todo_migration_repeats_2026_12_31_unit_reports -->

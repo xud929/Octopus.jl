@@ -278,3 +278,12 @@ endpoint as a whole run but saved only turns 1 and 2. Compare the two
 split suffixes directly, and test the whole run separately. A suffix
 can prove a difference even when it cannot supply a whole-run noise
 floor. Report how many windows each side actually saved.
+
+## Count the returned beams before pairing them (2026-12-31)
+
+The [migration driver](history/audit_todo_migration_arity_2026_12_31.md)
+counted the source lattices before execution. Its return check then
+accepted an empty tuple because `zip` yielded no pairs. Check the
+result's length independently, then compare each object in order.
+Try a wrong count with a wrong first object to prove which check ran
+first. An equal-valued copy at the right length tests identity.

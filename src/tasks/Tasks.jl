@@ -1298,7 +1298,8 @@ particle bindings and loss/output state have one owner. Construct independent
 tasks for parallel runs. Explicit particle-tune and reset clears acquire the
 same guard and refuse while execution is in progress.
 
-Returns `rep`.
+Returns the tracked `Beam` for an attached or explicit beam, and `rep`
+for the coordinate-only call.
 """
 execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
     (Base.ScopedValues.with(_STRONG_BEAM_FACTORS => _strong_beam_factors(beam),

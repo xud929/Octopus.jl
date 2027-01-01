@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [attached beam review](history/audit_todo_migration_arity_2026_12_31.md)
+closes OCT-MIGRATION-ARITY. The migration driver checks the returned
+beam count before comparing object identities in order.
+
 The [repeat audit](history/audit_todo_migration_repeats_2026_12_31.md)
 closes OCT-MIGRATION-REPEATS. Identifying missing observations in
 the older format remains separate.
@@ -105,7 +109,6 @@ delay, PIC gaps and flat W performance remain open.
 | Continue independent work during a CI watch | Open | Bind each watch to the delivered commit and attempt. Demonstrate independent progress, restart, stale observations and a failed join that prevents the next publication. | [CI](design/campaign.md#batches-and-ci) <!-- task: OCT-LOOP-CI --> |
 | Admit discoveries within approved scope | Open | Admit an eligible finding into later work without editing a frozen plan. Reject changed, duplicate, protected, unapproved and decision-dependent proposals. | [Intake](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-INTAKE --> |
 | Generate campaign reports and handoffs from evidence | Open | Reconstruct the OCT-DEPLOY totals from receipts and Git. Distinguish initial closures, in-campaign completions and new open findings. Reject dropped or duplicated checks, jobs and transfers. | [Reporting](design/campaign.md#budget-intake-and-reporting) <!-- task: OCT-LOOP-REPORT --> |
-| Attached migration return count | Open | Check the number of returned beams before comparing identities. Probe empty, short, reordered, correct and overlong returns for one and two beams and recheck the attached route. | [U11-1](history/audit_deploy_migration_2026_12_30.md#neighbour-audit) <!-- task: OCT-MIGRATION-ARITY --> |
 | Distinguish legacy and stripped migration controls | Open | Use independent producer evidence to identify early stage-7 records whose controls lost every output. Check two stripped records with the same turn_modulation format against genuine pre-stage-7 controls and report unavailable provenance explicitly. | [U4-2](history/audit_todo_migration_repeats_2026_12_31.md#older-records) <!-- task: OCT-MIGRATION-FORMAT --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Typed global draws in the suite layout check | Open | Detect top-level draws in typed assignments and typed constants while leaving typed function bodies alone. Check ordinary assignments, return annotations and the live suite census. | [U2-3](history/audit_todo_shard_header_2026_12_31.md#neighbour-audit) <!-- task: OCT-RNG-TYPED-GLOBAL --> |

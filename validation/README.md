@@ -445,8 +445,9 @@ directory that already holds a file of a record it would write. Since API
 migration stage 5 a `route=explicit|attached` argument (numerics mode only;
 default `explicit`, the call every earlier tree makes) selects how each
 record's beams reach `execute!`: `attached` attaches each beam to its task's
-source lattice and calls `execute!(task)`, asserting the call tracked the
-attached objects, so the two routes' records compare exactly through
+source lattice and calls `execute!(task)`. The driver checks the returned
+beam count first, then each object's identity in attachment order.
+The two routes' records compare exactly through
 `api_migration_compare.py`; on a tree without the attachment `route=attached`
 stops by name. Attached records carry `route = "attached"`, a key the
 comparator does not read.

@@ -1,0 +1,96 @@
+before-attached-cpu-ws_derived 1.12.4 inactive eb0e37933b591d3ae5454bb2ebe621e98db4e24239e3a69fae89aebbe9f5c602
+bare moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+artifact moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+after-attached-cpu-ws_derived 1.12.4 inactive b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+artifact moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+before-attached-cpu-ws_derived after-attached-cpu-ws_derived exact 2
+after-explicit-cpu-ws_derived 1.12.4 inactive b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+artifact moved 3
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   d840c81691a334d0ca59f21ab139d3977692e13a53aff0cd55efe4e6573325c3
+after-attached-cpu-ws_derived after-explicit-cpu-ws_derived exact 2
+after-attached-cuda-ws_derived 1.12.4 NVIDIA RTX 4500 Ada Generation b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare launches 6 threads 128
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   fa52b93fe13ba47937c441fdf7286ffe55cb516dcb05ad77cc536f2f06437d68
+artifact launches 6 threads 128
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   fa52b93fe13ba47937c441fdf7286ffe55cb516dcb05ad77cc536f2f06437d68
+after-explicit-cuda-ws_derived 1.12.4 NVIDIA RTX 4500 Ada Generation b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare launches 6 threads 128
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   fa52b93fe13ba47937c441fdf7286ffe55cb516dcb05ad77cc536f2f06437d68
+artifact launches 6 threads 128
+  lost    21
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4
+  final   fa52b93fe13ba47937c441fdf7286ffe55cb516dcb05ad77cc536f2f06437d68
+after-attached-cuda-ws_derived after-explicit-cuda-ws_derived exact 2
+before-attached-cpu-GaussianPoissonSolver 1.12.4 inactive eb0e37933b591d3ae5454bb2ebe621e98db4e24239e3a69fae89aebbe9f5c602
+bare moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+artifact moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+after-attached-cpu-GaussianPoissonSolver 1.12.4 inactive b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+artifact moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+before-attached-cpu-GaussianPoissonSolver after-attached-cpu-GaussianPoissonSolver exact 2
+after-explicit-cpu-GaussianPoissonSolver 1.12.4 inactive b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+artifact moved 18
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   271f44bcade8f6b1809eb1dbd5889d34b290807cc35b58ce18e29bf6e7526ae4 8324dc9f10c8d8038e7b8a26e4bb5baa5c678529be419c81a185eb765658edf2
+after-attached-cpu-GaussianPoissonSolver after-explicit-cpu-GaussianPoissonSolver exact 2
+after-attached-cuda-GaussianPoissonSolver 1.12.4 NVIDIA RTX 4500 Ada Generation b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare launches 51 threads 128
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   8fc4030a00b6211c7096431b74ab5f81a408623fa9dbd14fa09d6ce1273f8d86 52716b4065cd0ebed4f1ee6af0eeb35c53f4a598e22297c93aeaf0affc0bf205
+artifact launches 51 threads 128
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   8fc4030a00b6211c7096431b74ab5f81a408623fa9dbd14fa09d6ce1273f8d86 52716b4065cd0ebed4f1ee6af0eeb35c53f4a598e22297c93aeaf0affc0bf205
+after-explicit-cuda-GaussianPoissonSolver 1.12.4 NVIDIA RTX 4500 Ada Generation b0ef2791236968081744128aebbdcbdd38f3182bfe744df3f1035c023dd5b65c
+bare launches 51 threads 128
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   8fc4030a00b6211c7096431b74ab5f81a408623fa9dbd14fa09d6ce1273f8d86 52716b4065cd0ebed4f1ee6af0eeb35c53f4a598e22297c93aeaf0affc0bf205
+artifact launches 51 threads 128
+  lost    21 0
+  initial 459bdc5520eb10df01a1c8eae56270cad77a54f516b5cddc5516df80475ae5f4 0d02782ba2b8f76c7486d4b159bd511eba710495f9a54c1e3d929be05b7f3303
+  final   8fc4030a00b6211c7096431b74ab5f81a408623fa9dbd14fa09d6ce1273f8d86 52716b4065cd0ebed4f1ee6af0eeb35c53f4a598e22297c93aeaf0affc0bf205
+after-attached-cuda-GaussianPoissonSolver after-explicit-cuda-GaussianPoissonSolver exact 2

@@ -62,7 +62,7 @@ API migration stage 5 (rulings 31 and 34, the same one-spelling rule): every exe
 call every earlier tree makes, so an old-tree arm regenerated from 7e0b74a with this version is the
 route it always was. With `route=attached` it attaches each beam to its task's source lattice
 (`task.source_lattice`, `task.source_lattices`) and calls `execute!(task)`, asserting that the call
-tracked the attached objects; it requires the stage-5 attachment (`:beam in fieldnames(Lattice)`,
+returned exactly the attached beams in order. It requires the stage-5 attachment (`:beam in fieldnames(Lattice)`,
 tested on the type) and stops by name on a tree without it, never falling back to the explicit
 call. The attached route's records carry `route = "attached"`, a key the comparator does not read;
 explicit records keep their key set.
@@ -316,6 +316,8 @@ function preservation_execute!(task,beams;turns,start_turn=nothing)
     foreach((l,b)->(l.beam=b),lattices,beams)
     result=execute!(task;turns,start_turn)
     tracked=result isa Tuple ? result : (result,)
+    length(tracked)==length(beams) ||
+        error("route=attached beam count mismatch (got $(length(tracked)), expected $(length(beams)))")
     all(t===b for (t,b) in zip(tracked,beams)) || error("the attached route tracked other beams than the ones attached")
     result
 end

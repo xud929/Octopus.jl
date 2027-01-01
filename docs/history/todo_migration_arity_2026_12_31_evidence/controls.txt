@@ -1,0 +1,62 @@
+Original wrapper
+Test Summary:                                                  | Pass  Fail  Total  Time
+API migration checks the number and identity of attached beams |    6     9     15  3.1s
+Expected: route=attached beam count mismatch (got 0, expected 1)
+No exception thrown
+Expected: route=attached beam count mismatch (got 2, expected 1)
+No exception thrown
+Expected: "route=attached beam count mismatch (got 2, expected 1)"
+Message: "the attached route tracked other beams than the ones attached"
+Expected: route=attached beam count mismatch (got 0, expected 2)
+No exception thrown
+Expected: route=attached beam count mismatch (got 3, expected 2)
+No exception thrown
+Expected: "route=attached beam count mismatch (got 3, expected 2)"
+Message: "the attached route tracked other beams than the ones attached"
+Expected: route=attached beam count mismatch (got 1, expected 2)
+No exception thrown
+Expected: route=attached beam count mismatch (got 1, expected 2)
+No exception thrown
+Expected: "route=attached beam count mismatch (got 1, expected 2)"
+Message: "the attached route tracked other beams than the ones attached"
+
+Using == instead of ===
+Test Summary:                                                  | Pass  Fail  Total  Time
+API migration checks the number and identity of attached beams |   13     2     15  2.0s
+Expected: tracked other beams
+No exception thrown
+Expected: tracked other beams
+No exception thrown
+
+Corrected wrapper
+Test Summary:                                                  | Pass  Total  Time
+API migration checks the number and identity of attached beams |   15     15  0.5s
+OCT-MIGRATION-ARITY verified
+
+U5 before (actual and expected for one, then two, then initial digests)
+(true, true, true, false, true, false, true, true)
+(false, true, true, false, false, false, false, false)
+(true, true, true, false, true, false, false, true)
+(false, false, false, false, true, false, false, false)
+(false, false, true, false, false)
+
+U5 after (actual and expected for one, then two, then initial digests)
+(false, true, true, false, false, false, false, false)
+(false, true, true, false, false, false, false, false)
+(false, false, false, false, true, false, false, false)
+(false, false, false, false, true, false, false, false)
+(false, false, true, false, false)
+
+U6 before and after
+1.12.4 threads=1
+r === a = true
+r === a.rep = false
+s.next_turn[] = 1
+y === (p, q) = true
+y === (q, p) = false
+y === (p,) = false
+s.next_turn[] = 2
+y === (p, q) = true
+y === (q, p) = false
+y === (p,) = false
+ok

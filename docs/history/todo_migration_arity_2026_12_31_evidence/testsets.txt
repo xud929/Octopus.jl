@@ -1,0 +1,61 @@
+CPU, four Julia threads
+┌ Warning: rng_id 1, claimed explicitly by a lumped_radiation consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment (task_selection.jl) ===
+Test Summary:                                                                                                                                               | Pass  Total   Time
+Task selection: the tracking execution table resolves the source lattice's attached beam, and an explicit beam overrides it without touching the attachment |    7      7  33.7s
+=== extracted: Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run (task_selection.jl) ===
+Test Summary:                                                                                                                                                                    | Pass  Total   Time
+Task selection: the strong-strong execution table resolves each slot in order, the omitted second argument is the second default, and two explicit beams through one lattice run |   16     16  32.4s
+=== extracted: Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows (task_selection.jl) ===
+Test Summary:                                                                                                                                                        | Pass  Broken  Total   Time
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   25       1     26  17.9s
+=== extracted: Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam (task_selection.jl) ===
+Test Summary:                                                                                           | Pass  Total  Time
+Task selection: a replaced default keeps the task's absolute turn, and the loss record follows the beam |    4      4  9.3s
+=== extracted: Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime (task_selection.jl) ===
+Test Summary:                                                                                                         | Pass  Total  Time
+Task selection: the attached and the explicit route of one beam record the same receipts and compile the same runtime |    4      4  1.8s
+=== extracted: API migration checks the number and identity of attached beams (task_selection.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+API migration checks the number and identity of attached beams |   15     15  0.5s
+=== extracted: Task selection: configuration_report(task) resolves the default beams through the helper execute! uses, gives its refusals in the same text, and the same task executes with the beams it reported (owner decision 9b) (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                          | Pass  Total  Time
+Task selection: configuration_report(task) resolves the default beams through the helper execute! uses, gives its refusals in the same text, and the same task executes with the beams it reported (owner decision 9b) |   33     33  4.0s
+=== extracted: Both collision slots accept explicit and attached replacement windows (task_selection.jl) ===
+Test Summary:                                                         | Pass  Total  Time
+Both collision slots accept explicit and attached replacement windows |   28     28  6.0s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m52.0s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.8s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: No tracked source or document holds a control character other than newline and tab (core.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.2s
+=== extracted: Every exported API name appears in the registry snapshot (core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+=== extracted run finished; failed blocks: 0 ===
+
+CUDA active, four Julia threads
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: CUDA coverage status (core.jl) ===
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+=== extracted: Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows (task_selection.jl) ===
+Test Summary:                                                                                                                                                        | Pass  Total     Time
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   27     27  1m24.2s
+=== extracted run finished; failed blocks: 0 ===
+
+Layout and skip replay, four Julia threads
+LANE SKIP [fast]: shard control
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.7s
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+  skipped: shard control

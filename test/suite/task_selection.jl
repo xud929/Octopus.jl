@@ -595,6 +595,50 @@ end
     @test typeof(ta.runtime_entries_cache[][1]) === typeof(te.runtime_entries_cache[][1])
 end
 
+@testset "API migration checks the number and identity of attached beams" begin
+    # Exercise the driver's actual return check without running its top-level CLI.
+    # Stub the task, lattices and execute! to return malformed results. The
+    # execution tables above check the real producers.
+    path = joinpath(_suite_dir(), "..", "..", "validation", "api_migration_preservation.jl")
+    wrapper = only(u.expr for u in suite_units(read(path, String); filename=path)
+                   if u.kind == :def && u.name == "preservation_execute!")
+    probe = Core.eval(Module(:AttachedReturns), quote
+        const ROUTE = "attached"
+        mutable struct Lattice
+            beam
+        end
+        struct TrackingTask
+            source_lattice
+            result
+        end
+        execute!(task; turns, start_turn) = task.result
+        $wrapper
+        function run_case(beams, result)
+            task = length(beams) == 1 ? TrackingTask(Lattice(nothing), result) :
+                (; source_lattices=(Lattice(nothing), Lattice(nothing)), result)
+            preservation_execute!(task, beams; turns=1)
+        end
+    end)
+    check(beams, result) = Base.invokelatest(probe, beams, result)
+    a, b = [1], [2]
+    @test check((a,), a) === a
+    @test check((a,), (a,)) === (a,)
+    @test check((a,b), (a,b)) === (a,b)
+    for beams in ((a,), (a,b))
+        # Include a wrong first object at the wrong length. Count must fail first.
+        for result in ((), (beams..., a), (b, beams...))
+            message = "route=attached beam count mismatch (got $(length(result)), expected $(length(beams)))"
+            @test_throws message check(beams, result)
+        end
+    end
+    for result in (a, (a,), (b,))
+        @test_throws "route=attached beam count mismatch (got 1, expected 2)" check((a,b), result)
+    end
+    for (beams, result) in (((a,), copy(a)), ((a,b), (b,a)), ((a,b), (a,copy(b))))
+        @test_throws "tracked other beams" check(beams, result)
+    end
+end
+
 @testset "Task selection: an observer object in both lines of a strong-strong task is refused by its cause, and one per line runs" begin
     # Ruling 33 (D5-8), on the stage-5 measurement: a memory-mode BPM in a lattice used for both lines read both
     # beams into one series ([0, 0, 1, 1] over two turns), and an artifact view reached the artifact twice and was
