@@ -1,24 +1,20 @@
-# TODO closure loop · third batch ready for attended review
+# TODO closure loop · fourth batch
 
-**Status: awaiting approval, 2027-01-01.** Return to the original
-attended coordinator. The third plan ends here. No successor
-launch, shared edits or publication from this session.
+**Status: approved, 2027-01-01.** Continue the priority-based
+closure loop under the original time limit and section 8 amendment.
 
-## 1. Verify the transfer
+## 1. Check the incoming state
 
-On acnlinj4 check for a stop request and reconcile the private
-batch with its frozen schedule, the campaign clock and the live
-clients. Expect a clean private main with no remote. Match the
-tip to the last round's receipt. Confirm four successful checks,
-eight registered reviews, a released writer and no successor.
-Use the existing private round wrapper for recovery and status.
+Use the private execution checkout in the reservation on acnlinj4.
+Verify the matching client, base, queue and ticket before taking the
+writer. The first claim uses the ticket from chat start. Reconcile
+the earlier rounds and any actual jobs. Check for a stop before
+each launch. Leave shared main and the paper checkout alone.
 
 ```sh
 git status -sb
 git log -8 --oneline --decorate
 git remote -v
-git worktree list
-git diff --stat 24a168d4..HEAD
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -26,72 +22,61 @@ date +%s
 
 ## 2. Done and owed
 
-The original attended coordinator reviewed the completed plan
-under the approval in section 8. [Delivery 2](history/todo_delivery_2_2027_01_01.md)
-and CI 568 attempt 1 are reconciled. The preceding gate and
-CI serve only the earlier commit. The assembled tree below still
-requires its own full gate and watch.
+The third plan closed the bare CUDA preflight, Float16 damping,
+migration coordinate and dipole translation rows. The original
+writer verified the terminal queue and full CUDA gate on
+`0e60388c`. The parent handles [CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
+and all publication. No Julia suite or reviewer carries over.
+The prior commits' audits and the [ledger](todo.md) give the
+completion evidence and qualifications.
 
-Four substantive changes follow the plan approval in `59c5f2f7`.
+## 3. Next task
 
-* `0006bb70` closed [68.4](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
-  with a precision check before bare CUDA tracking.
-* `ba3097e7` closed [68.3](history/audit_todo_float16_damping_2027_01_01.md)
-  with damping regression coverage and corrected documentation.
-* `8b3e54fa` closed [OCT-MIGRATION-COORDINATES](history/audit_todo_migration_coordinates_2027_01_01.md)
-  and [recorded the two inherited closures](history/todo_precision_closures_2027_01_01.md).
-* The tip closes [60.4](history/audit_todo_translator_dipole_2027_01_01.md).
-  The historical cutoff reproduced and the live reader judged all
-  48 translated bends on CPU and CUDA.
+Prioritize OCT-RADIATION-METHOD, then OCT-RNG-SIGNATURE,
+OCT-RADIATION-SIGMA-HINT and OCT-SUITE-BINDINGS as time permits.
+The priorities address unintended stream claims, a hidden RNG
+state change, inaccurate migration advice, then suite ownership
+checks affecting both extraction and moving. Start by checking
+what the unmodified constructor claims for an invalid method,
+an unsupported map and valid controls. Confirm the actual behavior
+of both a raw spec and a compiled map. Preserve prior valid uses.
 
-The targeted checks are recorded in the four reviews. No suite
-or reviewer is left running here. The original coordinator owns
-the [previous delivery's CI result](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
-at `24a168d4`. Reconcile its SHA, attempt and join before any
-publication. The four-thread full gate with CUDA active on the
-exact delivery batch remains due, including the backend and
-context scripts, thread invariance and both rounding files.
-The earlier targeted results carry no release authority.
+## 4. Available time
 
-## 3. Next work
-
-Review the combined diff and receipts. Follow Start the handoff,
-Start or end a session of a multi-session plan, Finish and commit
-any change and the verification matrix. Only the attended writer
-may reconcile and publish the passing batch with unchanged
-upstream and watch its CI through the join. Reprice further work
-from the live [ledger](todo.md) under the original clock and
-exclusions. Do not reuse this completed plan.
-
-## 4. Setup
-
-Use the approved model at high effort, a private first depot,
-one host suite with four Julia threads and at most eight workers,
-and one GPU workload. Preserve the 18000-second reserve. Allow
-for the full gate, any reviewed retry, CI and closeout before
-admitting further engineering.
+The original expiry is 20:42:08 Eastern today. The private queue
+reserves 18000 seconds. Finish engineering and release the writer
+before 15:42 Eastern. Use the returned forecast at each transfer.
+The estimated costs including review, evidence and repeat checks
+are 40, 32, 26 and 38 minutes in priority order. When no eligible
+task fits, leave the remaining tasks open. The original writer
+keeps a short batch local. No extension.
 
 ## 5. Reading
 
-Read the four reviews above, [campaign guide](guides/campaign.md),
-[session transfer](guides/session_handoff.md), [testing lanes](design/testing_lanes.md)
-and [lessons](experiences.md). Check the private operating
-instructions for the approved recovery path.
+Use the Start the TODO closure loop, Understand, Start or end,
+Diagnose, Audit, Change public documentation and Finish routes
+together with the component routes for each selected task.
+Read the [radiation findings](history/audit_todo_float16_damping_2027_01_01.md#method-selection),
+the [RNG and parser findings](history/audit_todo_typed_rng_2027_01_01.md#method-signatures),
+the current tests and the [campaign guide](guides/campaign.md).
+Keep each earlier completion predicate effective on the current tree.
 
 ## 6. Decisions
 
-The original owner terms below still govern the attended session.
-Do not reopen protected declarations, deferred items, pending
-decisions or OCT-LOOP. The three radiation follow-ups and
-OCT-FRAME-PRECISION stay open for separate prioritization.
+No new owner choices, physics conventions, numerical rewrites,
+public options, external trials or OCT-LOOP work. Check the pending
+choices, deferred work and protected titles. Limit any size conversion
+change to the advice printed for an already removed keyword. Keep
+the actual excitation formula as it is.
 
 ## 7. Risks
 
-Keep the outgoing status on the tree being gated. Reconcile the
-two Gaussian timing flags in `tools/agent doctor` with the CUDA
-precision report. The earlier PIC warning concerns mesh coverage.
-The translator replay used public synthetic sources and stored
-references. No new private input or external PTC run was used.
+Measure both the automatic counter and explicit holders. Isolate
+each test. Check static and real execution at the consumer wherever
+applicable. Preserve the lesson and original evidence. At terminal
+review write an awaiting handoff and return to the original writer.
+Transfer only within the remaining authority. No additional tickets
+after expiry, revocation or uncertainty.
 
 ## 8. Approval
 
