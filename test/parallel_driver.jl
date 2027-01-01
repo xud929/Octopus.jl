@@ -1189,10 +1189,10 @@ end
 const _PW_RNG_CALLS = (:seed!, :set_global_rng!, :rand, :randn, :rand!, :randn!, :randexp, :shuffle, :shuffle!,
                        :randperm, :randcycle, :randsubseq)
 
-# Whether an expression defines a function, macro or type (its body runs when called, from a unit).
-_pw_is_definition(ex) = ex isa Expr && (ex.head in (:function, :macro, :struct, :abstract, :primitive) ||
-    (ex.head === :(=) && ex.args[1] isa Expr && ex.args[1].head in (:call, :where, :(::))) ||
-    (ex.head === :macrocall && _pw_is_definition(ex.args[end])) || (ex.head === :const && _pw_is_definition(ex.args[1])))
+# A short method defers its body even with a return type or where clause.
+# In x::T = value, both T and value are evaluated as the file loads.
+_pw_is_definition(ex) = ex isa Expr && (ex.head in (:function, :->, :macro, :struct, :abstract, :primitive) ||
+    (ex.head === :(=) && _su_signature_call(ex.args[1]) !== nothing))
 
 # Whether a call's first argument names an explicit generator: a variable whose name
 # says rng, or a generator's constructor. A heuristic, stated: `rand(Float64)` reads
@@ -1201,9 +1201,10 @@ _pw_is_definition(ex) = ex isa Expr && (ex.head in (:function, :macro, :struct, 
 _pw_explicit_rng(a) = (a isa Symbol && occursin("rng", lowercase(string(a)))) ||
     (a isa Expr && a.head === :call && a.args[1] in (:Xoshiro, :MersenneTwister, :StableRNG, :RandomDevice))
 
-function _pw_rng_calls!(acc, ex)
+function _pw_rng_calls!(acc, ex; statement=true)
     ex isa Expr || return acc
     ex.head === :quote && return acc
+    statement && _pw_is_definition(ex) && return acc
     if ex.head === :call
         f = ex.args[1]
         name = f isa Symbol ? f : (f isa Expr && f.head === :(.) && f.args[end] isa QuoteNode ? f.args[end].value : nothing)
@@ -1212,7 +1213,15 @@ function _pw_rng_calls!(acc, ex)
             push!(acc, name)
         end
     end
-    foreach(a -> _pw_rng_calls!(acc, a), ex.args)
+    # A block can mix definitions and eager assignments. A function literal
+    # stored in a binding is deferred, but one passed to a call can run now.
+    nested = ex.head in (:block, :toplevel, :const, :global, :local, :(=), :if, :elseif, :let)
+    for a in ex.args
+        # @inline can wrap a method. Check each argument separately so a
+        # trailing definition cannot hide a draw in an earlier argument.
+        wrapped = ex.head === :macrocall && !Meta.isexpr(a, :->)
+        _pw_rng_calls!(acc, a; statement=statement && (nested || wrapped))
+    end
     return acc
 end
 
@@ -1225,12 +1234,14 @@ something that moves the state the bracket restores (`_PW_RNG_CALLS` without an
 explicit generator, or `set_global_rng!`): such a statement runs OUTSIDE the
 bracket, so what it leaves reaches every later unit (in the sequential form, every
 later file), the order dependence the bracket removes (audit lead U33-5; the stage 2
-review's L1). One line per statement, empty when there is none.
+review's L1). This syntax check skips method signatures with their bodies
+and cannot follow indirect calls or macro expansion. One line per statement,
+empty when there is none.
 """
 function pw_rng_escapes(units_by_file)
     out = String[]
     for (f, units) in sort!(collect(units_by_file); by=first), (k, u) in enumerate(units)
-        (pw_testset_unit(u.kind, u.expr) || _pw_is_definition(u.expr)) && continue
+        pw_testset_unit(u.kind, u.expr) && continue
         hit = unique(_pw_rng_calls!(Symbol[], u.expr))
         isempty(hit) || push!(out, "$(f):$(u.first) (top-level statement $(k)) calls $(join(hit, ", ")) outside any testset unit")
     end

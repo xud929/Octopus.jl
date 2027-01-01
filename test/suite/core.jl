@@ -1973,6 +1973,31 @@ end
         @test escapes == ["e.jl:1 (top-level statement 1) calls rand outside any testset unit",
                           "e.jl:9 (top-level statement 5) calls seed! outside any testset unit",
                           "e.jl:10 (top-level statement 6) calls set_global_rng! outside any testset unit"]
+        # A typed binding evaluates its initializer now. A return annotation
+        # leaves the method body deferred, including under a statement wrapper.
+        typed = suite_units("""
+            a = rand()
+            b::Float64 = rand()
+            const c::Float64 = Random.randn()
+            global d::Float64 = rand(rng)
+            f()::Float64 = rand()
+            (g(x::T)::T) where T = rand()
+            @inline h(x)::Float64 = rand()
+            begin k()::Float64 = rand() end
+            global m()::Float64 = rand()
+            callback::Function = x -> rand()
+            sampler::Function = function sample(x)::Float64; rand(); end
+            y::Float64 = (() -> rand())()
+            z = map(i -> rand(), 1:2)
+            w::Float64 = @something rand() (i -> i)
+            """; filename="typed.jl")
+        @test pw_rng_escapes(Dict("typed.jl" => typed)) == [
+            "typed.jl:1 (top-level statement 1) calls rand outside any testset unit",
+            "typed.jl:2 (top-level statement 2) calls rand outside any testset unit",
+            "typed.jl:3 (top-level statement 3) calls randn outside any testset unit",
+            "typed.jl:12 (top-level statement 12) calls rand outside any testset unit",
+            "typed.jl:13 (top-level statement 13) calls rand outside any testset unit",
+            "typed.jl:14 (top-level statement 14) calls rand outside any testset unit"]
         # The join's command line, with no report at all: red, and says so.
         out = IOBuffer()
         p = run(pipeline(ignorestatus(`$(Base.julia_cmd()) --startup-file=no $(joinpath(testdir, "join_shard_reports.jl")) auto`);

@@ -1,0 +1,75 @@
+Selected test summaries and skip banners from Pkg.test
+
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers | 8 8 4.9s
+=== PARALLEL GATE: 2 suite files, at most 1 workers at a time, lane=fast ===
+order (slowest first, measured cuda minutes): cuda_validation.jl 26.1, core.jl 5.1
+===== worker log: core.jl (ok, 6.3 min) =====
+CUDA coverage status | 3 3 0.5s
+Architecture integrity | 49 49 3m35.0s
+every public configuration schema is exported | 28 28 1.6s
+No method grows a Core.Box outside the argued allowlist | 7 7 3.4s
+Every export is documented | 1 1 2.1s
+Observer schema keys must name public fields | 4 4 4.3s
+The module precompiles without overwriting its own methods | 5 5 50.0s
+Metadata queries and the validator check declarations, not themselves | 27 27 6.1s
+The U12-8 probe leaves the drift's class form as it found it | 2 2 0.1s
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) | 5 5 0.3s
+A refused friendly-type claim leaves the drift's class form and the registry as it found them | 4 4 0.1s
+The element registry's save and restore cover every container a registration writes | 10 10 6.6s
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason | 9 9 1.4s
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) | 11 11 3.0s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) | 8 8 3.7s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own | 20 20 12.8s
+No docstring is detached by comment lines | 11 11 0.3s
+No tracked source or document holds a control character other than newline and tab | 3 3 0.3s
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext | 8 8 1.5s
+The documented configuration-status vocabulary is the real one | 9 9 2.3s
+Every exported API name appears in the registry snapshot | 17 17 0.7s
+Every registry type describes itself | 12 12 1.5s
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once | 60 60 26.3s
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation | 113 113 15.9s
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved | 2 2 0.0s
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found | 3 3 0.0s
+The run left every package image this process mapped in place | 2 2 0.3s
+===== worker log: cuda_validation.jl (ok, 0.3 min) =====
+LANE SKIP [fast]: CUDA-requiring validation scripts run in the gate's CUDA arm
+The run left every package image this process mapped in place | 2 2 0.4s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 1 at a time, wall 6.8 min ===
+file verdict wall done skip fail pass failed errored broken
+core.jl ok 6.3 min 26 0 0 431 0 0 0
+cuda_validation.jl ok 0.3 min 0 1 0 0 0 0 0
+testset units expected: 27; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once | 10 10 0.6s
+The run left every package image this process mapped in place | 2 2 0.2s
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+skipped: CUDA-requiring validation scripts run in the gate's CUDA arm
+=== ONLY core,cuda_validation: 28 suite files NOT RUN ===
+not run: analysis_twiss.jl
+not run: lattice_machine.jl
+not run: elements_tracking.jl
+not run: beam_core.jl
+not run: strong_strong.jl
+not run: cuda.jl
+not run: turn_modulation.jl
+not run: contracts_metadata.jl
+not run: artifact_observers.jl
+not run: strong_beam_scales.jl
+not run: machine_composition.jl
+not run: madx_geometry.jl
+not run: madx_expressions.jl
+not run: ptc_elements.jl
+not run: madx_translator.jl
+not run: madx_reference.jl
+not run: madx_ptc.jl
+not run: large_lattice_execution.jl
+not run: element_constructors.jl
+not run: lattice_identity.jl
+not run: emittance_interface.jl
+not run: beam_reference.jl
+not run: task_selection.jl
+not run: reference_preparation.jl
+not run: mpi.jl
+not run: examples_validation.jl
+not run: rounding_float64.jl
+not run: rounding_float32.jl
+Testing Octopus tests passed

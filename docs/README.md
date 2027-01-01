@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Typed globals in the suite RNG check](history/audit_todo_typed_rng_2027_01_01.md)
+  compares load-time RNG changes with the layout diagnostics for typed
+  initializers, return annotations and callbacks.
+<!-- indexed-wholesale: history/audit_todo_typed_rng_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_typed_rng_2027_01_01_evidence -->
+
 - [Fixed lengths in dual cavity maps](history/audit_todo_dual_cavities_2027_01_01.md)
   checks the spec and runtime surveys, static and live kicks, and refusal
   of derivatives in the surveyed length.

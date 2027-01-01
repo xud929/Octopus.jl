@@ -1,0 +1,25 @@
+source	draws	before_reports	after_reports
+x = rand()	1	1	1
+const x = rand()	1	1	1
+x::Float64 = rand()	1	0	1
+const x::Float64 = Random.rand()	1	0	1
+global x::Float64 = rand()	1	1	1
+x::Float64 = rand(Xoshiro(4))	0	0	0
+x::typeof(rand()) = 1.0	1	0	1
+f() = rand()	0	0	0
+f()::Float64 = rand()	0	0	0
+(f(x::T)::T) where T = rand()	0	0	0
+function f(x)::Float64; rand(); end	0	0	0
+@inline f(x)::Float64 = rand()	0	0	0
+begin f(x)::Float64 = rand() end	0	1	0
+global f(x)::Float64 = rand()	0	1	0
+x = y -> rand()	0	1	0
+x::Function = y -> rand()	0	0	0
+x::Function = function f(y)::Float64; rand(); end	0	0	0
+x::Function = let y = rand(); z -> y + z end	1	0	1
+x::Float64 = (() -> rand())()	1	0	1
+x = (function (); rand(); end)()	1	1	1
+x::Float64 = @something rand() (y -> y)	1	0	1
+x = @something rand() (f()::Float64 = 2.0)	1	1	1
+x = map(i -> rand(), 1:1)	1	1	1
+x = map(1:1) do i; rand(); end	1	1	1

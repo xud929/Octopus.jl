@@ -323,3 +323,14 @@ conversion. Check the same arc on the spec and compiled map.
 Before extracting a value for a fixed survey, seed the length
 itself and try a nested dual with zero outer partials. A silent
 conversion would lose the derivative of the RF slip distance.
+
+## Check when a typed expression runs (2027-01-01)
+
+The [suite RNG review](history/audit_todo_typed_rng_2027_01_01.md)
+found the same outer `::` on a global binding and a method with a
+return type. Only the binding consumed a draw when Julia loaded the
+file. Peel the signature down to its call before treating an assignment
+as a method. Check the next RNG state in a fresh module for each
+form. Include a stored closure and the same closure called immediately.
+A macro's last argument can also be a definition while an earlier
+argument draws. Inspect each argument separately.

@@ -40,6 +40,15 @@ end
 # `a, b` on the left of `=`: the names, comma-joined (`unit_names` splits them).
 _su_tuple_names(t) = join((string(a) for a in t.args if a isa Symbol), ",")
 
+# A return annotation wraps a call, whereas a typed binding wraps a name.
+# The layout check and method ownership must agree about that distinction.
+function _su_signature_call(sig)
+    while sig isa Expr && sig.head in (:where, :(::))
+        sig = sig.args[1]
+    end
+    return sig isa Expr && sig.head === :call ? sig : nothing
+end
+
 function _su_classify(ex)
     ex isa Expr || return (:other, "")
     h = ex.head
@@ -71,11 +80,8 @@ function _su_classify(ex)
         end
         # In (receiver::Map)(x), receiver is a local argument. The
         # extractor and mover need this method with the Map definition.
-        sig = lhs
-        while sig isa Expr && sig.head in (:where, :(::))
-            sig = sig.args[1]
-        end
-        if sig isa Expr && sig.head === :call
+        sig = _su_signature_call(lhs)
+        if sig !== nothing
             receiver = sig.args[1]
             if receiver isa Expr && receiver.head === :(::)
                 return (:method, _su_signature_name(last(receiver.args)))
