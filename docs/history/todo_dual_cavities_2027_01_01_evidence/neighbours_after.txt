@@ -1,0 +1,6 @@
+sort!(collect(rows)) = [:runtime_ok => 48, :spec_ok => 48]
+8 raw, 24 ordinary, 24 active
+drift spec=0.25 runtime=0.25
+solenoid spec=0.25 runtime=0.25
+rf_cavity spec=0.25 runtime=0.25
+thin_crab_cavity spec=0.0 runtime=0.0

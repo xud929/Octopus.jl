@@ -1,0 +1,17 @@
+Julia 1.12.4, threads 4, ForwardDiff 1.5.1, CUDA 6.3.1, NVIDIA RTX 4500 Ada Generation
+ThinRFCavitySpec gpu=false L=0.0 live=false dpz=0.6126917556077236 finite_difference=0.6126917556077842 max_value=0.0 max_derivative=3.340890931957663e-13
+ThinRFCavitySpec gpu=false L=0.0 live=true dpz=0.6126917556077236 finite_difference=0.6126917556077842 max_value=0.0 max_derivative=3.340890931957663e-13
+ThinRFCavitySpec gpu=false L=0.625 live=false dpz=0.6137345652415076 finite_difference=0.6137345652418844 max_value=8.673617379884035e-19 max_derivative=2.3386644183720495e-12
+ThinRFCavitySpec gpu=false L=0.625 live=true dpz=0.6137345652415076 finite_difference=0.6137345652418844 max_value=8.673617379884035e-19 max_derivative=2.3386644183720495e-12
+ThinAcceleratingCavitySpec gpu=false L=0.0 live=false dpz=-0.14368359174936904 finite_difference=-0.1436835917518806 max_value=0.0 max_derivative=2.5115742818826448e-12
+ThinAcceleratingCavitySpec gpu=false L=0.0 live=true dpz=-0.14368359174936904 finite_difference=-0.1436835917518806 max_value=0.0 max_derivative=2.5115742818826448e-12
+ThinAcceleratingCavitySpec gpu=false L=0.625 live=false dpz=-0.14368024876128183 finite_difference=-0.14368024876398522 max_value=0.0 max_derivative=2.703393064962256e-12
+ThinAcceleratingCavitySpec gpu=false L=0.625 live=true dpz=-0.14368024876128183 finite_difference=-0.14368024876398522 max_value=0.0 max_derivative=2.703393064962256e-12
+ThinRFCavitySpec gpu=true L=0.0 live=false dpz=0.6126917556077236 finite_difference=0.6126917556077842 max_value=0.0 max_derivative=3.340890931957663e-13
+ThinRFCavitySpec gpu=true L=0.0 live=true dpz=0.6126917556077236 finite_difference=0.6126917556077842 max_value=0.0 max_derivative=3.340890931957663e-13
+ThinRFCavitySpec gpu=true L=0.625 live=false dpz=0.6137345652415074 finite_difference=0.613734565241657 max_value=0.0 max_derivative=2.3386652857337875e-12
+ThinRFCavitySpec gpu=true L=0.625 live=true dpz=0.6137345652415074 finite_difference=0.613734565241657 max_value=0.0 max_derivative=2.3386652857337875e-12
+ThinAcceleratingCavitySpec gpu=true L=0.0 live=false dpz=-0.14368359174936904 finite_difference=-0.14368359175215062 max_value=0.0 max_derivative=2.781580521471483e-12
+ThinAcceleratingCavitySpec gpu=true L=0.0 live=true dpz=-0.14368359174936904 finite_difference=-0.14368359175215062 max_value=0.0 max_derivative=2.781580521471483e-12
+ThinAcceleratingCavitySpec gpu=true L=0.625 live=false dpz=-0.14368024876128196 finite_difference=-0.14368024876401364 max_value=0.0 max_derivative=2.731675996514582e-12
+ThinAcceleratingCavitySpec gpu=true L=0.625 live=true dpz=-0.14368024876128196 finite_difference=-0.14368024876401364 max_value=0.0 max_derivative=2.731675996514582e-12

@@ -19,7 +19,7 @@ number the spec walk reads for the spec that compiles to it
 compiled type is the spec's own (the suite compares them for every registered
 kind's runtime example, wrapped and kept whole):
 
-- a kind whose compile keeps its length, `Float64(op.L)`: the lattice magnets
+- a kind whose compile keeps its length, `_survey_length(op.L)`: the lattice magnets
   (drift, quadrupole, sextupole, octupole, multipole, sbend), the solenoid, the
   PTC corrector and cavities, and the two thin cavities, whose `L` buys drift
   space around the kick;
@@ -58,7 +58,7 @@ _runtime_arc_step(op) = (len = _runtime_arc_length(op); len === nothing ? NaN : 
 
 # The kinds whose compile keeps the spec's length in an `L` field.
 _runtime_arc_length(op::Union{LatticeMagnet,Solenoid,Corrector,RFCavity,CrabCavity,
-                              ThinRFCavity,ThinAcceleratingCavity}) = Float64(op.L)
+                              ThinRFCavity,ThinAcceleratingCavity}) = _survey_length(op.L)
 
 # The zero-length kinds: their specs declare no `L` (the spec walk reads 0.0).
 # The aperture's method is in src/elements/aperture.jl, which is included after

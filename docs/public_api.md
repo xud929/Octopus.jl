@@ -1542,6 +1542,12 @@ committed MAD-X `SURVEY` reference by `MADXSurveyConsistencyContract`).
 Supply element specs for geometry. A compiled operation may retain its
 length while losing design orientation, so `survey` refuses it by type.
 
+When ForwardDiff promotes a fixed length along with a field such as
+`ThinRFCavitySpec` strength, the survey reads the length's value in
+`Float64`. The map keeps its dual parameters. A nonzero partial in
+`L` itself, including a nested partial, is refused by the survey.
+Use fixed geometry when differentiating a field through a task.
+
 Composition omits `nothing` children. A runtime tuple passed to `track!`,
 `one_turn_matrix` or `analyze` must instead contain callable operations.
 Only fused tracking traverses nested tuples. Use a compiled line for a

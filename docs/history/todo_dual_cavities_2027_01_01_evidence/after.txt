@@ -1,0 +1,56 @@
+Threads.nthreads() = 4
+VERSION = v"1.12.4"
+pkgversion(ForwardDiff) = v"1.5.1"
+Base.get_extension(Octopus, :OctopusForwardDiffExt) = OctopusForwardDiffExt
+Octopus.ThinRFCavitySpec 0.0 live=false L=Dual{Nothing}(0.0,0.0)
+ordinary ((0.003, 0.002, -0.0001, -0.0003, 0.03502351089577345, 0.008128969129042101), 1, nothing)
+dual ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03502351089577345,0.002331238342442398), Dual{Nothing}(0.008128969129042101,0.6126917556077236)), 1, nothing)
+bare (Dual{Nothing}(0.0,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.31,0.0), Dual{Nothing}(0.008128969129042101,0.6126917556077236))
+raw L ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03502351089577345,0.002331238342442398), Dual{Nothing}(0.008128969129042101,0.6126917556077236)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+two MethodError Float64 #_validate_reference_chain#2744:3556, _validate_reference_chain:3510, _bind_line_entries:3018, #_runtime_entries##0:2758, _runtime_entries:2754
+Octopus.ThinRFCavitySpec 0.0 live=true L=Dual{Nothing}(0.0,0.0)
+ordinary ((0.003, 0.002, -0.0001, -0.0003, 0.03502351089577345, 0.008128969129042101), 1, nothing)
+dual ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03502351089577345,0.002331238342442398), Dual{Nothing}(0.008128969129042101,0.6126917556077236)), 1, nothing)
+bare (Dual{Nothing}(0.0,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.19,0.0), Dual{Nothing}(0.0070497661416074,0.5048370628774281))
+raw L ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03502351089577345,0.002331238342442398), Dual{Nothing}(0.008128969129042101,0.6126917556077236)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+two MethodError Float64 #_validate_reference_chain#2744:3556, _validate_reference_chain:3510, _bind_line_entries:3018, #_runtime_entries##0:2758, _runtime_entries:2754
+Octopus.ThinRFCavitySpec 0.625 live=false L=Dual{Nothing}(0.625,0.0)
+ordinary ((0.00424370895719759, 0.002, -0.0002865563435796384, -0.0003, 0.03516089744200979, 0.00813940417697754), 1, nothing)
+dual ((Dual{Nothing}(0.004243708957197589,-0.0003774175075823904), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.00028655634357963836,5.661262613735855e-5), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03516089744200979,0.0023451064711740503), Dual{Nothing}(0.00813940417697754,0.6137345652415076)), 1, nothing)
+bare (Dual{Nothing}(0.625,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.31,0.0), Dual{Nothing}(0.00812892093643247,0.6126869395545492))
+raw L ((Dual{Nothing}(0.004243708957197589,-0.0003774175075823904), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.00028655634357963836,5.661262613735855e-5), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03516089744200979,0.0023451064711740503), Dual{Nothing}(0.00813940417697754,0.6137345652415076)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+two MethodError Float64 #_validate_reference_chain#2744:3556, _validate_reference_chain:3510, _bind_line_entries:3018, #_runtime_entries##0:2758, _runtime_entries:2754
+Octopus.ThinRFCavitySpec 0.625 live=true L=Dual{Nothing}(0.625,0.0)
+ordinary ((0.00424370895719759, 0.002, -0.0002865563435796384, -0.0003, 0.03516089744200979, 0.00813940417697754), 1, nothing)
+dual ((Dual{Nothing}(0.004243708957197589,-0.0003774175075823904), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.00028655634357963836,5.661262613735855e-5), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03516089744200979,0.0023451064711740503), Dual{Nothing}(0.00813940417697754,0.6137345652415076)), 1, nothing)
+bare (Dual{Nothing}(0.625,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.19,0.0), Dual{Nothing}(0.007049714201352285,0.5048318717090566))
+raw L ((Dual{Nothing}(0.004243708957197589,-0.0003774175075823904), Dual{Nothing}(0.002,0.0), Dual{Nothing}(-0.00028655634357963836,5.661262613735855e-5), Dual{Nothing}(-0.0003,0.0), Dual{Nothing}(0.03516089744200979,0.0023451064711740503), Dual{Nothing}(0.00813940417697754,0.6137345652415076)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+two MethodError Float64 #_validate_reference_chain#2744:3556, _validate_reference_chain:3510, _bind_line_entries:3018, #_runtime_entries##0:2758, _runtime_entries:2754
+Octopus.ThinAcceleratingCavitySpec 0.0 live=false L=Dual{Nothing}(0.0,0.0)
+ordinary ((0.003, 0.001980010975073101, -0.0001, -0.0002970016462609652, 0.03503306406872573, 0.0005471653902400733), 1, nothing)
+dual ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.03503306406872573,0.0032671184632589063), Dual{Nothing}(0.0005471653902400733,-0.14368359174936904)), 1, nothing)
+bare (Dual{Nothing}(0.0,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.31,0.0), Dual{Nothing}(0.0005471653902400733,-0.14368359174936904))
+raw L ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.03503306406872573,0.0032671184632589063), Dual{Nothing}(0.0005471653902400733,-0.14368359174936904)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+Octopus.ThinAcceleratingCavitySpec 0.0 live=true L=Dual{Nothing}(0.0,0.0)
+ordinary ((0.003, 0.001980010975073101, -0.0001, -0.0002970016462609652, 0.03503306406872573, 0.0005471653902400733), 1, nothing)
+dual ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.03503306406872573,0.0032671184632589063), Dual{Nothing}(0.0005471653902400733,-0.14368359174936904)), 1, nothing)
+bare (Dual{Nothing}(0.0,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.19,0.0), Dual{Nothing}(0.0009000484264438055,-0.10874376928227535))
+raw L ((Dual{Nothing}(0.003,0.0), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.0001,0.0), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.03503306406872573,0.0032671184632589063), Dual{Nothing}(0.0005471653902400733,-0.14368359174936904)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+Octopus.ThinAcceleratingCavitySpec 0.625 live=false L=Dual{Nothing}(0.625,0.0)
+ordinary ((0.004242170037160162, 0.001980010975073101, -0.00028632550557402425, -0.0002970016462609652, 0.0350318014115464, 0.0005471991892601749), 1, nothing)
+dual ((Dual{Nothing}(0.004242170037160162,-0.0005289332875480446), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.00028632550557402425,7.933999313220667e-5), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.0350318014115464,0.003268141915528541), Dual{Nothing}(0.0005471991892601749,-0.14368024876128183)), 1, nothing)
+bare (Dual{Nothing}(0.625,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.31,0.0), Dual{Nothing}(0.0005471991892601749,-0.14368024876128183))
+raw L ((Dual{Nothing}(0.004242170037160162,-0.0005289332875480446), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.00028632550557402425,7.933999313220667e-5), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.0350318014115464,0.003268141915528541), Dual{Nothing}(0.0005471991892601749,-0.14368024876128183)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304
+Octopus.ThinAcceleratingCavitySpec 0.625 live=true L=Dual{Nothing}(0.625,0.0)
+ordinary ((0.004242170037160162, 0.001980010975073101, -0.00028632550557402425, -0.0002970016462609652, 0.0350318014115464, 0.0005471991892601749), 1, nothing)
+dual ((Dual{Nothing}(0.004242170037160162,-0.0005289332875480446), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.00028632550557402425,7.933999313220667e-5), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.0350318014115464,0.003268141915528541), Dual{Nothing}(0.0005471991892601749,-0.14368024876128183)), 1, nothing)
+bare (Dual{Nothing}(0.625,0.0), Dual{Nothing}(0.01,1.0), Dual{Nothing}(0.19,0.0), Dual{Nothing}(0.0009000762617007302,-0.10874101720968057))
+raw L ((Dual{Nothing}(0.004242170037160162,-0.0005289332875480446), Dual{Nothing}(0.001980010975073101,-0.0019778354129380755), Dual{Nothing}(-0.00028632550557402425,7.933999313220667e-5), Dual{Nothing}(-0.0002970016462609652,0.00029667531194071126), Dual{Nothing}(0.0350318014115464,0.003268141915528541), Dual{Nothing}(0.0005471991892601749,-0.14368024876128183)), 1, nothing)
+beam MethodError Float64 _strong_beam_factors:1511, #execute!#2650:1304, execute!:1304

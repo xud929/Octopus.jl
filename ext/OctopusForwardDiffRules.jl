@@ -187,3 +187,12 @@ function Octopus._series_settled(nxt::ForwardDiff.Dual{T,V,N}, acc::ForwardDiff.
     pn, pa, pt = ForwardDiff.partials(nxt), ForwardDiff.partials(acc), ForwardDiff.partials(t)
     return all(k -> (_fd_all_zero(pa[k]) && _fd_all_zero(pt[k])) || Octopus._series_settled(pn[k], pa[k], pt[k]), 1:N)
 end
+
+# The Float64 survey may unwrap a promoted constant, but dropping an
+# active length would lose derivatives of the arc and the RF slip share.
+# Check every partial and recurse on the value for nested duals.
+function Octopus._survey_length(L::ForwardDiff.Dual)
+    all(_fd_all_zero, ForwardDiff.partials(L)) || throw(ArgumentError(
+        "the line survey requires a fixed L. Differentiate the field at fixed length."))
+    return Octopus._survey_length(ForwardDiff.value(L))
+end

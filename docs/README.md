@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Fixed lengths in dual cavity maps](history/audit_todo_dual_cavities_2027_01_01.md)
+  checks the spec and runtime surveys, static and live kicks, and refusal
+  of derivatives in the surveyed length.
+<!-- indexed-wholesale: history/audit_todo_dual_cavities_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_dual_cavities_2027_01_01_evidence -->
+
 - [Thick magnet strength updates](history/audit_todo_magnet_strengths_2027_01_01.md)
   checks named refusals and tuple updates on static and moving magnets.
 <!-- indexed-wholesale: history/audit_todo_magnet_strengths_2027_01_01_unit_reports -->

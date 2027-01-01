@@ -311,3 +311,15 @@ numeric map and the live binding each read. Compare both with a
 fresh numeric map at the same offset. A rejected write must leave
 the cached task usable. Test thin magnets separately because they
 read integrated names again when they compile.
+
+## A promoted field can change the survey input (2027-01-01)
+
+In the [thin cavity review](history/audit_todo_dual_cavities_2027_01_01.md)
+a strength derivative made the default length a dual number with
+zero partials. The bare kick worked. The task failed while counting
+accelerating cavities, even on a line with only a ring cavity.
+Change just the stored length to a plain number to isolate that
+conversion. Check the same arc on the spec and compiled map.
+Before extracting a value for a fixed survey, seed the length
+itself and try a nested dual with zero outer partials. A silent
+conversion would lose the derivative of the RF slip distance.

@@ -932,6 +932,13 @@ Base.iterate(spec::ElementSpec{:line}, st=1) =
 Base.firstindex(spec::ElementSpec{:line}) = 1
 Base.lastindex(spec::ElementSpec{:line}) = length(spec)
 
+_length_owner(entry::LineEntry) = "$(entry_path(entry)): "
+_length_owner(spec) = "$(kind(spec)) $(getparam(spec, :name, "")): "
+
+# Spec and runtime walks share this conversion. ForwardDiff can promote a
+# fixed length along with a field being differentiated (e.g. RF strength).
+_survey_length(L) = Float64(L)
+
 """
 Length of a placement as a plain `Float64`, evaluating a knob-valued `:L`.
 
@@ -945,12 +952,10 @@ length tracked to the end and then died at the reporting step, losing the result
 same walk runs in `execute!`'s catch block, so it also masked whatever original
 error had stopped the run (2026-08-05_b audit, U13-5; and see U13-2).
 """
-_length_owner(entry::LineEntry) = "$(entry_path(entry)): "
-_length_owner(spec) = "$(kind(spec)) $(getparam(spec, :name, "")): "
 function _placement_length_value(v, owner)
-    v isa AbstractKnobExpression || return Float64(v)
+    v isa AbstractKnobExpression || return _survey_length(v)
     _has_turn_value(v) && throw(ArgumentError("$(_length_owner(owner))L feeds the line survey and cannot be a turn value"))
-    return Float64(knob_value(v))
+    return _survey_length(knob_value(v))
 end
 
 """
@@ -990,7 +995,7 @@ function _placement_length(entry::LineEntry)
     return _placement_length_value(getparam(entry, :L, 0.0), entry)
 end
 _placement_length(spec::ElementSpec{:line}) =
-    hasparam(spec, :L) ? Float64(param(spec, :L)) : total_length(spec)
+    hasparam(spec, :L) ? _survey_length(param(spec, :L)) : total_length(spec)
 
 """
     s_positions(line)

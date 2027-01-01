@@ -1,0 +1,75 @@
+## Regression
+Testset | Pass Total Time
+The arc survey accepts fixed dual lengths and refuses length derivatives | 30 30 6.5s
+Thin cavity tasks retain a static derivative beside a live phase | 176 176 39.2s
+
+## Neighbours
+Testset | Pass Total Time
+Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) | 58 58 10.0s
+The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) | 17 17 16.1s
+A live Float64 cavity field participates in promotion before conversion | 8 8 3.1s
+Survey inputs remain fixed while physical offsets and kicks can move | 23 23 1.6s
+Physical noise inputs preserve derivatives on static parameters | 8 8 10.6s
+A refusal names the turn value, its fields, the element and a bad nominal | 15 15 36.4s
+Turn values: thin and finite RF and crab realisers match numeric construction and survey | 224 224 22.2s
+RF cavity closes the longitudinal plane | 39 39 2.2s
+Accelerating cavity changes the reference exactly (Scope B) | 17 17 3.1s
+Cavity chain composition, single-pass refusal, harmon resolution | 9 9 6.5s
+Floor survey refuses compiled geometry and keeps spec placements | 15 15 1.7s
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does | 54 54 2m08.9s
+Element constructors: every friendly constructor's keyword, typed, positional and template spellings reach one normalization, derived from the registry | 422 422 27.2s
+CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched | 10 10 9.9s
+A moving single-pass gain binds the next cavity and the recorded exit | 66 66 1m23.0s
+
+## Structural
+Testset | Pass Total Time
+Architecture integrity | 49 49 3m08.6s
+Every export is documented | 1 1 1.8s
+No docstring is detached by comment lines | 11 11 0.2s
+Every exported API name appears in the registry snapshot | 17 17 0.6s
+No tracked source or document holds a control character other than newline and tab | 3 3 0.2s
+CUDA coverage status | 3 3 0.2s
+MAD-X survey consistency | 20 20 4.2s
+Nested lines have length, reflection keeps state, folded sugar is rejected everywhere | 48 48 5.7s
+Machine description: the friendly constructors accept knob expressions (D10) | 125 125 17.8s
+Turn values: dynamic expressions reject differentiable inputs | 4 4 0.5s
+
+## Before the repair
+!!! block failed: The arc survey accepts fixed dual lengths and refuses length derivatives -- Some tests did not pass: 6 passed, 7 failed, 17 errored, 0 broken.
+!!! block failed: Thin cavity tasks retain a static derivative beside a live phase -- Some tests did not pass: 13 passed, 0 failed, 1 errored, 0 broken.
+Single-thread repeat, exit 1
+ERROR: LoadError: Some tests did not pass: 6 passed, 7 failed, 17 errored, 0 broken.
+
+## Metadata and symplecticity
+Julia 1.12.4, threads 4, ForwardDiff 1.5.1, GPU NVIDIA RTX 4500 Ada Generation
+element_help line BeamLine
+element_help thin_rf_cavity ThinRFCavitySpec
+element_help thin_accelerating_cavity ThinAcceleratingCavitySpec
+element metadata passed, errors 0
+registry snapshot matches
+SymplecticityContract passed, ThinRFCavity residual 4.884981308350689e-14
+
+## Single-thread repeat
+Test Summary:                                                            | Pass  Total  Time
+The arc survey accepts fixed dual lengths and refuses length derivatives |   30     30  7.1s
+Test Summary:                                                    | Pass  Total   Time
+Thin cavity tasks retain a static derivative beside a live phase |  176    176  41.7s
+71.6 verified
+
+## Resolved lengths
+ThinRFCavitySpec L=Dual{Nothing}(0.375,0.0) survey=0.375
+ThinRFCavitySpec L=Dual{Nothing}(0.375,1.0) survey=refused
+ThinRFCavitySpec L=Dual{Nothing}(0.375,0.0) survey=0.375
+ThinAcceleratingCavitySpec L=Dual{Nothing}(0.375,0.0) survey=0.375
+ThinAcceleratingCavitySpec L=Dual{Nothing}(0.375,1.0) survey=refused
+ThinAcceleratingCavitySpec L=Dual{Nothing}(0.375,0.0) survey=0.375
+
+## Layout control
+LANE SKIP [fast]: shard control
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.7s
+
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+  skipped: shard control
+This lane is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).

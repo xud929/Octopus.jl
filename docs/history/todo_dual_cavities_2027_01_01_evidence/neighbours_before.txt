@@ -1,0 +1,6 @@
+sort!(collect(rows)) = [:runtime_conversion => 48, :spec_conversion => 48]
+8 raw, 24 ordinary, 24 active
+drift spec=conversion runtime=conversion
+solenoid spec=conversion runtime=conversion
+rf_cavity spec=conversion runtime=conversion
+thin_crab_cavity spec=0.0 runtime=0.0

@@ -3819,6 +3819,76 @@ end
     @test all(x -> iszero(only(ForwardDiff.partials(x))),(a.phase...,a.strengthX[2]))
 end
 
+@testset "The arc survey accepts fixed dual lengths and refuses length derivatives" begin
+    O = Octopus
+    d = ForwardDiff.Dual(0.01, 1.0)
+    for ctor in (ThinRFCavitySpec, ThinAcceleratingCavitySpec)
+        # The other field promotes even the *default* length to a dual.
+        for spec in (ctor(394e6; strength=d, gamma0=3.0),
+                     ctor{typeof(d)}(394e6; voltage=d, e0=3.0, mc2=1.0, L=0.625))
+            op = compile_runtime(spec)
+            L = ForwardDiff.value(spec.L)
+            @test spec.L === op.L === typeof(d)(L)
+            @test O._runtime_arc_length(op) === L
+            line = BeamLine("R", spec, MarkerSpec())
+            @test O.total_length(line) === L
+            @test O.s_positions(line) == [0.0, L]
+            @test last(survey(line)).s === L
+        end
+        active = ctor(394e6; strength=0.01, gamma0=3.0, L=d)
+        op = compile_runtime(active)
+        @test op.L === d
+        @test_throws "survey requires a fixed L" O._runtime_arc_length(op)
+        @test_throws "survey requires a fixed L" O.total_length(BeamLine("R", active))
+    end
+    # A zero outer partial can hide an active inner value, or vice versa.
+    fixed = ForwardDiff.Dual(0.625, 0.0)
+    for L in (ForwardDiff.Dual(d, zero(d)), ForwardDiff.Dual(fixed, d - 0.01),
+              ForwardDiff.Dual(0.625, 0.0, -1.0))
+        @test_throws "survey requires a fixed L" O.total_length(BeamLine("R", DriftSpec(L=L)))
+    end
+    @test O.total_length(BeamLine("R", DriftSpec(L=ForwardDiff.Dual(fixed, zero(d))))) === 0.625
+end
+
+@testset "Thin cavity tasks retain a static derivative beside a live phase" begin
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    rep(T) = Phase6DRep(map(v -> [T(v)], u)...)
+    function track(spec)
+        r = rep(numeric_type(spec))
+        task = TrackingTask((spec,))
+        audit = with_execution_audit(() -> execute!(task, r; turns=1))
+        binding = only(a.values for a in execution_receipts(audit) if a.consumer === :tracking_line_binding)
+        @test binding.circumference === ForwardDiff.value(spec.L)
+        @test task.next_turn[] == 1
+        return r[1]
+    end
+    # The off-momentum probe sees RF slip at finite L. Compare with fresh
+    # numeric tasks at the actual phase, independent of the nominal map.
+    s, h = 0.01, 2.0^-18
+    drive = TurnValue([0.31]; name="phase", nominal=0.19)
+    for ctor in (ThinRFCavitySpec, ThinAcceleratingCavitySpec), L in (0.0, 0.625)
+        cavity(a, phi) = ctor(394e6; strength=a, gamma0=3.0, phase=phi, L)
+        numeric(a) = track(cavity(a, 0.31))
+        expected = numeric(s)
+        slope = (numeric(s + h) .- numeric(s - h)) ./ (2h)
+        @test abs(slope[6]) > 0.1
+        @test abs(track(cavity(s, 0.19))[6] - expected[6]) > 1e-4
+        for phase in (0.31, drive)
+            spec = cavity(ForwardDiff.Dual(s, 1.0), phase)
+            bare = compile_runtime(spec)
+            base = phase === drive ? bare.base : bare
+            @test base.L === spec.L === ForwardDiff.Dual(L, 0.0)
+            @test base.strength === ForwardDiff.Dual(s, 1.0)
+            @test base.phase === ForwardDiff.Dual(phase === drive ? 0.19 : 0.31, 0.0)
+            result = track(spec)
+            for i in 1:6
+                @test isapprox(ForwardDiff.value(result[i]), expected[i]; atol=16eps(Float64), rtol=0)
+                @test isapprox(only(ForwardDiff.partials(result[i])), slope[i]; atol=1e-10, rtol=0)
+            end
+        end
+    end
+end
+
 @testset "Spectral counter intersections use actual particle ids, turns and BPM occurrences" begin
     set_global_rng!(seed=5,method=:philox)
     id = Octopus._unheld_rng_id(Octopus.next_rng_id!()+1_000_000)
