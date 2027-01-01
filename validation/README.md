@@ -466,6 +466,24 @@ configuration difference unless `--allow-configuration-differences` (for a
 deliberate cross-thread comparison) records the relaxation; its report-only
 mode is explicitly not a preservation pass.
 
+The exact comparison includes every saved repeat in order. It pairs
+whole runs with whole runs and compares the retained split suffix
+starting at turn 1 with its counterpart. The same exclusions for
+non-physics groups apply in each window. A declared `output_key`
+must have the predicted presence in the primary and every saved
+control. A changed repeat appears as `control_outputs` in
+`physics_differences`.
+
+Each case's `control_output_counts` gives the number of saved windows
+on each side. Bare and non-root records report `null`. Two artifact
+records with zero saved windows compare only primary observables,
+as required for pre-stage-7 runs. The older `turn_modulation` format
+alone cannot distinguish this case from two records stripped of
+all repeat outputs. One-sided coverage fails exact comparison.
+A partial set or missing controls for a `turn_values` artifact fails
+even if both records have the same omission. See the
+[repeat audit](../docs/history/audit_todo_migration_repeats_2026_12_31.md).
+
 For the step-9 weak-strong change, use the
 [recorded declaration](../docs/history/deploy_migration_2026_12_30_evidence/declarations.json)
 on matching CPU runs with both compiled projections and every control output.
@@ -481,17 +499,19 @@ tracking receipt, the channel centre at 0.125 m and the probe path
 stands alone on each applicable record. It compares the primary, split
 and whole windows, retaining the execution ledger except for elapsed
 time and using the usual receipt rules. Two declarations for the same
-output key in one record are refused. The ordinary comparator compares
-primary observables. See the [cross-tree audit](../docs/history/audit_deploy_migration_2026_12_30.md)
+output key in one record are refused. See the [cross-tree audit](../docs/history/audit_deploy_migration_2026_12_30.md)
 for the isolated change and the later revisions that fail this rule.
 
 With `--device-floors ARCHIVE`, the comparator checks every beam at
 both stages and validates control coverage even when the primary records
 are identical. A malformed device record fails the comparison. Keep the
 environment files with the records so a missing last repeat can be
-detected. Whole-window controls need matching finite series. Split
-controls contribute to endpoint floors only. Their retained observer
-rows start at turn one because the second window replaces the file.
+detected. Zero endpoint floors use the same exact comparison as CPU.
+With a positive endpoint floor the two sets of repeat samples can
+differ. Whole-window controls supply the output floors and need
+matching finite series. Split controls contribute to endpoint floors
+only. Their retained observer rows start at turn one because the second
+window replaces the file.
 The [reader checks](../docs/history/closure_2026_12_27_evidence/README.md#readers)
 exercise corrupt copies and replay archived controls.
 

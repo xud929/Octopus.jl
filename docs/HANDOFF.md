@@ -1,15 +1,17 @@
 # TODO closure loop · first batch
 
-**Status: approved, 2026-12-31.** The owner authorized automatic fresh
-coordinators under section 8. This is the supervised TODO route. The
-OCT-LOOP trial remains a separate plan.
+**Status: approved, 2026-12-31.** Continue the supervised TODO route
+under section 8. The OCT-LOOP trial remains a separate plan.
 
 ## 1. Check the transfer
 
-Use the private execution clone on acnlinj4 named in the reservation.
-Verify the exact commit against the claim before editing. The shared
-checkout at `7837e030` and detached paper checkout at `800d7465`
-remain separate. The original upstream was `97b9a481`.
+Verify the assigned clean private main on acnlinj4 against the actual
+reservation. Match the returned selection, deadline, earlier logs,
+claims and latest client to the [chat procedure](guides/campaign.md#selecting-work-within-a-shared-deadline).
+Check the host, GPU and jobs. There is no push remote in the private
+clone. The original coordinator owns shared main at `7837e030`,
+original upstream `97b9a481` and the separate paper checkout at
+`800d7465`. Leave them untouched.
 
 ```sh
 git status -sb
@@ -18,69 +20,65 @@ tools/agent resume
 tools/agent doctor
 python3 -B docs/history/deploy_release_2026_12_30_evidence/verify.py
 python3 -B docs/history/deploy_streams_2026_12_30_evidence/verify.py validation/reference/fixture_streams.toml
+python3 -B docs/history/todo_migration_repeats_2026_12_31_evidence/verify.py
 ```
-
-Use the [chat procedure](guides/campaign.md#selecting-work-within-a-shared-deadline)
-to recover the batch, check the earlier verifier logs and match the
-ticket to the actual client and assigned task. Verify current jobs,
-host and GPU before running. Stop and reconcile any ambiguity.
 
 ## 2. Done and owed
 
-Two substantive changes so far. The [scheduler](history/audit_todo_schedule_2026_12_31.md)
-now accepts a nine-task budget. The [shard reader](history/audit_todo_shard_header_2026_12_31.md)
-rejects duplicate headers and settings. Both independent reviews
-are recorded. The separate typed-global finding is on the live ledger.
-No launch or verifier retry has been spent in this round.
+Three substantive changes in this batch. The [scheduler](history/audit_todo_schedule_2026_12_31.md)
+supports plans over eight tasks. The [shard reader](history/audit_todo_shard_header_2026_12_31.md)
+rejects duplicate headers and settings. The [migration comparison](history/audit_todo_migration_repeats_2026_12_31.md)
+checks whole and split repeats. Two independent reviews, the CPU
+and CUDA checks and remaining coverage limits are recorded there.
+The typed-global and older-format findings remain on the live ledger.
 
-Targeted tests are recorded with each change. The full four-thread
-gate with CUDA on the final tree, upstream recheck, attended push
-and CI watch are owed to the original coordinator. CI 566 and the
-previous CUDA receipt cover only `97b9a481`. The first delivery
-includes the five earlier local Markdown commits.
+The original attended coordinator owes the full four-thread gate with
+CUDA on the final batch, upstream recheck, delivery including the five
+earlier Markdown commits, and CI through the join. CI 566 and the last
+full CUDA receipt cover only `97b9a481`. No publication from a successor.
 
 ## 3. Next task
 
-The priority selection at review is OCT-MIGRATION-REPEATS.
-Verify the live ledger and actual returned selection. Exercise the
-default comparison on a single changed observation in whole and
-split control outputs. Document how older controls without outputs
-are handled. Keep device floors, declarations and unrelated refusals.
-The subsequent priorities are OCT-MIGRATION-ARITY and OCT-FIXTURE-RANGE.
-Do not silently admit other work to this frozen plan. Reassess the
-[ledger](todo.md) and record new findings separately after each round.
+The forecast is OCT-MIGRATION-ARITY. Verify the returned choice.
+Exercise empty, short, reordered, correct and overlong return values
+for one and two beams. Check counts before identity and test the
+actual attached route with the explicit route as control. Preserve
+all unrelated refusals and numerical thresholds. The last eligible
+task in this frozen plan is OCT-FIXTURE-RANGE. Check the
+[live ledger](todo.md) again after each round.
 
 ## 4. Setup
 
-Three tasks remain in this plan. The queue expires at Unix
-1798854125.4183612 and reserves 18000 seconds. The owner deadline
-in section 8 applies across all plans. The original attended writer
-reviews delivery after the plan ends and coordinates the next plan
-while observing CI. Use the approved resource limits below.
+Use the resources and reviewer limits in section 8. The frozen
+estimates are 2400 seconds for arity and 3900 for fixture IDs.
+This plan expires at Unix 1798854125.4183612 with a reserve of
+18000 seconds. Its terminal handoff awaits review by the original
+coordinator before another bounded plan.
 
 ## 5. Reading
 
 Use Start the TODO closure loop, Understand current work, Start or
 end a session, Diagnose, Audit, Change public documentation and
-Finish and commit in AGENTS.md. Include the selected task's component
-routes. Read the [migration review](history/audit_deploy_migration_2026_12_30.md#neighbour-audit)
-and the comparator's header and affected checks before changing
-any acceptance rule.
+Finish and commit in AGENTS.md. Include applicable component routes.
+Read the [migration review](history/audit_deploy_migration_2026_12_30.md#neighbour-audit),
+the validation guide, the preservation driver's header and its
+attached and explicit call sites.
 
 ## 6. Decisions
 
-Follow the [standing rules](experiences/decisions.md). Keep
+Follow the [standing rules](experiences/decisions.md). Leave
 [pending decisions](decisions.md), [deferred work](deferred.md)
-and protected titles separate. No physics convention changes.
+and protected declarations outside the plan.
 
 ## 7. Risks and stops
 
-Test an unchanged pair alongside each single change. A previous
-comparison missed an observation confined to a control. Verify
-the exact command used by the transfer, including stdout.
-At a terminal review leave an awaiting handoff and return to the
-original attended coordinator. Never issue an extra ticket or push
-from a successor.
+The earlier 68.6 verifier hashes its comparator and checks the
+producer. Run it on the recorded tree. The [new replay](history/audit_todo_migration_repeats_2026_12_31.md#neighbour-audit)
+uses the earlier data to test the new reader. A further driver
+change will change its recorded hash. Keep all frozen evidence
+unchanged and distinguish the identity checks from the behavior
+under test. Recheck earlier planned predicates and both output
+streams before transfer. Never relaunch a doubtful reservation.
 
 ## 8. Approval
 

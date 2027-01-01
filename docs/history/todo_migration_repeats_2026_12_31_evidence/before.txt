@@ -1,0 +1,19 @@
+left 1.12.4 4 4
+right 1.12.4 4 4
+clean 0 exact {}
+split m100000 2.7582498042196225e-06 2.758249804219623e-06
+split m100000 0 exact {}
+report only 0 exact {}
+cross thread 0 exact {}
+zero floor 0 exact {}
+whole m100000 -7.2934897966907905e-06 -7.29348979669079e-06
+whole m100000 0 exact {}
+primary m100000 -7.2934897966907905e-06 -7.29348979669079e-06
+primary m100000 1 different {'ws_derived_Float64_artifact_rank0.toml': ['outputs']}
+split value 1.8196152631602416e+27 1.8196152631602419e+27
+split value 0 exact {}
+whole value 1.8893339282702876e+27 1.889333928270288e+27
+whole value 0 exact {}
+primary value 1.8893339282702876e+27 1.889333928270288e+27
+primary value 1 different {'ws_derived_Float64_artifact_rank0.toml': ['outputs']}
+unexpected verdicts: split m100000, report only, cross thread, zero floor, whole m100000, split value, whole value

@@ -268,3 +268,13 @@ the same way when converted to dictionaries. Keep the writer's
 cardinality and ordering checks at the reader. Change one row in
 a valid report with a matching digest and require a specific refusal
 through every join mode.
+
+## Pair repeat observations by window (2026-12-31)
+
+The [migration reader](history/audit_todo_migration_repeats_2026_12_31.md)
+accepted a one-step change in either repeat while the primary record
+and final coordinates matched. A split execution reached the same
+endpoint as a whole run but saved only turns 1 and 2. Compare the two
+split suffixes directly, and test the whole run separately. A suffix
+can prove a difference even when it cannot supply a whole-run noise
+floor. Report how many windows each side actually saved.

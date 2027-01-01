@@ -1,0 +1,85 @@
+{
+  "comparisons": {
+    "clean": {
+      "F_r": 4.656612873077393e-10,
+      "accepted": true,
+      "reported_leaves": 53,
+      "status": "exact"
+    },
+    "split": {
+      "F_r": 4.656612873077393e-10,
+      "accepted": true,
+      "new": 2.7539758027434526e-06,
+      "old": 2.753975802743452e-06,
+      "reported_leaves": 53,
+      "status": "within_device_floors"
+    },
+    "whole": {
+      "F_r": 4.656612873077393e-10,
+      "accepted": true,
+      "new": 6.04848011060725e-07,
+      "old": 6.048480110607249e-07,
+      "reported_leaves": 53,
+      "status": "within_device_floors"
+    }
+  },
+  "controls": {
+    "PICPoissonSolver_Float32_artifact_rank0.toml": {
+      "differences": [
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          4.656612873077393e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ]
+      ],
+      "final": [
+        "95fff32cad7d11ded22decb6f0865331f4703787f1351e34e6683b7bc3c23f3d",
+        "38ac500361e5b5b142fadab0209d2bc006bbc47f15c49c337f92d00fdce7f1d6"
+      ],
+      "record": "bcaf0b31a2a2b3c8603f6964733481e2ddf9f486946c175b62ffe47ac89cd12e"
+    },
+    "PICPoissonSolver_Float32_bare_rank0.toml": {
+      "differences": [
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ],
+        [
+          1.1641532182693481e-10,
+          2.3283064365386963e-10
+        ]
+      ],
+      "final": [
+        "47286022e32b9cf4dd82e17cae2e34e09b31c328c36c60f80834fb7b95df0c90",
+        "12bdf33f86f8fd02a84317b9d1adbb4df17283c14a252c4bd20588bc1f4835cf"
+      ],
+      "record": "540ac238c58ae5b3a5eeb0264574fe9fa80bcaecf66c3793d3d7d0a6c54b0234"
+    }
+  },
+  "environment": {
+    "device": "NVIDIA RTX 4500 Ada Generation",
+    "driver_sha256": "eb0e37933b591d3ae5454bb2ebe621e98db4e24239e3a69fae89aebbe9f5c602",
+    "julia": "1.12.4",
+    "manifest_sha256": "8041d3458298d678be28f5d09a60536f1e1a985ed07a33695ac8d76bdb5a9f29",
+    "threads": 4
+  }
+}

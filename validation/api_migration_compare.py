@@ -7,9 +7,10 @@ Usage: python3 validation/api_migration_compare.py OLD NEW [--report-only]
                                        [--device-floors ARCHIVE] [--tolerance-factor 2.0]
 A TOML with beam hashes or both beam states is compared in three parts.
 physics: the initial and final coordinate bytes of every beam, the physical
-  state, turns, losses, artifact observables and kick-scale receipts, and the
-  compiled-operation projection `<record>_compiled.txt` byte for byte (missing
-  on one side is a difference; absent on both is recorded as absent).
+  state, turns, losses, primary and repeat artifact observables, kick-scale
+  receipts and the compiled-operation projection `<record>_compiled.txt` byte
+  for byte (missing on one side is a difference; absent on both is recorded
+  as absent).
 configuration: EVERY execution receipt, consumer, backend and values, as a
   multiset per consumer (receipts recorded from worker tasks may interleave),
   after the volatile fields declared in VOLATILE_RECEIPT_FIELDS below.
@@ -27,6 +28,12 @@ controls) and exits 0; it does not turn a difference into a preservation pass
 summarized separately; the stage-7 performance comparison follows the owner
 ruling of 2026-12-01 (docs/design/api_reference_and_task_interfaces.md, last
 section).
+
+Exact comparisons include each recorded control's own window in repeat order.
+A split execution retains only the suffix from turn 1. control_output_counts
+reports saved windows per side (zero for older artifacts without repeat
+outputs, null for bare or non-root records). Two output-free sets compare
+primary observables only. One-sided or partial coverage fails exact comparison.
 
 Declarations (API migration stage 7, ruling 50). A cross-tree comparison carries
 the differences the stages decided (a new receipt field, a new output group, a
@@ -274,10 +281,14 @@ def receipt_consumer_status(decl, a, b):
 
 def output_key_status(decl, a, b):
     for name, record in (("old", a), ("new", b)):
-        outputs = record.get("outputs")
-        has = isinstance(outputs, dict) and decl["key"] in outputs
-        if has != (decl[name] == "present"):
-            return "unmet", f"outputs key {decl['key']} {'present' if has else 'absent'} on the {name} side"
+        for i, window in enumerate([record, *record.get("controls", ())]):
+            outputs = window.get("outputs")
+            if i and not isinstance(outputs, dict):
+                continue  # No prediction about an unrecorded window.
+            has = isinstance(outputs, dict) and decl["key"] in outputs
+            if has != (decl[name] == "present"):
+                where = f" control {i}" if i else ""
+                return "unmet", f"outputs key {decl['key']} {'present' if has else 'absent'} on the {name} side{where}"
     return "matched", None
 
 
@@ -335,12 +346,18 @@ def arrays(path, precision):
 
 
 def physical(value, scale_drops=None, excluded_outputs=()):
-    """The physics part of a record: scales after the declared drops, outputs without the non-physics
-    and the declared keys."""
+    """Project scales and each saved observation window after declared drops."""
     result = {key: value[key] for key in ("case", "precision", "output", "turns", "next_turn", "initial_state", "final_state", "losses")}
     outputs = value.get("outputs")
     if isinstance(outputs, dict):
-        result["outputs"] = {k: v for k, v in outputs.items() if k not in NON_PHYSICS_OUTPUTS and k not in excluded_outputs}
+        result["outputs"] = physics_outputs(value, excluded_outputs)
+        # Pair like windows across runs. The split suffix is not a second
+        # full series and never enters the whole-window device floor.
+        result["control_outputs"] = [
+            {"repeat": c.get("repeat"), "split": c.get("split"), "next_turn": c.get("next_turn"),
+             "outputs": physics_outputs(c, excluded_outputs)}
+            for c in value.get("controls", ()) if isinstance(c.get("outputs"), dict)
+        ]
     scales = []
     for r in value["receipts"]:
         if r["consumer"] in PHYSICS_SCALE_CONSUMERS:
@@ -530,32 +547,35 @@ def check_observers(outputs, turns, beams, start):
                 raise ValueError(f"{name}/{k}: incomplete or nonfinite observer series")
 
 
-def output_floors(value, excluded_outputs=()):
-    """Check the series before taking maxima. Only whole controls feed output floors.
-
-    Older instruments omitted control outputs entirely. Bare and non-root records
-    also carry no artifact. A missing member of a recorded set is never a zero.
-    """
+def control_artifacts(value):
+    """Return controls with artifacts, allowing an output-free legacy set."""
     controls = value.get("controls", [])
     recorded = isinstance(value.get("outputs"), dict)
     if not recorded and value.get("output") and (value.get("outputs") != "nothing" or any(
             r["consumer"] == "run_artifact_output" and r["values"].get("execution") != "nothing"
             for r in value.get("receipts", []))):
         raise ValueError("missing run artifact")
-    if recorded and "turns" in value:
-        check_observers(value["outputs"], value["turns"], len(value["initial_hashes"]), 0)
     if not any("outputs" in c for c in controls):
         # The turn_values format postdates the addition of control outputs.
         if recorded and "turn_values" in value["outputs"]:
             raise ValueError("missing control artifacts")
+        return ()
+    for i, c in enumerate(controls, 1):
+        if isinstance(c.get("outputs"), dict) != recorded:
+            raise ValueError(f"control {i}: missing or unexpected artifact")
+    return controls if recorded else ()
+
+
+def output_floors(value, excluded_outputs=()):
+    """Validate every retained series. Only whole controls feed output floors."""
+    controls = control_artifacts(value)
+    if isinstance(value.get("outputs"), dict) and "turns" in value:
+        check_observers(value["outputs"], value["turns"], len(value["initial_hashes"]), 0)
+    if not controls:
         return None
     run = leaves(physics_outputs(value, excluded_outputs))
     whole = []
     for i, c in enumerate(controls, 1):
-        if isinstance(c.get("outputs"), dict) != recorded:
-            raise ValueError(f"control {i}: missing or unexpected artifact")
-        if not recorded:
-            continue
         split = c.get("split", False)
         if "turns" in value:
             check_observers(c["outputs"], value["turns"], len(value["initial_hashes"]), int(split))
@@ -792,6 +812,8 @@ def compare(old, new, decls=(), device=None, factor=2.0):
             statuses[s["id"]].append((name, s["status"], s["detail"]))
         physics_exact = physics_equal and projection["equal"] and all(r["exact"] for r in coordinates)
         row = {"case": name, "files": files, "coordinates": coordinates,
+               "control_output_counts": {side: len(v["control_outputs"]) if "control_outputs" in v else None
+                                         for side, v in (("old", before_physics), ("new", after_physics))},
                "physical_and_observable_values_equal": physics_equal,
                "physics_differences": sorted(k for k in before_physics.keys() | after_physics.keys()
                                              if not same(before_physics.get(k), after_physics.get(k))),
@@ -808,6 +830,12 @@ def compare(old, new, decls=(), device=None, factor=2.0):
             row["device_rule"] = judgement
             row["physics_accepted"] = judgement["accepted"]
         else:
+            for side, record in (("old", a), ("new", b)):
+                try:
+                    control_artifacts(record)
+                except ValueError as exc:
+                    row.setdefault("invalid_artifacts", {})[side] = str(exc)
+                    row["physics_exact"] = physics_exact = False
             row["physics_accepted"] = physics_exact
         row["exact"] = (physics_exact and receipts["equal"] and not receipts["attributed"] and projection["raw_equal"]
                         and not any(s["status"] == "matched" for s in declared))
@@ -964,7 +992,10 @@ def self_controls():
     name = "ws_derived_Float64_artifact_rank0.toml"
     old, new = weak(False), weak(True)
     assert same(*step9_pair(old, new, name))
+    pristine = physical(weak(True))
+    assert same(pristine, physical(new))
     new["controls"][0]["outputs"]["moments"]["beam1"]["m100000"] = [1.0]
+    assert not same(pristine, physical(new))
     refused(step9_pair, old, new, name)
     refused(step9_pair, old, old, name)
     new = weak(True)
