@@ -5,11 +5,10 @@
 
 ## 1. Verify the transfer
 
-On acnlinj4 check the designated private main, the reservation
-and the actual fresh client against the returned ticket and revision.
-The clean tip should contain the CUDA precision review. There is
-no push remote. Check the stop condition and active jobs before
-taking the writer.
+On acnlinj4 match the actual fresh client, reservation, batch and
+exact assigned commit against the private checkout. Confirm the
+stop file is absent and reconcile live jobs first. Expect a clean
+private main, the Float16 damping review at its tip and no remote.
 
 ```sh
 git status -sb
@@ -23,63 +22,69 @@ date +%s
 
 ## 2. Done and owed
 
-The [first delivery](history/todo_delivery_1_2027_01_01.md) passed CI 567.
-The parent owns the [second delivery's CI watch](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
-on `24a168d4` and all shared integration.
+This plan has two substantive commits. The
+[CUDA admission review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
+closed 68.4 in `0006bb70`. The
+[damping review](history/audit_todo_float16_damping_2027_01_01.md)
+closed 68.3 with an injection-tested regression, a four-revision
+replay and matched CPU and CUDA checks. Read its validation limits.
+Transfer must verify both `68.4 verified` and `68.3 verified`.
+Repeat them on every assembled commit. No worker or GPU job carries
+over from this round.
 
-The [precision review](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
-closes 68.4 in the first substantive commit of this plan.
-The check at transfer must print `68.4 verified`. Repeat it on each
-combined tree. No Julia or GPU run carries over. The parent still
-owes the exact assembled tree's four-thread full gate with CUDA
-active, prior CI reconciliation and any delivery under section 8.
+The parent owns the [second delivery CI watch](https://github.com/xud929/Octopus.jl/actions/runs/53152622029)
+on `24a168d4`, reconciliation before any further delivery, and
+the four-thread full gate with CUDA active on the exact batch.
+No shared edits or publication by a successor.
 
 ## 3. Next work
 
-Take the eligible task selected by the frozen schedule. The forecast
-is 68.3, the Float16 damping-only validation. Compare the original
-negative-sigma report with the current emittance interface, isolated
-and compiled checks, including valid damping and invalid controls.
-Keep precision, geometry and tolerances intact. Leave the newly
-recorded OCT-FRAME-PRECISION for later review. The remaining planned
-items are OCT-MIGRATION-COORDINATES and 60.4.
+Take the returned scheduled selection. The forecast is
+OCT-MIGRATION-COORDINATES, priority 95. The migration comparison
+can call equal short or empty payloads exact. Compare every
+coordinate array with that beam's local count at both endpoints.
+Refresh hashes in malformed controls and verify the reader actually
+sees them. Exercise exact and device comparisons, unequal beam sizes
+and a genuine MPI shard. Preserve legitimate zero-size partitions
+if supported. The next planned item is 60.4, priority 90.
 
 ## 4. Setup
 
-Use the approved model, effort, two fresh independent read-only
-reviewers per task, one private writer and private first depots.
-Budget 60, 75 and 70 minutes respectively, including verification
-and transfer. Price against actual time and leave 18000 seconds
-reserved. The parent owns repricing and publication.
+Use the approved model and effort, two independent read-only
+reviewers per round, one private writer and private first depots.
+The operating instructions, local state, stop rules and original
+clock remain in force. Budget 75 minutes for the coordinate checks
+and 70 for the dipole boundary including verification and transfer.
+Check actual time and preserve the 18000-second reserve.
 
 ## 5. Reading
 
-Read the private operating instructions and apply Start the TODO
-closure loop, Start or end, Understand, Diagnose, Audit, Change
-public documentation and Finish and commit from AGENTS.md, plus
-the task's applicable element, CUDA and validation routes. For 68.3
-check [the original report](history/plan_step9c_2026_12_09_evidence/reports/AP_report.md)
-and [the machine description record](history/machine_description_items_2026_12_09.md#9-not-verified).
-Use [the ledger](todo.md), [lessons](experiences.md) and
-[campaign guide](guides/campaign.md).
+Follow Start the TODO closure loop, Start or end a session, Understand
+current work, Audit, Diagnose, Change public documentation, Finish and
+commit, and the scientific validation route in AGENTS.md. Add the
+CUDA and concurrency route for affected surfaces. Use the private
+operating instructions, [campaign guide](guides/campaign.md),
+[ledger](todo.md), [lessons](experiences.md) and
+[size probe](history/audit_todo_migration_format_2027_01_01.md#coordinate-lengths).
+Check the migration comparison reader, its tests and the recorded
+rank layouts. Review the [repeat comparison](history/audit_todo_migration_repeats_2026_12_31.md)
+before changing endpoint admission.
 
 ## 6. Decisions
 
-Keep [pending choices](decisions.md), [deferred work](deferred.md),
-protected declarations and the OCT-LOOP implementation outside this
-plan. The reviewed precision change leaves the numerical kernels alone.
-The two existing Gaussian timing records flagged by `tools/agent doctor`
-are historical. The host admission calls changed the file fingerprint.
-Do not refresh those timings from this check.
+Keep pending decisions, deferred items, protected declarations
+and OCT-LOOP outside this plan. The three new radiation rows and
+OCT-FRAME-PRECISION remain separate. Leave the two Gaussian timing
+flags in `tools/agent doctor` as recorded in the CUDA admission
+review. Only the original attended writer reprices and delivers.
 
 ## 7. Risks
 
-An old failure may now have a different cause. Use the current
-public spelling, check where the refusal happens, and separate
-compiler behavior from input validation. Preserve originals,
-reconcile active work before any retry, and stop on uncertain
-ownership. Carry section 8 intact and leave the final handoff
-awaiting the original attended coordinator's review.
+An empty comparison can report a zero gap. Check lengths against
+an independent count before comparing pairs, including rank-local
+inputs. Verify results on the combined tree. Reconcile claims and
+worker identities before any retry. Carry section 8 intact. Leave
+the terminal handoff awaiting the original attended writer’s review.
 
 ## 8. Approval
 

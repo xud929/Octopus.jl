@@ -682,6 +682,40 @@ end
     @test compile_runtime(rad(variant)).is_excitation
 end
 
+@testset "Float16 radiation accepts the damping sentinel and distinguishes a zero emittance" begin
+    # The former finite-value loop over tuples of two lengths could reject
+    # this all-negative triple even when each isolated comparison passed.
+    T = Float16
+    turns = T.((4, 8, 16))
+    off, unit = T.((-1, -1, -1)), T.((1, 1, 1))
+    a, z = T.((0, 0, 0)), T.((0, 0, 0, 0))
+    check(s) = Octopus._validate_lumped_rad_parameters(turns, unit, a, s, z, z, z)
+    @test check(off) === false
+    @test check(a) === true
+    @test_throws "sigma must be nonnegative" check(T.((-1, 1, -1)))
+    @test_throws "sigma must be nonnegative" check(T.((-1, 0, -1)))
+    @test_throws "sigma[2] must be finite" check(T.((-1, Inf, -1)))
+
+    # The old keyword is still refused. Follow its remedy through a full
+    # one-turn map, with distinct factors and identity optics in all planes.
+    id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    build(; kw...) = LumpedRadSpec{T}(; damping_turns=turns, rng_id=id, kw...)
+    @test_throws "omit emit for damping only" build(sigma=off)
+    @test_throws "emit[1]" build(emit=off)
+    op = compile_runtime(build())
+    @test op isa LumpedRad{Radiation6DMap,T}
+    @test op.is_damping && !op.is_excitation && all(iszero, op.excitation)
+    @test Octopus._counter_draw_type(op, T) === nothing
+    q = T.((1, -1, 0.5, -0.5, 0.25, -0.25))
+    expected = ntuple(i -> T(q[i] * exp(-1.0 / turns[cld(i, 2)])), 6)
+    @test op(q...) === expected
+    zero_emit = compile_runtime(build(emit=a))
+    @test zero_emit.is_excitation && all(iszero, zero_emit.excitation)
+    rep = Phase6DRep(map(x -> [x], q)...)
+    @test_throws "counter RNG" track!(rep, (op, zero_emit), 1)
+    @test map(only, coordinate_arrays(rep)) === q
+end
+
 @testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G" begin
     if CUDA_TESTS_ACTIVE
         # The counter path draws, standardizes and normalizes on the host for either backend (F-189), so the

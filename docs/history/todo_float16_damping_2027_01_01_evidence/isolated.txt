@@ -1,0 +1,68 @@
+flags=-O2
+1.12.4 LLVM 18.1.7 sapphirerapids opt=2 bounds=0 target=native
+308afd665155969f8e0570a062f70a6390213d95
+Float16 off=refused mismatches=16/729
+  (-1, 1, -1) => disabled
+  disabled -> refused 8
+  refused -> disabled 8
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+022c8aded2d8e21ad4111ee6b0e68b68286ae61e
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+flags=-O0
+1.12.4 LLVM 18.1.7 sapphirerapids opt=0 bounds=0 target=native
+308afd665155969f8e0570a062f70a6390213d95
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+022c8aded2d8e21ad4111ee6b0e68b68286ae61e
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+flags=-O2 --check-bounds=yes
+1.12.4 LLVM 18.1.7 sapphirerapids opt=2 bounds=1 target=native
+308afd665155969f8e0570a062f70a6390213d95
+Float16 off=refused mismatches=16/729
+  (-1, 1, -1) => disabled
+  disabled -> refused 8
+  refused -> disabled 8
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+022c8aded2d8e21ad4111ee6b0e68b68286ae61e
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+flags=-O2 -Cgeneric
+1.12.4 LLVM 18.1.7 sapphirerapids opt=2 bounds=0 target=generic
+308afd665155969f8e0570a062f70a6390213d95
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+022c8aded2d8e21ad4111ee6b0e68b68286ae61e
+Float16 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float32 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused
+Float64 off=disabled mismatches=0/729
+  (-1, 1, -1) => refused

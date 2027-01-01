@@ -1,0 +1,101 @@
+362b5f275e72c8d552d91eca7cff26827fec6030
+Julia 1.12.4, LLVM 18.1.7, sapphirerapids, -O2, threads 4
+Float16 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float16
+  compile_runtime => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:434
+    LumpedRad at radiation.jl:357
+  validator => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:434
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:434
+  zero sizes => true
+Float32 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float32
+  compile_runtime => (true, false, (0.7788008f0, 0.8824969f0, 0.9394131f0))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:434
+  zero sizes => true
+Float64 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float64
+  compile_runtime => (true, false, (0.7788007830714049, 0.8824969025845955, 0.9394130628134758))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:434
+  zero sizes => true
+
+308afd665155969f8e0570a062f70a6390213d95
+Julia 1.12.4, LLVM 18.1.7, sapphirerapids, -O2, threads 4
+Float16 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float16
+  compile_runtime => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:424
+    LumpedRad at radiation.jl:347
+  validator => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:424
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:424
+  zero sizes => true
+Float32 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float32
+  compile_runtime => (true, false, (0.7788008f0, 0.8824969f0, 0.9394131f0))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:424
+  zero sizes => true
+Float64 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float64
+  compile_runtime => (true, false, (0.7788007830714049, 0.8824969025845955, 0.9394130628134758))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:424
+  zero sizes => true
+
+022c8aded2d8e21ad4111ee6b0e68b68286ae61e
+Julia 1.12.4, LLVM 18.1.7, sapphirerapids, -O2, threads 4
+Float16 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float16
+  compile_runtime => (true, false, (Float16(0.779), Float16(0.8823), Float16(0.9395)))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:469
+  zero sizes => true
+Float32 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float32
+  compile_runtime => (true, false, (0.7788008f0, 0.8824969f0, 0.9394131f0))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:469
+  zero sizes => true
+Float64 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float64
+  compile_runtime => (true, false, (0.7788007830714049, 0.8824969025845955, 0.9394130628134758))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:469
+  zero sizes => true
+
+0006bb706e02de0d6200929845b9d810fbcfcc32
+Julia 1.12.4, LLVM 18.1.7, sapphirerapids, -O2, threads 4
+Float16 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float16
+  compile_runtime => (true, false, (Float16(0.779), Float16(0.8823), Float16(0.9395)))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:464
+  zero sizes => true
+Float32 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float32
+  compile_runtime => (true, false, (0.7788008f0, 0.8824969f0, 0.9394131f0))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:464
+  zero sizes => true
+Float64 all negative = true, all nonnegative = false
+  constructed ElementSpec{:lumped_radiation}, numeric_type = Float64
+  compile_runtime => (true, false, (0.7788007830714049, 0.8824969025845955, 0.9394130628134758))
+  validator => false
+  mixed signs => sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+    _validate_lumped_rad_parameters at radiation.jl:464
+  zero sizes => true

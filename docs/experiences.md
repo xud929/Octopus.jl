@@ -356,3 +356,16 @@ map's type independently of the draw type and stop a matched control
 at the planner to prove where a refusal occurs. Try an empty beam
 too. A strong beam can reset its stored luminosity without ever
 launching a kernel.
+
+## Replay the enclosing validator as well as its comparisons (2027-01-01)
+
+The [Float16 damping review](history/audit_todo_float16_damping_2027_01_01.md)
+found three negative values on every revision. The old validator
+nevertheless rejected the triple after checking the finiteness of
+several tuples of different lengths. Restoring that one function
+reproduced the failure on the current source. Test the isolated
+predicate, the full validator and the public compile in the same
+process. Try both zero and a positive middle entry between negative
+values. The old validator correctly rejected zero there and silently
+accepted the positive value. The retired `sigma` keyword would have
+stopped at its own error before reaching the validator.

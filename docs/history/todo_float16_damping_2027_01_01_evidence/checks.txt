@@ -1,0 +1,140 @@
+Standalone verifier, earlier validator only, exit 1
+  Expression: check(off) === false
+  ArgumentError: sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+  Expression: check(T.((-1, 1, -1)))
+  No exception thrown
+  ArgumentError: sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+Test Summary:           | Pass  Fail  Error  Total  Time
+68.3 damping in Float16 |   17     1      2     20  5.2s
+
+Standalone verifier, current, exit 0
+Float16 factors (0.77880859375, 0.88232421875, 0.939453125), tracked (0.77880859375, -0.77880859375, 0.441162109375, -0.441162109375, 0.23486328125, -0.23486328125)
+Test Summary:           | Pass  Total  Time
+68.3 damping in Float16 |   33     33  3.4s
+68.3 verified
+
+Extracted regression, earlier validator only, exit 1
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+  Expression: check(off) === false
+  ArgumentError: sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+  Expression: check(T.((-1, 1, -1)))
+  No exception thrown
+  ArgumentError: sigma must be nonnegative in all three planes to enable excitation or negative in all three planes to disable it
+Test Summary:                                                                     | Pass  Fail  Error  Total  Time
+Float16 radiation accepts the damping sentinel and distinguishes a zero emittance |    5     1      2      8  5.3s
+
+Extracted regression, current, exit 0
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Float16 radiation accepts the damping sentinel and distinguishes a zero emittance (emittance_interface.jl) ===
+Test Summary:                                                                     | Pass  Total  Time
+Float16 radiation accepts the damping sentinel and distinguishes a zero emittance |   14     14  4.2s
+=== extracted run finished; failed blocks: 0 ===
+
+Metadata and generated documentation
+Threads.nthreads() = 4
+metadata passed
+lumped_radiation help length 10910
+LumpedRadSpec help length 10842
+snapshot unchanged
+Validated with throw_on_error=true. Both help forms contained numeric_type, LumpedRadSpec, emit, damping_turns and damping only.
+Warning from the identity-map control
+lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+
+Pkg.test only=emittance_interface parallel=2, four threads, CUDA active, exit 0
+Selected driver output, including the complete list of unrun files
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.3s
+=== PARALLEL GATE: 2 suite files, at most 2 workers at a time, lane=full ===
+CUDA coverage status |    3      3  0.4s
+Architecture integrity |   49     49  3m17.6s
+every public configuration schema is exported |   28     28  1.5s
+No method grows a Core.Box outside the argued allowlist |    7      7  3.2s
+Every export is documented |    1      1  1.9s
+Observer schema keys must name public fields |    4      4  4.0s
+The module precompiles without overwriting its own methods |    5      5  45.7s
+Metadata queries and the validator check declarations, not themselves |   27     27  5.6s
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+The element registry's save and restore cover every container a registration writes |   10     10  5.7s
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.2s
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.6s
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |    8      8  3.2s
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  12.9s
+No docstring is detached by comment lines |   11     11  0.3s
+No tracked source or document holds a control character other than newline and tab |    3      3  0.3s
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.8s
+The documented configuration-status vocabulary is the real one |    9      9  2.1s
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Every registry type describes itself |   12     12  1.4s
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  25.3s
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |  113    113  15.1s
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+The run left every package image this process mapped in place |    2      2  0.3s
+Emittance interface: a Gaussian Beam's emit is the geometric rms emittance of the point's decoupled modes, in its mode order, in both forms |   20     20  1m05.7s
+Emittance interface: a Beam refuses an invalid emit by name before any stream, claim or policy effect |   36     36  4.0s
+Emittance interface: the unit default and the emit path build the unchanged source's beams, in silence |   22     22  2.9s
+Emittance interface: the Beam and LumpedRadSpec keyword sigma is refused by name with emit written out, before any stream, claim or policy effect, and in silence |   62     62  1.8s
+Emittance interface: a two-component Beam alpha is refused by name with the three-component form written out, on every distribution, before any effect |   21     21  0.9s
+Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement |   19     19  5.5s
+Emittance interface: an emit radiation element tracks to the matched equilibrium beta * emit, and its disabled components stay disabled |   12     12  9.2s
+Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed |   35     35  1.3s
+Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms |   36     36  1.6s
+Emittance interface: the stored sigma is refused by name on every route, and its emit replacement compiles the unchanged source's radiation elements |   28     28  11.8s
+Emittance interface: a stored sigma beside emit is the removed stored key on every route, and the class form has no pair to replace |    9      9  2.3s
+Emittance interface: the stored sentinel sigma is refused with excitation off written out, and an emit override on the element that replaced it excites |    3      3  0.7s
+Float16 radiation accepts the damping sentinel and distinguishes a zero emittance |   14     14  1.3s
+Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G |   20     20  17.5s
+Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter |    9      9  2.5s
+Emittance interface: no deprecated spelling remains, the deprecation machinery left with its last entries, and the metadata validator prints no deprecation |    8      8  2m49.0s
+Emittance interface: the longitudinal emittance is an rms area in (z, delta), eps3 * beta0 * E0 / c in eV s |    3      3  0.8s
+Emittance interface: emit reaches the element through @elements and with_overrides, and a derived lattice leaves its source alone |    4      4  0.7s
+Radiation turn values preserve excitation draws, methods and stream identity |   73     73  1m00.4s
+Radiation validates moving inputs before the offending turn and restores nominal values |   16     16  13.2s
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 2 at a time, wall 6.5 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.8 min    26     0     0      431       0        0       0
+  emittance_interface.jl      ok          6.5 min    20     0     0      450       0        0       0
+  testset units expected: 46; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+The run left every package image this process mapped in place |    2      2  0.2s
+=== ONLY emittance_interface: 28 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+     Testing Octopus tests passed
+
+One-thread pre-transfer checks with CUDA hidden, both exits 0 and both stderr files empty
+Test Summary:                        | Pass  Total   Time
+68.4 host check before CUDA planning |   24     24  13.1s
+68.4 verified
+Float16 factors (0.77880859375, 0.88232421875, 0.939453125), tracked (0.77880859375, -0.77880859375, 0.441162109375, -0.441162109375, 0.23486328125, -0.23486328125)
+Test Summary:           | Pass  Total  Time
+68.3 damping in Float16 |   33     33  3.3s
+68.3 verified

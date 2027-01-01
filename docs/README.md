@@ -1003,6 +1003,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Float16 damping and the internal size check](history/audit_todo_float16_damping_2027_01_01.md)
+  traces the historical refusal to the validator, tests the earlier
+  loop in isolation and checks damping through CPU and CUDA tracking.
+<!-- indexed-wholesale: history/audit_todo_float16_damping_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_float16_damping_2027_01_01_evidence -->
+
 - [Mixed precision in bare CUDA tracking](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
   compares the noisy RF cavity, radiation and task checks and tests
   the empty strong-beam paths before they reset luminosity.

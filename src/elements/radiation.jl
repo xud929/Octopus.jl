@@ -59,17 +59,14 @@ name, since form 2 reaches the element through the point (or through the raw
 `ElementSpec{:lumped_radiation}(; form = 2)`). `emit` stays a separate
 keyword. The stored spec of a form-1 point is the flat spec, bit for bit.
 
-Numeric type: `T` (default `Float64`) is stored as `numeric_type` and compiled
-as given, so `LumpedRadSpec{Float32}` is the Float32 element -- the typed form
-every kind has (one precision rule, owner decision 2026-10-16). Without the
-explicit `{T}`, the type is the promotion of the named parameters over a
-`Float64` floor, as for every other untyped element form (`_linear_map_eltype`:
-integers, rationals and `Float32` land on `Float64`, wider types promote);
-until 2026-11-21 this form fixed `Float64` whatever it was given (the
-LinearOptics design note's owner item 4, D12). A non-float type constructs and
+The typed form `LumpedRadSpec{T}` and the keyword `numeric_type=T` store
+`numeric_type` and compile in `T`. For example, use `LumpedRadSpec{Float32}`
+on a Float32 line. With neither spelling the spec omits the type key and
+the named parameters promote over a `Float64` floor. Integers, rationals
+and `Float32` land on `Float64`, while wider types promote
+(`_linear_map_eltype`, design D12). A non-float type constructs and
 is refused by name at compile, since the excitation draws through the counter
-RNG. A beam whose
-element type differs from the element's is refused by name when a task
+RNG. A beam of another numeric type is refused by name when a task
 compiles the line (`_required_beam_eltype`, `src/track/Track.jl`; fix D,
 2026-10-16): track a `Float32` beam through `LumpedRadSpec{Float32}` and a
 `Float64` beam through the default. Before, a `Float32` beam through the
@@ -80,13 +77,12 @@ device compile.
 at construction, with `next_rng_id!`; an explicit id is claimed with
 `claim_rng_id!`, which warns when an auto-assigned consumer or another
 consumer class already holds it (one policy for every stochastic consumer,
-owner decision 2026-10-16). Every keyword is checked first, the tuples'
-lengths (a wrong one refused naming its keyword), the flags and the numeric
-type included, so a refused construction takes no stream and holds no id
-(the API migration's 3+4 pair correction batch, 2026-12-02; before it the
-size alone was checked first). The assignment is deliberately not deferred to
-`compile_runtime`: a knob change recompiles the line, and a stream assigned at
-compile would move mid-run. A spec that reaches compile with `rng_id` 0 -- a
+owner decision 2026-10-16). The constructor checks tuple lengths,
+flags, emittance and the numeric type before assigning the stream.
+A refusal in these checks takes no stream and holds no ID.
+`compile_runtime` resolves the tracking method and validates the damping
+times and optics. The ID belongs to the spec so recompiling the line
+after a knob change preserves the stream. A spec that reaches compile with `rng_id` 0 -- a
 raw `ElementSpec{:lumped_radiation}` built without the key, or a placement
 override `rng_id = 0` -- is therefore refused there by name rather than
 drawing on stream 0 (2026-10-16 neighbour audit S1-2).

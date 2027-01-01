@@ -1,0 +1,15 @@
+Julia 1.12.4 threads=4 CUDA.jl 6.3.1 runtime=13.0.0 NVIDIA RTX 4500 Ada Generation
+Damping6DMap task=false Octopus.ResolvedCPUExecutionPolicy(4, nothing, 0)
+Damping6DMap task=true Octopus.ResolvedCPUExecutionPolicy(4, nothing, 0)
+Radiation6DMap task=false Octopus.ResolvedCPUExecutionPolicy(4, nothing, 0)
+Radiation6DMap task=true Octopus.ResolvedCPUExecutionPolicy(4, nothing, 0)
+Damping6DMap task=false Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto, :auto, 0)
+  launch (threads = 64, blocks = 1, requested_blocks = :auto, particles = 3, stream = :default, segments = 1, segment_rule = :auto, segment_starts = (1,), segment_bytes = (64,), fixed_bytes = 248, limit_bytes = 32764)
+Damping6DMap task=true Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto, :auto, 0)
+  launch (threads = 64, blocks = 1, requested_blocks = :auto, particles = 3, stream = :default, segments = 1, segment_rule = :auto, segment_starts = (1,), segment_bytes = (64,), fixed_bytes = 248, limit_bytes = 32764)
+Radiation6DMap task=false Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto, :auto, 0)
+  launch (threads = 64, blocks = 1, requested_blocks = :auto, particles = 3, stream = :default, segments = 1, segment_rule = :auto, segment_starts = (1,), segment_bytes = (64,), fixed_bytes = 248, limit_bytes = 32764)
+Radiation6DMap task=true Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto, :auto, 0)
+  launch (threads = 64, blocks = 1, requested_blocks = :auto, particles = 3, stream = :default, segments = 1, segment_rule = :auto, segment_starts = (1,), segment_bytes = (64,), fixed_bytes = 248, limit_bytes = 32764)
+Test Summary:                          | Pass  Total   Time
+Damping on matched Float16 coordinates |   44     44  40.6s
