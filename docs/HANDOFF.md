@@ -1,7 +1,8 @@
 # OCT-LOOP · supervised development cycle
 
-**Status: awaiting approval, 2026-12-31.** The owner can start with
-either [request](guides/campaign.md#start-from-a-coding-session).
+**Status: approved, 2026-12-31.** Section 8 governs the active
+**Start the TODO closure loop** campaign. The original startup
+instructions below remain available for the next interview.
 
 - **Start the handoff** continues the recorded OCT-LOOP plan in
   section 3. Propose OCT-LOOP-LESSONS first.
@@ -12,7 +13,7 @@ either [request](guides/campaign.md#start-from-a-coding-session).
 
 For either request, verify the state read-only and present one
 startup interview covering the selected objective and all limits.
-No campaign, launch, push or standing permission is active.
+The one-time approval below supersedes this startup step until it expires.
 
 ## 1. Verify the transfer
 
@@ -157,3 +158,50 @@ Report original closures, tasks opened and completed during the run,
 new follow-ups and pending items separately.
 
 ## 8. Approval
+
+The owner approved the proposed TODO closure scope on December 31,
+extended the run to 24 hours and explicitly requested automatic fresh
+coordinators without a session count limit. Start at the first approval
+clock reading, 2027-01-01 01:42:08 UTC (1798767728). Expire at
+2027-01-02 01:42:08 UTC (1798854128), including verification, CI and
+closeout. No transfer, pause, retry or new plan resets this clock.
+
+Start with OCT-SHARD-HEADER, then prioritize OCT-MIGRATION-REPEATS,
+OCT-MIGRATION-ARITY and OCT-FIXTURE-RANGE. Each coordinator checks
+the live TODO ledger, ranks eligible engineering work by impact,
+dependencies and time, and carries on in fresh sessions while work
+fits. Use successive bounded plans with the existing scheduler.
+Review each completed plan before admitting the next from the live
+ledger. Keep frozen plans intact. Preserve the OCT-LOOP trial for
+its own approval. Exclude scientific rewrites, decisions, protected
+declarations, deferred work, private inputs and live client trials.
+Record discoveries separately and repair small confirmed defects
+within scope. Preserve all numerical tolerances.
+
+Use acnlinj4, a private execution clone without a push remote,
+local state with tested backups, project files and reproducible
+evidence. One writer integrates scoped fixes, tests, validation,
+indexed evidence, lessons, ledger and handoffs in local commits.
+Use the current model at high effort and two independent read-only
+reviewers in separate clones per round. Allow one suite on the host,
+one GPU workload, private first depots, four threads and up to eight
+suite workers. Require negative controls, targeted checks, neighbour
+audits and cumulative verification. Reconcile existing work on every
+transfer. Release the writer, reserve one launch, then verify the
+actual new client and claim. No speculative retries.
+
+Budget up to 19 hours for engineering and at least five hours total
+for verification, delivery, CI and closeout. Price these again as
+work progresses. Review batches at three to five substantive commits.
+Only the original attended coordinator may fast-forward shared main
+and push once to unchanged upstream after a passing four-thread full
+gate on the exact batch including the five local Markdown commits.
+Check CUDA and all applicable matrix requirements. Watch CI by SHA
+and attempt through the join. Prioritize failures. Independent work
+may continue during CI. Short batches and later work stay local.
+
+Allow one reviewed retry per task and one gate retry within time.
+Stop after two consecutive attempts without progress, on ambiguous
+ownership, pause, revocation, expiry or no eligible work that fits.
+Leave an awaiting handoff at a stop. No unattended shared-history
+writes, service, schedule, history rewrite or standing authority.
