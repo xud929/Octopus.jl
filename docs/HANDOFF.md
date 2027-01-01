@@ -1,20 +1,22 @@
-# TODO closure loop · fourth batch
+# TODO closure loop · fourth batch, after radiation admission
 
-**Status: approved, 2027-01-01.** Continue the priority-based
-closure loop under the original time limit and section 8 amendment.
+**Status: approved, 2027-01-01.** Continue under section 8 and its
+amendment. The original clock and reserve still apply.
 
-## 1. Check the incoming state
+## 1. Verify the transfer
 
-Use the private execution checkout in the reservation on acnlinj4.
-Verify the matching client, base, queue and ticket before taking the
-writer. The first claim uses the ticket from chat start. Reconcile
-the earlier rounds and any actual jobs. Check for a stop before
-each launch. Leave shared main and the paper checkout alone.
+Use the private main on acnlinj4 with no remote. Compare the actual
+client ID, clean head, base, coordinator and task with the new
+reservation, recover and status. Check for a stop before each launch.
+Confirm the prior verifier, two recorded reviews and released writer.
+Take the matching ticket once under the host lock. Never repeat an
+uncertain launch. The paper checkout and shared main stay untouched.
 
 ```sh
 git status -sb
 git log -8 --oneline --decorate
 git remote -v
+git worktree list
 tools/agent resume
 tools/agent doctor
 date +%s
@@ -22,61 +24,65 @@ date +%s
 
 ## 2. Done and owed
 
-The third plan closed the bare CUDA preflight, Float16 damping,
-migration coordinate and dipole translation rows. The original
-writer verified the terminal queue and full CUDA gate on
-`0e60388c`. The parent handles [CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
-and all publication. No Julia suite or reviewer carries over.
-The prior commits' audits and the [ledger](todo.md) give the
-completion evidence and qualifications.
+The [radiation review](history/audit_todo_radiation_method_2027_01_01.md)
+closes OCT-RADIATION-METHOD in the first substantive local commit
+of this plan. Both reviews ended. No Julia job carries over.
+The [ledger](todo.md) records a separate particle-tune issue
+outside this frozen schedule. The original attended writer owns
+the full four-thread gate with CUDA active on the assembled batch,
+all delivery, and the verdict on
+[CI 569 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53182067157)
+for the previous delivery. This session did not publish.
 
 ## 3. Next task
 
-Prioritize OCT-RADIATION-METHOD, then OCT-RNG-SIGNATURE,
-OCT-RADIATION-SIGMA-HINT and OCT-SUITE-BINDINGS as time permits.
-The priorities address unintended stream claims, a hidden RNG
-state change, inaccurate migration advice, then suite ownership
-checks affecting both extraction and moving. Start by checking
-what the unmodified constructor claims for an invalid method,
-an unsupported map and valid controls. Confirm the actual behavior
-of both a raw spec and a compiled map. Preserve prior valid uses.
+OCT-RNG-SIGNATURE is first among the remaining eligible tasks
+because a missed load-time draw can affect every later test.
+Compare the actual default RNG state after loading short and long
+definitions with the suite scanner's reports. Cover argument types,
+return annotations, optional arguments, `where` bounds and deferred
+bodies. Keep the typed global checks effective. The test infrastructure
+route requires the layout tripwire and visible skip banner. The full
+gate is due on the batch.
 
-## 4. Available time
+## 4. Resources and time
 
-The original expiry is 20:42:08 Eastern today. The private queue
-reserves 18000 seconds. Finish engineering and release the writer
-before 15:42 Eastern. Use the returned forecast at each transfer.
-The estimated costs including review, evidence and repeat checks
-are 40, 32, 26 and 38 minutes in priority order. When no eligible
-task fits, leave the remaining tasks open. The original writer
-keeps a short batch local. No extension.
+Use the current model at high effort, two independent read-only
+reviewers in reserved clones and one private writer per round.
+Use private first depots. Reviewers have one CPU thread each,
+no suite and no GPU. Keep one suite and one GPU workload on the
+host, four Julia threads and at most eight suite workers. The
+remaining estimates are 32, 26 and 38 minutes. At 14:25 Eastern
+about 77 engineering minutes remained. All three will fit only if
+the earlier rounds finish ahead of estimate. Check the returned
+forecast at each transfer. Release before 15:42 Eastern today.
+Preserve 18,000 seconds for checks, delivery, CI and closeout.
 
-## 5. Reading
+## 5. Read first
 
-Use the Start the TODO closure loop, Understand, Start or end,
-Diagnose, Audit, Change public documentation and Finish routes
-together with the component routes for each selected task.
-Read the [radiation findings](history/audit_todo_float16_damping_2027_01_01.md#method-selection),
-the [RNG and parser findings](history/audit_todo_typed_rng_2027_01_01.md#method-signatures),
-the current tests and the [campaign guide](guides/campaign.md).
-Keep each earlier completion predicate effective on the current tree.
+Use the Start the TODO closure loop, Start or end, Understand current,
+Audit, Diagnose, Change public documentation and Finish routes in
+AGENTS.md. Read the [campaign guide](guides/campaign.md), the
+[signature and binding leads](history/audit_todo_typed_rng_2027_01_01.md#method-signatures),
+the [radiation size lead](history/audit_todo_float16_damping_2027_01_01.md#size-conversion-advice)
+and the current tests. Follow the private operations guide.
 
 ## 6. Decisions
 
-No new owner choices, physics conventions, numerical rewrites,
-public options, external trials or OCT-LOOP work. Check the pending
-choices, deferred work and protected titles. Limit any size conversion
-change to the advice printed for an already removed keyword. Keep
-the actual excitation formula as it is.
+No new owner choice. Keep the approved priorities, scope and
+exclusions. The remaining candidates after the signature check
+are OCT-RADIATION-SIGMA-HINT, limited to the printed remedy, then
+OCT-SUITE-BINDINGS. Leave the excitation formula alone. Keep
+OCT-LOOP, deferred and protected work separate.
 
 ## 7. Risks
 
-Measure both the automatic counter and explicit holders. Isolate
-each test. Check static and real execution at the consumer wherever
-applicable. Preserve the lesson and original evidence. At terminal
-review write an awaiting handoff and return to the original writer.
-Transfer only within the remaining authority. No additional tickets
-after expiry, revocation or uncertainty.
+A typed expression can run at definition or call time. Check both
+and preserve the real RNG state, including the task seed. Record
+negative controls and a neighbour audit. Rerun every earlier
+predicate on each combined candidate. Reconcile any uncertainty
+before proceeding. Leave a terminal handoff awaiting review by the
+original attended coordinator.
 
 ## 8. Approval
 

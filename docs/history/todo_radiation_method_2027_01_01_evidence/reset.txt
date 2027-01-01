@@ -1,0 +1,9 @@
+Host slot, GPU and suite checked
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: test/phase_space_reset_probe.jl ===
+=== extracted: Phase-space reset: lifecycle, ownership, exact restoration and refusals (beam_core.jl) ===
+Test Summary:                                                           | Pass  Total     Time
+Phase-space reset: lifecycle, ownership, exact restoration and refusals |  256    256  1m22.6s
+=== extracted run finished; failed blocks: 0 ===

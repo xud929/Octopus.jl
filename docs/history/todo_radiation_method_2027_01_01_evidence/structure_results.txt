@@ -1,0 +1,61 @@
+Host slot, GPU and suite checked
+name, driver_version
+NVIDIA RTX 4500 Ada Generation, 580.119.02
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus src/elements/radiation.jl:499
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: docs/history/todo_radiation_method_2027_01_01_evidence/metadata.jl ===
+Julia 1.12.4 / 4 threads
+LumpedRadSpec Supported tracking methods: [Radiation6DMap, Damping6DMap, Diffusion6DMap]
+lumped_radiation Supported tracking methods: [Radiation6DMap, Damping6DMap, Diffusion6DMap]
+Contracts DataType[ElementTrackingBackendConsistencyContract]
+Test Summary:             | Pass  Total  Time
+Radiation method metadata |    8      8  4.7s
+Test Summary:                      | Pass  Total  Time
+Non-radiation PTC method selection |    7      7  5.1s
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m52.5s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  2.8s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.6s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Every exported API name appears in the registry snapshot (core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+=== extracted: Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed (emittance_interface.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed |   35     35  3.0s
+=== extracted: Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms (emittance_interface.jl) ===
+Test Summary:                                                                                                                                                          | Pass  Total  Time
+Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms |   36     36  1.6s
+=== extracted: Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter (emittance_interface.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter |    9      9  0.2s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  1.8s
+=== extracted: Turn source receipts and field guards follow the consumer (turn_modulation.jl) ===
+Test Summary:                                             | Pass  Total   Time
+Turn source receipts and field guards follow the consumer |  152    152  10.6s
+=== extracted: Phase-space reset: lifecycle, ownership, exact restoration and refusals (beam_core.jl) ===
+Phase-space reset: lifecycle, ownership, exact restoration and refusals: Error During Test at beam_core.jl[Phase-space reset: lifecycle, ownership, exact restoration and refusals]:1
+  Got exception outside of a @test
+  UndefVarError: `psr_probe_initial` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  [stack frames omitted]
+Test Summary:                                                           | Error  Total  Time
+Phase-space reset: lifecycle, ownership, exact restoration and refusals |     1      1  1.4s
+RNG of the outermost testset: Xoshiro(0xb48291898b4545a8, 0x5d4c306cc5b52b25, 0x2e9199cd176977ce, 0x5f8c6e5b39cfc1d8, 0x5216284fe6226b05)
+!!! block failed: Phase-space reset: lifecycle, ownership, exact restoration and refusals -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Phase-space reset: lifecycle, ownership, exact restoration and refusals

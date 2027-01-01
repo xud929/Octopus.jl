@@ -857,6 +857,59 @@ end
 
 _ei_turn_bytes(f, b) = least_allocated(() -> (f(b, nothing); nothing))
 
+@testset "Radiation validates the selected method before claiming a stream" begin
+    O = Octopus
+    R = ElementSpec{:lumped_radiation}
+    args = (; damping_turns=(4., 5., 6.), emit=(1e-6, 2e-6, 3e-6))
+    template = LumpedRadSpec(; args..., name="RAD")
+    derived(; kwargs...) = LumpedRadSpec(template; name="R2", kwargs...)
+    source = Lattice(BeamLine("RING", template))
+    entry = only(line_entries(source.line))
+    id = O._unheld_rng_id(O._GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
+    before = O._GLOBAL_RNG_ID_COUNTER[]
+    for bad in (0, Symplectic6DMap, Symplectic6DMap(), AbstractTrackingMethod, TurnValue([1., 2.]; name="method"))
+        for ctor in (LumpedRadSpec, LumpedRadSpec{Float32}, derived, R), rng_id in (0, id)
+            @test_throws "lumped_radiation.tracking_method" ctor(; args..., tracking_method=bad, rng_id)
+            @test O._GLOBAL_RNG_ID_COUNTER[] == before && !O._rng_id_held(id)
+        end
+        # A variant commits all its stream claims together. Reject before that
+        # point, regardless of the order of the two overrides.
+        @test_throws "lumped_radiation.tracking_method" with_overrides(
+            source, R => (rng_id=id, tracking_method=bad))
+        @test !O._rng_id_held(id)
+        @test_throws "lumped_radiation.tracking_method" entry.tracking_method = bad
+        @test isempty(getfield(entry, :overrides))
+        s = R(; args..., rng_id=template.rng_id)
+        @test_throws "lumped_radiation.tracking_method" s.tracking_method = bad
+        @test_throws "lumped_radiation.tracking_method" set_param!(s, :tracking_method, bad)
+        @test !haskey(params(s), :tracking_method)
+        @test_throws "lumped_radiation.tracking_method" compile_runtime(s, bad)
+        params(s)[:tracking_method] = bad  # bypass the checked writers
+        @test_throws "lumped_radiation.tracking_method" tracking_method(s)
+        @test_throws "lumped_radiation.tracking_method" compile_runtime(s)
+    end
+    @test O._GLOBAL_RNG_ID_COUNTER[] == before && !O._rng_id_held(id)
+    @test_throws "lumped_radiation.tracking_method" compile_runtime(template, nothing)
+    @test tracking_method(template) === Radiation6DMap()
+    @test compile_runtime(R(; args..., tracking_method=nothing, rng_id=id)).method === Radiation6DMap()
+    @test O._rng_id_held_by(id, :lumped_radiation)
+    @test_throws "rng_id = 0" compile_runtime(R(; args..., tracking_method=Damping6DMap))
+    ctx = TrackingContext(seed=987, turn=2)
+    q = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6)
+    for M in supported_tracking_methods(R), m in (M, M())
+        a = LumpedRadSpec(; args..., tracking_method=m)
+        @test O._rng_id_held_by(a.rng_id, :lumped_radiation)
+        b = R(; args..., rng_id=a.rng_id)
+        b.tracking_method = m
+        w = compile_runtime(a)
+        @test w.method === tracking_method(b) === M()
+        @test w.rng_id == a.rng_id
+        @test w(ctx, 1, q...) == compile_runtime(b)(ctx, 1, q...) == compile_runtime(b, m)(ctx, 1, q...)
+        entry.tracking_method = m
+        @test compile_runtime(entry) === compile_runtime(template, m)
+    end
+end
+
 @testset "Radiation turn values preserve excitation draws, methods and stream identity" begin
     O = Octopus
     policy = CPUThreadsExecutionPolicy(threads=1)

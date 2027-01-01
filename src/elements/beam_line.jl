@@ -361,6 +361,8 @@ _guard_convention(spec, key::Symbol, value, path::AbstractString, held) =
         _check_misalign_convention(value, () -> "a placement override on $(path)"; key=key) : nothing
 _guard_bool_flag(spec, key::Symbol, value, path::AbstractString, held) =
     spec isa ElementSpec ? _check_bool_param(kind(spec), key, value, () -> "a placement override on $(path)") : nothing
+_guard_tracking_method(spec, key::Symbol, value, path::AbstractString, held) =
+    key === :tracking_method && spec isa ElementSpec ? _check_stored_method(typeof(spec), value, path) : nothing
 _guard_reference_mask(spec, key::Symbol, value, path::AbstractString, held) =
     _refuse_masking_reference_key(spec, key, value, () -> "placement $(path): an override"; held=held)
 _guard_declared_key(spec, key::Symbol, value, path::AbstractString, held) = _reject_undeclared_override(spec, key, path)
@@ -390,13 +392,15 @@ override table before the write):
    the flexible form's flag rule; plan step 5b's review, lead R1-10: until then
    a placement took `bend_fringe = :yes`, refused only at compile without its
    path, and a String flag the snapshot wrote and could not read back);
-8. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
+8. `_guard_tracking_method`: check a method choice before a derived placement
+   can claim a stream for it (lumped radiation).
+9. `_guard_reference_mask`: a `nothing` over a cavity reference key the spec
    stores (`_refuse_masking_reference_key`; the review's lead R1-14: an
    override `gamma0 = nothing` moved a declared cavity to the beam's
    reference without a word), or one the placement's own override declares
    (`held`; plan step 6, review lead R2-4: `entry.gamma0 = nothing` over the
    placement's `gamma0 = 5.0` on a physical-input cavity did the same).
-9. `_guard_declared_key`: a key outside the kind's declared keys
+10. `_guard_declared_key`: a key outside the kind's declared keys
    (`_reject_undeclared_override`, the snapshot codec's table
    `_toml_declared_keys`), a key the spec stores as metadata included (plan
    step 6, the owner's answer 9: until then this rule was route-specific).
@@ -421,7 +425,7 @@ test/suite/lattice_machine.jl) probes every guard on every route.
 """
 const _PLACEMENT_OVERRIDE_GUARDS = (_guard_hook_placement, _guard_folded_or_removed, _guard_line_structure,
                                     _guard_element_name, _guard_spec_label, _guard_convention, _guard_bool_flag,
-                                    _guard_reference_mask, _guard_declared_key)
+                                    _guard_tracking_method, _guard_reference_mask, _guard_declared_key)
 
 """
     _check_placement_override(spec, key, value, path; held) -> nothing

@@ -1,0 +1,3 @@
+Test Summary:                            | Pass  Total  Time
+Radiation admission and stream ownership |  166    166  8.5s
+OCT-RADIATION-METHOD verified

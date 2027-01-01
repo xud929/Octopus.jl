@@ -404,3 +404,15 @@ each way. Replay the old decision at its last revision. On the
 current tree check the judged turns, survivors and reference
 directly. An empty list of special declarations alone cannot
 establish that the reader made a comparison.
+
+## Check the method before assigning its stream (2027-01-01)
+
+The [radiation review](history/audit_todo_radiation_method_2027_01_01.md)
+found that a runtime check for unsupported maps could never stop a
+stream claim. With an integer, conversion failed before the check.
+With a different map, lookup failed first. Both the friendly constructor
+and the raw spec had already claimed their IDs. A derived placement
+could claim a third one. Test each route with an unrelated holder
+immediately ahead of the counter, then inspect both holders and the
+next assignment. Keep omission, a stored `nothing` and an explicit
+compile argument separate. Only the first two select the default.

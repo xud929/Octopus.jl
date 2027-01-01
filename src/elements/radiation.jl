@@ -15,7 +15,10 @@ Create an `ElementSpec{:lumped_radiation}` for a lumped damping and stochastic
 excitation element. `Radiation6DMap()` permits both components,
 `Damping6DMap()` permits damping only, and `Diffusion6DMap()` permits
 excitation only. `is_damping` and `is_excitation` enable or disable the
-component permitted by the selected method.
+component permitted by the selected method. Give `tracking_method` as a
+method type or an instance. Omitting it or storing `nothing` selects
+`Radiation6DMap()`. Both this constructor and a raw radiation spec reject
+an invalid or unsupported method by name before claiming a stream.
 
 `emit = (eps1, eps2, eps3)` are the geometric rms equilibrium emittances of the
 three decoupled modes of the element's optics, in the point's mode order (the
@@ -78,7 +81,7 @@ at construction, with `next_rng_id!`; an explicit id is claimed with
 `claim_rng_id!`, which warns when an auto-assigned consumer or another
 consumer class already holds it (one policy for every stochastic consumer,
 owner decision 2026-10-16). The constructor checks tuple lengths,
-flags, emittance and the numeric type before assigning the stream.
+flags, emittance, numeric type and tracking method before assigning the stream.
 A refusal in these checks takes no stream and holds no ID.
 `compile_runtime` resolves the tracking method and validates the damping
 times and optics. The ID belongs to the spec so recompiling the line
@@ -189,6 +192,7 @@ function (::Type{LumpedRadSpec{T}})(;
     damping = Bool(is_damping)
     flag = is_excitation === nothing ? (;) : (; is_excitation=Bool(is_excitation))
     _refuse_numeric_type_conflict(T, get(kwargs, :numeric_type, nothing))
+    _check_stored_method(ElementSpec{:lumped_radiation}, tracking_method)
     stream_id = rng_id == 0 ? next_rng_id!(consumer=:lumped_radiation) :
                               claim_rng_id!(rng_id; consumer=:lumped_radiation)
     return ElementSpec{:lumped_radiation}(_stamp_numeric_type!(
@@ -499,15 +503,28 @@ function _warn_inert_lumped_rad(method::AbstractTrackingMethod, req_damping::Boo
     return nothing
 end
 
+# The registration example itself uses the constructor, before the
+# registry can answer supported_tracking_methods. Share the declaration.
+const _LUMPED_RAD_METHODS = (Radiation6DMap, Damping6DMap, Diffusion6DMap)
+
+function _check_tracking_method(::Type{ElementSpec{:lumped_radiation}}, method, path=nothing)
+    any(M -> method === M || method isa M, _LUMPED_RAD_METHODS) && return nothing
+    _invalid_lumped_rad_method(method, path)
+end
+
+@noinline function _invalid_lumped_rad_method(method, path=nothing)
+    prefix = path === nothing ? "" : "placement $(path): "
+    throw(ArgumentError(
+        "$(prefix)lumped_radiation.tracking_method must be a type or instance of " *
+        "$(join(nameof.(_LUMPED_RAD_METHODS), ", ", " or ")), got $(repr(method))"))
+end
+
 function _lumped_rad_effective_components(
         method::AbstractTrackingMethod, is_damping::Bool, is_excitation::Bool)
     method isa Radiation6DMap && return is_damping, is_excitation
     method isa Damping6DMap && return is_damping, false
     method isa Diffusion6DMap && return false, is_excitation
-    throw(ArgumentError(
-        "LumpedRad supports Radiation6DMap, Damping6DMap, or Diffusion6DMap; " *
-        "got $(typeof(method))",
-    ))
+    _invalid_lumped_rad_method(method)
 end
 
 """
@@ -684,7 +701,7 @@ end
     runtime_type = LumpedRad
     description = "Flexible lumped radiation damping and excitation element specification."
     keywords = [:thin_element, :radiation]
-    tracking_methods = [Radiation6DMap, Damping6DMap, Diffusion6DMap]
+    tracking_methods = _LUMPED_RAD_METHODS
     contracts = [ElementTrackingBackendConsistencyContract]
     analyses = [PlaceholderAnalysis]
     parameters = (

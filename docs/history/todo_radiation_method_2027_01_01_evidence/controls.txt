@@ -1,0 +1,22 @@
+Base ce3a242c, unmodified src, Julia 1.12.4 with CUDA hidden.
+
+One thread, verify.jl (exit 1)
+                            | Pass  Fail  Total   Time
+Radiation admission and stream ownership |   81    85    166  10.3s
+Failed assertion line (within extracted block or verifier), occurrences: [(18, 41), (27, 8), (28, 24), (29, 8), (43, 4)]
+Expression: err isa ArgumentError && occursin("lumped_radiation.tracking_method", err.msg)
+
+Four threads, extracted tests, first probe (exit 1)
+                                                    | Error  Total  Time
+Radiation validates the selected method before claiming a stream |     1      1  3.1s
+Fixture error: TurnValue needs a nonempty name
+                                                                                                                     | Pass  Fail  Total   Time
+Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6) |   94     5     99  24.2s
+Failed assertion line (within extracted block or verifier), occurrences: [(47, 1), (50, 1), (61, 1), (63, 1), (67, 1)]
+Evaluated: occursin("lumped_radiation.tracking_method", "ACCEPTED")
+
+Four threads, extracted admission after naming the TurnValue (exit 1)
+                                                    | Pass  Fail  Total   Time
+Radiation validates the selected method before claiming a stream |   36   130    166  17.0s
+Failed assertion line (within extracted block or verifier), occurrences: [(13, 40), (14, 40), (18, 5), (20, 5), (21, 5), (22, 5), (24, 5), (25, 5), (26, 5), (27, 5), (29, 4), (30, 4), (32, 1), (33, 1)]
+No exception thrown

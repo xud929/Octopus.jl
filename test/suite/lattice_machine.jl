@@ -5166,9 +5166,10 @@ end
     fresh() = BeamLine("GL", QuadrupoleSpec(; name="Q", L=0.4, k1=1.7), obs,
                        BeamLine("GLIN", QuadrupoleSpec(; name="QI", L=0.4, k1=1.7); y_offset=0.0),
                        PatchSpec(; name="P", angle_x=0.1, angle_y=0.2), DriftSpec(; name="D", L=0.5),
-                       RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, name="C", gamma0=5.0);
+                       RFCavitySpec(; L=0.6, frequency=197.0e6, strength=0.003, phase=0.2, nst=2, name="C", gamma0=5.0),
+                       LumpedRadSpec(; name="R", damping_turns=(4., 5., 6.));
                        expand=false)
-    @test [entry_path(e) for e in line_entries(fresh())] == ["GL/Q", "GL/SCHEDULEDOBSERVER", "GL/GLIN", "GL/P", "GL/D", "GL/C"]
+    @test [entry_path(e) for e in line_entries(fresh())] == ["GL/Q", "GL/SCHEDULEDOBSERVER", "GL/GLIN", "GL/P", "GL/D", "GL/C", "GL/R"]
     cases = ((:_guard_hook_placement, 2, :name, "x", "ScheduledObserver"),
              (:_guard_folded_or_removed, 1, :k1, 1.9, "`kn`"),
              (:_guard_line_structure, 3, :name, "GLX", "structure of line"),
@@ -5180,12 +5181,14 @@ end
              (:_guard_convention, 4, :convention, :sideways, "is not a rotation-composition order"),
              # the element kinds' flag rule (plan step 5b's review, lead R1-10)
              (:_guard_bool_flag, 1, :bend_fringe, :yes, "bend_fringe must be true or false"),
+             (:_guard_tracking_method, 7, :tracking_method, Symplectic6DMap(), "lumped_radiation.tracking_method"),
              # a `nothing` over a reference key the cavity stores (plan step 5b's review, lead R1-14)
              (:_guard_reference_mask, 6, :gamma0, nothing, "would drop the `gamma0 = 5.0`"),
              # a key the kind does not declare, one rule on every route (plan step 6, the owner's answer 9)
              (:_guard_declared_key, 5, :bogus, 1, "`bogus` is not a parameter the kind :drift declares"))
     # A Symbol flag reaches the reader's guard through the typed marker form (a bare string is refused earlier,
     # by the decoder, as a string where the kind declares Bool).
+    toml_value(v::AbstractTrackingMethod) = "{ type = \"$(nameof(typeof(v)))\" }"
     toml_value(v) = v === nothing ? "{ nothing = true }" : v isa Union{AbstractString,Symbol} ? "\"$(v)\"" : string(v)
     toml_literal(guard, v) = guard === :_guard_bool_flag ? "{ symbol = \"$(v)\" }" : toml_value(v)
     text = machine_toml(Machine(Lattice(fresh())))

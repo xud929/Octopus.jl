@@ -274,6 +274,14 @@ where the knob resolves: a resolved 0 or 1 is `false` or `true` (a knob is
 numeric; the MAD-X translator's live `kill_exi_fringe` relies on it), any
 other value refused by name.
 
+For `LumpedRadSpec` and `ElementSpec{:lumped_radiation}`, choose a
+`tracking_method` type or instance from `supported_tracking_methods(LumpedRadSpec)`.
+Omitting the keyword or storing `nothing` selects `Radiation6DMap()`.
+An explicit second argument to `compile_runtime` must be a supported
+type or instance. Construction and placement overrides check the
+method before claiming an `rng_id`. Only the friendly constructor
+assigns a fresh stream for `rng_id = 0`.
+
 The linear-optics consumers take a `LinearOptics` point in place of their
 flat `beta, alpha, zeta, eta, R` keywords, the recommended spelling (design
 D15); one form or the other, never both:
@@ -2078,7 +2086,7 @@ folded named strength
 placement's `name` (its provenance path, built from the element's own
 `name`: name the element, or place a spec of its own), an invalid
 `misalign_convention` or patch `convention` (the Symbol `:bmad` or
-`:madx`), a key on an in-line hook placement, and a key the
+`:madx`), an invalid radiation `tracking_method`, a key on an in-line hook placement, and a key the
 placement's kind does not declare
 (`L` on a marker, a misspelling: the snapshot's own table of a kind's keys)
 are refused by name with the remedy, as are a selector matching no

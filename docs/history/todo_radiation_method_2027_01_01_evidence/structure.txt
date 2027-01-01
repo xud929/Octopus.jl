@@ -1,0 +1,11 @@
+Architecture integrity
+No method grows a Core.Box outside the argued allowlist
+Every export is documented
+No docstring is detached by comment lines
+Every exported API name appears in the registry snapshot
+Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed
+Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms
+Emittance interface: the radiation element's metadata and help name emit and its convention, and sigma is no parameter
+Large stochastic lines are thread-count invariant
+Turn source receipts and field guards follow the consumer
+Phase-space reset: lifecycle, ownership, exact restoration and refusals

@@ -89,6 +89,7 @@ struct ElementSpec{Kind} <: AbstractElementSpec
         # (plan step 5b, item (f)); a number equal to 0 or 1 too (plan step 6,
         # the owner's answer 5 of 2026-12-07: a flag is a Bool).
         _check_bool_params(Kind, params)
+        _check_stored_method(ElementSpec{Kind}, get(params, :tracking_method, nothing))
         # The class form's label is a non-empty string on every route
         # (`_normalize_spec_labels!`; plan step 9 part (c), item (a)).
         _normalize_spec_labels!(Kind, params)
@@ -361,6 +362,7 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # Gaussian's offset `nothing`, is judged on it; plan step 6).
     _refuse_removed_stored_key(spec, name; value=value)
     _reject_folded_override(spec, name)
+    name === :tracking_method && _check_stored_method(typeof(spec), value)
     _is_convention_key(Kind, name) &&
         _check_misalign_convention(value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ..."; key=name)
     _check_bool_param(Kind, name, value, () -> "ElementSpec{$(repr(Kind))}: the assignment spec.$(name) = ...")
@@ -428,6 +430,7 @@ function set_param!(spec::ElementSpec, key::Symbol, value)
     # A stored key of a removed spelling is no metadata either (`_REMOVED_STORED_KEYS`).
     _refuse_removed_stored_key(spec, key; value=value)
     _reject_folded_override(spec, key; allow_integrated=true)
+    key === :tracking_method && _check_stored_method(typeof(spec), value)
     # A flag is a Bool on this door too (`_check_bool_param`; plan step 6, the owner's answer 5).
     _check_bool_param(kind(spec), key, value, () -> "set_param!: $(kind(spec))")
     # The class form's label is a non-empty string here too (`_check_spec_label`).
@@ -3345,8 +3348,16 @@ function tracking_method(spec::ElementSpec)
     stored = getparam(spec, :tracking_method, nothing)
     stored isa AbstractKnobExpression && throw(ArgumentError(
         "$(kind(spec)).tracking_method is fixed configuration and cannot be a turn value or knob"))
+    _check_stored_method(typeof(spec), stored)  # also catches direct edits to params
     return _tracking_method_object(stored === nothing ? default_method(spec) : stored)
 end
+
+# A kind that needs to check its method before a side effect can opt in.
+# Only a stored `nothing` selects the default. An explicit compile argument
+# is a method in its own right.
+_check_tracking_method(::Type{<:AbstractElementSpec}, method, path=nothing) = nothing
+_check_stored_method(T, method, path=nothing) =
+    method === nothing ? nothing : _check_tracking_method(T, method, path)
 
 _tracking_method_type(::Type{M}) where {M<:AbstractTrackingMethod} = M
 _tracking_method_type(method::AbstractTrackingMethod) = typeof(method)
@@ -3436,6 +3447,7 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     spec isa ElementSpec && _check_bool_params(kind(spec), getfield(spec, :params);
                                                source=() -> "compile_runtime(ElementSpec{:$(kind(spec))})")
     reference === nothing || return _compile_in_reference_context(spec, method, reference)
+    _check_tracking_method(typeof(spec), method)
     method_object = _tracking_method_object(method)
     T = runtime_type(spec, method_object)
     T === nothing && throw(MethodError(compile_runtime, (spec, method)))

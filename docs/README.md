@@ -1019,6 +1019,12 @@ reference material, not API docs; the implementing code links back to them.
   supplies the closing rows for 68.3 and 68.4 alongside their original
   intake records.
 
+- [Radiation methods and stream assignment](history/audit_todo_radiation_method_2027_01_01.md)
+  traces invalid method choices through construction, placement and
+  compilation and compares the streams and coordinates of valid calls.
+<!-- indexed-wholesale: history/audit_todo_radiation_method_2027_01_01_unit_reports -->
+<!-- indexed-wholesale: history/todo_radiation_method_2027_01_01_evidence -->
+
 - [Float16 damping and the internal size check](history/audit_todo_float16_damping_2027_01_01.md)
   traces the historical refusal to the validator, tests the earlier
   loop in isolation and checks damping through CPU and CUDA tracking.

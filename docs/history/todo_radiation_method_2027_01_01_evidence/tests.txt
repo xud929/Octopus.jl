@@ -1,0 +1,12 @@
+Radiation validates the selected method before claiming a stream
+Placement overrides: every route runs the one guard list, each refusal at its route's location (plan step 5b, leads R1-4 to R1-6)
+Lumped radiation method and flag semantics
+The CUDA LumpedRad route draws from the counter RNG
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96)
+Radiation turn values preserve excitation draws, methods and stream identity
+Radiation validates moving inputs before the offending turn and restores nominal values
+Float16 radiation accepts the damping sentinel and distinguishes a zero emittance
+Machine description: an explicit stream id reaches the registry on every route into the flexible form, and the kind's own id passes silently
+with_overrides and apply_overlay claim an rng_id override's stream only once the variant stands (plan step 9 part (c), the overlay route's neighbour audit)
+Non-symplectic Lorentz method classification
+Finite-difference 6D symplecticity validation
