@@ -26,6 +26,12 @@ date +%s
 
 ## 2. Done and owed
 
+The original attended coordinator reviewed the completed plan
+under the approval in section 8. [Delivery 2](history/todo_delivery_2_2027_01_01.md)
+and CI 568 attempt 1 are reconciled. The preceding gate and
+CI serve only the earlier commit. The assembled tree below still
+requires its own full gate and watch.
+
 Four substantive changes follow the plan approval in `59c5f2f7`.
 
 * `0006bb70` closed [68.4](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
