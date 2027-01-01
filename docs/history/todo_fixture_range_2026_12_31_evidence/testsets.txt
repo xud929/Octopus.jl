@@ -1,0 +1,86 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: test/particle_tunes_probe.jl ===
+=== extracted: Effectiveness fixtures refuse exhausted stream ranges before any claim (contracts_metadata.jl) ===
+Test Summary:                                                          | Pass  Total   Time
+Effectiveness fixtures refuse exhausted stream ranges before any claim |   45     45  56.8s
+=== extracted: Fixture stream groups match the free UInt64 range (contracts_metadata.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Fixture stream groups match the free UInt64 range |  130    130  2.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.1s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  5.7s
+=== extracted: Beam initialization metadata and effectiveness checks detect injected drift (beam_core.jl) ===
+Test Summary:                                                               | Pass  Total  Time
+Beam initialization metadata and effectiveness checks detect injected drift |   33     33  8.9s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.8s
+=== extracted: Counter RNG smoke tests (beam_core.jl) ===
+Test Summary:           | Pass  Total  Time
+Counter RNG smoke tests |    9      9  0.3s
+=== extracted: Philox4x32-10 matches the Random123 known-answer vectors (beam_core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Philox4x32-10 matches the Random123 known-answer vectors |    4      4  0.1s
+=== extracted: Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells (beam_core.jl) ===
+Test Summary:                                                                                          | Pass  Total  Time
+Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells |   43     43  5.0s
+=== extracted: Particle tunes: distributions, histogram masses and keyed preparation (beam_core.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+Particle tunes: distributions, histogram masses and keyed preparation |   51     51  30.5s
+=== extracted: Particle tunes: shared stochastic source-band warnings (beam_core.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Particle tunes: shared stochastic source-band warnings |    5      5  1.6s
+=== extracted: The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched (artifact_observers.jl) ===
+Test Summary:                                                                                                                        | Pass  Total     Time
+The run artifact in memory: storage=:memory keeps the HDF5 image in the process, save_run_artifact writes it, file mode is untouched |   90     90  1m05.6s
+=== extracted: Element parameter effectiveness (contracts_metadata.jl) ===
+Test Summary:                   | Pass  Total     Time
+Element parameter effectiveness |  121    121  3m25.7s
+=== extracted: Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts (contracts_metadata.jl) ===
+Test Summary:                                                                            | Pass  Broken  Total     Time
+Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts |  126       2    128  3m08.7s
+=== extracted run finished; failed blocks: 0 ===
+
+Warnings by message
+1 ┌ Warning: rng_id 37, claimed explicitly by a particle_tunes consumer, is already held in this process by a particle_tunes consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+1 ┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+29 ┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+1 ┌ Warning: ApertureSpec: `alive` replaces the built-in geometry, so the shape/limit parameters given here are stored and reported but NEVER consulted -- the predicate alone decides who survives. Drop them, or drop `alive`.
+1 ┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+1 ┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+
+│   rp.status = :skipped
+│   rp.message = "CPU configuration checks passed; CUDA effectiveness was skipped: CUDA backend requested, but no functional CUDA device is visible to Julia."
+
+Structural checks and layout replay
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Architecture integrity (core.jl) ===
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m21.3s
+=== extracted: Every exported API name appears in the registry snapshot (core.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+=== extracted: No tracked source or document holds a control character other than newline and tab (core.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.2s
+=== extracted run finished; failed blocks: 0 ===
+LANE SKIP [fast]: shard control
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.8s
+
+=== FAST LANE: 1 heavyweight sections SKIPPED ===
+  skipped: shard control
+This lane is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+
+Frozen commands with separate output streams, exit zero and empty stderr
+OCT-SHARD-HEADER verified
+OCT-MIGRATION-REPEATS verified
+OCT-MIGRATION-ARITY verified
+OCT-FIXTURE-RANGE verified

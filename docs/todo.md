@@ -7,6 +7,10 @@ with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
 use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
 and the completion tests below. Row order alone sets no priority.
 
+The [fixture review](history/audit_todo_fixture_range_2026_12_31.md)
+closes OCT-FIXTURE-RANGE. The contract checks each stream group
+before claiming its first ID.
+
 The [attached beam review](history/audit_todo_migration_arity_2026_12_31.md)
 closes OCT-MIGRATION-ARITY. The migration driver checks the returned
 beam count before comparing object identities in order.
@@ -112,7 +116,6 @@ delay, PIC gaps and flat W performance remain open.
 | Distinguish legacy and stripped migration controls | Open | Use independent producer evidence to identify early stage-7 records whose controls lost every output. Check two stripped records with the same turn_modulation format against genuine pre-stage-7 controls and report unavailable provenance explicitly. | [U4-2](history/audit_todo_migration_repeats_2026_12_31.md#older-records) <!-- task: OCT-MIGRATION-FORMAT --> |
 | Rectangular bend chord at subnormal angles | Open | Preserve the 0.625 m arc limit when the half-angle is the smallest positive Float64. Check both signs, zero, ordinary angles and the chord knob before changing the numeric fold. | [U10-1](history/audit_deploy_step_2026_12_30.md#subnormal-chord-conversion) <!-- task: OCT-RBEND-CHORD --> |
 | Typed global draws in the suite layout check | Open | Detect top-level draws in typed assignments and typed constants while leaving typed function bodies alone. Check ordinary assignments, return annotations and the live suite census. | [U2-3](history/audit_todo_shard_header_2026_12_31.md#neighbour-audit) <!-- task: OCT-RNG-TYPED-GLOBAL --> |
-| Fixture stream search near the UInt64 limit | Open | Exercise the two trial and four artifact ID requests at the top of the registry, including occupied candidates and counter addition overflow. Require distinct valid claimed IDs or a named refusal before partial assignment. | [Streams audit](history/audit_deploy_streams_2026_12_30.md#independent-calculation-and-controls) <!-- task: OCT-FIXTURE-RANGE --> |
 | Live worker portability | Open | Run the same bounded trial with an authenticated Claude Code client and an independently implemented JSON worker. Verify distinct sessions, interruption, outputs and rejected controls against the recorded baseline. Use only approved inputs. | [Worker interface](guides/campaign.md#worker-interface) <!-- task: OCT-CLIENTS --> |
 | Repository-wide knowledge graph | Open, owner accepted 2026-12-30 | Extend the Gaussian pilot to every Core Object family and solver. Derive links to physics, implementation, consumers, checks and run evidence. Reconcile coverage with the live registry and tracked files. Report every missing or inapplicable link. Test clean rebuilds, public JSON-LD, private isolation, dropped relationships and stale or contrary evidence. Add reviewed scientific arguments by topic. | [Scope and acceptance](history/harness_field_trial_2026_12_30.md#separate-backlog-decision) <!-- task: OCT-GRAPH --> |
 | Standard Float64 Gaussian flat W CUDA regression | Open | Recover the mixed flat seven-slice CUDA timing (38.419 → 42.664 ns per particle-turn). Keep both Float64 repairs. Compare round, sorted, fused and live controls on the same build. The compact call lost 22.29% on mixed round inputs. | [47](https://github.com/xud929/Octopus.jl/blob/157e138387393d3856429f158133a22b75fbce03/docs/todo.md#L47) [record](history/audit_cuda_device_2026_12_29.md#12-the-standard-flat-w-lens) |

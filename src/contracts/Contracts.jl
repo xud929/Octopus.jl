@@ -765,6 +765,37 @@ function _beam_initialization_observation(constructor, backend, args, kwargs,
             receipts=receipt_transform(execution_receipts(audit)))
 end
 
+# Each builder claims one explicit stream at construction. Find the entire
+# group first, under the same reentrant lock as the constructors. Keep tracking,
+# user transforms and artifact I/O outside the lock.
+function _fixture_streams(builders::Tuple; advance_beam=false)
+    lock(_RNG_ID_REGISTRY_LOCK) do
+        counter = _GLOBAL_RNG_ID_COUNTER[]
+        if advance_beam
+            # Preserve the beam probe's one automatic assignment, including
+            # its skip over explicit claims, but only commit it on success.
+            counter == typemax(UInt64) && throw(ArgumentError("beam fixture rng_id counter exhausted"))
+            counter = _unheld_rng_id(counter + 1)
+        end
+        # Widen *before* both additions. The last UInt64 is a valid stream.
+        candidate = UInt128(counter) + 1_000_000
+        ids = Vector{UInt64}(undef, length(builders))
+        for i in eachindex(ids)
+            candidate <= typemax(UInt64) || throw(ArgumentError(
+                "fixture needs $(length(ids)) unheld rng_id values above counter $counter, " *
+                "but candidate $candidate exceeds typemax(UInt64)"))
+            ids[i] = _unheld_rng_id(UInt64(candidate))
+            candidate = UInt128(ids[i]) + 1
+        end
+        advance_beam && next_rng_id!(consumer=:beam)
+        return map((build, id) -> build(id), builders, Tuple(ids))
+    end
+end
+
+# The beam probes use each id for several distributions. Reserve them here
+# so the injected beam constructor can run outside the registry lock.
+_fixture_beam_id(id) = claim_rng_id!(id; consumer=:beam)
+
 """
     _beam_initialization_effectiveness(backend; constructor=Beam, receipt_transform=identity)
 
@@ -809,8 +840,12 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
     fine_step = (0.5, 2.0, 0.0, 0.0, 0.0, 0.0)
     coarse_axes = ([2.0, 3.0, 4.0], [-1.0, 1.0], [0.0], [1.0], [3.0], [-2.0])
     fine_axes = ([2.0, 2.5, 3.0, 3.5, 4.0], [-1.0, 1.0], [0.0], [1.0], [3.0], [-2.0])
-    # Ask the registry, rather than assuming that a high literal is unclaimed.
-    rid = _unheld_rng_id(next_rng_id!(consumer=:beam) + 1_000_000)
+    rid, rid2 = try
+        _fixture_streams((_fixture_beam_id, _fixture_beam_id); advance_beam=true)
+    catch err
+        err isa ArgumentError || rethrow()
+        return ContractResult(false, sprint(showerror, err); metrics)
+    end
     cases = (
         (name=:uniform, args=(512, backend),
          kwargs=(distribution=:uniform, lower=lower, upper=upper, rng_id=rid),
@@ -921,7 +956,7 @@ function _beam_initialization_effectiveness(backend; constructor=Beam,
         end
     end
     _beam_gaussian_class_effectiveness!(observations, errors, metrics, constructor, backend,
-                                        receipt_transform, schema, rid)
+                                        receipt_transform, schema, rid, rid2)
     # Replay each reproducible form, including the counter-free grid.
     metrics[:rebuilds_checked] = 0
     for key in (:uniform, :grid_size, :gaussian)
@@ -968,9 +1003,8 @@ classes is compared with the request, or with the schema default where the
 case leaves the option out.
 """
 function _beam_gaussian_class_effectiveness!(observations, errors, metrics, constructor, backend,
-                                             receipt_transform, schema, rid)
+                                             receipt_transform, schema, rid, rid2)
     n = 512
-    rid2 = _unheld_rng_id(rid + 1)
     seed, method = global_rng_seed(), global_rng_method_code()
     rng_seed = 20261206
     beta = (4.0, 0.25, 2.0); alpha = (0.5, -0.25, 0.125); emit = (4.0e-6, 2.5e-7, 1.0e-3)
@@ -1079,9 +1113,23 @@ function _beam_gaussian_class_effectiveness!(observations, errors, metrics, cons
     return nothing
 end
 
+const _TUNE_FIXTURE_NOMINAL = (0.05, 0.07, -0.01)
+_tune_fixture_phase() = map(nu -> 2pi * nu, _TUNE_FIXTURE_NOMINAL)
+
+function _tune_trial_builders()
+    histogram = TuneHistogram([0.11, 0.18, 0.26], [1.0, 3.0])
+    trial(id) = (id, Linear6DSpec(beta1=(1.0, 1.0, 1.0), dmu=_tune_fixture_phase(),
+        particle_tunes=(nux=TuneDistribution(histogram),), rng_id=id))
+    return (trial, trial)
+end
+
+_fixture_jitter(id) = WhiteNoise(1.0e-3; rng_id=id)
+_fixture_bpm(id) = BPMObserver("b"; artifact=true, rng_id=id)
+const _ARTIFACT_STREAM_BUILDERS = (_fixture_jitter, _fixture_bpm, _fixture_jitter, _fixture_bpm)
+
 """
     _particle_tune_effectiveness(backend; spec_transform=identity,
-                                 receipt_transform=identity)
+                                 receipt_transform=identity, trials=nothing)
 
 Exercise every nonempty plane subset at the TrackingTask consumer, comparing
 six coordinates with independent unit-optics rotations. Two distinct streams
@@ -1089,7 +1137,7 @@ must also change histogram assignments and tracked coordinates. Internal
 transforms provide failing-control seams; these are not public options.
 """
 function _particle_tune_effectiveness(backend; spec_transform=identity,
-                                      receipt_transform=identity)
+                                      receipt_transform=identity, trials=nothing)
     metrics = Dict{Symbol,Any}(:backend => backend, :subsets_checked => 0,
                               :receipts_checked => 0)
     errors = String[]
@@ -1099,8 +1147,8 @@ function _particle_tune_effectiveness(backend; spec_transform=identity,
                [0.004, -0.001, 0.002, 0.003], [-0.001, 0.002, 0.001, -0.002])
     base = Phase6DRep(map(copy, initial)...)
     planes = (:nux, :nuy, :nuz)
-    nominal = (0.05, 0.07, -0.01)
-    phase = map(nu -> 2pi * nu, nominal)
+    nominal = _TUNE_FIXTURE_NOMINAL
+    phase = _tune_fixture_phase()
     minimum_movement = Inf
     worst_error = 0.0
     tolerance = 256eps(Float64) * maximum(maximum(abs, a) for a in initial)
@@ -1150,15 +1198,10 @@ function _particle_tune_effectiveness(backend; spec_transform=identity,
         minimum_movement > 1.0e-5 || push!(errors,
             "an active particle_tunes override did not move the tracked coordinates")
 
-        histogram = TuneHistogram([0.11, 0.18, 0.26], [1.0, 3.0])
+        runs = isnothing(trials) ? _fixture_streams(_tune_trial_builders()) : trials
         stream_outputs = Any[]
-        stream_ids = UInt64[]
-        for trial in 1:2
-            # The registry query avoids a literal id shared with another suite fixture.
-            stream = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
-            push!(stream_ids, stream)
-            spec = spec_transform(Linear6DSpec(beta1=(1.0, 1.0, 1.0), dmu=phase,
-                particle_tunes=(nux=TuneDistribution(histogram),), rng_id=stream))
+        for (trial, (stream, original)) in enumerate(runs)
+            spec = spec_transform(original)
             rep = _contract_rep_for_backend(base, backend)
             audit = with_execution_audit() do
                 execute!(TrackingTask((spec,); policy=_contract_policy(backend)), rep; turns=1)
@@ -1182,7 +1225,7 @@ function _particle_tune_effectiveness(backend; spec_transform=identity,
         stream_movement > 1.0e-8 || push!(errors,
             "distinct particle-tune rng_id values did not change tracked coordinates")
         metrics[:rng_id] = stream_movement
-        metrics[:streams] = Tuple(stream_ids)
+        metrics[:streams] = map(first, runs)
     catch err
         push!(errors, sprint(showerror, err))
     end
@@ -1389,7 +1432,15 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     initialization_cpu.passed || return ContractResult(false,
         "CPU Beam initialization effectiveness failed: $(initialization_cpu.message)"; metrics=metrics)
 
-    tunes_cpu = _particle_tune_effectiveness(CPUThreadsBackend)
+    # This contract needs both CPU trials and both artifact pairs. Refuse
+    # the six together, before tracking a trial or creating an output file.
+    t1, t2, jitter, bpm, mem_jitter, mem_bpm = try
+        _fixture_streams((_tune_trial_builders()..., _ARTIFACT_STREAM_BUILDERS...))
+    catch err
+        err isa ArgumentError || rethrow()
+        return ContractResult(false, sprint(showerror, err); metrics)
+    end
+    tunes_cpu = _particle_tune_effectiveness(CPUThreadsBackend; trials=(t1, t2))
     metrics[:particle_tunes_cpu] = tunes_cpu.metrics
     tunes_cpu.passed || return ContractResult(false,
         "CPU particle tune effectiveness failed: $(tunes_cpu.message)"; metrics=metrics)
@@ -1561,17 +1612,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     # task's since plan step 4).
     output_gaps, output_pairs, output_resolution = mktempdir() do dir
         cpu = CPUThreadsExecutionPolicy(threads=first(worker_sweep))
-        # The rule's and the BPM's stream ids sit above the registry's counter
-        # and are unheld (the suite's fresh-id convention, `_unheld_rng_id`):
-        # the contract's own fixtures then auto-assign nothing in the small-id
-        # range the strong-strong base beams claim (`rng_id = 1`, `2`; built
-        # first, at the top of this function, F-49).
-        jitter = WhiteNoise(1.0e-3; rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))
         modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(0.1 + jitter,))
         hooks = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                  ScheduledObserver(CoordinateSnapshotObserver(; name="s", npart=2)),
-                 ScheduledObserver(BPMObserver("b"; artifact=true,
-                                               rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))))
+                 ScheduledObserver(bpm))
         task = TrackingTask((line..., modulated, hooks...); policy=cpu, loss_report=false,
                             artifact=RunArtifact(joinpath(dir, "output.h5"); append=true, heartbeat=false,
                                                  capacity=2, record_turn_values=true))
@@ -1605,12 +1649,10 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
         # fixture's do, nothing may reach disk until `save_run_artifact`, and
         # the saved file must read as the image does.
         mem_path = joinpath(dir, "output_memory.h5")
-        mem_jitter = WhiteNoise(1.0e-3; rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))
         mem_modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,),phase=(0.1 + mem_jitter,))
         mem_hooks = (ScheduledObserver(MomentObserver(; name="m", orders=1)),
                      ScheduledObserver(CoordinateSnapshotObserver(; name="s", npart=2)),
-                     ScheduledObserver(BPMObserver("b"; artifact=true,
-                                                   rng_id=_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000))))
+                     ScheduledObserver(mem_bpm))
         mem_task = TrackingTask((line..., mem_modulated, mem_hooks...); policy=cpu, loss_report=false,
                                 artifact=RunArtifact(mem_path; storage=:memory, append=true,
                                                      capacity=2, record_turn_values=true))

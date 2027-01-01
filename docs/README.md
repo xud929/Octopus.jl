@@ -1003,6 +1003,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_deploy_ci_2026_12_30_unit_reports -->
 <!-- indexed-wholesale: history/deploy_ci_2026_12_30_evidence -->
 
+- [Stream ranges for effectiveness fixtures](history/audit_todo_fixture_range_2026_12_31.md)
+  checks grouped claims, occupied IDs, counter overflow and storage replay.
+<!-- indexed-wholesale: history/audit_todo_fixture_range_2026_12_31_unit_reports -->
+<!-- indexed-wholesale: history/todo_fixture_range_2026_12_31_evidence -->
+
 - [Returned beams in the API migration driver](history/audit_todo_migration_arity_2026_12_31.md)
   checks the number and order of beams returned by attached tasks.
 <!-- indexed-wholesale: history/audit_todo_migration_arity_2026_12_31_unit_reports -->

@@ -287,3 +287,15 @@ accepted an empty tuple because `zip` yielded no pairs. Check the
 result's length independently, then compare each object in order.
 Try a wrong count with a wrong first object to prove which check ran
 first. An equal-valued copy at the right length tests identity.
+
+## Count surviving claims after a range refusal (2026-12-31)
+
+The [fixture review](history/audit_todo_fixture_range_2026_12_31.md)
+found that a second lookup could correctly report exhaustion while
+the first histogram trial still owned the last ID. Moving the counter
+two places higher made both trials pass on IDs 1 and 2. Widen the
+initial offset and the successor before adding, check the entire
+group and keep the registry locked through the claims. Test a
+successful exact fit beside a one-short request. Read the counter,
+holder classes and actual receipts on both sides. Include a positive
+wrapped result as well as zero.

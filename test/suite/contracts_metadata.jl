@@ -1217,6 +1217,23 @@ end
     @test execute!(observed, r; turns=2) === r && bits(r) != bits(mkrep())
     @test !hasmethod(Octopus.classify_task_hooks, Tuple{Any,Any,Any})   # classify_task_hooks(hooks): no alias arguments
 end
+function _with_fixture_registry(f)
+    O = Octopus
+    # The public reset deliberately forgets holders. Restore the caller's entire
+    # registry, including the class window, even if a probe throws.
+    counter = O._GLOBAL_RNG_ID_COUNTER[]
+    registry = O._RNG_ID_REGISTRY
+    saved = deepcopy(registry)
+    try
+        f(registry)
+    finally
+        O._GLOBAL_RNG_ID_COUNTER[] = counter
+        for name in fieldnames(typeof(registry))
+            setfield!(registry, name, getfield(saved, name))
+        end
+    end
+end
+
 if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts")
 @testset "Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts" begin
     # 2026-08-05 audit open-queue items U3-3/4/6/7. The symplecticity case
@@ -1440,6 +1457,22 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
         r108 = validate(SolverOptionEffectivenessContract(n_particles=16, inactive=stale))
         @test r108.status === :failed && occursin("stale exemptions", r108.message) && occursin("PICPoissonSolver.no_such_option", r108.message)
         @test r108.metrics[:stale_exemptions] == 1 && r108.metrics[:exemptions_declared] == length(stale)
+    end
+
+    # Leave the beam probe two streams, then only five for the six CPU
+    # consumers. Check the public call before any histogram or output claim.
+    _with_fixture_registry() do _
+        top = typemax(UInt64)
+        reset_rng_id_counter!(top - 1_000_128)
+        for id in top-128:top-7
+            claim_rng_id!(id; consumer=:beam)
+        end
+        short = validate(PublicConfigurationEffectivenessContract())
+        @test short.status === :failed && occursin("rng_id", short.message)
+        @test short.metrics[:beam_initialization_cpu][:receipts_checked] == 15
+        @test all(id -> Octopus._rng_id_held_by(id, :beam), (top-6, top-5))
+        @test all(id -> !Octopus._rng_id_held(id), top-4:top)
+        @test !haskey(short.metrics, :particle_tunes_cpu)
     end
 
     # U3-6/U21-13: these contracts were executed by no test and no CI.
@@ -2514,3 +2547,114 @@ if _lane_gate("Physics contracts")
     # contract's ratio tripped it in the first stage 8 gate attempt (2026-09-15).
 end
 end # _lane_gate("Physics contracts")
+
+@testset "Effectiveness fixtures refuse exhausted stream ranges before any claim" begin
+    O = Octopus
+    limit = typemax(UInt64)
+    edge = limit - 1_000_000
+    _with_fixture_registry() do registry
+        for (start, occupied) in ((edge, ()), (edge-1, (limit,)), (edge, (limit,)),
+                                  (edge+1, ()), (edge+2, ()), (limit, ()))
+            reset_rng_id_counter!(start)
+            for id in occupied
+                claim_rng_id!(id; consumer=:beam)
+            end
+            result = O._particle_tune_effectiveness(CPUThreadsBackend)
+            @test result.status === :failed && occursin("rng_id", result.message)
+            @test result.metrics[:receipts_checked] == 7
+            @test O._GLOBAL_RNG_ID_COUNTER[] == start
+            @test Set(keys(registry.explicit)) == Set(occupied)
+        end
+        reset_rng_id_counter!(edge-2)
+        claim_rng_id!(limit-1; consumer=:beam)
+        result = O._particle_tune_effectiveness(CPUThreadsBackend)
+        @test result.passed && result.metrics[:receipts_checked] == 9
+        @test result.metrics[:streams] === (limit-2, limit)
+        @test all(id -> O._rng_id_held_by(id, :particle_tunes), (limit-2, limit))
+        @test registry.explicit[limit-1].classes == [:beam]
+        @test O._GLOBAL_RNG_ID_COUNTER[] == edge-2
+
+        # The beam probe normally advances the automatic sequence once. Its
+        # two explicit streams must both fit before even that advance.
+        for start in (edge-1, edge, edge+1, limit)
+            reset_rng_id_counter!(start)
+            beam = O._beam_initialization_effectiveness(CPUThreadsBackend)
+            @test beam.status === :failed && occursin("rng_id", beam.message)
+            @test beam.metrics[:receipts_checked] == 0
+            @test O._GLOBAL_RNG_ID_COUNTER[] == start && isempty(registry.explicit)
+        end
+        reset_rng_id_counter!(edge-3)
+        claim_rng_id!(edge-2; consumer=:turn_rule)
+        beam = O._beam_initialization_effectiveness(CPUThreadsBackend)
+        @test beam.passed && beam.metrics[:receipts_checked] == 15
+        @test O._GLOBAL_RNG_ID_COUNTER[] == edge-1
+        @test all(id -> O._rng_id_held_by(id, :beam), (edge-1, limit-1, limit))
+        @test registry.explicit[edge-2].classes == [:turn_rule]
+    end
+end
+
+@testset "Fixture stream groups match the free UInt64 range" begin
+    _with_fixture_registry() do registry
+        O = Octopus
+        limit = typemax(UInt64)
+        edge = limit - 1_000_000
+        trials = O._tune_trial_builders()
+        artifacts = O._ARTIFACT_STREAM_BUILDERS
+        # An independent integer enumeration, including holes in the last
+        # six candidates and both kinds of offset wrap (zero and positive).
+        for (builders, classes) in (
+                (trials, (:particle_tunes, :particle_tunes)),
+                (artifacts, (:turn_rule, :bpm_observer, :turn_rule, :bpm_observer)),
+                ((trials..., artifacts...), (:particle_tunes, :particle_tunes,
+                    :turn_rule, :bpm_observer, :turn_rule, :bpm_observer)))
+            n = length(classes)
+            @test length(builders) == n
+            for (start, busy) in ((65535, (1065535,1065537,1065540)),
+                                  (edge-8, (limit-8, limit-6, limit-1)),
+                                  (edge-(n-1), ()), (edge-(n-1), (limit,)),
+                                  (edge-3, (limit-2,)), (edge-1, ()), (edge, ()),
+                                  (edge, (limit,)), (edge+1, ()), (edge+2, ()),
+                                  (edge+106, ()), (limit, ()))
+                reset_rng_id_counter!(start)
+                for id in busy
+                    claim_rng_id!(id; consumer=:beam)
+                end
+                lo = big(start) + 1_000_000
+                free = UInt64[i for i in lo:min(big(limit), lo+n+length(busy)-1) if i ∉ busy]
+                expected = Dict{UInt64,Symbol}(id => :beam for id in busy)
+                if length(free) < n
+                    @test_throws "rng_id" O._fixture_streams(builders)
+                else
+                    actual = O._fixture_streams(builders)
+                    # Read the constructors' stored ids separately from the registry.
+                    ids = map(actual, classes) do consumer, kind
+                        kind === :turn_rule && return consumer.source.rng_id
+                        kind === :bpm_observer && return consumer.rng_id
+                        @test first(consumer) == getparam(last(consumer), :rng_id)
+                        first(consumer)
+                    end
+                    @test ids === Tuple(free[1:n])
+                    merge!(expected, Dict(zip(ids, classes)))
+                end
+                @test O._GLOBAL_RNG_ID_COUNTER[] == start
+                @test Dict(id => c.classes for (id,c) in registry.explicit) ==
+                      Dict(id => [kind] for (id,kind) in expected)
+            end
+        end
+
+        # With space for just one pair of outputs, competing callers must
+        # produce exactly one whole group and one refusal.
+        reset_rng_id_counter!(edge-3)
+        requests = map(1:2) do _
+            Threads.@spawn try
+                O._fixture_streams(artifacts)
+            catch err
+                err
+            end
+        end
+        results = fetch.(requests)
+        @test count(r -> r isa Tuple && length(r) == 4, results) == 1
+        @test count(r -> r isa ArgumentError && occursin("rng_id", r.msg), results) == 1
+        @test length(registry.explicit) == 4 && O._GLOBAL_RNG_ID_COUNTER[] == edge-3
+    end
+end

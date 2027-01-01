@@ -1,86 +1,88 @@
-# TODO closure loop · first batch
+# TODO closure loop · first batch ready for attended review
 
-**Status: approved, 2026-12-31.** Continue under section 8. The
-separate OCT-LOOP trial has no execution approval here.
+**Status: awaiting approval, 2026-12-31.** Plan 1 ends here.
+Only the original attended coordinator may review this batch for
+delivery under section 8. This handoff launches no successor.
 
-## 1. Check the transfer
+## 1. Verify the transfer
 
-On acnlinj4 verify clean private main against the reserved commit,
-the latest client and the [queue procedure](guides/campaign.md#selecting-work-within-a-shared-deadline).
-Reconcile earlier claims, reports and logs, check for a stop, and
-inspect active jobs and the GPU. This checkout has no push remote.
-The original attended coordinator owns the shared checkout at
-`7837e030`, original upstream `97b9a481` and paper checkout
-`800d7465`. Leave them untouched.
+On acnlinj4, compare clean private main with the final plan receipt.
+Require terminal review, four checks on that commit, eight recorded
+review jobs and no new ticket. Compare the prior claims, logs,
+stop state and resource use. This checkout has no push remote.
+The attended coordinator must verify shared main at `7837e030` and
+upstream at `97b9a481` independently. Preserve the separate paper
+checkout at `800d7465`.
 
 ```sh
 git status -sb
 git log -11 --oneline --decorate
+git remote -v
+git diff --stat 97b9a481..HEAD
 tools/agent resume
 tools/agent doctor
 python3 -B docs/history/deploy_release_2026_12_30_evidence/verify.py
-python3 -B docs/history/deploy_streams_2026_12_30_evidence/verify.py validation/reference/fixture_streams.toml
-python3 -B docs/history/todo_migration_repeats_2026_12_31_evidence/verify.py
-JULIA_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" julia --startup-file=no --project=. docs/history/todo_migration_arity_2026_12_31_evidence/verify.jl
 ```
 
 ## 2. Done and owed
 
-Four substantive commits cover the [scheduler](history/audit_todo_schedule_2026_12_31.md),
+Five substantive commits cover the [scheduler](history/audit_todo_schedule_2026_12_31.md),
 [shard reader](history/audit_todo_shard_header_2026_12_31.md),
-[repeat comparison](history/audit_todo_migration_repeats_2026_12_31.md)
-and [attached return count](history/audit_todo_migration_arity_2026_12_31.md).
-Each audit distinguishes its targeted checks from batch verification.
-The typed-global and older-format discoveries remain separate rows.
+[repeat observations](history/audit_todo_migration_repeats_2026_12_31.md),
+[returned beams](history/audit_todo_migration_arity_2026_12_31.md)
+and [fixture ranges](history/audit_todo_fixture_range_2026_12_31.md).
+See each record for the targeted runs, original failures and exclusions.
 
-The original attended coordinator owes the full four-thread gate
-with CUDA on the final tree, the upstream check, publication
-including the five earlier Markdown commits and the CI watch
-through the join. The prior full CUDA gate and CI 566 cover
-`97b9a481` only. No successor publishes.
+The four-thread parallel full gate with CUDA and up to eight workers
+is owed on the exact batch including the earlier five Markdown commits.
+The attended coordinator owns the upstream check, authorized delivery
+and CI watch through the join. The previous full gate and CI 566 cover
+`97b9a481` only. This round left no suite or GPU job to continue.
 
-## 3. Next task
+## 3. Next work
 
-Verify that the actual selection is OCT-FIXTURE-RANGE. Test two
-trial and four artifact ID requests with occupied candidates and
-counter addition near the UInt64 limit. Require distinct valid
-claims or a named refusal before partial assignment. Keep the
-production allocation policy, scientific rules and tolerances
-fixed. Re-read the [live ledger](todo.md) after the round.
+Review and freeze the first batch. Follow Start or end a session,
+Start the TODO closure loop, Understand current work and Finish and
+commit in AGENTS.md. Resolve any gate or CI failure before the next
+delivery. Re-rank the [ledger](todo.md) after review. The typed
+global RNG check is a bounded follow-up with an existing reproduction.
+The migration format question needs independent producer evidence.
+Keep OCT-LOOP separate and preserve protected declarations.
 
 ## 4. Setup
 
-Use the resources and independent reviewers in section 8. The
-frozen estimate is 3900 seconds for the last task. Plan 1 expires
-at Unix 1798854125.4183612 with 18000 seconds reserved. The final
-handoff must await review by the original coordinator. This
-plan ends after round 4 with no automatic launch from that round.
+Section 8 specifies the machine, model, reviewers and delivery limits.
+Keep the original clock, including the five-hour reserve for checks,
+publication, CI and closeout. Reprice from actual timings before
+admitting another bounded plan. The first plan's last task estimate
+was 3900 seconds. No assignment carries into another plan automatically.
 
-## 5. Reading
+## 5. Reading and checks
 
-Use Start the TODO closure loop, Start or end a session, Understand
-current work, Diagnose, Audit, Add or modify a contract or analysis,
-Change public documentation and Finish and commit in AGENTS.md.
-Include applicable runtime and concurrency routes. Read the
-[fixture evidence](history/audit_deploy_streams_2026_12_30.md#independent-calculation-and-controls),
-the RNG lessons, the two contract consumers and their tests.
-Reproduce U5-2 and the occupied-ID controls before changing either
-fixture.
+Read the [campaign guide](guides/campaign.md#selecting-work-within-a-shared-deadline),
+the five records above and the [gate procedure](guides/development_workflow.md#lanes-and-the-gate).
+Use the frozen commands with separate stdout and stderr in a private
+first depot. For the fixture check, replay the
+[updated observations](history/audit_todo_fixture_range_2026_12_31.md#replaying-the-measurements).
+The old stream and migration verifiers pin their original sources.
 
 ## 6. Decisions
 
-Follow [standing rules](experiences/decisions.md) and section 8.
-Leave [pending decisions](decisions.md), [deferred work](deferred.md)
-and protected declarations outside this plan.
+The [standing rules](experiences/decisions.md) and section 8 still
+apply. Exclude [pending decisions](decisions.md) and
+[deferred work](deferred.md). This terminal review confers no
+standing authority.
 
-## 7. Risks and stops
+## 7. Risks
 
-Test counter arithmetic before allocation and count the claims
-that actually survived a failure. Run the earlier predicates on
-the combined tree with separate stdout and stderr. The historical
-68.6 hashes belong to their original tree. See the [replay notes](history/audit_todo_migration_arity_2026_12_31.md#neighbour-audit).
-Never repeat an uncertain launch. Preserve the private evidence
-for the original coordinator's review.
+Preserve the plan, failed controls and successful receipts. Recheck
+the candidate tree after the gate, and watch CI by SHA and attempt.
+Reconcile uncertain process and client identities before acting.
+The stand-alone tracking check's output spanned 1363.5 seconds.
+Watch the [CUDA script guard](history/audit_todo_fixture_range_2026_12_31.md#targeted-checks-and-limits)
+at 1800 seconds under the full gate's different loading conditions.
+Never repeat a doubtful launch or push. A new plan requires review
+of this one and the time left under the same approval.
 
 ## 8. Approval
 

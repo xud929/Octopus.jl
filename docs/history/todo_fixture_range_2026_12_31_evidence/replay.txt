@@ -1,0 +1,6 @@
+Exact runs: 4, reuse controls: 2
+Changed source: src/contracts/Contracts.jl 37b41887aee31cacc54e29a926edaaf597dd332a5bd61138a3e1892619ddcfb6
+Boundary refusal: ArgumentError: fixture needs 2 unheld rng_id values above counter 18446744073708551615, but candidate 18446744073709551616 exceeds typemax(UInt64)
+Recorded noise 18446744073709551611, BPM 18446744073709551612, windows 2
+Recorded noise 18446744073709551613, BPM 18446744073709551615, windows 2
+Recorded trials ("18446744073709551608", "18446744073709551610"), receipts 9

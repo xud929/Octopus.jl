@@ -1,0 +1,98 @@
+Before, four-thread CPU, first 38 assertions
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Effectiveness fixtures refuse exhausted stream ranges before any claim (contracts_metadata.jl) ===
+  Expression: result.metrics[:receipts_checked] == 7
+   Evaluated: 8 == 7
+  Expression: Set(keys(registry.explicit)) == Set(occupied)
+   Evaluated: Set(UInt64[0xffffffffffffffff]) == Set{Union{}}()
+  Expression: result.metrics[:receipts_checked] == 7
+   Evaluated: 8 == 7
+  Expression: Set(keys(registry.explicit)) == Set(occupied)
+   Evaluated: Set(UInt64[0xffffffffffffffff, 0xfffffffffffffffe]) == Set(UInt64[0xffffffffffffffff])
+  Expression: result.metrics[:receipts_checked] == 7
+   Evaluated: 9 == 7
+  Expression: O._GLOBAL_RNG_ID_COUNTER[] == start
+   Evaluated: 0xfffffffffff0bdc1 == 0xfffffffffff0bdc0
+  Expression: Set(keys(registry.explicit)) == Set(occupied)
+   Evaluated: Set(UInt64[0x0000000000000001]) == Set{Union{}}()
+  Expression: result.status === :failed && occursin("rng_id", result.message)
+  Expression: result.metrics[:receipts_checked] == 7
+   Evaluated: 9 == 7
+  Expression: Set(keys(registry.explicit)) == Set(occupied)
+   Evaluated: Set(UInt64[0x0000000000000002, 0x0000000000000001]) == Set{Union{}}()
+  Expression: result.status === :failed && occursin("rng_id", result.message)
+  Expression: result.metrics[:receipts_checked] == 7
+   Evaluated: 9 == 7
+  Expression: Set(keys(registry.explicit)) == Set(occupied)
+   Evaluated: Set(UInt64[0x00000000000f4240, 0x00000000000f423f]) == Set{Union{}}()
+  Expression: beam.metrics[:receipts_checked] == 0
+   Evaluated: 15 == 0
+  Expression: O._GLOBAL_RNG_ID_COUNTER[] == start && isempty(registry.explicit)
+  Expression: beam.metrics[:receipts_checked] == 0
+   Evaluated: 15 == 0
+  Expression: O._GLOBAL_RNG_ID_COUNTER[] == start && isempty(registry.explicit)
+  Expression: beam.status === :failed && occursin("rng_id", beam.message)
+  Expression: beam.metrics[:receipts_checked] == 0
+   Evaluated: 15 == 0
+  Expression: O._GLOBAL_RNG_ID_COUNTER[] == start && isempty(registry.explicit)
+Test Summary:                                                          | Pass  Fail  Total   Time
+Effectiveness fixtures refuse exhausted stream ranges before any claim |   18    20     38  58.1s
+=== extracted run finished; failed blocks: 1 ===
+
+After, same assertions and neighbours
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Effectiveness fixtures refuse exhausted stream ranges before any claim (contracts_metadata.jl) ===
+Test Summary:                                                          | Pass  Total   Time
+Effectiveness fixtures refuse exhausted stream ranges before any claim |   38     38  47.2s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    7      7  3.1s
+=== extracted: Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells (beam_core.jl) ===
+Test Summary:                                                                                          | Pass  Total  Time
+Stream ids are UInt64, automatic assignments skip explicit claims and turn sources check counter cells |   43     43  7.8s
+=== extracted: Beam initialization metadata and effectiveness checks detect injected drift (beam_core.jl) ===
+Test Summary:                                                               | Pass  Total   Time
+Beam initialization metadata and effectiveness checks detect injected drift |   33     33  17.4s
+=== extracted: Large stochastic lines are thread-count invariant (large_lattice_execution.jl) ===
+Test Summary:                                     | Pass  Total  Time
+Large stochastic lines are thread-count invariant |    3      3  4.4s
+=== extracted run finished; failed blocks: 0 ===
+
+One-thread verifier
+Test Summary:                                     | Pass  Total  Time
+Fixture stream groups match the free UInt64 range |  130    130  3.9s
+
+One-thread former artifact lookup injected
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0xffffffffffffffff => [:beam], 0xfffffffffffffffd => [:bpm_observer], 0xfffffffffffffffe => [:turn_rule], 0xfffffffffffffffc => [:turn_rule]) == Dict{UInt64, Vector{Symbol}}(0xffffffffffffffff => [:beam])
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0xffffffffffffffff => [:turn_rule], 0xfffffffffffffffd => [:beam], 0xfffffffffffffffe => [:bpm_observer], 0xfffffffffffffffc => [:turn_rule]) == Dict{UInt64, Vector{Symbol}}(0xfffffffffffffffd => [:beam])
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0xffffffffffffffff => [:bpm_observer], 0xfffffffffffffffe => [:turn_rule]) == Dict{UInt64, Vector{Symbol}}()
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0xffffffffffffffff => [:turn_rule]) == Dict{UInt64, Vector{Symbol}}()
+  Expression: O._fixture_streams(builders)
+    Expected: rng_id
+  No exception thrown
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0x0000000000000004 => [:bpm_observer], 0x0000000000000002 => [:bpm_observer], 0x0000000000000003 => [:turn_rule], 0x0000000000000001 => [:turn_rule]) == Dict{UInt64, Vector{Symbol}}()
+  Expression: O._fixture_streams(builders)
+    Expected: rng_id
+  No exception thrown
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0x0000000000000069 => [:turn_rule], 0x000000000000006b => [:turn_rule], 0x000000000000006c => [:bpm_observer], 0x000000000000006a => [:bpm_observer]) == Dict{UInt64, Vector{Symbol}}()
+  Expression: O._fixture_streams(builders)
+    Expected: rng_id
+  No exception thrown
+  Expression: Dict((id => c.classes for (id, c) = registry.explicit)) == Dict((id => [kind] for (id, kind) = expected))
+   Evaluated: Dict{UInt64, Vector{Symbol}}(0x00000000000f4240 => [:bpm_observer], 0x00000000000f4241 => [:turn_rule], 0x00000000000f423f => [:turn_rule], 0x00000000000f4242 => [:bpm_observer]) == Dict{UInt64, Vector{Symbol}}()
+Test Summary:                                     | Pass  Fail  Total  Time
+Fixture stream groups match the free UInt64 range |  120    10    130  5.6s
+
+Intake warnings for the wrapped artifact assignments
+┌ Warning: rng_id 105, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000069
+│   claimant = :beam
+┌ Warning: rng_id 106, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x000000000000006a
+│   claimant = :beam

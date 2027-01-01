@@ -1,0 +1,61 @@
+Public configuration effectiveness
+  status = passed
+  message = Public configuration reached CPU, fused CUDA, and CUDA PIC consumers.
+  beam_initialization_cpu = Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => CPUThreadsBackend, :errors => String[])
+  beam_initialization_cuda = Dict{Symbol, Any}(:receipts_checked => 15, :options_checked => [:distribution, :lower, :upper, :grid_size, :grid_step, :beta, :alpha, :emit, :cutoff, :rng_id, :rng], :cases_checked => 15, :rebuilds_checked => 3, :backend => CUDABackend, :errors => String[])
+  cpu_worker_coordinate_max_abs_error = 0.0
+  cpu_worker_effective = true
+  cpu_worker_receipts = Dict(4 => 2, 2 => 2, 1 => 2)
+  cpu_workers_tested = [1, 2, 4]
+  cuda_auto_launch_effective = true
+  cuda_coordinate_max_abs_error = 1.0842021724855044e-19
+  cuda_device_mismatch_rejected = true
+  cuda_device_mismatch_unchanged = true
+  cuda_explicit_launch_effective = true
+  cuda_fused_receipts = Dict{Tuple{Int64, Any}, Int64}((512, :auto) => 2, (128, :auto) => 2, (256, :auto) => 2, (128, 3) => 2, (64, :auto) => 2, (256, 3) => 2, (64, 3) => 2, (512, 3) => 2)
+  cuda_pic_fallback_observed = Dict(:kick => [128], :gather_scatter => [128], :field => [128], :luminosity => [128], :green => [128], :deposition => [128], :spectral => [128])
+  cuda_pic_families_observed = [:deposition, :field, :gather_scatter, :green, :kick, :luminosity, :spectral]
+  cuda_pic_launch_effective = true
+  cuda_pic_sequential_algorithm_effective = true
+  cuda_pic_sequential_algorithm_expected = (batch_mode = :sequential, cuda_async = false, cuda_batch_fft = false, cuda_wavefront_fft = false, cuda_indexed_wavefront = false)
+  cuda_pic_threads_observed = Dict(:kick => [64], :gather_scatter => [64], :field => [64], :luminosity => [64], :green => [64], :deposition => [64], :spectral => [64])
+  cuda_pic_threads_requested = 64
+  cuda_pic_wavefront_algorithm_effective = true
+  cuda_pic_wavefront_algorithm_expected = (batch_mode = :wavefront, cuda_async = true, cuda_batch_fft = true, cuda_wavefront_fft = true, cuda_indexed_wavefront = false)
+  cuda_segments = Dict{Symbol, Any}(:bare_track_refused => true, :auto_one_kernel => true, :segment_cuts_planned => true, :segment_cuts_bitwise => true, :max_segment_bitwise => true, :max_segment_cut => true)
+  cuda_status = passed
+  cuda_threads_tested = (64, 128, 256, 512)
+  derived_kbb_refusal_rejected = true
+  derived_kbb_refusal_unchanged = true
+  inactive_configuration_reported = true
+  inherited_configuration_reported = true
+  invalid_cpu_threads_rejected = true
+  invalid_cuda_pic_launch_rejected = true
+  invalid_cuda_pic_launch_unchanged = true
+  machine_description = Dict{Symbol, Any}(:checked => 5, :errors => String[])
+  madx_translation = Dict{Symbol, Any}(:checked => 5, :errors => String[])
+  multi_process_coordinate_max_abs_error = 0.0
+  multi_process_nranks = 1
+  multi_process_receipts = 1
+  multi_process_resolved_by = serial_passthrough
+  output_receipt_gaps = String[]
+  output_receipt_pairs_by_task = (tracking = 14, strong_strong = 9)
+  output_receipt_pairs_checked = 65
+  output_receipt_resolution = (heartbeat_resolved = true, storage_resolved = true, memory_continued = true, memory_on_disk_only_when_saved = true, memory_rows_equal_saved = true, append_resolved = true, recording_resolved = true, recorded_turn_series = true, capacity_carried = true, execution_rows = true, task_kinds = true, tracking_output = true, strong_strong_output = true)
+  particle_tunes_cpu = Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f4246, 0x00000000000f4247), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.002798642466341265, :backend => CPUThreadsBackend, :subsets_checked => 7)
+  particle_tunes_cuda = Dict{Symbol, Any}(:receipts_checked => 9, :particle_tunes => 0.002166769059436806, :max_coordinate_error => 8.673617379884035e-19, :streams => (0x00000000000f424e, 0x00000000000f424f), :coordinate_tolerance => 2.2737367544323206e-16, :rng_id => 0.0011792690108313572, :backend => CUDABackend, :subsets_checked => 7)
+  reference_program_effective = true
+  reference_programs_effective = true
+  schedule_and_capacity_effective = true
+  solver_equal_config_accepted = true
+  solver_mismatch_rejected = true
+  solver_mismatch_unchanged = true
+  turn_value_buffer_cpu = Dict{Symbol, Any}(:MultiProcessExecutionPolicy => Dict{Union{Int64, Symbol}, NamedTuple}(0 => (active = true, rows = 1, fills = 9, bytes = 24), 7 => (active = true, rows = 7, fills = 2, bytes = 168), :inactive => (active = false, rows = 0, fills = 0, bytes = 0), :auto => (active = true, rows = 9, fills = 1, bytes = 216), 1 => (active = true, rows = 1, fills = 9, bytes = 24)), :CPUThreadsExecutionPolicy => Dict{Union{Int64, Symbol}, NamedTuple}(0 => (active = true, rows = 1, fills = 9, bytes = 24), 7 => (active = true, rows = 7, fills = 2, bytes = 168), :inactive => (active = false, rows = 0, fills = 0, bytes = 0), :auto => (active = true, rows = 9, fills = 1, bytes = 216), 1 => (active = true, rows = 1, fills = 9, bytes = 24)))
+  turn_value_buffer_cuda = Dict{Symbol, Any}(:CUDAExecutionPolicy => Dict{Union{Int64, Symbol}, NamedTuple}(0 => (active = true, rows = 1, fills = 9, bytes = 24), 7 => (active = true, rows = 7, fills = 2, bytes = 168), :inactive => (active = false, rows = 0, fills = 0, bytes = 0), :auto => (active = true, rows = 9, fills = 1, bytes = 216), 1 => (active = true, rows = 1, fills = 9, bytes = 24)))
+  unknown_beam_keyword_rejected = true
+public configuration effectiveness validation complete
+
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Main.Octopus src/math/counter_rng.jl:317
