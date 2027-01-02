@@ -1,0 +1,36 @@
+Float64 order 1 by strength, phase off crest: 1000 lines, refused 0
+Float64 order 1 by strength, phase seeded around crest: 1000 lines, refused 0
+Float64 order 1 by voltage, phase off crest: 1000 lines, refused 0
+    with a plain mass 0 of 336, with a mass seed below the mass itself 0 of 199
+Float64 order 1 by voltage, phase seeded around crest: 1000 lines, refused 0
+    with a plain mass 0 of 336, with a mass seed below the mass itself 0 of 199
+Float32 order 1 by strength, phase off crest: 1000 lines, refused 1
+Float32 order 1 by strength, phase seeded around crest: 1000 lines, refused 1
+Float32 order 1 by voltage, phase off crest: 1000 lines, refused 2
+    with a plain mass 2 of 336, with a mass seed below the mass itself 0 of 199
+Float32 order 1 by voltage, phase seeded around crest: 1000 lines, refused 1
+    with a plain mass 1 of 336, with a mass seed below the mass itself 0 of 199
+Float64 order 2 by strength, phase off crest: 1000 lines, refused 0
+Float64 order 2 by strength, phase seeded around crest: 1000 lines, refused 0
+Float64 order 2 by voltage, phase off crest: 1000 lines, refused 119
+    with a plain mass 35 of 278, with a mass seed below the mass itself 27 of 168
+Float64 order 2 by voltage, phase seeded around crest: 1000 lines, refused 106
+    with a plain mass 36 of 278, with a mass seed below the mass itself 21 of 168
+Float32 order 2 by strength, phase off crest: 1000 lines, refused 17
+Float32 order 2 by strength, phase seeded around crest: 1000 lines, refused 8
+Float32 order 2 by voltage, phase off crest: 1000 lines, refused 197
+    with a plain mass 64 of 278, with a mass seed below the mass itself 38 of 168
+Float32 order 2 by voltage, phase seeded around crest: 1000 lines, refused 180
+    with a plain mass 66 of 278, with a mass seed below the mass itself 33 of 168
+Float64 order 3 by strength, phase off crest: 1000 lines, refused 0
+Float64 order 3 by strength, phase seeded around crest: 1000 lines, refused 0
+Float64 order 3 by voltage, phase off crest: 1000 lines, refused 37
+    with a plain mass 12 of 336, with a mass seed below the mass itself 12 of 229
+Float64 order 3 by voltage, phase seeded around crest: 1000 lines, refused 81
+    with a plain mass 28 of 336, with a mass seed below the mass itself 22 of 229
+Float32 order 3 by strength, phase off crest: 1000 lines, refused 22
+Float32 order 3 by strength, phase seeded around crest: 1000 lines, refused 12
+Float32 order 3 by voltage, phase off crest: 1000 lines, refused 212
+    with a plain mass 91 of 336, with a mass seed below the mass itself 43 of 229
+Float32 order 3 by voltage, phase seeded around crest: 1000 lines, refused 166
+    with a plain mass 71 of 336, with a mass seed below the mass itself 38 of 229

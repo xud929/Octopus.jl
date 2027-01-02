@@ -1,0 +1,16 @@
+Float64 order 1, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 1.08 eps, over four 0, refused 0 | m/sqrt(1-b^2) 2.32 eps, over four 0, refused 0 | sum of ten 1.17 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.55 eps, over four 0, refused 0
+Float64 order 2, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 5.335270126385e10 eps, over four 7572, refused 7572 | m/sqrt(1-b^2) 2.67 eps, over four 0, refused 0 | sum of ten 1.19 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.56 eps, over four 0, refused 0
+Float64 order 3, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 4.503599627370496e15 eps, over four 11586, refused 11586 | m/sqrt(1-b^2) 2.47 eps, over four 0, refused 0 | sum of ten 1.17 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.56 eps, over four 0, refused 0
+Float32 order 1, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 1.04 eps, over four 0, refused 0 | m/sqrt(1-b^2) 2.52 eps, over four 0, refused 0 | sum of ten 1.07 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.54 eps, over four 0, refused 0
+Float32 order 2, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 8.388608e6 eps, over four 7583, refused 7583 | m/sqrt(1-b^2) 2.45 eps, over four 0, refused 0 | sum of ten 1.16 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.56 eps, over four 0, refused 0
+Float32 order 3, 20000 energies: g*m 0.0 eps, over four 0, refused 0 | m + (g-1)*m 0.5 eps, over four 0, refused 0 | sqrt(p^2+m^2) 8.388608e6 eps, over four 11615, refused 11615 | m/sqrt(1-b^2) 2.67 eps, over four 0, refused 0 | sum of ten 1.18 eps, over four 0, refused 0 | v0 + V cos 0.5 eps, over four 0, refused 0 | A*931.5*g 0.56 eps, over four 0, refused 0
+the largest derivative hidden, in eps*gamma*|mc2'|/mc2
+  Float64 order 1: 8.79
+  Float64 order 2: 8.79
+  Float32 order 1: 8.51
+  Float32 order 2: 8.51
+a seed in seconds beside a plain mass: smallest relative drift of e0 that is refused
+  Float64: 9.999999999999999e-31 /s on a plain exit
+  Float64: 10.0 /s beside the phase slope 2 pi f = 1.7944777237304897e10 /s, 5.572652069043955e-10 of it
+  Float32: 9.999999999999999e-31 /s on a plain exit
+  Float32: 31622.776601683792 /s beside the phase slope 2 pi f = 1.7944777e10 /s, 1.7622273669549136e-6 of it

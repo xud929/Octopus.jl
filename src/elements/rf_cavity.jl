@@ -1264,28 +1264,13 @@ _cavity_reference_rtol(a, b) = 1.0e-10 + 4 * max(a, b)
 
 # The energies a reference chain compares. A cavity compiles every field in
 # one type, so a derivative in its strength makes gamma0 a dual number too.
-# The ForwardDiff rules (ext/OctopusForwardDiffRules.jl) keep the partials
-# in `_chain_number` and compare them in `_chain_derivatives_agree`, at the
-# tolerance of the values. Terms can cancel in e0/mc2, at a zero crossing and
-# over a closed bump, and leave a partial that is all roundoff. The chain
-# therefore carries the size of the terms from link to link and allows it a few
-# units of roundoff. Random lines needed less than one. `_chain_size` is the
-# size of one declared energy, and `_chain_gain` that of the term a station adds.
-# Any other number is Float64 here and carries no size.
-const _CHAIN_ROUNDOFF = 16
+# The ForwardDiff rules (ext/OctopusForwardDiffRules.jl) keep a dual as it was
+# compiled and compare the partials in `_chain_derivatives_agree`, at the
+# tolerance of the values. Any other number is Float64 here.
 _chain_number(x) = Float64(x)
 _chain_value(x) = Float64(_primal(x))
-_chain_derivatives_agree(gamma, exit, declared, carried, a, b) = true
+_chain_derivatives_agree(gamma, exit, declared, a, b) = true
 _chain_active(x) = false
-_chain_size(gamma, e0, mc2) = nothing
-_chain_declared_size(spec, gamma) =
-    _primal(gamma) === gamma ? nothing : _chain_size(gamma, _turn_nominal(getparam(spec, :e0)), _turn_nominal(getparam(spec, :mc2)))
-_chain_gain(strength, phase, beta0, gamma0) = nothing
-_chain_larger(a, ::Nothing) = a
-_chain_larger(::Nothing, b) = b
-_chain_larger(::Nothing, ::Nothing) = nothing
-_chain_advance(size, ::Nothing) = size
-_chain_advance(size, gain) = size + gain
 function _chain_eps(::Type{T}) where {T}
     P = typeof(_primal(zero(T)))
     return P <: AbstractFloat ? Float64(eps(P)) : eps(Float64)

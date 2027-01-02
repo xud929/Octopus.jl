@@ -1,0 +1,13 @@
+ok  bare: derivative in strength and z
+ok  bare: numeric run equals the bare one
+ok  bare: same derivative as bare
+ok  coordinate: derivative in strength and z
+ok  coordinate: numeric run equals the bare one
+ok  coordinate: same derivative as bare
+ok  referenced: derivative in strength and z
+ok  referenced: numeric run equals the bare one
+ok  referenced: same derivative as bare
+ok  a seeded exit energy is refused before any coordinate moves
+ok  the remedy, bare coordinates, tracks
+BEAM VERIFIED
+exit 0

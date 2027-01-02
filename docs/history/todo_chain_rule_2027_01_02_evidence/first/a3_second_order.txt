@@ -1,0 +1,16 @@
+first order, c = t/tau
+tau=0.001   dgamma/dt=10.15       16epsS=1.88e-07  follow ACCEPTED pz'=-0.0117035  plain next refused (derivatives differ) pz'=0  numeric -0.0117035
+tau=1       dgamma/dt=0.01015     16epsS=1.88e-07  follow ACCEPTED pz'=-1.17029e-05  plain next refused (derivatives differ) pz'=0  numeric -1.17035e-05
+tau=1e+03   dgamma/dt=1.015e-05   16epsS=1.88e-07  follow ACCEPTED pz'=-1.10195e-08  plain next refused (derivatives differ) pz'=0  numeric -1.17035e-08
+tau=1e+04   dgamma/dt=1.015e-06   16epsS=1.88e-07  follow ACCEPTED pz'=-4.86305e-10  plain next refused (derivatives differ) pz'=0  numeric -1.17035e-09
+tau=2e+04   dgamma/dt=5.075e-07   16epsS=1.88e-07  follow ACCEPTED pz'=9.88721e-11  plain next refused (derivatives differ) pz'=0  numeric -5.85177e-10
+tau=3e+04   dgamma/dt=3.383e-07   16epsS=1.88e-07  follow ACCEPTED pz'=2.93931e-10  plain next refused (derivatives differ) pz'=0  numeric -3.90118e-10
+tau=1e+05   dgamma/dt=1.015e-07   16epsS=1.88e-07  follow ACCEPTED pz'=5.67014e-10  plain next ACCEPTED pz'=6.00265e-10  numeric -1.17035e-10
+second order, c = (t/tau)^2/2
+tau=1e-05   d2gamma/dt2=1.015e+08   16epsS=468       follow ACCEPTED pz''=-117035  plain next refused (derivatives differ) pz''=0  numeric -117034
+tau=0.001   d2gamma/dt2=1.014e+04   16epsS=468       follow ACCEPTED pz''=-11.6989  plain next refused (derivatives differ) pz''=0  numeric -11.7034
+tau=0.003   d2gamma/dt2=1120        16epsS=468       follow ACCEPTED pz''=-1.29579  plain next refused (derivatives differ) pz''=0  numeric -1.30038
+tau=0.006   d2gamma/dt2=273.9       16epsS=468       follow ACCEPTED pz''=-0.320494  plain next ACCEPTED pz''=-0.23075  numeric -0.325095
+tau=0.008   d2gamma/dt2=150.6       16epsS=468       follow ACCEPTED pz''=-0.178264  plain next ACCEPTED pz''=-0.128929  numeric -0.182866
+tau=0.02    d2gamma/dt2=17.38       16epsS=468       follow ACCEPTED pz''=-0.0246548  plain next ACCEPTED pz''=-0.0189625  numeric -0.0292586
+tau=0.1     d2gamma/dt2=-6.984      16epsS=468       follow ACCEPTED pz''=0.00343368  plain next ACCEPTED pz''=0.00114569  numeric -0.00117034

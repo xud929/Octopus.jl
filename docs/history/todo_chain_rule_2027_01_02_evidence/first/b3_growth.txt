@@ -1,0 +1,15 @@
+a=0.5 n=2 gamma end=6.563939206161076 exit partial=4.01096842611064e-16 S=2.8284271247461903 |d|/(eps S)=0.6386516290692009 agree=true
+a=0.5 n=5 gamma end=22.01171769460098 exit partial=1.3624603585099932e-15 S=2.828427124746191 |d|/(eps S)=2.1693951062795334 agree=true
+a=0.5 n=8 gamma end=74.24756450090351 exit partial=4.600905134914053e-15 S=2.8284271247461943 |d|/(eps S)=7.32585063616418 agree=true
+a=0.5 n=12 gamma end=375.8586372585162 exit partial=2.3293300512854542e-14 S=2.828427124746213 |d|/(eps S)=37.089058647510114 agree=false
+a=0.5 n=20 gamma end=9632.825352370095 exit partial=5.96983080923119e-13 S=2.8284271247467867 |d|/(eps S)=950.5540225055444 agree=false
+a=0.1 n=30 gamma end=50.78414643432783 exit partial=3.117979885329154e-15 S=2.8284271247461916 |d|/(eps S)=4.964643750889339 agree=true
+a=0.1 n=60 gamma end=886.0632963650014 exit partial=5.441239388601334e-14 S=2.828427124746243 |d|/(eps S)=86.63883707145946 agree=false
+a=0.02 n=200 gamma end=152.90860931249307 exit partial=9.368372932012364e-15 S=2.8284271247461903 |d|/(eps S)=14.916912822869628 agree=true
+task a=0.5 n=5: dual ACCEPTED | dual, remedy ACCEPTED | numeric, only the first strength moved by 0, 1e-3, 0.1, 0.5: ["ACCEPTED", "ACCEPTED", "ACCEPTED", "ACCEPTED"]
+task a=0.5 n=8: dual ACCEPTED | dual, remedy ACCEPTED | numeric, only the first strength moved by 0, 1e-3, 0.1, 0.5: ["ACCEPTED", "ACCEPTED", "ACCEPTED", "ACCEPTED"]
+task a=0.5 n=12: dual refused (derivatives differ) | dual, remedy ACCEPTED | numeric, only the first strength moved by 0, 1e-3, 0.1, 0.5: ["ACCEPTED", "ACCEPTED", "ACCEPTED", "ACCEPTED"]
+mc2 seeded, n=2 gamma end=9.090789744547783 exit partial=0.0 S=8.739469183273503e-9 ratio=0.0 agree=true
+mc2 seeded, n=5 gamma end=30.579492271911743 exit partial=0.0 S=8.739469183273503e-9 ratio=0.0 agree=true  task: ACCEPTED
+mc2 seeded, n=8 gamma end=103.17557432760017 exit partial=0.0 S=8.739469183273503e-9 ratio=0.0 agree=true  task: ACCEPTED
+mc2 seeded, n=12 gamma end=522.3121989824174 exit partial=0.0 S=8.739469183273503e-9 ratio=0.0 agree=true

@@ -1,0 +1,103 @@
+== the message
+ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): its gamma0 = 3.0269360610087115 agrees with the chain's local reference, but their derivatives differ. Give it the local reference with its derivative. After a ring cavity that is the same gamma0. After an accelerating cavity it is the exit, gamma0 = compile_runtime(spec).gamma1, where spec is that cavity without its offsets, pitches and rolls. If the spec holds a turn value, use compile_runtime(spec).base.gamma1 and give the turn value a nominal with the turn's own exit. Beside a voltage give e0 = gamma0*mc2, with mc2 and the particle's charge, which is 1 when left out. A plain number is refused even where the derivative is only the roundoff of terms that cancel. A strong beam or a collision in such a line then needs a kick scale that carries the derivative, see docs/public_api.md, "Derivatives through a Beam".
+== after an accelerating cavity
+strength: plain                                                            refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+voltage, mc2 seeded: plain                                                 refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+zero crossing: plain                                                       refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+200 pi: plain                                                              refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+live phase: plain                                                          refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+live strength: plain                                                       refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+Float32 given gamma0: plain                                                refused (derivatives differ)
+  > gamma0 = gamma1                                                        ACCEPTED
+  > e0 = gamma0*mc2, plain mc2                                             ACCEPTED
+  > e0 = gamma0*mc2, seeded mc2                                            ACCEPTED
+  > the same with a PTC cavity                                             ACCEPTED
+  > the next station by voltage, then its own exit                         ACCEPTED
+== after a ring cavity: "that is the same gamma0"
+thin ring by voltage, e0 = 293.1*mc2, then gamma0 = 293.1                  refused (derivatives differ)
+  > the same gamma0, written 293.1 (the letter of the message)             refused (derivatives differ)
+  > the same e0 and mc2 beside a voltage                                   ACCEPTED
+  > gamma0 = compile_runtime(ring).gamma0                                  ACCEPTED
+    BUILD ERROR FieldError: type ThinRFCavity has no field `base`, available fields: `method`, `strength`, `k`, `phase`, `L`, `beta0`, `gamma0`, `ds_turn`
+  > gamma0 = e0/mc2 of the ring                                            ACCEPTED
+PTC ring by voltage, e0 = 293.1*mc2, then gamma0 = 293.1                   refused (derivatives differ)
+  > the same gamma0, written 293.1 (the letter of the message)             refused (derivatives differ)
+  > the same e0 and mc2 beside a voltage                                   ACCEPTED
+    BUILD ERROR FieldError: type RFCavity has no field `gamma0`, available fields: `method`, `L`, `frequency`, `strength`, `phase`, `beta0`, `k`, `cavity_totalpath`, `nst`, `integrator_order`
+    BUILD ERROR FieldError: type RFCavity has no field `base`, available fields: `method`, `L`, `frequency`, `strength`, `phase`, `beta0`, `k`, `cavity_totalpath`, `nst`, `integrator_order`
+  > gamma0 = e0/mc2 of the ring                                            ACCEPTED
+thin ring by voltage, live phase, e0 = 293.1*mc2, then gamma0 = 293.1      refused (derivatives differ)
+  > the same gamma0, written 293.1 (the letter of the message)             refused (derivatives differ)
+  > the same e0 and mc2 beside a voltage                                   ACCEPTED
+    BUILD ERROR FieldError: type TurnModulated has no field `gamma0`, available fields: `base`, `inner`, `dependence`
+  > gamma0 = compile_runtime(ring).base.gamma0                             ACCEPTED
+  > gamma0 = e0/mc2 of the ring                                            ACCEPTED
+thin ring by voltage, offset, e0 = 293.1*mc2, then gamma0 = 293.1          refused (derivatives differ)
+  > the same gamma0, written 293.1 (the letter of the message)             refused (derivatives differ)
+  > the same e0 and mc2 beside a voltage                                   ACCEPTED
+    BUILD ERROR FieldError: type MisalignedElement has no field `gamma0`, available fields: `inner`, `qin`, `oin`, `qout`, `oout`, `active`
+    BUILD ERROR FieldError: type MisalignedElement has no field `base`, available fields: `inner`, `qin`, `oin`, `qout`, `oout`, `active`
+  > gamma0 = e0/mc2 of the ring                                            ACCEPTED
+ring by voltage then the plain number: refused 280 of 2981
+ring gamma0 = 3.3f0, then e0 = 3.3*mc2                                     refused (derivatives differ)
+  > e0 = 3.3f0*mc2                                                         ACCEPTED
+== a live ring over two turns
+live plain gamma0 beside a seeded strength                                 ACCEPTED
+live e0 and seeded mc2, then the live gamma0                               refused (derivatives differ)
+== entry link, a reference in scope
+dual gamma0                                                                ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 1 of 1): its gamma0 = 3.0 is the executing beam's, but it carries a derivative and the beam's reference is a plain number. Differentiate
+   ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 1 of 1): its gamma0 = 3.0 is the executing beam's, but it carries a derivative and the beam's reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, execute!(task, beam.rep), on a line whose cavities all declare a reference. A strong beam or a collision in such a line then needs a kick scale that carries the derivative, see docs/public_api.md, "Derivatives through a Beam".
+  > a fixed gamma0                                                         ACCEPTED
+  > the coordinates alone                                                  ACCEPTED
+seeded mc2                                                                 ArgumentError: a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), without
+   ArgumentError: a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), without a reference_program. A strong beam or a collision in such a line then needs a kick scale that carries the derivative, see docs/public_api.md, "Derivatives through a Beam".
+  > the coordinates alone                                                  ACCEPTED
+zero partials                                                              ACCEPTED
+dual station, reference in scope                                           ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative,
+   ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built without reference, charge, mc2 and E0, and write the energy into the line. Every cavity then declares its own reference, beside a voltage with the beam's charge and mc2. Behind this cavity the energy is its exit, gamma0 = compile_runtime(spec).gamma1. Every strong beam and every collision takes an explicit kick scale formed with the gamma at its place. A plain one is accepted and loses the derivative of the kick. The formulas are in docs/public_api.md, "Derivatives through a Beam".
+  > the coordinates alone                                                  ACCEPTED
+live dual station whose nominal gain is zero, last in the line             ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative,
+   ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built without reference, charge, mc2 and E0, an
+== a real Beam as first link
+dual strength: ACCEPTED pz'=0.5141252347825228
+dual gamma0: ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 1 of 1): its gamma0 = 3.0 is the executing beam's, but it carries a derivative and the beam's reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, execute!(task, beam.rep), on a line whose cavities all dec
+e0 seeded 1 eV: ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 1 of 1): its gamma0 = 3.0 is the executing beam's, but it carries a derivative and the beam's reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, execute!(task, beam.rep), on a line whose cavities all dec
+e0 seeded 1e-25 eV: ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 1 of 1): its gamma0 = 3.0 is the executing beam's, but it carries a derivative and the beam's reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, execute!(task, beam.rep), on a line whose cavities all dec
+dual station: ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built without reference, charge, mc2 and E0, and write the energy into the li
+== Float32 and its numeric twin
+same text as the numeric line at gamma0=3.0303: false
+   numeric ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 3.0302999019622803, but the chain's local reference there is gamma = 3.026936060492716 (set at s = 0.0). Renormalize the cavity to the local reference; elements carry ratios, and the line only checks that the declared
+   dual    ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 3.0302999019622803, but the chain's local reference there is gamma = 3.0269360542297363 (set at s = 0.0). Renormalize the cavity to the local reference; elements carry ratios, and the line only checks that the declare
+same text as the numeric line at gamma0=3.1: false
+   numeric ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 3.0999999046325684, but the chain's local reference there is gamma = 3.026936060492716 (set at s = 0.0). Renormalize the cavity to the local reference; elements carry ratios, and the line only checks that the declared
+   dual    ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 3.0999999046325684, but the chain's local reference there is gamma = 3.0269360542297363 (set at s = 0.0). Renormalize the cavity to the local reference; elements carry ratios, and the line only checks that the declare

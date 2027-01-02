@@ -1,0 +1,33 @@
+largest relative drift r (1/s) of the volts that a plain e0 still passes: patch | compiled exit alone | followed alone | strict | local
+chirp Float64 phi=0.0 n=10                 0 |         0 |         0 |         0 |         0
+chirp Float64 phi=0.01 n=10          2.4e-07 |   2.4e-07 |  2.34e-07 |         0 |         0
+chirp Float64 phi=0.05 n=2          1.22e-06 |  1.22e-06 |  1.06e-06 |         0 |         0
+chirp Float64 phi=0.35 n=2          9.27e-06 |  9.27e-06 |  7.97e-06 |  5.45e-07 |  5.45e-07
+chirp Float64 phi=0.35 n=10         8.18e-06 |  8.18e-06 |  7.97e-06 |         0 |         0
+chirp Float64 phi=1.0 n=10           3.6e-05 |   3.6e-05 |  3.51e-05 |         0 |         0
+chirp Float32 phi=0.0 n=10                 0 |         0 |         0 |         0 |         0
+chirp Float32 phi=0.01 n=10               43 |        43 |      42.8 |         0 |         0
+chirp Float32 phi=0.05 n=2               378 |       378 |       214 |         0 |         0
+chirp Float32 phi=0.35 n=2          2.05e+03 |  2.05e+03 |  1.56e+03 |         0 |         0
+chirp Float32 phi=0.35 n=10         1.56e+03 |  1.46e+03 |  1.56e+03 |         0 |         0
+chirp Float32 phi=1.0 n=10          7.12e+03 |  7.12e+03 |  6.66e+03 |         0 |         0
+erl Float64 phi=0.0 n=2                    0 |         0 |         0 |         0 |         0
+erl Float64 phi=0.05 n=2            0.000518 |  0.000518 |   0.00043 |         0 |         0
+erl Float64 phi=0.35 n=2             0.00314 |   0.00312 |   0.00314 |         0 |         0
+erl Float64 phi=0.35 n=5             0.00968 |   0.00968 |   0.00963 |         0 |         0
+erl Float32 phi=0.0 n=2                    0 |         0 |         0 |         0 |         0
+erl Float32 phi=0.05 n=2             1.2e+05 |   1.2e+05 |  8.55e+04 |         0 |         0
+erl Float32 phi=0.35 n=2            8.52e+05 |  8.52e+05 |  5.87e+05 |         0 |         0
+erl Float32 phi=0.35 n=5            1.73e+06 |  1.73e+06 |  1.47e+06 |         0 |         0
+zero Float64 phi=0.0 n=0            3.59e-05 |  3.59e-05 |  3.59e-05 |         0 |         0
+zero Float32 phi=0.0 n=0            8.56e+03 |  8.56e+03 |  8.56e+03 |         0 |         0
+
+real tasks at 0.8 of that drift, plain e0 against the followed line and against central differences with the phases held
+chirp  Float64  phi=0.35  n=2   r=7.41e-06  plain: ACCEPTED pz'=-1.4348e-07  follow: ACCEPTED pz'=-8.0259e-07  numeric -6.4092e-07  | error plain   77.6 %  followed       25 %
+chirp  Float64  phi=0.35  n=10  r=6.54e-06  plain: ACCEPTED pz'=4.1717e-08   follow: ACCEPTED pz'=-9.0903e-08  numeric -1.3275e-07  | error plain  131.4 %  followed       32 %
+chirp  Float32  phi=0.35  n=2   r=1.64e+03  plain: ACCEPTED pz'=129.62       follow: ACCEPTED pz'=-22.027      numeric -141.68      | error plain  191.5 %  followed       84 %
+erl    Float64  phi=0.35  n=2   r=0.00252   plain: ACCEPTED pz'=-4.2566e-08  follow: ACCEPTED pz'=-5.4474e-05  numeric -5.6264e-05  | error plain   99.9 %  followed      3.2 %
+erl    Float32  phi=0.35  n=2   r=6.82e+05  plain: ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 6 of 6): it declares gamma0 = 29.35426902770996, but the chain's local reference there is gamma = 29.35430210973006 (set at s = 0.0). Ren pz'=0            follow: ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 6 of 6): it declares gamma0 = 29.35426902770996, but the chain's local reference there is gamma = 29.35430210973006 (set at s = 0.0). Ren pz'=0            numeric -15250       | error plain  100.0 %  followed    1e+02 %
+erl    Float64  phi=0.05  n=2   r=0.000415  plain: ACCEPTED pz'=4.2608e-07   follow: ACCEPTED pz'=-8.6458e-06  numeric -9.2775e-06  | error plain  104.6 %  followed      6.8 %
+zero   Float64  phi=0     n=0   r=2.87e-05  plain: ACCEPTED pz'=-7.9693e-07  follow: ACCEPTED pz'=-7.9215e-06  numeric -7.1317e-06  | error plain   88.8 %  followed       11 %
+zero   Float32  phi=0     n=0   r=6.85e+03  plain: ACCEPTED pz'=-220.71      follow: ACCEPTED pz'=-1920.7      numeric -1701.7      | error plain   87.0 %  followed       13 %

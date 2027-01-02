@@ -3524,12 +3524,14 @@ The two walks are matched one to one: the survey bind just counted both kinds
 on both sides, so a mismatch here is the two-walker divergence it reports.
 
 For ForwardDiff duals the values are compared as above and their partials at
-the same tolerance (`_chain_derivatives_agree`), plus the roundoff of the
-terms that formed them along the chain. A strength derivative leaves a
-ring's fixed `gamma0` with zero partials. Behind an accelerating cavity the
-next declaration must follow the exit with its derivative. A fixed number there
-is refused, because a numeric line breaks after one step along the seed and
-the second cavity would silently lose the change of its reference.
+the same tolerance (`_chain_derivatives_agree`), each relative to itself. A
+strength derivative leaves a ring's fixed `gamma0` with zero partials. Behind an
+accelerating cavity the next declaration must follow the exit as compiled, with
+its derivative. A fixed number there is refused, because a numeric line breaks
+after one step along the seed and the second cavity would silently lose the
+change of its reference. It is refused as well where the derivative is only the
+roundoff of terms that cancelled. The chain cannot tell that from a small real
+derivative.
 """
 function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_link(entries))
     events = Tuple{Float64,Float64,Any}[]
@@ -3562,7 +3564,6 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     # rule (its tolerance below, the beam's reference a Float64 link); `nothing` without a beam, or under a
     # reference_program, whose entrance check owns the energy (`_chain_beam_link`).
     running = beam.gamma
-    carried = nothing
     from_beam = running !== nothing
     prev_s = 0.0
     prev_eps = running === nothing ? 0.0 : eps(Float64)
@@ -3590,7 +3591,9 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             ptc = _ptc_cavity_constructor(kind(spec))
         end
         v0 = _chain_value(g0)
-        declared = _chain_declared_size(spec, g0)
+        # The energy and mass a dual was formed from, beside a voltage.
+        declared = _primal(g0) === g0 ? nothing :
+            (e0=_turn_nominal(getparam(spec, :e0)), mc2=_turn_nominal(getparam(spec, :mc2)))
         # The species first: a cavity declaring a particle (a stored `mc2` and `charge`: the voltage route's, or the
         # strength route's beside `gamma0`) declares the beam's, whatever its energy (`_cavity_declared_species`).
         beam.reference === nothing ||
@@ -3604,7 +3607,7 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
                                                ramp=get(beam, :ramp, nothing)) :
                 _reference_chain_break_message(
                     ckind, s, i, length(events), v0, local_gamma, prev_s, _takes_reference_context(spec); ptc=ptc)))
-            _chain_derivatives_agree(g0, running, declared, carried, op_eps, prev_eps) || throw(ArgumentError(
+            _chain_derivatives_agree(g0, running, declared, op_eps, prev_eps) || throw(ArgumentError(
                 "cavity reference chain broken at the $(ckind) cavity at s = $(s) (cavity $(i) of $(length(events))): " *
                 _chain_derivative_message(v0, from_beam)))
         end
@@ -3628,10 +3631,8 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
         if ckind === :accelerating
             # The exit in Float64 from the compiled entry values, the arithmetic
             # the spec walk applied to the stored ones (the compiled `gamma1`
-            # is the same formula in the element's own type).
-            g1 = ring === nothing ? _turn_exit_gamma(op) : _chain_number(op.gamma1)
-            running = g1
-            gain = _chain_gain(op)
+            # is the same formula in the element's own type). A dual is `gamma1`.
+            running = ring === nothing ? _chain_exit(op) : _chain_number(op.gamma1)
             if ring !== nothing
                 local_ref = ring.refs[(station += 1)]
             elseif local_ref !== nothing
@@ -3639,12 +3640,10 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             end
         else
             running = g0
-            gain = nothing
         end
-        carried = _chain_advance(_chain_larger(declared, carried), gain)
         if build !== nothing && !isempty(build.requests)
             moving = programmed || any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
-            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running, size=declared, gain=gain,
+            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running, declared=declared,
                                 precision=op_eps, index=cell === nothing ? 0 : position))
         end
         prev_s = s
@@ -3704,16 +3703,21 @@ end
 
 # Two energies agree and their derivatives do not. The derivative belongs to
 # no family of lines this chain admits, since one step along it breaks the
-# agreement.
+# agreement. Plain kick scales in such a line would lose it without a word.
+const _DUAL_KICK_SCALE = " A strong beam or a collision in such a line then needs a kick scale that carries the " *
+    "derivative, see docs/public_api.md, \"Derivatives through a Beam\"."
 function _chain_derivative_message(gamma, from_beam)
     from_beam && return "its gamma0 = $(gamma) is the executing beam's, but it carries a derivative and the beam's " *
         "reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, " *
-        "execute!(task, beam.rep), on a line whose cavities all declare a reference."
+        "execute!(task, beam.rep), on a line whose cavities all declare a reference." * _DUAL_KICK_SCALE
     return "its gamma0 = $(gamma) agrees with the chain's local reference, but their derivatives differ. Give it " *
-        "the local reference with its derivative. After a ring cavity that is the same gamma0. After an accelerating " *
+        "the local reference with its derivative. After a ring cavity repeat what it declares, its gamma0, or its e0 and " *
+        "mc2, which beside a strength is gamma0 = e0/mc2. After an accelerating " *
         "cavity it is the exit, gamma0 = compile_runtime(spec).gamma1, where spec is that cavity without its offsets, " *
         "pitches and rolls. If the spec holds a turn value, use compile_runtime(spec).base.gamma1 and give the turn " *
-        "value a nominal with the turn's own exit. Beside a voltage give e0 = gamma0*mc2."
+        "value a nominal with the turn's own exit. Beside a voltage give e0 = gamma0*mc2, with mc2 and the particle's " *
+        "charge, which is 1 when left out. A plain number is refused even where the derivative is only the roundoff " *
+        "of terms that cancel." * _DUAL_KICK_SCALE
 end
 
 """
@@ -3774,7 +3778,7 @@ function _cavity_declared_species(spec)
 end
 const _CAVITY_PARTICLE = "a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain " *
     "numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), " *
-    "without a reference_program"
+    "without a reference_program." * _DUAL_KICK_SCALE
 
 # The species half of the beam link: the declared charge exactly, the declared rest energy within the chain's
 # relative tolerance (1e-10 plus four units of roundoff of the less precise of the cavity's type and the precision

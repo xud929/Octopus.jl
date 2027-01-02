@@ -15,6 +15,16 @@ policy when measured outcomes show neglected major work or a client
 cannot carry the same decision across sessions. No standing execution
 or delivery authority follows.
 
+## The cavity chain refuses a derivative that is only roundoff (2027-01-02)
+
+The coordinator of the January 1 campaign chose the
+[strict rule](../history/audit_todo_chain_rule_2027_01_02.md) under the
+owner's approval of the campaign. A cavity whose energy does not follow
+the exit before it is refused when that exit has a derivative, even one
+left by terms that cancel. The message gives a spelling that works.
+Three rules that forgave roundoff each accepted a wrong derivative.
+Reopen only with a rule that refuses every line of the three reviews.
+
 <!-- L4784 -->
 ## Standing decisions, deliberately not being done
 

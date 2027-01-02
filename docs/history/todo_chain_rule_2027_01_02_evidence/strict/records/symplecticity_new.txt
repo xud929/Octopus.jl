@@ -1,0 +1,6 @@
+symplecticity passed: true
+ThinCrabCavity_residual = 1.318944953254686e-13
+CrabCavity_residual = 6.235677947344997e-13
+RFCavity_residual = 7.769340726326845e-13
+ThinRFCavity_residual = 4.884981308350689e-14
+exit 0

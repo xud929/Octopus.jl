@@ -1,0 +1,19 @@
+second order, injector V (1 + (t/tau)^2/2), phi = 0.35
+  tau=5.0e-5 z=0.0: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-8.942392703860946e6
+  tau=5.0e-5 z=0.001: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-1.170172815637045e7
+  tau=0.0001 z=0.0: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-2.2355981759652365e6
+  tau=0.0001 z=0.001: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-2.9254320390926125e6
+  tau=0.0003 z=0.0: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-248399.79732947078
+  tau=0.0003 z=0.001: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-325048.00434362364
+  tau=0.001 z=0.0: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-22355.981759652368
+  tau=0.001 z=0.001: plain refused (derivatives differ) error      100 % | live plain refused (derivatives differ) | followed error      100 % | numeric pz''=-29254.320390926125
+first order, injector V (1 + r t), phi = 0.35 and 0.05
+  phi=0.35 r=0.01 z=0.0: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-0.00022370586576184182
+  phi=0.35 r=0.01 z=0.001: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-0.0002927343035470653
+  phi=0.35 r=0.0025 z=0.0: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-5.5926466440460454e-5
+  phi=0.35 r=0.0025 z=0.001: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-7.318357588676633e-5
+  phi=0.35 r=0.001 z=0.0: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-2.237058657618418e-5
+  phi=0.35 r=0.001 z=0.001: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-2.927343035470653e-5
+  phi=0.05 r=0.0004 z=0.0: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-8.948234631667163e-6
+  phi=0.05 r=0.0004 z=0.001: plain refused (derivatives differ) error      100 % | followed error      100 % | numeric pz'=-1.170937214147183e-5
+exit 0

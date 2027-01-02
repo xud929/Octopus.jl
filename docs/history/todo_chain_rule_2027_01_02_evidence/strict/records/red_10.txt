@@ -1,0 +1,32 @@
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3318203, pidfile: /var/tmp/octopus-claude-20270102/depot-rule2/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  52429.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 55 seconds. 156 already precompiled.
+Precompiling packages...
+    OctopusForwardDiffExt Being precompiled by another process (pid: 3318203, pidfile: /var/tmp/octopus-claude-20270102/depot-rule2/compiled/v1.12/OctopusForwardDiffExt/0eor8_OmnzV.ji.pidfile)
+   6803.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: An accelerating link keeps a derivative only when the next reference follows it (turn_modulation.jl) ===
+An accelerating link keeps a derivative only when the next reference follows it: Test Failed at turn_modulation.jl[An accelerating link keeps a derivative only when the next reference follows it]:69
+  Expression: abs(left) < 1.0e-14 && if iszero(left)
+        answer == "accepted"
+    else
+        occursin("their derivatives differ", answer)
+    end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[An accelerating link keeps a derivative only when the next reference follows it]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[An accelerating link keeps a derivative only when the next reference follows it]:69 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                   | Pass  Fail  Total     Time
+An accelerating link keeps a derivative only when the next reference follows it |  145     1    146  1m14.7s
+RNG of the outermost testset: Xoshiro(0x62a8c7792568363d, 0xb7bb56ac2448ec50, 0x05a4fbfb832dce7d, 0x8602a356cf938760, 0x50262ec6cf30b73e)
+!!! block failed: An accelerating link keeps a derivative only when the next reference follows it -- Some tests did not pass: 145 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: An accelerating link keeps a derivative only when the next reference follows it

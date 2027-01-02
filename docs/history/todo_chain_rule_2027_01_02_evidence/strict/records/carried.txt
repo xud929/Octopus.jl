@@ -1,0 +1,5 @@
+r = 0.1  follows the exit -2.7307040238175467e-6  difference quotient -2.7307040237900537e-6  plain next energy refused
+r = 0.2  follows the exit -5.4614080476350934e-6  difference quotient -5.461408048024197e-6  plain next energy refused
+r = 0.3  follows the exit -8.192112071452645e-6  difference quotient -8.192112071370161e-6  plain next energy refused
+r = 10.0  follows the exit -0.0002730704023817547  difference quotient -0.000273070406912268  plain next energy refused
+exit 0

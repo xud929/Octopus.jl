@@ -1,0 +1,13 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /var/tmp/octopus-claude-20270102/out/review_rule3/mut/ev_coarser_neighbour.jl ===
+=== extracted: No seed hides a real derivative, and the printed remedy passes behind every cancellation (turn_modulation.jl) ===
+No seed hides a real derivative, and the printed remedy passes behind every cancellation: Test Failed at turn_modulation.jl[No seed hides a real derivative, and the printed remedy passes behind every cancellation]:151
+  Expression: accepted(near(6)) && differ(near(10))
+
+Stacktrace:
+Test Summary:                                                                            | Pass  Fail  Total     Time
+No seed hides a real derivative, and the printed remedy passes behind every cancellation |  309     1    310  1m47.8s
+RNG of the outermost testset: Xoshiro(0x6cb463148daa6362, 0x69bb32cfca65b1ab, 0x7a99d5559ee3701d, 0x19d08384ac0d912a, 0xc39abed0bbaba11a)
+!!! block failed: No seed hides a real derivative, and the printed remedy passes behind every cancellation -- Some tests did not pass: 309 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: No seed hides a real derivative, and the printed remedy passes behind every cancellation

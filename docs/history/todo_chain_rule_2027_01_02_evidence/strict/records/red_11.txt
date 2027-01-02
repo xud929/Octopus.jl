@@ -1,0 +1,208 @@
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3318203, pidfile: /var/tmp/octopus-claude-20270102/depot-rule2/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  51641.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 54 seconds. 156 already precompiled.
+Precompiling packages...
+    OctopusForwardDiffExt Being precompiled by another process (pid: 3318203, pidfile: /var/tmp/octopus-claude-20270102/depot-rule2/compiled/v1.12/OctopusForwardDiffExt/0eor8_OmnzV.ji.pidfile)
+   7811.6 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A cancelled derivative is refused unless the next energy follows the exit (turn_modulation.jl) ===
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34
+  Expression: occursin("their derivatives differ", refusal((ring(g; numeric_type = T), volts(e, m), ring(293.1; numeric_type = T))))
+   Evaluated: occursin("their derivatives differ", "accepted")
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34
+  Expression: occursin("their derivatives differ", refusal((ring(g; numeric_type = T), volts(e, m), ring(293.1; numeric_type = T))))
+   Evaluated: occursin("their derivatives differ", "accepted")
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34
+  Expression: occursin("their derivatives differ", refusal((ring(g; numeric_type = T), volts(e, m), ring(293.1; numeric_type = T))))
+   Evaluated: occursin("their derivatives differ", "accepted")
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34
+  Expression: occursin("their derivatives differ", refusal((ring(g; numeric_type = T), volts(e, m), ring(293.1; numeric_type = T))))
+   Evaluated: occursin("their derivatives differ", "accepted")
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64
+  Expression: if iszero(only(FD.partials(last(left))))
+    answer == "accepted"
+else
+    occursin("their derivatives differ", answer)
+end
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:64 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A cancelled derivative is refused unless the next energy follows the exit: Test Failed at turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:130
+  Expression: occursin("without a reference_program", text) && occursin("Derivatives through a Beam", text)
+
+Stacktrace:
+ [1] top-level scope
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ turn_modulation.jl[A cancelled derivative is refused unless the next energy follows the exit]:130 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                             | Pass  Fail  Total     Time
+A cancelled derivative is refused unless the next energy follows the exit |  191    13    204  1m55.0s
+RNG of the outermost testset: Xoshiro(0xf4276bcd0088bb9d, 0x71b421b0ed7ca8c8, 0x982ff3daf1f5a77f, 0x67c00c811629fbad, 0x1873ebae1df0dd2b)
+!!! block failed: A cancelled derivative is refused unless the next energy follows the exit -- Some tests did not pass: 191 passed, 13 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: A cancelled derivative is refused unless the next energy follows the exit

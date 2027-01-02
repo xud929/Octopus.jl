@@ -1,0 +1,19 @@
+# testsets 9 to 12 of titles.txt, passed, failed, errors, total
+none                   | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 307    307  / Pass Total
+absolute               | 9: 196    196  / Pass Total  | 10: 143     2    145  / Pass Fail Total  | 11: 188    14    202  / Pass Fail Total  | 12: 212    20    232  / Pass Fail Total
+double_exit            | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 305     2    307  / Pass Fail Total
+double_product         | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 307    307  / Pass Total
+ev_alone               | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 280    27    307  / Pass Fail Total
+ev_everywhere_1e-10    | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 225     7    232  / Pass Fail Total
+forty_roundings        | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 230     2    232  / Pass Fail Total
+inner_level            | 9: 194     2    196  / Pass Fail Total  | 10: 139     4    143  / Pass Fail Total  | 11: 216    216  / Pass Total  | 12: 228     4    232  / Pass Fail Total
+live_check_off         | 9: 196    196  / Pass Total  | 10: 145     1    146  / Pass Fail Total  | 11: 216    216  / Pass Total  | 12: 232    232  / Pass Total
+live_ptc_partials      | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216     1    217  / Pass Fail Total  | 12: 231     1    232  / Pass Fail Total
+live_station_inputs    | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 306     1    307  / Pass Fail Total
+live_station_partials  | 9: 196    196  / Pass Total  | 10: 137    17    154  / Pass Fail Total  | 11: 213     6    219  / Pass Fail Total  | 12: 231     1    232  / Pass Fail Total
+loose                  | 9: 196    196  / Pass Total  | 10: 139     4    143  / Pass Fail Total  | 11: 216    216  / Pass Total  | 12: 230     2    232  / Pass Fail Total
+no_ev                  | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    32    248  / Pass Fail Total  | 12: 177    55    232  / Pass Fail Total
+nonfinite              | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 192    12    204  / Pass Fail Total  | 12: 232    232  / Pass Total
+outer_level            | 9: 194     2    196  / Pass Fail Total  | 10: 139     4    143  / Pass Fail Total  | 11: 216    216  / Pass Total  | 12: 228     4    232  / Pass Fail Total
+values                 | 9: 190     6    196  / Pass Fail Total  | 10: 105    23    128  / Pass Fail Total  | 11: 116    50    166  / Pass Fail Total  | 12: 169    63    232  / Pass Fail Total
+zero_roundings         | 9: 196    196  / Pass Total  | 10: 147    147  / Pass Total  | 11: 216    216  / Pass Total  | 12: 190    42    232  / Pass Fail Total

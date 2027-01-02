@@ -1,0 +1,11 @@
+U2-3 gamma1 of a station with x_offset         FieldError: type MisalignedElement has no field `gamma1`, available fields: `inner`, `qin`, `oin`, `qout`, `oout`, `active`
+U2-3 gamma1 of the same cavity unplaced        accepted, pz = Dual{Nothing}(0.010822412393394806,-0.14527035731612)
+U2-3 gamma1 of a station with ref_tilt         FieldError: type RefTilted has no field `gamma1`, available fields: `inner`, `c`, `s`, `active`
+U2-3 gamma1 of the same cavity unplaced        accepted, pz = Dual{Nothing}(0.010822412393394806,-0.14527035731612)
+U2-4 nominal 0.19, turn 0.31, printed remedy   ArgumentError: cavity reference chain refused turn 0: ArgumentError: cavity reference chain broken at thin_rf_cavity #2 of the line's cavities: gamma0 = 3.027775274152213 follows 3.0269360610087115
+U2-4 nominal equal to the turn                 accepted, pz = Dual{Nothing}(0.010822412393394806,-0.14527035731612)
+U2-5 active mc2 under a reference_program      ArgumentError: a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), without a reference_program. A strong beam or a collision in such a line then needs a kick scale that carries the derivative, see docs/public_api.md, "Derivatives through a Beam".
+U2-8 integer dual gamma0, thin                 accepted, pz = Dual{Nothing}(0.007142699445496944,-0.00033041857679410284)
+U2-8 integer dual gamma0, PTC                  accepted, pz = Dual{Nothing}(0.005017680553313744,-0.00012177326595776546)
+U2-11 wide dual with a zero partial            UndefVarError: `_chain_plain` not defined in `Octopus` Suggestion: check for spelling errors or missing imports.
+exit 0

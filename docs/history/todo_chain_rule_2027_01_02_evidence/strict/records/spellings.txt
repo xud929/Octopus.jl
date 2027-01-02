@@ -1,0 +1,79 @@
+== Float64, order 1
+plain energy behind a zero crossing, its strength seeded                       refused  remedy passes   left 1.7e-16
+plain energy on crest, phase exactly 0 and seeded                              passes   remedy passes   left 0
+plain energy behind whole periods, phase 200 pi and seeded                     refused  remedy passes   left 1.1e-16
+plain energy behind a closed bump                                              passes   remedy passes   left 0
+own sum e0 + V cos(phase), voltage seeded, one station                         passes   remedy passes   left 0.01
+own sum, voltage of the first of three stations seeded                         passes   remedy passes   left 0.01
+own sum, time seeded, three stations off crest                                 passes   remedy passes   left 1.9e+07
+own sum, time seeded, energy given back (two up, two down)                     refused  remedy passes   left 1.9e-09
+own sum, time seeded, two bunchers of opposite phase                           refused  remedy passes   left 3.7e-09
+own sum, mass seeded, fixed e0 and voltage                                     passes   remedy passes   left 3.4e-09
+own sum, mass seeded, e0 and voltages proportional to it                       passes   remedy passes   left 4.8e-25
+own formula g(1 + a beta cos(phase)) at gamma = 3.0, energy seeded             passes   remedy passes   left 3
+own formula g(1 + a beta cos(phase)) at gamma = 5870.9, energy seeded          passes   remedy passes   left 5.9e+03
+plain gamma0 behind a ring with e0 = gamma0*mc2, mass seeded (280 of 2981)     refused  remedy passes   left 4.7e-25
+the other order, plain gamma0 first and e0 = gamma0*mc2 behind it              passes   remedy passes   left 0
+gamma0 = e0/mc2 by hand behind a ring by voltage                               passes   remedy passes   left 0.0011
+gamma0 = (e0 + V cos(phase))/mc2 by hand behind a station by voltage           passes   remedy passes   left 0.0011
+== Float32, order 1
+plain energy behind a zero crossing, its strength seeded                       refused  remedy passes   left 1.2e-07
+plain energy on crest, phase exactly 0 and seeded                              passes   remedy passes   left 0
+plain energy behind whole periods, phase 200 pi and seeded                     refused  remedy passes   left 3.3e-07
+plain energy behind a closed bump                                              refused  remedy passes   left 2.4e-07
+own sum e0 + V cos(phase), voltage seeded, one station                         passes   remedy passes   left 0.01
+own sum, voltage of the first of three stations seeded                         passes   remedy passes   left 0.01
+own sum, time seeded, three stations off crest                                 passes   remedy passes   left 1.9e+07
+own sum, time seeded, energy given back (two up, two down)                     refused  remedy passes   left 1
+own sum, time seeded, two bunchers of opposite phase                           passes   remedy passes   left 0
+own sum, mass seeded, fixed e0 and voltage                                     passes   remedy passes   left 3.4e-09
+own sum, mass seeded, e0 and voltages proportional to it                       passes   remedy passes   left 0
+own formula g(1 + a beta cos(phase)) at gamma = 3.0, energy seeded             passes   remedy passes   left 3
+own formula g(1 + a beta cos(phase)) at gamma = 5870.9, energy seeded          passes   remedy passes   left 5.9e+03
+plain gamma0 behind a ring with e0 = gamma0*mc2, mass seeded (291 of 2981)     refused  remedy passes   left 2.5e-16
+the other order, plain gamma0 first and e0 = gamma0*mc2 behind it              passes   remedy passes   left 0
+gamma0 = e0/mc2 by hand behind a ring by voltage                               passes   remedy passes   left 0.0011
+gamma0 = (e0 + V cos(phase))/mc2 by hand behind a station by voltage           passes   remedy passes   left 0.0011
+== Float64, order 2
+plain energy behind a zero crossing, its strength seeded                       refused  remedy passes   left 1.7e-16
+plain energy on crest, phase exactly 0 and seeded                              refused  remedy passes   left 0.028
+plain energy behind whole periods, phase 200 pi and seeded                     refused  remedy passes   left 0.028
+plain energy behind a closed bump                                              refused  remedy passes   left 8.9e-16
+own sum e0 + V cos(phase), voltage seeded, one station                         passes   remedy passes   left 0.01
+own sum, voltage of the first of three stations seeded                         refused  remedy passes   left 0.01
+own sum, time seeded, three stations off crest                                 passes   remedy passes   left 1.9e+17
+own sum, time seeded, energy given back (two up, two down)                     refused  remedy passes   left 16
+own sum, time seeded, two bunchers of opposite phase                           refused  remedy passes   left 7.9
+own sum, mass seeded, fixed e0 and voltage                                     passes   remedy passes   left 3.4e-09
+own sum, mass seeded, e0 and voltages proportional to it                       refused  remedy passes   left 4.8e-25
+own formula g(1 + a beta cos(phase)) at gamma = 3.0, energy seeded             passes   remedy passes   left 3
+own formula g(1 + a beta cos(phase)) at gamma = 5870.9, energy seeded          refused  remedy passes   left 5.9e+03
+plain gamma0 behind a ring with e0 = gamma0*mc2, mass seeded (280 of 2981)     refused  remedy passes   left 4.7e-25
+the other order, plain gamma0 first and e0 = gamma0*mc2 behind it              passes   remedy passes   left 0
+gamma0 = e0/mc2 by hand behind a ring by voltage                               passes   remedy passes   left 0.0011
+gamma0 = (e0 + V cos(phase))/mc2 by hand behind a station by voltage           passes   remedy passes   left 0.0011
+== Float32, order 2
+plain energy behind a zero crossing, its strength seeded                       refused  remedy passes   left 1.2e-07
+plain energy on crest, phase exactly 0 and seeded                              refused  remedy passes   left 0.028
+plain energy behind whole periods, phase 200 pi and seeded                     refused  remedy passes   left 0.028
+plain energy behind a closed bump                                              refused  remedy passes   left 2.4e-07
+own sum e0 + V cos(phase), voltage seeded, one station                         passes   remedy passes   left 0.01
+own sum, voltage of the first of three stations seeded                         refused  remedy passes   left 0.01
+own sum, time seeded, three stations off crest                                 passes   remedy passes   left 1.9e+17
+own sum, time seeded, energy given back (two up, two down)                     refused  remedy passes   left 8.6e+09
+own sum, time seeded, two bunchers of opposite phase                           refused  remedy passes   left 5.7e+09
+own sum, mass seeded, fixed e0 and voltage                                     passes   remedy passes   left 3.4e-09
+own sum, mass seeded, e0 and voltages proportional to it                       refused  remedy passes   left 0
+own formula g(1 + a beta cos(phase)) at gamma = 3.0, energy seeded             passes   remedy passes   left 3
+own formula g(1 + a beta cos(phase)) at gamma = 5870.9, energy seeded          refused  remedy passes   left 5.9e+03
+plain gamma0 behind a ring with e0 = gamma0*mc2, mass seeded (291 of 2981)     refused  remedy passes   left 2.5e-16
+the other order, plain gamma0 first and e0 = gamma0*mc2 behind it              passes   remedy passes   left 0
+gamma0 = e0/mc2 by hand behind a ring by voltage                               passes   remedy passes   left 0.0011
+gamma0 = (e0 + V cos(phase))/mc2 by hand behind a station by voltage           refused  remedy passes   left 0.0011
+== two precisions in one line, every cavity compiled in Float64
+gamma0 = 3.0f0, then e0 = 3.0*mc2, mass seeded                                 passes   remedy passes   left 0
+e0 = 3.0f0*mc2, then e0 = 3.0*mc2, mass seeded                                 passes   remedy passes   left 0
+gamma0 = 3.3f0, then e0 = 3.3*mc2, mass seeded                                 refused  remedy passes   left 0
+e0 = 3.3f0*mc2, then e0 = 3.3*mc2, mass seeded                                 ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 3.2999999999999994, but the chain's l remedy passes   left 0
+gamma0 = 293.1f0, then e0 = 293.1*mc2, mass seeded                             refused  remedy passes   left 0
+e0 = 293.1f0*mc2, then e0 = 293.1*mc2, mass seeded                             ArgumentError: cavity reference chain broken at the ring cavity at s = 0.0 (cavity 2 of 2): it declares gamma0 = 293.09999999999997, but the chain's l remedy passes   left 0

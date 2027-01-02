@@ -461,7 +461,8 @@ _ProgrammedRing(ref) = _ProgrammedRing([ref],Float64[],Float64[],_RingGain[],0.,
 # of the reference's input key and of the symbolic operator table.
 const _PROGRAM_GAIN = "the gains of a ThinAcceleratingCavitySpec must reach the energies of the " *
     "reference_program, which are plain numbers, so its voltage, strength and phase carry no derivative. To differentiate " *
-    "with respect to them, track without a reference_program and declare the reference of every cavity"
+    "with respect to them, track without a reference_program and declare the reference of every cavity. Such a line runs " *
+    "for one turn, so write several turns as one line, each pass of a cavity with its own reference"
 function _station_exit(r, voltage, amplitude, phase)
     gain = (voltage ? r.charge : r.p0c) * _plain_number(amplitude,_PROGRAM_GAIN) * cos(_plain_number(phase,_PROGRAM_GAIN))
     E = r.E0 + gain

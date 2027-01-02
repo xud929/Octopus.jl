@@ -1,0 +1,33 @@
+1. Largest distance from crest (rad) at which a plain energy passes although the phase is seeded
+  Float64 n=1: 2.419605899270905e-15 rad = 1.3863320611317905e-13 deg, lost dgamma/dphase = -6.843678956693726e-17 of 0.0282842712474619 on the slope; one unit of the phase is 8.881784197001252e-16
+  Float64 n=100: 2.31302448890689e-13 rad = 1.325265411247691e-11 deg, lost dgamma/dphase = -6.542221204626442e-15 of 0.0282842712474619 on the slope; one unit of the phase is 1.1368683772161603e-13
+  Float64 n=2000: 4.171301626927316e-12 rad = 2.3899797829898904e-10 deg, lost dgamma/dphase = -1.1798222667099136e-13 of 0.0282842712474619 on the slope; one unit of the phase is 1.8189894035458565e-12
+  Float64 n=6000: 1.2513904880781947e-11 rad = 7.169939348969672e-10 deg, lost dgamma/dphase = -3.5394668001297404e-13 of 0.0282842712474619 on the slope; one unit of the phase is 7.275957614183426e-12
+  Float64 n=100000: 1.6490933566126525e-10 rad = 9.448608935696738e-9 deg, lost dgamma/dphase = -4.664340381081969e-12 of 0.0282842712474619 on the slope; one unit of the phase is 1.1641532182693481e-10
+  Float64 n=100000000: 1.6025272278818784e-7 rad = 9.181804671243114e-6 deg, lost dgamma/dphase = -4.5326314794854054e-9 of 0.0282842712474619 on the slope; one unit of the phase is 1.1920928955078125e-7
+  Float64 n=100000000000: 0.0002146121588233441 rad = 0.012296370932768929 deg, lost dgamma/dphase = -6.070148466565973e-6 of 0.0282842712474619 on the slope; one unit of the phase is 0.0001220703125
+  Float64 n=3000000000000: 0.006194224139700323 rad = 0.35490290056288176 deg, lost dgamma/dphase = -0.0001751979953850136 of 0.0282842712474619 on the slope; one unit of the phase is 0.00390625
+  Float32 n=1: 1.1285198764136998e-6 rad = 6.465942601513026e-5 deg, lost dgamma/dphase = -3.191936315261046e-8 of 0.0282842712474619 on the slope; one unit of the phase is 4.7683716e-7
+  Float32 n=100: 0.00013383282260230747 rad = 0.007668055895435269 deg, lost dgamma/dphase = -3.7853642425034195e-6 of 0.0282842712474619 on the slope; one unit of the phase is 6.1035156e-5
+  Float32 n=2000: 0.0024325158270461496 rad = 0.13937289048851928 deg, lost dgamma/dphase = -6.880186992930248e-5 of 0.0282842712474619 on the slope; one unit of the phase is 0.0009765625
+  Float32 n=6000: 0.005344422481138448 rad = 0.3062128521040689 deg, lost dgamma/dphase = -0.00015116237045731395 of 0.0282842712474619 on the slope; one unit of the phase is 0.00390625
+  Float32 n=100000: 0.0 rad = 0.0 deg, lost dgamma/dphase = 0.0 of 0.0282842712474619 on the slope; one unit of the phase is 0.0625
+2. A Float32 line, phase 2 pi 6000 + d. Real task, derivative in the phase, particle at z = 0. Central differences in Float64 at the same Float32 phase
+  offset 0.005344422481138448 rad: plain ACCEPTED pz'=1.2273545735297375e-7 | follow ACCEPTED pz'=1.4825009486685303e-7 | numeric 1.4825007974700322e-7 | strict rule on plain: false
+  offset 0.009250672481138448 rad: plain refused (derivatives differ) pz'=0.0 | follow ACCEPTED pz'=2.566041246154782e-7 | numeric 2.566041389789886e-7 | strict rule on plain: false
+3. A Float32 phase stored in Float64, 2 pi n rounded to Float32, plain energy (the offset is real in the stored number)
+  n=1 offset 1.748455600074497e-7: patch false follow true
+  n=10 offset -1.1125673491442529e-6: patch false follow true
+  n=100 offset 1.1762510102307472e-5: patch false follow true
+  n=1000 offset 0.00023969541352307472: patch false follow true
+4. Either of two: the linac of R1 with k whole periods in station k, and a drift that equals the roundoff of the phases
+  2 pi k: drifts from -2.4173615405585494e-5 to -2.4173615405585494e-5 /s pass. At -2.4173615405585494e-5: plain ACCEPTED pz'=-1.1160475975718809e-23 follow ACCEPTED pz'=-9.452320222056964e-23 numeric 4.6207183353435633e-7 error 100.0 %, strict accepts: false
+  2 pi 20 k: drifts from -0.00048347230811170996 to -0.00048347230811170996 /s pass. At -0.00048347230811170996: plain ACCEPTED pz'=-1.212481347736285e-20 follow ACCEPTED pz'=-1.2569414684002056e-20 numeric 9.241436670687128e-6 error 100.00000000000013 %, strict accepts: false
+  2 pi 3: drifts from -1.3185608403046633e-5 to -1.3185608403046633e-5 /s pass. At -1.3185608403046633e-5: plain ACCEPTED pz'=2.3022671690254807e-26 follow ACCEPTED pz'=-3.471144659699758e-23 numeric 2.520391819278307e-7 error 100.0 %, strict accepts: false
+  2 pi 1000: drifts from -0.011535500223063651 to -0.011535500223063651 /s pass. At -0.011535500223063651: plain ACCEPTED pz'=-6.478679322196213e-24 follow ACCEPTED pz'=-3.5574575210458536e-20 numeric 0.00022049782994294716 error 100.0 %, strict accepts: false
+5. L and f seeded, n periods: f seeded in Hz with phase 2 pi f t0
+  t0=1.0e-6 s, offset from crest -1.5521695345850884e-12 rad: dgamma/df=2.7584430169349205e-19 plain passes: patch true strict false
+  t0=0.001 s, offset from crest -2.861841905138105e-9 rad: dgamma/df=5.085931428817889e-13 plain passes: patch true strict false
+  t0=1.0 s, offset from crest -1.6697490096302926e-6 rad: dgamma/df=2.9673997543559237e-7 plain passes: patch true strict false
+  t0=1.0 s, offset from crest 2.1449482559947074e-6 rad: dgamma/df=-3.8119016039136494e-7 plain passes: patch true strict false
+  t0=100.0 s, offset from crest 0.00033656513809947076 rad: dgamma/df=-0.005981277925641579 plain passes: patch true strict false

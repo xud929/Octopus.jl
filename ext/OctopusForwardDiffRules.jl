@@ -145,50 +145,28 @@ Octopus._primal(x::ForwardDiff.Dual) = Octopus._primal(ForwardDiff.value(x))
 
 # The energies of a cavity reference chain (`Octopus._validate_reference_chain` at
 # compile, `Octopus._check_next_link` on each live turn). Equal values with
-# different partials part after one step along the seed, which the numeric
-# check refuses. Compare every component of a nested dual, in Float64.
-Octopus._chain_number(x::ForwardDiff.Dual{T}) where {T} =
-    ForwardDiff.Dual{T}(Octopus._chain_number(ForwardDiff.value(x)),
-                        ForwardDiff.Partials(map(Octopus._chain_number, ForwardDiff.partials(x).values)))
-
-# The size of every component. Sums and products of sizes bound the same
-# sums and products of the numbers. The cosine and its derivatives are at most
-# one, so the exponential of a zero-valued size bounds them too. The
-# derivatives of 1/m have the sizes of those of 1/(m - |dm|).
-_fd_size(x::ForwardDiff.Dual{T}) where {T} =
-    ForwardDiff.Dual{T}(_fd_size(ForwardDiff.value(x)), ForwardDiff.Partials(map(_fd_size, ForwardDiff.partials(x).values)))
-_fd_size(x) = abs(Float64(x))
-Octopus._chain_size(gamma::ForwardDiff.Dual, ::Nothing, mc2) = _fd_size(gamma)
-function Octopus._chain_size(::ForwardDiff.Dual, e0, mc2)
-    m = _fd_size(mc2)
-    return _fd_size(e0) / (2 * Octopus._primal(m) - m)
-end
-function Octopus._chain_gain(strength::D, phase::D, beta0::D, gamma0::D) where {D<:ForwardDiff.Dual}
-    s, p, b, g = map(_fd_size, (strength, phase, beta0, gamma0))
-    return g * s * b * exp(p - Octopus._primal(p))
-end
-Octopus._chain_larger(a::Real, b::Real) = _fd_larger(promote(a, b)...)
-_fd_larger(a::D, b::D) where {T,D<:ForwardDiff.Dual{T}} =
-    ForwardDiff.Dual{T}(_fd_larger(ForwardDiff.value(a), ForwardDiff.value(b)),
-                        ForwardDiff.Partials(map(_fd_larger, ForwardDiff.partials(a).values, ForwardDiff.partials(b).values)))
-_fd_larger(a, b) = max(a, b)
-
-# Judge every partial, at every level. The values have their own check. A
-# partial agrees at the tolerance of the values, relative to the two partials
-# themselves. The size of the terms behind them excuses roundoff alone. Held to
-# that tolerance, a large cancelled seed upstream would hide a real derivative.
-_fd_partials_within(d::ForwardDiff.Dual, allowed::ForwardDiff.Dual) =
-    _fd_partials_within(ForwardDiff.value(d), ForwardDiff.value(allowed)) &&
-    all(map(_fd_within, ForwardDiff.partials(d).values, ForwardDiff.partials(allowed).values))
-_fd_partials_within(d, allowed) = true
-_fd_within(d::ForwardDiff.Dual, allowed::ForwardDiff.Dual) =
-    _fd_within(ForwardDiff.value(d), ForwardDiff.value(allowed)) && _fd_partials_within(d, allowed)
-_fd_within(d, allowed) = isfinite(allowed) && abs(d) <= allowed
-function _fd_energies_agree(gamma, exit, declared, carried, a, b)
-    near, far = _fd_size(gamma), _fd_size(exit)
-    allowed = Octopus._cavity_reference_rtol(a, b) * (near + far) +
-        Octopus._CHAIN_ROUNDOFF * max(a, b) * (something(declared, near) + something(carried, far))
-    return _fd_partials_within(promote(gamma - exit, allowed)...)
+# different partials part after one step along the seed, which the numeric check
+# refuses. Every component of a nested dual is compared with its own size alone.
+# The terms that cancelled in it are no excuse: a seed in seconds makes their
+# roundoff larger than a real derivative.
+Octopus._chain_number(x::ForwardDiff.Dual) = x
+Octopus._chain_exit(op, gamma1::ForwardDiff.Dual) = gamma1
+_fd_all(f, x::D, ys::D...) where {D<:ForwardDiff.Dual} =
+    _fd_all(f, ForwardDiff.value(x), map(ForwardDiff.value, ys)...) &&
+    all(map((ps...) -> _fd_all(f, ps...), ForwardDiff.partials(x).values, map(y -> ForwardDiff.partials(y).values, ys)...))
+_fd_all(f, xs...) = f(xs...)
+_fd_near(a, b, tol) = isfinite(a - b) && abs(a - b) <= tol * abs(a) + tol * abs(b)
+# A cavity that declares e0 and mc2 may repeat either energy, gamma0 or gamma0*mc2
+# in eV. With a seeded mc2 a derivative can cancel in one of them and is roundoff
+# there, never in both. Four roundings cover the user's own spelling of the
+# product. Ordinary ones needed less than three. They are roundings of this
+# cavity's own numbers, so a coarser neighbour gives it no more room.
+function _fd_energies_agree(gamma, exit, declared, a, b)
+    tol = Octopus._cavity_reference_rtol(a, b)
+    (declared === nothing || declared.e0 === nothing) &&
+        return _fd_all((g, x) -> _fd_near(g, x, tol), promote(gamma, exit)...)
+    return _fd_all((g, x, e, y) -> _fd_near(g, x, tol) || _fd_near(e, y, 4a),
+                   promote(gamma, exit, declared.e0, exit * declared.mc2)...)
 end
 Octopus._chain_derivatives_agree(gamma::ForwardDiff.Dual, exit, rest...) = _fd_energies_agree(gamma, exit, rest...)
 Octopus._chain_derivatives_agree(gamma, exit::ForwardDiff.Dual, rest...) = _fd_energies_agree(gamma, exit, rest...)

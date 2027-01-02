@@ -1065,6 +1065,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_typed_rng_2027_01_01_unit_reports -->
 <!-- indexed-wholesale: history/todo_typed_rng_2027_01_01_evidence -->
 
+- [The agreement rule of a cavity reference chain](history/audit_todo_chain_rule_2027_01_02.md)
+  replaces three rules that accepted a wrong derivative with a strict one,
+  and lists the spellings it refuses with their remedy.
+<!-- indexed-wholesale: history/audit_todo_chain_rule_2027_01_02_unit_reports -->
+<!-- indexed-wholesale: history/todo_chain_rule_2027_01_02_evidence -->
+
 - [Derivatives through a cavity reference chain](history/audit_todo_dual_chain_2027_01_02.md)
   compares the energies of neighbouring cavities with their derivatives,
   and separates a lost derivative from the roundoff of a cancelled one.

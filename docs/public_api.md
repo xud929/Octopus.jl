@@ -1565,16 +1565,31 @@ Use fixed geometry when differentiating a field through a task.
 A line may hold several cavities with ForwardDiff duals in their
 fields. The reference chain compares neighbouring energies and then
 their derivatives at the same tolerance. After a
-`ThinAcceleratingCavitySpec` give the next cavity
-`gamma0 = compile_runtime(spec).gamma1`, where `spec` is the
-accelerating cavity without offsets, pitches or rolls. Beside a
-voltage give `e0 = gamma0*mc2`. A plain number there is refused when
-the exit has a derivative, since the next map would lose it. A plain
-`strength` beside `gamma0` holds the normalised kick fixed. Use the
-voltage form to hold the voltage fixed. If `spec` holds a turn value,
+`ThinAcceleratingCavitySpec` the next energy must follow the exit. Give
+the next cavity `gamma0 = compile_runtime(spec).gamma1`, where `spec` is
+the accelerating cavity without offsets, pitches or rolls. Beside a
+voltage give `e0 = gamma0*mc2`, and the particle's `charge` unless it
+is 1. After a ring cavity repeat what it declares, its `gamma0`, or its
+`e0` and `mc2`. Beside a strength that is `gamma0 = e0/mc2`. A plain
+number is refused when the exit has a derivative, since the next map
+would lose it.
+
+A plain number is also refused where the derivative cancels and only
+roundoff is left, as behind a zero crossing, a closed bump, whole periods
+in a phase or an energy-recovery pair. The check cannot tell that
+roundoff from a small real derivative. A sum of your own, such as
+`e0 + voltage*cos(phase)`, can differ by roundoff there, and in second
+derivatives, and is then refused as well. Follow the exit of each cavity
+in turn and the line passes. On crest with a phase of exactly zero the
+first derivative is exactly zero, and a plain number passes.
+
+A plain `strength` beside `gamma0` holds the normalised kick fixed. Use
+the voltage form to hold the voltage fixed. If `spec` holds a turn value,
 read `compile_runtime(spec).base.gamma1` and choose a nominal that
 gives the turn's own exit. `ReferenceParticle` and
-`reference_program` hold plain energies and take no derivative.
+`reference_program` hold plain energies and take no derivative. An
+accelerating line without a program runs for one turn, so write
+several turns as one line.
 
 Dual coordinates also track through a `Beam`. See
 [what a beam keeps and refuses](#derivatives-through-a-beam).

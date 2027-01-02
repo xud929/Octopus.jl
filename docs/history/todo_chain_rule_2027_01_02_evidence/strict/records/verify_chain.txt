@@ -1,0 +1,31 @@
+Precompiling packages...
+  51004.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 53 seconds. 156 already precompiled.
+Precompiling packages...
+   8724.0 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+┌ Warning: Turn sources at beam1/#1@1.phase and beam1/#2@2.phase overlap on identical table data (SHA-256 b061c78abd046eaad892c8fd8e8304457d2d188aa005912d61ca679c9a44485d). Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /var/tmp/octopus-claude-20270102/agent-rule/src/tasks/turn_record.jl:218
+ok  two ring cavities, live=false, derivative
+ok  two ring cavities, live=false, value
+ok  two ring cavities, live=false, nested dual
+ok  mismatched energies, live=false, same refusal
+ok  two ring cavities, live=true, derivative
+ok  two ring cavities, live=true, value
+ok  two ring cavities, live=true, nested dual
+ok  mismatched energies, live=true, same refusal
+ok  accelerating link whose next gamma0 follows the exit
+ok  accelerating link with a plain next gamma0 is refused, not silently accepted
+ok  the same numeric line is accepted
+CHAIN VERIFIED
+exit 0

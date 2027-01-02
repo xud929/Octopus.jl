@@ -1,0 +1,10 @@
+two thin rings Float64             0.0 B per check, 3.75 ns, execute! 19488 B
+two PTC cavities Float64           0.0 B per check, 8.9 ns, execute! 20896 B
+live station, ring Float64         0.0 B per check, 9.76 ns, execute! 20960 B
+two thin rings Float32             0.0 B per check, 3.89 ns, execute! 17328 B
+two PTC cavities Float32           0.0 B per check, 8.8 ns, execute! 18720 B
+live station, ring Float32         0.0 B per check, 10.2 ns, execute! 17824 B
+31 thin rings Float64              0.0 B per check, 59.4 ns, execute! 65616 B
+33 thin rings Float64              4560.0 B per check, 4510.0 ns, execute! 72160 B
+40 thin rings Float64              40672.0 B per check, 39700.0 ns, execute! 119664 B
+exit 0

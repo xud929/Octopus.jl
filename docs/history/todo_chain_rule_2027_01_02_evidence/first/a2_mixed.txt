@@ -1,0 +1,10 @@
+Float32 at station1 r=0.2 dgamma/dt=0.00571681926534782  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-5.46140807513282e-6
+Float32 at last r=0.2 dgamma/dt=0.005716819265110546  plain next: ACCEPTED pz'=-4.526440809659749e-6   follow: ACCEPTED pz'=-5.4614080476350934e-6
+Float32 at station1 r=10.0 dgamma/dt=0.285840963267391  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-0.00027307040375664095
+Float32 at last r=10.0 dgamma/dt=0.2858409632555273  plain next: ACCEPTED pz'=-0.0002263220404829875   follow: ACCEPTED pz'=-0.0002730704023817547
+Float32 at station1 r=1000.0 dgamma/dt=28.584096326739097  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-0.02730704037566409
+Float32 at last r=1000.0 dgamma/dt=28.584096325552732  plain next: ACCEPTED pz'=-0.02263220404829875   follow: ACCEPTED pz'=-0.02730704023817548
+Float32 at station1 r=4000.0 dgamma/dt=114.33638530695639  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-0.10922816150265637
+Float32 at last r=4000.0 dgamma/dt=114.33638530221093  plain next: ACCEPTED pz'=-0.090528816193195   follow: ACCEPTED pz'=-0.10922816095270192
+Float32 at station1 r=5000.0 dgamma/dt=142.9204816336955  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-0.13653520187832052
+Float32 at last r=5000.0 dgamma/dt=142.92048162776365  plain next: refused (derivatives differ) pz'=0.0   follow: ACCEPTED pz'=-0.13653520119087745

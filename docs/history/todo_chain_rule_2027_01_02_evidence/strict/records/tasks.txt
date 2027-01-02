@@ -1,0 +1,12 @@
+Float32 order 1 seed 207: live plain same: 22, live style same: 23, static plain same: 40, static style same: 41
+Float32 order 1 seed 208: live plain same: 23, live style same: 23, static plain same: 33, static style same: 34
+Float32 order 2 seed 209: live plain same: 16, live style same: 16, static plain same: 29, static style same: 29
+Float64 order 1 seed 201: live plain same: 23, live style same: 23, static plain same: 42, static style same: 42
+Float64 order 1 seed 202: live plain same: 26, live style same: 26, static plain same: 37, static style same: 37
+Float64 order 1 seed 203: live plain same: 28, live style same: 28, static plain same: 36, static style same: 36
+Float64 order 2 seed 204: live plain same: 26, live style same: 26, static plain same: 34, static style same: 34
+Float64 order 2 seed 205: live plain same: 17, live style same: 17, static plain same: 29, static style same: 29
+Float64 order 3 seed 206: live plain same: 17, live style same: 17, static plain same: 26, static style same: 26
+mixed order 1 seed 210: live plain same: 22, live style same: 22, static plain same: 38, static style same: 38
+mixed order 1 seed 211: live plain same: 20, live style same: 20, static plain same: 40, static style same: 40
+mixed order 2 seed 212: live plain same: 24, live style same: 24, static plain same: 35, static style same: 35

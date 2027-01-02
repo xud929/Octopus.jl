@@ -1,0 +1,15 @@
+# The same line in Float64 with one Float32 literal (gamma0 = 3f0, exact). The whole line compiles in Float64.
+include("lib.jl")
+T = typeof(D(1.0, 1.0))
+t = D(0.0, 1.0)
+for r in (0.2, 10.0, 1000.0, 4000.0, 5000.0), where_ in (:station1, :last)
+    a = acc(0.01, 2pi*F*t; g=where_ === :station1 ? D(3f0, 0f0) : 3.0)
+    b = acc(0.01*(1 + r*t), 0.0; g=where_ === :station1 ? D(3f0*1.0f0, 0f0) : g1(a))
+    g = g1(a)
+    b = acc(0.01*(1 + r*t), 0.0; g)
+    e = g1(b)
+    next = where_ === :last ? Float32(FD.value(e)) : FD.value(e)
+    text, y = go((a, b, ring(next; numeric_type=T)); u=AT0)
+    follow, x = go((a, b, ring(e)); u=AT0)
+    println("Float32 at $where_ r=$r dgamma/dt=$(FD.partials(e)[1])  plain next: $(short(text)) pz'=$(FD.partials(y[6])[1])   follow: $(short(follow)) pz'=$(FD.partials(x[6])[1])")
+end

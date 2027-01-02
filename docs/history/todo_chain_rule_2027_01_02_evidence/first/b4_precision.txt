@@ -1,0 +1,6 @@
+Float32 e0 = g*m, mc2 = m, then gamma0 = compile_runtime(first).gamma0, then the plain number: refused for 291 of 2981
+g=2.8 gamma0=Dual{Nothing}(2.8000001907348633,-2.541038755363205e-16)
+ task, three links: refused (derivatives differ)
+ task, without the middle one: ACCEPTED
+ numeric lines at mc2*(1+h), h = 0, 1e-3, 0.5: ["ACCEPTED", "ACCEPTED", "ACCEPTED"]
+ live: refused (derivatives differ)

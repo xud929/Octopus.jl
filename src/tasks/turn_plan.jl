@@ -568,7 +568,7 @@ function _end_turn_chain(chain::_TurnReferenceChain)
     if chain.entrance === nothing
         _check_turn_links(chain.links,chain.sites)
     else
-        _check_next_link(chain.links,chain.sites,chain.entrance,eps(Float64),nothing,chain.program)
+        _check_next_link(chain.links,chain.sites,chain.entrance,eps(Float64),chain.program)
     end
     return nothing
 end
@@ -588,13 +588,16 @@ function _refresh_at!(b, chain::_TurnReferenceChain)
     end
     return nothing
 end
-_turn_exit_gamma(op::ThinRFCavity) = _chain_number(op.gamma0)
+_turn_exit_gamma(op::ThinRFCavity) = _chain_value(op.gamma0)
 _turn_exit_gamma(op::ThinAcceleratingCavity) = last(_accelerating_exit_pair(
-    _chain_number(op.strength),_chain_number(op.phase),_chain_number(op.beta0),_chain_number(op.gamma0)))
-_chain_gain(op::ThinRFCavity) = nothing
-_chain_gain(op::ThinAcceleratingCavity) = _chain_gain(op.strength,op.phase,op.beta0,op.gamma0)
-_turn_cell_link(cell,precision,size) = program -> (_chain_number(cell.value.gamma0),_turn_exit_gamma(cell.value),
-                                                   precision,size,_chain_gain(cell.value))
+    _chain_value(op.strength),_chain_value(op.phase),_chain_value(op.beta0),_chain_value(op.gamma0)))
+# The exit as the chain reads it. Of a dual it is the compiled `gamma1`, which the
+# printed remedy repeats in every precision.
+_chain_exit(op::ThinRFCavity) = _chain_number(op.gamma0)
+_chain_exit(op::ThinAcceleratingCavity) = _chain_exit(op,op.gamma1)
+_chain_exit(op,gamma1) = _turn_exit_gamma(op)
+_turn_cell_link(cell,precision,declared) =
+    program -> (_chain_number(cell.value.gamma0),_chain_exit(cell.value),precision,declared)
 
 # Check the same adjacent pairs as admission. A bare representation has
 # no beam to check at the entrance, but still has a declared chain.
@@ -603,12 +606,14 @@ function _turn_reference_links(build, bindings)
     links = Tuple(map(build.chain) do c
         if c.index != 0
             b = bindings[c.index]
-            _is_thin_reference_cavity(kind(c.spec)) && return _turn_cell_link(b.cell,c.precision,c.size)
+            # A moving energy is a plain number, and its quotient by a seeded mc2 cancels nowhere.
+            _is_thin_reference_cavity(kind(c.spec)) &&
+                return _turn_cell_link(b.cell,c.precision,c.dynamic ? nothing : c.declared)
             # A PTC map stores beta only. Read gamma from the same lowered
             # inputs as the realiser, avoiding a second expression evaluation.
-            c.dynamic && return _ptc_turn_link(b.refresh,numeric_type(c.spec),c.precision,c.size)
+            c.dynamic && return _ptc_turn_link(b.refresh,numeric_type(c.spec),c.precision)
         end
-        return program -> (c.entrance,c.exit,c.precision,c.size,c.gain)
+        return program -> (c.entrance,c.exit,c.precision,c.declared)
     end)
     ref = _REFERENCE_CONTEXT[]
     entrance = ref === nothing ? nothing : Float64(reference_gamma(ref))
@@ -616,12 +621,12 @@ function _turn_reference_links(build, bindings)
                   for (i,c) in enumerate(build.chain))
     return _TurnReferenceChain(links,sites,entrance,nothing,nothing)
 end
-function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision,size) where {R,F,P,A,V,T}
+function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision) where {R,F,P,A,V,T}
     # The realiser already validated species. The chain owns the energy
     # comparison, including for a physical cavity following a declaration.
     return function (program)
         g = _ptc_link_gamma(f,program,T)
-        return (g,g,precision,size,nothing)
+        return (g,g,precision,nothing)
     end
 end
 function _ptc_link_gamma(f::_TurnPTCCavity{R,F,P,A,V},ref,::Type{T}) where {R,F,P,A,V,T}
@@ -630,19 +635,18 @@ function _ptc_link_gamma(f::_TurnPTCCavity{R,F,P,A,V},ref,::Type{T}) where {R,F,
 end
 _check_turn_links(::Tuple{},::Tuple{}) = nothing
 @inline function _check_turn_links(links,sites)
-    _, exit, precision, size, gain = first(links)(nothing)
-    _check_next_link(Base.tail(links),Base.tail(sites),exit,precision,_chain_advance(size,gain),nothing)
+    _, exit, precision, _ = first(links)(nothing)
+    _check_next_link(Base.tail(links),Base.tail(sites),exit,precision,nothing)
 end
-_check_next_link(::Tuple{},::Tuple{},exit,precision,carried,program) = nothing
-@inline function _check_next_link(links,sites,exit,precision,carried,program)
-    gamma,next,next_eps,size,gain = first(links)(program)
+_check_next_link(::Tuple{},::Tuple{},exit,precision,program) = nothing
+@inline function _check_next_link(links,sites,exit,precision,program)
+    gamma,next,next_eps,declared = first(links)(program)
     g, e = _chain_value(gamma), _chain_value(exit)
     abs(g-e)/e <= _cavity_reference_rtol(precision,next_eps) ||
         throw(ArgumentError("cavity reference chain broken at $(first(sites)): gamma0 = $g follows $e"))
-    _chain_derivatives_agree(gamma,exit,size,carried,precision,next_eps) || throw(ArgumentError(
+    _chain_derivatives_agree(gamma,exit,declared,next_eps,precision) || throw(ArgumentError(
         "cavity reference chain broken at $(first(sites)): $(_chain_derivative_message(g,false))"))
-    _check_next_link(Base.tail(links),Base.tail(sites),next,next_eps,
-                     _chain_advance(_chain_larger(size,carried),gain),program)
+    _check_next_link(Base.tail(links),Base.tail(sites),next,next_eps,program)
 end
 
 # Every live input on the effective spec must reach a lowered handle.

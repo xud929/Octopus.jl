@@ -1,0 +1,14 @@
+1 | 48     48  5.6s | Pass  Total  Time | Beam reference: dual coordinates give the beam's factors the numeric beam's values, and a
+2 | 72     72  1m08.8s | Pass  Total     Time | Beam reference: a one-cavity task keeps the derivatives of dual coordinates through a Beam
+3 | 11     11  49.1s | Pass  Total   Time | Beam reference: a strong beam's derived kick and the line's compile key read a dual beam's
+4 | 45     45  46.9s | Pass  Total   Time | Beam reference: a derivative that moves an accelerating cavity's exit energy is refused th
+5 | 32     32  1m27.4s | Pass  Total     Time | Beam reference: a thin cavity checked against the beam's reference keeps the derivatives o
+6 | 8      8  21.2s | Pass  Total   Time | Physical noise inputs preserve derivatives on static parameters
+7 | 30     30  7.5s | Pass  Total  Time | The arc survey accepts fixed dual lengths and refuses length derivatives
+8 | 176    176  48.7s | Pass  Total   Time | Thin cavity tasks retain a static derivative beside a live phase
+9 | 196    196  1m25.6s | Pass  Total     Time | Two cavities on one reference keep a static derivative through the chain check
+10 | 147    147  1m23.2s | Pass  Total     Time | An accelerating link keeps a derivative only when the next reference follows it
+11 | 216    216  1m52.0s | Pass  Total     Time | A cancelled derivative is refused unless the next energy follows the exit
+12 | 307    307  2m00.2s | Pass  Total     Time | No seed hides a real derivative, and the printed remedy passes behind every cancellation
+13 | 91     91  1m03.3s | Pass  Total     Time | A reference in scope is the chain's entry link for a dual cavity
+14 | 15     15  43.7s | Pass  Total   Time | A programmed ring keeps the derivative of a cavity that does not accelerate

@@ -1,0 +1,60 @@
+Precompiling packages...
+    CUDATools Being precompiled by another process (pid: 3358470, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/CUDATools/v1A2g_OmnzV.ji.pidfile)
+  13703.6 ms  ✓ CUDATools
+    CUDA Being precompiled by another process (pid: 3358470, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/CUDA/oWw5k_OmnzV.ji.pidfile)
+   5355.7 ms  ✓ CUDA
+    AtomixCUDAExt Being precompiled by another process (pid: 3358470, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/AtomixCUDAExt/B0Tg4_OmnzV.ji.pidfile)
+   3709.1 ms  ✓ Atomix → AtomixCUDAExt
+    Octopus Being precompiled by another process (pid: 3355116, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  29879.9 ms  ✓ Octopus
+  4 dependencies successfully precompiled in 54 seconds. 153 already precompiled.
+Precompiling packages...
+    ForwardDiff Being precompiled by another process (pid: 3355116, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/ForwardDiff/k0ETY_OmnzV.ji.pidfile)
+   2795.5 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 3 seconds
+Precompiling packages...
+    OctopusForwardDiffExt Being precompiled by another process (pid: 3355116, pidfile: /var/tmp/octopus-claude-20270102/depot-rule/compiled/v1.12/OctopusForwardDiffExt/0eor8_OmnzV.ji.pidfile)
+   7260.7 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+1. Energies that differ within the tolerance of the values, e0' = exit*mc2' repeated exactly
+  offset 0.0: accepted true, dgamma0/dlog(mc2) = 0.0 against 0
+  offset 1.0e-15: accepted true, dgamma0/dlog(mc2) = -3.557454334986764e-15 against 0
+  offset 1.0e-12: accepted true, dgamma0/dlog(mc2) = -2.999950419918124e-12 against 0
+  offset 5.0e-11: accepted true, dgamma0/dlog(mc2) = -1.500000620347169e-10 against 0
+  offset 9.9e-11: accepted true, dgamma0/dlog(mc2) = -2.9699966544175355e-10 against 0
+  offset 1.01e-10: accepted false, dgamma0/dlog(mc2) = -3.030000744893519e-10 against 0
+2. First order, exit equal to the bit: largest accepted partial, in units of eps*gamma*|mc2'|/mc2
+  Float64 gamma0=1.02: 7.853602949722522
+  Float64 gamma0=3.0: 7.6292142940161645
+  Float64 gamma0=293.1: 7.996228697105989
+  Float64 gamma0=5871.0: 7.9839708094762925
+  Float32 gamma0=1.02: 7.853603363037109
+  Float32 gamma0=3.0: 7.629214604695638
+  Float32 gamma0=293.1: 7.9962285229550485
+  Float32 gamma0=5871.0: 7.983971134602283
+3. Cross derivative in time (s) and relative mass. The exit has a slope 2 pi f in time and no mass in it (strength route).
+  phase 0.3: dx/dt=-2.0692276140733592e7, wrong cross partial 1.0e-10 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 0.3: dx/dt=-2.0692276140733592e7, wrong cross partial 1.0e-9 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 0.3: dx/dt=-2.0692276140733592e7, wrong cross partial 1.0e-8 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 1.5: dx/dt=-6.9844434480455e7, wrong cross partial 1.0e-10 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 1.5: dx/dt=-6.9844434480455e7, wrong cross partial 1.0e-9 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 1.5: dx/dt=-6.9844434480455e7, wrong cross partial 1.0e-8 against exact 0.0: beside a voltage accepted true, beside a strength false
+  phase 1.5: dx/dt=-6.9844434480455e7, wrong cross partial 1.0e-7 against exact 0.0: beside a voltage accepted true, beside a strength false
+4. Random search over the two clauses. e0 = exit*mc2 in 256 bits, one component moved; exit with cancelled components.
+  order 1 Float64: 11500 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.09 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (3, 1.6913154324051358e-12, 0.0, 1922.5374971325743)
+  order 1 Float64, slopes up to 1e9: 11133 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.09 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (3, 1.6913154324051358e-12, 0.0, 1922.5374971325743)
+  order 2 Float64: 10443 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 432000.0 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (8, 0.1987417670805582, 0.19874177473612836, 79.7992476992349)
+  order 2 Float64, slopes up to 1e9: 10011 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 436000.0 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (8, 0.0007402560708558124, 0.000764574702706457, 251135.95763474554)
+  order 3 Float64: 10312 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 222000.0 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (4, -25.977527449446182, -25.97752869948056, 25338.593301369514)
+  order 3 Float64, slopes up to 1e9: 9861 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 223000.0 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (4, -41.05553831356338, -41.847449254230106, 1.6024899184531736e10)
+  order 1 Float32: 17437 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.3 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (3, -1.0913679034274537e-5, 0.0, 21.10386062278071)
+  order 1 Float32, slopes up to 1e9: 17450 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.36 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (3, 0.0009669519495218992, 0.000968488457147032, 3.1732416130291643)
+  order 2 Float32: 16978 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.14 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (2, 1.9644621715997346e-5, 0.0, 41.21914985289259)
+  order 2 Float32, slopes up to 1e9: 16943 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.33 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (8, 0.017884070053696632, -1.3618187040265184e-6, 38352.25772426347)
+  order 3 Float32: 16773 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.33 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (8, 4.540474037639797e-5, 0.0, 94.54589181999057)
+  order 3 Float32, slopes up to 1e9: 16669 of 20000 accepted, largest relative error Inf; largest error outside the tolerance of the values: 4.03 eps of the terms of e0/mc2, at (component, gamma0, exit, terms) (2, -1.6370518096664455e-6, 0.0, 3.529532580972793)
+5. Mixed precision, charge, and a live energy
+  Float32 mc2 dual, Float64 product: ACCEPTED
+  Float64 mc2 dual, Float32 energy literal: ACCEPTED
+  charge seeded: ACCEPTED
+  charge and mc2 seeded: ACCEPTED

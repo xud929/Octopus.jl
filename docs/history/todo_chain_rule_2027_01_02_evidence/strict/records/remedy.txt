@@ -1,0 +1,9 @@
+Float32 order 1: 17080 lines with the remedy, refused 0. 9508 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+Float32 order 2: 12873 lines with the remedy, refused 0. 9203 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+Float32 order 3: 8551 lines with the remedy, refused 0. 5971 of them are refused as first written, refused with the remedy 0. A partial overflows in 562
+Float64 order 1: 20000 lines with the remedy, refused 0. 7674 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+Float64 order 2: 15000 lines with the remedy, refused 0. 7667 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+Float64 order 3: 10000 lines with the remedy, refused 0. 4529 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+mixed order 1: 17636 lines with the remedy, refused 0. 7723 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+mixed order 2: 13170 lines with the remedy, refused 0. 7834 of them are refused as first written, refused with the remedy 0. A partial overflows in 0
+mixed order 3: 8865 lines with the remedy, refused 0. 4791 of them are refused as first written, refused with the remedy 0. A partial overflows in 0

@@ -1,0 +1,12 @@
+Float64 order 1 gamma up to 10.0: 3000 lines, refused 219, refused with the remedy 0
+Float64 order 1 gamma up to 1000.0: 3000 lines, refused 193, refused with the remedy 0
+Float64 order 1 gamma up to 100000.0: 3000 lines, refused 201, refused with the remedy 0
+Float64 order 2 gamma up to 10.0: 2000 lines, refused 571, refused with the remedy 0
+Float64 order 2 gamma up to 1000.0: 2000 lines, refused 533, refused with the remedy 0
+Float64 order 2 gamma up to 100000.0: 2000 lines, refused 527, refused with the remedy 0
+Float64 order 3 gamma up to 10.0: 1000 lines, refused 153, refused with the remedy 0
+Float64 order 3 gamma up to 1000.0: 1000 lines, refused 145, refused with the remedy 0
+Float64 order 3 gamma up to 100000.0: 1000 lines, refused 141, refused with the remedy 0
+Float32 order 1 gamma up to 1000.0: 2000 lines, refused 31, refused with the remedy 0
+Float32 order 2 gamma up to 1000.0: 1000 lines, refused 411, refused with the remedy 0
+Float32 order 3 gamma up to 1000.0: 500 lines, refused 144, refused with the remedy 0
