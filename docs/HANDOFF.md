@@ -1,87 +1,90 @@
-# Octopus · Claude Code TODO campaign, end of the two-row plan
+# Octopus · Claude Code TODO campaign, second transfer
 
-**Status: awaiting approval, 2027-01-02.** Only the queue's plan of two
-derivative rows ended here. The owner's approval in section 8 still holds
-for the campaign until its expiry. The attended session goes on under it
-and needs no new interview for that work.
+**Status: approved, 2027-01-01.** Section 8 is the owner's approval. It
+covers this transfer and the successors after it until the expiry there.
 
 ## 1. Verify the transfer
 
-Work in the private clone `/var/tmp/octopus-claude-20270102/clone`. It has
-no push remote. Expect a clean tree, whose last commit closes
-OCT-DUAL-BEAM above `d8c79fe5`. There `chain.sh` and `beam.sh` both
-pass and the queue shows both tasks verified. No successor was
-launched and no ticket is open. Check `date +%s` against the expiry
-before each long step.
+Work in the private clone named in the launch message. It has no push
+remote. Expect a clean tree at the revision of your ticket, a passing
+`campaign chat recover`, and the verifier of section 3 failing on this
+revision. Check `date +%s` against the expiry before each long step.
 
 ## 2. Done and owed
 
-- OCT-DUAL-REFERENCE-CHAIN closed in `d8c79fe5` and OCT-DUAL-BEAM in the
-  commit that carries this handoff. The [chain record](history/audit_todo_dual_chain_2027_01_02.md)
-  and the [beam record](history/audit_todo_dual_beam_2027_01_02.md) list
-  the checks that ran. They opened eight ledger rows together.
-- **Owed before the push: the replacement of the chain agreement rule.**
-  A reviewer broke the rule of `d8c79fe5`. A line of ten on-crest stations
-  is accepted with a derivative that is 99.9 % wrong. The attended session
-  has the repair in hand and integrates it. The beam row did not touch the
-  rule and does not rely on it forgiving a partial.
-- Owed on the combined tree, all by the attended session: the full gate
-  with CUDA active, the CUDA legs of the backend script, the push and the
-  CI watch.
-- Row 63, its GPU scan and script, and row 70.1 belong to the attended
-  session.
-- Sessions used are 3 of 6, with two automatic launches after the test.
-  This round took about two hours, all of it P2 engineering.
+- OCT-DUAL-REFERENCE-CHAIN and OCT-DUAL-BEAM are closed in `d8c79fe5`
+  and `40e14401`. The [second assessment](history/todo_assessment_2027_01_02.md)
+  reranks the ledger with their findings.
+- **The chain's agreement rule is being replaced.** An independent
+  review found that it accepts a wrong derivative. The attended session
+  integrates the replacement after this transfer and before any push.
+  Leave the chain code alone.
+- The emittance scan for row 63 holds the GPU for up to 100 minutes at
+  a time. It belongs to the attended session, with its script, record
+  and the correction of `validation/float32_solver_emittance_growth.jl`.
+- The full CUDA gate and the push are owed by the attended session.
 
 ## 3. The next task
 
-Chosen by the attended session under the [assessment](history/todo_assessment_2027_01_01.md)
-and the [priority guide](guides/todo_prioritization.md). First the
-replacement rule, then whatever row 63 and 70.1 still need, then the gate
-and the push. The new rows wait for a later plan. By consequence the
-first of them is OCT-COORDINATE-RECORD, since a failed write makes the
-next read return garbage without an error. None of the others gives a
-silent wrong number.
+Row 70.1, Float32 PIC waits on Float64 beams. One coordinator. A
+candidate repair, a report and raw measurements exist. Their author
+reviewed only their own work, so treat them as a proposal.
 
-To combine the rule with this commit, note what the beam row changed near
-it. `_chain_plain` left `src/elements/rf_cavity.jl` and became
-`_plain_number` in `src/elements/lattice_magnets.jl`. It calls
-`_chain_active`, which kept its name and place. In the ForwardDiff rules
-only the last method, `_survey_length`, was removed. In
-`test/suite/turn_modulation.jl` two lines use the new name and the entry
-testset runs each line through a `Beam` as well. Two texts of the chain
-are worth a clause when the rule lands. `_chain_derivative_message` says
-`e0 = gamma0*mc2` without the charge, which is 1 when left out. It also
-sends a user with a seeded `gamma0` to the bare coordinates without saying
-that a strong beam then needs a kick scale with that derivative.
-`_CAVITY_PARTICLE` does the same for a seeded particle. Both could name the
-[public section](public_api.md#derivatives-through-a-beam), which has it.
+Settle before accepting:
+
+- Can a collision that throws leave plans or a dirty buffer behind for
+  the next one? Can a plan reach another stream while a transform runs?
+- Is the charge buffer free when the potential overwrites it, on every
+  batched, node and hybrid route, with and without the luminosity?
+- Does the packed launch keep each kernel's compiled form, register
+  count, thread cap, warning and receipt? The pins on CUDA launches in
+  `test/suite/cuda.jl` must still see every site.
+- Does memory on the device grow, at 128 and at 256 meshes?
+- Are results within the run-to-run spread on both precisions, and do
+  the tests fail on the unrepaired source?
+
+Commit the raw files under
+`docs/history/todo_pic_host_time_2027_01_02_evidence/` with the names
+they have now. The verifier reads `account3.tsv`, `account3-stamps.tsv`,
+`account_fix.tsv`, `account_fix-stamps.tsv`, `ab32.tsv` and `ab64.tsv`
+there. If a review changes the device path, measure again under the same
+names. Two routes still build a plan per call and about 20 ms of the gap
+remain. Open a ledger row for what is worth doing, with its estimate.
+
+The routing rows are Diagnose or fix a defect, Benchmark, Change
+CUDA-reachable or concurrent code, and Finish and commit any change.
 
 ## 4. Setup
 
-The attended session's model and effort. The full gate needs the GPU and
-the suite lock. A later plan for the new rows needs its own frozen batch.
+This session's model at its effort. Two fresh read-only reviewers, and
+further subagents as the work needs, each in its own clone. Hold
+`gpu.lock` for every GPU process and `suite.lock` for every `Pkg.test`,
+both for the CUDA suite file. Queue GPU work early and keep each process
+short. Estimate 60 to 90 minutes, mostly waiting for the GPU.
 
 ## 5. Reading
 
-[AGENTS.md](../AGENTS.md), this file, the two records above, the
-[assessment](history/todo_assessment_2027_01_01.md), the
-[ledger](todo.md), the [lessons](experiences.md) and the
-[campaign procedure](guides/campaign.md#a-bounded-sequence-of-coordinators).
+[AGENTS.md](../AGENTS.md), this file, the [priority guide](guides/todo_prioritization.md),
+both assessments ([first](history/todo_assessment_2027_01_01.md),
+[second](history/todo_assessment_2027_01_02.md)), the
+[campaign procedure](guides/campaign.md#a-bounded-sequence-of-coordinators),
+[lessons](experiences.md) with the [GPU](experiences/cuda.md),
+[measurement](experiences/benchmark.md) and [solver](experiences/solvers.md)
+topics, the [December study](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams),
+and the candidate report with its patch.
 
 ## 6. Open questions
 
-None for the owner.
+None for this row. A question for the owner goes into the ledger or the
+next handoff, and the work it does not block continues.
 
 ## 7. Risks
 
-- The rule and this commit meet in the same testsets. Run the seven
-  testsets of the beam record and the five of the chain record on the
-  combined tree before the gate.
-- A remedy can lose what its refusal protects. If the new rule prints
-  other advice, follow it on a line with a strong beam behind the cavity.
-- A plain `kbb` beside a seeded energy is accepted, because it means a
-  fixed kick. The message and the public documentation say so.
+- A timing taken beside another GPU process measures both.
+- `CUDA.unsafe_free!` on a plan throws later in the supported CUDA.jl.
+- The queue wants this plan's last handoff to await approval. That ends
+  the one-row plan, not the owner's approval. Say so, and carry section
+  8 over unchanged.
 
 ## 8. Approval
 
