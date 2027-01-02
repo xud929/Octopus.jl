@@ -1,9 +1,10 @@
 # Octopus after the supervised TODO closure loop
 
-**Status: awaiting approval, 2027-01-01.** The previous authorization
+**Status: approved, 2027-01-01.** Section 8 covers Stage 1 only.
+The previous authorization
 is retired. All four plans ended in review and all four attended
-deliveries passed CI. No session, successor, background service or
-publication is authorized by this handoff.
+deliveries passed CI. No new campaign, successor, service or push
+is authorized.
 
 ## 1. Verify the transfer
 
@@ -110,3 +111,11 @@ to add. Do not change scientific thresholds or protected rows.
 Require the actual released tasks before replaying their checks.
 
 ## 8. Approval
+
+On January 1 the owner approved Stage 1 of significance-based TODO
+selection, local commits and an updated handoff. Include the duration
+and optional coordinator limit in the startup interview. Prepare
+a proposed 24-hour Claude Code trial for the owner's next session.
+Keep the two startup prompts distinct. The trial needs its own
+approval. This edit authorizes no live client run, launch, scheduler
+enforcement or remote publication.
