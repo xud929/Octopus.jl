@@ -463,7 +463,7 @@ const _PROGRAM_GAIN = "the gains of a ThinAcceleratingCavitySpec must reach the 
     "reference_program, which are plain numbers, so its voltage, strength and phase carry no derivative. To differentiate " *
     "with respect to them, track without a reference_program and declare the reference of every cavity"
 function _station_exit(r, voltage, amplitude, phase)
-    gain = (voltage ? r.charge : r.p0c) * _chain_plain(amplitude,_PROGRAM_GAIN) * cos(_chain_plain(phase,_PROGRAM_GAIN))
+    gain = (voltage ? r.charge : r.p0c) * _plain_number(amplitude,_PROGRAM_GAIN) * cos(_plain_number(phase,_PROGRAM_GAIN))
     E = r.E0 + gain
     isfinite(E) && E > r.mc2 || throw(ArgumentError(
         "ThinAcceleratingCavitySpec: exit energy $E eV must be finite and above rest energy $(r.mc2) eV"))

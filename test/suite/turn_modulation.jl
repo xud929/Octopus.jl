@@ -4148,8 +4148,8 @@ end
     @test track((ptc(FD.Dual(3, 1)),)) === track((ptc(FD.Dual(3.0, 1.0)),))
     @test ptc(3).gamma0 === 3.0
     # Plain consumers look at partials alone, and a precision is read from the value.
-    @test O._chain_plain(FD.Dual(big"0.1", big"0"), "refused") === 0.1
-    @test_throws "refused" O._chain_plain(FD.Dual(big"0.1", big"1e-30"), "refused")
+    @test O._plain_number(FD.Dual(big"0.1", big"0"), "refused") === 0.1
+    @test_throws "refused" O._plain_number(FD.Dual(big"0.1", big"1e-30"), "refused")
     ref = ReferenceParticle(; charge=1.0, mc2=938.27208816e6, E0=3*938.27208816e6)
     narrow = FD.Dual{Nothing,Float32,1}(938.27208816f6, FD.Partials((0f0,)))
     for g in (3.0, steady(3.0)), mc2 in (938.27208816f6, narrow)
@@ -4182,15 +4182,15 @@ end
     u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
     ref = ReferenceParticle(; charge=1.0, mc2=1e9, E0=3e9)
     function run(line; context=ref)
-        r = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        rep() = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        outcome(f) = try f(); "accepted" catch err; sprint(showerror, err) end
+        r, q = rep(), rep()
         start = r[1]
-        m = try
-            Base.ScopedValues.with(() -> execute!(TrackingTask(line), r), O._REFERENCE_CONTEXT => context)
-            "accepted"
-        catch err
-            sprint(showerror, err)
-        end
+        m = outcome(() -> Base.ScopedValues.with(() -> execute!(TrackingTask(line), r), O._REFERENCE_CONTEXT => context))
         m == "accepted" || @test r[1] === start
+        # A beam built on that reference, or on none, gives the same answer.
+        beam = context === nothing ? Beam(q, CPUThreadsBackend) : Beam(q, CPUThreadsBackend; reference=context)
+        @test outcome(() -> execute!(TrackingTask(line), beam)) == m && q[1] === r[1]
         return m, r[1]
     end
     refusal(line; kw...) = first(run(line; kw...))

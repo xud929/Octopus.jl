@@ -1,0 +1,31 @@
+# review.jl leads, on the base d8c79fe5
+U3-1, U4-1  central difference through the referenced beam, d(px) = 0.00631683807682748
+  referenced beam                           MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+  representation                            ArgumentError: GaussianStrongBeam: the strong beam's kick coefficient and luminosity scale are derived from the beam it tracks (kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak, klum = npart * npart_weak / n_macro), and no beam is in scope: co  moved=false
+  beam with no reference                    MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+  plain kbb at the exit                     accepted, px = Dual{Nothing}(-0.009118362899602144,-1.483300156645075e-5)  moved=true
+  kbb formed with gamma1                    accepted, px = Dual{Nothing}(-0.009118362899602144,0.006316838076859846)  moved=true
+U4-2
+  voltage beside gamma0                     ArgumentError: ThinAcceleratingCavitySpec with `voltage` also needs `e0` and `mc2` (the reference energy), so the dimensionless strength and the reference pair can be derived; or give `strength` with `gamma0`, or `reference = ReferenceParticle(...)`
+  flat keywords                             MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+U4-3
+  strength zero, phase seeded               MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+U3-3
+  no partial slots, one ring, referenced    MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 0})  moved=false
+  no partial slots, two rings, bare         UndefVarError: `V` not defined in static parameter matching  moved=false
+
+# on the repaired tree
+U3-1, U4-1  central difference through the referenced beam, d(px) = 0.00631683807682748
+  referenced beam                           ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built w  moved=false
+  representation                            ArgumentError: GaussianStrongBeam: the strong beam's kick coefficient and luminosity scale are derived from the beam it tracks (kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak, klum = npart * npart_weak / n_macro), and no beam is in scope: co  moved=false
+  beam with no reference                    ArgumentError: GaussianStrongBeam: the tracked beam's `charge` is 0.0, so the derived kick coefficient (kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak, klum = npart * npart_weak / n_macro) would be zero (or not finite) while the luminosity i  moved=false
+  plain kbb at the exit                     accepted, px = Dual{Nothing}(-0.009118362899602144,-1.483300156645075e-5)  moved=true
+  kbb formed with gamma1                    accepted, px = Dual{Nothing}(-0.009118362899602144,0.006316838076859846)  moved=true
+U4-2
+  voltage beside gamma0                     ArgumentError: ThinAcceleratingCavitySpec with `voltage` also needs `e0` and `mc2` (the reference energy), so the dimensionless strength and the reference pair can be derived; or give `strength` with `gamma0`, or `reference = ReferenceParticle(...)`
+  flat keywords                             ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built w  moved=false
+U4-3
+  strength zero, phase seeded               ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the Phase6DRep, or a Beam built w  moved=false
+U3-3
+  no partial slots, one ring, referenced    UndefVarError: `V` not defined in static parameter matching  moved=false
+  no partial slots, two rings, bare         UndefVarError: `V` not defined in static parameter matching  moved=false

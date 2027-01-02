@@ -474,3 +474,23 @@ large seed that had cancelled. Allow that size a few units of roundoff
 and hold the quantity itself to the tolerance. Test a residue that must
 pass and a small real difference that must fail on the same line.
 Follow each printed remedy on a placed, a live and a plain element.
+
+## Follow a remedy past the element that printed it (2027-01-02)
+
+In the [dual beam review](history/audit_todo_dual_beam_2027_01_02.md)
+a refusal protected the derivative of a cavity's exit energy. Its
+remedy worked on every line with one cavity. With a strong beam behind
+it, the remedy met a second refusal and then a third, which advised a
+plain kick scale. The values were right and the derivative was 400 times
+too small, with the wrong sign. Follow each remedy on a line that holds
+every consumer of the protected number, and in each kind of task that can
+print it. Keep the plain version as the control. It must match the values
+and miss the derivative.
+The first repair of that text misled twice more. It left out a charge that
+has a default, and it spoke only of what lies behind the cavity. Have a
+second reader write lines from the text alone. Keep the rule in the message
+and the formulas in one section of the documentation.
+
+After removing one failing conversion, run the same input to the end. Two
+more sat behind the first. Ask of each whether its source is already plain
+or whether it stores a result.

@@ -117,7 +117,7 @@ function _compiled_local_energy()
     return ref === nothing ? nothing : ref.E0
 end
 _at_local_energy(factors, energy, ::Type{T}) where T =
-    factors === nothing || energy === nothing ? factors : merge(factors,(; E0_current=Float64(T(energy))))
+    factors === nothing || energy === nothing ? factors : merge(factors,(; E0_current=_beam_number(T(energy))))
 
 _turn_base(spec, base) = base
 _turn_strong(base) = base isa Union{GaussianStrongBeam,ThinStrongBeam}
@@ -584,9 +584,7 @@ function _refresh_at!(b, chain::_TurnReferenceChain)
     ref = chain.program === nothing && _turn_strong(b.base) ? chain.exit : chain.program
     _refresh_binding!(b, cavity ? chain : ref)
     if b.base isa ThinAcceleratingCavity && b.cell.local_ref !== nothing
-        ref = b.cell.local_ref
-        gamma = _turn_exit_gamma(b.cell.value)
-        chain.exit = ReferenceParticle(; charge=ref.charge, mc2=ref.mc2, E0=gamma*ref.mc2)
+        chain.exit = _station_exit_reference(b.cell.value, b.cell.local_ref)
     end
     return nothing
 end
@@ -686,7 +684,7 @@ function _refresh_at!(b, ring::_ProgrammedRing)
         # declaration. Inverting the stored beta is ill-conditioned.
         _ptc_link_gamma(f,ring,typeof(op.beta0))
     end
-    gamma = _chain_plain(declared,"a cavity beside a reference_program takes its energy, a plain number without a derivative")
+    gamma = _plain_number(declared,"a cavity beside a reference_program takes its energy, a plain number without a derivative")
     abs(gamma-ring.gamma)/ring.gamma <= _cavity_reference_rtol(precision,ring.precision) ||
         throw(ArgumentError("cavity reference chain broken: gamma0 = $gamma follows $(ring.gamma)"))
     if op isa ThinAcceleratingCavity

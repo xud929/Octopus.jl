@@ -2499,6 +2499,15 @@ regime row) would take a route its primal does not.
 """
 _primal(x) = x
 
+# The plain Float64 of a number whose consumer stores no derivative: the line survey, a beam's
+# scalars, a beam's reference and a reference_program. Unlike `_primal` it drops nothing. A dual
+# with any nonzero partial, at any nesting level (`_chain_active`, in rf_cavity.jl and the
+# ForwardDiff rules), is refused with `refusal`.
+function _plain_number(x, refusal)
+    _chain_active(x) && throw(ArgumentError(refusal))
+    return Float64(_primal(x))
+end
+
 # The drift-kick body's regime (`_dk_route`): the kick's dipole within half the
 # frame's curvature of it, `|h - K0| <= _DK_ROUTE_KAPPA |h|`. Inside, the plain body
 # cancels the drift's turn against the kick (2440 ulps of px's scale at h = K0, the

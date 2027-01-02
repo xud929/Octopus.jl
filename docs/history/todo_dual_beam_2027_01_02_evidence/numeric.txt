@@ -1,0 +1,18 @@
+Numeric records on the base d8c79fe5 and on the repaired tree, CPU, four threads
+fingerprint.jl              306 lines each, sha256 of both 4501a9ab210f1751 4501a9ab210f1751
+chain record numeric.jl     105 cases, equal
+chain record numeric_ring.jl  14 lines, equal
+
+Bytes of a live turn, live_cost.jl of the chain record, equal on both trees
+two thin rings Float64             0.0 B per check, execute! 19296 B
+two PTC cavities Float64           0.0 B per check, execute! 20704 B
+live station, ring Float64         0.0 B per check, execute! 20768 B
+two thin rings Float32             0.0 B per check, execute! 17136 B
+two PTC cavities Float32           0.0 B per check, execute! 18528 B
+live station, ring Float32         0.0 B per check, execute! 17632 B
+31 thin rings Float64              0.0 B per check, execute! 65424 B
+33 thin rings Float64              4560.0 B per check, execute! 71968 B
+40 thin rings Float64              40672.0 B per check, execute! 119472 B
+
+One compiled image of the repaired tree read 192 B more per execute! in every row. Its source differed from an
+image that read the numbers above in the text of one message only. Two fresh images, one of each, agree with the base.

@@ -1576,6 +1576,9 @@ read `compile_runtime(spec).base.gamma1` and choose a nominal that
 gives the turn's own exit. `ReferenceParticle` and
 `reference_program` hold plain energies and take no derivative.
 
+Dual coordinates also track through a `Beam`. See
+[what a beam keeps and refuses](#derivatives-through-a-beam).
+
 Composition omits `nothing` children. A runtime tuple passed to `track!`,
 `one_turn_matrix` or `analyze` must instead contain callable operations.
 Only fused tracking traverses nested tuples. Use a compiled line for a
@@ -1690,6 +1693,47 @@ option carried in the type (`GaussianPoissonSolver`'s `include_sigma_xy`,
 `longitudinal_kick`) are refused naming the differing options and both values.
 A snapshot writes an untyped solver with `numeric_type = "derived"` and reads
 it back untyped.
+
+### Derivatives through a Beam
+
+A `Beam` keeps the derivatives of its coordinates. Its `charge`, `mc2`,
+`E0` and `npart` are plain `Float64` numbers, and so is its reference.
+A beam built with `reference`, or with `charge`, `mc2` and `E0`, therefore
+refuses a derivative they would lose, before any particle moves. This
+holds for the declared energy or particle of any cavity. It also holds
+for the strength, voltage and phase of a `ThinAcceleratingCavitySpec`,
+because they set the exit energy.
+
+To keep such a derivative, leave the reference out of the beam and write
+the energy into the line.
+
+- Track the `Phase6DRep`, or a beam built with no keyword but `npart`.
+  A `StrongStrongTask` takes beams only, and its luminosity needs `npart`.
+- Every cavity declares its own reference. Beside a voltage give `mc2`
+  and the beam's `charge`, which is 1 when left out. Behind an
+  accelerating cavity the energy is its exit `gamma1`, read as described
+  under [helpers](#beam-and-runtime-helpers) when the cavity has an offset
+  or a turn value.
+- Every strong beam takes `kbb = charge_weak*charge*npart*r0_weak/gamma`
+  and `klum = npart*npart_weak/n_macro`. Here `gamma` is the one at its
+  place, the entrance `gamma0` before the accelerating cavity and `gamma1`
+  behind it.
+- Every collision takes `kbb1 = charge1*charge2*r01*npart2/gamma` with
+  beam 1's own `gamma` at the collision, and `kbb2` likewise. Collisions
+  at different energies need a solver each. The solver must have the
+  line's dual type, `GaussianPoissonSolver{T}`, and a slicing other than
+  the default `:equal_area`.
+- When the seed is the particle's `mc2` or `charge`, form these factors
+  from it too. The classical radius is `r0 = RE*ME0/mc2`, and the `r0` of a
+  `ReferenceParticle` is a plain number.
+
+A plain kick scale is accepted, because it means a fixed kick. The values
+are right and the derivative of the kick with the energy is lost. Nothing
+warns of this. The same happens when a new beam with a plain reference is
+built around coordinates that have passed such a cavity.
+
+Observers and the loss and luminosity rows of a `RunArtifact` do not take
+dual coordinates yet. They stop with an error after tracking has begun.
 
 ## Translate A MAD-X Lattice
 

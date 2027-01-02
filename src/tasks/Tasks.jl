@@ -1360,14 +1360,9 @@ wrappers (`_collect_compiled_cavities!`).
 function _accelerating_exit_reference(entries::Tuple, current::ReferenceParticle{Float64})
     compiled = Any[]
     _foreach_unrolled(entry -> _collect_compiled_cavities!(compiled, entry), entries)
-    gamma = nothing
-    for op in compiled
-        op isa ThinAcceleratingCavity || continue
-        _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0), Float64(op.gamma0))
-        gamma = g1
-    end
-    gamma === nothing && return nothing
-    return ReferenceParticle(; charge=current.charge, mc2=current.mc2, E0=gamma * current.mc2)
+    last_station = findlast(op -> op isa ThinAcceleratingCavity, compiled)
+    last_station === nothing && return nothing
+    return _station_exit_reference(compiled[last_station], current)
 end
 
 # The transition after a completed window (ruling 38): the window's exit reference, applied when it names
@@ -1493,7 +1488,8 @@ The tracked beam's factors of the strong beams' derived scales (design
 docs/design/strong_beam_element.md, S8), which `execute!(task, beam)` puts in
 scope (`_STRONG_BEAM_FACTORS`) for the line's compile: the weak beam's
 `charge`, `r0`, `mc2`, `E0` and `npart` as Float64 (`Float64(T(x))`, the
-coordinate type's values), whether `npart` was given and the beam's reference
+coordinate type's values; a dual `T` adds only zero partials), whether
+`npart` was given and the beam's reference
 spelling (the R5 refusals: `:reference` refuses a defaulted `npart`, `:flat`
 warns), `n_macro`, the
 WHOLE beam's macroparticle count (`Beam.n_global`, every rank's under a
@@ -1508,11 +1504,17 @@ function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
     # kicks and the compile key both use E0_current in the beam precision.
     current = beam.reference
     T = eltype(beam.rep.x)
-    return (charge=Float64(p.charge), r0=Float64(p.r0), mc2=Float64(p.mc2),
-            E0=Float64(p.E0), npart=Float64(p.npart), npart_given=beam.npart_given,
+    return (charge=_beam_number(p.charge), r0=_beam_number(p.r0), mc2=_beam_number(p.mc2),
+            E0=_beam_number(p.E0), npart=_beam_number(p.npart), npart_given=beam.npart_given,
             reference_spelling=beam.reference_spelling, n_macro=beam.n_global, backend=BTAG,
-            E0_current=current === nothing ? Float64(p.E0) : Float64(T(current.E0)))
+            E0_current=current === nothing ? _beam_number(p.E0) : _beam_number(T(current.E0)))
 end
+
+# One scalar of the tracked beam as its coordinate type rounds it, in Float64.
+# Dual coordinates make the scalar dual with zero partials, since the fields of
+# Beam and ReferenceParticle are Float64. The cache key and the derived kick
+# therefore lose nothing. A partial that did appear would be refused.
+_beam_number(x) = _plain_number(x, "a Beam's charge, mc2, E0 and npart are plain numbers and carry no derivative")
 
 """
     _EXECUTING_BEAMS
@@ -3323,9 +3325,23 @@ function _station_at(op, spec, running)
         ThinAcceleratingCavity(_has_turn_value(spec) ? _turn_nominal(spec) : resolve_knobs(spec), op.method)
     end
 end
+# A reference holds Float64 numbers, so the exit cannot carry a derivative of
+# the gain or of the entrance. Every caller has a beam's reference in scope and
+# the first one runs while the line compiles, before any particle moves. The
+# inputs are judged, not the exit. A live strength may be zero at its nominal
+# and not on the turn, and at the crest only the first derivative vanishes.
+const _DUAL_EXIT_REFERENCE =
+    "the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. " *
+    "They set the exit energy, which a Beam's reference stores as a plain number. To keep the derivative, track the " *
+    "Phase6DRep, or a Beam built without reference, charge, mc2 and E0, and write the energy into the line. Every " *
+    "cavity then declares its own reference, beside a voltage with the beam's charge and mc2. Behind this cavity the " *
+    "energy is its exit, gamma0 = compile_runtime(spec).gamma1. Every strong beam and every collision takes an " *
+    "explicit kick scale formed with the gamma at its place. A plain one is accepted and loses the derivative of the " *
+    "kick. The formulas are in docs/public_api.md, \"Derivatives through a Beam\"."
 function _station_exit_reference(acc, context)
-    _, g1 = _accelerating_exit_pair(Float64(acc.strength), Float64(acc.phase), Float64(acc.beta0),
-                                    Float64(acc.gamma0))
+    number(x) = _plain_number(x, _DUAL_EXIT_REFERENCE)
+    _, g1 = _accelerating_exit_pair(number(acc.strength), number(acc.phase), number(acc.beta0),
+                                    number(acc.gamma0))
     return ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
 end
 
@@ -3754,7 +3770,7 @@ function _cavity_declared_species(spec)
     mc2 = _turn_nominal(getparam(spec, :mc2))
     charge = _turn_nominal(getparam(spec, :charge, 1))
     m_eps = _chain_eps(typeof(mc2))
-    return (charge=_chain_plain(charge, _CAVITY_PARTICLE), mc2=_chain_plain(mc2, _CAVITY_PARTICLE), eps=m_eps)
+    return (charge=_plain_number(charge, _CAVITY_PARTICLE), mc2=_plain_number(mc2, _CAVITY_PARTICLE), eps=m_eps)
 end
 const _CAVITY_PARTICLE = "a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain " *
     "numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), " *

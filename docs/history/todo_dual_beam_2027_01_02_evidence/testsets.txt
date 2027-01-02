@@ -1,0 +1,40 @@
+Testset | result
+Beam reference: dual coordinates give the beam's factors the numeric beam's values, and a derivative in a factor is refused
+  green | Pass Total Time 48 48 6.1s
+  base  | Pass Fail Error Total Time 10 5 33 48 10.5s
+  chain rule strict | Pass Total Time 48 48 5.3s
+Beam reference: a one-cavity task keeps the derivatives of dual coordinates through a Beam, as it does through the bare representation
+  green | Pass Total Time 72 72 1m03.6s
+  base  | Pass Error Total Time 1 1 2 33.0s
+  chain rule strict | Pass Total Time 72 72 1m02.6s
+Beam reference: a strong beam's derived kick and the line's compile key read a dual beam's factors as they read a numeric beam's
+  green | Pass Total Time 11 11 1m04.7s
+  base  | Error Total Time 1 1 13.8s
+  chain rule strict | Pass Total Time 11 11 53.1s
+Beam reference: a derivative that moves an accelerating cavity's exit energy is refused through a referenced Beam before tracking, and the named remedy keeps it
+  green | Pass Total Time 45 45 1m05.5s
+  base  | Pass Fail Error Total Time 4 1 1 6 35.3s
+  chain rule strict | Pass Total Time 45 45 41.2s
+Beam reference: the remedy for a seeded accelerating cavity keeps the kick of a strong beam and of a collision behind it
+  green | Pass Total Time 33 33 2m34.7s
+  base  | Pass Fail Error Total Time 22 7 8 37 1m56.4s
+  chain rule strict | Pass Total Time 33 33 2m14.3s
+Beam reference: a thin cavity checked against the beam's reference keeps the derivatives of dual coordinates, static and live phase
+  green | Pass Total Time 32 32 1m19.5s
+  base  | Error Total Time 1 1 30.3s
+  chain rule strict | Pass Total Time 32 32 1m20.5s
+A reference in scope is the chain's entry link for a dual cavity
+  green | Pass Total Time 91 91 1m23.3s
+  base  | Pass Fail Total Time 75 16 91 1m00.3s
+  chain rule strict | Pass Total Time 91 91 57.2s
+
+Mutants of the repair, each on one testset above
+  drop, testset 1 | Pass Fail Total Time 43 5 48 7.5s
+  drop, testset 4 | Pass Fail Total Time 19 26 45 53.4s
+  outer, testset 1 | Pass Fail Total Time 46 2 48 7.0s
+  outer, testset 4 | Pass Fail Total Time 44 1 45 45.8s
+  late, testset 4 | Pass Fail Total Time 25 20 45 49.6s
+  construction, testset 1 | Pass Fail Total Time 40 8 48 7.2s
+
+The strict chain rule on "A cancelled derivative is judged by the terms that formed it along the whole chain"
+  | Pass Fail Total Time 179 43 222 1m23.7s

@@ -1291,13 +1291,6 @@ function _chain_eps(::Type{T}) where {T}
     return P <: AbstractFloat ? Float64(eps(P)) : eps(Float64)
 end
 
-# A beam's reference and a reference_program hold plain numbers. An active
-# derivative compared with them, or stored in them, would be lost.
-function _chain_plain(x, refusal)
-    _chain_active(x) && throw(ArgumentError(refusal))
-    return _chain_value(x)
-end
-
 function _turn_cavity_reference!(row, spec, T; typed_gamma=false)
     e0 = getparam(spec, :e0)
     gamma0 = getparam(spec, :gamma0)

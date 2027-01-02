@@ -1,0 +1,25 @@
+OK      default numeric static E0=3.0284949916409826e9 moved=true px1=0.00018330371482165014
+OK      default numeric live E0=3.0284949916409826e9 moved=true px1=0.00018330371482165014
+STOPPED default dual no station moved=false MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})
+        at _longitudinal_slices_equal_area:slicing.jl:270 < longitudinal_slices:slicing.jl:109 < _cpu_gaussian_collide!:gaussian.jl:23
+STOPPED default dual zero static moved=true MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})
+        at _longitudinal_slices_equal_area:slicing.jl:270 < longitudinal_slices:slicing.jl:109 < _cpu_gaussian_collide!:gaussian.jl:23
+STOPPED default dual zero live moved=true MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})
+        at _longitudinal_slices_equal_area:slicing.jl:270 < longitudinal_slices:slicing.jl:109 < _cpu_gaussian_collide!:gaussian.jl:23
+STOPPED default dual ACTIVE static moved=false ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, whic
+        at _plain_number:lattice_magnets.jl:2507 < number:Tasks.jl:3342 < _station_exit_reference:Tasks.jl:3343
+STOPPED default dual ACTIVE live moved=false ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, whic
+        at _plain_number:lattice_magnets.jl:2507 < number:Tasks.jl:3342 < _station_exit_reference:Tasks.jl:3343
+STOPPED default dual ACTIVE no reference moved=false ArgumentError: beam1 E0 must be finite and nonzero when kbb1 is not specified; got Dual{Nothing}(0.0,0.0)
+        at _strong_strong_kbb1:slicing.jl:132 < _strong_strong_kbb1:slicing.jl:129 < _preflight_solver_kbb:interface.jl:5084
+OK      ewidth numeric static E0=3.0284949916409826e9 moved=true px1=0.00018311375710328037
+OK      ewidth numeric live E0=3.0284949916409826e9 moved=true px1=0.00018311375710328037
+OK      ewidth dual no station E0=3.0e9 moved=true px1=Dual{Nothing}(0.00018504427296361922,0.0)
+OK      ewidth dual zero static E0=3.0284949916409826e9 moved=true px1=Dual{Nothing}(0.00018311375710328037,0.0)
+OK      ewidth dual zero live E0=3.02835263537234e9 moved=true px1=Dual{Nothing}(0.0001831232966627869,0.0)
+STOPPED ewidth dual ACTIVE static moved=false ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, whic
+        at _plain_number:lattice_magnets.jl:2507 < number:Tasks.jl:3342 < _station_exit_reference:Tasks.jl:3343
+STOPPED ewidth dual ACTIVE live moved=false ArgumentError: the strength, voltage, phase or entrance reference of a ThinAcceleratingCavitySpec carries a derivative. They set the exit energy, whic
+        at _plain_number:lattice_magnets.jl:2507 < number:Tasks.jl:3342 < _station_exit_reference:Tasks.jl:3343
+STOPPED ewidth dual ACTIVE no reference moved=false ArgumentError: beam1 E0 must be finite and nonzero when kbb1 is not specified; got Dual{Nothing}(0.0,0.0)
+        at _strong_strong_kbb1:slicing.jl:132 < _strong_strong_kbb1:slicing.jl:129 < _preflight_solver_kbb:interface.jl:5084

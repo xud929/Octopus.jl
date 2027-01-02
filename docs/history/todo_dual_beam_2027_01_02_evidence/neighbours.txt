@@ -1,0 +1,19 @@
+# review.jl neighbours. The base d8c79fe5 and the repaired tree print the same text.
+plain quadrupole                            accepted, px = Dual{Nothing}(9.131336241249939e-6,-0.00010737427507266429)  moved=true
+artifact, strong beam                       MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+BPM                                         MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+moment observer                             MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+snapshot observer                           MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+aperture loss, no artifact                  accepted, px = Dual{Nothing}(NaN,NaN)  moved=true
+aperture loss, artifact                     MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+write_beam_coordinates, dual                MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+  file 196 -> 200 B after one failed and one good write. Written x [0.0001, 0.00011000000000000002, 0.00012, 0.00013000000000000002]
+  read record 1                             [-9.073736162416088e207, -9.982057717983207e-173, 3.474464308967795e64, 6.794721729696184e304]
+strong-strong, equal area (default)         MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+strong-strong, equal count                  accepted, px = Dual{Nothing}(-6.384351959917023e-5,-5.664819041149732e-5)  moved=true
+strong-strong, PIC                          MethodError: no method matching plan_fft!(::Matrix{Complex{ForwardDiff.Dual{Nothing, Float64, 1}}}, ::UnitRange{Int64})  moved=true
+strong-strong, spectral                     MethodError: no method matching _spectral_ws_setbox!(::Octopus._SpectralGridWS, ::ForwardDiff.Dual{Nothing, Float64, 1}, ::ForwardDiff.Dual{Nothing, Float64, 1})  moved=true
+strong-strong, untyped kbb1                 MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})  moved=false
+Beam(; npart dual, zero partial)            MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})
+Beam(; charge dual, zero partial)           MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})
+Beam(; E0 dual, zero partial)               MethodError: no method matching Float64(::ForwardDiff.Dual{Nothing, Float64, 1})

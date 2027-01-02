@@ -3183,7 +3183,7 @@ function _turn_strong_scale(row, spec, ::Type{T}, program) where {T}
         # the warning for a defaulted population. Recheck the live factors.
         who = _strong_beam_who(spec)
         return function (ref)
-            E0 = ref === nothing ? _strong_energy(f) : Float64(T(ref.E0))
+            E0 = ref === nothing ? _strong_energy(f) : _beam_number(T(ref.E0))
             factors = merge(f, (; E0_current=E0, npart_given=true))
             return _derived_strong_beam_scales(T(_turn_read(charge)), T(_turn_read(npart)), T, who, factors)
         end

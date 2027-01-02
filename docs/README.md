@@ -1071,6 +1071,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_dual_chain_2027_01_02_unit_reports -->
 <!-- indexed-wholesale: history/todo_dual_chain_2027_01_02_evidence -->
 
+- [Dual coordinates through a Beam](history/audit_todo_dual_beam_2027_01_02.md)
+  shows which partials a beam's plain numbers may drop, which are refused,
+  and how to keep the kick of a strong beam behind a seeded cavity.
+<!-- indexed-wholesale: history/audit_todo_dual_beam_2027_01_02_unit_reports -->
+<!-- indexed-wholesale: history/todo_dual_beam_2027_01_02_evidence -->
+
 - [Fixed lengths in dual cavity maps](history/audit_todo_dual_cavities_2027_01_01.md)
   checks the spec and runtime surveys, static and live kicks, and refusal
   of derivatives in the surveyed length.

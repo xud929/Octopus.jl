@@ -363,6 +363,318 @@ end
     @test thin.kbb === -9.0078944f-10 && thin.klum === 1.8495912f20      # bits 0xb0779b6c, 0x61206d2d
 end
 
+# One particle, off the axis and off momentum, so the kick, the slip and the momentum scaling all act.
+const _BR_POINT = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+const _BR_LOW = ReferenceParticle(; charge=1.0, mc2=1.0e9, E0=3.0e9)
+"The particle `q` in `T`, and the object a task tracks: the representation, or a Beam with the physics `kw`."
+function _br_carrier(::Type{T}, kw; q=_BR_POINT) where {T}
+    rep = Phase6DRep((T[v] for v in q)...)
+    return rep, kw === nothing ? rep : Beam(rep, CPUThreadsBackend; kw...)
+end
+"One pass of `spec`: the exit coordinates, the tracked object and the task."
+function _br_pass(spec, kw; q=_BR_POINT)
+    rep, obj = _br_carrier(Octopus.numeric_type(spec), kw; q)
+    task = TrackingTask((spec,))
+    execute!(task, obj; turns=1)
+    return (exit=map(only, coordinate_arrays(rep)), obj=obj, task=task)
+end
+
+@testset "Beam reference: dual coordinates give the beam's factors the numeric beam's values, and a derivative in a factor is refused" begin
+    O = Octopus
+    # The factors enter the compile key and the derived kick as Float64. Every source is a Float64 field, so a
+    # dual coordinate type can only add zero partials to them.
+    @test fieldtype(Beam, :npart) === Float64
+    @test all(f -> fieldtype(ReferenceParticle{Float64}, f) in (Float64, UInt8), fieldnames(ReferenceParticle{Float64}))
+    ref = ReferenceParticle(:proton; E0=275.0e9 + 13)
+    for V in (Float32, Float64)
+        D = ForwardDiff.Dual{Nothing,V,2}
+        for T in (D, ForwardDiff.Dual{Nothing,D,1}),
+            kw in ((; reference=ref, npart=0.6881e11), (; charge=ref.charge, mc2=ref.mc2, E0=ref.E0), (; npart=7.0), (;))
+            dual, plain = last(_br_carrier(T, kw)), last(_br_carrier(V, kw))
+            @test O._strong_beam_factors(dual) === O._strong_beam_factors(plain)
+            moved = ReferenceParticle(; charge=ref.charge, mc2=ref.mc2, E0=3.0e11 + 7)
+            dual.reference === nothing && continue
+            foreach(b -> O._transition_reference!(b, moved), (dual, plain))
+            f = O._strong_beam_factors(plain)
+            @test f.E0_current === Float64(V(moved.E0)) != f.E0
+            @test O._strong_beam_factors(dual) === f
+            # The same number for a strong beam behind an accelerating cavity.
+            @test O._at_local_energy(f, ref.E0, T) === O._at_local_energy(f, ref.E0, V)
+        end
+    end
+    fixed, active = ForwardDiff.Dual(2.5, 0.0), ForwardDiff.Dual(2.5, 1.0)
+    @test O._beam_number(fixed) === O._beam_number(ForwardDiff.Dual(fixed, zero(fixed))) === 2.5
+    # An active partial at any level: first order, hidden behind a zero outer one, mixed, second seed, NaN.
+    for x in (active, ForwardDiff.Dual(active, zero(active)), ForwardDiff.Dual(fixed, ForwardDiff.Dual(0.0, 1.0)),
+              ForwardDiff.Dual(2.5, 0.0, 1.0), ForwardDiff.Dual(2.5, NaN))
+        @test_throws "carry no derivative" O._beam_number(x)
+    end
+end
+
+@testset "Beam reference: a one-cavity task keeps the derivatives of dual coordinates through a Beam, as it does through the bare representation" begin
+    # Two seeds: the cavity's strength and the incoming z. Each is compared with a central difference of numeric
+    # runs through the same kind of beam, and the whole dual with the bare representation's.
+    s, h = 0.01, 2.0^-18
+    seed(x, k) = ForwardDiff.Dual(x, k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0)
+    shifted(dz) = ntuple(i -> _BR_POINT[i] + (i == 5 ? dz : 0.0), 6)
+    dualq = ntuple(i -> seed(_BR_POINT[i], i == 5 ? 2 : 0), 6)
+    partial(x, k) = ForwardDiff.partials(x)[k]
+    none, flat = (;), (; charge=1.0, mc2=1.0e9, E0=3.0e9)
+    crab(a) = ThinCrabCavitySpec(394.0e6; strengthX=(a,), phase=(0.31,))
+    ring(a) = ThinRFCavitySpec(394.0e6; strength=a, gamma0=3.0, phase=0.31, L=0.625)
+    station(a) = ThinAcceleratingCavitySpec(394.0e6; strength=a, gamma0=3.0, phase=0.31)
+    thick(a) = RFCavitySpec(; L=0.5, frequency=394.0e6, strength=a, gamma0=3.0)
+    every = (none, flat, (; reference=_BR_LOW))
+    for (cavity, kws) in ((crab, every), (thick, every), (ring, (none,)), (station, (none,)))
+        bare = _br_pass(cavity(seed(s, 1)), nothing; q=dualq)
+        for kw in kws
+            at(a, dz) = _br_pass(cavity(a), kw; q=shifted(dz)).exit
+            value = at(s, 0.0)
+            @test value === _br_pass(cavity(s), nothing).exit             # the numeric control
+            slopes = ((at(s + h, 0.0) .- at(s - h, 0.0)) ./ 2h, (at(s, h) .- at(s, -h)) ./ 2h)
+            dual = _br_pass(cavity(seed(s, 1)), kw; q=dualq)
+            @test dual.exit === bare.exit && dual.task.next_turn[] == 1
+            @test maximum(abs.(ForwardDiff.value.(dual.exit) .- value)) <= 16eps(Float64)
+            for k in 1:2
+                @test maximum(abs, slopes[k]) > 1.0e-3        # a lost derivative misses by this, not by 1e-10
+                @test maximum(abs.(partial.(dual.exit, k) .- slopes[k])) <= 1.0e-10
+            end
+            # A second derivative, and a zero outer partial around an active inner one.
+            for a in (ForwardDiff.Dual(ForwardDiff.Dual(s, 1.0), 1.0), ForwardDiff.Dual(ForwardDiff.Dual(s, 1.0), 0.0))
+                @test _br_pass(cavity(a), kw).exit === _br_pass(cavity(a), nothing).exit
+            end
+        end
+    end
+end
+
+@testset "Beam reference: a strong beam's derived kick and the line's compile key read a dual beam's factors as they read a numeric beam's" begin
+    # The factors' one consumer: the kick is proportional to the strong bunch's population and to 1 / E0, so its
+    # derivative in the population checks every factor it multiplies.
+    strong(q) = GaussianStrongBeamSpec{typeof(q)}(; charge=-1.0, npart=1.7203e9 * (1 + q), beta=(0.55, 0.056),
+                                                  sigma=(95.0e-6, 8.5e-6), ns=3, sigz=0.007)
+    point = (1.0e-4, 2.0e-5, -3.0e-5, -1.0e-5, 0.004, 1.0e-4)
+    physics(E0) = (; reference=ReferenceParticle(; charge=1.0, mc2=1.0e9, E0), npart=0.6881e11)
+    h = 2.0^-10
+    function agrees(exit, E0)
+        value, plus, minus = (_br_pass(strong(x), physics(E0); q=point).exit for x in (0.0, h, -h))
+        slope = (plus .- minus) ./ 2h
+        @test abs(slope[2]) > 1.0e-6
+        @test maximum(abs.(ForwardDiff.value.(exit) .- value)) <= 16eps(1.0e-4)
+        @test maximum(abs.(only.(ForwardDiff.partials.(exit)) .- slope)) <= 1.0e-12
+        return slope[2]
+    end
+    spec = strong(ForwardDiff.Dual(0.0, 1.0))
+    first_pass = _br_pass(spec, physics(3.0e9); q=point)
+    low = agrees(first_pass.exit, 3.0e9)
+    task, cached = first_pass.task, first_pass.task.runtime_entries_cache[]
+    again(E0) = ((rep, beam) = _br_carrier(Octopus.numeric_type(spec), physics(E0); q=point);
+                 execute!(task, beam; turns=1); map(only, coordinate_arrays(rep)))
+    @test again(3.0e9) === first_pass.exit && task.runtime_entries_cache[] === cached
+    high = agrees(again(6.0e9), 6.0e9)
+    @test task.runtime_entries_cache[] !== cached && 0.45 < high / low < 0.55      # a stale kick would give 1
+    # Under a program each turn hands the kick that turn's reference energy.
+    @knob br_dual.E0 = TurnProgram([3.0e9, 6.0e9, 6.0e9])
+    program = ReferenceParticle(; charge=1.0, mc2=1.0e9, E0=@knob_expr(br_dual.E0))
+    function programmed(::Type{T}) where {T}
+        rep, beam = _br_carrier(T, physics(3.0e9); q=point)
+        execute!(TrackingTask((strong(zero(T)),); reference_program=program), beam; turns=2)
+        @test beam.reference.E0 === 6.0e9
+        return map(only, coordinate_arrays(rep))
+    end
+    dual, plain = programmed(typeof(spec.charge)), programmed(Float64)
+    @test ForwardDiff.value.(dual) === plain && all(x -> iszero(only(ForwardDiff.partials(x))), dual)
+end
+
+@testset "Beam reference: a derivative that moves an accelerating cavity's exit energy is refused through a referenced Beam before tracking, and the named remedy keeps it" begin
+    d(x) = ForwardDiff.Dual(x, 1.0)
+    h = 2.0^-18
+    station(; strength=0.01, gamma0=3.0, phase=0.31) = ThinAcceleratingCavitySpec(394.0e6; strength, gamma0, phase)
+    volts(v; kw...) = ThinAcceleratingCavitySpec(394.0e6; voltage=v, phase=0.31, kw...)
+    drive = TurnValue([0.31]; nominal=0.19, name="phase")
+    # Each row: the seeded spec, the remedy's spec (the cavity with a reference of its own) and the numeric one.
+    rows = (
+        (station(strength=d(0.01)), station(strength=d(0.01)), x -> station(strength=0.01 + x)),
+        (station(strength=d(0.01), phase=drive), station(strength=d(0.01), phase=drive), x -> station(strength=0.01 + x)),
+        (station(phase=d(0.31)), station(phase=d(0.31)), x -> station(phase=0.31 + x)),
+        (station(gamma0=d(3.0)), station(gamma0=d(3.0)), x -> station(gamma0=3.0 + x)),
+        (volts(1.0e7 * d(1.0)), volts(1.0e7 * d(1.0); reference=_BR_LOW), x -> volts(1.0e7 * (1.0 + x); reference=_BR_LOW)),
+    )
+    for (spec, remedy, numeric) in rows
+        rep, beam = _br_carrier(Octopus.numeric_type(spec), (; reference=_BR_LOW))
+        before = map(copy, coordinate_arrays(rep))
+        task = TrackingTask((spec,))
+        m = _br_msg(() -> execute!(task, beam; turns=1))
+        @test occursin("a Beam's reference stores as a plain number", m) && occursin("track the Phase6DRep, or a Beam", m) &&
+              occursin("Every cavity then declares its own reference", m)
+        @test map(only, coordinate_arrays(rep)) === map(only, before)
+        @test beam.reference === _BR_LOW && task.next_turn[] == 0
+        # The remedy, both spellings: the representation, and a Beam built with no reference.
+        slope = (_br_pass(numeric(h), nothing).exit .- _br_pass(numeric(-h), nothing).exit) ./ 2h
+        @test maximum(abs, slope) > 1.0e-4                    # the weakest, gamma0's, is 1.4e-4
+        for kw in (nothing, (;))
+            exit = _br_pass(remedy, kw).exit
+            @test maximum(abs.(only.(ForwardDiff.partials.(exit)) .- slope)) <= 1.0e-10
+        end
+    end
+    # The compile key holds the reference: a line this task compiled for a bare pass is not reused for the beam.
+    spec = station(strength=d(0.01))
+    task = TrackingTask((spec,))
+    execute!(task, first(_br_carrier(Octopus.numeric_type(spec), nothing)); turns=1)
+    rep, beam = _br_carrier(Octopus.numeric_type(spec), (; reference=_BR_LOW))
+    @test_throws "a Beam's reference stores as a plain number" execute!(task, beam; turns=1, start_turn=0)
+    @test map(ForwardDiff.value ∘ only, coordinate_arrays(rep)) === _BR_POINT && task.next_turn[] == 1
+    # A partial hidden behind a zero outer one is still a derivative.
+    hidden = ForwardDiff.Dual(d(0.01), zero(d(0.01)))
+    @test_throws "a Beam's reference stores as a plain number" _br_pass(station(strength=hidden), (; reference=_BR_LOW))
+    # The seed decides and not the point: a phase at the crest, a station switched off, and one that only the nominal
+    # switches off. The flat keywords make a reference too.
+    off = TurnValue([0.01]; nominal=0.0, name="strength")
+    for spec in (station(phase=d(0.0)), station(strength=0.0, phase=d(0.31)), station(strength=off, phase=d(0.31))),
+        kw in ((; reference=_BR_LOW), (; charge=1.0, mc2=1.0e9, E0=3.0e9))
+        rep, beam = _br_carrier(Octopus.numeric_type(spec), kw)
+        @test_throws "a Beam's reference stores as a plain number" execute!(TrackingTask((spec,)), beam; turns=1)
+        @test map(ForwardDiff.value ∘ only, coordinate_arrays(rep)) === _BR_POINT
+    end
+end
+
+@testset "Beam reference: the remedy for a seeded accelerating cavity keeps the kick of a strong beam and of a collision behind it" begin
+    # Behind the cavity the kick falls as 1 / E0. The remedy has no beam reference, so the kick scale is explicit and
+    # must follow the exit. A plain one gives the same values and misses the derivative.
+    s, h = 0.01, 2.0^-18
+    d = ForwardDiff.Dual(s, 1.0)
+    T = typeof(d)
+    fixed = ForwardDiff.Dual(s, 0.0)
+    drive = TurnValue([0.31]; nominal=0.31, name="phase")
+    partials(x) = map(y -> only(ForwardDiff.partials(y)), x)
+    values(x) = map(ForwardDiff.value, x)
+    refused = "explicit kick scale formed with the gamma at its place"
+    station(a, phase=0.31) = ThinAcceleratingCavitySpec(394.0e6; strength=a, gamma0=3.0, phase)
+    exit_gamma(a) = compile_runtime(station(a)).gamma1
+    proton = ReferenceParticle(; charge=1.0, mc2=1.0e9, E0=3.0e9)
+    # A strong beam, then a ring cavity on the exit energy.
+    point = (1.0e-4, 2.0e-5, -3.0e-5, -1.0e-5, 0.004, 1.0e-4)
+    weak, charge, npart = 0.6881e11, -1.0, 1.7203e12
+    optics = (beta=(0.55, 0.056), sigma=(95.0e-6, 8.5e-6), ns=3, sigz=0.007)
+    physics(a, phase=0.31) = (station(a, phase), GaussianStrongBeamSpec{typeof(a)}(; charge, npart, optics...),
+                              ThinRFCavitySpec(394.0e6; strength=a, gamma0=exit_gamma(a), phase=0.2))
+    scale(g) = proton.charge * charge * npart * proton.r0 / g
+    explicit(a, g, phase=0.31) = (station(a, phase), GaussianStrongBeamSpec{typeof(a)}(; kbb=scale(g), klum=npart * weak, optics...),
+                                  ThinRFCavitySpec(394.0e6; strength=a, gamma0=exit_gamma(a), phase=0.2))
+    function track(line, kw)
+        rep, obj = _br_carrier(promote_type(map(numeric_type, line)...), kw; q=point)
+        m = _br_msg(() -> execute!(TrackingTask(line), obj; turns=1))
+        return m == "ACCEPTED" ? map(only, coordinate_arrays(rep)) : (@test values(map(only, coordinate_arrays(rep))) === point; m)
+    end
+    beam = (; reference=proton, npart=weak)
+    value = track(physics(s), beam)
+    slope = (track(physics(s + h), beam) .- track(physics(s - h), beam)) ./ 2h
+    for phase in (0.31, drive)
+        @test occursin(refused, track(physics(d, phase), beam))
+        for kw in (nothing, (;))
+            follows = track(explicit(d, exit_gamma(d), phase), kw)
+            plain = track(explicit(d, ForwardDiff.value(exit_gamma(d)), phase), kw)
+            @test maximum(abs.(values(follows) .- value)) <= 16eps(1.0e-2) && values(plain) === values(follows)
+            @test maximum(abs.(partials(follows) .- slope)) <= 1.0e-10
+            @test abs(partials(plain)[2] - slope[2]) > 1.0e-4
+        end
+    end
+    # A seeded entrance reference moves the kick before the cavity as well. A voltage takes the beam's charge and mc2.
+    electron = ReferenceParticle(; charge=-1.0, mc2=1.0e9, E0=3.0e9)
+    at(g) = (; reference=ReferenceParticle(; charge=-1.0, mc2=1.0e9, E0=g * 1.0e9), npart=weak)
+    entry(g) = ThinAcceleratingCavitySpec(394.0e6; strength=s, gamma0=g, phase=0.31)
+    given(g) = (GaussianStrongBeamSpec(; charge, npart, optics...), entry(g), ThinRFCavitySpec(394.0e6; voltage=1.0e7, phase=0.2))
+    function written(g, kick=g; kw...)
+        V, behind = typeof(g), compile_runtime(entry(g)).gamma1
+        return (GaussianStrongBeamSpec{V}(; kbb=-scale(kick), klum=npart * weak, optics...), entry(g),
+                ThinRFCavitySpec{V}(394.0e6; voltage=1.0e7, phase=0.2, e0=behind * 1.0e9, mc2=1.0e9, kw...))
+    end
+    g = ForwardDiff.Dual(3.0, 1.0)
+    value = track(given(3.0), at(3.0))
+    slope = (track(given(3.0 + h), at(3.0 + h)) .- track(given(3.0 - h), at(3.0 - h))) ./ 2h
+    @test occursin(refused, track(written(g; charge=-1.0), at(3.0)))
+    follows, plain = track(written(g; charge=-1.0), nothing), track(written(g, 3.0; charge=-1.0), nothing)
+    @test maximum(abs.(values(follows) .- value)) <= 16eps(1.0e-2) && values(plain) === values(follows)
+    @test maximum(abs.(partials(follows) .- slope)) <= 1.0e-10
+    @test abs(partials(plain)[2] - slope[2]) > 1.0e-3
+    @test abs(values(track(written(g), nothing))[6] - value[6]) > 1.0e-3      # the default charge is 1
+    # A collision in a StrongStrongTask. Its energy behind the station is read on every turn.
+    slicing = LongitudinalSlicing(3; method=:equal_count)
+    start(k) = [(k == 5 ? 1.0e-2 : 1.0e-4) * sin(0.7i * k + k) for i in 1:32]
+    function collide(a, solver; refs=(proton, electron), phase=0.31)
+        V = typeof(a)
+        reps = ntuple(_ -> Phase6DRep((V.(start(k)) for k in 1:6)...), 2)
+        pair = ntuple(i -> refs === nothing ? Beam(reps[i], CPUThreadsBackend; npart=1.0e12) :
+                           Beam(reps[i], CPUThreadsBackend; reference=refs[i], npart=1.0e12), 2)
+        ip = StrongStrongCollision(:ip; poisson_solver=solver)
+        task = StrongStrongTask((station(a, phase), ip), (ip,))
+        audit = Ref{Any}(nothing)
+        m = _br_msg(() -> (audit[] = with_execution_audit(() -> execute!(task, pair...; turns=1))))
+        x = reduce(vcat, (reduce(vcat, coordinate_arrays(r)) for r in reps))
+        m == "ACCEPTED" || return (; m, x)
+        hit = only(r.values for r in execution_receipts(audit[]) if r.consumer === :strong_strong_collision)
+        return (; m, x, E0=hit.E0_1, reference=pair[1].reference)
+    end
+    derived = GaussianPoissonSolver(; slicing)
+    numeric = collide(s, derived)
+    slope = (collide(s + h, derived).x .- collide(s - h, derived).x) ./ 2h
+    @test numeric.E0 === numeric.reference.E0 && numeric.E0 > 3.02e9
+    for phase in (0.31, drive)
+        reached = collide(fixed, derived; phase)
+        @test reached.E0 === numeric.E0 && reached.reference.E0 === numeric.E0
+        @test maximum(abs.(values(reached.x) .- numeric.x)) <= 16eps(1.0e-2) && all(iszero, partials(reached.x))
+        stopped = collide(d, derived; phase)
+        @test occursin(refused, stopped.m) && values(stopped.x) == repeat(reduce(vcat, map(start, 1:6)), 2)
+    end
+    k1(g) = proton.charge * electron.charge * proton.r0 * 1.0e12 / g
+    k2 = proton.charge * electron.charge * electron.r0 * 1.0e12 / 3.0
+    explicit_solver(g) = GaussianPoissonSolver{T}(; slicing, kbb1=k1(g), kbb2=k2)
+    follows = collide(d, explicit_solver(exit_gamma(d)); refs=nothing)
+    plain = collide(d, explicit_solver(ForwardDiff.value(exit_gamma(d))); refs=nothing)
+    @test maximum(abs, slope) > 1.0e-3
+    @test maximum(abs.(values(follows.x) .- numeric.x)) <= 16eps(1.0e-2) && values(plain.x) == values(follows.x)
+    @test maximum(abs.(partials(follows.x) .- slope)) <= 1.0e-9
+    @test maximum(abs.(partials(plain.x) .- slope)) > 1.0e-3
+end
+
+@testset "Beam reference: a thin cavity checked against the beam's reference keeps the derivatives of dual coordinates, static and live phase" begin
+    # A referenced beam is the entry link of the cavity reference chain, so one thin cavity runs that check too.
+    s, h = 0.01, 2.0^-18
+    seed(x, k) = ForwardDiff.Dual(x, k == 1 ? 1.0 : 0.0, k == 2 ? 1.0 : 0.0)
+    shifted(dz) = ntuple(i -> _BR_POINT[i] + (i == 5 ? dz : 0.0), 6)
+    dualq = ntuple(i -> seed(_BR_POINT[i], i == 5 ? 2 : 0), 6)
+    kw = (; reference=_BR_LOW)
+    for (ctor, k0) in ((ThinRFCavitySpec, 1), (ThinAcceleratingCavitySpec, 0)),
+        phase in (0.31, TurnValue([0.31]; nominal=0.19, name="phase"))
+        # The accelerating cavity's strength is dual with zero partials: seeded, it is refused above.
+        cavity(a) = ctor(394.0e6; strength=a, gamma0=3.0, phase)
+        at(a, dz) = _br_pass(cavity(a), kw; q=shifted(dz))
+        numeric = at(s, 0.0)
+        dual = _br_pass(cavity(seed(s, k0)), kw; q=dualq)
+        @test dual.exit === _br_pass(cavity(seed(s, k0)), nothing; q=dualq).exit
+        @test maximum(abs.(ForwardDiff.value.(dual.exit) .- numeric.exit)) <= 16eps(Float64)
+        @test dual.obj.reference.E0 === numeric.obj.reference.E0
+        @test (dual.obj.reference === _BR_LOW) == (ctor === ThinRFCavitySpec)
+        slopes = ((at(s + h, 0.0).exit .- at(s - h, 0.0).exit) ./ 2h, (at(s, h).exit .- at(s, -h).exit) ./ 2h)
+        for k in (k0 == 1 ? (1, 2) : (2,))
+            @test maximum(abs, slopes[k]) > 1.0e-3
+            @test maximum(abs.(map(x -> ForwardDiff.partials(x)[k], dual.exit) .- slopes[k])) <= 1.0e-10
+        end
+    end
+    # A strong beam behind the station reads the exit energy, compiled and live, in the dual type as in Float64.
+    for phase in (0.31, TurnValue([0.31]; nominal=0.19, name="phase"))
+        function exits(::Type{T}) where {T}
+            strong = GaussianStrongBeamSpec{T}(; charge=-1.0, npart=1.7203e12, beta=(0.55, 0.056), sigma=(95.0e-6, 8.5e-6),
+                                               ns=3, sigz=0.007)
+            rep, beam = _br_carrier(T, (; reference=_BR_LOW, npart=0.6881e11); q=(1.0e-4, 2.0e-5, -3.0e-5, -1.0e-5, 0.004, 1.0e-4))
+            execute!(TrackingTask((ThinAcceleratingCavitySpec{T}(394.0e6; strength=0.1, gamma0=3.0, phase), strong)), beam; turns=1)
+            return map(only, coordinate_arrays(rep))
+        end
+        dual, plain = exits(ForwardDiff.Dual{Nothing,Float64,1}), exits(Float64)
+        @test maximum(abs.(ForwardDiff.value.(dual) .- plain)) <= 16eps(1.0e-2)
+        @test all(x -> iszero(only(ForwardDiff.partials(x))), dual)
+    end
+end
+
 @testset "Beam reference: the derived scalars allocate nothing, for every spelling and both coordinate types" begin
     # Plan 2.3, V3: derived at each read from the record, an isbits value, no stored copy and no allocation.
     ref = ReferenceParticle(:proton; E0=275.0e9)

@@ -941,7 +941,10 @@ _length_owner(spec) = "$(kind(spec)) $(getparam(spec, :name, "")): "
 
 # Spec and runtime walks share this conversion. ForwardDiff can promote a
 # fixed length along with a field being differentiated (e.g. RF strength).
-_survey_length(L) = Float64(L)
+# Dropping an active length would lose derivatives of the arc and the RF
+# slip share.
+_survey_length(L) = _plain_number(L,
+    "the line survey requires a fixed L. Differentiate the field at fixed length.")
 
 """
 Length of a placement as a plain `Float64`, evaluating a knob-valued `:L`.
