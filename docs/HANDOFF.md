@@ -1,4 +1,4 @@
-# Octopus · Claude Code TODO campaign, first transfer
+# Octopus · Claude Code TODO campaign, second transfer
 
 **Status: approved, 2027-01-01.** Section 8 is the owner's approval. It
 covers this transfer and the successors after it until the expiry there.
@@ -7,47 +7,58 @@ covers this transfer and the successors after it until the expiry there.
 
 Work in the private clone named in the launch message. It has no push
 remote. Expect a clean tree at the revision of your ticket, a passing
-`campaign chat recover`, and the verifiers of section 3 failing on this
-revision. Check `date +%s` against the expiry before each long step.
+`campaign chat recover`, `chain.sh` passing and `beam.sh` failing on
+this revision. Check `date +%s` against the expiry before each long
+step.
 
 ## 2. Done and owed
 
-- The ledger is ranked in the [assessment](history/todo_assessment_2027_01_01.md).
-- The emittance-growth scan for row 63 runs unattended on the GPU from a
-  frozen checkout. The attended session owns it, its script, the
-  correction of `validation/float32_solver_emittance_growth.jl` and that
-  row's record. Leave them alone.
-- Another agent of the attended session studies row 70.1.
-- The full CUDA gate and the push are owed. Both belong to the attended
-  session. The Stage 1 commits below this one ride in the first push.
+- OCT-DUAL-REFERENCE-CHAIN is closed in the commit that carries this
+  handoff. Its [record](history/audit_todo_dual_chain_2027_01_02.md)
+  lists the checks that ran and four new ledger rows. Two reviewers
+  changed the candidate in substance, so read the record first.
+- That round took about two and a half hours against an estimate of one,
+  all of it P2 engineering. Coordinator sessions used are 2 of 6.
+- The attended session owns row 63, its GPU scan and script, and row
+  70.1. Leave them alone.
+- The full CUDA gate, the CUDA legs of the backend script and the push
+  are owed. All belong to the attended session.
 
-## 3. The next tasks
+## 3. The next task
 
-Two rows, one coordinator each, in this order. Candidate patches exist.
-They were written by agents that reviewed only their own work, so treat
-them as proposals.
+OCT-DUAL-BEAM, the last row of this two-row plan. The candidate is
+`dual_beam.patch`, then `dual_beam_after_chain.patch`, with the report
+`dual_beam.md`. Its author alone reviewed it, so treat it as a proposal.
 
-| Row | Candidate | Settle before accepting |
-|---|---|---|
-| OCT-DUAL-REFERENCE-CHAIN | `dual_chain.patch`, `dual_chain.md` | Does any numeric line change, in value, message or allocation on a live turn? Is refusing a plain next gamma0 behind a seeded station right? Is the scale of a partial sound? |
-| OCT-DUAL-BEAM | `dual_beam.patch`, then `dual_beam_after_chain.patch`, `dual_beam.md` | Are the discarded partials always zero? Can any accelerating exit reach the stored reference unseen? Merge `_fixed_number` and `_chain_plain` into one helper |
+- On this tree `git apply --3way` takes the source and tests cleanly.
+  Only `docs/public_api.md` conflicts, where both patches add a
+  paragraph at one place. Keep both. On that trial tree `beam.sh` and
+  `chain.sh` passed. The suite did not run there.
+- Merge `_fixed_number` with `_chain_plain` and `_chain_active`. They
+  now have one contract. Every partial at every level must be zero.
+- Settle before accepting. Are the discarded partials always zero? Can
+  any accelerating exit reach the stored reference unseen? Does a real
+  referenced `Beam` now keep every result of the chain record?
+- The refusal at `src/tasks/strongstrong/interface.jl:5299` has never
+  run with a dual station. Reach it or say that it cannot be reached.
 
-For each row: reproduce the failure, have two fresh read-only reviewers
-attack the patch, reproduce their leads, fix what stands, run the new
-testsets red and green and the touched suite files, audit the
-neighbours, then commit code, record, evidence, index, lesson and ledger
-together. Each patch lists neighbour defects it did not fix. Confirm them
-and open ledger rows with stable OCT identifiers and completion tests.
-The routing rows are Diagnose or fix a defect, Add or modify an element,
-and Finish and commit any change. The class is element kernels and
-`compile_runtime`, so the full gate is owed before the push.
+Reproduce the failure, have two fresh read-only reviewers attack the
+patch, reproduce their leads, fix what stands, run the new testsets red
+and green and the touched suite files, audit the neighbours, then commit
+code, record, evidence, index, lesson and ledger together. Confirm the
+neighbour defects the report lists and open rows for them. Extend
+OCT-DUAL-REFERENCE-INPUT instead of repeating it. The routing rows are
+Diagnose or fix a defect, Add or modify an element, and Finish and
+commit any change. The class is `compile_runtime`, so the full gate is
+owed before the push.
 
 ## 4. Setup
 
 This session's model at its effort. Fan out subagents as the work needs,
 each in its own clone. Use the shared locks for the GPU and for any
-`Pkg.test`. Neither row needs the GPU. Estimate 45 to 60 minutes per row.
-Reserve the next launch before making it, then launch once.
+`Pkg.test`. This row does not need the GPU. Allow two hours. The file
+`turn_modulation` alone takes 30 to 40 minutes, so start it early from
+a frozen copy.
 
 ## 5. Reading
 
@@ -56,21 +67,22 @@ the [assessment](history/todo_assessment_2027_01_01.md), the
 [campaign procedure](guides/campaign.md#a-bounded-sequence-of-coordinators),
 [lessons](experiences.md) with the [magnet](experiences/magnets.md),
 [turn](experiences/turns.md) and [beam](experiences/beam.md) topics, the
-[finding](history/audit_todo_dual_cavities_2027_01_01.md), and the two
-reports with their patches.
+[finding](history/audit_todo_dual_cavities_2027_01_01.md#beam-factors),
+the [chain record](history/audit_todo_dual_chain_2027_01_02.md), and the
+report with its patches.
 
 ## 6. Open questions
 
-None for these rows. A question for the owner goes into the ledger or
-the next handoff, and the work it does not block continues.
+None for this row. A question for the owner goes into the ledger or the
+next handoff, and the work it does not block continues.
 
 ## 7. Risks
 
 - A dropped partial is silent. Ask of each conversion whether its source
   is already plain or whether it stores a result.
-- The patches overlap in `Tasks.jl` and `turn_plan.jl`. Stage the first,
-  then apply the second with `git apply --3way`.
-- The reports' suite runs covered named files only, on the CPU.
+- A repair of a reviewer's finding is new code. The first repair of the
+  chain row accepted a wrong derivative, and only a second look by the
+  same reviewer found it.
 - The queue wants the last handoff of its plan to await approval. That
   ends this two-row plan, not the owner's approval. Say so in it, and
   carry section 8 over unchanged.

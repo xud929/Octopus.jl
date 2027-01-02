@@ -1065,6 +1065,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_typed_rng_2027_01_01_unit_reports -->
 <!-- indexed-wholesale: history/todo_typed_rng_2027_01_01_evidence -->
 
+- [Derivatives through a cavity reference chain](history/audit_todo_dual_chain_2027_01_02.md)
+  compares the energies of neighbouring cavities with their derivatives,
+  and separates a lost derivative from the roundoff of a cancelled one.
+<!-- indexed-wholesale: history/audit_todo_dual_chain_2027_01_02_unit_reports -->
+<!-- indexed-wholesale: history/todo_dual_chain_2027_01_02_evidence -->
+
 - [Fixed lengths in dual cavity maps](history/audit_todo_dual_cavities_2027_01_01.md)
   checks the spec and runtime surveys, static and live kicks, and refusal
   of derivatives in the surveyed length.

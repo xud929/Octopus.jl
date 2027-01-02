@@ -1,0 +1,16 @@
+## before
+1:ERROR: LoadError: MethodError: no method matching Float64(::ForwardDiff.Dual{ForwardDiff.Tag{var"#f#f##0"{Bool}, Float64}, Float64, 1})
+## after
+ok  two ring cavities, live=false, derivative
+ok  two ring cavities, live=false, value
+ok  two ring cavities, live=false, nested dual
+ok  mismatched energies, live=false, same refusal
+ok  two ring cavities, live=true, derivative
+ok  two ring cavities, live=true, value
+ok  two ring cavities, live=true, nested dual
+ok  mismatched energies, live=true, same refusal
+ok  accelerating link whose next gamma0 follows the exit
+ok  accelerating link with a plain next gamma0 is refused, not silently accepted
+ok  the same numeric line is accepted
+CHAIN VERIFIED
+exit 0

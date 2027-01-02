@@ -1,0 +1,5 @@
+de64627f31705aeeeccdc898e2dfc27b8e6ebf83f87626c74c7c8532a025e923  num/numeric_before.txt
+de64627f31705aeeeccdc898e2dfc27b8e6ebf83f87626c74c7c8532a025e923  fin/numeric.txt
+f1eab90d31446d00a3621d8523d5e2c655e6db038171c8d78f4e40357402136b  num/numeric_ring_before.txt
+f1eab90d31446d00a3621d8523d5e2c655e6db038171c8d78f4e40357402136b  fin/numeric_ring.txt
+cases 105 and 14, refusals 46 and 4

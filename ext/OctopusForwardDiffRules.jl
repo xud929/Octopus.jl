@@ -143,6 +143,60 @@ Octopus._is_method_number(::Octopus.ForwardDiffLinearization, x) =
 # (a second derivative) unwrap to the innermost value.
 Octopus._primal(x::ForwardDiff.Dual) = Octopus._primal(ForwardDiff.value(x))
 
+# The energies of a cavity reference chain (`Octopus._validate_reference_chain` at
+# compile, `Octopus._check_next_link` on each live turn). Equal values with
+# different partials part after one step along the seed, which the numeric
+# check refuses. Compare every component of a nested dual, in Float64.
+Octopus._chain_number(x::ForwardDiff.Dual{T}) where {T} =
+    ForwardDiff.Dual{T}(Octopus._chain_number(ForwardDiff.value(x)),
+                        ForwardDiff.Partials(map(Octopus._chain_number, ForwardDiff.partials(x).values)))
+
+# The size of every component. Sums and products of sizes bound the same
+# sums and products of the numbers. The cosine and its derivatives are at most
+# one, so the exponential of a zero-valued size bounds them too. The
+# derivatives of 1/m have the sizes of those of 1/(m - |dm|).
+_fd_size(x::ForwardDiff.Dual{T}) where {T} =
+    ForwardDiff.Dual{T}(_fd_size(ForwardDiff.value(x)), ForwardDiff.Partials(map(_fd_size, ForwardDiff.partials(x).values)))
+_fd_size(x) = abs(Float64(x))
+Octopus._chain_size(gamma::ForwardDiff.Dual, ::Nothing, mc2) = _fd_size(gamma)
+function Octopus._chain_size(::ForwardDiff.Dual, e0, mc2)
+    m = _fd_size(mc2)
+    return _fd_size(e0) / (2 * Octopus._primal(m) - m)
+end
+function Octopus._chain_gain(strength::D, phase::D, beta0::D, gamma0::D) where {D<:ForwardDiff.Dual}
+    s, p, b, g = map(_fd_size, (strength, phase, beta0, gamma0))
+    return g * s * b * exp(p - Octopus._primal(p))
+end
+Octopus._chain_larger(a::Real, b::Real) = _fd_larger(promote(a, b)...)
+_fd_larger(a::D, b::D) where {T,D<:ForwardDiff.Dual{T}} =
+    ForwardDiff.Dual{T}(_fd_larger(ForwardDiff.value(a), ForwardDiff.value(b)),
+                        ForwardDiff.Partials(map(_fd_larger, ForwardDiff.partials(a).values, ForwardDiff.partials(b).values)))
+_fd_larger(a, b) = max(a, b)
+
+# Judge every partial, at every level. The values have their own check. A
+# partial agrees at the tolerance of the values, relative to the two partials
+# themselves. The size of the terms behind them excuses roundoff alone. Held to
+# that tolerance, a large cancelled seed upstream would hide a real derivative.
+_fd_partials_within(d::ForwardDiff.Dual, allowed::ForwardDiff.Dual) =
+    _fd_partials_within(ForwardDiff.value(d), ForwardDiff.value(allowed)) &&
+    all(map(_fd_within, ForwardDiff.partials(d).values, ForwardDiff.partials(allowed).values))
+_fd_partials_within(d, allowed) = true
+_fd_within(d::ForwardDiff.Dual, allowed::ForwardDiff.Dual) =
+    _fd_within(ForwardDiff.value(d), ForwardDiff.value(allowed)) && _fd_partials_within(d, allowed)
+_fd_within(d, allowed) = isfinite(allowed) && abs(d) <= allowed
+function _fd_energies_agree(gamma, exit, declared, carried, a, b)
+    near, far = _fd_size(gamma), _fd_size(exit)
+    allowed = Octopus._cavity_reference_rtol(a, b) * (near + far) +
+        Octopus._CHAIN_ROUNDOFF * max(a, b) * (something(declared, near) + something(carried, far))
+    return _fd_partials_within(promote(gamma - exit, allowed)...)
+end
+Octopus._chain_derivatives_agree(gamma::ForwardDiff.Dual, exit, rest...) = _fd_energies_agree(gamma, exit, rest...)
+Octopus._chain_derivatives_agree(gamma, exit::ForwardDiff.Dual, rest...) = _fd_energies_agree(gamma, exit, rest...)
+Octopus._chain_derivatives_agree(gamma::ForwardDiff.Dual, exit::ForwardDiff.Dual, rest...) =
+    _fd_energies_agree(gamma, exit, rest...)
+Octopus._chain_active(x::ForwardDiff.Dual) =
+    !all(_fd_all_zero, ForwardDiff.partials(x)) || Octopus._chain_active(ForwardDiff.value(x))
+
 # The working type of a design formed at compile (`Octopus._design_wide`, plan step 9d unit
 # SD): the dual of its widened value type (256-bit BigFloat for Float32 and Float64,
 # recursively for a nested dual), rounded once, value and each partial. Since fix unit FX2 a

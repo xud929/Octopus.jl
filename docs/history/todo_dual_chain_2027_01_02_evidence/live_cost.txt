@@ -1,0 +1,22 @@
+## before
+two thin rings Float64             0.0 B per check, 3.0 ns, execute! 19296 B
+two PTC cavities Float64           0.0 B per check, 7.72 ns, execute! 20704 B
+live station, ring Float64         0.0 B per check, 7.61 ns, execute! 20768 B
+two thin rings Float32             0.0 B per check, 3.01 ns, execute! 17136 B
+two PTC cavities Float32           0.0 B per check, 7.33 ns, execute! 18528 B
+live station, ring Float32         0.0 B per check, 8.2 ns, execute! 17632 B
+31 thin rings Float64              0.0 B per check, 53.7 ns, execute! 65424 B
+33 thin rings Float64              4560.0 B per check, 4590.0 ns, execute! 71968 B
+40 thin rings Float64              40672.0 B per check, 37600.0 ns, execute! 119472 B
+exit 0
+## after
+two thin rings Float64             0.0 B per check, 3.0 ns, execute! 19296 B
+two PTC cavities Float64           0.0 B per check, 8.27 ns, execute! 20704 B
+live station, ring Float64         0.0 B per check, 7.61 ns, execute! 20768 B
+two thin rings Float32             0.0 B per check, 3.01 ns, execute! 17136 B
+two PTC cavities Float32           0.0 B per check, 7.33 ns, execute! 18528 B
+live station, ring Float32         0.0 B per check, 10.1 ns, execute! 17632 B
+31 thin rings Float64              0.0 B per check, 53.6 ns, execute! 65424 B
+33 thin rings Float64              4560.0 B per check, 3810.0 ns, execute! 71968 B
+40 thin rings Float64              40672.0 B per check, 37700.0 ns, execute! 119472 B
+exit 0

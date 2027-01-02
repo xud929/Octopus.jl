@@ -3889,6 +3889,390 @@ end
     end
 end
 
+@testset "Two cavities on one reference keep a static derivative through the chain check" begin
+    O, FD = Octopus, ForwardDiff
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    rep(line) = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+    function track(line...; turns=1)
+        r = rep(line)
+        execute!(TrackingTask(line), r; turns)
+        return r[1]
+    end
+    # A refusal leaves the particle where it was.
+    function refusal(line...; turns=1, moved=false)
+        r = rep(line)
+        start = r[1]
+        m = try execute!(TrackingTask(line), r; turns); "accepted" catch err; sprint(showerror, err) end
+        @test (r[1] != start) == moved
+        return m
+    end
+    s, h = 0.01, 2.0^-18
+    d = FD.Dual(s, 1.0)
+    nested = FD.Dual(d, FD.Dual(1.0, 0.0))
+    hidden = FD.Dual(d, FD.Dual(0.0, 0.0))      # zero outer partial, active inner one
+    drive = TurnValue([0.31, 0.44]; name="phase", nominal=0.19)
+    steady = TurnValue([3.0, 3.0]; name="gamma", nominal=3.0)
+    ring(a; g=3.0, phase=0.31) = ThinRFCavitySpec(394e6; strength=a, gamma0=g, phase, L=0.25)
+    ptc(a; g=3.0) = RFCavitySpec(; L=0.25, frequency=394e6, strength=a, gamma0=g)
+    @test maximum(abs, track(ring(s; phase=drive), ring(2s; phase=drive); turns=2) .-
+                       track(ring(s; phase=0.19), ring(2s; phase=0.19); turns=2)) > 1e-4
+    for line in (a -> (ring(a), ring(2a)),                                            # compiled comparison
+                 a -> (ring(a; phase=drive), ring(2a; phase=drive)),                  # with a live phase
+                 a -> (ring(a; g=steady, phase=drive), ring(2a; g=steady)),           # live comparison
+                 a -> (ring(a), ptc(a), ring(a)))
+        plain(a) = track(line(a)...; turns=2)
+        first_order(a) = map(x -> only(FD.partials(x)), track(line(FD.Dual(a, 1.0))...; turns=2))
+        value, slope = plain(s), (plain(s + h) .- plain(s - h)) ./ (2h)
+        bend = (first_order(s + h) .- first_order(s - h)) ./ (2h)
+        @test abs(slope[6]) > 0.1 && abs(bend[6]) > 0.1
+        once, twice, inner = (track(line(x)...; turns=2) for x in (d, nested, hidden))
+        fixed = track(line(FD.Dual(s, 0.0))...; turns=2)
+        for i in 1:6
+            @test isapprox(FD.value(once[i]), value[i]; atol=16eps(Float64), rtol=0)
+            @test isapprox(only(FD.partials(once[i])), slope[i]; atol=1e-9, rtol=0)
+            @test FD.value(twice[i]) === FD.value(inner[i]) === once[i]
+            @test isapprox(only(FD.partials(only(FD.partials(twice[i])))), bend[i]; atol=1e-7, rtol=0)
+            @test iszero(only(FD.partials(inner[i])))
+            @test fixed[i] === FD.Dual(FD.value(once[i]), 0.0)
+        end
+    end
+    # The same refusals, word for word, as the numeric line.
+    broken = TurnValue([3.0, 3.1]; name="gamma", nominal=3.0)
+    for (line, when, turns) in ((a -> (ring(a), ring(a; g=3.1)), "declares gamma0 = 3.1", 1),
+                                (a -> (ring(a; phase=drive), ring(a; g=3.1, phase=drive)), "declares gamma0 = 3.1", 1),
+                                (a -> (ring(a), ptc(a), ring(a; g=3.1)), "cavity 3 of 3", 1),
+                                (a -> (ring(a; g=broken), ring(a)), "refused turn 1", 2))
+        expected = refusal(line(s)...; turns, moved=turns == 2)
+        @test occursin("cavity reference chain broken", expected) && occursin(when, expected)
+        for x in (d, nested, hidden)
+            @test refusal(line(x)...; turns, moved=turns == 2) == expected
+        end
+    end
+    # Seeding the reference itself moves both cavities or neither.
+    g = FD.Dual(3.0, 1.0)
+    gline(a) = (ring(s; g=a), ptc(s; g=a), ring(2s; g=a, phase=drive))
+    slope = (track(gline(3.0 + h)...) .- track(gline(3.0 - h)...)) ./ (2h)
+    @test maximum(abs, slope) > 1e-3
+    @test all(isapprox.(map(x -> only(FD.partials(x)), track(gline(g)...)), slope; atol=1e-9, rtol=0))
+    @test occursin("chain broken", refusal(ring(s; g=3.0 + h), ring(s)))
+    for line in ((ring(s; g), ring(s)), (ring(s), ring(s; g)), (ring(s; g), ptc(s)),
+                 (ring(s; g=FD.Dual(g, FD.Dual(1.0, 1.0))), ring(s; g=FD.Dual(g, FD.Dual(1.0, 0.0)))))
+        @test occursin("their derivatives differ", refusal(line...))
+    end
+    # The PTC cavity's voltage route reads its energy from the spec.
+    volts(e; mc2=1e9) = RFCavitySpec(; L=0.25, frequency=394e6, voltage=1e7, e0=e, mc2)
+    slope = (track(volts(3e9 + 1e3), volts(3e9 + 1e3)) .- track(volts(3e9 - 1e3), volts(3e9 - 1e3))) ./ 2e-6
+    energy = FD.Dual(3e9, 1e9)
+    @test all(isapprox.(map(x -> only(FD.partials(x)), track(volts(energy), volts(energy))), slope; atol=1e-8, rtol=0))
+    @test occursin("their derivatives differ", refusal(volts(energy), volts(3e9)))
+end
+
+@testset "An accelerating link keeps a derivative only when the next reference follows it" begin
+    O, FD = Octopus, ForwardDiff
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    function run(line)
+        r = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        start = r[1]
+        m = try execute!(TrackingTask(line), r); "accepted" catch err; sprint(showerror, err) end
+        m == "accepted" || @test r[1] === start
+        return m, r[1]
+    end
+    refusal(line) = first(run(line))
+    track(line) = ((m, x) = run(line); @test m == "accepted"; x)
+    station(a, phase; g=3.0, T=nothing) = ThinAcceleratingCavitySpec(394e6; strength=a, gamma0=g, phase, L=0.25, numeric_type=T)
+    ring(g; a=0.02, T=nothing) = ThinRFCavitySpec(394e6; strength=a, gamma0=g, phase=0.2, numeric_type=T)
+    exit(a, phase=0.31; g=3.0, T=nothing) = compile_runtime(station(a, phase; g, T)).gamma1
+    s, h = 0.01, 2.0^-18
+    d = FD.Dual(s, 1.0)
+    # The nominal phase has the opposite sign. It gives the same exit energy
+    # and another kick, so the live check runs and the live kick is visible.
+    drive = TurnValue([0.31]; name="phase", nominal=-0.31)
+    @test abs(track((station(s, -0.31), ring(exit(s))))[6] - track((station(s, 0.31), ring(exit(s))))[6]) > 1e-4
+    ptc(g) = RFCavitySpec(; L=0.25, frequency=394e6, strength=0.02, gamma0=g)
+    for phase in (0.31, drive), next in (ring, ptc)
+        follows(a) = (station(a, phase), next(exit(a)))
+        value, slope = track(follows(s)), (track(follows(s + h)) .- track(follows(s - h))) ./ (2h)
+        @test abs(slope[6]) > 0.1
+        for (x, partial) in ((d, y -> only(FD.partials(y))),
+                             (FD.Dual(d, FD.Dual(1.0, 0.0)), y -> FD.value(only(FD.partials(y)))))
+            result = track(follows(x))
+            @test all(isapprox.(map(O._primal, result), value; atol=16eps(Float64), rtol=0))
+            @test all(isapprox.(map(partial, result), slope; atol=1e-9, rtol=0))
+        end
+        # A fixed downstream energy is broken by one step along the seed.
+        @test occursin("chain broken", refusal((station(s + h, phase), next(exit(s)))))
+        v, p = O._primal(exit(d)), only(FD.partials(exit(d)))
+        for g in (v, FD.Dual(v, 0.0), FD.Dual(v, 1.000001p), FD.Dual(v, -p))
+            m = refusal((station(d, phase), next(g)))
+            @test occursin("their derivatives differ", m) && occursin("gamma0 = compile_runtime(spec).gamma1", m)
+        end
+        second = exit(FD.Dual(d, FD.Dual(1.0, 0.0)))
+        # Following the printed remedy on the cavity as built.
+        op = compile_runtime(station(d, phase))
+        remedy = phase === drive ? op.base.gamma1 : op.gamma1
+        @test track((station(d, phase), next(remedy))) === track(follows(d))
+        @test occursin("their derivatives differ", refusal((station(FD.Dual(d, FD.Dual(1.0, 0.0)), phase),
+                                                            next(second + FD.Dual(FD.Dual(0.0, 0.0), FD.Dual(0.0, 1.0))))))
+        # Mismatched energies are refused as on the numeric line.
+        expected = refusal((station(s, phase), next(3.1)))
+        @test occursin("chain broken", expected)
+        @test refusal((station(d, phase), next(3.1))) == refusal((station(d, phase), next(FD.Dual(3.1, p)))) == expected
+    end
+    # A derivative that only the live turn has: the nominal strength is zero.
+    idle(gain) = (station(TurnValue([gain]; name="gain", nominal=0.0), FD.Dual(0.31, 1.0)), ring(3.0; T=typeof(d)))
+    @test track(idle(0.0)) isa NTuple{6,typeof(d)}
+    for (gain, cause) in ((s, "gamma0 = 3.0 follows"), (1e-12, "their derivatives differ"))
+        m = refusal(idle(gain))
+        @test occursin("refused turn 0", m) && occursin(cause, m)
+    end
+    # At the zero crossing, and after a closed bump, the exit energy keeps
+    # only the roundoff of its derivative. A plain energy may follow.
+    plain(a) = ring(3.0; T=typeof(a))
+    closing(a) = (station(a, 0.31), station((3.0/exit(a) - 1)/(O._beta_from_gamma(exit(a))*cos(0.4)), 0.4; g=exit(a)), plain(a))
+    for line in (a -> (station(a, pi/2), plain(a)), closing)
+        slope = (track(line(s + h)) .- track(line(s - h))) ./ (2h)
+        @test abs(slope[6]) > 1e-2
+        @test all(isapprox.(map(x -> only(FD.partials(x)), track(line(d))), slope; atol=1e-9, rtol=0))
+    end
+    # Single precision compares at its own roundoff.
+    D = FD.Dual{Nothing,Float32,1}
+    d32 = D(0.01f0, FD.Partials((1f0,)))
+    line(g) = (station(d32, 0.31f0; T=D), ring(g; T=D))
+    wide, narrow = track((station(d, 0.31), ring(exit(d)))), track(line(exit(d32, 0.31f0; T=D)))
+    @test narrow[6] isa D && isapprox(only(FD.partials(narrow[6])), only(FD.partials(wide[6])); rtol=1e-4)
+    @test occursin("their derivatives differ", refusal(line(FD.value(exit(d32, 0.31f0; T=D)))))
+end
+
+@testset "A cancelled derivative is judged by the terms that formed it along the whole chain" begin
+    O, FD = Octopus, ForwardDiff
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    function run(line; kw...)
+        r = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        start = r[1]
+        text = try execute!(TrackingTask(line; kw...), r); "accepted" catch err; sprint(showerror, err) end
+        text == "accepted" || @test r[1] === start
+        return text, r[1]
+    end
+    refusal(line; kw...) = first(run(line; kw...))
+    track(line) = ((text, x) = run(line); @test text == "accepted"; x)
+    partial(x) = map(y -> only(FD.partials(y)), x)
+    s, h = 0.01, 2.0^-10
+    d = FD.Dual(s, 1.0)
+    T = typeof(d)
+    ring(g; a=0.02, kw...) = ThinRFCavitySpec(394e6; strength=a, gamma0=g, phase=0.2, kw...)
+    station(a, phase=0.31; g=3.0, kw...) = ThinAcceleratingCavitySpec(394e6; strength=a, gamma0=g, phase, L=0.25, kw...)
+    exit(spec) = compile_runtime(spec).gamma1
+    follows(a, phase=0.31) = exit(station(a, phase))
+    # A live gamma0 in the line makes the turn check run as well.
+    steady(g) = TurnValue([g]; name="gamma", nominal=g)
+    # The quotient e0/mc2 keeps roundoff where the derivative in mc2 is zero.
+    m = FD.Dual(938.27208816e6, 1.0)
+    volts(e, mc2; kind=ThinRFCavitySpec) = kind(; frequency=394e6, voltage=1e7, e0=e, mc2)
+    residues = filter(g -> !iszero(only(FD.partials(O._reference_pair_fold(g*m, m)[2]))), (20:3000) ./ 10)
+    @test length(residues) > 100 && 293.1 in residues
+    for g in residues[1:20:end], kind in (ThinRFCavitySpec, RFCavitySpec)
+        @test refusal((ring(g; numeric_type=T), volts(g*m, m; kind))) == "accepted"
+    end
+    for g in (293.1, steady(293.1)), moved in (1.0, 1e-6)
+        e = 293.1*m
+        @test refusal((ring(g; numeric_type=T), volts(e, m), ring(293.1; numeric_type=T))) == "accepted"
+        # A derivative that is no roundoff is refused at any size of its seed.
+        for line in ((ring(g; numeric_type=T), volts(e + FD.Dual(0.0, moved), m)),
+                     (ring(g; numeric_type=T), ring(293.1 + FD.Dual(0.0, moved))))
+            @test occursin("their derivatives differ", refusal(line))
+        end
+    end
+    # The size lasts beyond the next link, through rings and stations.
+    zero_crossing(a) = station(a, pi/2)
+    at_zero(a) = exit(zero_crossing(a))
+    flat(g=3.0) = a -> ring(g; numeric_type=typeof(a))
+    bump(a) = (station(a), station((3.0/follows(a) - 1)/(O._beta_from_gamma(follows(a))*cos(0.4)), 0.4; g=follows(a)))
+    for line in (a -> (zero_crossing(a), ring(at_zero(a)), flat()(a)),
+                 a -> (zero_crossing(a), flat()(a), ring(at_zero(a))),
+                 a -> (zero_crossing(a), flat(steady(3.0))(a), ring(at_zero(a)), flat()(a)),
+                 a -> (zero_crossing(a), station(s, 0.2; g=at_zero(a)), flat(follows(s, 0.2))(a)),
+                 a -> (bump(a)..., ring(exit(last(bump(a)))), flat()(a), ring(exit(last(bump(a)))), flat(steady(3.0))(a)))
+        slope = (track(line(s + h)) .- track(line(s - h))) ./ (2h)
+        finer = (track(line(s + h/2)) .- track(line(s - h/2))) ./ h
+        @test abs(slope[6]) > 1e-2
+        @test all(isapprox.(partial(track(line(d))), (4 .* finer .- slope) ./ 3; atol=1e-9, rtol=0))
+    end
+    for wrong in (1e-3, 1e-8, Inf, -Inf, NaN)
+        g = FD.Dual(3.0, wrong)
+        for line in ((zero_crossing(d), flat()(d), ring(g)), (zero_crossing(d), flat(steady(3.0))(d), ring(g)),
+                     (ring(g), flat()(d)), (flat()(d), ring(g)))
+            @test occursin("their derivatives differ", refusal(line))
+        end
+    end
+    # A large seed that cancelled upstream excuses roundoff. It must not hide a small real derivative.
+    clock = FD.Dual(0.0, 1.0)
+    for rate in (1e-3, 0.2, 10.0)
+        first_ = station(s, 2pi*394e6*clock)
+        second = station(s*(1 + rate*clock), 0.0; g=exit(first_))
+        g = exit(second)
+        @test abs(only(FD.partials(g))) > 1e-5 && iszero(only(FD.partials(exit(first_))))
+        @test refusal((first_, second, ring(g))) == "accepted"
+        for next in (O._primal(g), steady(O._primal(g)))
+            @test occursin("their derivatives differ", refusal((first_, second, ring(next; numeric_type=T))))
+        end
+    end
+    # Live stations and live rings carry the same size as static ones.
+    crossing = TurnValue([pi/2]; name="phase", nominal=pi/2)
+    static = track((zero_crossing(d), flat()(d)))
+    for line in ((station(d, crossing), flat()(d)), (zero_crossing(d), flat(steady(3.0))(d)))
+        @test track(line) === static
+    end
+    # Acceleration and deceleration add their terms. They do not multiply.
+    up, down = 1.0, -1.0
+    size, g = nothing, 3.0
+    for sign in (up, down), _ in 1:40
+        step = FD.Dual(sign, 0.0)/(g*O._beta_from_gamma(g))
+        size = O._chain_advance(O._chain_larger(O._chain_size(FD.Dual(g, g), nothing, nothing), size),
+                                O._chain_gain(step, zero(step), O._beta_from_gamma(FD.Dual(g, 0.0)), FD.Dual(g, g)))
+        g += sign
+    end
+    @test g == 3.0 && 80 < only(FD.partials(size)) < 100
+    # The printed remedies for a placed station, for a turn value and for a PTC
+    # cavity whose gamma0 is an integer.
+    slope = partial(track((station(d), ring(follows(d)))))
+    for placement in ((; x_offset=1e-3), (; ref_tilt=0.1), (; tilt=0.1, y_pitch=1e-4))
+        line = (station(d; placement...), ring(follows(d)))
+        @test refusal(line) == "accepted"
+        @test occursin("without its offsets, pitches and rolls", refusal((station(d; placement...), ring(O._primal(follows(d)); numeric_type=T))))
+    end
+    drive(nominal) = TurnValue([0.31]; name="phase", nominal)
+    live(nominal) = (spec = station(d, drive(nominal)); (spec, ring(compile_runtime(spec).base.gamma1)))
+    @test partial(track(live(0.31))) == slope
+    @test occursin("gamma0 = ", refusal(live(0.19)))
+    ptc(g) = RFCavitySpec(; L=0.25, frequency=394e6, strength=s, gamma0=g)
+    @test track((ptc(FD.Dual(3, 1)),)) === track((ptc(FD.Dual(3.0, 1.0)),))
+    @test ptc(3).gamma0 === 3.0
+    # Plain consumers look at partials alone, and a precision is read from the value.
+    @test O._chain_plain(FD.Dual(big"0.1", big"0"), "refused") === 0.1
+    @test_throws "refused" O._chain_plain(FD.Dual(big"0.1", big"1e-30"), "refused")
+    ref = ReferenceParticle(; charge=1.0, mc2=938.27208816e6, E0=3*938.27208816e6)
+    narrow = FD.Dual{Nothing,Float32,1}(938.27208816f6, FD.Partials((0f0,)))
+    for g in (3.0, steady(3.0)), mc2 in (938.27208816f6, narrow)
+        line = (ThinRFCavitySpec(394e6; strength=d, gamma0=g, mc2, charge=1),)
+        @test Base.ScopedValues.with(() -> refusal(line), O._REFERENCE_CONTEXT => ref) == "accepted"
+    end
+    # The species message prints the value of a dual energy.
+    heavy(e) = (ThinRFCavitySpec(394e6; voltage=1e7, e0=e, mc2=2e9, numeric_type=typeof(e)),)
+    light = ReferenceParticle(; charge=1.0, mc2=1e9, E0=3e9)
+    refusals = map(e -> Base.ScopedValues.with(() -> refusal(heavy(e)), O._REFERENCE_CONTEXT => light), (6e9, FD.Dual(6e9, 1.0)))
+    @test allequal(refusals) && occursin("chain broken", first(refusals))
+    # A dual keeps the precision its value was given in.
+    given = FD.Dual{Nothing}(3.1f0, 0f0)
+    @test refusal((ring(given; a=d), ring(3.1; a=d))) == "accepted"
+    @test occursin("chain broken", refusal((ring(FD.Dual(3.1 + 1e-7, 0.0); a=d), ring(3.1; a=d))))
+    # The live PTC link reads its derivative from the lowered inputs.
+    live_ptc = ElementSpec{:rf_cavity}(; L=0.25, frequency=394e6, voltage=1e6, e0=steady(3e9), mc2=FD.Dual(1e9, 1e9), charge=1)
+    @test refusal((live_ptc, ring(FD.Dual(3.0, -3.0)))) == "accepted"
+    @test occursin("their derivatives differ", refusal((live_ptc, ring(3.0; numeric_type=T))))
+    energy = O._knob_define!(gensym(:dual_species), TurnProgram([3.0e9, 3.01e9]))
+    mass = O._knob_define!(gensym(:dual_mass), typeof(m), nothing, nothing)
+    set_knob!(mass, FD.Dual(1e9, 1e9))
+    program = ReferenceParticle(; charge=1.0, mc2=1e9, E0=energy)
+    line = (ThinRFCavitySpec(394e6; voltage=1e6, e0=energy, mc2=mass, phase=0.31),)
+    @test occursin("without a reference_program", refusal(line; reference_program=program))
+end
+
+@testset "A reference in scope is the chain's entry link for a dual cavity" begin
+    O, FD = Octopus, ForwardDiff
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    ref = ReferenceParticle(; charge=1.0, mc2=1e9, E0=3e9)
+    function run(line; context=ref)
+        r = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        start = r[1]
+        m = try
+            Base.ScopedValues.with(() -> execute!(TrackingTask(line), r), O._REFERENCE_CONTEXT => context)
+            "accepted"
+        catch err
+            sprint(showerror, err)
+        end
+        m == "accepted" || @test r[1] === start
+        return m, r[1]
+    end
+    refusal(line; kw...) = first(run(line; kw...))
+    track(line; kw...) = ((m, x) = run(line; kw...); @test m == "accepted"; x)
+    s, h = 0.01, 2.0^-18
+    d = FD.Dual(s, 1.0)
+    drive = TurnValue([0.31]; name="phase", nominal=0.19)
+    steady = TurnValue([3.0]; name="gamma", nominal=3.0)
+    ring(a; g=3.0, phase=0.31) = ThinRFCavitySpec(394e6; strength=a, gamma0=g, phase)
+    physical(v) = ThinRFCavitySpec(394e6; voltage=v, phase=0.31)
+    ptc(v) = RFCavitySpec(; L=0.25, frequency=394e6, voltage=v)
+    partial(x) = map(y -> only(FD.partials(y)), x)
+    # One cavity is enough: the beam is the other link.
+    for line in (a -> (ring(a),), a -> (ring(a; phase=drive),), a -> (ring(a; g=steady, phase=drive),),
+                 a -> (ring(a), ring(2a)), a -> (ThinRFCavitySpec(394e6; strength=a, reference=ref),),
+                 a -> (physical(1e9a),), a -> (physical(1e9a), ptc(1e9a)))
+        slope = (track(line(s + h)) .- track(line(s - h))) ./ (2h)
+        @test abs(slope[6]) > 0.1
+        @test all(isapprox.(partial(track(line(d))), slope; atol=1e-9, rtol=0))
+    end
+    for (x, phase) in ((s, 0.31), (s, drive))
+        expected = refusal((ring(x; g=3.1, phase),))
+        @test occursin("chain broken at its entry, the executing beam", expected)
+        @test refusal((ring(d; g=3.1, phase),)) == expected
+    end
+    # The beam's energy and particle are plain numbers.
+    g = FD.Dual(3.0, 1.0)
+    for phase in (0.31, drive)
+        m = refusal((ring(s; g, phase),))
+        @test occursin("is the executing beam's, but it carries a derivative", m) && occursin("execute!(task, beam.rep)", m)
+        @test partial(track((ring(s; g, phase),); context=nothing))[6] != 0.0
+    end
+    particle(e, m, q=1.0) = (ThinRFCavitySpec(394e6; voltage=1e7, e0=e, mc2=m, charge=q),)
+    m = refusal(particle(FD.Dual(3e9, 3e9), FD.Dual(1e9, 1e9)))
+    @test occursin("name the executing beam's particle", m)
+    @test refusal(particle(3e9, 1e9, FD.Dual(1.0, 1.0))) == m
+    zeroed = track(particle(3e9, FD.Dual(1e9, 0.0), FD.Dual(1.0, 0.0)))
+    @test map(FD.value, zeroed) === track(particle(3e9, 1e9)) && all(iszero, partial(zeroed))
+end
+
+@testset "A programmed ring keeps the derivative of a cavity that does not accelerate" begin
+    FD = ForwardDiff
+    u = (0.003, 0.002, -0.0001, -0.0003, 0.035, 0.002)
+    energy = Octopus._knob_define!(gensym(:dual_ring), TurnProgram([3.0e9, 3.01e9, 3.02e9]))
+    ref = ReferenceParticle(; charge=1.0, mc2=1e9, E0=energy)
+    function run(line; turns=2)
+        r = Phase6DRep(map(v -> [promote_type(map(numeric_type, line)...)(v)], u)...)
+        start = r[1]
+        m = try execute!(TrackingTask(line; reference_program=ref), r; turns); "accepted" catch err; sprint(showerror, err) end
+        m == "accepted" || @test r[1] === start
+        return m, r[1]
+    end
+    track(line) = ((m, x) = run(line); @test m == "accepted"; x)
+    line(v; gain=1e7, phase=0.0, T=typeof(v)) =
+        (ThinRFCavitySpec(394e6; voltage=v, phase=0.31, numeric_type=T),
+         ThinAcceleratingCavitySpec(394e6; voltage=gain, phase, L=0.25, numeric_type=T),
+         ThinRFCavitySpec(394e6; voltage=v, phase=0.31, numeric_type=T))
+    # Derivatives per megavolt.
+    v, h = 1e6, 2.0^-10
+    slope = (track(line(v*(1 + h))) .- track(line(v*(1 - h)))) ./ (2h)
+    d = FD.Dual(v, v)
+    dual = track(line(d))
+    @test abs(slope[6]) > 1e-4
+    @test all(isapprox.(map(FD.value, dual), track(line(v)); atol=16eps(Float64), rtol=0))
+    @test all(isapprox.(map(x -> only(FD.partials(x)), dual), slope; atol=1e-9, rtol=0))
+    fixed = track(line(v; gain=FD.Dual(1e7, 0.0), T=typeof(d)))
+    @test map(FD.value, fixed) === map(FD.value, dual)
+    # Ranks compare the values of the stations.
+    function digest(line)
+        task = TrackingTask(line; reference_program=ref)
+        execute!(task, Phase6DRep(map(v -> [numeric_type(first(line))(v)], u)...))
+        return Octopus._program_signature(Octopus._turn_plan(task), 0)
+    end
+    tilted(sign) = line(v; gain=1e7/cos(0.1), phase=0.1sign)
+    @test digest(line(v)) === digest(line(d))
+    @test digest(tilted(1)) !== digest(tilted(-1))
+    for line in (line(v; gain=FD.Dual(1e7, 1.0), T=typeof(d)), line(v; phase=FD.Dual(0.0, 1.0), T=typeof(d)))
+        text = first(run(line))
+        @test occursin("must reach the energies of the reference_program", text) && occursin("declare the reference of every cavity", text)
+    end
+end
+
 @testset "Spectral counter intersections use actual particle ids, turns and BPM occurrences" begin
     set_global_rng!(seed=5,method=:philox)
     id = Octopus._unheld_rng_id(Octopus.next_rng_id!()+1_000_000)

@@ -640,8 +640,8 @@ The ONE rule by which an untyped cavity constructor stores the strength
 route's reference input `gamma0` (plan step 8, fix unit FX-CV2, reviewer lead
 R1b-4), read by the thin cavities (`_rf_cavity_params`,
 `_accelerating_cavity_params`) and the PTC finite-length cavities
-(`_ptc_cavity_reference`): a floating-point number at the precision it was
-GIVEN in, as the voltage route's inputs and the typed forms keep theirs
+(`_ptc_cavity_reference`): a floating-point number, or a dual of one, at the
+precision it was GIVEN in, as the voltage route's inputs and the typed forms keep theirs
 (`_RF_GIVEN_PRECISION_KEYS`), a knob expression as given, any other real
 converted to `T` (the thin cavity's storage type, `Float64` for the PTC
 kinds' floor). Until then the thin cavities converted a `Float32` `gamma0` to
@@ -653,8 +653,10 @@ the thin cavity and accepted the PTC one. Kept as given, the compile derives
 Float32-`gamma0` spelling's `beta0` moved by about 2e-8 relative, to the PTC
 twin's value).
 """
-_stored_reference_input(::Type{T}, x) where {T} =
-    (x isa AbstractFloat || x isa AbstractKnobExpression) ? x : _as_number_or_expression(T, x)
+function _stored_reference_input(::Type{T}, x) where {T}
+    (_primal(x) isa AbstractFloat || x isa AbstractKnobExpression) && return x
+    return _primal(x) === x ? _as_number_or_expression(T, x) : x * one(T)
+end
 
 # The physical-input form takes the compile's reference context (`compile_runtime(spec; reference)`,
 # src/knowledge/Knowledge.jl); every other spelling of the two kinds declares its own reference.
@@ -1260,12 +1262,48 @@ end
 # captured when the task bound this position in the line.
 _cavity_reference_rtol(a, b) = 1.0e-10 + 4 * max(a, b)
 
+# The energies a reference chain compares. A cavity compiles every field in
+# one type, so a derivative in its strength makes gamma0 a dual number too.
+# The ForwardDiff rules (ext/OctopusForwardDiffRules.jl) keep the partials
+# in `_chain_number` and compare them in `_chain_derivatives_agree`, at the
+# tolerance of the values. Terms can cancel in e0/mc2, at a zero crossing and
+# over a closed bump, and leave a partial that is all roundoff. The chain
+# therefore carries the size of the terms from link to link and allows it a few
+# units of roundoff. Random lines needed less than one. `_chain_size` is the
+# size of one declared energy, and `_chain_gain` that of the term a station adds.
+# Any other number is Float64 here and carries no size.
+const _CHAIN_ROUNDOFF = 16
+_chain_number(x) = Float64(x)
+_chain_value(x) = Float64(_primal(x))
+_chain_derivatives_agree(gamma, exit, declared, carried, a, b) = true
+_chain_active(x) = false
+_chain_size(gamma, e0, mc2) = nothing
+_chain_declared_size(spec, gamma) =
+    _primal(gamma) === gamma ? nothing : _chain_size(gamma, _turn_nominal(getparam(spec, :e0)), _turn_nominal(getparam(spec, :mc2)))
+_chain_gain(strength, phase, beta0, gamma0) = nothing
+_chain_larger(a, ::Nothing) = a
+_chain_larger(::Nothing, b) = b
+_chain_larger(::Nothing, ::Nothing) = nothing
+_chain_advance(size, ::Nothing) = size
+_chain_advance(size, gain) = size + gain
+function _chain_eps(::Type{T}) where {T}
+    P = typeof(_primal(zero(T)))
+    return P <: AbstractFloat ? Float64(eps(P)) : eps(Float64)
+end
+
+# A beam's reference and a reference_program hold plain numbers. An active
+# derivative compared with them, or stored in them, would be lost.
+function _chain_plain(x, refusal)
+    _chain_active(x) && throw(ArgumentError(refusal))
+    return _chain_value(x)
+end
+
 function _turn_cavity_reference!(row, spec, T; typed_gamma=false)
     e0 = getparam(spec, :e0)
     gamma0 = getparam(spec, :gamma0)
     mc2 = getparam(spec, :mc2)
     charge = getparam(spec, :charge, 1)
-    op_eps = T <: AbstractFloat ? Float64(eps(T)) : eps(Float64)
+    op_eps = _chain_eps(T)
     return (; e0=_turn_field!(row, e0), gamma0=_turn_field!(row, gamma0),
               mc2=_turn_field!(row, mc2), charge=_turn_field!(row, charge),
               typed_gamma=Val(typed_gamma), context=_REFERENCE_CONTEXT[],
@@ -1282,7 +1320,7 @@ function _check_turn_cavity_reference(source, ref, gamma0, mc2, charge, precisio
     if mc2 !== nothing
         _check_strength_route_particle(source, mc2, charge)
         if ref !== nothing
-            m_eps = mc2 isa AbstractFloat ? Float64(eps(typeof(mc2))) : eps(Float64)
+            m_eps = _chain_eps(typeof(mc2))
             (charge == ref.charge &&
              abs(mc2 - ref.mc2) <= _cavity_reference_rtol(precision, m_eps)*ref.mc2) ||
                 throw(ArgumentError("$(source): charge = $(charge), mc2 = $(mc2) disagree with " *

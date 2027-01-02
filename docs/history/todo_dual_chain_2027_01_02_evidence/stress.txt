@@ -1,0 +1,4 @@
+   3 stations,  40000 chains  largest mismatch 0.910 eps of the size, refused links 0
+  30 stations,   4000 chains  largest mismatch 0.772 eps of the size, refused links 0
+ 300 stations,    400 chains  largest mismatch 0.469 eps of the size, refused links 0
+exit 0

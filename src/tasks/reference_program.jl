@@ -459,8 +459,11 @@ _ProgrammedRing(ref) = _ProgrammedRing([ref],Float64[],Float64[],_RingGain[],0.,
 
 # As in _program_reference, keep the common numeric path independent
 # of the reference's input key and of the symbolic operator table.
+const _PROGRAM_GAIN = "the gains of a ThinAcceleratingCavitySpec must reach the energies of the " *
+    "reference_program, which are plain numbers, so its voltage, strength and phase carry no derivative. To differentiate " *
+    "with respect to them, track without a reference_program and declare the reference of every cavity"
 function _station_exit(r, voltage, amplitude, phase)
-    gain = (voltage ? r.charge : r.p0c) * Float64(amplitude) * cos(Float64(phase))
+    gain = (voltage ? r.charge : r.p0c) * _chain_plain(amplitude,_PROGRAM_GAIN) * cos(_chain_plain(phase,_PROGRAM_GAIN))
     E = r.E0 + gain
     isfinite(E) && E > r.mc2 || throw(ArgumentError(
         "ThinAcceleratingCavitySpec: exit energy $E eV must be finite and above rest energy $(r.mc2) eV"))
@@ -485,7 +488,7 @@ function _flight_length(ring)
     return ct
 end
 
-_ring_operand(x) = Float64(x)
+_ring_operand(x) = _chain_value(x)  # the compile refused an active derivative (`_station_exit`)
 _ring_operand(x::_TurnSlot) = x
 function _bind_ring!(ring, bindings)
     for b in bindings

@@ -5296,7 +5296,7 @@ function _local_collision_energy(blocks,plan,ref,beam,j,turn)
     station = isempty(blocks.stations) ? nothing : blocks.stations[j]
     (station === nothing || beam.reference === nothing) && return _collision_energy(beam)
     op = station isa _TurnCell ? station.value : station
-    return _turn_exit_gamma(op)*beam.reference.mc2
+    return _chain_plain(_turn_exit_gamma(op), "a collision needs a plain energy at its station")*beam.reference.mc2
 end
 
 function _prepare_collision_kicks!(h,a,b,beam1,beam2,turn)

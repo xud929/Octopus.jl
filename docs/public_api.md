@@ -1562,6 +1562,20 @@ When ForwardDiff promotes a fixed length along with a field such as
 `L` itself, including a nested partial, is refused by the survey.
 Use fixed geometry when differentiating a field through a task.
 
+A line may hold several cavities with ForwardDiff duals in their
+fields. The reference chain compares neighbouring energies and then
+their derivatives at the same tolerance. After a
+`ThinAcceleratingCavitySpec` give the next cavity
+`gamma0 = compile_runtime(spec).gamma1`, where `spec` is the
+accelerating cavity without offsets, pitches or rolls. Beside a
+voltage give `e0 = gamma0*mc2`. A plain number there is refused when
+the exit has a derivative, since the next map would lose it. A plain
+`strength` beside `gamma0` holds the normalised kick fixed. Use the
+voltage form to hold the voltage fixed. If `spec` holds a turn value,
+read `compile_runtime(spec).base.gamma1` and choose a nominal that
+gives the turn's own exit. `ReferenceParticle` and
+`reference_program` hold plain energies and take no derivative.
+
 Composition omits `nothing` children. A runtime tuple passed to `track!`,
 `one_turn_matrix` or `analyze` must instead contain callable operations.
 Only fused tracking traverses nested tuples. Use a compiled line for a

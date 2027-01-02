@@ -459,3 +459,18 @@ in a later batch. Preserve the opening IDs and price a verifiable step
 of the strongest objective before choosing a shorter task.
 The [Stage 1 record](history/todo_prioritization_2027_01_01.md) shows
 how to reproduce the time split and check both prompt routes.
+
+## Judge roundoff apart from agreement (2027-01-02)
+
+In the [cavity chain review](history/audit_todo_dual_chain_2027_01_02.md)
+two energies agreed while their derivatives did not. The check was the
+only place that saw both numbers. Move one finite step along the seed
+and ask whether the numeric check still accepts the line before taking
+the value of a dual. A tolerance relative to the derivative then
+refused correct lines, since a cancelled derivative is all roundoff.
+Comparing with the size of the cancelled terms at the same 1e-10
+accepted them, and also accepted a derivative wrong by 17% behind a
+large seed that had cancelled. Allow that size a few units of roundoff
+and hold the quantity itself to the tolerance. Test a residue that must
+pass and a small real difference that must fail on the same line.
+Follow each printed remedy on a placed, a live and a plain element.

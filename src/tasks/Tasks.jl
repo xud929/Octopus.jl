@@ -3506,6 +3506,14 @@ what the elements declare, which is the energy half of the survey channel in
 the ownership the design note chose (declare-and-check, not store-and-repair).
 The two walks are matched one to one: the survey bind just counted both kinds
 on both sides, so a mismatch here is the two-walker divergence it reports.
+
+For ForwardDiff duals the values are compared as above and their partials at
+the same tolerance (`_chain_derivatives_agree`), plus the roundoff of the
+terms that formed them along the chain. A strength derivative leaves a
+ring's fixed `gamma0` with zero partials. Behind an accelerating cavity the
+next declaration must follow the exit with its derivative. A fixed number there
+is refused, because a numeric line breaks after one step along the seed and
+the second cavity would silently lose the change of its reference.
 """
 function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_link(entries))
     events = Tuple{Float64,Float64,Any}[]
@@ -3538,6 +3546,7 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     # rule (its tolerance below, the beam's reference a Float64 link); `nothing` without a beam, or under a
     # reference_program, whose entrance check owns the energy (`_chain_beam_link`).
     running = beam.gamma
+    carried = nothing
     from_beam = running !== nothing
     prev_s = 0.0
     prev_eps = running === nothing ? 0.0 : eps(Float64)
@@ -3553,7 +3562,7 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
         if _is_thin_reference_cavity(kind(spec))
             op = compiled[(ithin += 1)]
             ckind = op isa ThinAcceleratingCavity ? :accelerating : :ring
-            g0 = Float64(op.gamma0)
+            g0 = _chain_number(op.gamma0)
             op_eps = max(Float64(eps(float(typeof(real(op.gamma0))))), _declared_reference_eps(spec))
             ptc = nothing
         else
@@ -3564,18 +3573,24 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             op_eps = max(op_eps, _declared_reference_eps(spec))
             ptc = _ptc_cavity_constructor(kind(spec))
         end
+        v0 = _chain_value(g0)
+        declared = _chain_declared_size(spec, g0)
         # The species first: a cavity declaring a particle (a stored `mc2` and `charge`: the voltage route's, or the
         # strength route's beside `gamma0`) declares the beam's, whatever its energy (`_cavity_declared_species`).
         beam.reference === nothing ||
-            _check_cavity_species(beam.reference, spec, ckind, s, i, length(events), op_eps, g0;
+            _check_cavity_species(beam.reference, spec, ckind, s, i, length(events), op_eps, v0;
                                   ramp=get(beam, :ramp, nothing))
         if running !== nothing
-            rel = abs(g0 - running) / running
+            local_gamma = _chain_value(running)
+            rel = abs(v0 - local_gamma) / local_gamma
             rel <= _cavity_reference_rtol(op_eps, prev_eps) || throw(ArgumentError(from_beam ?
-                _beam_cavity_reference_message(beam.reference, spec, ckind, s, i, length(events), g0;
+                _beam_cavity_reference_message(beam.reference, spec, ckind, s, i, length(events), v0;
                                                ramp=get(beam, :ramp, nothing)) :
                 _reference_chain_break_message(
-                    ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(spec); ptc=ptc)))
+                    ckind, s, i, length(events), v0, local_gamma, prev_s, _takes_reference_context(spec); ptc=ptc)))
+            _chain_derivatives_agree(g0, running, declared, carried, op_eps, prev_eps) || throw(ArgumentError(
+                "cavity reference chain broken at the $(ckind) cavity at s = $(s) (cavity $(i) of $(length(events))): " *
+                _chain_derivative_message(v0, from_beam)))
         end
         # The same spec may be placed on both sides of an accelerating
         # cavity. Consume dynamic placements in chain order, including
@@ -3598,20 +3613,22 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             # The exit in Float64 from the compiled entry values, the arithmetic
             # the spec walk applied to the stored ones (the compiled `gamma1`
             # is the same formula in the element's own type).
-            g1 = ring === nothing ? _turn_exit_gamma(op) : Float64(op.gamma1)
+            g1 = ring === nothing ? _turn_exit_gamma(op) : _chain_number(op.gamma1)
             running = g1
+            gain = _chain_gain(op)
             if ring !== nothing
                 local_ref = ring.refs[(station += 1)]
             elseif local_ref !== nothing
-                local_ref = ReferenceParticle(; charge=local_ref.charge, mc2=local_ref.mc2,
-                                               E0=g1*local_ref.mc2)
+                local_ref = _station_exit_reference(op, local_ref)
             end
         else
             running = g0
+            gain = nothing
         end
+        carried = _chain_advance(_chain_larger(declared, carried), gain)
         if build !== nothing && !isempty(build.requests)
             moving = programmed || any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
-            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running,
+            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running, size=declared, gain=gain,
                                 precision=op_eps, index=cell === nothing ? 0 : position))
         end
         prev_s = s
@@ -3644,7 +3661,7 @@ function _declared_reference_eps(spec)
         # The strength route's `mc2` (its particle beside gamma0, the owner's answer 11 of 2026-12-08) enters no
         # energy: its precision is the species check's own (`_cavity_declared_species`), never the energy's.
         key === :mc2 && !hasparam(spec, :e0) && continue
-        v = getparam(spec, key, nothing)
+        v = _primal(getparam(spec, key, nothing))
         v isa AbstractFloat && (e = max(e, Float64(eps(typeof(v)))))
     end
     return e
@@ -3655,7 +3672,7 @@ end
 # reference in scope it compiled against (`_REFERENCE_CONTEXT`; the compile refused it by name when none was).
 function _ptc_chain_gamma(spec, context)
     T = numeric_type(spec)
-    op_eps = T <: AbstractFloat ? Float64(eps(T)) : eps(Float64)
+    op_eps = _chain_eps(T)
     if _takes_reference_context(spec)
         context isa ReferenceParticle || error(
             "the reference-chain walk met a physical-input $(_ptc_cavity_constructor(kind(spec))) with no reference " *
@@ -3663,10 +3680,24 @@ function _ptc_chain_gamma(spec, context)
         return Float64(reference_gamma(context)), op_eps
     end
     # the voltage route (plan step 7) declares its energy: gamma0 derived from e0 and mc2 as its compile derives it
-    _ptc_voltage_route(spec) && return Float64(_reference_pair_fold(_turn_nominal(getparam(spec, :e0)),
+    _ptc_voltage_route(spec) && return _chain_number(_reference_pair_fold(_turn_nominal(getparam(spec, :e0)),
                                                                     _turn_nominal(getparam(spec, :mc2));
                                                                     source=_ptc_cavity_constructor(kind(spec)))[2]), op_eps
-    return Float64(_turn_nominal(getparam(spec, :gamma0))), op_eps
+    return _chain_number(_turn_nominal(getparam(spec, :gamma0))), op_eps
+end
+
+# Two energies agree and their derivatives do not. The derivative belongs to
+# no family of lines this chain admits, since one step along it breaks the
+# agreement.
+function _chain_derivative_message(gamma, from_beam)
+    from_beam && return "its gamma0 = $(gamma) is the executing beam's, but it carries a derivative and the beam's " *
+        "reference is a plain number. Differentiate at a fixed gamma0, or track the beam's coordinates, " *
+        "execute!(task, beam.rep), on a line whose cavities all declare a reference."
+    return "its gamma0 = $(gamma) agrees with the chain's local reference, but their derivatives differ. Give it " *
+        "the local reference with its derivative. After a ring cavity that is the same gamma0. After an accelerating " *
+        "cavity it is the exit, gamma0 = compile_runtime(spec).gamma1, where spec is that cavity without its offsets, " *
+        "pitches and rolls. If the spec holds a turn value, use compile_runtime(spec).base.gamma1 and give the turn " *
+        "value a nominal with the turn's own exit. Beside a voltage give e0 = gamma0*mc2."
 end
 
 """
@@ -3722,9 +3753,12 @@ function _cavity_declared_species(spec)
     (_takes_reference_context(spec) || !hasparam(spec, :mc2)) && return nothing
     mc2 = _turn_nominal(getparam(spec, :mc2))
     charge = _turn_nominal(getparam(spec, :charge, 1))
-    m_eps = mc2 isa AbstractFloat ? Float64(eps(typeof(mc2))) : eps(Float64)
-    return (charge=Float64(charge), mc2=Float64(mc2), eps=m_eps)
+    m_eps = _chain_eps(typeof(mc2))
+    return (charge=_chain_plain(charge, _CAVITY_PARTICLE), mc2=_chain_plain(mc2, _CAVITY_PARTICLE), eps=m_eps)
 end
+const _CAVITY_PARTICLE = "a cavity's charge and mc2 name the executing beam's particle, whose charge and mc2 are plain " *
+    "numbers. To differentiate with respect to them, track the beam's coordinates, execute!(task, beam.rep), " *
+    "without a reference_program"
 
 # The species half of the beam link: the declared charge exactly, the declared rest energy within the chain's
 # relative tolerance (1e-10 plus four units of roundoff of the less precise of the cavity's type and the precision
@@ -3743,7 +3777,7 @@ function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i
         (voltage_route ? _cavity_voltage_text(spec) : _cavity_strength_text(spec)) * ", reference = " *
         "beam.reference), or " * _physical_input_text(spec) * ", or track a beam on the cavity's reference, " *
         "$(_cavity_reference_text(declared.charge, declared.mc2,
-                                   voltage_route ? Float64(_turn_nominal(getparam(spec, :e0))) / declared.mc2 : g0))." :
+                                   voltage_route ? _chain_value(_turn_nominal(getparam(spec, :e0))) / declared.mc2 : g0))." :
         _ramp_cavity_remedy(spec, ctor)
     throw(ArgumentError(
         "cavity reference chain broken: the $(ckind) cavity at s = $(s) m (cavity $(i) of $(n), $(ctor)) declares " *

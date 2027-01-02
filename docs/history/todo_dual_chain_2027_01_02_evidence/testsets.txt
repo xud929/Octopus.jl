@@ -1,0 +1,24 @@
+Testset | result
+Two cavities on one reference keep a static derivative through the chain check
+  green |  Pass Total Time  196 196 1m35.6s
+  red |  Pass Error Total Time  1 1 2 33.5s
+An accelerating link keeps a derivative only when the next reference follows it
+  green |  Pass Total Time  144 144 1m43.8s
+  red |  Pass Fail Error Total Time  27 14 1 42 39.5s
+A reference in scope is the chain's entry link for a dual cavity
+  green |  Pass Total Time  58 58 59.9s
+  red |  Pass Fail Total Time  45 21 66 57.7s
+A programmed ring keeps the derivative of a cavity that does not accelerate
+  green |  Pass Total Time  15 15 48.5s
+  red |  Pass Fail Error Total Time  10 6 1 17 38.9s
+A cancelled derivative is judged by the terms that formed it along the whole chain
+  green |  Pass Total Time  183 183 1m41.7s
+  red |  Pass Fail Error Total Time  108 82 1 191 55.7s
+Mutants of the fifth testset
+  forget |  Pass Fail Total Time  178 9 187 1m35.2s
+  quotient |  Pass Fail Total Time  183 32 215 1m33.3s
+  product |  Pass Fail Total Time  182 1 183 1m40.9s
+  values |  Pass Fail Total Time  107 38 145 1m47.3s
+  loose |  Pass Fail Total Time  175 4 179 1m42.8s
+  live_station |  Pass Fail Total Time  182 2 184 1m39.1s
+  live_ptc |  Pass Fail Total Time  183 1 184 1m41.5s
