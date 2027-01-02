@@ -118,6 +118,9 @@ for automatic successor sessions. The second set the delivery rule.
   the join. A red run is repaired before the next push. The job logs
   need a login, so CI is recorded as job results with the logs not
   inspected.
+- **Subagents.** Added by the owner during the run. Any coordinator may
+  fan out its own subagents for as long as the work needs them. Each
+  works in its own clone and one coordinator integrates.
 - **Work.** One writer, two read-only reviewers per row, one GPU
   workload and one suite at a time, one retry per task, a stop after two
   consecutive attempts without progress. Numerical tolerances stay.
@@ -132,3 +135,16 @@ for automatic successor sessions. The second set the delivery rule.
 | Coordinator sessions | 1 of 6 used |
 | Automatic launches | 0 of 5 used, plus one test launch |
 | Deliveries | No count limit, one passing gate each |
+
+## Corrections during the run
+
+The opening table suggested a mesh part in the proton's growth. That was
+wrong. The stored runs at mesh 64 show its rate falling at every particle
+count, at one million from 8.6e-6 per turn over turns 1 to 100 to 0.7e-6
+over turns 1200 to 1500. The 1.75e-6 is the mean of a relaxation that
+1500 turns do not outlast. The electron is flat from turn 300. Runs of
+6000 turns were added. The decision rule is unchanged, and its result
+will be reported beside the slopes per window.
+
+The two columns from the Float32 study used a script that subtracted the
+centroid twice. The effect on a slope is below 1e-9 per turn.

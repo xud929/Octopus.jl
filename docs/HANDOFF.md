@@ -1,147 +1,79 @@
-# Octopus · proposed Claude Code TODO trial
+# Octopus · Claude Code TODO campaign, first transfer
 
-**Status: approved, 2027-01-01.** Section 8 governs the active
-**Start the TODO closure loop** campaign in Claude Code. Sections 1
-to 7 are the proposal it answered. The Stage 1 implementation is
-complete locally and rides in the first delivery.
+**Status: approved, 2027-01-01.** Section 8 is the owner's approval. It
+covers this transfer and the successors after it until the expiry there.
 
 ## 1. Verify the transfer
 
-Start in the owner's local main checkout on acnlinj4. The remote
-at preparation was `4282e881`. Expect the local Markdown closeout
-`c493f7d5`, Stage 1 approval `f5a44300` and the commit containing
-this handoff above it. Inspect later changes and preserve the paper
-checkout at `800d7465`. A fresh clone of the remote alone will lack
-the local policy. Verify the working directory and actual revision
-again in each isolated checkout.
-
-```sh
-git status -sb
-git log -8 --oneline --decorate
-git worktree list
-git rev-parse HEAD origin/main
-git ls-remote origin refs/heads/main
-git diff --name-only origin/main HEAD
-tools/agent resume
-tools/agent doctor
-```
-
-For the backlog prompt, `tools/client claude prepare "Start the TODO closure loop"`
-should print the priority guide and exit 2 while approval is pending.
-For the ordinary handoff, `tools/client claude prepare "Start the handoff"`
-should return the session guide and the same approval block. Confirm the live client actually saw
-[AGENTS.md](../AGENTS.md). The [Claude Code entry](../CLAUDE.md)
-imports it. Read it explicitly if necessary and record any fallback.
-Reconcile live clients, checkout ownership, claims, reviews, suites,
-GPU use and CI before any launch. Check [CI 570 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53202786592)
-by SHA, job logs, MPI and join against the [last receipt](history/todo_delivery_4_2027_01_01.md).
+Work in the private clone named in the launch message. It has no push
+remote. Expect a clean tree at the revision of your ticket, a passing
+`campaign chat recover`, and the verifiers of section 3 failing on this
+revision. Check `date +%s` against the expiry before each long step.
 
 ## 2. Done and owed
 
-The [previous Codex campaign](history/todo_closure_2027_01_01.md)
-completed 15 ledger tasks across four verified deliveries. Its
-last full CUDA gate and CI cover `4282e881`. The local closing
-record passed its Markdown fast lane. [Stage 1](history/todo_prioritization_2027_01_01.md)
-adds a common policy, routing and offline controls. The Python
-changes require a full four-thread gate on the final combined
-tree before the next authorized push. Carry all local commits.
-The two historical Gaussian timing flags remain under review.
-No live Claude Code trial has been run for Stage 1.
+- The ledger is ranked in the [assessment](history/todo_assessment_2027_01_01.md).
+- The emittance-growth scan for row 63 runs unattended on the GPU from a
+  frozen checkout. The attended session owns it, its script, the
+  correction of `validation/float32_solver_emittance_growth.jl` and that
+  row's record. Leave them alone.
+- Another agent of the attended session studies row 70.1.
+- The full CUDA gate and the push are owed. Both belong to the attended
+  session. The Stage 1 commits below this one ride in the first push.
 
-## 3. Choose the objective from the prompt
+## 3. The next tasks
 
-**Start the TODO closure loop** is the proposed cross-client trial.
-Use [TODO prioritization](guides/todo_prioritization.md) on the
-entire current ledger. Reconcile unfinished work first. Bring a
-ranked shortlist, exclusions, the strongest alternative, estimated
-cost and a verifiable first milestone to one startup interview.
-The prior time deferral of OCT-SUITE-BINDINGS gives it no preference.
-Do not preselect a task from this handoff. After approval, preserve
-the opening ledger, dated assessment, work in progress and remaining
-authority through each transfer. Reassess at each batch boundary.
+Two rows, one coordinator each, in this order. Candidate patches exist.
+They were written by agents that reviewed only their own work, so treat
+them as proposals.
 
-**Start the handoff** keeps the separate [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md).
-Propose OCT-LOOP-LESSONS first. Verify that a missing, stale, unrelated
-or private-only lesson disposition fails at transfer and delivery.
-Preserve both valid outcomes and interrupted recovery. OCT-SHARD-HEADER
-is already closed. Use another eligible example when that trial
-reaches engineering work.
+| Row | Candidate | Settle before accepting |
+|---|---|---|
+| OCT-DUAL-REFERENCE-CHAIN | `dual_chain.patch`, `dual_chain.md` | Does any numeric line change, in value, message or allocation on a live turn? Is refusing a plain next gamma0 behind a seeded station right? Is the scale of a partial sound? |
+| OCT-DUAL-BEAM | `dual_beam.patch`, then `dual_beam_after_chain.patch`, `dual_beam.md` | Are the discarded partials always zero? Can any accelerating exit reach the stored reference unseen? Merge `_fixed_number` and `_chain_plain` into one helper |
 
-Apply the matching startup row, Start or end a session, Understand
-current work and each selected task's routes in AGENTS.md. Review
-and commit the evidence, lessons and ledger together. Require the
-targeted neighbour audit and verification matrix on the assembled
-batch. Test infrastructure needs the skip banner and layout checks.
+For each row: reproduce the failure, have two fresh read-only reviewers
+attack the patch, reproduce their leads, fix what stands, run the new
+testsets red and green and the touched suite files, audit the
+neighbours, then commit code, record, evidence, index, lesson and ledger
+together. Each patch lists neighbour defects it did not fix. Confirm them
+and open ledger rows with stable OCT identifiers and completion tests.
+The routing rows are Diagnose or fix a defect, Add or modify an element,
+and Finish and commit any change. The class is element kernels and
+`compile_runtime`, so the full gate is owed before the push.
 
-## 4. Recommended setup
+## 4. Setup
 
-Propose 24 hours starting at approval, with a five-hour reserve for
-verification, retries, delivery, CI and closeout. Check the
-[actual durations](history/todo_closure_2027_01_01.md#deliveries) and current
-host load before setting the reserve. If 19 hours are available for
-engineering, the guide's default shares give 15 h 12 min to P0/P1,
-2 h 51 min to P2 and 57 min to P3. These are planning targets.
-
-Record the Claude Code version, actual model, effort and available
-capabilities. Prefer high effort, one writer, two independent
-read-only reviewers per round, a private local clone with no push
-remote, private queue and tested backups. Allow one host suite,
-one GPU workload, private first depots, four Julia threads and up
-to eight suite workers. Check capacity for fresh coordinator sessions,
-distinct reviewer identities, recovery and authenticated CI logs.
-When a capability is missing, disclose it in the interview and
-propose a supported supervised mode. Distinguish an owner-assisted
-transfer, a reviewer and an executable worker from an automatically
-launched fresh coordinator.
+This session's model at its effort. Fan out subagents as the work needs,
+each in its own clone. Use the shared locks for the GPU and for any
+`Pkg.test`. Neither row needs the GPU. Estimate 45 to 60 minutes per row.
+Reserve the next launch before making it, then launch once.
 
 ## 5. Reading
 
-Read AGENTS.md and this file first, then the [session guide](guides/session_handoff.md),
-[live ledger](todo.md) and [lessons](experiences.md) in full, applicable
-topics, [standing decisions](experiences/decisions.md), [pending choices](decisions.md)
-and [deferred triggers](deferred.md). For the backlog prompt apply
-the [priority guide](guides/todo_prioritization.md) and [campaign procedure](guides/campaign.md#running-the-todo-closure-loop). Review
-[the client comparison](history/todo_prioritization_2027_01_01.md#comparing-clients)
-and [local closeout](guides/agent_workflow.md#close-out-once).
+[AGENTS.md](../AGENTS.md), this file, the [priority guide](guides/todo_prioritization.md),
+the [assessment](history/todo_assessment_2027_01_01.md), the
+[campaign procedure](guides/campaign.md#a-bounded-sequence-of-coordinators),
+[lessons](experiences.md) with the [magnet](experiences/magnets.md),
+[turn](experiences/turns.md) and [beam](experiences/beam.md) topics, the
+[finding](history/audit_todo_dual_cavities_2027_01_01.md), and the two
+reports with their patches.
 
-## 6. One startup interview
+## 6. Open questions
 
-Verify the transfer read-only. Ask all questions together with defaults
-the owner can approve or amend in one reply.
+None for these rows. A question for the owner goes into the ledger or
+the next handoff, and the work it does not block continues.
 
-- How long should the campaign run? Propose 24 hours. Specify the
-  start, time zone, expiry, reserve and what stays local at a stop.
-- Should the owner cap coordinator sessions, including the first?
-  Propose no additional count limit within the time budget. Record
-  any lower cap across plans. Reviewers are separate.
-- May Claude Code launch fresh coordinators automatically? Propose
-  one per verified transfer while authorized and eligible, if supported.
-  Otherwise agree on how the owner will resume. Specify recovery,
-  pause, revocation, one retry per task and a stop after two consecutive
-  attempts without progress. Use the earliest approved stop.
-- Confirm ranked scope, time shares, milestones, findings and exceptions,
-  permitted inputs, edits, roles, host, storage, backups and checks.
-- Confirm local commits and whether the original attended writer may
-  push each three to five substantive commits to main, including
-  multiple deliveries within the window. Require the exact passing
-  tree and unchanged upstream. Monitor CI by SHA and attempt through
-  the join. Continue independent work during CI and hold the next
-  delivery until the preceding watch is reconciled.
+## 7. Risks
 
-Wait for the owner's reply. Record it below and set the status
-before other edits. Preserve one absolute deadline and remaining
-limits across plans. OCT-AUTH remains pending.
-
-## 7. Risks and comparison
-
-Preserve the initial read-only proposal after approval. Compare
-priority reasons, handling of discoveries, budget and transfer
-continuity, verification outcomes and all skips. The earlier run
-predated the policy. Report differences in available tools separately
-from differences in judgment. Adapter parity alone cannot establish
-live client behavior. Preserve every active claim and reconcile any
-lost response. A ticket alone proves no launch. Keep one writer,
-avoid duplicate jobs and preserve all scientific tolerances.
+- A dropped partial is silent. Ask of each conversion whether its source
+  is already plain or whether it stores a result.
+- The patches overlap in `Tasks.jl` and `turn_plan.jl`. Stage the first,
+  then apply the second with `git apply --3way`.
+- The reports' suite runs covered named files only, on the CPU.
+- The queue wants the last handoff of its plan to await approval. That
+  ends this two-row plan, not the owner's approval. Say so in it, and
+  carry section 8 over unchanged.
 
 ## 8. Approval
 
@@ -184,6 +116,14 @@ per task. Stop after two consecutive attempts without progress, on
 ambiguous ownership, or when nothing eligible fits. Preserve every
 numerical tolerance. Decisions, deferred work, protected declarations,
 private inputs and the OCT-LOOP plan are out of scope.
+
+**Subagents, owner amendment during the run.** The owner asked that
+work be fanned out to subagents for as long as it needs them, and that
+each successor may fan out its own. Independent rows can therefore be
+prepared in parallel, each in its own clone. One coordinator still
+integrates and commits. The GPU and the test suite stay exclusive,
+through `gpu.lock` and `suite.lock` in the campaign directory. The
+deadline, scope and delivery terms do not change.
 
 **Delivery.** The owner wrote that whenever the local commits hold
 several significant ones they can trigger a push, that work continues
