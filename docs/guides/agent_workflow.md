@@ -21,8 +21,12 @@ tools/agent prepare "Start the handoff"
 tools/agent prepare "Start the TODO closure loop"
 ```
 
-These commands print the selected instructions. Exit 2 is expected
-when approval is pending. The coding agent handles the interview.
+These commands print the selected instructions. The TODO route
+includes the full [priority guide](todo_prioritization.md) in
+`routes[].required_guides`. This field comes from Markdown links to
+guides in the selected row’s **Read first** cell. The ordinary
+handoff keeps its recorded plan. Exit 2 is expected when approval
+is pending. The coding agent handles the interview.
 Use a specific phrase since `Start` alone matches several tasks.
 For other tasks, select a route and any applicable topic or item.
 
@@ -167,6 +171,15 @@ for local use. The bridge maps `SessionStart` to resume and `Stop` or
 `SessionEnd` to status. Events never perform the review, and an abrupt
 shutdown can omit an event entirely. Keep any native bindings opt-in
 and machine-local. No client configuration ships enabled.
+
+[CLAUDE.md](../../CLAUDE.md) contains a single [Claude Code import](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)
+of [AGENTS.md](../../AGENTS.md). This keeps both prompts and the
+routing table in one file. At the start of a live comparison check
+that the client actually loaded the project instructions. Read
+`AGENTS.md` directly if needed and record that fallback. Running
+`tools/client claude prepare` tests the repository adapter only.
+A live trial must report the actual client capabilities, approvals,
+sessions and results separately.
 
 ## Check a change to the workflow
 

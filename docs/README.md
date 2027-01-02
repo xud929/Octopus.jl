@@ -644,6 +644,9 @@ Procedures, one per task class, routed from the Task Routing table in
 - [`guides/documentation.md`](guides/documentation.md) — docstrings as the
   authority, generated and volatile documents, the `docs/` taxonomy, the
   index, and what `AGENTS.md` itself may carry.
+- [Choosing TODO work by significance](guides/todo_prioritization.md)
+  covers impact, the startup interview, time allocation, milestones,
+  discoveries and the priority assessment carried between sessions.
 - [`guides/session_handoff.md`](guides/session_handoff.md) — handing work
   between sessions of a multi-session plan: when to hand off, the tracked
   latest handoff and the untracked archive, the template, and the owner's
@@ -924,7 +927,8 @@ reference material, not API docs; the implementing code links back to them.
   [deferred work and triggers](deferred.md).
 - [Start the handoff](guides/session_handoff.md#how-the-next-session-starts)
   continues the recorded plan. [Start the TODO closure loop](guides/campaign.md#running-the-todo-closure-loop)
-  selects eligible backlog work. Both use the [same startup checks](guides/campaign.md#start-from-a-coding-session).
+  ranks eligible backlog work with the [priority guide](guides/todo_prioritization.md).
+  Both use the [same startup checks](guides/campaign.md#start-from-a-coding-session).
   The [OCT-LOOP design](design/campaign.md#oct-loop) describes the proposed cycle and delivery checks.
 - [Agent workflow](guides/agent_workflow.md) — terminal commands, search,
   graph, client adapters, interruptions and closeout.
@@ -1087,6 +1091,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_migration_repeats_2026_12_31_unit_reports -->
 <!-- indexed-wholesale: history/todo_migration_repeats_2026_12_31_evidence -->
 
+- [Stage 1 TODO prioritization](history/todo_prioritization_2027_01_01.md)
+  records the owner decision, routing controls and proposed cross-client trial.
 - [Supervised TODO closure, January 1](history/todo_closure_2027_01_01.md)
   reconciles the original ledger, discoveries, 15 completed tasks,
   coordinator transfers, four deliveries and remaining work.

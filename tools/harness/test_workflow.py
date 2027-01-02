@@ -294,12 +294,13 @@ class Clients(unittest.TestCase):
                 or file
                 in (
                     "AGENTS.md",
+                    "CLAUDE.md",
                     "docs/experiences.md",
                     "docs/todo.md",
                     "docs/decisions.md",
                     "docs/deferred.md",
                 )
-                or file.startswith("docs/experiences/")
+                or file.startswith(("docs/experiences/", "docs/guides/"))
             ):
                 (root / file).parent.mkdir(exist_ok=True, parents=True)
                 shutil.copy2(ROOT / file, root / file)
@@ -311,6 +312,52 @@ class Clients(unittest.TestCase):
         r = subprocess.run(cmd + list(args), cwd=self.root, capture_output=True, text=True, input=stdin)
         self.assertEqual(r.returncode, code, (r.stdout[-200:], r.stderr))
         return json.loads(r.stdout) if r.stdout else r.stderr
+
+    def test_startup_prompts(self):
+        path = "docs/guides/todo_prioritization.md"
+        handoff = self.root / "docs/HANDOFF.md"
+        approved = handoff.read_text()
+        for status, code in (("awaiting approval", 2), ("approved", 0)):
+            handoff.write_text(approved.replace("Status: approved", "Status: " + status))
+            for prompt, guide in (("Start the handoff", "session_handoff.md"),
+                                  ("Start the TODO closure loop", "campaign.md")):
+                with self.subTest(status=status, prompt=prompt):
+                    args = ("--begin", "blocked") if code == 2 else ()
+                    plans = [self.call("prepare", prompt, *args, client=c, code=code)
+                             for c in ("", "codex", "claude")]
+                    self.assertEqual(plans[0], plans[1])
+                    self.assertEqual(plans[0], plans[2])
+                    self.assertEqual(bool(plans[0]["blocked"]), code == 2)
+                    route, = plans[0]["routes"]
+                    self.assertEqual(route["task"], prompt)
+                    self.assertEqual(route["guide"], f"`{guide}`")
+                    if prompt == "Start the TODO closure loop":
+                        self.assertIn(path, route["first"])
+                        self.assertEqual(route["required_guides"], {path: read(path)})
+                    else:
+                        self.assertNotIn(path, json.dumps(plans[0]))
+                    self.assertFalse(session.location(self.root).exists())
+
+    def test_required_guide_follows_the_task_table(self):
+        # An ordinary handoff remains usable if the backlog guide is unavailable.
+        guide = self.root / "docs/guides/todo_prioritization.md"
+        prompt = "Start the TODO closure loop"
+        guide.write_text("   ")
+        self.assertIn("empty", self.call("prepare", prompt, "--begin", "empty", code=1))
+        guide.unlink()
+        self.assertIn("missing", self.call("prepare", prompt, "--begin", "missing", code=1))
+        self.assertFalse(self.call("prepare", "Start the handoff")["blocked"])
+        self.assertFalse(session.location(self.root).exists())
+        # The routing table owns the path and the guide owns its contents.
+        other = "docs/guides/campaign.md"
+        entry = self.root / "AGENTS.md"
+        entry.write_text(entry.read_text().replace(str(guide.relative_to(self.root)), other))
+        plan = self.call("prepare", prompt, "Start or end", client="claude")
+        self.assertEqual(plan["routes"][0]["required_guides"], {other: read(other)})
+        self.assertNotIn("required_guides", plan["routes"][1])
+
+    def test_claude_imports_shared_instructions(self):
+        self.assertEqual(read("CLAUDE.md").strip(), "@AGENTS.md")
 
     def test_rejected_observation(self):
         self.call("observe", str(os.getpid()), code=1)

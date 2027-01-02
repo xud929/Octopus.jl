@@ -1,7 +1,7 @@
 """Select from the live task table and the public topic links."""
 import re
 
-from catalog import read, require, tracked, LEDGER
+from catalog import links, read, require, tracked, LEDGER
 
 
 def table(text):
@@ -90,7 +90,16 @@ def prepare(phrases, components, item):
         require(len(labels) == 1, f"unknown or ambiguous task {phrase}. See tasks")
         (label,) = labels
         first, guide, finish = route[label]
-        selections.append(dict(task=label, first=first, guide=guide, finish=finish))
+        selection = dict(task=label, first=first, guide=guide, finish=finish)
+        # Inline guide links from "Read first" even while approval is pending.
+        # Keep the main guide and the list of lesson topics separate.
+        for _, path, _ in links("AGENTS.md", first):
+            if path.startswith("docs/guides/") and path.endswith(".md"):
+                require(path in tracked(), "untracked guide " + path)
+                text = read(path)
+                require(text.strip(), "empty guide " + path)
+                selection.setdefault("required_guides", {})[path] = text
+        selections.append(selection)
     require(set(components) <= set(topic), "unknown component. See tasks")
     chosen = {s["task"] for s in selections}
     reading = {

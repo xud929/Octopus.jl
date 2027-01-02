@@ -7,8 +7,11 @@ See the [current handoff](HANDOFF.md) for the active objective.
 The [planning record](history/oct_loop_plan_2026_12_31.md) sets the order
 for the separate [OCT-LOOP trial](design/campaign.md#oct-loop), beginning
 with OCT-LOOP-LESSONS. For **Start the TODO closure loop**,
-use [backlog selection](guides/campaign.md#running-the-todo-closure-loop)
-and the completion tests below. Row order alone sets no priority.
+use the [priority guide](guides/todo_prioritization.md), the
+[startup interview](guides/campaign.md#running-the-todo-closure-loop)
+and the completion tests below. Preserve the ledger order and record
+the ranking separately. The [Stage 1 decision](history/todo_prioritization_2027_01_01.md)
+covers selection and reporting. The coordinator applies the policy.
 
 The [translated bend review](history/audit_todo_translator_dipole_2027_01_01.md)
 closes 60.4. The historical 0.1% cutoff reproduced. The current

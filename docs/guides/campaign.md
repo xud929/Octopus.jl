@@ -14,7 +14,7 @@ The owner need not repeat the launch instructions or write a queue plan.
 | Request | What the coordinator proposes |
 |---|---|
 | **Start the handoff** | Continue the plan in the [latest handoff](../HANDOFF.md), keeping its scope, order, outstanding work and acceptance criteria. |
-| **Start the TODO closure loop** | Work through the [engineering backlog](../todo.md). Reconcile carry-over first, then rank eligible items by value, dependencies and time available. |
+| **Start the TODO closure loop** | Reconcile carry-over and apply the [priority guide](todo_prioritization.md) to the entire [engineering backlog](../todo.md). Propose the most significant objective that can advance. |
 
 Treat capitalization and a final period as immaterial in conversation.
 Quoting or discussing a prompt does not start work. For either request,
@@ -39,28 +39,56 @@ handoff. An expired approval cannot start another campaign.
 
 ### Running the TODO closure loop
 
-At startup, read the ledger and [lessons](../experiences.md) in full.
-Check [pending decisions](../decisions.md), [deferred triggers](../deferred.md)
-and [standing rules](../experiences/decisions.md). Show the owner a
-ranked pool, the first proposed item and its completion test, exclusions
-and reasons, and the time reserved for verification and closeout. A
-planned item in the handoff is a candidate. Keep any unrelated plan
-intact. Agree on the eligible scope and resources in the same interview
-as launch, commit, push and CI limits.
+After reading the handoff, read the [ledger](../todo.md) and
+[lessons](../experiences.md) in full. Apply the [priority guide](todo_prioritization.md)
+at startup and every batch boundary. Every successor reads it and the
+current assessment. Carry unfinished significant work forward. A prior
+deferral or a recent discovery confers no special rank. Keep unrelated
+plans intact.
 
-After approval, apply the [round procedure](../design/campaign.md#one-round)
+Present the [ranked proposal](todo_prioritization.md#propose-the-campaign-once)
+and all permissions in **one interview**. Include these questions with
+proposed defaults that the owner can accept or amend together.
+
+- How long should the campaign run, including verification, CI and
+  closeout? Give the proposed start, time zone, absolute expiry and
+  protected reserve. If the clock starts at approval, record both
+  timestamps immediately upon approval.
+- Should there also be a maximum number of coordinator sessions,
+  including this one? Offer a specific count or no additional cap.
+  A one-session run has zero successors. Reviewers are counted separately.
+- May the client launch fresh coordinators automatically? Specify zero,
+  a maximum, or successive authorized launches within the agreed time,
+  scope and session limits. Ask separately about recovery, pause and
+  revocation. An unlimited count does not imply launch permission.
+- Which objectives, milestones, discovery exceptions and engineering
+  time shares are approved? Include roles, input and edit boundaries,
+  isolation, host, backups, compute, retry and stop rules, checks,
+  local commits, attended publication, branch, batch thresholds, push
+  limits, CI monitoring and unfinished work.
+
+Apply the earliest stop across the whole campaign. Enter the answer
+in the handoff before any other edit. After approval, commit the dated
+assessment with its opening revision and link it in the next handoff.
+Do not reopen the interview on a covered transfer.
+
+Apply the [round procedure](../design/campaign.md#one-round)
 to each selected item. Reproduce the issue, design and implement the
 change, test it, audit neighbours, and commit evidence, the ledger
 disposition and lessons. Close a row only when its completion test is
-met. Re-read the ledger after every round. Continue within the approved
-pool, recording blocked items and new findings separately. Group
-substantive commits under the agreed [batch rules](../design/campaign.md#batches-and-ci).
+met. Re-read the ledger after every round. Check the remaining
+allocation and dependencies, [triage discoveries](todo_prioritization.md#handle-discoveries)
+and explain any lower-priority selection. Reassess the full ledger
+before freezing another pool. Group substantive commits under the
+agreed [batch rules](../design/campaign.md#batches-and-ci).
 Only an authorized attended writer may push the exact passing tree.
 
-Carry the objective and remaining limits into each handoff. Use a fresh
-coordinator only when the client supports it and the approval covers
-that launch. Stop on a stop request, uncertain ownership, exhausted
-limits or no eligible work that fits. Leave an awaiting handoff with
+Carry the [assessment, milestone and remaining limits](todo_prioritization.md#keep-the-choice-auditable)
+into each handoff. Report impact, time by priority and open risks
+alongside ledger changes. Use a fresh coordinator only when the
+client supports it and the approval covers that launch. Stop when
+the owner requests it, ownership is uncertain, a limit is exhausted
+or no eligible work fits. Leave an awaiting handoff with
 results, open rows and outstanding checks. The [OCT-LOOP design](../design/campaign.md#oct-loop)
 includes capabilities still to implement. Use the existing supervised
 commands below, disclose gaps and keep frozen plans intact.
@@ -94,10 +122,10 @@ reviews and a chain of fresh coordinators to one approved plan.
 
 ### A bounded sequence of coordinators
 
-For a live cross-session trial, ask the owner to specify the eligible
-ledger items, the number of coordinator sessions and automatic launches,
-the execution host and checkout, the total time, recovery and stop
-rules, permitted inputs, edits, checks, and delivery. Record the answer
+For a live cross-session trial include the eligible ledger items,
+duration, any coordinator cap, explicit automatic launch allowance,
+host and checkout, recovery and stop rules, permitted inputs, edits,
+checks and delivery in the startup interview. Record the answer
 in the handoff. A single approval only covers later sessions when the
 owner explicitly includes them. Keep the approval in each intermediate
 handoff. An awaiting handoff blocks execution. Defer work that needs
@@ -155,8 +183,10 @@ campaign chat finish BATCH COORDINATOR ATTEMPT
 - Start once on the correct machine. Give the first ticket to the
   first coordinator. Verify the base, handoff, ledger and prior checks.
   Resolve pending reviews first. Take one ticket, then run
-  `tools/agent prepare` with the applicable task phrases,
-  `--item TASK_ID` and `--begin COORDINATOR` at the claimed revision.
+  `tools/agent prepare` with the applicable task phrases. Include
+  `"Start the TODO closure loop"` on each backlog transfer so the
+  current priority guide accompanies the task. Use `--item TASK_ID`
+  and `--begin COORDINATOR` at the claimed revision.
   Use a fresh local session name. Keep reviewer and coordinator
   identities distinct across all rounds.
 - For each unit reserve with `send` before spawning. Give that reviewer
@@ -220,14 +250,19 @@ has two approved successors.
 
 List each successor exactly once. Count the first coordinator in
 `sessions`. Each task can consume one coordinator session. Set
-`sessions` to the number of tasks in the plan unless the owner sets
-a lower limit, in which case use that limit. A plan with nine tasks can
-therefore allow nine sessions. The owner must still authorize automatic
-launches. A new plan under the same approval inherits the time remaining,
-the reserve and any remaining owner limits. Use positive whole seconds,
-priorities from 0 to 100, and acyclic dependencies
-within the approved pool. Deduct startup time **before** setting the
-original plan duration. The schedule cannot extend that deadline.
+`sessions` to the number of tasks in the plan, capped by the remaining
+owner allowance, including the first coordinator of this plan.
+For example, with six sessions approved and four already spent, a new
+nine-task plan can use at most two sessions. With no additional cap
+it can use nine if time and launch authority permit. A fresh coordinator
+starting a later plan also consumes a session and, when automatic, a
+launch. Keep these campaign totals in the handoff. The scheduler
+checks one plan at a time. Preserve the deadline and reserve on
+transfer.
+
+Use positive whole seconds, priorities from 0 to 100, and acyclic
+dependencies within the approved pool. Deduct startup time **before**
+setting the original plan duration. The schedule cannot extend that deadline.
 Reserve time for final checks, publication, CI and closeout. Estimate
 a round including its repeated checks and transfer overhead. An
 estimate controls admission. The reserve also bounds the verifier.
@@ -451,6 +486,7 @@ fresh session ID and echo both IDs. Standard output contains one object.
 
 All requested files must be present as complete text, at most one MiB
 each. Omitted, extra, escaping, hidden and protected paths are refused.
+Worker outputs cannot replace `AGENTS.md` or `CLAUDE.md` at any depth.
 Send diagnostics to stderr. Private logs can contain sensitive data.
 Use a foreground command without daemonized descendants. For the bundled
 [adapters](../../tools/worker) set `worker` to either

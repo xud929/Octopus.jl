@@ -122,8 +122,9 @@ def approve(db, root, plan):
             relative(name)
         require(t["outputs"], "each task must produce a reviewable file")
         for name in t["outputs"]:
-            require(Path(name).name != "AGENTS.md" and name not in outputs and name not in {"docs/todo.md", "docs/README.md",
-                    "docs/HANDOFF.md", "docs/decisions.md", "docs/deferred.md", "docs/registry_snapshot.md"}
+            require(Path(name).name not in {"AGENTS.md", "CLAUDE.md"} and name not in outputs
+                    and name not in {"docs/todo.md", "docs/README.md", "docs/HANDOFF.md",
+                                     "docs/decisions.md", "docs/deferred.md", "docs/registry_snapshot.md"}
                     and not name.startswith(("docs/history/", "tools/")), "protected or repeated output " + name)
             require(not any(Path(name).is_relative_to(other) or Path(other).is_relative_to(name)
                             for other in outputs), "overlapping output paths")

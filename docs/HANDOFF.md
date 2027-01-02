@@ -1,20 +1,24 @@
-# Octopus after the supervised TODO closure loop
+# Octopus · proposed Claude Code TODO trial
 
-**Status: approved, 2027-01-01.** Section 8 covers Stage 1 only.
-The previous authorization
-is retired. All four plans ended in review and all four attended
-deliveries passed CI. No new campaign, successor, service or push
-is authorized.
+**Status: awaiting approval, 2027-01-01.** The owner wants to try
+the TODO closure loop in Claude Code for 24 hours. The Stage 1
+implementation is complete locally. The next run, its duration,
+automatic launches and delivery all need a fresh decision in section 8.
+No campaign, client trial, job or standing permission carries over.
 
 ## 1. Verify the transfer
 
-Use shared main on acnlinj4. Expect a clean checkout with the local
-Markdown closeout above the delivered `4282e881`. Preserve any later
-work and the detached paper checkout at `800d7465`.
+Start in the owner's local main checkout on acnlinj4. The remote
+at preparation was `4282e881`. Expect the local Markdown closeout
+`c493f7d5`, Stage 1 approval `f5a44300` and the commit containing
+this handoff above it. Inspect later changes and preserve the paper
+checkout at `800d7465`. A fresh clone of the remote alone will lack
+the local policy. Verify the working directory and actual revision
+again in each isolated checkout.
 
 ```sh
 git status -sb
-git log -12 --oneline --decorate
+git log -8 --oneline --decorate
 git worktree list
 git rev-parse HEAD origin/main
 git ls-remote origin refs/heads/main
@@ -23,99 +27,121 @@ tools/agent resume
 tools/agent doctor
 ```
 
-Verify the [campaign counts](history/todo_closure_2027_01_01.md#reproduce-the-counts).
-Check [CI 570](https://github.com/xud929/Octopus.jl/actions/runs/53202786592)
-attempt 1 by SHA, jobs, MPI and join. The private queues, logs,
-backups and earlier immutable checkouts are on the execution host.
-An old queue's release may precede an administrative delivery record.
-Check the release on its own commit and the gate on its own tree.
-Do not repeat a launch or push based on an incomplete observation.
+For the backlog prompt, `tools/client claude prepare "Start the TODO closure loop"`
+should print the priority guide and exit 2 while approval is pending.
+For the ordinary handoff, `tools/client claude prepare "Start the handoff"`
+should return the session guide and the same approval block. Confirm the live client actually saw
+[AGENTS.md](../AGENTS.md). The [Claude Code entry](../CLAUDE.md)
+imports it. Read it explicitly if necessary and record any fallback.
+Reconcile live clients, checkout ownership, claims, reviews, suites,
+GPU use and CI before any launch. Check [CI 570 attempt 1](https://github.com/xud929/Octopus.jl/actions/runs/53202786592)
+by SHA, job logs, MPI and join against the [last receipt](history/todo_delivery_4_2027_01_01.md).
 
 ## 2. Done and owed
 
-The [campaign report](history/todo_closure_2027_01_01.md)
-records 15 task completions and one scheduler change. The
-[last delivery](history/todo_delivery_4_2027_01_01.md) passed
-the four-thread full Julia gate with CUDA on `4282e881` and CI 570.
-It includes a documented skip for the separate line construction.
-The local closing record and this handoff belong in the next
-authorized delivery. Recheck the actual unpushed diff. Use the
-fast lane only for qualifying Markdown alone and the full gate
-for a combined implementation batch.
+The [previous Codex campaign](history/todo_closure_2027_01_01.md)
+completed 15 ledger tasks across four verified deliveries. Its
+last full CUDA gate and CI cover `4282e881`. The local closing
+record passed its Markdown fast lane. [Stage 1](history/todo_prioritization_2027_01_01.md)
+adds a common policy, routing and offline controls. The Python
+changes require a full four-thread gate on the final combined
+tree before the next authorized push. Carry all local commits.
+The two historical Gaussian timing flags remain under review.
+No live Claude Code trial has been run for Stage 1.
 
-## 3. Next task
+## 3. Choose the objective from the prompt
 
-**Start the TODO closure loop** selects the [current ledger](todo.md).
-Reconcile unfinished work, then propose a ranked pool. Consider
-OCT-SUITE-BINDINGS first because it was excluded by the prior time
-reserve. Probe typed tuples, constants, explicit globals and
-semicolon groups in the ownership check, extracted runner and mover.
-Check ordinary tuples and annotated methods as controls.
-OCT-PARTICLE-TUNE-METHOD and OCT-RADIATION-PLACEMENT-HINT have
-direct reproductions and are further candidates.
+**Start the TODO closure loop** is the proposed cross-client trial.
+Use [TODO prioritization](guides/todo_prioritization.md) on the
+entire current ledger. Reconcile unfinished work first. Bring a
+ranked shortlist, exclusions, the strongest alternative, estimated
+cost and a verifiable first milestone to one startup interview.
+The prior time deferral of OCT-SUITE-BINDINGS gives it no preference.
+Do not preselect a task from this handoff. After approval, preserve
+the opening ledger, dated assessment, work in progress and remaining
+authority through each transfer. Reassess at each batch boundary.
 
-**Start the handoff** continues the separate [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md).
-Propose OCT-LOOP-LESSONS first. Verify rejection of missing, stale,
-unrelated or private-only dispositions at transfer and delivery.
-Preserve positive, justified exception and interrupted controls.
-OCT-SHARD-HEADER was closed during the backlog campaign. Use the
-highest-value remaining eligible engineering example for the trial.
+**Start the handoff** keeps the separate [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md).
+Propose OCT-LOOP-LESSONS first. Verify that a missing, stale, unrelated
+or private-only lesson disposition fails at transfer and delivery.
+Preserve both valid outcomes and interrupted recovery. OCT-SHARD-HEADER
+is already closed. Use another eligible example when that trial
+reaches engineering work.
 
-Apply Start or end a session, Understand current work, Audit,
-Diagnose, Change public documentation and Finish and commit in
-AGENTS.md alongside each selected route. Test infrastructure
-requires the skip banner, layout checks and full gate.
+Apply the matching startup row, Start or end a session, Understand
+current work and each selected task's routes in AGENTS.md. Review
+and commit the evidence, lessons and ledger together. Require the
+targeted neighbour audit and verification matrix on the assembled
+batch. Test infrastructure needs the skip banner and layout checks.
 
-## 4. Setup
+## 4. Recommended setup
 
-Propose the current model at high effort, two independent read-only
-reviewers per task and one writer. Use a private clone and state
-on one approved Linux host with a tested backup. Reserve one Julia
-suite, one GPU workload and a private first depot. The [delivery
-table](history/todo_closure_2027_01_01.md#deliveries) gives gate and
-CI times. Include compilation, cumulative checks, CI delay,
-recovery and closeout when pricing a new window.
+Propose 24 hours starting at approval, with a five-hour reserve for
+verification, retries, delivery, CI and closeout. Check the
+[actual durations](history/todo_closure_2027_01_01.md#deliveries) and current
+host load before setting the reserve. If 19 hours are available for
+engineering, the guide's default shares give 15 h 12 min to P0/P1,
+2 h 51 min to P2 and 57 min to P3. These are planning targets.
+
+Record the Claude Code version, actual model, effort and available
+capabilities. Prefer high effort, one writer, two independent
+read-only reviewers per round, a private local clone with no push
+remote, private queue and tested backups. Allow one host suite,
+one GPU workload, private first depots, four Julia threads and up
+to eight suite workers. Check capacity for fresh coordinator sessions,
+distinct reviewer identities, recovery and authenticated CI logs.
+When a capability is missing, disclose it in the interview and
+propose a supported supervised mode. Distinguish an owner-assisted
+transfer, a reviewer and an executable worker from an automatically
+launched fresh coordinator.
 
 ## 5. Reading
 
-Start with AGENTS.md and this handoff. Read the [session guide](guides/session_handoff.md),
-[campaign procedure](guides/campaign.md), [ledger](todo.md),
-[lessons](experiences.md), [standing decisions](experiences/decisions.md),
-[pending choices](decisions.md), [deferred work](deferred.md) and
-the components identified by the selected routes.
-For the suite binding issue see the [parser review](history/audit_todo_typed_rng_2027_01_01.md#suite-binding-names).
-The [campaign design](design/campaign.md) separates existing
-capabilities from future OCT-LOOP work.
+Read AGENTS.md and this file first, then the [session guide](guides/session_handoff.md),
+[live ledger](todo.md) and [lessons](experiences.md) in full, applicable
+topics, [standing decisions](experiences/decisions.md), [pending choices](decisions.md)
+and [deferred triggers](deferred.md). For the backlog prompt apply
+the [priority guide](guides/todo_prioritization.md) and [campaign procedure](guides/campaign.md#running-the-todo-closure-loop). Review
+[the client comparison](history/todo_prioritization_2027_01_01.md#comparing-clients)
+and [local closeout](guides/agent_workflow.md#close-out-once).
 
 ## 6. One startup interview
 
-Verify the transfer read-only and obtain one new approval covering
-scope and exclusions, findings, roles, edits, isolated workspaces,
-inputs, backups, compute and host. Include exact start and expiry,
-automatic launches, limits, retries, reserve, pause and revocation.
-Propose batches of three to five substantive commits with one
-attended writer, the authorized branch and delivery count, exact
-verified trees, unchanged upstream, CI by SHA and attempt and the
-next publication held until the preceding watch is reconciled.
-Record the answer below before other edits. No prior permission
-carries forward. OCT-AUTH remains pending.
+Verify the transfer read-only. Ask all questions together with defaults
+the owner can approve or amend in one reply.
 
-## 7. Risks
+- How long should the campaign run? Propose 24 hours. Specify the
+  start, time zone, expiry, reserve and what stays local at a stop.
+- Should the owner cap coordinator sessions, including the first?
+  Propose no additional count limit within the time budget. Record
+  any lower cap across plans. Reviewers are separate.
+- May Claude Code launch fresh coordinators automatically? Propose
+  one per verified transfer while authorized and eligible, if supported.
+  Otherwise agree on how the owner will resume. Specify recovery,
+  pause, revocation, one retry per task and a stop after two consecutive
+  attempts without progress. Use the earliest approved stop.
+- Confirm ranked scope, time shares, milestones, findings and exceptions,
+  permitted inputs, edits, roles, host, storage, backups and checks.
+- Confirm local commits and whether the original attended writer may
+  push each three to five substantive commits to main, including
+  multiple deliveries within the window. Require the exact passing
+  tree and unchanged upstream. Monitor CI by SHA and attempt through
+  the join. Continue independent work during CI and hold the next
+  delivery until the preceding watch is reconciled.
 
-Keep the two historical Gaussian timing flags under review. The
-[CUDA change](history/audit_todo_cuda_precision_preflight_2027_01_01.md)
-added host checks and made no new performance measurement.
-A corrected radiation hint cannot change an extreme tracking
-coefficient. The placement beta override has separate coverage
-to add. Do not change scientific thresholds or protected rows.
-Require the actual released tasks before replaying their checks.
+Wait for the owner's reply. Record it below and set the status
+before other edits. Preserve one absolute deadline and remaining
+limits across plans. OCT-AUTH remains pending.
+
+## 7. Risks and comparison
+
+Preserve the initial read-only proposal after approval. Compare
+priority reasons, handling of discoveries, budget and transfer
+continuity, verification outcomes and all skips. The earlier run
+predated the policy. Report differences in available tools separately
+from differences in judgment. Adapter parity alone cannot establish
+live client behavior. Preserve every active claim and reconcile any
+lost response. A ticket alone proves no launch. Keep one writer,
+avoid duplicate jobs and preserve all scientific tolerances.
 
 ## 8. Approval
-
-On January 1 the owner approved Stage 1 of significance-based TODO
-selection, local commits and an updated handoff. Include the duration
-and optional coordinator limit in the startup interview. Prepare
-a proposed 24-hour Claude Code trial for the owner's next session.
-Keep the two startup prompts distinct. The trial needs its own
-approval. This edit authorizes no live client run, launch, scheduler
-enforcement or remote publication.

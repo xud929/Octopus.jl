@@ -448,3 +448,14 @@ order from verified releases. Reconcile it with the frozen plan and
 require an explicit disposition for every task left over. Test the
 reader with a shorter successful sequence and a missing release
 that has no deferral. The first is valid. The second must fail.
+
+## Reconsider significance when the next batch starts (2027-01-01)
+
+All three tasks of [delivery 4](history/todo_delivery_4_2027_01_01.md)
+came from reviews during the campaign. The next handoff then proposed
+a deferred discovery first because it had run out of time. Assess each
+finding against the entire eligible ledger before giving it a place
+in a later batch. Preserve the opening IDs and price a verifiable step
+of the strongest objective before choosing a shorter task.
+The [Stage 1 record](history/todo_prioritization_2027_01_01.md) shows
+how to reproduce the time split and check both prompt routes.

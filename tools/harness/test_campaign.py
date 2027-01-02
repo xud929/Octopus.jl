@@ -970,8 +970,10 @@ class Queue(CampaignFixture):
         self.assertFalse(self.info()["attempts"])
 
     def test_reserved_control_path(self):
-        with self.assertRaises(ValueError):
-            self.approve(dict(self.first, outputs=["nested/AGENTS.md"]))
+        for name in ("AGENTS.md", "CLAUDE.md"):
+            for path in (name, "nested/" + name):
+                with self.assertRaisesRegex(ValueError, "protected", msg=path):
+                    self.approve(dict(self.first, outputs=[path]))
 
     def test_alias_and_binding(self):
         item = self.rows[FIRST]

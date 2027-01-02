@@ -2,6 +2,19 @@
 
 [All topics and current decisions](../experiences.md). The L numbers mark the original sections in source order.
 
+## TODO selection by significance (2027-01-01)
+
+The owner adopted [Stage 1](../history/todo_prioritization_2027_01_01.md)
+after all three tasks in the fourth batch came from that campaign’s
+discoveries. Use the [priority guide](../guides/todo_prioritization.md)
+for the TODO closure loop. Keep the ordinary handoff plan-driven.
+Classify consequences independently of effort. Continue to audit and
+record findings. Review their priority against the full backlog.
+The owner can adjust time shares and limits at startup. Revisit the
+policy when measured outcomes show neglected major work or a client
+cannot carry the same decision across sessions. No standing execution
+or delivery authority follows.
+
 <!-- L4784 -->
 ## Standing decisions, deliberately not being done
 

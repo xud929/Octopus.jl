@@ -122,7 +122,7 @@ Verification Matrix always remain in force. Guides live in `docs/guides/`.
 | Task | Read first | Guide | Finish with |
 |---|---|---|---|
 | Start the handoff | `docs/HANDOFF.md` first, then the records it names | `session_handoff.md` | verify the transfer and propose continuing the latest recorded plan under its approval rules |
-| Start the TODO closure loop | `docs/HANDOFF.md` first, then `docs/todo.md` and `docs/experiences.md` in full | `campaign.md` | reconcile unfinished work and propose a bounded campaign to close eligible engineering items under one startup interview |
+| Start the TODO closure loop | `docs/HANDOFF.md` first, then `docs/todo.md` and `docs/experiences.md` in full, then apply the [priority guide](docs/guides/todo_prioritization.md) | `campaign.md` | reconcile unfinished work, rank the whole eligible ledger by significance and propose a bounded campaign in one startup interview |
 | Understand current work or choose the next task | `docs/todo.md` and `docs/experiences.md` in full, then the applicable topic sections and standing decisions | read-only | none; an opened or closed row changes with its work |
 | Start or end a session of a multi-session plan | `docs/HANDOFF.md` (its status line) and the records it names | `session_handoff.md` | at the start, the owner's approval recorded in the handoff before any change; at the end, a new `docs/HANDOFF.md`, the superseded one copied to `result/handoff/` |
 | Run an example, harness, or script and explain the result | the script's header and `config`; the run-artifact reader in `docs/public_api.md` | read-only | none; report what the run recorded, not what you passed |
