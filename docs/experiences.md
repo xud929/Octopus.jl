@@ -516,3 +516,14 @@ The first test of the repair counted FFT handles over one turn of a warm
 task and found none taken. It would have passed if they were never given
 back, because the warm turns already held them. Count on a fresh task, and
 require that the work ran. Make the same count after a call that throws.
+
+## Fit growth after the beams have settled (2027-01-02)
+
+The [mesh scan](history/emittance_growth_mesh_2027_01_02.md) repeated a fit
+that began at turn 300. Its constant agreed between three meshes within
+4% and was still no constant of the run. Over successive windows the
+proton slowed from 2.3e-6 to 0.7e-6 per turn by turn 1500, and after turn
+3000 almost nothing was left. An earlier study had varied the start of
+the window for the electron alone. Split every growth window and fit each
+beam before naming a floor. Fix the decision rule before the runs, keep
+it, and report the windows beside it when they contradict its premise.

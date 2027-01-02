@@ -1065,6 +1065,11 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_typed_rng_2027_01_01_unit_reports -->
 <!-- indexed-wholesale: history/todo_typed_rng_2027_01_01_evidence -->
 
+- [Late emittance growth against mesh and particle count](history/emittance_growth_mesh_2027_01_02.md)
+  closes row 63. The mesh does not set the late growth of PIC runs, and a
+  growth fit has to start after the beams have settled.
+<!-- indexed-wholesale: history/emittance_growth_mesh_2027_01_02_evidence -->
+
 - [The agreement rule of a cavity reference chain](history/audit_todo_chain_rule_2027_01_02.md)
   replaces three rules that accepted a wrong derivative with a strict one,
   and lists the spellings it refuses with their remedy.

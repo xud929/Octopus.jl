@@ -1,0 +1,108 @@
+gaussian Float32  grid    0 N   1000000      17.2 ms/turn
+gaussian Float64  grid    0 N   1000000     140.4 ms/turn
+gaussian Float32  grid    0 N  10000000     186.1 ms/turn
+gaussian Float64  grid    0 N  10000000    1292.7 ms/turn
+pic      Float32  grid   64 N   1000000     102.0 ms/turn
+pic      Float64  grid   64 N   1000000     153.8 ms/turn
+pic      Float32  grid  128 N   1000000     102.1 ms/turn
+pic      Float64  grid  128 N   1000000     234.2 ms/turn
+pic      Float32  grid  256 N   1000000     201.8 ms/turn
+pic      Float64  grid  256 N   1000000     603.0 ms/turn
+pic      Float32  grid   64 N  10000000     487.6 ms/turn
+pic      Float64  grid   64 N  10000000     695.9 ms/turn
+pic      Float32  grid  128 N  10000000     414.1 ms/turn
+pic      Float64  grid  128 N  10000000     716.9 ms/turn
+pic      Float32  grid  256 N  10000000     500.7 ms/turn
+pic      Float64  grid  256 N  10000000    1072.2 ms/turn
+Precompiling packages...
+    948.0 ms  ✓ ChunkCodecLibZlib
+   1026.5 ms  ✓ Statistics → SparseArraysExt
+    872.4 ms  ✓ Adapt → AdaptSparseArraysExt
+    954.0 ms  ✓ Preferences
+    623.8 ms  ✓ PrecompileTools
+    835.5 ms  ✓ JLLWrappers
+   1981.0 ms  ✓ BFloat16s
+   1133.9 ms  ✓ MPIPreferences
+    831.2 ms  ✓ dlfcn_win32_jll
+    935.1 ms  ✓ aws_c_common_jll
+    926.2 ms  ✓ NVTX_jll
+    945.8 ms  ✓ s2n_tls_jll
+    987.6 ms  ✓ tree_sitter_spirv_jll
+    972.0 ms  ✓ Xorg_libpciaccess_jll
+    860.8 ms  ✓ demumble_jll
+    926.6 ms  ✓ LibTracyClient_jll
+   1003.5 ms  ✓ libaec_jll
+    925.3 ms  ✓ tree_sitter_gcn_jll
+    657.5 ms  ✓ MicrosoftMPI_jll
+   1557.4 ms  ✓ IntelOpenMP_jll
+    825.5 ms  ✓ NVPTX_LLVM_Backend_jll
+    923.6 ms  ✓ Zstd_jll
+    884.1 ms  ✓ tree_sitter_llvm_jll
+    908.7 ms  ✓ Libiconv_jll
+   1657.6 ms  ✓ oneTBB_jll
+    923.3 ms  ✓ FFTW_jll
+   1010.1 ms  ✓ LMDB_jll
+   1004.9 ms  ✓ JuliaNVTXCallbacks_jll
+   1025.8 ms  ✓ OpenSpecFun_jll
+    868.7 ms  ✓ tree_sitter_ptx_jll
+    829.5 ms  ✓ aws_checksums_jll
+   1838.3 ms  ✓ LLVMExtra_jll
+    767.4 ms  ✓ ChunkCodecLibZstd
+    919.6 ms  ✓ aws_c_cal_jll
+    904.5 ms  ✓ aws_c_compression_jll
+    882.2 ms  ✓ aws_c_sdkutils_jll
+    944.3 ms  ✓ XML2_jll
+   1509.9 ms  ✓ MPItrampoline_jll
+   1248.0 ms  ✓ Tracy
+   3216.5 ms  ✓ CUDA_Driver_jll
+   1285.6 ms  ✓ LMDB
+   3473.5 ms  ✓ StringManipulation
+    908.9 ms  ✓ aws_c_io_jll
+   1665.2 ms  ✓ MKL_jll
+    963.6 ms  ✓ Hwloc_jll
+   1420.5 ms  ✓ NVTX
+   1279.5 ms  ✓ CompilerCaching
+    967.6 ms  ✓ aws_c_http_jll
+   1095.6 ms  ✓ MPICH_jll
+   1354.1 ms  ✓ MPIABI_jll
+   1431.2 ms  ✓ OpenMPI_jll
+    817.1 ms  ✓ aws_c_auth_jll
+   3213.6 ms  ✓ SpecialFunctions
+    798.2 ms  ✓ aws_c_s3_jll
+   1414.8 ms  ✓ mpif_jll
+   4938.4 ms  ✓ CUDA_Compiler_jll
+   1676.7 ms  ✓ HDF5_jll
+   9223.8 ms  ✓ StaticArrays
+   5837.4 ms  ✓ FFTW
+    900.3 ms  ✓ StaticArrays → StaticArraysStatisticsExt
+    954.3 ms  ✓ Adapt → AdaptStaticArraysExt
+   8689.5 ms  ✓ LLVM
+   1529.5 ms  ✓ LLVM → BFloat16sExt
+   4860.2 ms  ✓ CUDA_Runtime_jll
+   1731.1 ms  ✓ GPUToolbox
+   1879.6 ms  ✓ UnsafeAtomics → UnsafeAtomicsLLVM
+   4200.7 ms  ✓ KernelAbstractions
+    858.9 ms  ✓ KernelAbstractions → LinearAlgebraExt
+   7045.3 ms  ✓ HDF5
+   1322.0 ms  ✓ KernelAbstractions → SparseArraysExt
+   7018.3 ms  ✓ GPUArrays
+  24926.8 ms  ✓ REPL
+  24856.6 ms  ✓ JLD2
+   5242.0 ms  ✓ Pkg → REPLExt
+   2155.6 ms  ✓ GPUArrays → JLD2Ext
+  17037.4 ms  ✓ PrettyTables
+  22879.1 ms  ✓ GPUCompiler
+  36899.3 ms  ✓ CUDACore
+   7682.3 ms  ✓ CUDACore → SpecialFunctionsExt
+   8143.5 ms  ✓ cuFFT
+   9396.4 ms  ✓ cuRAND
+   9815.5 ms  ✓ NVML
+  10770.8 ms  ✓ CUPTI
+  11947.3 ms  ✓ cuSPARSE
+  14338.2 ms  ✓ cuBLAS
+   8779.8 ms  ✓ cuSOLVER
+  13301.4 ms  ✓ CUDATools
+   9634.6 ms  ✓ CUDA
+   9614.6 ms  ✓ Atomix → AtomixCUDAExt
+  46867.2 ms  ✓ Octopus
+  90 dependencies successfully precompiled in 182 seconds. 67 already precompiled.

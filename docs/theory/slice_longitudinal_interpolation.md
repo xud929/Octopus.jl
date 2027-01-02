@@ -1327,6 +1327,26 @@ kicked-beam (sigma/pi) measurement of the coherent tunes, and the
 `:node` grid. Records: plan step 8, unit ST (the run conditions, per-seed
 files, the summary log).
 
+### 11.4 The late slope against mesh and time: a fit that started too early, and not the mesh (2027-01-02)
+
+Section 11.2 left open whether the $N$-independent late slope comes from the
+mesh. The [scan](../history/emittance_growth_mesh_2027_01_02.md) ran meshes
+64, 128 and 256 from 300k to 10M particles on a GPU, and 6000 turns at 1M and
+10M. It corrects two statements above.
+
+1. **The mesh does not set it.** Over turns 300 to 1500 the electron's $a$ is
+   $1.11$, $1.15$ and $1.14\times10^{-6}$ per turn at meshes 64, 128 and 256,
+   and the proton's $1.66$, $1.67$ and $1.66$. Section 11.2's higher value at
+   mesh 128 rested on three smaller particle counts. What a finer mesh raises
+   is the noise, $b = 3.0$, $4.5$ and $6.0$.
+2. **The beams have not settled at turn 300.** The proton, which Section 11.2
+   did not fit, slows from $2.3\times10^{-6}$ in turns 300-600 to $0.7$ in
+   1200-1500, and after turn 3000 about $0.04$ is left. The electron's $a$
+   falls to $0.55$ over turns 3000-6000.
+
+To measure growth from noise or from an option, start the fit after the beams
+have settled, here about 3000 turns, and compare at equal windows.
+
 ## 12. Practical reading
 
 - **Dynamics / emittance-growth work:** enable `deposit_method = :TSC` and

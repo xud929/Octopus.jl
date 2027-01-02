@@ -1,0 +1,29 @@
+arm = solver/grid/nslices/type/cache/intensity/turns; slopes of emit/emit(0) in 1e-6 per turn, mean +- s.e. over seeds
+
+== electron y
+pic/256/15/Float32/false/1.0/6000                N  10000000 seeds 1      1.14 +-  NaN |     1.58 +-  NaN |     1.29 +-  NaN |     0.99 +-  NaN |     0.92 +-  NaN
+pic/64/15/Float32/false/1.0/6000                 N   1000000 seeds 2      3.46 +- 0.04 |     4.23 +- 0.02 |     3.54 +- 0.05 |     3.37 +- 0.08 |     3.31 +- 0.20
+pic/64/15/Float32/false/1.0/6000                 N  10000000 seeds 2      0.97 +- 0.01 |     1.25 +- 0.07 |     1.08 +- 0.02 |     0.86 +- 0.00 |     0.83 +- 0.04
+pic/256/15/Float32/false/1.0/6000                0 particle counts with two or more seeds: no fit
+pic/64/15/Float32/false/1.0/6000                 2 particle counts with two or more seeds: no fit
+
+== proton y
+pic/256/15/Float32/false/1.0/6000                N  10000000 seeds 1      0.11 +-  NaN |     1.67 +-  NaN |    -0.36 +-  NaN |     0.16 +-  NaN |     0.02 +-  NaN
+pic/64/15/Float32/false/1.0/6000                 N   1000000 seeds 2      0.17 +- 0.01 |     1.78 +- 0.07 |    -0.32 +- 0.05 |     0.19 +- 0.05 |     0.10 +- 0.02
+pic/64/15/Float32/false/1.0/6000                 N  10000000 seeds 2      0.09 +- 0.00 |     1.66 +- 0.02 |    -0.36 +- 0.01 |     0.11 +- 0.00 |     0.04 +- 0.02
+pic/256/15/Float32/false/1.0/6000                0 particle counts with two or more seeds: no fit
+pic/64/15/Float32/false/1.0/6000                 2 particle counts with two or more seeds: no fit
+
+== electron x
+pic/256/15/Float32/false/1.0/6000                N  10000000 seeds 1      0.39 +-  NaN |     0.73 +-  NaN |     0.55 +-  NaN |     0.29 +-  NaN |     0.23 +-  NaN
+pic/64/15/Float32/false/1.0/6000                 N   1000000 seeds 2      0.88 +- 0.05 |     1.16 +- 0.01 |     0.91 +- 0.13 |     0.88 +- 0.06 |     0.72 +- 0.01
+pic/64/15/Float32/false/1.0/6000                 N  10000000 seeds 2      0.50 +- 0.02 |     0.75 +- 0.15 |     0.61 +- 0.01 |     0.36 +- 0.00 |     0.39 +- 0.03
+pic/256/15/Float32/false/1.0/6000                0 particle counts with two or more seeds: no fit
+pic/64/15/Float32/false/1.0/6000                 2 particle counts with two or more seeds: no fit
+
+== proton x
+pic/256/15/Float32/false/1.0/6000                N  10000000 seeds 1      0.03 +-  NaN |     0.08 +-  NaN |     0.09 +-  NaN |    -0.00 +-  NaN |     0.00 +-  NaN
+pic/64/15/Float32/false/1.0/6000                 N   1000000 seeds 2      0.03 +- 0.00 |    -0.00 +- 0.01 |     0.07 +- 0.00 |     0.00 +- 0.00 |     0.01 +- 0.00
+pic/64/15/Float32/false/1.0/6000                 N  10000000 seeds 2      0.01 +- 0.00 |    -0.09 +- 0.00 |     0.07 +- 0.00 |    -0.00 +- 0.00 |    -0.00 +- 0.00
+pic/256/15/Float32/false/1.0/6000                0 particle counts with two or more seeds: no fit
+pic/64/15/Float32/false/1.0/6000                 2 particle counts with two or more seeds: no fit

@@ -70,6 +70,7 @@ whole arm:
 | `api_migration_ramp_preservation.jl` | `backend=cuda precision=both turns=3 n=17` (the header's `args`) | 202.9 s (the same 2026-12-01 run; 202.0 s before the batch) |
 | `turn_value_fixtures.jl` | `backend=cuda case=rf out=@TMP@` (both precisions) | 115 s on 2026-12-20, standalone with gate flags including precompilation on the shared host |
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
+| `emittance_growth_grid_scan.jl` | `grid=32 N=4000 seeds=1,2 turns=40` (the header's `args`) | not timed alone; 41 turns at mesh 64 with 30,000 and 1,000,000 particles took 178 s, mostly compilation (2027-01-02) |
 | `float32_solver_emittance_growth.jl` | `N=16000 turns=300 seeds=2 solver=gaussian` (the header's `args`) | 161 s (2026-12-24, alone, `--check-bounds=yes`, the GPU shared) |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
 | `gpu_line_segments_split.jl` | the FODO cell only, 2 turns (`OCTOPUS_SPLIT_LINES=fodo OCTOPUS_SPLIT_TURNS=2`); verdict `SPLIT-CLASS VERDICT within` (every arm within the declared split class; a reduced run leaves the bound alone) | 146 s (plan step 8, 2026-12-08, unit SG: package preloaded, `--check-bounds=yes`, both precisions; the FODO cell splits bitwise) |
@@ -1809,6 +1810,29 @@ It passes when, in every plane, the two solvers differ by less than the growth
 differs from seed to seed. The runs above took 16 and 35 minutes on an RTX 4500
 Ada on 2026-12-24, and both passed
 ([record](../docs/history/float32_solver_on_float64_beams_2026_12_24.md)).
+
+Until 2027-01-02 the script subtracted the centroid from second moments that
+are central already. A review scaled the effect from smaller runs to at most
+9e-10 per turn on a slope, below the smallest seed spread of 6e-9, so the
+recorded verdicts stand. The full runs were not repeated.
+
+## Late Emittance Growth Against Mesh and Particle Count
+
+`emittance_growth_grid_scan.jl` runs the head-on setup above on a CUDA device
+with the PIC, Gaussian-subtracted PIC or soft-Gaussian solver, over meshes,
+particle counts and seeds, and fits the growth that remains at infinite N.
+
+```bash
+julia --project=. --threads=4 validation/emittance_growth_grid_scan.jl out=DIR solver=pic grid=128 type=Float32 N=300000,1000000,3000000,10000000 seeds=1,2
+julia --project=. validation/emittance_growth_grid_scan.jl fit=DIR windows=300,600,900,1200,1500
+```
+
+Reference model: none. An `intensity=0` run must show no growth, and a run
+at mesh 64, cache off, repeats the CPU harness to 1e-14 in every emittance
+over the first 200 turns. Metric: the slope of the relative emittance per
+turn, by window of turns. It states numbers and no verdict. A window that
+starts before the beams have settled gives a false floor, see the
+[record](../docs/history/emittance_growth_mesh_2027_01_02.md).
 
 ## Green Cache Field Structure at a Production Point
 

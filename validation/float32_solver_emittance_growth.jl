@@ -41,8 +41,8 @@ function growth(T, seed)
         m = read(TaskOutput(artifact), :moments; name, orders=1:2)
         for u in (1, 3, 5)          # x, y, z; the moments are named by their six exponents
             moment(js...) = getproperty(m, Symbol("m", (count(==(i), js) for i in 1:6)...))
-            cov(a, b) = moment(a, b) .- moment(a) .* moment(b)
-            emit = sqrt.(cov(u, u) .* cov(u + 1, u + 1) .- cov(u, u + 1) .^ 2)
+            # A MomentObserver's second moments are central already.
+            emit = sqrt.(moment(u, u) .* moment(u + 1, u + 1) .- moment(u, u + 1) .^ 2)
             keep = m.turn .>= 200
             t = Float64.(m.turn[keep]) .- mean(m.turn[keep])
             push!(slopes, sum(t .* emit[keep]) / sum(abs2, t) / emit[1])
