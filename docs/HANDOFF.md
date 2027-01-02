@@ -1,10 +1,9 @@
 # Octopus · proposed Claude Code TODO trial
 
-**Status: awaiting approval, 2027-01-01.** The owner wants to try
-the TODO closure loop in Claude Code for 24 hours. The Stage 1
-implementation is complete locally. The next run, its duration,
-automatic launches and delivery all need a fresh decision in section 8.
-No campaign, client trial, job or standing permission carries over.
+**Status: approved, 2027-01-01.** Section 8 governs the active
+**Start the TODO closure loop** campaign in Claude Code. Sections 1
+to 7 are the proposal it answered. The Stage 1 implementation is
+complete locally and rides in the first delivery.
 
 ## 1. Verify the transfer
 
@@ -145,3 +144,54 @@ lost response. A ticket alone proves no launch. Keep one writer,
 avoid duplicate jobs and preserve all scientific tolerances.
 
 ## 8. Approval
+
+The owner answered the startup interview on January 1, 2027 in three
+replies. The first asked for automatic successor sessions. The second
+set the delivery rule. Everything else in the amended proposal stands.
+The clock starts at the first reading after approval, 2027-01-02
+02:00:45 UTC (1798855245), and expires at 2027-01-03 02:00:45 UTC
+(1798941645), including verification, CI and closeout. The last five
+hours are reserved. No transfer, pause, retry or new plan resets it.
+
+**Objective and order.** The [assessment](history/todo_assessment_2027_01_01.md)
+ranks all 54 open rows at `a0b4c307`. First the late emittance slope
+(63, P1), starting with the soft-Gaussian control. Then the Float32
+PIC idle time (70.1), dual coordinates in beam factors (OCT-DUAL-BEAM)
+and dual fields in a cavity reference chain (OCT-DUAL-REFERENCE-CHAIN),
+all P2. A new P1 found by the first row goes ahead of them. P2 may use
+up to five hours once no P1 work is ready. P3 keeps 5%.
+
+**Rule for 63, fixed before the runs.** Fit a + b/N from turn 300 for
+both beams. Call the floor a mesh effect only if a moves steadily with
+cell size by more than three combined standard errors. Call it
+independent of the mesh only if every mesh agrees with the soft
+Gaussian within three. Otherwise the row stays open. Guidance may be
+documented. A change of solver defaults waits for the owner.
+
+**Sessions.** One automatic launch per verified transfer, through the
+campaign queue and `claude --bg`, up to six coordinator sessions
+including this one. One extra test launch first, which reads the
+handoff, reports its identity and exits. Successors use this session's
+model and effort in auto mode, without a permission bypass. Never
+relaunch after an uncertain launch. The owner can pause or revoke at
+any time by message or with `claude stop`.
+
+**Work.** One writer at a time. Two independent read-only reviewers
+per row. A private clone without a push remote, the queue state and
+private depots under `/var/tmp` on acnlinj4. One GPU workload and one
+suite at a time, four threads, up to eight suite workers. One retry
+per task. Stop after two consecutive attempts without progress, on
+ambiguous ownership, or when nothing eligible fits. Preserve every
+numerical tolerance. Decisions, deferred work, protected declarations,
+private inputs and the OCT-LOOP plan are out of scope.
+
+**Delivery.** The owner wrote that whenever the local commits hold
+several significant ones they can trigger a push, that work continues
+without waiting for the CI result, that CI is still to be monitored,
+and that the number of pushes is not limited. Read "several" as the
+three to five substantive commits of the [batch rules](design/campaign.md#batches-and-ci).
+Only this attended session pushes, to `main`, after a passing full
+CUDA gate on that exact tree and against an unchanged upstream. Watch
+CI by SHA and attempt through the join. A red run is repaired before
+the next push. The job logs need a login this host does not have, so
+CI is recorded as job results with the logs not inspected.

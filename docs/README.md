@@ -1091,6 +1091,8 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_migration_repeats_2026_12_31_unit_reports -->
 <!-- indexed-wholesale: history/todo_migration_repeats_2026_12_31_evidence -->
 
+- [TODO assessment, January 1 Claude Code campaign](history/todo_assessment_2027_01_01.md)
+  ranks the 54 open rows at `a0b4c307` with holds, limits and the first objective.
 - [Stage 1 TODO prioritization](history/todo_prioritization_2027_01_01.md)
   records the owner decision, routing controls and proposed cross-client trial.
 - [Supervised TODO closure, January 1](history/todo_closure_2027_01_01.md)
