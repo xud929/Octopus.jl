@@ -1,125 +1,95 @@
-# Octopus · Claude Code TODO campaign, end of the one-row plan
+# Octopus · after the January 1 Claude Code campaign
 
-**Status: awaiting approval, 2027-01-02.** Only the plan with the single
-row 70.1 ended here. The queue wants its last handoff in this state. The
-owner's approval in section 8 still holds until its expiry, and the
-attended session continues under it.
+**Status: awaiting approval, 2027-01-02.** The campaign approved on
+January 1 ends with the delivery that carries this file. Its approval
+covers the CI watch and the closing report of that delivery. It gives a
+later session nothing. The next campaign needs its own interview.
 
-## 1. State
+## 1. Verify the transfer
 
-The private clone of section 8, `main`, clean, one commit ahead of
-`9787056a`. It has no push remote. The clone is two substantive closures and
-this one ahead of `cfb8af4f`, the last state the public checkout had when the
-plan started. No job of this session is left running.
+Start in the owner's main checkout on acnlinj4. Compare `HEAD` with
+`origin/main` and read the CI run of that commit by SHA, attempt and job,
+through the join.
 
 ```sh
-git log --oneline cfb8af4f..HEAD
-python3 -I -B /var/tmp/octopus-claude-20270102/verify/pic.py
-tools/agent status
+git status -sb
+git log --oneline -12
+git rev-parse HEAD origin/main
+git ls-remote origin refs/heads/main
+tools/agent resume
+tools/agent doctor
 ```
+
+The closing report with the gate, the CI result and the time by class is
+a later Markdown commit. If it is missing, the session stopped before CI
+finished, and the report is owed.
 
 ## 2. Done and owed
 
-- Row 70.1 is closed in the commit that carries this file. The
-  [record](history/audit_todo_pic_host_time_2027_01_02.md) has the account of
-  the turn, the repair, the reviews and every check.
-- New rows are OCT-PIC-CALL-PLANS and OCT-PIC-HOST-GAP, which change speed
-  alone, and OCT-PIC-KEPT-MEMORY. By the [priority guide](guides/todo_prioritization.md)
-  the first is P2 on a non-default route and the other two are P3.
-- **Owed by the attended session.** The full CUDA gate on the assembled
-  tree, the push and the CI watch. The commit message names what ran here.
-- The attended session also holds the replacement of the chain's agreement
-  rule and row 63. Neither was touched here. The commit of this row changes
-  none of the files that the replacement names.
+Four opening rows closed: 63, 70.1, OCT-DUAL-BEAM and
+OCT-DUAL-REFERENCE-CHAIN. Two rows found on the way closed as well, and
+nine are open. See the [opening](history/todo_assessment_2027_01_01.md) and
+[second](history/todo_assessment_2027_01_02.md) assessments.
 
-## 3. The next task
+- [Mesh scan](history/emittance_growth_mesh_2027_01_02.md). The mesh does
+  not set the late emittance growth. A fit has to start after settling.
+- [Chain](history/audit_todo_dual_chain_2027_01_02.md),
+  [beam](history/audit_todo_dual_beam_2027_01_02.md) and the
+  [agreement rule](history/audit_todo_chain_rule_2027_01_02.md). Derivatives
+  pass through cavity chains and referenced beams. Three rules failed
+  review before the strict one.
+- [PIC host time](history/audit_todo_pic_host_time_2027_01_02.md). A Float32
+  turn is 29% faster and device memory falls by half.
 
-None was selected here. The attended session ranks the ledger again at this
-boundary. The [second assessment](history/todo_assessment_2027_01_02.md)
-stands except for the closed row, the three new ones and what the attended
-session has changed since.
+The two historical Gaussian timing flags were not rerun.
 
-## 4. Setup
+## 3. Choose the objective from the prompt
 
-As in section 8. Give queued GPU processes `timeout -k`. A Julia process
-that received only SIGTERM hung and kept `gpu.lock` for five minutes.
+**Start the TODO closure loop.** Rank the whole ledger again under the
+[priority guide](guides/todo_prioritization.md). No P1 row is open. Among
+the P2 rows look first at OCT-COORDINATE-RECORD, where a failed write
+makes the next good record read as garbage, and at 70.2, 50.6 and 66,
+which bear on numbers that users rely on. This is advice and no
+preselection.
+
+**Start the handoff** keeps the separate [OCT-LOOP plan](history/oct_loop_plan_2026_12_31.md),
+OCT-LOOP-LESSONS first. This campaign did not touch it.
+
+## 4. What the client can do
+
+Claude Code ran three successors by itself, one after another, through
+the campaign queue and `claude --bg` in auto mode.
+
+- Launch from a trusted folder. A new clone outside one is refused with
+  `--add-dir` and without. A session started in the main checkout can
+  still work in the clone.
+- Pass the ticket in a private file. Launch text is visible in `ps`.
+- The attended session gates and pushes. Successors only commit locally.
+- CI job logs need a login that this host lacks.
+
+Price a reviewed kernel change at two to three hours and a GPU row by the
+length of its queue. This campaign's first estimates were about half of
+what the rows took, and P2 went past its five hours.
 
 ## 5. Reading
 
-[AGENTS.md](../AGENTS.md), this file, the [priority guide](guides/todo_prioritization.md),
-the [second assessment](history/todo_assessment_2027_01_02.md), the
-[record of this row](history/audit_todo_pic_host_time_2027_01_02.md) and
-[lessons](experiences.md).
+[AGENTS.md](../AGENTS.md), this file, the [session guide](guides/session_handoff.md),
+the [ledger](todo.md) and [lessons](experiences.md) in full, the
+[standing](experiences/decisions.md) and [pending](decisions.md) decisions
+and the [deferred](deferred.md) triggers. For the backlog prompt add the
+[campaign procedure](guides/campaign.md#running-the-todo-closure-loop).
 
-## 6. Open questions
+## 6. One startup interview
 
-None that blocks work.
+Ask for the duration and reserve, a session cap, automatic launches, the
+ranked scope, the P2 limit in hours, subagents, local commits, pushes and
+CI access together, each with a default. OCT-AUTH remains pending.
 
 ## 7. Risks
 
-- The plan's verifier for this row finds the repair by name. It also passes
-  on a source that lost the release calls or the `@inline`. The device tests
-  in `test/suite/cuda.jl` guard those, so they must run in the gate.
-- A merge with the replaced chain rule touches other files than this row.
-  Gate the assembled tree all the same.
+- The last version of a rule needs the same attack as the first.
+- A GPU scan and a GPU repair starve each other behind one lock. Give the
+  row that blocks a delivery the next turn.
+- Keep the reviewers of a patch apart from its author.
 
 ## 8. Approval
-
-The owner answered the startup interview on January 1, 2027 in three
-replies. The first asked for automatic successor sessions. The second
-set the delivery rule. Everything else in the amended proposal stands.
-The clock starts at the first reading after approval, 2027-01-02
-02:00:45 UTC (1798855245), and expires at 2027-01-03 02:00:45 UTC
-(1798941645), including verification, CI and closeout. The last five
-hours are reserved. No transfer, pause, retry or new plan resets it.
-
-**Objective and order.** The [assessment](history/todo_assessment_2027_01_01.md)
-ranks all 54 open rows at `a0b4c307`. First the late emittance slope
-(63, P1), starting with the soft-Gaussian control. Then the Float32
-PIC idle time (70.1), dual coordinates in beam factors (OCT-DUAL-BEAM)
-and dual fields in a cavity reference chain (OCT-DUAL-REFERENCE-CHAIN),
-all P2. A new P1 found by the first row goes ahead of them. P2 may use
-up to five hours once no P1 work is ready. P3 keeps 5%.
-
-**Rule for 63, fixed before the runs.** Fit a + b/N from turn 300 for
-both beams. Call the floor a mesh effect only if a moves steadily with
-cell size by more than three combined standard errors. Call it
-independent of the mesh only if every mesh agrees with the soft
-Gaussian within three. Otherwise the row stays open. Guidance may be
-documented. A change of solver defaults waits for the owner.
-
-**Sessions.** One automatic launch per verified transfer, through the
-campaign queue and `claude --bg`, up to six coordinator sessions
-including this one. One extra test launch first, which reads the
-handoff, reports its identity and exits. Successors use this session's
-model and effort in auto mode, without a permission bypass. Never
-relaunch after an uncertain launch. The owner can pause or revoke at
-any time by message or with `claude stop`.
-
-**Work.** One writer at a time. Two independent read-only reviewers
-per row. A private clone without a push remote, the queue state and
-private depots under `/var/tmp` on acnlinj4. One GPU workload and one
-suite at a time, four threads, up to eight suite workers. One retry
-per task. Stop after two consecutive attempts without progress, on
-ambiguous ownership, or when nothing eligible fits. Preserve every
-numerical tolerance. Decisions, deferred work, protected declarations,
-private inputs and the OCT-LOOP plan are out of scope.
-
-**Subagents, owner amendment during the run.** The owner asked that
-work be fanned out to subagents for as long as it needs them, and that
-each successor may fan out its own. Independent rows can therefore be
-prepared in parallel, each in its own clone. One coordinator still
-integrates and commits. The GPU and the test suite stay exclusive,
-through `gpu.lock` and `suite.lock` in the campaign directory. The
-deadline, scope and delivery terms do not change.
-
-**Delivery.** The owner wrote that whenever the local commits hold
-several significant ones they can trigger a push, that work continues
-without waiting for the CI result, that CI is still to be monitored,
-and that the number of pushes is not limited. Read "several" as the
-three to five substantive commits of the [batch rules](design/campaign.md#batches-and-ci).
-Only this attended session pushes, to `main`, after a passing full
-CUDA gate on that exact tree and against an unchanged upstream. Watch
-CI by SHA and attempt through the join. A red run is repaired before
-the next push. The job logs need a login this host does not have, so
-CI is recorded as job results with the logs not inspected.
