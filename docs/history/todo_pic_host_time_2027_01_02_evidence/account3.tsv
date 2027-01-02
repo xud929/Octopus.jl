@@ -1,0 +1,142 @@
+# /var/tmp/octopus-claude-20270102/c4/base/src/Octopus.jl julia 1.12.4 CUDA 6.3.1 threads 4 gc threads 4 NVIDIA RTX 4500 Ada Generation N 1000000 pid 3231858 load 33.53 gpu 3231858, 194 MiB
+# affinity pid 3231858's current affinity list: 0-127
+window	-1	untouched	wall 91.770	turns 90.379	median 87.941	min 85.725	max 113.542	gc 32.011	ngc 2.00	MB 44.899	compile 0.018	pops 0.0	popgc 0.00	popgc_ms 0.000	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 2.15	load 33.09
+turns	-1	untouched	113.54,88.21,87.76,85.72,87.64,88.89,87.51,88.64,87.88,88.00
+window	-2	untouched	wall 91.965	turns 91.867	median 90.419	min 86.919	max 100.998	gc 30.364	ngc 1.90	MB 44.796	compile 0.000	pops 0.0	popgc 0.00	popgc_ms 0.000	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 2.65	load 33.09
+turns	-2	untouched	90.02,96.63,92.87,88.50,87.26,88.49,86.92,96.16,90.82,101.00
+window	-3	untouched	wall 86.571	turns 86.500	median 87.828	min 73.531	max 99.611	gc 24.528	ngc 1.60	MB 44.785	compile 0.000	pops 0.0	popgc 0.00	popgc_ms 0.000	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 3.52	load 33.09
+turns	-3	untouched	99.61,94.86,87.89,87.77,88.16,95.19,87.37,73.93,76.69,73.53
+window	-4	untouched	wall 73.191	turns 73.123	median 73.211	min 72.385	max 73.458	gc 15.787	ngc 1.00	MB 44.772	compile 0.000	pops 0.0	popgc 0.00	popgc_ms 0.000	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 3.59	load 32.60
+turns	-4	untouched	73.46,73.20,73.28,73.46,73.22,73.20,73.41,72.38,72.86,72.76
+# stamp ns 84.2887
+# ready after 127.8 s
+window	1	plain	wall 77.432	turns 77.348	median 76.063	min 74.334	max 83.215	gc 18.807	ngc 1.00	MB 44.865	compile 0.000	pops 77.3	popgc 1.00	popgc_ms 19.965	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.60	load 29.84
+turns	1	plain	83.21,82.63,80.28,76.29,75.83,76.65,75.39,74.45,74.41,74.33
+account	1	stamped	stamps 16502	sum_ms_per_turn 79.024	setup_ms 0.269	tail_ms 0.859	recorded_turns 78.916	wall 78.992
+window	1	stamped	wall 78.992	turns 78.916	median 79.095	min 76.257	max 81.435	gc 18.070	ngc 1.00	MB 44.865	compile 0.000	pops 77.3	popgc 1.00	popgc_ms 19.380	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.66	load 29.84
+turns	1	stamped	79.40,81.44,79.71,76.26,76.42,78.32,80.21,78.79,79.99,78.62
+account	2	stamped	stamps 16502	sum_ms_per_turn 108.680	setup_ms 0.645	tail_ms 0.893	recorded_turns 108.534	wall 108.649
+window	2	stamped	wall 108.649	turns 108.534	median 82.925	min 77.044	max 259.746	gc 44.431	ngc 1.00	MB 44.805	compile 0.000	pops 69.9	popgc 1.00	popgc_ms 46.241	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 29.84
+turns	2	stamped	85.48,87.75,167.45,259.75,77.04,79.76,83.38,82.47,81.25,81.01
+window	2	plain	wall 81.777	turns 81.686	median 81.912	min 78.442	max 85.132	gc 18.219	ngc 1.00	MB 44.805	compile 0.000	pops 69.9	popgc 1.00	popgc_ms 19.759	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 29.84
+turns	2	plain	85.13,82.72,82.51,82.50,81.33,82.60,80.60,81.23,79.82,78.44
+window	3	plain	wall 82.493	turns 82.404	median 82.590	min 80.428	max 83.609	gc 18.553	ngc 1.00	MB 44.794	compile 0.000	pops 68.6	popgc 1.00	popgc_ms 20.112	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	3	plain	81.24,80.43,81.57,82.02,82.82,82.36,83.61,83.04,83.39,83.56
+account	3	stamped	stamps 16502	sum_ms_per_turn 83.504	setup_ms 0.343	tail_ms 0.878	recorded_turns 83.387	wall 83.472
+window	3	stamped	wall 83.472	turns 83.387	median 83.073	min 80.945	max 86.543	gc 18.807	ngc 1.00	MB 44.794	compile 0.000	pops 68.6	popgc 1.00	popgc_ms 20.412	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	3	stamped	82.01,82.78,82.88,83.74,86.54,81.98,80.94,83.27,83.49,86.24
+account	4	stamped	stamps 16502	sum_ms_per_turn 80.520	setup_ms 0.381	tail_ms 0.852	recorded_turns 80.402	wall 80.488
+window	4	stamped	wall 80.488	turns 80.402	median 79.648	min 78.829	max 84.550	gc 17.787	ngc 1.00	MB 44.781	compile 0.000	pops 67.1	popgc 1.00	popgc_ms 19.227	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	4	stamped	84.55,79.67,82.49,78.96,80.93,79.62,79.58,79.27,80.11,78.83
+window	4	plain	wall 80.264	turns 80.175	median 80.568	min 78.184	max 82.168	gc 17.820	ngc 1.00	MB 44.781	compile 0.000	pops 67.1	popgc 1.00	popgc_ms 19.227	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	4	plain	78.18,78.36,80.58,79.75,81.08,80.62,79.71,80.76,80.56,82.17
+window	5	plain	wall 81.327	turns 81.250	median 81.010	min 79.925	max 82.706	gc 17.271	ngc 1.00	MB 44.783	compile 0.000	pops 67.2	popgc 1.00	popgc_ms 18.762	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	5	plain	81.26,81.80,82.66,81.81,80.66,82.71,80.76,79.92,80.37,80.56
+account	5	stamped	stamps 16502	sum_ms_per_turn 79.764	setup_ms 0.305	tail_ms 0.849	recorded_turns 79.654	wall 79.732
+window	5	stamped	wall 79.732	turns 79.654	median 79.615	min 77.351	max 81.690	gc 17.227	ngc 1.00	MB 44.783	compile 0.000	pops 67.2	popgc 1.00	popgc_ms 18.649	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.57
+turns	5	stamped	81.51,79.19,79.20,80.89,80.47,81.69,80.03,78.83,77.38,77.35
+account	6	stamped	stamps 16502	sum_ms_per_turn 77.394	setup_ms 0.312	tail_ms 1.041	recorded_turns 77.267	wall 77.363
+window	6	stamped	wall 77.363	turns 77.267	median 77.010	min 75.630	max 79.222	gc 16.947	ngc 1.00	MB 44.815	compile 0.000	pops 71.1	popgc 1.00	popgc_ms 18.106	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.29
+turns	6	stamped	78.50,77.14,79.04,79.22,75.84,76.88,75.96,75.63,77.68,76.78
+window	6	plain	wall 80.480	turns 80.386	median 80.561	min 76.904	max 83.161	gc 17.392	ngc 1.00	MB 44.815	compile 0.000	pops 71.1	popgc 1.00	popgc_ms 18.779	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.73	load 30.29
+turns	6	plain	78.35,76.90,80.95,82.54,83.16,80.71,80.41,80.40,80.78,79.65
+window	7	plain	wall 82.735	turns 82.657	median 82.730	min 81.311	max 83.643	gc 18.216	ngc 1.00	MB 44.792	compile 0.000	pops 68.3	popgc 1.00	popgc_ms 19.751	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.76	load 30.29
+turns	7	plain	81.31,82.46,82.94,82.73,82.56,82.97,83.17,82.73,83.64,82.06
+account	7	stamped	stamps 16502	sum_ms_per_turn 81.615	setup_ms 0.331	tail_ms 0.840	recorded_turns 81.504	wall 81.584
+window	7	stamped	wall 81.584	turns 81.504	median 81.303	min 79.809	max 83.777	gc 17.965	ngc 1.00	MB 44.792	compile 0.000	pops 68.3	popgc 1.00	popgc_ms 19.397	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.90	load 30.29
+turns	7	stamped	83.78,82.44,83.30,81.42,82.22,81.19,80.41,79.81,79.98,80.50
+account	8	stamped	stamps 16502	sum_ms_per_turn 81.482	setup_ms 0.548	tail_ms 0.847	recorded_turns 81.348	wall 81.450
+window	8	stamped	wall 81.450	turns 81.348	median 81.114	min 80.056	max 83.196	gc 18.123	ngc 1.00	MB 44.787	compile 0.000	pops 67.7	popgc 1.00	popgc_ms 19.579	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 4.93	load 30.29
+turns	8	stamped	82.33,80.87,82.77,81.36,80.37,80.72,80.06,80.24,81.56,83.20
+window	8	plain	wall 82.312	turns 82.232	median 82.421	min 80.332	max 84.388	gc 17.565	ngc 1.00	MB 44.787	compile 0.000	pops 67.7	popgc 1.00	popgc_ms 19.038	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.00	load 30.29
+turns	8	plain	81.85,81.06,81.53,82.51,80.33,82.53,82.94,82.84,84.39,82.33
+window	9	plain	wall 80.813	turns 80.737	median 80.913	min 78.499	max 82.789	gc 16.694	ngc 1.00	MB 44.755	compile 0.000	pops 64.0	popgc 1.00	popgc_ms 18.149	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.00	load 31.14
+turns	9	plain	81.62,82.11,80.29,80.19,81.68,78.50,79.48,79.18,81.54,82.79
+account	9	stamped	stamps 16502	sum_ms_per_turn 81.517	setup_ms 0.296	tail_ms 0.868	recorded_turns 81.406	wall 81.485
+window	9	stamped	wall 81.485	turns 81.406	median 81.511	min 80.196	max 83.059	gc 17.629	ngc 1.00	MB 44.756	compile 0.000	pops 64.1	popgc 1.00	popgc_ms 19.093	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.00	load 31.14
+turns	9	stamped	81.74,81.94,80.95,80.20,80.20,80.41,82.54,81.53,81.49,83.06
+account	10	stamped	stamps 16502	sum_ms_per_turn 81.730	setup_ms 0.329	tail_ms 0.849	recorded_turns 81.617	wall 81.698
+window	10	stamped	wall 81.698	turns 81.617	median 81.854	min 80.332	max 82.415	gc 17.881	ngc 1.00	MB 44.755	compile 0.000	pops 63.9	popgc 1.00	popgc_ms 19.329	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.00	load 31.14
+turns	10	stamped	82.11,80.62,80.33,81.50,81.93,82.27,82.12,81.78,82.41,81.11
+window	10	plain	wall 82.005	turns 81.918	median 81.592	min 81.055	max 83.284	gc 18.183	ngc 1.00	MB 44.756	compile 0.000	pops 64.1	popgc 1.00	popgc_ms 19.647	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.03	load 31.14
+turns	10	plain	82.79,81.69,81.16,81.49,81.10,81.05,82.68,83.28,82.69,81.23
+window	11	plain	wall 83.140	turns 83.064	median 82.811	min 82.082	max 85.097	gc 18.084	ngc 1.00	MB 44.769	compile 0.000	pops 65.6	popgc 1.00	popgc_ms 19.563	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.07	load 31.14
+turns	11	plain	85.10,84.04,82.45,82.23,82.08,83.58,82.54,82.25,83.08,83.29
+account	11	stamped	stamps 16502	sum_ms_per_turn 84.052	setup_ms 0.280	tail_ms 1.042	recorded_turns 83.927	wall 84.020
+window	11	stamped	wall 84.020	turns 83.927	median 83.879	min 82.513	max 85.564	gc 18.202	ngc 1.00	MB 44.770	compile 0.000	pops 65.8	popgc 1.00	popgc_ms 19.719	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.17	load 31.14
+turns	11	stamped	84.69,82.51,83.21,83.11,83.55,84.91,85.56,84.20,84.49,83.02
+account	12	stamped	stamps 16502	sum_ms_per_turn 83.393	setup_ms 1.007	tail_ms 0.889	recorded_turns 83.209	wall 83.360
+window	12	stamped	wall 83.360	turns 83.209	median 83.208	min 82.095	max 84.358	gc 18.417	ngc 1.00	MB 44.758	compile 0.000	pops 64.3	popgc 1.00	popgc_ms 19.922	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.20	load 32.25
+turns	12	stamped	83.54,82.80,83.37,82.09,82.42,83.07,83.22,84.02,84.36,83.20
+window	12	plain	wall 83.004	turns 82.922	median 82.878	min 81.344	max 85.148	gc 18.237	ngc 1.00	MB 44.759	compile 0.000	pops 64.4	popgc 1.00	popgc_ms 19.706	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.20	load 32.25
+turns	12	plain	84.43,85.15,82.91,82.85,83.93,83.04,81.63,82.26,81.67,81.34
+window	13	plain	wall 82.471	turns 82.381	median 82.243	min 81.388	max 83.796	gc 18.300	ngc 1.00	MB 44.754	compile 0.000	pops 63.8	popgc 1.00	popgc_ms 19.758	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.23	load 32.25
+turns	13	plain	81.83,81.39,82.10,82.20,82.52,83.80,82.18,82.70,82.81,82.29
+account	13	stamped	stamps 16502	sum_ms_per_turn 82.713	setup_ms 0.273	tail_ms 0.845	recorded_turns 82.607	wall 82.682
+window	13	stamped	wall 82.682	turns 82.607	median 82.022	min 80.602	max 84.686	gc 18.205	ngc 1.00	MB 44.754	compile 0.000	pops 63.8	popgc 1.00	popgc_ms 19.665	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.30	load 32.25
+turns	13	stamped	81.72,82.10,84.64,84.69,84.52,83.35,81.94,81.39,81.13,80.60
+account	14	stamped	stamps 16502	sum_ms_per_turn 81.904	setup_ms 0.303	tail_ms 0.867	recorded_turns 81.791	wall 81.872
+window	14	stamped	wall 81.872	turns 81.791	median 81.498	min 80.645	max 84.273	gc 18.129	ngc 1.00	MB 44.748	compile 0.000	pops 63.1	popgc 1.00	popgc_ms 19.556	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.34	load 32.25
+turns	14	stamped	81.36,81.31,80.65,80.96,81.32,81.63,81.71,84.27,82.48,82.22
+window	14	plain	wall 82.230	turns 82.152	median 81.813	min 80.764	max 84.781	gc 18.138	ngc 1.00	MB 44.748	compile 0.000	pops 63.1	popgc 1.00	popgc_ms 19.590	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.34	load 32.25
+turns	14	plain	81.89,81.53,81.39,80.76,82.02,80.93,82.50,83.99,84.78,81.74
+window	15	plain	wall 82.630	turns 82.553	median 82.285	min 81.549	max 84.271	gc 18.244	ngc 1.00	MB 44.747	compile 0.000	pops 63.0	popgc 1.00	popgc_ms 19.679	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.40	load 32.79
+turns	15	plain	82.54,81.99,82.65,82.20,82.10,81.85,81.55,82.37,84.27,84.02
+account	15	stamped	stamps 16502	sum_ms_per_turn 82.304	setup_ms 0.291	tail_ms 1.040	recorded_turns 82.179	wall 82.272
+window	15	stamped	wall 82.272	turns 82.179	median 81.995	min 80.908	max 83.643	gc 18.076	ngc 1.00	MB 44.747	compile 0.000	pops 63.0	popgc 1.00	popgc_ms 19.502	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.40	load 32.79
+turns	15	stamped	83.34,82.40,82.14,81.68,81.25,80.91,81.85,81.52,83.06,83.64
+account	16	stamped	stamps 16502	sum_ms_per_turn 82.799	setup_ms 0.570	tail_ms 0.863	recorded_turns 82.661	wall 82.767
+window	16	stamped	wall 82.767	turns 82.661	median 82.294	min 81.134	max 84.349	gc 18.000	ngc 1.00	MB 44.744	compile 0.000	pops 62.6	popgc 1.00	popgc_ms 19.452	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.44	load 32.79
+turns	16	stamped	83.83,84.35,81.98,83.78,83.74,82.40,81.40,81.13,81.81,82.19
+window	16	plain	wall 82.992	turns 82.912	median 82.918	min 81.106	max 84.975	gc 18.179	ngc 1.00	MB 44.743	compile 0.000	pops 62.5	popgc 1.00	popgc_ms 19.674	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.44	load 32.79
+turns	16	plain	81.45,83.77,83.70,84.97,83.61,82.16,82.52,82.56,83.28,81.11
+window	17	plain	wall 82.281	turns 82.206	median 82.177	min 81.413	max 83.044	gc 18.123	ngc 1.00	MB 44.747	compile 0.000	pops 63.0	popgc 1.00	popgc_ms 19.551	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.44	load 32.79
+turns	17	plain	81.66,81.41,81.82,81.99,82.51,82.07,82.61,83.04,82.29,82.65
+account	17	stamped	stamps 16502	sum_ms_per_turn 82.182	setup_ms 0.280	tail_ms 1.076	recorded_turns 82.055	wall 82.150
+window	17	stamped	wall 82.150	turns 82.055	median 81.859	min 80.666	max 83.846	gc 17.738	ngc 1.00	MB 44.749	compile 0.000	pops 63.2	popgc 1.00	popgc_ms 19.176	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.50	load 32.79
+turns	17	stamped	82.51,81.31,83.85,83.06,81.98,80.67,81.74,81.18,81.35,82.92
+account	18	stamped	stamps 16502	sum_ms_per_turn 83.582	setup_ms 0.354	tail_ms 0.991	recorded_turns 83.455	wall 83.549
+window	18	stamped	wall 83.549	turns 83.455	median 83.199	min 81.466	max 86.178	gc 17.852	ngc 1.00	MB 44.737	compile 0.000	pops 61.8	popgc 1.00	popgc_ms 19.342	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.50	load 33.21
+turns	18	stamped	84.64,86.18,84.60,82.48,83.59,81.76,82.81,81.47,82.26,84.76
+window	18	plain	wall 83.518	turns 83.440	median 83.091	min 82.146	max 86.163	gc 17.848	ngc 1.00	MB 44.741	compile 0.000	pops 62.3	popgc 1.00	popgc_ms 19.300	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.54	load 33.21
+turns	18	plain	82.21,83.11,84.41,83.91,83.07,82.73,82.15,82.34,86.16,84.30
+window	19	plain	wall 85.159	turns 85.075	median 83.681	min 82.130	max 88.546	gc 19.055	ngc 1.00	MB 44.738	compile 0.000	pops 61.9	popgc 1.00	popgc_ms 20.549	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.57	load 33.21
+turns	19	plain	83.27,82.76,82.40,82.13,82.92,84.09,88.55,88.24,88.02,88.38
+account	19	stamped	stamps 16502	sum_ms_per_turn 85.171	setup_ms 0.296	tail_ms 0.857	recorded_turns 85.061	wall 85.139
+window	19	stamped	wall 85.139	turns 85.061	median 86.342	min 79.658	max 89.993	gc 18.267	ngc 1.00	MB 44.742	compile 0.000	pops 62.4	popgc 1.00	popgc_ms 19.815	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.57	load 33.21
+turns	19	stamped	87.71,87.56,89.99,89.69,81.04,79.66,86.96,85.73,80.79,81.49
+account	20	stamped	stamps 16502	sum_ms_per_turn 80.582	setup_ms 0.586	tail_ms 0.850	recorded_turns 80.443	wall 80.550
+window	20	stamped	wall 80.550	turns 80.443	median 80.294	min 79.848	max 81.574	gc 16.690	ngc 1.00	MB 44.744	compile 0.000	pops 62.6	popgc 1.00	popgc_ms 18.065	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.57	load 33.21
+turns	20	stamped	80.51,80.04,80.32,80.04,80.27,79.85,80.18,81.57,80.97,80.69
+window	20	plain	wall 81.113	turns 81.022	median 80.870	min 80.368	max 82.213	gc 16.729	ngc 1.00	MB 44.745	compile 0.000	pops 62.7	popgc 1.00	popgc_ms 18.105	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.60	load 33.21
+turns	20	plain	81.68,82.21,80.61,80.37,80.54,81.00,80.91,80.48,80.83,81.58
+window	21	plain	wall 81.305	turns 81.228	median 81.321	min 79.581	max 83.126	gc 16.714	ngc 1.00	MB 44.752	compile 0.000	pops 63.6	popgc 1.00	popgc_ms 18.085	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.67	load 33.52
+turns	21	plain	81.72,81.57,82.26,83.13,82.60,80.10,79.93,79.58,80.33,81.07
+account	21	stamped	stamps 16502	sum_ms_per_turn 80.456	setup_ms 0.261	tail_ms 0.845	recorded_turns 80.350	wall 80.424
+window	21	stamped	wall 80.424	turns 80.350	median 80.561	min 79.062	max 81.458	gc 16.567	ngc 1.00	MB 44.749	compile 0.000	pops 63.3	popgc 1.00	popgc_ms 17.928	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.70	load 33.52
+turns	21	stamped	79.63,79.59,79.98,80.91,80.63,79.06,80.49,80.95,80.80,81.46
+account	22	stamped	stamps 16502	sum_ms_per_turn 80.512	setup_ms 0.313	tail_ms 1.034	recorded_turns 80.385	wall 80.480
+window	22	stamped	wall 80.480	turns 80.385	median 80.514	min 79.394	max 81.138	gc 16.566	ngc 1.00	MB 44.748	compile 0.000	pops 63.1	popgc 1.00	popgc_ms 17.905	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.70	load 33.52
+turns	22	stamped	79.39,80.49,80.73,80.57,80.39,81.13,80.54,81.14,79.56,79.91
+window	22	plain	wall 80.534	turns 80.441	median 80.391	min 79.097	max 81.319	gc 16.679	ngc 1.00	MB 44.748	compile 0.000	pops 63.1	popgc 1.00	popgc_ms 18.025	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.70	load 33.52
+turns	22	plain	80.18,81.32,79.10,80.12,80.60,80.99,80.94,79.96,81.32,79.88
+window	23	plain	wall 80.523	turns 80.448	median 80.463	min 79.508	max 81.379	gc 16.558	ngc 1.00	MB 44.724	compile 0.000	pops 60.3	popgc 1.00	popgc_ms 17.891	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.74	load 33.52
+turns	23	plain	79.51,80.66,80.89,79.78,80.26,80.95,81.38,79.89,80.19,80.97
+account	23	stamped	stamps 16502	sum_ms_per_turn 81.457	setup_ms 0.275	tail_ms 0.962	recorded_turns 81.342	wall 81.425
+window	23	stamped	wall 81.425	turns 81.342	median 81.316	min 79.247	max 83.340	gc 17.271	ngc 1.00	MB 44.727	compile 0.000	pops 60.6	popgc 1.00	popgc_ms 18.623	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.74	load 33.52
+turns	23	stamped	81.32,81.16,79.25,83.34,81.90,81.23,81.31,81.44,80.79,81.70
+account	24	stamped	stamps 16502	sum_ms_per_turn 82.208	setup_ms 0.538	tail_ms 0.850	recorded_turns 82.075	wall 82.177
+window	24	stamped	wall 82.177	turns 82.075	median 81.864	min 80.707	max 83.410	gc 17.566	ngc 1.00	MB 44.734	compile 0.000	pops 61.5	popgc 1.00	popgc_ms 18.915	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.74	load 33.52
+turns	24	stamped	82.03,81.67,81.70,82.14,80.71,82.64,83.10,83.41,81.65,81.70
+window	24	plain	wall 81.939	turns 81.859	median 81.722	min 80.955	max 83.420	gc 17.458	ngc 1.00	MB 44.734	compile 0.000	pops 61.5	popgc 1.00	popgc_ms 18.835	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.80	load 33.95
+turns	24	plain	81.57,80.95,82.15,82.09,83.42,81.13,81.39,80.98,81.88,83.03
+window	25	plain	wall 82.009	turns 81.919	median 81.915	min 81.150	max 82.686	gc 17.537	ngc 1.00	MB 44.732	compile 0.000	pops 61.2	popgc 1.00	popgc_ms 18.882	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.84	load 33.95
+turns	25	plain	81.47,81.15,81.90,82.54,81.84,81.93,82.69,82.44,81.29,81.94
+account	25	stamped	stamps 16502	sum_ms_per_turn 82.237	setup_ms 0.286	tail_ms 0.940	recorded_turns 82.122	wall 82.205
+window	25	stamped	wall 82.205	turns 82.122	median 81.945	min 80.175	max 83.734	gc 17.375	ngc 1.00	MB 44.734	compile 0.000	pops 61.4	popgc 1.00	popgc_ms 18.789	newplans 0.00	newplan_ms 0.000	pressuregc 0.00	cachedGB 5.84	load 33.95
+turns	25	stamped	81.01,80.18,81.90,81.09,83.01,81.99,81.74,83.54,83.73,83.03
+window	0	plain|gcoff	wall 283.278	turns 283.004	median 252.412	min 64.229	max 469.505	gc 0.000	ngc 0.00	MB 51.742	compile 0.379	pops 64.4	popgc 46.60	popgc_ms 0.006	newplans 46.60	newplan_ms 205.818	pressuregc 4.00	cachedGB 15.00	load 33.95
+turns	0	plain|gcoff	64.23,469.51,238.83,252.41,390.04
+state	plain	eef5acff45ea2cb2 3d062fb96de63b7c
+state	stamped	c8c2de4ac8807adf 5c062dae6db9d231
+# end load 34.04 gpu 3231858, 14598 MiB elapsed 173.4

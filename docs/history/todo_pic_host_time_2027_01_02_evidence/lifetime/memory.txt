@@ -1,0 +1,76 @@
+== mem_base_F32_128
+turn  900  used   3833  reserved   4800  smi   5076 MiB  active  45  idle  44  keys  16  plans -1  ms/turn 79.0  collections/turn 1.00
+turn 1000  used   3888  reserved   4864  smi   5140 MiB  active  43  idle  46  keys  16  plans -1  ms/turn 84.4  collections/turn 1.00
+# work areas in all: 0 MiB in 89 handles
+# after a full collection and reclaim: used 435, reserved 2752, smi 3018 MiB, active 0, idle 89
+exit 0 1798886550
+== mem_base_F64_128
+turn  175  used   5844  reserved   7200  smi   7434 MiB  active  46  idle  43  keys  16  plans -1  ms/turn 164.3  collections/turn 1.00
+turn  200  used   5948  reserved   7328  smi   7562 MiB  active  44  idle  45  keys  16  plans -1  ms/turn 168.8  collections/turn 1.00
+# work areas in all: 0 MiB in 89 handles
+# after a full collection and reclaim: used 755, reserved 3584, smi 3808 MiB, active 0, idle 89
+exit 0 1798887465
+== mem_base_F64_256
+turn  175  used  10420  reserved  20672  smi  20906 MiB  active  11  idle  74  keys  16  plans -1  ms/turn 396.2  collections/turn 2.84
+turn  200  used   6552  reserved  15072  smi  15306 MiB  active  21  idle  64  keys  16  plans -1  ms/turn 447.4  collections/turn 2.60
+# work areas in all: 0 MiB in 85 handles
+# after a full collection and reclaim: used 2402, reserved 5440, smi 5664 MiB, active 0, idle 85
+exit 0 1798885479
+== mem_base_F64_384
+turn   75  used   5309  reserved   6240  smi  16506 MiB  active   2  idle  63  keys  16  plans -1  ms/turn 1311.2  collections/turn 9.27
+turn   90  used   5309  reserved   6400  smi  16666 MiB  active   2  idle  63  keys  16  plans -1  ms/turn 1444.1  collections/turn 9.67
+# work areas in all: 9999 MiB in 65 handles
+# after a full collection and reclaim: used 5147, reserved 6400, smi 16656 MiB, active 0, idle 65
+exit 0 1798902540
+== mem_base_node
+turn   40  used   2452  reserved   9728  smi   9962 MiB  active  13  idle  77  keys  16  plans -1  ms/turn 416.4  collections/turn 1.55
+turn   60  used   7391  reserved   9952  smi  10186 MiB  active  45  idle  45  keys  16  plans -1  ms/turn 429.6  collections/turn 1.30
+# work areas in all: 0 MiB in 90 handles
+# after a full collection and reclaim: used 943, reserved 4384, smi 4608 MiB, active 0, idle 90
+exit 0 1798887590
+== mem_base_node_nocache
+turn    8  used   7001  reserved   9664  smi   9898 MiB  active  23  idle  45  keys  16  plans -1  ms/turn 465.8  collections/turn 15.00
+turn   16  used  10856  reserved  12800  smi  13034 MiB  active  18  idle  50  keys  16  plans -1  ms/turn 459.8  collections/turn 15.25
+# work areas in all: 0 MiB in 68 handles
+# after a full collection and reclaim: used 463, reserved 768, smi 992 MiB, active 0, idle 68
+exit 0 1798887697
+== mem_cand2_F32_128
+turn  900  used  10321  reserved  12288  smi  12554 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 62.6  collections/turn 0.05
+turn 1000  used  10377  reserved  12288  smi  12554 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 60.5  collections/turn 0.05
+# work areas in all: 0 MiB in 31 handles
+# after a full collection and reclaim: used 465, reserved 6112, smi 6378 MiB, active 0, idle 31
+exit 0 1798886364
+== mem_cand2_F64_128
+== mem_cand2_F64_256
+turn  175  used  11550  reserved  12864  smi  13088 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 312.0  collections/turn 0.08
+turn  200  used   8438  reserved  12896  smi  13120 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 311.4  collections/turn 0.12
+# work areas in all: 0 MiB in 31 handles
+# after a full collection and reclaim: used 2642, reserved 7232, smi 7456 MiB, active 0, idle 31
+exit 0 1798885871
+== mem_cand2_node
+== mem_cand3_F32_128
+turn  900  used   1813  reserved   2208  smi   2474 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 61.7  collections/turn 0.05
+turn 1000  used   1862  reserved   2272  smi   2538 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 62.0  collections/turn 0.05
+# work areas in all: 0 MiB in 31 handles
+# after a full collection and reclaim: used 465, reserved 1856, smi 2122 MiB, active 0, idle 31
+exit 0 1798893402
+== mem_cand3_F64_128
+== mem_cand3_F64_256
+turn  175  used   7133  reserved   7584  smi   7808 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 327.8  collections/turn 0.08
+turn  200  used   7627  reserved   8064  smi   8288 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 326.9  collections/turn 0.08
+# work areas in all: 0 MiB in 31 handles
+# after a full collection and reclaim: used 2642, reserved 4672, smi 4896 MiB, active 0, idle 31
+exit 0 1798894226
+== mem_cand4_F32_128
+== mem_cand4_F64_384
+turn   75  used   7766  reserved   8992  smi  17866 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 694.9  collections/turn 0.67
+turn   90  used   9026  reserved   9920  smi  18794 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 721.8  collections/turn 5.13
+# work areas in all: 8649 MiB in 31 handles
+# after a full collection and reclaim: used 5687, reserved 8960, smi 17834 MiB, active 0, idle 31
+exit 0 1798902316
+== mem_cand5_F64_384
+turn   75  used   7645  reserved   8928  smi  17802 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 685.5  collections/turn 0.40
+turn   90  used   8909  reserved   9856  smi  18730 MiB  active   0  idle  31  keys  16  plans 0  ms/turn 718.9  collections/turn 5.60
+# work areas in all: 8649 MiB in 31 handles
+# after a full collection and reclaim: used 5687, reserved 8896, smi 17770 MiB, active 0, idle 31
+exit 0 1798904529

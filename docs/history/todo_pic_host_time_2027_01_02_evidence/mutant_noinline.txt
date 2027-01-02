@@ -1,0 +1,23 @@
+queued 1798879059 tree 9787056a diff 5fb04abdc96ffd85
+locked 1798884512 load 30.27 32.41 38.89
+# /var/tmp/octopus-claude-20270102/c4/u6-scratch/c2/src/Octopus.jl bounds 0
+step	noinline	A launch with 32 or more arguments packs them	passed	seconds 6.7
+step	noinline	CUDA PIC routes give their FFT handles back	RED pass 7 fail 4 error 0	seconds 102.7
+    Evaluated: (registers = 114, threads = 512, stack = 32) === (registers = 182, threads = 256, stack = 744)
+    Context: kernel = _cuda_pic_kick_node_kernel!
+    plain = (registers = 114, threads = 512, stack = 32)
+    tuples = (registers = 182, threads = 256, stack = 744)
+    Evaluated: (registers = 100, threads = 512, stack = 80) === (registers = 234, threads = 256, stack = 1344)
+    Context: kernel = _cuda_pic_kick_pair_indexed_kernel!
+    plain = (registers = 100, threads = 512, stack = 80)
+    tuples = (registers = 234, threads = 256, stack = 1344)
+    Evaluated: (registers = 150, threads = 384, stack = 80) === (registers = 255, threads = 256, stack = 1408)
+    Context: kernel = _cuda_pic_kick_pair_indexed_longitudinal_kernel!
+    plain = (registers = 150, threads = 384, stack = 80)
+    tuples = (registers = 255, threads = 256, stack = 1408)
+    Evaluated: (registers = 128, threads = 512, stack = 96) === (registers = 254, threads = 256, stack = 1088)
+    Context: kernel = _cuda_pic_kick_quadratic_kernel!
+    plain = (registers = 128, threads = 512, stack = 96)
+    tuples = (registers = 254, threads = 256, stack = 1088)
+# seconds 110.7
+exit 0 1798884632

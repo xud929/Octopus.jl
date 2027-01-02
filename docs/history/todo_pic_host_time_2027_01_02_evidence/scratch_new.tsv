@@ -1,0 +1,9 @@
+# /var/tmp/octopus-claude-20270102/c4/work/src/Octopus.jl
+scratch	normal_quantile	Float32	bytes per particle left 8.33736	of which the lists 8.0
+scratch	normal_quantile	Float64	bytes per particle left 8.67472	of which the lists 8.0
+scratch	equal_area	Float32	bytes per particle left 8.39736	of which the lists 8.0
+scratch	equal_area	Float64	bytes per particle left 8.73472	of which the lists 8.0
+scratch	equal_width	Float32	bytes per particle left 16.33736	of which the lists 8.0
+scratch	equal_width	Float64	bytes per particle left 16.67472	of which the lists 8.0
+scratch	equal_count	Float32	bytes per particle left 8.17352	of which the lists 8.0
+scratch	equal_count	Float64	bytes per particle left 8.34704	of which the lists 8.0

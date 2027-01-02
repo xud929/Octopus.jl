@@ -1,0 +1,3 @@
+queued: ab.jl 180 Float32 old,plans,packed,new ab32,  2027-01-02T15:06:11Z load 27.04 26.39 26.15
+started: src 4fd5ef9e19c1493cd9d5010e96b7b263e89d4325 diff e3b0c44298fc1c14 2027-01-02T15:14:24Z load 26.00 26.08 26.12
+exit 0 2027-01-02T15:17:35Z load 26.21 26.20 26.16

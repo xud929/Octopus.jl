@@ -1,0 +1,70 @@
+queued: mutants_c5.jl ,  2027-01-02T15:06:07Z load 26.70 26.31 26.12
+started: src 4fd5ef9e19c1493cd9d5010e96b7b263e89d4325 diff e3b0c44298fc1c14 2027-01-02T15:09:00Z load 27.50 26.66 26.28
+exit 0 2027-01-02T15:11:53Z load 25.78 26.22 26.17
+mutant	none	passed	114.0
+     Context: route = indexed wavefront
+              count = (kept = 7, returned = 0)
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 6, returned = 0)
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 6, returned = 0)
+mutant	no release, PIC	RED	LoadError: Some tests did not pass: 5 passed, 3 failed, 0 errored, 0 broken.	9.0
+     Context: route = hybrid
+              count = (kept = 7, returned = 0)
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 6, returned = 0)
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 6, returned = 0)
+mutant	no release, hybrid	RED	LoadError: Some tests did not pass: 5 passed, 3 failed, 0 errored, 0 broken.	7.0
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = -1, returned = 7)
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = -1, returned = 7)
+mutant	release on the normal path only, PIC	RED	LoadError: Some tests did not pass: 6 passed, 2 failed, 0 errored, 0 broken.	7.0
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = -1, returned = 7)
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = -1, returned = 7)
+mutant	release on the normal path only, hybrid	RED	LoadError: Some tests did not pass: 6 passed, 2 failed, 0 errored, 0 broken.	7.0
+     Context: route = indexed wavefront
+              count = (kept = 7, returned = 0)
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 7, returned = 0)
+     Context: route = indexed wavefront
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 7, returned = 0)
+     Context: route = hybrid
+              count = (kept = 7, returned = 0)
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 7, returned = 0)
+     Context: route = hybrid
+              stopped = (kept = 1, returned = 0)
+              after = (kept = 7, returned = 0)
+mutant	plans dropped and not finalized	RED	LoadError: Some tests did not pass: 2 passed, 6 failed, 0 errored, 0 broken.	7.0
+     Context: route = indexed wavefront
+              count = (kept = 23, returned = 3)
+     Context: route = indexed wavefront
+              stopped = (kept = 2, returned = 0)
+              after = (kept = 21, returned = 3)
+     Context: route = indexed wavefront
+              stopped = (kept = 2, returned = 0)
+              after = (kept = 21, returned = 3)
+     Context: route = hybrid
+              count = (kept = 23, returned = 3)
+     Context: route = hybrid
+              stopped = (kept = 2, returned = 0)
+              after = (kept = 21, returned = 3)
+     Context: route = hybrid
+              stopped = (kept = 2, returned = 0)
+              after = (kept = 21, returned = 3)
+mutant	a plan per forward transform	RED	LoadError: Some tests did not pass: 2 passed, 6 failed, 0 errored, 0 broken.	11.0

@@ -72,8 +72,18 @@ if _HAS_CUDA
                                         ctx::TrackingContext) =
             _strong_strong_collide!(task, label, solver, beam1, beam2, CUDABackend, ctx)
 
+        # As `_cuda_pic_collide!`: the plans go back also when the collision throws.
         function _cuda_gpic_collide!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
                                      workspace, ctx=nothing)
+            try
+                return _cuda_gpic_collide_on_route!(gsolver, beam1, beam2, workspace, ctx)
+            finally
+                _cuda_pic_release_plans!(workspace)
+            end
+        end
+
+        function _cuda_gpic_collide_on_route!(gsolver::GaussianPICPoissonSolver, beam1::Beam, beam2::Beam,
+                                              workspace, ctx)
             pic = gsolver.pic
             _validate_pic_solver(pic)
             _require_linear_slice_interpolation(pic, "the CUDA GaussianPICPoissonSolver backend")

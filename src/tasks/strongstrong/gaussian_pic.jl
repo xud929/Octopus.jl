@@ -1748,7 +1748,7 @@ function _cuda_route end
 The CUDA PIC route a flag set selects: `cuda_async` turns on the async routes
 (detailed PIC timing turns it off at run time), `cuda_batch_fft` needs async,
 `cuda_wavefront_fft` needs the wavefront schedule and the batched FFT, and
-`cuda_indexed_wavefront` needs the wavefront FFT. `_cuda_pic_collide!` and
+`cuda_indexed_wavefront` needs the wavefront FFT. `_cuda_pic_collide_on_route!` and
 `_cuda_pic_collide_wavefront!` take their flags from here and record the result
 as the `:cuda_pic_algorithm` receipt; until plan step 4 each spelled the chain
 by hand.

@@ -1,0 +1,63 @@
+== capture-Float64-Float32-auto
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 0 beams Float64 solver Float32
+kernel	_cuda_pic_kick_pair_indexed_longitudinal_kernel!	args 45	regs 150 150	maxthreads 384 384	memory (local = 56, shared = 0, constant = 0) (local = 56, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 384 blocks 3
+cap	pic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 384)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_longitudinal_kernel!, 1)]
+kernel	_cuda_pic_kick_pair_indexed_kernel!	args 43	regs 92 92	maxthreads 640 640	memory (local = 56, shared = 0, constant = 0) (local = 56, shared = 0, constant = 0)	bitwise same true	arrays moved 8 of 10	threads 640 blocks 2
+cap	pic indexed transverse	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_kernel!, requested = 1024, resolved = 640)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_kernel!, 1)]
+kernel	_cuda_pic_kick_quadratic_kernel!	args 32	regs 127 127	maxthreads 512 512	memory (local = 64, shared = 0, constant = 0) (local = 64, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 512 blocks 2
+cap	pic gathered quadratic	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_quadratic_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_quadratic_kernel!, 1)]
+kernel	_cuda_pic_kick_quadratic_kernel!	args 32	regs 128 128	maxthreads 512 512	memory (local = 64, shared = 0, constant = 0) (local = 64, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 512 blocks 2
+cap	pic sequential quadratic, plane	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_quadratic_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_quadratic_kernel!, 1)]
+kernel	_cuda_pic_kick_node_kernel!	args 33	regs 96 96	maxthreads 640 640	memory (local = 32, shared = 0, constant = 0) (local = 32, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 640 blocks 2
+cap	pic sequential node	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_node_kernel!, requested = 1024, resolved = 640)]	[(:cuda_thread_cap__cuda_pic_kick_node_kernel!, 1)]
+kernel	_cuda_gpic_kick_pair_indexed_longitudinal_kernel!	args 47	regs 255 255	maxthreads 256 256	memory (local = 1128, shared = 0, constant = 0) (local = 1128, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 256 blocks 4
+cap	gpic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_gpic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 256)]	[(:cuda_thread_cap__cuda_gpic_kick_pair_indexed_longitudinal_kernel!, 1)]
+exit 124 1798879337
+== capture-Float32-Float32-auto
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 0 beams Float32 solver Float32
+kernel	_cuda_pic_kick_pair_indexed_longitudinal_kernel!	args 45	regs 150 150	maxthreads 384 384	memory (local = 56, shared = 0, constant = 0) (local = 56, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 384 blocks 3
+cap	pic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 384)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_longitudinal_kernel!, 1)]
+kernel	_cuda_pic_kick_pair_indexed_kernel!	args 43	regs 92 92	maxthreads 640 640	memory (local = 56, shared = 0, constant = 0) (local = 56, shared = 0, constant = 0)	bitwise same true	arrays moved 8 of 10	threads 640 blocks 2
+cap	pic indexed transverse	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_kernel!, requested = 1024, resolved = 640)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_kernel!, 1)]
+# seconds 89.9
+exit 0 1798879437
+== capture-64-64-pic
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 0 beams Float64 solver Float64
+kernel	_cuda_pic_kick_pair_indexed_longitudinal_kernel!	args 45	regs 150 150	maxthreads 384 384	memory (local = 80, shared = 0, constant = 0) (local = 80, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 384 blocks 3
+cap	pic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 384)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_longitudinal_kernel!, 1)]
+kernel	_cuda_pic_kick_pair_indexed_kernel!	args 43	regs 100 100	maxthreads 512 512	memory (local = 80, shared = 0, constant = 0) (local = 80, shared = 0, constant = 0)	bitwise same true	arrays moved 8 of 10	threads 512 blocks 2
+cap	pic indexed transverse	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_kernel!, 1)]
+kernel	_cuda_pic_kick_quadratic_kernel!	args 32	regs 128 128	maxthreads 512 512	memory (local = 96, shared = 0, constant = 0) (local = 96, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 512 blocks 2
+cap	pic gathered quadratic	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_quadratic_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_quadratic_kernel!, 1)]
+kernel	_cuda_pic_kick_node_kernel!	args 33	regs 114 114	maxthreads 512 512	memory (local = 32, shared = 0, constant = 0) (local = 32, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 512 blocks 2
+cap	pic sequential node	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_node_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_node_kernel!, 1)]
+# seconds 110.1
+exit 0 1798884752
+== capture-64-64-gpic
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 0 beams Float64 solver Float64
+kernel	_cuda_gpic_kick_pair_indexed_longitudinal_kernel!	args 47	regs 255 255	maxthreads 256 256	memory (local = 4328, shared = 0, constant = 0) (local = 4328, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 256 blocks 4
+cap	gpic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_gpic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 256)]	[(:cuda_thread_cap__cuda_gpic_kick_pair_indexed_longitudinal_kernel!, 1)]
+# seconds 132.7
+exit 0 1798885280
+== capture-64-32-gpic
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 0 beams Float64 solver Float32
+kernel	_cuda_gpic_kick_pair_indexed_kernel!	args 45	regs 255 255	maxthreads 256 256	memory (local = 424, shared = 0, constant = 0) (local = 424, shared = 0, constant = 0)	bitwise same true	arrays moved 8 of 10	threads 256 blocks 4
+cap	gpic indexed transverse	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_gpic_kick_pair_indexed_kernel!, requested = 1024, resolved = 256)]	[(:cuda_thread_cap__cuda_gpic_kick_pair_indexed_kernel!, 1)]
+kernel	_cuda_gpic_kick_longitudinal_kernel!	args 44	regs 250 250	maxthreads 256 256	memory (local = 48, shared = 0, constant = 0) (local = 48, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 256 blocks 4
+cap	gpic gathered	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_gpic_kick_longitudinal_kernel!, requested = 1024, resolved = 256)]	[(:cuda_thread_cap__cuda_gpic_kick_longitudinal_kernel!, 1)]
+kernel	_cuda_gpic_kick_kernel!	args 36	regs 168 168	maxthreads 384 384	memory (local = 48, shared = 0, constant = 0) (local = 48, shared = 0, constant = 0)	bitwise same true	arrays moved 4 of 5	threads 384 blocks 3
+cap	gpic gathered transverse	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_gpic_kick_kernel!, requested = 1024, resolved = 384)]	[(:cuda_thread_cap__cuda_gpic_kick_kernel!, 1)]
+# seconds 233.4
+exit 0 1798884995
+== capture-64-32-pic-yes
+# /var/tmp/octopus-claude-20270102/c4/u6/src/Octopus.jl bounds 1 beams Float64 solver Float32
+kernel	_cuda_pic_kick_pair_indexed_longitudinal_kernel!	args 45	regs 114 114	maxthreads 512 512	memory (local = 80, shared = 0, constant = 0) (local = 80, shared = 0, constant = 0)	bitwise same true	arrays moved 10 of 12	threads 512 blocks 2
+cap	pic indexed	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_longitudinal_kernel!, requested = 1024, resolved = 512)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_longitudinal_kernel!, 1)]
+kernel	_cuda_pic_kick_pair_indexed_kernel!	args 43	regs 96 96	maxthreads 640 640	memory (local = 56, shared = 0, constant = 0) (local = 56, shared = 0, constant = 0)	bitwise same true	arrays moved 8 of 10	threads 640 blocks 2
+cap	pic indexed transverse	warnings same true n 1	receipts same true n 9	[(kernel = :_cuda_pic_kick_pair_indexed_kernel!, requested = 1024, resolved = 640)]	[(:cuda_thread_cap__cuda_pic_kick_pair_indexed_kernel!, 1)]
+kernel	_cuda_pic_kick_quadratic_kernel!	args 32	regs 80 80	maxthreads 768 768	memory (local = 72, shared = 0, constant = 0) (local = 72, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 768 blocks 2
+cap	pic gathered quadratic	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_quadratic_kernel!, requested = 1024, resolved = 768)]	[(:cuda_thread_cap__cuda_pic_kick_quadratic_kernel!, 1)]
+kernel	_cuda_pic_kick_node_kernel!	args 33	regs 66 66	maxthreads 896 896	memory (local = 72, shared = 0, constant = 0) (local = 72, shared = 0, constant = 0)	bitwise same true	arrays moved 5 of 6	threads 896 blocks 2
+cap	pic sequential node	warnings same true n 1	receipts same true n 18	[(kernel = :_cuda_pic_kick_node_kernel!, requested = 1024, resolved = 896)]	[(:cuda_thread_cap__cuda_pic_kick_node_kernel!, 1)]
+# seconds 132.3
+exit 0 1798885138

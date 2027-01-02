@@ -35,6 +35,29 @@
 # the property is worth here. If a run ever needs bit-reproduction, it needs the
 # CPU backend.
 # ---------------------------------------------------------------------------
+
+# A kernel launched with its arguments in tuples of at most sixteen. CUDA.jl
+# forms the launch signature with `map` over the arguments, and Base's `map` of
+# a tuple of 32 or more goes through a `Vector{Any}` (`Any32`, base/tuple.jl).
+# The signature is then a run-time value and the launch is dispatched at run
+# time. The call is inlined, so the kernel stays the same. Without that it
+# reads its arguments from the stack, and a trial with smaller tuples took 3.6
+# times as long on the device. A device trace names every such kernel
+# `_CUDAPackedKernel`. Only the argument types tell them apart there.
+struct _CUDAPackedKernel{F}
+    f::F
+end
+@generated function (kernel::_CUDAPackedKernel)(packs::Vararg{Tuple,M}) where {M}
+    args = [:(packs[$m][$i]) for m in 1:M for i in 1:fieldcount(packs[m])]
+    return :(@inline kernel.f($(args...)); return nothing)
+end
+@generated function _cuda_packs(args::Tuple)
+    n = fieldcount(args)
+    return Expr(:tuple, (Expr(:tuple, (:(args[$i]) for i in lo:min(lo + 15, n))...) for lo in 1:16:n)...)
+end
+_cuda_kernel_name(f) = nameof(f)
+_cuda_kernel_name(f::_CUDAPackedKernel) = nameof(f.f)
+
 if _HAS_CUDA
     @eval begin
         """
@@ -82,23 +105,27 @@ if _HAS_CUDA
         launch site of `pic_cuda.jl` and `gaussian_pic_cuda.jl` that does not
         go through here and, on a GPU, checks each such kernel's ceiling against
         the thread count its site can hand it (fix batch 2026-10-19, unit P).
+
+        A list of 32 or more arguments is launched in tuples (`_CUDAPackedKernel`).
         """
         @inline function _cuda_launch_capped!(f::F, launch, stream, args::Vararg{Any,N};
                                               max_blocks::Integer=typemax(Int)) where {F,N}
             # Specializing on N reduces host allocation when forwarding
             # the same argument list repeatedly, especially for bounds.
+            N >= 32 && return _cuda_launch_capped!(_CUDAPackedKernel(f), launch, stream, _cuda_packs(args)...;
+                                                   max_blocks=max_blocks)
             kernel = CUDA.@cuda launch = false f(args...)
             usable = CUDA.maxthreads(kernel)
             threads = min(launch.threads, usable)
             if threads < launch.threads
                 @warn """
                 CUDA launch threads reduced from $(launch.threads) to $(usable) for \
-                $(nameof(f)): the kernel's register use leaves no room for more per \
+                $(_cuda_kernel_name(f)): the kernel's register use leaves no room for more per \
                 block. The requested value is legal against the device's 1024-thread \
                 ceiling but not launchable for this kernel. Timings are for \
-                $(usable) threads.""" maxlog = 1 _id = Symbol(:cuda_thread_cap_, nameof(f))
+                $(usable) threads.""" maxlog = 1 _id = Symbol(:cuda_thread_cap_, _cuda_kernel_name(f))
                 _record_execution!(:cuda_strong_strong_thread_cap, CUDABackend,
-                    (kernel=nameof(f), requested=launch.threads, resolved=threads))
+                    (kernel=_cuda_kernel_name(f), requested=launch.threads, resolved=threads))
             end
             # Blocks scale back up so the grid still covers the work in one
             # sweep; every kernel routed here is grid-strided, so this is a
@@ -179,8 +206,18 @@ if _HAS_CUDA
             return dst
         end
 
+        # One collision. Its FFT plans go back at the end, also when it throws.
         function _cuda_pic_collide!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam,
                                     workspace, ctx=nothing)
+            try
+                return _cuda_pic_collide_on_route!(solver, beam1, beam2, workspace, ctx)
+            finally
+                _cuda_pic_release_plans!(workspace)
+            end
+        end
+
+        function _cuda_pic_collide_on_route!(solver::PICPoissonSolver, beam1::Beam, beam2::Beam,
+                                             workspace, ctx)
             _validate_pic_solver(solver)
             _require_cuda_pic_options(solver)
             _warn_inactive_pic_launch_config(solver)
@@ -591,6 +628,7 @@ if _HAS_CUDA
             hits::Int
             misses::Int
             rebuilds::Int
+            plans::Dict{Any,Any}   # the collision's FFT plans (`_cuda_pic_plan!`)
         end
 
         struct _CUDAPICWorkspace{T}
@@ -793,7 +831,7 @@ if _HAS_CUDA
                 CUDA.zeros(T, nx, ny, 4),
                 CUDA.zeros(T, nx, ny, 4),
                 Dict{Any,Any}(),
-                _CUDAPICGreenCache{T}(Dict{Tuple{Int,Int,Int},_CUDAPICGreenCacheEntry{T}}(), 0, 0, 0),
+                _CUDAPICGreenCache{T}(Dict{Tuple{Int,Int,Int},_CUDAPICGreenCacheEntry{T}}(), 0, 0, 0, Dict{Any,Any}()),
                 CUDA.zeros(T, lnx + 1, lny + 1),
                 CUDA.zeros(T, lnx + 1, lny + 1),
                 (CUDA.CuStream(), CUDA.CuStream(), CUDA.CuStream(), CUDA.CuStream()),
@@ -944,11 +982,17 @@ if _HAS_CUDA
             positions = cumsum(flags)
             n = length(mask) == 0 ? 0 : Int(CUDA.@allowscalar positions[end])
             idx = CUDA.CuArray{Int}(undef, n)
-            n == 0 && return idx
-            threads = _cuda_pic_threads(:gather_scatter)
-            CUDA.@cuda threads=threads blocks=cld(length(mask), threads) _cuda_indices_from_mask_kernel!(
-                idx, mask, positions,
-            )
+            if n > 0
+                threads = _cuda_pic_threads(:gather_scatter)
+                CUDA.@cuda threads=threads blocks=cld(length(mask), threads) _cuda_indices_from_mask_kernel!(
+                    idx, mask, positions,
+                )
+            end
+            # Two integers per particle and slice, half a gigabyte a turn at a
+            # million particles and 15 slices. Freed in stream order here. Left to
+            # the collector they fill the pool, now that no transform runs it.
+            CUDA.unsafe_free!(flags)
+            CUDA.unsafe_free!(positions)
             return idx
         end
 
@@ -976,10 +1020,10 @@ if _HAS_CUDA
 
             t_green = time_ns()
             green12 = prep12.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing) :
+                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing, workspace) :
                 prep12.green_fft
             green21 = prep21.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing) :
+                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing, workspace) :
                 prep21.green_fft
             _cuda_pic_add_time!(timing, :field_green, t_green)
 
@@ -1083,10 +1127,10 @@ if _HAS_CUDA
 
             t_green = time_ns()
             green12 = prep12.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing) :
+                _cuda_pic_green_fft(solver, eltype(old1.x), prep12.source_grid, prep12.field_grid, timing, workspace) :
                 prep12.green_fft
             green21 = prep21.green_fft === nothing ?
-                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing) :
+                _cuda_pic_green_fft(solver, eltype(old2.x), prep21.source_grid, prep21.field_grid, timing, workspace) :
                 prep21.green_fft
             _cuda_pic_add_time!(timing, :field_green, t_green)
 
@@ -1223,10 +1267,10 @@ if _HAS_CUDA
                 for n in 1:npairs
                     item = valid[n]
                     green12[n] = prep12[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
+                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing, workspace) :
                         prep12[n].green_fft
                     green21[n] = prep21[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
+                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing, workspace) :
                         prep21[n].green_fft
                 end
                 _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -1560,10 +1604,10 @@ if _HAS_CUDA
                 green21 = Vector{Any}(undef, npairs)
                 for n in 1:npairs
                     green12[n] = prep12[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
+                        _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing, workspace) :
                         prep12[n].green_fft
                     green21[n] = prep21[n].green_fft === nothing ?
-                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
+                        _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing, workspace) :
                         prep21[n].green_fft
                 end
                 _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -2592,7 +2636,7 @@ if _HAS_CUDA
             # step 5 this file carried its own copy of the expansion.
             source_grid, field_grid = _pic_green_cache_grids(solver, T, prep.source_grid, prep.field_grid)
             t_green = time_ns()
-            green_fft = _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing)
+            green_fft = _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing, cache.plans)
             _cuda_pic_add_time!(timing, :field_green, t_green)
 
             if entry === nothing
@@ -2726,13 +2770,15 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :field_deposit, t_deposit)
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            plans = workspace.mesh_green_cache.plans
+            spectral = _cuda_pic_forward_fft!(
+                get!(() -> CUDA.zeros(Complex{T}, size(charge)), workspace.wavefront_cache, :pair), plans, charge)
             spectral_threads = _cuda_pic_threads(:spectral)
             blocks_spectral = cld(length(spectral), spectral_threads)
             CUDA.@cuda threads=spectral_threads blocks=blocks_spectral stream=stream _cuda_pic_apply_green_batch_kernel!(
                 spectral, green12, green21,
             )
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             Ex = workspace.batch_Ex
@@ -2750,6 +2796,51 @@ if _HAS_CUDA
             )
             _cuda_pic_add_time!(timing, :field_derivative, t_derivative)
             return phi_batch, Ex, Ey
+        end
+
+        # The transforms of a stack of planes, in place, with plans kept for one
+        # collision. `fft(x, dims)` builds a plan object at every call. CUDA.jl gets
+        # the cuFFT handle in it back only when Julia collects the object, and once
+        # more than 32 handles are out, a call that finds none idle runs the
+        # collector (`HandleCache`, CUDACore `utils/cache.jl`). Two transforms per
+        # wavefront batch made that one to two collections per turn.
+        #
+        # The plans go back when the collision ends. Kept across turns they would
+        # bring every other transform in the process to the limit of 32. The release
+        # waits for the stream that every transform here is queued on, the calling
+        # task's, so that no handle reaches another stream while it runs. `finalize`
+        # and not `CUDA.unsafe_free!`: before CUDA.jl 6.6 the finalizer of a plan
+        # freed by hand throws.
+        _cuda_pic_plan!(make, plans, z) = get!(() -> make(z, (1, 2)), plans, (make, size(z)))
+
+        function _cuda_pic_release_plans!(workspace::_CUDAPICWorkspace)
+            plans = workspace.mesh_green_cache.plans
+            isempty(plans) && return nothing
+            try
+                CUDA.synchronize()
+            finally
+                # Out of the dictionary first, or an interrupt here would leave a
+                # finalized plan for the next collision to use.
+                while !isempty(plans)
+                    finalize(pop!(plans).second)
+                end
+            end
+            return nothing
+        end
+
+        function _cuda_pic_forward_fft!(spectral, plans, planes)
+            spectral .= planes
+            _cuda_pic_plan!(plan_fft!, plans, spectral) * spectral
+            return spectral
+        end
+
+        # The potential replaces the charge, which nothing reads after its
+        # transform. The scale is the one `ifft` applies.
+        function _cuda_pic_inverse_fft!(charge, plans, spectral)
+            _cuda_pic_plan!(plan_bfft!, plans, spectral) * spectral
+            scale = one(eltype(charge)) / (size(charge, 1) * size(charge, 2))
+            charge .= real.(spectral) .* scale
+            return charge
         end
 
         function _cuda_pic_allocate_wavefront_workspace(
@@ -2781,6 +2872,7 @@ if _HAS_CUDA
                 green_hx=CUDA.zeros(T, ngreen),
                 green_hy=CUDA.zeros(T, ngreen),
                 green_spectral=CUDA.zeros(Complex{T}, 2nx, 2ny, ngreen),
+                spectral=CUDA.zeros(Complex{T}, 2nx, 2ny, nplanes),
                 bounds=CUDA.zeros(T, 12, 2 * npairs),
                 bounds_partials=CUDA.zeros(
                     T, 12, _CUDA_PIC_BOUNDS_PARTIAL_BLOCKS, 2 * npairs,
@@ -2838,6 +2930,8 @@ if _HAS_CUDA
                 green_hx=@view(base.green_hx[1:ngreen]),
                 green_hy=@view(base.green_hy[1:ngreen]),
                 green_spectral=@view(base.green_spectral[:, :, 1:ngreen]),
+                spectral=@view(base.spectral[:, :, 1:requested]),
+                plans=workspace.mesh_green_cache.plans,
                 bounds=@view(base.bounds[:, 1:(2 * npairs)]),
                 bounds_partials=@view(base.bounds_partials[:, :, 1:(2 * npairs)]),
                 bounds_host=base.bounds_host,
@@ -2892,6 +2986,7 @@ if _HAS_CUDA
                         hx=CUDA.zeros(T, requested),
                         hy=CUDA.zeros(T, requested),
                         green_spectral=CUDA.zeros(Complex{T}, 2nx, 2ny, requested),
+                        spectral=CUDA.zeros(Complex{T}, 2nx, 2ny, requested),
                     ),
                 )
                 workspace.wavefront_cache[:node] = entry
@@ -2904,6 +2999,8 @@ if _HAS_CUDA
                 hx=@view(base.hx[1:requested]),
                 hy=@view(base.hy[1:requested]),
                 green_spectral=@view(base.green_spectral[:, :, 1:requested]),
+                spectral=@view(base.spectral[:, :, 1:requested]),
+                plans=workspace.mesh_green_cache.plans,
             )
         end
 
@@ -2979,12 +3076,12 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :green_lookup, t_green)
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            spectral = _cuda_pic_forward_fft!(wf.spectral, wf.plans, charge)
             spectral_threads = _cuda_pic_threads(:spectral)
             CUDA.@cuda threads=spectral_threads blocks=cld(length(spectral), spectral_threads) stream=stream _cuda_pic_multiply_spectral_perplane_kernel!(
                 spectral, wf.green_spectral,
             )
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, wf.plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             t_derivative = time_ns()
@@ -3081,7 +3178,7 @@ if _HAS_CUDA
             end
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            spectral = _cuda_pic_forward_fft!(wf.spectral, wf.plans, charge)
             if green12 === nothing && green21 === nothing
                 spectral_threads = _cuda_pic_threads(:spectral)
                 blocks_spectral = cld(length(spectral), spectral_threads)
@@ -3100,7 +3197,7 @@ if _HAS_CUDA
                     spectral, wf.green_spectral,
                 )
             end
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, wf.plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             t_derivative = time_ns()
@@ -3191,7 +3288,7 @@ if _HAS_CUDA
             end
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            spectral = _cuda_pic_forward_fft!(wf.spectral, wf.plans, charge)
             spectral_threads = _cuda_pic_threads(:spectral)
             if green12 === nothing && green21 === nothing
                 blocks_spectral = cld(length(spectral), spectral_threads)
@@ -3207,7 +3304,7 @@ if _HAS_CUDA
                     spectral, wf.green_spectral,
                 )
             end
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, wf.plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             t_derivative = time_ns()
@@ -3272,7 +3369,7 @@ if _HAS_CUDA
                 copyto!(wf.greens, hoststack)
                 _cuda_pic_add_time!(timing, :green_build_kernel, t_build)
                 t_gfft = time_ns()
-                gs = fft(wf.greens, (1, 2))
+                gs = _cuda_pic_forward_fft!(wf.green_spectral, wf.plans, wf.greens)
                 _cuda_pic_add_time!(timing, :green_build_fft, t_gfft)
                 _cuda_pic_add_time!(timing, :field_green, t_green_total)
                 return gs
@@ -3286,7 +3383,7 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :green_build_kernel, t_build)
 
             t_green_fft = time_ns()
-            green_spectral = fft(wf.greens, (1, 2))
+            green_spectral = _cuda_pic_forward_fft!(wf.green_spectral, wf.plans, wf.greens)
             _cuda_pic_add_time!(timing, :green_build_fft, t_green_fft)
             _cuda_pic_add_time!(timing, :field_green, t_green_total)
             return green_spectral
@@ -3451,11 +3548,11 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :green_lookup, t_green_stack)
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            spectral = _cuda_pic_forward_fft!(wf.spectral, wf.plans, charge)
             spectral_threads = _cuda_pic_threads(:spectral)
             CUDA.@cuda threads=spectral_threads blocks=cld(length(spectral), spectral_threads) stream=stream _cuda_pic_multiply_spectral_perplane_kernel!(
                 spectral, wf.green_spectral)
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, wf.plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             t_derivative = time_ns()
@@ -3520,11 +3617,11 @@ if _HAS_CUDA
             _cuda_pic_add_time!(timing, :green_lookup, t_green_stack)
 
             t_fft = time_ns()
-            spectral = fft(charge, (1, 2))
+            spectral = _cuda_pic_forward_fft!(wf.spectral, wf.plans, charge)
             spectral_threads = _cuda_pic_threads(:spectral)
             CUDA.@cuda threads=spectral_threads blocks=cld(length(spectral), spectral_threads) stream=stream _cuda_pic_multiply_spectral_perplane_kernel!(
                 spectral, wf.green_spectral)
-            phi_batch = real(ifft(spectral, (1, 2)))
+            phi_batch = _cuda_pic_inverse_fft!(charge, wf.plans, spectral)
             _cuda_pic_add_time!(timing, :field_fft, t_fft)
 
             t_derivative = time_ns()
@@ -3582,10 +3679,10 @@ if _HAS_CUDA
             green21 = Vector{Any}(undef, npairs)
             for n in 1:npairs
                 green12[n] = prep12[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
+                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing, workspace) :
                     prep12[n].green_fft
                 green21[n] = prep21[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
+                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing, workspace) :
                     prep21[n].green_fft
             end
             _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -3672,10 +3769,10 @@ if _HAS_CUDA
             green21 = Vector{Any}(undef, npairs)
             for n in 1:npairs
                 green12[n] = prep12[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing) :
+                    _cuda_pic_green_fft(solver, T, prep12[n].source_grid, prep12[n].field_grid, timing, workspace) :
                     prep12[n].green_fft
                 green21[n] = prep21[n].green_fft === nothing ?
-                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing) :
+                    _cuda_pic_green_fft(solver, T, prep21[n].source_grid, prep21[n].field_grid, timing, workspace) :
                     prep21[n].green_fft
             end
             _cuda_pic_add_time!(timing, :field_green, t_green)
@@ -3791,12 +3888,16 @@ if _HAS_CUDA
         end
 
         function _cuda_pic_green_fft(solver::PICPoissonSolver, ::Type{T}, source_grid, field_grid,
-                                     timing=nothing) where {T}
-            return _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing)
+                                     timing=nothing, workspace=nothing) where {T}
+            plans = workspace === nothing ? nothing : workspace.mesh_green_cache.plans
+            return _cuda_pic_build_green_fft(solver, T, source_grid, field_grid, timing, plans)
         end
 
+        # `plans` is the Green cache's. Without it each call makes its own plan.
         function _cuda_pic_build_green_fft(solver::PICPoissonSolver, ::Type{T}, source_grid, field_grid,
-                                           timing=nothing) where {T}
+                                           timing=nothing, plans=nothing) where {T}
+            transform(green) = plans === nothing ? fft(green) :
+                _cuda_pic_forward_fft!(CUDA.CuArray{Complex{T}}(undef, size(green)), plans, green)
             nx, ny = solver.grid
             hx = T(source_grid.width) / T(nx - 1)
             hy = T(source_grid.height) / T(ny - 1)
@@ -3811,7 +3912,7 @@ if _HAS_CUDA
                 green_d = CUDA.CuArray(hostg)
                 _cuda_pic_add_time!(timing, :green_build_kernel, t_build)
                 t_fft_l = time_ns()
-                green_fft_l = fft(green_d)
+                green_fft_l = transform(green_d)
                 _cuda_pic_add_time!(timing, :green_build_fft, t_fft_l)
                 return green_fft_l
             end
@@ -3827,7 +3928,7 @@ if _HAS_CUDA
             )
             _cuda_pic_add_time!(timing, :green_build_kernel, t_build)
             t_fft = time_ns()
-            green_fft = fft(green)
+            green_fft = transform(green)
             _cuda_pic_add_time!(timing, :green_build_fft, t_fft)
             return green_fft
         end
@@ -5914,6 +6015,7 @@ if _HAS_CUDA
                        include_hi ? ((z .>= lb) .& (z .<= rb)) : ((z .>= lb) .& (z .< rb))
                 flags === nothing || (mask = mask .& flags)
                 idx = _cuda_indices_from_mask(mask)
+                CUDA.unsafe_free!(mask)
                 count = length(idx)
                 indices[s] = idx
                 weights[s] = T(count) / total

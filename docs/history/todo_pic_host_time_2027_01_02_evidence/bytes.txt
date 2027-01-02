@@ -1,0 +1,15 @@
+queued 1798880598 tree 9787056a diff e30bb2846297f15c
+locked 1798887697 load 27.20 29.78 31.10
+# bounds 0  rows: (arguments, bytes with numbers, bytes with views and numbers)
+packed   [(31, 8544, 31760), (32, 320, 1520), (33, 2128, 2784), (36, 2256, 2896), (45, 2736, 3248), (47, 2800, 3296)]
+unpacked [(31, 8544, 31760), (32, 14384, 69280), (33, 21312, 79696), (36, 23616, 89392), (45, 30496, 135664), (47, 32336, 141312)]
+# /var/tmp/octopus-claude-20270102/c4/u6-scratch/c2/src/Octopus.jl bounds 0
+step	t32	A launch with 32 or more arguments packs them	passed	seconds 3.0
+step	t40	A launch with 32 or more arguments packs them	passed	seconds 1.8
+step	t46	A launch with 32 or more arguments packs them	RED pass 20 fail 1 error 0	seconds 3.4
+    Evaluated: 135664 < 95280
+    Context: count = 45
+    long = 135664
+    short = 31760
+# seconds 8.8
+exit 0 1798887734

@@ -873,7 +873,18 @@ For CPU threaded execution, PIC deposition uses per-thread local charge grids
 followed by a deterministic reduction, avoiding concurrent writes to the same
 grid cell. In `StrongStrongTask`, the CPU path retains its PIC workspace and
 mesh Green cache in the task runtime cache across turns. Standalone
-`collide!` calls use temporary per-call state. The CPU workspace reuses a
+`collide!` calls use temporary per-call state. The CUDA batched routes
+transform in place in a buffer of the workspace. They keep their cuFFT plans
+for one collision and give them back at its end, also when it throws. The next
+turn finds them idle, and need not wait for the Julia collector to recover
+them. Three routes still make
+a plan per transform: PIC without batched transforms (`cuda_batch_fft=false`,
+`cuda_async=false` or detailed phase timing), the Green tables of `:node`
+with `green_cache=false`, and the hybrid with `batch_mode=:sequential`. At a
+few meshes, among them 127, 250, 255 and 384 in Float64, cuFFT needs a work
+area as large as the data. CUDA.jl before 6.6 keeps it until the process ends,
+8.4 GiB at 384 with 15 slices. The
+CPU workspace reuses a
 charge-grid, spectral work array, in-place FFTW plans, and left/right field
 arrays across all directed slice interactions. It computes virtual-drifted
 source bounds in the source scan and deposits drifted source coordinates

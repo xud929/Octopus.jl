@@ -1,0 +1,92 @@
+# /var/tmp/octopus-claude-20270102/c4/work/src/Octopus.jl julia 1.12.4 CUDA 6.3.1 threads 4 gc threads 4 NVIDIA RTX 4500 Ada Generation N 1000000 pid 3514536 load 25.63 gpu 3514536, 194 MiB
+# affinity pid 3514536's current affinity list: 0-127
+# ready after 99.3 s
+window	1	old	wall 201.772	median 197.828	min 187.936	max 220.947	gc 45.338	ngc 1.90	MB 44.975	compile 0.017	plangc 1.80	newplans 1.80	oldfft 48.0	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 12.08	active 19	load 25.45
+turns	1	old	220.95,206.63,204.95,201.50,187.94,192.08,199.92,195.68,195.73,194.55
+window	1	new	wall 145.750	median 146.132	min 137.813	max 151.582	gc 2.290	ngc 0.10	MB 9.751	compile 0.000	plangc 0.10	newplans 0.00	oldfft 0.0	newfft 48.0	unpacked 0.0	packed 225.0	cachedGB 12.08	active 0	load 25.41
+turns	1	new	151.58,137.81,143.33,145.32,146.18,146.10,146.17,147.25,146.06,146.61
+window	2	new	wall 151.514	median 144.581	min 141.538	max 212.456	gc 6.692	ngc 0.10	MB 9.725	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 41.1	unpacked 0.0	packed 225.0	cachedGB 12.08	active 0	load 25.41
+turns	2	new	143.94,145.66,143.84,147.26,146.80,144.95,212.46,141.54,143.34,144.21
+window	2	old	wall 187.639	median 192.840	min 169.182	max 198.361	gc 37.547	ngc 1.60	MB 44.872	compile 0.000	plangc 1.40	newplans 0.20	oldfft 41.1	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.62	active 47	load 25.41
+turns	2	old	196.37,196.95,194.30,190.48,191.75,193.93,173.55,198.36,169.18,170.45
+window	3	old	wall 181.341	median 172.354	min 169.423	max 198.381	gc 32.563	ngc 1.40	MB 44.858	compile 0.000	plangc 0.70	newplans 0.00	oldfft 39.4	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.86	active 15	load 25.54
+turns	3	old	196.35,169.42,172.38,198.38,171.06,170.73,192.75,170.91,172.33,198.19
+window	3	new	wall 143.409	median 145.077	min 129.797	max 146.273	gc 0.000	ngc 0.00	MB 9.718	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 39.6	unpacked 0.0	packed 225.0	cachedGB 13.86	active 15	load 25.54
+turns	3	new	129.80,141.20,144.05,144.96,145.69,144.82,145.20,145.39,145.72,146.27
+window	4	new	wall 152.245	median 146.430	min 144.887	max 200.459	gc 4.839	ngc 0.10	MB 9.713	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 38.3	unpacked 0.0	packed 225.0	cachedGB 13.86	active 0	load 25.54
+turns	4	new	144.89,146.13,146.17,145.54,145.88,146.69,149.04,148.30,148.31,200.46
+window	4	old	wall 183.846	median 185.113	min 169.460	max 199.718	gc 35.093	ngc 1.50	MB 44.849	compile 0.000	plangc 0.50	newplans 0.00	oldfft 38.5	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.86	active 0	load 25.58
+turns	4	old	178.12,196.75,172.00,199.72,170.94,192.31,169.46,195.78,170.38,192.11
+window	5	old	wall 182.133	median 182.447	min 168.456	max 194.986	gc 34.554	ngc 1.50	MB 44.854	compile 0.000	plangc 0.50	newplans 0.00	oldfft 38.9	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.86	active 8	load 25.58
+turns	5	old	168.68,194.98,168.48,194.99,168.46,194.76,170.78,194.11,170.32,194.86
+window	5	new	wall 143.842	median 145.696	min 130.001	max 147.475	gc 0.000	ngc 0.00	MB 9.717	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 39.0	unpacked 0.0	packed 225.0	cachedGB 13.86	active 8	load 25.58
+turns	5	new	130.00,141.30,144.43,143.28,145.41,146.24,146.83,145.98,146.47,147.47
+window	6	new	wall 152.722	median 147.268	min 146.384	max 199.004	gc 4.901	ngc 0.10	MB 9.728	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 41.7	unpacked 0.0	packed 225.0	cachedGB 13.86	active 0	load 25.69
+turns	6	new	146.38,146.67,146.50,146.95,146.44,147.82,147.59,147.87,150.03,199.00
+window	6	old	wall 182.271	median 184.841	min 169.034	max 195.134	gc 34.796	ngc 1.50	MB 44.879	compile 0.000	plangc 0.50	newplans 0.00	oldfft 41.9	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.93	active 16	load 25.69
+turns	6	old	181.15,194.38,169.61,191.72,169.40,195.13,169.48,188.53,169.03,193.31
+window	7	old	wall 181.143	median 181.043	min 167.633	max 195.341	gc 34.644	ngc 1.50	MB 44.853	compile 0.000	plangc 0.40	newplans 0.10	oldfft 38.8	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 13.93	active 12	load 25.69
+turns	7	old	167.63,192.97,168.32,191.26,169.69,191.66,168.68,194.17,170.82,195.34
+window	7	new	wall 143.730	median 145.396	min 128.947	max 147.076	gc 0.000	ngc 0.00	MB 9.717	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 38.9	unpacked 0.0	packed 225.0	cachedGB 13.93	active 12	load 25.64
+turns	7	new	128.95,140.75,144.21,145.25,145.54,145.23,147.08,146.51,146.13,146.68
+window	8	new	wall 151.864	median 147.027	min 135.786	max 204.702	gc 5.124	ngc 0.10	MB 9.715	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 38.7	unpacked 0.0	packed 225.0	cachedGB 13.93	active 0	load 25.64
+turns	8	new	146.15,146.95,147.64,146.87,147.86,147.10,147.78,146.74,204.70,135.79
+window	8	old	wall 179.840	median 174.813	min 168.643	max 199.665	gc 30.698	ngc 1.30	MB 44.851	compile 0.000	plangc 0.00	newplans 0.00	oldfft 38.8	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 16.78	active 63	load 25.64
+turns	8	old	178.29,199.67,169.89,172.76,197.03,169.72,194.05,168.64,170.50,176.87
+window	9	old	wall 180.911	median 182.311	min 164.706	max 197.217	gc 34.041	ngc 1.50	MB 44.820	compile 0.000	plangc 0.20	newplans 0.00	oldfft 35.1	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 17.28	active 31	load 25.99
+turns	9	old	193.57,168.64,174.10,197.22,190.52,165.78,191.99,164.71,192.00,169.70
+window	9	new	wall 143.934	median 145.661	min 132.248	max 146.674	gc 0.000	ngc 0.00	MB 9.700	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 35.0	unpacked 0.0	packed 225.0	cachedGB 17.28	active 31	load 25.99
+turns	9	new	132.25,140.97,144.30,145.64,145.03,145.77,145.68,146.04,146.02,146.67
+window	10	new	wall 151.007	median 146.355	min 143.162	max 193.052	gc 4.530	ngc 0.10	MB 9.704	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 35.8	unpacked 0.0	packed 225.0	cachedGB 17.28	active 0	load 25.99
+turns	10	new	145.20,146.14,146.56,146.15,147.65,147.41,148.06,193.05,143.16,145.58
+window	10	old	wall 177.643	median 176.856	min 163.646	max 197.408	gc 28.472	ngc 1.40	MB 44.823	compile 0.000	plangc 0.20	newplans 0.00	oldfft 35.5	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 17.78	active 29	load 26.15
+turns	10	old	186.54,197.41,166.24,166.36,169.97,186.02,183.00,163.65,170.71,185.50
+window	11	old	wall 178.149	median 182.028	min 160.815	max 184.276	gc 32.981	ngc 1.80	MB 44.835	compile 0.000	plangc 0.00	newplans 0.00	oldfft 36.9	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 17.78	active 26	load 26.15
+turns	11	old	182.28,181.53,181.57,160.86,184.28,182.34,181.78,182.80,160.82,182.30
+window	11	new	wall 142.895	median 143.018	min 130.821	max 151.308	gc 0.000	ngc 0.00	MB 9.708	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 36.9	unpacked 0.0	packed 225.0	cachedGB 17.78	active 26	load 26.15
+turns	11	new	130.82,139.65,141.93,141.89,142.26,143.78,144.17,143.93,151.31,148.16
+window	12	new	wall 150.548	median 147.451	min 142.417	max 182.867	gc 3.879	ngc 0.10	MB 9.703	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 35.5	unpacked 0.0	packed 225.0	cachedGB 17.78	active 0	load 26.22
+turns	12	new	146.47,147.65,147.25,148.67,148.72,149.55,182.87,142.42,144.32,146.41
+window	12	old	wall 180.922	median 183.171	min 163.983	max 188.616	gc 32.298	ngc 1.70	MB 44.824	compile 0.000	plangc 0.10	newplans 0.00	oldfft 35.6	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 18.29	active 12	load 26.22
+turns	12	old	181.48,171.91,188.62,184.57,182.13,184.45,163.98,183.05,183.30,184.84
+window	13	old	wall 180.005	median 183.246	min 164.867	max 185.342	gc 32.967	ngc 1.80	MB 44.812	compile 0.000	plangc 0.00	newplans 0.00	oldfft 34.3	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 18.29	active 20	load 26.22
+turns	13	old	183.55,164.87,185.34,185.24,182.37,182.94,180.91,165.66,183.66,184.52
+window	13	new	wall 145.279	median 146.703	min 134.489	max 147.428	gc 0.000	ngc 0.00	MB 9.696	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 34.1	unpacked 0.0	packed 225.0	cachedGB 18.29	active 20	load 26.12
+turns	13	new	134.49,143.33,145.81,146.66,146.75,146.39,146.99,147.13,146.77,147.43
+window	14	new	wall 151.069	median 147.700	min 134.905	max 199.820	gc 4.695	ngc 0.10	MB 9.698	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 34.4	unpacked 0.0	packed 225.0	cachedGB 18.29	active 0	load 26.12
+turns	14	new	146.70,147.95,148.45,147.45,148.59,147.96,199.82,134.90,142.26,145.20
+window	14	old	wall 183.654	median 184.460	min 168.208	max 206.433	gc 35.662	ngc 1.50	MB 44.813	compile 0.000	plangc 0.10	newplans 0.00	oldfft 34.4	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 18.86	active 16	load 26.12
+turns	14	old	206.43,169.25,192.06,168.21,193.16,169.45,172.62,176.86,194.45,193.06
+window	15	old	wall 179.363	median 173.040	min 167.502	max 194.651	gc 32.502	ngc 1.40	MB 44.810	compile 0.000	plangc 0.10	newplans 0.00	oldfft 34.0	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 18.96	active 33	load 26.67
+turns	15	old	167.50,191.08,168.65,194.65,169.36,170.23,173.38,193.77,191.45,172.70
+window	15	new	wall 145.934	median 146.091	min 139.988	max 151.904	gc 2.194	ngc 0.10	MB 9.695	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 33.7	unpacked 0.0	packed 225.0	cachedGB 18.96	active 0	load 26.67
+turns	15	new	151.90,139.99,144.05,145.31,145.46,146.32,146.15,146.36,146.03,146.79
+window	16	new	wall 151.437	median 147.155	min 136.780	max 200.299	gc 4.999	ngc 0.10	MB 9.694	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 33.4	unpacked 0.0	packed 225.0	cachedGB 18.96	active 0	load 26.67
+turns	16	new	145.34,147.57,146.49,146.73,146.91,148.08,147.71,147.40,200.30,136.78
+window	16	old	wall 180.423	median 177.189	min 167.784	max 196.541	gc 32.776	ngc 1.40	MB 44.806	compile 0.000	plangc 0.10	newplans 0.00	oldfft 33.6	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 19.19	active 36	load 26.54
+turns	16	old	177.73,176.65,196.54,193.15,167.78,191.84,168.03,192.10,169.58,169.83
+window	17	old	wall 182.224	median 183.317	min 168.431	max 195.214	gc 34.547	ngc 1.50	MB 44.812	compile 0.000	plangc 0.10	newplans 0.00	oldfft 34.2	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 19.29	active 29	load 26.54
+turns	17	old	174.99,194.02,193.10,169.51,193.56,170.40,195.21,170.46,191.65,168.43
+window	17	new	wall 145.511	median 146.000	min 139.095	max 149.048	gc 2.268	ngc 0.10	MB 9.698	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 34.4	unpacked 0.0	packed 225.0	cachedGB 19.29	active 0	load 26.54
+turns	17	new	149.05,139.10,144.07,145.10,145.54,145.71,146.29,146.41,146.34,146.51
+window	18	new	wall 151.739	median 147.316	min 145.619	max 191.538	gc 4.486	ngc 0.10	MB 9.694	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 33.5	unpacked 0.0	packed 225.0	cachedGB 19.29	active 0	load 26.57
+turns	18	new	145.62,146.64,146.78,147.29,147.34,147.91,147.64,146.98,148.57,191.54
+window	18	old	wall 181.442	median 180.392	min 164.122	max 197.714	gc 33.508	ngc 1.50	MB 44.802	compile 0.000	plangc 0.10	newplans 0.00	oldfft 33.1	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 19.63	active 21	load 26.57
+turns	18	old	176.87,176.14,197.71,194.28,168.62,190.81,168.50,192.50,164.12,183.91
+window	19	old	wall 179.810	median 183.655	min 163.429	max 193.491	gc 33.822	ngc 1.70	MB 44.807	compile 0.000	plangc 0.00	newplans 0.00	oldfft 33.7	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 19.63	active 19	load 26.57
+turns	19	old	186.19,163.89,181.83,185.54,165.83,184.03,189.73,183.28,163.43,193.49
+window	19	new	wall 145.312	median 146.534	min 132.112	max 149.317	gc 0.000	ngc 0.00	MB 9.696	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 34.0	unpacked 0.0	packed 225.0	cachedGB 19.63	active 19	load 26.69
+turns	19	new	132.11,141.81,146.22,147.27,146.57,145.77,146.49,148.65,147.86,149.32
+window	20	new	wall 150.916	median 147.947	min 138.873	max 192.008	gc 4.130	ngc 0.10	MB 9.691	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 32.7	unpacked 0.0	packed 225.0	cachedGB 19.63	active 0	load 26.69
+turns	20	new	144.57,147.95,146.52,148.94,149.86,148.50,147.95,192.01,138.87,142.84
+window	20	old	wall 181.613	median 183.485	min 165.109	max 203.158	gc 32.595	ngc 1.70	MB 44.800	compile 0.000	plangc 0.10	newplans 0.00	oldfft 32.9	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 20.07	active 12	load 26.69
+turns	20	old	195.33,167.90,183.47,191.59,165.11,189.18,183.50,165.62,170.38,203.16
+window	21	old	wall 180.020	median 182.901	min 164.809	max 185.739	gc 33.325	ngc 1.80	MB 44.803	compile 0.000	plangc 0.00	newplans 0.00	oldfft 33.2	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 20.07	active 18	load 26.55
+turns	21	old	182.44,164.81,185.74,183.99,182.81,180.64,184.01,167.11,184.76,183.00
+window	21	new	wall 145.391	median 147.543	min 132.060	max 148.689	gc 0.000	ngc 0.00	MB 9.695	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 33.8	unpacked 0.0	packed 225.0	cachedGB 20.07	active 18	load 26.55
+turns	21	new	132.06,141.96,145.13,145.76,147.62,147.61,147.48,148.49,148.69,148.12
+window	22	new	wall 151.237	median 147.954	min 139.467	max 192.694	gc 4.183	ngc 0.10	MB 9.693	compile 0.000	plangc 0.00	newplans 0.00	oldfft 0.0	newfft 33.1	unpacked 0.0	packed 225.0	cachedGB 20.07	active 0	load 26.55
+turns	22	new	145.79,147.99,148.60,148.17,147.92,148.69,146.61,192.69,139.47,144.05
+window	22	old	wall 181.195	median 184.360	min 163.283	max 193.741	gc 33.649	ngc 1.80	MB 44.806	compile 0.000	plangc 0.00	newplans 0.00	oldfft 33.6	newfft 0.0	unpacked 225.0	packed 0.0	cachedGB 20.07	active 16	load 26.43
+turns	22	old	193.74,186.16,163.28,184.86,184.25,181.08,164.93,186.14,184.47,181.94
+# end load 26.43 gpu 3514536, 19418 MiB elapsed 173.4

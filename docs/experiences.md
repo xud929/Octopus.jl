@@ -494,3 +494,22 @@ and the formulas in one section of the documentation.
 After removing one failing conversion, run the same input to the end. Two
 more sat behind the first. Ask of each whether its source is already plain
 or whether it stores a result.
+
+## Ask who requests the collection (2027-01-02)
+
+In the [PIC host study](history/audit_todo_pic_host_time_2027_01_02.md)
+a turn allocated 45 MB and collected once. Less allocation looked like the
+remedy, and switching the collector off made the turns slower. CUDA.jl's
+cache of FFT handles had asked for every one of the collections. Count
+collections inside the call you suspect and outside it before reducing
+garbage. Then repair the request and the garbage together, since either
+one kept the collector running.
+
+Look for what that collection also cleaned up. With it gone, the scratch
+of the slicing filled half the card, in a place that the repair never touched.
+Record device memory over a thousand turns beside the time.
+
+The first test of the repair counted FFT handles over one turn of a warm
+task and found none taken. It would have passed if they were never given
+back, because the warm turns already held them. Count on a fresh task, and
+require that the work ran. Make the same count after a call that throws.

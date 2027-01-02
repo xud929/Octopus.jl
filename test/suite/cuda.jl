@@ -1015,6 +1015,174 @@ end
         @test_skip "CUDA device required for the per-kernel launch ceilings"
     end
 end
+@testset "A launch with 32 or more arguments packs them in order" begin
+    # Row 70.1 (2027-01-01): Base's `map` of a tuple of 32 or more is not
+    # inferred, CUDA.jl forms the launch signature with it, and the 45-argument
+    # pair kick then cost 83 us and 160 kB of host work per launch.
+    for n in (32, 33, 45, 47, 48, 49)
+        args = ntuple(i -> isodd(i) ? i : Float32(i), n)
+        packs = @inferred Octopus._cuda_packs(args)
+        @test all(p -> length(p) <= 16, packs) && sum(length, packs) == n
+        seen = Ref{Any}()
+        kernel = Octopus._CUDAPackedKernel((a...) -> (seen[] = a; nothing))
+        @test kernel(packs...) === nothing
+        @test seen[] === args
+    end
+    @test Octopus._cuda_kernel_name(Octopus._CUDAPackedKernel(sin)) === :sin
+    if Octopus._HAS_CUDA && Octopus.CUDA.functional()
+        # The host bytes of a launch do not jump at 32 arguments. The arguments are
+        # views of device arrays beside numbers, as the kicks have them. In tuples 32
+        # and 45 take a tenth of a plain launch of 31. Plain, they take two and four
+        # times as much.
+        idle(a...) = nothing
+        launch = (threads=1, blocks=1)
+        field = Octopus.CUDA.zeros(Float32, 4, 4, 2)
+        arguments(n) = ntuple(i -> isodd(i) ? view(field, :, :, 1) : Float32(i), n)
+        bytes(args) = least_allocated(() -> Octopus._cuda_launch_capped!(idle, launch, nothing, args...); readings=8)
+        short = bytes(arguments(31))
+        for n in (32, 45)
+            @testset let count = n, long = bytes(arguments(n)), short = short
+                @test long < short
+            end
+        end
+        Octopus.CUDA.synchronize()
+    else
+        @test_skip "CUDA device required for the host cost of a launch"
+    end
+end
+@testset "CUDA PIC routes give their FFT handles back and keep the device form of long kernels" begin
+    # Row 70.1 (2027-01-01). Every `fft(x, dims)` took a cuFFT handle that only
+    # the collector gives back, and above 32 CUDA.jl runs the collector to get
+    # one. Each count is one turn of a task of its own with the collector off, so
+    # that a handle the turn does not return stays active: one taken per
+    # transform and one kept in the task's workspace both show. Three routes still
+    # plan per call and are not listed (row OCT-PIC-CALL-PLANS).
+    if Octopus._HAS_CUDA && Octopus.CUDA.functional()
+        CUDA = Octopus.CUDA
+        cache = CUDA.cuFFT.idle_handles
+        idle() = sum(length, values(cache.idle_handles); init=0)
+        sl = LongitudinalSlicing(nslices=3, method=:normal_quantile)
+        pol = CUDAExecutionPolicy()
+        mkb() = Beam(2000, pol, Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                     emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                     rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        function task(solver)
+            set_global_rng!(seed=123, method=:philox)
+            ip = StrongStrongCollision(:ip; poisson_solver=solver)
+            return StrongStrongTask((ip,), (ip,); policy=pol)
+        end
+        # Handles one call keeps, and those idle after it. The idle ones are
+        # destroyed first, so a count above zero shows that transforms ran.
+        function handles(f)
+            empty!(cache)
+            prior = GC.enable(false)
+            try
+                before = length(cache.active_handles)
+                f()
+                return (kept=length(cache.active_handles) - before, returned=idle())
+            finally
+                GC.enable(prior)
+            end
+        end
+        for (name, solver) in (
+                "indexed wavefront" => PICPoissonSolver(; slicing=sl, grid=(16, 16)),
+                "indexed wavefront, Float32" => PICPoissonSolver{Float32}(; slicing=sl, grid=(16, 16)),
+                "transverse only" => PICPoissonSolver(; slicing=sl, grid=(16, 16), longitudinal_kick=false),
+                "no Green cache" => PICPoissonSolver(; slicing=sl, grid=(16, 16), green_cache=false),
+                "gathered wavefront" => PICPoissonSolver(; slicing=sl, grid=(16, 16), cuda_indexed_wavefront=false),
+                "node meshes" => PICPoissonSolver(; slicing=sl, grid=(16, 16), interaction_grid=:node),
+                "quadratic" => PICPoissonSolver(; slicing=sl, grid=(16, 16), slice_interpolation=:quadratic),
+                "gathered quadratic" => PICPoissonSolver(; slicing=sl, grid=(16, 16), slice_interpolation=:quadratic,
+                                                         cuda_indexed_wavefront=false),
+                "sequential" => PICPoissonSolver(; slicing=sl, grid=(16, 16), batch_mode=:sequential),
+                "hybrid" => GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16)),
+                "hybrid, transverse only" => GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16), longitudinal_kick=false),
+                "gathered hybrid" => GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16), cuda_indexed_wavefront=false),
+                "gathered hybrid, transverse only" => GaussianPICPoissonSolver(; slicing=sl, grid=(16, 16),
+                                                         cuda_indexed_wavefront=false, longitudinal_kick=false))
+            execute!(task(solver), mkb(), mkb(); turns=1)          # compiles
+            fresh, beams = task(solver), (mkb(), mkb())
+            count = handles(() -> execute!(fresh, beams...; turns=1))
+            @testset let route = name, count = count
+                @test count.kept == 0 && count.returned > 0
+            end
+            # A collision that stops in its first batch, at a pair's luminosity, holds
+            # the plan of its Green tables. It gives that back, and the task runs on.
+            name in ("indexed wavefront", "hybrid") || continue
+            closed = Channel{Any}(1)
+            close(closed)
+            again = task(solver)
+            stopped = handles() do
+                @test_throws InvalidStateException Base.ScopedValues.with(Octopus._ACTIVE_PIC_LUMINOSITY_PAIR_SINK => closed) do
+                    execute!(again, mkb(), mkb(); turns=1)
+                end
+            end
+            after = handles(() -> execute!(again, mkb(), mkb(); turns=1))
+            @testset let route = name, stopped = stopped, after = after
+                @test stopped.kept == 0 && stopped.returned > 0
+                @test after.kept == 0 && after.returned > 0
+            end
+        end
+        # Each kernel launched in tuples compiles to what it is without them. The
+        # kernels are those the capped launch is given with 32 arguments or more.
+        # The routes above compile them all but one, the sequential node kick.
+        execute!(task(PICPoissonSolver(; slicing=sl, grid=(16, 16), interaction_grid=:node, batch_mode=:sequential,
+                                       cuda_async=false, cuda_batch_fft=false)), mkb(), mkb(); turns=1)
+        dir = joinpath(pkgdir(Octopus), "src", "tasks", "strongstrong")
+        capped = Set(Symbol(m.captures[1]) for f in filter(endswith(".jl"), readdir(dir))
+                     for m in eachmatch(r"_cuda_launch_capped!\(\s*(_cuda_[A-Za-z0-9_]+!)", read(joinpath(dir, f), String)))
+        long = filter(k -> first(methods(getproperty(Octopus, k))).nargs - 1 >= 32, capped)
+        @test length(long) >= 8
+        packed = Dict{Symbol,Any}()
+        for k in values(CUDA.CUDACore._kernel_instances)
+            k.f isa Octopus._CUDAPackedKernel && get!(packed, nameof(k.f.f), k)
+        end
+        for kernel in sort!(collect(long); by=string)
+            form(k) = (registers=CUDA.registers(k), threads=CUDA.maxthreads(k), stack=first(CUDA.memory(k)))
+            k = get(packed, kernel, nothing)
+            plain, tuples = k === nothing ? (nothing, missing) :
+                (form(CUDA.cufunction(k.f.f, Tuple{Iterators.flatten(map(fieldtypes, fieldtypes(typeof(k).parameters[2])))...})), form(k))
+            @testset let kernel = kernel, plain = plain, tuples = tuples
+                @test plain === tuples
+            end
+        end
+    else
+        @test_skip "CUDA device required for the FFT handle count and the device form"
+    end
+end
+@testset "Slicing a CUDA beam frees its scratch arrays" begin
+    # Row 70.1 (2027-01-02). Each slice took two integers per particle and left
+    # them to the collector. Without the collection that the FFT plans had forced
+    # every turn, they piled up to half the card. With the collector off a slicing
+    # of 15 slices left 263 bytes per particle, and now leaves 8 to 17, of which
+    # the index lists are 8.
+    if Octopus._HAS_CUDA && Octopus.CUDA.functional()
+        n = 20_000
+        beam = Beam(n, CUDAExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                    emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                    rng_id=1, charge=-1.0, mc2=EMASS_EV, E0=10.0e9, npart=1.7e11)
+        for method in (:normal_quantile, :equal_area, :equal_width, :equal_count)
+            slicing = LongitudinalSlicing(nslices=15, method=method)
+            Octopus._cuda_longitudinal_slices(beam.rep, slicing)
+            Octopus.CUDA.synchronize()
+            prior = GC.enable(false)
+            slices, left = try
+                before = Octopus.CUDA.used_memory()
+                found = Octopus._cuda_longitudinal_slices(beam.rep, slicing)
+                Octopus.CUDA.synchronize()
+                found, (Octopus.CUDA.used_memory() - before) / n
+            finally
+                GC.enable(prior)
+            end
+            @testset let method = method, bytes_per_particle = left
+                @test sum(length, slices.indices) == n
+                @test left < 60
+            end
+        end
+    else
+        @test_skip "CUDA device required for the scratch of a slicing"
+    end
+end
 @testset "A launch the device accepts but the kernel cannot run" begin
     # 2026-08-05_b audit, U3-2. The thread count reaching the strong-strong kick
     # kernels was the raw policy value, and the only upstream validation compares

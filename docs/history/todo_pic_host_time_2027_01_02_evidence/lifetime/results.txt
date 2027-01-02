@@ -1,0 +1,165 @@
+== faults_cand5
+  field_derivative #4 error          thrown: U5                         plans left  0, handles held   0 | same task again: 1.4e-14, plans 0
+  field_derivative #4 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 1.4e-14, plans 0
+  kick             #5 error          thrown: U5                         plans left  0, handles held   0 | same task again: 1.6e-14, plans 0
+  kick             #5 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 1.2e-14, plans 0
+== pic sequential: repeat 2.5e-14
+  green_build_fft  #3 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.6e-14, plans 0
+  green_build_fft  #3 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.7e-14, plans 0
+  field_deposit    #2 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.6e-14, plans 0
+  field_deposit    #2 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.9e-14, plans 0
+  green_lookup     #40 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.4e-14, plans 0
+  green_lookup     #40 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.7e-14, plans 0
+  field_fft        #3 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.5e-14, plans 0
+  field_fft        #3 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.4e-14, plans 0
+  field_derivative #4 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.3e-14, plans 0
+  field_derivative #4 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.6e-14, plans 0
+  kick             #5 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.6e-14, plans 0
+  kick             #5 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.6e-14, plans 0
+== gpic indexed: repeat 2.6e-15
+  green_build_fft  #3 error          thrown: U5                         plans left  0, handles held   0 | same task again: 1.9e-15, plans 0
+  green_build_fft  #3 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 7.4e-16, plans 0
+  field_deposit    #2 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.2e-15, plans 0
+  field_deposit    #2 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.4e-15, plans 0
+  green_lookup     #40 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.2e-15, plans 0
+  green_lookup     #40 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.3e-15, plans 0
+  field_fft        #3 error          thrown: U5                         plans left  0, handles held   0 | same task again: 2.3e-15, plans 0
+  field_fft        #3 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 1.5e-15, plans 0
+  field_derivative #4 error          thrown: U5                         plans left  0, handles held   0 | same task again: 1.6e-15, plans 0
+  field_derivative #4 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 2.4e-15, plans 0
+  kick             #5 error          thrown: U5                         plans left  0, handles held   0 | same task again: 1.5e-15, plans 0
+  kick             #5 interrupt+NaN  thrown: InterruptException:        plans left  0, handles held   0 | same task again: 1.9e-15, plans 0
+== SIGINT while the plans are given back (the signal is sent from a finalizer among the plans)
+  trial 1: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.2e-14 | 2.5e-14
+  trial 2: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.3e-14 | 2.6e-14
+  trial 3: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.1e-14 | 2.7e-14
+  trial 4: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.4e-14 | 2.3e-14
+  trial 5: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.3e-14 | 2.3e-14
+  trial 6: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.7e-14 | 2.3e-14
+  trial 7: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.4e-14 | 2.4e-14
+  trial 8: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.4e-14 | 2.4e-14
+  trial 9: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.4e-14 | 2.0e-14
+  trial 10: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.3e-14 | 2.3e-14
+  trial 11: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.5e-14 | 2.4e-14
+  trial 12: InterruptException:; entries left 0, finalized plans among them 0; next calls: 2.4e-14 | 2.2e-14
+# elapsed 155.7
+exit 0 1798904695
+== routes_pic_cand5
+queued 1798902383 tree 9787056a diff 5d22a7cb28bb952d
+locked 1798904695 load 27.05 27.12 26.75
+# /var/tmp/octopus-claude-20270102/c4/u5/src/Octopus.jl candidate true julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3525264 load 27.34
+pic   indexed                  Float64 lum true  | repeat 2.7e-14 lum 2.2e-16 | left 0 | exec 80  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 188 buffers: 2.4e-14 lum 2.2e-16 finite true
+pic   indexed nocache          Float64 lum true  | repeat 2.8e-14 lum 1.6e-15 | left 0 | exec 63  give_done 30  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.7e-14 lum 1.6e-15 finite true
+pic   indexed nocache lattice  Float64 lum true  | repeat 2.6e-15 lum 2.2e-16 | left 0 | exec 63  give_done 30  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.5e-15 lum 2.2e-16 finite true
+pic   indexed lattice          Float64 lum true  | repeat 2.1e-15 lum 1.1e-16 | left 0 | exec 79  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 187 buffers: 2.2e-15 lum 1.1e-16 finite true
+pic   indexed TSC              Float64 lum true  | repeat 2.2e-14 lum 4.4e-16 | left 0 | exec 79  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 187 buffers: 3.0e-14 lum 4.4e-16 finite true
+pic   indexed transverse       Float64 lum true  | repeat 2.8e-14 lum 4.4e-16 | left 0 | exec 80  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 188 buffers: 2.5e-14 lum 5.6e-16 finite true
+pic   node                     Float64 lum true  | repeat 5.0e-15 lum 0.0e+00 | left 0 | exec 91  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 220 buffers: 3.5e-15 lum 0.0e+00 finite true
+pic   node nocache             Float64 lum true  | repeat 1.9e-14 lum 5.6e-16 | left 0 | exec 162  give_done 156  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.0e-14 lum 7.8e-16 finite true
+pic   quadratic                Float64 lum true  | repeat 2.7e-14 lum 2.2e-16 | left 0 | exec 80  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 209 buffers: 2.4e-14 lum 2.2e-16 finite true
+pic   quadratic nocache        Float64 lum true  | repeat 2.9e-14 lum 6.7e-16 | left 0 | exec 138  give_done 27  give_busy 0  cross_done 0  cross_busy 0 | poisoned 267 buffers: 2.8e-14 lum 5.6e-16 finite true
+pic   gathered                 Float64 lum true  | repeat 2.7e-14 lum 3.3e-16 | left 0 | exec 80  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 188 buffers: 2.8e-14 lum 2.2e-16 finite true
+pic   gathered nocache         Float64 lum true  | repeat 2.7e-14 lum 2.2e-16 | left 0 | exec 63  give_done 30  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.5e-14 lum 2.2e-16 finite true
+pic   gathered quadratic       Float64 lum true  | repeat 2.9e-14 lum 1.1e-16 | left 0 | exec 80  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 209 buffers: 2.7e-14 lum 4.4e-16 finite true
+pic   pair in wavefront order  Float64 lum true  | repeat 2.9e-14 lum 3.3e-16 | left 0 | exec 134  give_done 8  give_busy 0  cross_done 0  cross_busy 0 | poisoned 212 buffers: 2.8e-14 lum 1.1e-16 finite true
+pic   sequential               Float64 lum true  | repeat 2.2e-14 lum 2.2e-16 | left 0 | exec 134  give_done 8  give_busy 0  cross_done 0  cross_busy 0 | poisoned 212 buffers: 2.5e-14 lum 2.2e-16 finite true
+pic   sequential nocache       Float64 lum true  | repeat 2.3e-14 lum 2.2e-16 | left 0 | exec 192  give_done 9  give_busy 0  cross_done 0  cross_busy 0 | poisoned 270 buffers: 2.7e-14 lum 8.9e-16 finite true
+pic   sequential quadratic     Float64 lum true  | repeat 2.9e-14 lum 5.6e-16 | left 0 | exec 134  give_done 8  give_busy 0  cross_done 0  cross_busy 0 | poisoned 230 buffers: 2.5e-14 lum 4.4e-16 finite true
+pic   async                    Float64 lum true  | repeat 3.0e-14 lum 2.2e-16 | left 0 | exec 422  give_done 390  give_busy 0  cross_done 149  cross_busy 0 | poisoned 65 buffers: 2.3e-14 lum 2.2e-16 finite true
+pic   async nocache            Float64 lum true  | repeat 2.7e-14 lum 4.4e-16 | left 0 | exec 480  give_done 387  give_busy 0  cross_done 32  cross_busy 0 | poisoned 123 buffers: 2.6e-14 lum 4.4e-16 finite true
+pic   plain                    Float64 lum true  | repeat 2.5e-14 lum 7.8e-16 | left 0 | exec 422  give_done 358  give_busy 0  cross_done 0  cross_busy 0 | poisoned 65 buffers: 2.6e-14 lum 3.3e-16 finite true
+# elapsed 147.8
+exit 0 1798904854
+== routes_gpic_cand5
+queued 1798902384 tree 9787056a diff 5d22a7cb28bb952d
+locked 1798904854 load 26.69 27.07 26.80
+# /var/tmp/octopus-claude-20270102/c4/u5/src/Octopus.jl candidate true julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3527198 load 26.90
+gpic  indexed                  Float64 lum true  | repeat 9.3e-16 lum 2.2e-16 | left 0 | exec 79  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 187 buffers: 9.4e-16 lum 2.2e-16 finite true
+gpic  indexed nocache          Float64 lum true  | repeat 2.5e-15 lum 2.2e-16 | left 0 | exec 63  give_done 30  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.6e-15 lum 2.2e-16 finite true
+gpic  indexed coupled          Float64 lum true  | repeat 1.2e-15 lum 0.0e+00 | left 0 | exec 79  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 187 buffers: 1.3e-15 lum 1.1e-16 finite true
+gpic  gathered                 Float64 lum true  | repeat 2.1e-15 lum 1.1e-16 | left 0 | exec 79  give_done 26  give_busy 0  cross_done 0  cross_busy 0 | poisoned 187 buffers: 2.0e-15 lum 1.1e-16 finite true
+gpic  gathered nocache         Float64 lum true  | repeat 2.3e-15 lum 1.1e-16 | left 0 | exec 63  give_done 30  give_busy 0  cross_done 0  cross_busy 0 | poisoned 171 buffers: 2.5e-15 lum 0.0e+00 finite true
+gpic  sequential               Float64 lum true  | repeat 1.6e-15 lum 2.2e-16 | left 0 | exec 421  give_done 390  give_busy 0  cross_done 0  cross_busy 0 | poisoned 64 buffers: 2.0e-15 lum 2.2e-16 finite true
+gpic  sequential nocache       Float64 lum true  | repeat 2.5e-15 lum 0.0e+00 | left 0 | exec 480  give_done 495  give_busy 0  cross_done 0  cross_busy 0 | poisoned 27 buffers: 2.4e-15 lum 2.2e-16 finite true
+# elapsed 163.6
+exit 0 1798905027
+== slices_cand3
+queued 1798886865 tree 9787056a diff 669d3689d9b42c42
+locked 1798893402 load 26.37 26.36 26.14
+# /var/tmp/octopus-claude-20270102/c4/u5/src/Octopus.jl candidate true julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3420145 load 26.23
+# frees in the tree's function: 2
+== one task
+  no fills normal_quantile x15: wrong slices in 30 repeats 0 of 450, fills 0
+  no fills equal_width x9: wrong slices in 30 repeats 0 of 270, fills 0
+  no fills equal_area x15: wrong slices in 30 repeats 0 of 450, fills 0
+  no fills equal_count x7: wrong slices in 30 repeats 0 of 210, fills 0
+  no fills normal_quantile x1: wrong slices in 30 repeats 0 of 30, fills 0
+  freed memory overwritten normal_quantile x15: wrong slices in 30 repeats 0 of 450, fills 1350
+  freed memory overwritten equal_width x9: wrong slices in 30 repeats 0 of 270, fills 2160
+  freed memory overwritten equal_area x15: wrong slices in 30 repeats 0 of 450, fills 3510
+  freed memory overwritten equal_count x7: wrong slices in 30 repeats 0 of 210, fills 3510
+  freed memory overwritten normal_quantile x1: wrong slices in 30 repeats 0 of 30, fills 3600
+== two tasks slice, a third fills
+  task 2 normal_quantile x15: wrong slices in 30 repeats 0 of 450, fills 6282
+  task 1 normal_quantile x15: wrong slices in 30 repeats 0 of 450, fills 6300
+  task 2 equal_width x9: wrong slices in 30 repeats 0 of 270, fills 7812
+  task 1 equal_width x9: wrong slices in 30 repeats 0 of 270, fills 7950
+  task 2 equal_area x15: wrong slices in 30 repeats 0 of 450, fills 10491
+  task 1 equal_area x15: wrong slices in 30 repeats 0 of 450, fills 10620
+  task 2 equal_count x7: wrong slices in 30 repeats 0 of 210, fills 10620
+  task 1 equal_count x7: wrong slices in 30 repeats 0 of 210, fills 10707
+  task 2 normal_quantile x1: wrong slices in 30 repeats 0 of 30, fills 10710
+  task 1 normal_quantile x1: wrong slices in 30 repeats 0 of 30, fills 10800
+  filler rounds 51109
+== lost particles allowed: the live flags are read by every slice
+  lost normal_quantile x15: wrong slices in 30 repeats 0 of 450, fills 12150
+  lost equal_width x9: wrong slices in 30 repeats 0 of 270, fills 12960
+  lost equal_area x15: wrong slices in 30 repeats 0 of 450, fills 14310
+  lost equal_count x7: wrong slices in 30 repeats 0 of 210, fills 14310
+  lost normal_quantile x1: wrong slices in 30 repeats 0 of 30, fills 14400
+  zero length beam: members of slice 1 1000 of 1000
+== collections after it: any error line below is a second free
+== whole collisions on every solver, freed memory overwritten, against the same without
+  PIC: repeat 4.0e-14, overwritten 3.9e-14, fills 72
+  PIC Float32 on Float64 beams: repeat 2.2e-05, overwritten 2.1e-05, fills 72
+  hybrid: repeat 3.9e-15, overwritten 4.0e-15, fills 72
+  soft Gaussian: repeat 0.0e+00, overwritten 0.0e+00, fills 72
+  soft Gaussian sequential: repeat 0.0e+00, overwritten 0.0e+00, fills 72
+  spectral: repeat 3.3e-16, overwritten 3.0e-16, fills 72
+  spectral transverse: repeat 2.9e-16, overwritten 2.1e-16, fills 72
+# elapsed 226.1
+exit 0 1798893638
+== limit2_base_256
+queued 1798885744 tree 9787056a diff e3b0c44298fc1c14
+locked 1798891409 load 26.14 26.06 26.10
+# /var/tmp/octopus-claude-20270102/c4/base/src/Octopus.jl candidate false julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3404802 load 25.96
+Float64 256 slices 15 available 3599 MiB: ran, first turn 2112 ms, then 4227 ms/turn, reclaims 6, pool used 2236 reserved 2816, free 801, finite true
+Float64 256 slices 15 available 3199 MiB: ran, first turn 1738 ms, then 7320 ms/turn, reclaims 6, pool used 2236 reserved 2656, free 561, finite true
+Float64 256 slices 15 available 2999 MiB: ran, first turn 3043 ms, then 10285 ms/turn, reclaims 6, pool used 2236 reserved 2528, free 489, finite true
+Float64 256 slices 15 available 2799 MiB: FAILED Out of GPU memory Effective GPU memory usage: 99.99% (23.521 GiB/23.523 GiB) Memory pool usage: 2.402 GiB (2.750 GiB reserved)
+Float64 256 slices 15 available 2599 MiB: FAILED Out of GPU memory trying to allocate 96.000 MiB Effective GPU memory usage: 99.89% (23.498 GiB/23.523 GiB) Memory pool usage: 2.277 GiB (2.531 GiB reserved)
+Float64 256 slices 15 available 2399 MiB: FAILED Out of GPU memory trying to allocate 224.000 MiB Effective GPU memory usage: 99.93% (23.506 GiB/23.523 GiB) Memory pool usage: 1.691 GiB (2.344 GiB reserved)
+Float64 256 slices 15 available 2199 MiB: FAILED Out of GPU memory trying to allocate 240.000 MiB Effective GPU memory usage: 99.95% (23.512 GiB/23.523 GiB) Memory pool usage: 1.598 GiB (2.156 GiB reserved)
+# elapsed 170.3
+exit 0 1798891590
+== limit2_cand3_256
+queued 1798886865 tree 9787056a diff 669d3689d9b42c42
+locked 1798893638 load 25.54 25.99 26.04
+# /var/tmp/octopus-claude-20270102/c4/u5/src/Octopus.jl candidate true julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3421447 load 25.93
+Float64 256 slices 15 available 3599 MiB: ran, first turn 959 ms, then 707 ms/turn, reclaims 6, pool used 2476 reserved 3552, free 65, finite true
+Float64 256 slices 15 available 3199 MiB: ran, first turn 998 ms, then 706 ms/turn, reclaims 6, pool used 2476 reserved 2944, free 273, finite true
+Float64 256 slices 15 available 2999 MiB: ran, first turn 1010 ms, then 734 ms/turn, reclaims 6, pool used 2476 reserved 2944, free 73, finite true
+Float64 256 slices 15 available 2799 MiB: ran, first turn 1007 ms, then 1069 ms/turn, reclaims 6, pool used 2476 reserved 2816, free 1, finite true
+Float64 256 slices 15 available 2599 MiB: FAILED Out of GPU memory trying to allocate 4.000 MiB Effective GPU memory usage: 99.89% (23.498 GiB/23.523 GiB) Memory pool usage: 2.271 GiB (2.531 GiB reserved)
+Float64 256 slices 15 available 2399 MiB: FAILED Out of GPU memory trying to allocate 4.000 MiB Effective GPU memory usage: 99.93% (23.506 GiB/23.523 GiB) Memory pool usage: 2.084 GiB (2.344 GiB reserved)
+Float64 256 slices 15 available 2199 MiB: FAILED Out of GPU memory trying to allocate 4.000 MiB Effective GPU memory usage: 99.96% (23.514 GiB/23.523 GiB) Memory pool usage: 1.889 GiB (2.156 GiB reserved)
+# elapsed 110.9
+exit 0 1798893759
+== tasks_cand2
+queued 1798879769 tree 9787056a diff 85ac326d926bad01
+locked 1798886725 load 29.80 28.36 28.68
+# /var/tmp/octopus-claude-20270102/c4/u5/src/Octopus.jl candidate true julia 1.12.4 CUDA 6.3.1 NVIDIA RTX 4500 Ada Generation pid 3361168 load 29.66
+indexed          Float64 two tasks at once, 10 rounds: worst against the task alone 1.4e-13, its repeat 1.3e-13 | exec 11280  give_done 1560  give_busy 0  cross_done 701  cross_busy 0 | active 0 idle 26
+indexed nocache  Float64 two tasks at once, 10 rounds: worst against the task alone 1.4e-13, its repeat 1.3e-13 | exec 3960  give_done 1800  give_busy 0  cross_done 1081  cross_busy 0 | active 0 idle 32
+# elapsed 95.4
+exit 0 1798886830

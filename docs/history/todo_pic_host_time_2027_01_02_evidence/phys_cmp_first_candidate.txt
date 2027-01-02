@@ -1,0 +1,12 @@
+Float32 runs 6 6
+  base-base  n=15  lum 6.30e-07 [2.87e-07,9.70e-07]  emit 2.78e-06 [8.98e-07,6.82e-06]  beam1 1.27e-04 [1.18e-04,1.35e-04]  beam2 1.97e-05 [1.84e-05,2.24e-05]
+  new-new    n=15  lum 5.79e-07 [2.82e-07,7.31e-07]  emit 2.39e-06 [6.23e-07,5.23e-06]  beam1 1.24e-04 [1.19e-04,1.29e-04]  beam2 1.94e-05 [1.79e-05,2.26e-05]
+  new-base   n=36  lum 5.74e-07 [2.85e-07,9.10e-07]  emit 2.88e-06 [1.96e-07,5.86e-06]  beam1 1.25e-04 [1.17e-04,1.37e-04]  beam2 2.02e-05 [1.74e-05,2.56e-05]
+  luminosity by turn: largest mean shift 2.31e-07, t values -1.6 -1.8 -1.0 -1.1 -0.8 0.2 0.9 3.0 -0.2 0.9 0.8 0.5 0.7 1.0 0.3
+  emittances: largest mean shift 1.92e-06, t values 0.6 2.0 -0.5 -1.2 0.4 0.4
+Float64 runs 6 6
+  base-base  n=15  lum 1.11e-15 [6.66e-16,2.22e-15]  emit 4.00e-15 [8.88e-16,7.77e-15]  beam1 2.36e-13 [2.24e-13,2.50e-13]  beam2 3.63e-14 [3.21e-14,4.33e-14]
+  new-new    n=15  lum 8.88e-16 [4.44e-16,1.89e-15]  emit 4.00e-15 [9.99e-16,9.55e-15]  beam1 2.32e-13 [2.21e-13,2.48e-13]  beam2 3.65e-14 [3.05e-14,4.48e-14]
+  new-base   n=36  lum 1.22e-15 [4.44e-16,2.44e-15]  emit 6.11e-15 [1.33e-15,1.04e-14]  beam1 2.35e-13 [2.12e-13,2.53e-13]  beam2 3.67e-14 [3.20e-14,4.88e-14]
+  luminosity by turn: largest mean shift 7.75e-16, t values 0.0 0.0 0.0 1.0 1.9 0.5 1.6 0.5 1.4 1.1 1.5 1.6 1.6 1.5 2.1
+  emittances: largest mean shift 3.56e-15, t values 2.4 1.9 0.0 -1.1 2.6 0.0

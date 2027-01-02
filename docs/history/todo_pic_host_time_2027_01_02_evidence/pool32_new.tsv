@@ -1,0 +1,9 @@
+# /var/tmp/octopus-claude-20270102/c4/work/src/Octopus.jl julia 1.12.4 CUDA 6.3.1 threads 4 gc threads 4 NVIDIA RTX 4500 Ada Generation N 1000000 pid 3517172 load 25.91 gpu 3517172, 194 MiB
+# affinity pid 3517172's current affinity list: 0-127
+pool	Float32	128	turn 10	ms per turn 8867.7	collections per turn 4.90	reserved MiB 928	used MiB 470	process 3517172, 1190 MiB
+pool	Float32	128	turn 50	ms per turn 66.8	collections per turn 0.05	reserved MiB 960	used MiB 891	process 3517172, 1224 MiB
+pool	Float32	128	turn 100	ms per turn 60.3	collections per turn 0.06	reserved MiB 1120	used MiB 1045	process 3517172, 1384 MiB
+pool	Float32	128	turn 200	ms per turn 58.6	collections per turn 0.06	reserved MiB 1376	used MiB 1277	process 3517172, 1640 MiB
+pool	Float32	128	turn 400	ms per turn 62.5	collections per turn 0.06	reserved MiB 1728	used MiB 1360	process 3517172, 1992 MiB
+pool	Float32	128	turn 800	ms per turn 61.6	collections per turn 0.05	reserved MiB 2112	used MiB 1709	process 3517172, 2376 MiB
+after a full collection	reserved MiB 1952	used MiB 464

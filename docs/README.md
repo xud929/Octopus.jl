@@ -1071,6 +1071,12 @@ reference material, not API docs; the implementing code links back to them.
 <!-- indexed-wholesale: history/audit_todo_dual_chain_2027_01_02_unit_reports -->
 <!-- indexed-wholesale: history/todo_dual_chain_2027_01_02_evidence -->
 
+- [Where a Float32 PIC turn on Float64 beams waits](history/audit_todo_pic_host_time_2027_01_02.md)
+  divides one CUDA PIC turn into host work, waits, collections and device
+  work, and removes a collection per turn and a slow kernel launch.
+<!-- indexed-wholesale: history/audit_todo_pic_host_time_2027_01_02_unit_reports -->
+<!-- indexed-wholesale: history/todo_pic_host_time_2027_01_02_evidence -->
+
 - [Dual coordinates through a Beam](history/audit_todo_dual_beam_2027_01_02.md)
   shows which partials a beam's plain numbers may drop, which are refused,
   and how to keep the kick of a strong beam behind a seeded cavity.

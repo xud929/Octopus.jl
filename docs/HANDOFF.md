@@ -1,90 +1,67 @@
-# Octopus · Claude Code TODO campaign, second transfer
+# Octopus · Claude Code TODO campaign, end of the one-row plan
 
-**Status: approved, 2027-01-01.** Section 8 is the owner's approval. It
-covers this transfer and the successors after it until the expiry there.
+**Status: awaiting approval, 2027-01-02.** Only the plan with the single
+row 70.1 ended here. The queue wants its last handoff in this state. The
+owner's approval in section 8 still holds until its expiry, and the
+attended session continues under it.
 
-## 1. Verify the transfer
+## 1. State
 
-Work in the private clone named in the launch message. It has no push
-remote. Expect a clean tree at the revision of your ticket, a passing
-`campaign chat recover`, and the verifier of section 3 failing on this
-revision. Check `date +%s` against the expiry before each long step.
+The private clone of section 8, `main`, clean, one commit ahead of
+`9787056a`. It has no push remote. The clone is two substantive closures and
+this one ahead of `cfb8af4f`, the last state the public checkout had when the
+plan started. No job of this session is left running.
+
+```sh
+git log --oneline cfb8af4f..HEAD
+python3 -I -B /var/tmp/octopus-claude-20270102/verify/pic.py
+tools/agent status
+```
 
 ## 2. Done and owed
 
-- OCT-DUAL-REFERENCE-CHAIN and OCT-DUAL-BEAM are closed in `d8c79fe5`
-  and `40e14401`. The [second assessment](history/todo_assessment_2027_01_02.md)
-  reranks the ledger with their findings.
-- **The chain's agreement rule is being replaced.** An independent
-  review found that it accepts a wrong derivative. The attended session
-  integrates the replacement after this transfer and before any push.
-  Leave the chain code alone.
-- The emittance scan for row 63 holds the GPU for up to 100 minutes at
-  a time. It belongs to the attended session, with its script, record
-  and the correction of `validation/float32_solver_emittance_growth.jl`.
-- The full CUDA gate and the push are owed by the attended session.
+- Row 70.1 is closed in the commit that carries this file. The
+  [record](history/audit_todo_pic_host_time_2027_01_02.md) has the account of
+  the turn, the repair, the reviews and every check.
+- New rows are OCT-PIC-CALL-PLANS and OCT-PIC-HOST-GAP, which change speed
+  alone, and OCT-PIC-KEPT-MEMORY. By the [priority guide](guides/todo_prioritization.md)
+  the first is P2 on a non-default route and the other two are P3.
+- **Owed by the attended session.** The full CUDA gate on the assembled
+  tree, the push and the CI watch. The commit message names what ran here.
+- The attended session also holds the replacement of the chain's agreement
+  rule and row 63. Neither was touched here. The commit of this row changes
+  none of the files that the replacement names.
 
 ## 3. The next task
 
-Row 70.1, Float32 PIC waits on Float64 beams. One coordinator. A
-candidate repair, a report and raw measurements exist. Their author
-reviewed only their own work, so treat them as a proposal.
-
-Settle before accepting:
-
-- Can a collision that throws leave plans or a dirty buffer behind for
-  the next one? Can a plan reach another stream while a transform runs?
-- Is the charge buffer free when the potential overwrites it, on every
-  batched, node and hybrid route, with and without the luminosity?
-- Does the packed launch keep each kernel's compiled form, register
-  count, thread cap, warning and receipt? The pins on CUDA launches in
-  `test/suite/cuda.jl` must still see every site.
-- Does memory on the device grow, at 128 and at 256 meshes?
-- Are results within the run-to-run spread on both precisions, and do
-  the tests fail on the unrepaired source?
-
-Commit the raw files under
-`docs/history/todo_pic_host_time_2027_01_02_evidence/` with the names
-they have now. The verifier reads `account3.tsv`, `account3-stamps.tsv`,
-`account_fix.tsv`, `account_fix-stamps.tsv`, `ab32.tsv` and `ab64.tsv`
-there. If a review changes the device path, measure again under the same
-names. Two routes still build a plan per call and about 20 ms of the gap
-remain. Open a ledger row for what is worth doing, with its estimate.
-
-The routing rows are Diagnose or fix a defect, Benchmark, Change
-CUDA-reachable or concurrent code, and Finish and commit any change.
+None was selected here. The attended session ranks the ledger again at this
+boundary. The [second assessment](history/todo_assessment_2027_01_02.md)
+stands except for the closed row, the three new ones and what the attended
+session has changed since.
 
 ## 4. Setup
 
-This session's model at its effort. Two fresh read-only reviewers, and
-further subagents as the work needs, each in its own clone. Hold
-`gpu.lock` for every GPU process and `suite.lock` for every `Pkg.test`,
-both for the CUDA suite file. Queue GPU work early and keep each process
-short. Estimate 60 to 90 minutes, mostly waiting for the GPU.
+As in section 8. Give queued GPU processes `timeout -k`. A Julia process
+that received only SIGTERM hung and kept `gpu.lock` for five minutes.
 
 ## 5. Reading
 
 [AGENTS.md](../AGENTS.md), this file, the [priority guide](guides/todo_prioritization.md),
-both assessments ([first](history/todo_assessment_2027_01_01.md),
-[second](history/todo_assessment_2027_01_02.md)), the
-[campaign procedure](guides/campaign.md#a-bounded-sequence-of-coordinators),
-[lessons](experiences.md) with the [GPU](experiences/cuda.md),
-[measurement](experiences/benchmark.md) and [solver](experiences/solvers.md)
-topics, the [December study](history/audit_cuda_device_2026_12_29.md#4-float32-pic-on-float64-beams),
-and the candidate report with its patch.
+the [second assessment](history/todo_assessment_2027_01_02.md), the
+[record of this row](history/audit_todo_pic_host_time_2027_01_02.md) and
+[lessons](experiences.md).
 
 ## 6. Open questions
 
-None for this row. A question for the owner goes into the ledger or the
-next handoff, and the work it does not block continues.
+None that blocks work.
 
 ## 7. Risks
 
-- A timing taken beside another GPU process measures both.
-- `CUDA.unsafe_free!` on a plan throws later in the supported CUDA.jl.
-- The queue wants this plan's last handoff to await approval. That ends
-  the one-row plan, not the owner's approval. Say so, and carry section
-  8 over unchanged.
+- The plan's verifier for this row finds the repair by name. It also passes
+  on a source that lost the release calls or the `@inline`. The device tests
+  in `test/suite/cuda.jl` guard those, so they must run in the gate.
+- A merge with the replaced chain rule touches other files than this row.
+  Gate the assembled tree all the same.
 
 ## 8. Approval
 

@@ -1,0 +1,14 @@
+queued: mutants_pack.jl ,  2027-01-02T15:54:29Z load 30.25 30.98 28.70
+started: src 4fd5ef9e19c1493cd9d5010e96b7b263e89d4325 diff e3b0c44298fc1c14 2027-01-02T16:30:07Z load 26.35 27.18 28.39
+exit 0 2027-01-02T16:30:35Z load 26.35 27.11 28.33
+mutant	threshold 32	passed
+   Evaluated: 69280 < 31760
+mutant	threshold 33	RED	LoadError: Some tests did not pass: 20 passed, 1 failed, 0 errored, 0 broken.
+   Evaluated: 69280 < 31760
+mutant	threshold 40	RED	LoadError: Some tests did not pass: 20 passed, 1 failed, 0 errored, 0 broken.
+   Evaluated: 69280 < 31760
+   Evaluated: 135664 < 31760
+mutant	threshold 46	RED	LoadError: Some tests did not pass: 19 passed, 2 failed, 0 errored, 0 broken.
+   Evaluated: 69280 < 31760
+   Evaluated: 135664 < 31760
+mutant	threshold 1000	RED	LoadError: Some tests did not pass: 19 passed, 2 failed, 0 errored, 0 broken.
